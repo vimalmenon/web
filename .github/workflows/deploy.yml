@@ -1,0 +1,75 @@
+name: Deploy sites
+
+# One source repo, two GitHub Pages sites. Each app builds here and its static
+# output is pushed to a `deploy` branch on the site's own repo; that repo has a
+# 20-line workflow that hands the branch to actions/deploy-pages. A repo can only
+# own one custom domain, which is why the publish target has to be the site repo
+# and not this one.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Limit to one app (blank = both)'
+        required: false
+        type: choice
+        default: ''
+        options: ['', vimalmenon, completeautomate]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: vimalmenon
+            repo: vimalmenon/vimalmenon.github.io
+            secret: VIMALMENON_DEPLOY_KEY
+          - app: completeautomate
+            repo: vimalmenon/completeautomate.github.io
+            secret: COMPLETEAAUTOMATE_DEPLOY_KEY
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build ${{ matrix.app }}
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
+        run: |
+          npm ci
+          npm run build -w @repo/${{ matrix.app }}
+
+      - name: Publish ${{ matrix.app }} to ${{ matrix.repo }}
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
+        env:
+          DEPLOY_KEY: ${{ secrets[matrix.secret] }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+          git clone --depth 1 --branch deploy "git@github.com:${{ matrix.repo }}.git" site 2>/dev/null \
+            || { mkdir site && git -C site init -q -b deploy && git -C site remote add origin "git@github.com:${{ matrix.repo }}.git"; }
+
+          rsync -a --delete --exclude .git "apps/${{ matrix.app }}/out/" site/
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes to publish"; exit 0; fi
+          git commit -q -m "deploy: ${{ matrix.app }} from ${{ github.repository }}@${{ github.sha }}"
+          git push -q origin deploy

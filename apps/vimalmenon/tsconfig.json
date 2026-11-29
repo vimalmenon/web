@@ -1,0 +1,69 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@utilities": [
+        "./src/utilities"
+      ],
+      "@components": [
+        "./src/components"
+      ],
+      "@types": [
+        "./src/types"
+      ],
+      "@data": [
+        "./src/data"
+      ],
+      "@layouts": [
+        "./src/layouts"
+      ],
+      "@contexts": [
+        "./src/contexts"
+      ],
+      "@hooks": [
+        "./src/hooks"
+      ],
+      "@views": [
+        "./src/views"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*",
+    ".next/types/**/*.ts",
+    "jest.config.js",
+    "vitest.config.ts",
+    "next.config.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "postcss.config.js",
+    "tailwind.config.js",
+    "backup",
+    "backup/**",
+    "**/backup/**"
+  ]
+}

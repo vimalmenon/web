@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 1200px 630px; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1200px; height: 630px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: 'DejaVu Sans', Arial, sans-serif;
+    font-variant-ligatures: none;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 84px 92px;
+    position: relative;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute; width: 720px; height: 720px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,189,248,0.28), rgba(56,189,248,0) 68%);
+    top: -260px; right: -180px;
+  }
+  .glow2 {
+    position: absolute; width: 560px; height: 560px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(168,85,247,0.22), rgba(168,85,247,0) 70%);
+    bottom: -240px; left: -140px;
+  }
+  .name { font-size: 92px; font-weight: 700; letter-spacing: -2px; line-height: 1.02; }
+  .accent { color: #38bdf8; }
+  .role { font-size: 38px; font-weight: 600; margin-top: 22px; color: #cbd5e1; }
+  .stack { font-size: 26px; margin-top: 30px; color: #94a3b8; }
+  .site {
+    position: absolute; bottom: 66px; left: 92px; font-size: 26px; color: #64748b;
+    letter-spacing: 0.5px;
+  }
+  .bar {
+    position: absolute; left: 92px; top: 96px; height: 6px; width: 132px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7); border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="glow2"></div>
+  <div class="bar"></div>
+  <div class="name">Vimal <span class="accent">Menon</span></div>
+  <div class="role">Senior Full-Stack Engineer — Cloud &amp; Platform</div>
+  <div class="stack">React · TypeScript · Python · FastAPI · Kubernetes</div>
+  <div class="site">vimalmenon.com</div>
+</body>
+</html>

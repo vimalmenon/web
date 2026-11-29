@@ -1,0 +1,19 @@
+{
+  "name": "@repo/theme",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    ".": {
+      "style": "./base.css",
+      "default": "./base.css"
+    },
+    "./base.css": {
+      "style": "./base.css",
+      "default": "./base.css"
+    },
+    "./tokens.css": {
+      "style": "./tokens.css",
+      "default": "./tokens.css"
+    }
+  }
+}

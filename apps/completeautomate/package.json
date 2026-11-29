@@ -1,0 +1,51 @@
+{
+  "name": "@repo/completeautomate",
+  "version": "0.0.01",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "node -e \"const p=require('./package.json'); require('fs').writeFileSync('public/version.json',JSON.stringify({version:p.version,project:'completeautomate.github.io',updatedAt:new Date().toISOString().split('T')[0]},null,2)+'\\n')\"",
+    "build": "next build",
+    "start": "next start",
+    "eslint": "npx eslint --max-warnings 5",
+    "eslint:fix": "npx eslint --fix",
+    "tsc": "tsc --noEmit -p tsconfig.tsc.json",
+    "update": "ncu -u --timeout 300000"
+  },
+  "dependencies": {
+    "@next/third-parties": "^16.2.10",
+    "@radix-ui/react-dialog": "^1.1.18",
+    "@radix-ui/react-dropdown-menu": "^2.1.19",
+    "@tanstack/react-query": "^5.101.2",
+    "aws-amplify": "^6.18.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.23.0",
+    "next": "16.2.10",
+    "next-themes": "^0.4.6",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.9.2",
+    "remark-gfm": "^4.0.1",
+    "@repo/shell": "*",
+    "@repo/theme": "*"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/node": "^26",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint-config-next": "16.2.10",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-sort": "^4.0.0",
+    "tailwindcss": "^4",
+    "typescript": "^6"
+  },
+  "optionalDependencies": {
+    "lightningcss-linux-x64-gnu": "^1.32.0"
+  }
+}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vimal Menon — Resume</title>
+<style>
+  @page { size: A4; margin: 0; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
+    /* Ligatures off: chromium would otherwise embed ff/fi/ffi as single glyphs,
+       and ATS parsers then fail to match "efficiency", "certified", "configurable". */
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+    font-size: 9.2pt;
+    line-height: 1.28;
+    color: #1a1a1a;
+    padding: 10mm 12mm 8mm 12mm;
+  }
+
+  li, .summary, .contact { text-wrap: pretty; }
+
+  header { border-bottom: 1.6pt solid #1a1a1a; padding-bottom: 4pt; margin-bottom: 6pt; }
+
+  h1 { font-size: 17.5pt; letter-spacing: -0.2pt; font-weight: 700; }
+
+  .role { font-size: 9.6pt; font-weight: 600; letter-spacing: 0.1pt; margin-top: 1pt; }
+
+  .summary { margin-top: 2.5pt; font-size: 8.7pt; color: #2b2b2b; }
+
+  .contact { margin-top: 3pt; font-size: 8.5pt; color: #333; }
+  .contact span { white-space: nowrap; }
+  .contact span + span { margin-left: 4pt; }
+
+  section { margin-top: 4.2pt; }
+  section > h2 { margin-top: 0; }
+
+  h2 {
+    font-size: 9.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    font-weight: 700;
+    border-bottom: 0.7pt solid #b8b8b8;
+    padding-bottom: 1.6pt;
+    margin-bottom: 4pt;
+    page-break-after: avoid;
+  }
+
+  .skills { display: grid; grid-template-columns: 84pt 1fr; row-gap: 1.6pt; font-size: 8.7pt; }
+  .skills dt { font-weight: 700; color: #1a1a1a; }
+  .skills dd { color: #2b2b2b; }
+
+  .job { margin-bottom: 4.2pt; page-break-inside: avoid; }
+  .job:last-child { margin-bottom: 0; }
+
+  .job-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .company { font-weight: 700; font-size: 9.3pt; }
+  .dates { font-size: 8.7pt; color: #555; white-space: nowrap; padding-left: 8pt; }
+  .title { font-size: 8.8pt; font-style: italic; color: #333; margin-top: 0.4pt; }
+
+  ul { margin: 2pt 0 0 11pt; }
+  li { margin-bottom: 1.1pt; padding-left: 1pt; }
+  li::marker { color: #666; }
+
+  .compact { font-size: 8.8pt; }
+  .compact .job { margin-bottom: 2.2pt; }
+  .compact .job-head { font-size: 8.8pt; }
+
+  .cert { margin-bottom: 2.4pt; page-break-inside: avoid; }
+  .cert-name { font-weight: 700; font-size: 8.9pt; }
+  .cert-meta { font-size: 8.4pt; color: #555; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vimal Menon</h1>
+  <div class="role">Senior Full-Stack Engineer — React / TypeScript &amp; Python / FastAPI</div>
+  <div class="summary">
+    Sixteen years in software delivery, the last nine building product-facing applications end to end:
+    React and TypeScript on the front end, Python and FastAPI services behind them, with Kubernetes and
+    GitHub Actions carrying the deploys. Component libraries, state management, testing and CI/CD,
+    performance and production support. CKAD certified; AZ-900 certified,
+    <span style="white-space: nowrap">AZ-104 in progress</span>.
+  </div>
+  <div class="contact">
+    <span>Hong Kong</span><span>· vimal.webs@gmail.com</span><span>· +852 6848 9763</span><span>· github.com/vimalmenon</span><span>· linkedin.com/in/real-vimal-menon</span><span>· vimalmenon.com</span>
+  </div>
+</header>
+
+<section>
+  <h2>Skills</h2>
+  <dl class="skills">
+    <dt>Languages</dt><dd>TypeScript, Python, SQL</dd>
+    <dt>Front end</dt><dd>React, Next.js, component design, state management, accessibility, performance</dd>
+    <dt>Back end</dt><dd>Python, FastAPI, Spring Boot, REST, Pandas</dd>
+    <dt>AI</dt><dd>LangChain, LangGraph, LangSmith, AI agents, AI-assisted development</dd>
+    <dt>Data</dt><dd>PostgreSQL, MySQL, Sybase, DynamoDB, S3</dd>
+    <dt>Platform</dt><dd>Kubernetes (CKAD), Docker, GitHub Actions, ArgoCD, Linux</dd>
+    <dt>Cloud</dt><dd>Azure (AZ-900; AZ-104 in progress), AWS</dd>
+    <dt>Ways of work</dt><dd>Design collaboration, release management, incident response</dd>
+    <dt>Testing</dt><dd>Jest, React Testing Library, Pytest, contract and integration tests</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>Experience</h2>
+
+  <div class="job">
+    <div class="job-head">
+      <span class="company">Société Générale</span>
+      <span class="dates">Sep 2021 – Present</span>
+    </div>
+    <div class="title">Senior Software Engineer</div>
+    <ul>
+      <li>Build and own a platform where engineers provision, manage and decommission server
+          infrastructure — React and TypeScript on the front end, Python and FastAPI services behind it.</li>
+      <li>Design and maintain the reusable component library: typed APIs, state management and
+          frontend architecture that other teams compose screens from instead of rebuilding.</li>
+      <li>Aggregate data from multiple upstream services into one typed client layer, keeping
+          inventory and state consistent in real time and interaction latency low as the platform grew.</li>
+      <li>Test at every level — Jest and React Testing Library for components, Pytest for services —
+          with GitHub Actions gating every merge on lint, type-check and tests, through to release.</li>
+      <li>Own performance and accessibility of the workflows: measured interaction responsiveness,
+          and made the interfaces usable by keyboard and screen reader.</li>
+      <li>Build it, run it: deploy on Kubernetes, manage releases and rollbacks, and carry production
+          incidents through diagnosis to the fix.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <span class="company">Luxoft Hong Kong Limited</span>
+      <span class="dates">Nov 2020 – Aug 2021</span>
+    </div>
+    <div class="title">Senior Software Engineer</div>
+    <ul>
+      <li>Set the team's coding standards and tooling, turning inconsistent review feedback into
+          enforced, automated checks — fewer defects reaching review and a faster merge cycle.</li>
+      <li>Designed reusable, highly configurable components adopted across the application rather
+          than rebuilt per feature, each shipped with tests and gated by code review.</li>
+      <li>Restructured data flow and application state for efficiency, cutting wasted renders and
+          improving interaction speed.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <span class="company">Capgemini Hong Kong Limited</span>
+      <span class="dates">Nov 2019 – Nov 2020</span>
+    </div>
+    <div class="title">Senior Software Engineer</div>
+    <ul>
+      <li>Mentored junior developers on React and UI libraries while coordinating with adjacent teams
+          to agree requirements, and left behind a component and test structure that extended without rework.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <span class="company">JPMorgan Chase</span>
+      <span class="dates">Apr 2016 – Oct 2019</span>
+    </div>
+    <div class="title">Associate</div>
+    <ul>
+      <li>Delivered end-to-end implementations to specification across React front ends and
+          Spring Boot services on Sybase.</li>
+      <li>Maintained and supported the applications in production, including the data layer.</li>
+    </ul>
+  </div>
+
+  <div class="compact">
+    <div class="job">
+      <div class="job-head">
+        <span class="company">CitiusTech</span>
+        <span class="dates">Aug 2014 – Mar 2016</span>
+      </div>
+      <div class="title">Technical Lead</div>
+    </div>
+    <div class="job">
+      <div class="job-head">
+        <span class="company">Magna Infotech</span>
+        <span class="dates">Sep 2013 – Jun 2014</span>
+      </div>
+      <div class="title">Senior Software Engineer</div>
+    </div>
+    <div class="job">
+      <div class="job-head">
+        <span class="company">Tata Consultancy Services</span>
+        <span class="dates">Mar 2010 – Aug 2013</span>
+      </div>
+      <div class="title">Senior Process Associate</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Certifications</h2>
+  <div class="cert"><span class="cert-name">Certified Kubernetes Application Developer (CKAD)</span><span class="cert-meta"> — Linux Foundation · LF-9fz4z1urrd · Nov 2023</span></div>
+  <div class="cert"><span class="cert-name">Microsoft Certified: Azure Fundamentals (AZ-900)</span><span class="cert-meta"> — Microsoft · 0E66J2-4AE057 · Oct 2024</span></div>
+  <div class="cert"><span class="cert-name">Microsoft Certified: Azure Administrator Associate (AZ-104)</span><span class="cert-meta"> — in progress</span></div>
+</section>
+
+<section>
+  <h2>Education</h2>
+  <div class="job">
+    <div class="job-head">
+      <span class="company">University of Mumbai — Bachelor of Commerce, 60.58%</span>
+      <span class="dates">2004 – 2007</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

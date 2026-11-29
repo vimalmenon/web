@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env
+.env.local
+.vercel
+
+# local deploy keys — never commit
+.keys/
+!packages/**/node_modules

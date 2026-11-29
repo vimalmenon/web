@@ -1,0 +1,21 @@
+{
+  "name": "web",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @repo/vimalmenon && npm run build -w @repo/completeautomate",
+    "build:vimalmenon": "npm run build -w @repo/vimalmenon",
+    "build:completeautomate": "npm run build -w @repo/completeautomate",
+    "dev:vimalmenon": "npm run dev -w @repo/vimalmenon",
+    "dev:completeautomate": "npm run dev -w @repo/completeautomate",
+    "lint": "npm run eslint -w @repo/vimalmenon && npm run eslint -w @repo/completeautomate",
+    "tsc": "npm run tsc -w @repo/vimalmenon && npm run tsc -w @repo/completeautomate"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

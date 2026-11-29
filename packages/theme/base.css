@@ -1,0 +1,44 @@
+/* Shared shell base — imported by every site after `@import "tailwindcss"`.
+   Sites keep their own palette; this only supplies what the shell components
+   rely on, so the same markup renders correctly under either brand. */
+
+@theme inline {
+  /* Aliases so shell components can use one set of utility names. Any site
+     that defines the richer token set (card, muted-foreground, ring) simply
+     overrides these. */
+  --color-muted-foreground: rgb(var(--muted-foreground, var(--muted)));
+  --color-card: rgb(var(--card, var(--surface)));
+  --color-ring: rgb(var(--ring, var(--primary)));
+}
+
+/* The shell is markup-agnostic about animation libraries: headers slide in with
+   CSS so no app has to ship a motion runtime just for chrome. */
+@keyframes shell-header-in {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+.shell-header {
+  animation: shell-header-in 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-header { animation: none; }
+}
+
+/* Keyboard escape hatch that both sites share. */
+.shell-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+
+.shell-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgb(var(--primary));
+  color: rgb(var(--primary-foreground));
+}
