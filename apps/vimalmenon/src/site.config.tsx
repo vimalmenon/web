@@ -1,5 +1,3 @@
-import { Github, Linkedin } from 'lucide-react';
-
 import type {
   Brand,
   FooterColumn,
@@ -9,6 +7,8 @@ import type {
   SiteHeaderProps,
   SocialLink,
 } from '@repo/shell';
+import { Github, Linkedin } from 'lucide-react';
+
 import { footerNavigation, mainNavigation } from '@data';
 
 export const site: SiteConfig = {
@@ -65,7 +65,12 @@ export const headerProps: SiteHeaderProps = {
 };
 
 const social: SocialLink[] = [
-  { external: true, href: 'https://github.com/vimalmenon', icon: <Github className="h-4 w-4" />, label: 'GitHub' },
+  {
+    external: true,
+    href: 'https://github.com/vimalmenon',
+    icon: <Github className="h-4 w-4" />,
+    label: 'GitHub',
+  },
   {
     external: true,
     href: 'https://www.linkedin.com/in/real-vimal-menon/',
@@ -75,7 +80,10 @@ const social: SocialLink[] = [
 ];
 
 const columns: FooterColumn[] = [
-  { links: toNavItems(footerNavigation).map(({ href, label }) => ({ href, label })), title: 'Explore' },
+  {
+    links: toNavItems(footerNavigation).map(({ href, label }) => ({ href, label })),
+    title: 'Explore',
+  },
   {
     links: [
       { href: 'https://github.com/vimalmenon', label: 'GitHub' },

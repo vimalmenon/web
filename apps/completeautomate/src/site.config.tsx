@@ -1,3 +1,5 @@
+import { Logo } from '@common';
+import { HeaderNavigation } from '@data';
 import type {
   Brand,
   FooterColumn,
@@ -7,9 +9,6 @@ import type {
   SiteHeaderProps,
   SocialLink,
 } from '@repo/shell';
-
-import { Logo } from '@common';
-import { HeaderNavigation } from '@data';
 
 export const site: SiteConfig = {
   description:
@@ -36,7 +35,14 @@ const brand: Brand = {
   tagline: 'AI-Powered Automation',
 };
 
-const toNavItems = (items: ReadonlyArray<{ hidden?: boolean; label: string; url: string; children?: ReadonlyArray<{ label: string; url: string }> }>): NavItem[] =>
+const toNavItems = (
+  items: ReadonlyArray<{
+    hidden?: boolean;
+    label: string;
+    url: string;
+    children?: ReadonlyArray<{ label: string; url: string }>;
+  }>
+): NavItem[] =>
   items.map((item) => ({
     children: item.children?.map((child) => ({ href: child.url, label: child.label })),
     hidden: item.hidden,

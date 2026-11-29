@@ -6,9 +6,9 @@ const nextConfig: NextConfig = {
   // /_next/image/?url=... srcsets that 404 on a static export.
   images: { unoptimized: true },
   output: 'export',
-  transpilePackages: ['@repo/shell'],
   skipTrailingSlashRedirect: true,
   trailingSlash: true,
+  transpilePackages: ['@repo/shell'],
 };
 
 export default nextConfig;

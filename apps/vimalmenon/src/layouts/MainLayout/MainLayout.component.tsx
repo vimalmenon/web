@@ -1,9 +1,10 @@
+import { SiteShell } from '@repo/shell';
 import * as motion from 'motion/react-client';
 
-import { SiteShell } from '@repo/shell';
 import { DynamicBreadcrumb, ThemeToggle } from '@components';
 
 import { footerProps, headerProps } from '../../site.config';
+
 import { IMainLayoutProps } from './MainLayout';
 
 export const MainLayout: React.FC<IMainLayoutProps> = ({ children, navigation }) => (

@@ -1,14 +1,16 @@
 import { JSX } from 'react';
 
+import { buildMetadata, siteJsonLd } from '@repo/shell';
+
 import type { Metadata } from 'next';
 
 import { Geist, Geist_Mono } from 'next/font/google';
-import './globals.css';
 
-import { buildMetadata, siteJsonLd } from '@repo/shell';
 import { ThemeContext } from '@contexts';
 
 import { site } from '../site.config';
+
+import './globals.css';
 
 const geistSans = Geist({
   subsets: ['latin'],

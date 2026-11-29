@@ -1,8 +1,8 @@
 import { JSX } from 'react';
 
-import { buildMetadata, SiteShell } from '@repo/shell';
 import { CookieConsent, ThemeToggle } from '@common';
 import { GoogleAnalytics } from '@next/third-parties/google';
+import { buildMetadata, SiteShell } from '@repo/shell';
 import { ThemeProvider } from 'next-themes';
 
 import type { Metadata } from 'next';
@@ -66,10 +66,7 @@ export default function RootLayout({
           disableTransitionOnChange
           enableSystem
         >
-          <SiteShell
-            footer={footerProps}
-            header={{ ...headerProps, themeSlot: <ThemeToggle /> }}
-          >
+          <SiteShell footer={footerProps} header={{ ...headerProps, themeSlot: <ThemeToggle /> }}>
             {children}
           </SiteShell>
         </ThemeProvider>
