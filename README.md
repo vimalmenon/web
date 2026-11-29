@@ -13,23 +13,34 @@ packages/theme          shared Tailwind base both apps @import
 
 ## Why the deploy looks the way it does
 
-A GitHub repository can serve **one** custom domain, and both sites already have
-one. So this repo cannot be the Pages host for both — and `deploy-pages` only
-publishes the Pages site that belongs to the repo running the workflow.
+A GitHub repository can serve **one** custom domain, and both sites already have one.
+`actions/deploy-pages` also only publishes the Pages site belonging to the repo running
+the workflow. So this repo cannot be the Pages host for both.
 
-The compromise: this repo builds both apps and pushes each `out/` to a `deploy`
-branch on the site's own repo. Each site repo carries a ~20-line workflow that
-hands that branch to `actions/deploy-pages`. Deployment is authenticated with a
-**per-repo SSH deploy key** (write access to exactly one repo), not a PAT, and no
-token is stored anywhere but the repo secrets below.
+Each site repo points Pages at its own `deploy` branch (`build_type: legacy`,
+`source: deploy/`). This repo builds both apps and force-pushes each `out/` there,
+authenticated with a **per-repo SSH deploy key** — write access to exactly one repo,
+no PAT, nothing broad stored anywhere.
 
 ```
-this repo ──build──▶ apps/x/out ──push (deploy key)──▶ site repo:deploy ──▶ actions/deploy-pages
+this repo ──build──▶ apps/x/out ──push (deploy key)──▶ site repo:deploy ──▶ Pages
 ```
 
-Secrets required here: `VIMALMENON_DEPLOY_KEY`, `COMPLETEAAUTOMATE_DEPLOY_KEY`
-(the private halves; the public halves are registered as write deploy keys on the
-respective site repos).
+| site | source app | Pages host (serves its `deploy` branch) |
+|---|---|---|
+| vimalmenon.com | `apps/vimalmenon` | `vimalmenon/vimalmenon.github.io` |
+| completeautomate.com | `apps/completeautomate` | `vimalmenon/completeautomate.github.io` |
+
+Secrets required here: `VIMALMENON_DEPLOY_KEY`, `COMPLETEAAUTOMATE_DEPLOY_KEY` — the
+private halves of the write deploy keys registered on those two repos.
+
+**`.nojekyll` in each app's `public/` is load-bearing.** Branch-served Pages runs the
+content through Jekyll by default, which silently drops `_next/`; the site then returns
+200 with no CSS or JS. It is in both apps on purpose.
+
+The build workflows that still live in the site repos are **disabled** — their `main`
+branches no longer hold the source. `gh api -X PUT
+repos/<owner>/<repo>/actions/workflows/<file>/enable` brings one back for a rollback.
 
 ## Working on it
 
@@ -46,14 +57,23 @@ Per-app site identity (brand, nav, footer, canonical URL, JSON-LD person) lives
 in `apps/<app>/src/site.config.tsx`. That is the only file a new site needs to
 change to pick up the shell.
 
+## Docs
+
+| file | covers |
+|---|---|
+| [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md) | portfolio routes, deploy target, CV build |
+| [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech |
+| [`packages/shell/README.md`](packages/shell/README.md) | exported components, props contract, adding a third site |
+| [`packages/theme/README.md`](packages/theme/README.md) | shared CSS tokens and why the import is relative |
+
 ## Notes
 
 - `packages/theme/base.css` is imported by relative path from each app's
   `globals.css` (`../../../../packages/theme/base.css`). Tailwind v4's package
   resolver rejects a subpath import even with a `style` export condition, so the
   relative path is deliberate.
-- `apps/*/src/components/partials/Header`, `Footer` and `common/Header`,
-  `common/Footer` are the pre-shell implementations, kept only until their last
-  importer is gone. Nothing renders them.
+- `apps/vimalmenon/src/components/partials/{Header,Footer}` and
+  `apps/completeautomate/src/common/{Header,Footer}` are the pre-shell
+  implementations. Nothing renders them — both layouts render `@repo/shell`.
 - Both apps pin `images.unoptimized` in `next.config.ts`; without it `next/image`
   emits `/_next/image/?url=…` srcsets that 404 on a static host.

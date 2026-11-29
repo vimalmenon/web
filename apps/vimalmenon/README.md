@@ -1,213 +1,72 @@
-# Vimal Menon's Personal Website
+# apps/vimalmenon — vimalmenon.com
 
-A modern, responsive personal website built with Next.js, React, and Material-UI. Features a dynamic blog, admin panel, theme switching, workflow management, and more.
+Personal portfolio. Next.js 16 (App Router, `output: 'export'`), React 19, Tailwind 4,
+shadcn-style primitives, `motion` for animation, `lucide-react` for icons.
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fvimalmenon.com)](https://vimalmenon.com)
-[![Version](https://img.shields.io/badge/version-0.0.39-blue.svg)](https://github.com/vimalmenon/vimalmenon.github.io)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+Part of the [`vimalmenon/web`](../../README.md) monorepo. It is **not** a standalone
+repo — the source used to live in `vimalmenon/vimalmenon.github.io`, which is now only
+the Pages host. (The previous version of this README described Material-UI, Emotion,
+React Flow and Jest; none of that is in the app.)
 
-## 🌐 Live Website
+## Run it
 
-Visit the live website at [vimalmenon.com](https://vimalmenon.com)
-
-## ✨ Features
-
-- **Responsive Design**: Mobile-first approach with Material-UI components
-- **Admin Panel**: Dynamic content management with workflow execution
-- **Blog System**: Dynamic blog posts with categorization
-- **Theme Switching**: Light/dark mode toggle
-- **Contact System**: Contact form integration
-- **Workflow Management**: Custom workflow builder with React Flow
-- **SEO Optimized**: Meta tags, sitemap, and structured data
-- **Performance**: Optimized with Next.js static generation
-
-## 🛠️ Tech Stack
-
-- **Framework**: [Next.js 15](https://nextjs.org/) with App Router
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **UI Library**: [Material-UI (MUI) v6](https://mui.com/)
-- **Styling**: [Emotion](https://emotion.sh/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Workflow Builder**: [React Flow](https://reactflow.dev/)
-- **Analytics**: Google Tag Manager
-- **Testing**: Jest with React Testing Library
-- **Code Quality**: ESLint, Prettier, TypeScript
-- **Deployment**: GitHub Pages
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/vimalmenon/vimalmenon.github.io.git
-cd vimalmenon.github.io
-```
-
-2. Install dependencies:
+From the repo root, not from here — the workspace owns the install:
 
 ```bash
 npm install
+npm run dev:vimalmenon      # http://localhost:3000
+npm run build:vimalmenon    # emits apps/vimalmenon/out
+npm run eslint -w @repo/vimalmenon
+npm run tsc -w @repo/vimalmenon
 ```
 
-3. Start the development server:
+## Where the site's identity lives
+
+`src/site.config.tsx` — brand, navigation, footer columns, social links, canonical
+URL, description, and the Person/WebSite JSON-LD graph. The header, footer and layout
+chrome come from `@repo/shell`; this app supplies content and the theme controls
+(`ThemeContext`, colour themes, `ThemeToggle`).
+
+## Routes
+
+| Route | Source | Notes |
+|---|---|---|
+| `/` | `src/app/page.tsx` → `views/Home` | hero, experience timeline, education |
+| `/release/` | `src/app/release/page.tsx` → `views/Release` | real repositories and real star counts |
+| `/blogs/`, `/blogs/<page>/` | `src/app/blogs/[[...page]]/page.tsx` | paginated |
+| `/admin/` | `src/app/admin/page.tsx` | `noindex, nofollow`, not in the public nav |
+| `/sitemap.xml` | `src/app/sitemap.ts` | generated at build time |
+
+## Deploy
+
+`vimalmenon/web` builds `out/` on every push to `main` and pushes it to the `deploy`
+branch of `vimalmenon/vimalmenon.github.io`, which Pages serves at `vimalmenon.com`
+with `deploy/` as the Pages source.
+
+`.nojekyll` in `public/` is load-bearing: without it Pages runs the branch through
+Jekyll, drops `_next/`, and the site loads with no CSS or JS while still returning 200.
+
+The build workflows inside `vimalmenon/vimalmenon.github.io` are deliberately
+**disabled** — the source of truth moved here.
+
+## The CV
+
+`public/vimal-menon.pdf` is generated, not hand-edited:
 
 ```bash
-npm run dev
+./resume/build.sh          # resume/resume.html → public/vimal-menon.pdf
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+Chromium headless, exactly one page, ligatures disabled and no letter-spaced headings
+so the text survives ATS extraction.
 
-## 📜 Available Scripts
+## Notes
 
-- `npm run dev` - Start development server with Turbopack
-- `npm run build` - Build the application for production
-- `npm run start` - Start production server
-- `npm run lint` - Run Next.js linter
-- `npm run eslint` - Run ESLint with warnings limit
-- `npm run eslint:fix` - Fix ESLint issues automatically
-- `npm run test` - Run Jest tests
-- `npm run test:update` - Update Jest snapshots
-- `npm run tsc` - Run TypeScript compiler
-- `npm run update` - Update dependencies
-
-## 📁 Project Structure
-
-```
-src/
-├── app/           # Next.js App Router pages
-├── common/        # Shared components (Header, Footer, etc.)
-├── component/     # Reusable UI components
-├── context/       # React contexts
-├── data/          # Static data and configurations
-├── page/          # Page-specific components
-├── style/         # Component-specific styles
-├── utility/       # Helper functions
-└── test/          # Test files
-```
-
-## 🔄 Development Roadmap
-
-### ✅ Completed
-
-- [x] Consistent Link group naming (LinkGroup vs GroupLink)
-- [x] Cookie acceptance functionality
-- [x] Theme switching UI
-- [x] Contact page implementation
-- [x] Favicon integration
-- [x] Date component to show time from now like (5 days from now, 2 hours from now)
-- [x] Added storybook
-- [x] Automated release management (verify)
-
-### 🚧 In Progress
-
-- [ ] UI Rewrite
-- [ ] Workflow and Execute workflow separation
-- [ ] Enhanced Home and About pages
-- [ ] Improved Workflow UI/UX
-- [ ] Error handling and user feedback
-- [ ] Select with search for items
-- [ ] Give Material UI theme to storybook
-- [ ] Added faker
-
-### 📋 Planned Features
-
-- [ ] Command documentation blog
-- [ ] Admin panel enhancements
-- [ ] React state management refactoring
-- [ ] Node validation system
-- [ ] Enhanced multiselect component
-- [ ] Framer Motion animations
-- [ ] Blog sub-navigation
-- [ ] Production API integration
-- [ ] Sitemap.xml generation
-- [ ] 100% test confidence (Not ready for all screen)
-
-## 💡 Feature Ideas
-
-- Team members showcase
-- Enhanced workflow visualization
-- Real-time collaboration features
-
-## 📝 Todo
-
-- [ ] NodeForm component improvements (`src/page/AdminWorkflowId/Common/NodeForm/NodeForm.component.tsx`)
-- [ ] ViewNode component improvements (`src/page/AdminWorkflowId/Nodes/Node/ViewNode/ViewNode.component.tsx`)
-- [ ] WorkflowNodeDetail component improvements (`src/page/AdminWorkflowExecuteId/SelectedWorkflow/WorkflowNodeDetail/WorkflowNodeDetail.component.tsx`)
-
-## 🛠️ Development Commands
-
-### Git Operations
-
-Clean up remote branches:
-
-```bash
-git remote update origin --prune
-```
-
-Remove local branches (except current):
-
-```bash
-git branch | grep -v "$(git branch --show-current)" | xargs git branch -D
-```
-
-### Code Quality
-
-ESLint with Copilot debugging:
-
-```bash
-copilot-debug npm run eslint:fix
-```
-
-### K3S Development (Windows)
-
-Start K3S cluster:
-
-```bash
-wsl -d myk3s
-openrc default
-kubectl get nodes
-```
-
-Quick start:
-
-```bash
-wsl -d myk3s openrc default
-```
-
-## 🔗 Useful Resources
-
-- [ReactFlow Documentation](https://reactflow.dev/components/templates/workflow-editor) - Workflow editor implementation
-- [K3S Windows Setup](https://mrtn.me/autocloud/main/howtos/k3s-windows-install/) - Kubernetes development environment
-- [SonarCloud Analysis](https://sonarcloud.io/project/overview?id=vimalmenon_vimalmenon.github.io) - Code quality metrics
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📧 Contact
-
-**Vimal Menon**
-
-- Website: [vimalmenon.com](https://vimalmenon.com)
-- GitHub: [@vimalmenon](https://github.com/vimalmenon)
-
----
-
-<p align="center">
-  Built with ❤️ using Next.js and TypeScript
-</p>
+- `next.config.ts` pins `images: { unoptimized: true }`. A static export has no image
+  optimiser, so without it `next/image` emits `/_next/image/?url=…` srcsets that 404.
+- `src/components/partials/Header`, `src/components/partials/Footer` and the
+  `@components` barrels around them are the pre-shell implementations. Nothing renders
+  them — `src/layouts/MainLayout` renders `@repo/shell`. Delete when convenient.
+- Tailwind's shared base is imported by relative path
+  (`../../../../packages/theme/base.css`); Tailwind 4 will not resolve it as a package
+  subpath.

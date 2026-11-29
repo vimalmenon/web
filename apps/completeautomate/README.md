@@ -1,111 +1,85 @@
-# [Complete Automate](https://completeautomate.com)
+# apps/completeautomate — completeautomate.com
 
-AI automation consulting website — built with Next.js 16, React 19, Tailwind 4, TypeScript.
+AI workflow automation consultancy site. Next.js 16.2 (App Router,
+`output: 'export'`), React 19, Tailwind 4, TypeScript, Sora + IBM Plex Mono.
 
----
+Part of the [`vimalmenon/web`](../../README.md) monorepo. It shares the header, footer,
+layout and SEO helpers with vimalmenon.com through `@repo/shell`; its own palette,
+logo, information architecture and Google Analytics stay local to this app.
 
-## Current Status
+## Run it
 
-| Area | Status | Notes |
-|------|--------|-------|
-| Home Page | ✅ Complete | Hero, services, testimonial, CTA |
-| Header & Navigation | ✅ Complete | Sticky, responsive, theme toggle |
-| Footer | ✅ Complete | Social links, email, copyright, nav |
-| Blog Pages | ✅ Complete | Collection-based layout with sidebar |
-| Video Watch Pages | ✅ Complete | Dedicated `/videos/<slug>/` for Google video indexing |
-| Admin Dashboard | ✅ Complete | Jobs, prompts, YouTube sections |
-| TypeScript Types | ✅ Complete | Full type definitions |
-| API Layer | ✅ Complete | Jobs, prompts, YouTube, health, sync |
-| Google Analytics | ✅ Complete | GA4 via @next/third-parties |
-| Light/Dark Theme | ✅ Complete | next-themes integration |
-| Static Export | ✅ Complete | next.config.js configured |
-| ESLint + Prettier | ✅ Complete | Code quality tooling |
-| CI/CD Workflow | ✅ Complete | Build, deploy, release via GitHub Actions |
-
----
-
-## Quick Commands
+From the repo root — the workspace owns the install:
 
 ```bash
-npm run dev       # Start dev server
-npm run build     # Static export build
-npm run start     # Serve built site
-npm run eslint    # Run ESLint
-npm run tsc       # TypeScript check
+npm install
+npm run dev:completeautomate      # http://localhost:3000
+npm run build:completeautomate    # emits apps/completeautomate/out
+npm run eslint -w @repo/completeautomate
+npm run tsc -w @repo/completeautomate
 ```
 
----
+## Where the site's identity lives
 
-## Tech Stack
+`src/site.config.tsx` — brand (logo mark + wordmark + tagline), navigation including
+the Blogs dropdown, footer columns (Company / Legal), social links, contact address,
+canonical URL and description.
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 16.2.6 |
-| UI Library | React 19.2.6 |
-| Styling | Tailwind CSS v4 |
-| Language | TypeScript v6 |
-| Fonts | Sora + IBM Plex Mono |
-| Icons | Lucide React |
-| Charts | Recharts |
-| Theme | next-themes |
-| Dialog | Radix UI Dialog |
-| Dropdown | Radix UI Dropdown Menu |
-| Data Fetching | TanStack React Query |
-| Analytics | Google Analytics GA4 |
-| Export | Static (`next export`) |
+## Routes
 
----
+`/` · `/services/` · `/about/` · `/contact/` · `/blogs/` · `/blogs/<slug>/` ·
+`/videos/<slug>/` · `/changelog/` · `/privacy/` · `/terms/` · `/login/` ·
+`/auth/callback/` · `/sitemap.xml`
 
-## Links
+## Deploy
 
-- [Live Site](https://completeautomate.com)
-- [YouTube](https://youtube.com/@real_vimal_menon)
-- [GitHub](https://github.com/vimalmenon/completeautomate.github.io)
+`vimalmenon/web` builds `out/` on every push to `main` and pushes it to the `deploy`
+branch of `vimalmenon/completeautomate.github.io`, which Pages serves at
+`completeautomate.com`. `.nojekyll` in `public/` is required — without it Pages runs
+Jekyll and drops `_next/`.
 
----
+The build workflow inside `vimalmenon/completeautomate.github.io` is disabled; the
+source of truth is the monorepo.
 
-## Video System
+## Tech
+
+Tailwind 4 · next-themes · Radix Dialog/DropdownMenu · TanStack React Query ·
+Recharts · react-markdown + remark-gfm · AWS Amplify · GA4 via `@next/third-parties`
+
+## Video system
 
 Blog entries with a `youtubeId` field get two representations:
 
-- **Blog pages** (`/blogs/<slug>/`) — text-first article with an embedded video above the fold.
-  Includes a "Open in video player" link to the watch page.
-- **Video watch pages** (`/videos/<slug>/`) — video-first destination designed for Google's video
-  indexing. No sidebar, no blog navigation — just the player, title, and a link to read the full
-  article.
+- **Blog pages** (`/blogs/<slug>/`) — text-first article with the video above the fold
+  and an "Open in video player" link.
+- **Video watch pages** (`/videos/<slug>/`) — video-first, no sidebar and no blog
+  navigation, built for Google's video indexing.
 
-### Google Video Indexing
+The watch pages exist to clear two indexing blockers: *video outside the viewport* (the
+player is the first element) and *video isn't on a watch page* (`VideoObject` as the
+primary schema entity, video dominant, no competing navigation).
 
-The watch pages address two common indexing blockers:
-
-1. **"Video outside the viewport"** — The video is the first element on the page, well above the
-   fold.
-2. **"Video isn't on a watch page"** — The page uses `@type: VideoObject` as the primary schema
-   entity, with the video as the dominant visual element and no competing navigation.
-
-### Creating a Video Entry
-
-Add `youtubeId` and `uploadDate` to an `IBlogEntry` in `src/data/blogs.ts`. Both the blog page and
-the watch page are generated automatically via `generateStaticParams`.
+Add `youtubeId` and `uploadDate` to an `IBlogEntry` in `src/data/blogs.ts` — both pages
+generate via `generateStaticParams`:
 
 ```typescript
 {
-  // ... other fields ...
-  youtubeId: 'd4j2OTJdO94',     // YouTube video ID (required for video pages)
-  uploadDate: '2026-04-01T00:00:00+08:00', // ISO date (recommended for schema)
+  youtubeId: 'd4j2OTJdO94',                // YouTube video ID (required for the watch page)
+  uploadDate: '2026-04-01T00:00:00+08:00',  // ISO date, used in the schema
 }
 ```
 
-### Related Files
-
 | File | Purpose |
-|------|---------|
-| `src/app/videos/[slug]/page.tsx` | Video watch page route |
-| `src/app/blogs/[slug]/page.tsx` | Blog page with embedded video + cross-link |
-| `src/app/sitemap.ts` | Sitemap includes both blog and video routes |
-| `src/data/blogs.ts` | Data source — `youtubeId` and `uploadDate` fields |
-| `docs/stories/video-watch-pages.md` | Design rationale and first-principles story |
+|---|---|
+| `src/app/videos/[slug]/page.tsx` | video watch page route |
+| `src/app/blogs/[slug]/page.tsx` | blog page with embedded video + cross-link |
+| `src/app/sitemap.ts` | includes both blog and video routes |
+| `src/data/blogs.ts` | `youtubeId` / `uploadDate` fields |
+| `docs/stories/video-watch-pages.md` | design rationale |
 
----
+## Notes
 
-**Version:** v0.0.1
+- `next.config.ts` pins `images: { unoptimized: true }` — static export, no optimiser.
+- `src/common/Header` and `src/common/Footer` are the pre-shell implementations and are
+  no longer rendered (`app/layout.tsx` renders `@repo/shell`). Delete when convenient.
+- The `prebuild` script writes `public/version.json` from `package.json` on every build.
