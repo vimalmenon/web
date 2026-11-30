@@ -3,8 +3,9 @@
   "version": "0.0.01",
   "private": true,
   "scripts": {
+    "predev": "node scripts/version.mjs",
     "dev": "next dev",
-    "prebuild": "node -e \"const p=require('./package.json'); require('fs').writeFileSync('public/version.json',JSON.stringify({version:p.version,project:'completeautomate.github.io',updatedAt:new Date().toISOString().split('T')[0]},null,2)+'\\n')\"",
+    "prebuild": "node scripts/version.mjs",
     "build": "next build",
     "start": "next start",
     "eslint": "npx eslint --max-warnings 5",

@@ -3,7 +3,9 @@
   "version": "0.0.39",
   "private": true,
   "scripts": {
+    "predev": "node scripts/version.mjs",
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/version.mjs",
     "build": "next build",
     "start": "npx serve@latest out",
     "lint": "next lint",

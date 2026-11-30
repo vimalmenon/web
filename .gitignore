@@ -12,3 +12,6 @@ next-env.d.ts
 # local deploy keys — never commit
 .keys/
 !packages/**/node_modules
+
+# generated at build time by scripts/version.mjs / the app's prebuild step
+apps/*/public/version.json
