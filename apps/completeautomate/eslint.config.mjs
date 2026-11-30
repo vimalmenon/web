@@ -5,10 +5,26 @@ import pluginImport from 'eslint-plugin-import';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import pluginReact from 'eslint-plugin-react';
 import sort from 'eslint-plugin-sort';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
+  {
+    // Node build scripts (scripts/*.mjs) run outside the app, so they need Node
+    // globals, are allowed to log progress, and are plain JS — no return types.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      'no-console': 'off',
+      'sort/object-properties': 'off',
+    },
+  },
   { files: ['**/*.{mjs,ts,tsx}'] },
   {
     languageOptions: {
@@ -157,6 +173,23 @@ export default [
       'react-hooks/exhaustive-deps': 'off',
       // Disable sort/imports to avoid conflicts with import/order
       'sort/imports': 'off',
+    },
+  },
+  {
+    // Node build scripts (scripts/*.mjs) run outside the app, so they need Node
+    // globals, are allowed to log progress, and are plain JS — no return types.
+    // Must come last: in flat config the final matching config wins, and the
+    // global rule blocks above would otherwise override these.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      'no-console': 'off',
+      'sort/object-properties': 'off',
     },
   },
 ];

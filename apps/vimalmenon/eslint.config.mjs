@@ -11,6 +11,21 @@ import tseslint from 'typescript-eslint';
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
+  {
+    // Node build scripts (scripts/*.mjs) run outside the app, so they need Node
+    // globals, are allowed to log progress, and are plain JS — no return types.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      'no-console': 'off',
+      'sort/object-properties': 'off',
+    },
+  },
   { files: ['**/*.{mjs,ts,tsx}'] },
   {
     languageOptions: {
@@ -189,4 +204,21 @@ export default [
     },
   },
   ...storybook.configs['flat/recommended'],
+  {
+    // Node build scripts (scripts/*.mjs) run outside the app, so they need Node
+    // globals, are allowed to log progress, and are plain JS — no return types.
+    // Must come last: in flat config the final matching config wins, and the
+    // global rule blocks above would otherwise override these.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      'no-console': 'off',
+      'sort/object-properties': 'off',
+    },
+  },
 ];
