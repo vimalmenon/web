@@ -60,13 +60,33 @@ change to pick up the shell.
 ## Visual regression tests
 
 Playwright captures full-page screenshots of both built homepages and compares them
-with the committed baselines in `tests/visual/homepage.spec.ts-snapshots/`. The
-screenshots use Chromium on macOS to keep rendering consistent with CI.
+with the committed baselines in `tests/visual/homepage.spec.ts-snapshots/`.
+
+**A baseline is only valid on the machine that produced it.** CI runs these on
+`ubuntu-latest`, and the committed `-linux` baselines were generated on that same
+image by the `Visual baselines` workflow. An arm64 laptop renders the same page about
+1000 pixels differently, and the original macOS baseline differed by about 5500 pixels
+on the runner — which is why the job no longer runs on macOS. A local failure on a
+different architecture is rendering noise, not a regression.
+
+The comparison allows 200 pixels (`maxDiffPixels`, absolute — a ratio is meaningless
+on a full-page screenshot). A renamed nav item moves about 800 pixels, so real edits
+still fail.
 
 ```bash
 npx playwright install chromium # First run only
 npm run test:visual          # Build both sites, then compare screenshots
 npm run test:visual:update   # Build both sites and intentionally update baselines
+```
+
+After an intentional visual change, regenerate the baselines **on the runner** and
+commit the artifact — updating them locally on a different architecture will just move
+the failure into CI:
+
+```bash
+gh workflow run "Visual baselines" --repo vimalmenon/web
+gh run download <run-id> --repo vimalmenon/web -n visual-baselines -D /tmp/baselines
+cp /tmp/baselines/*-linux.png tests/visual/homepage.spec.ts-snapshots/
 ```
 
 Review screenshot changes before committing updated baselines. The normal test
