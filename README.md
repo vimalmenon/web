@@ -34,6 +34,13 @@ this repo ──build──▶ apps/x/out ──push (deploy key)──▶ site 
 Secrets required here: `VIMALMENON_DEPLOY_KEY`, `COMPLETEAAUTOMATE_DEPLOY_KEY` — the
 private halves of the write deploy keys registered on those two repos.
 
+**Publishing only happens after CI passes.** Deploy triggers on the `CI` workflow
+completing, and its job condition requires `workflow_run.conclusion == 'success'`, so a
+red build leaves the last good deploy serving. Before this, both workflows listened to
+`push` and raced — on four commits the CI run failed while the deploy published anyway.
+`workflow_dispatch` still bypasses the gate on purpose, so a manual re-publish needs no
+new commit.
+
 **`.nojekyll` in each app's `public/` is load-bearing.** Branch-served Pages runs the
 content through Jekyll by default, which silently drops `_next/`; the site then returns
 200 with no CSS or JS. It is in both apps on purpose.
