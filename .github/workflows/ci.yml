@@ -28,7 +28,10 @@ jobs:
         run: npm run build -w @repo/${{ matrix.app }}
 
   visual:
-    runs-on: macos-15-intel
+    # linux, because the committed baselines are the linux ones: a screenshot
+    # baseline generated on a different machine cannot gate another machine
+    # (the darwin baseline gave "5570 pixels are different" on the macOS runner).
+    runs-on: ubuntu-latest
     needs: verify
     steps:
       - uses: actions/checkout@v4

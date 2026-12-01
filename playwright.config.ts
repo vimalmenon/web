@@ -15,6 +15,10 @@ if (process.env.VISUAL_APP && selectedApps.length === 0) {
 
 export default defineConfig({
   testDir: "./tests/visual",
+  // A ratio is the wrong unit here: these are full-page screenshots, so 0.2% is
+  // over ten thousand pixels and would hide a changed heading. An absolute
+  // budget absorbs antialiasing noise while still failing on real edits.
+  expect: { toHaveScreenshot: { maxDiffPixels: 200 } },
   use: {
     browserName: "chromium",
     colorScheme: "light",
