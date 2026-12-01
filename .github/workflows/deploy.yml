@@ -5,9 +5,16 @@ name: Deploy sites
 # 20-line workflow that hands the branch to actions/deploy-pages. A repo can only
 # own one custom domain, which is why the publish target has to be the site repo
 # and not this one.
+#
+# Triggered by CI *completing successfully*, not by the push itself. Previously
+# both workflows listened to `push`, so they raced: on 0830811, 1d821be, e6c8b22
+# and f3ca1f4 the CI run failed while this one published the same commit anyway.
+# Now a red CI run means nothing is published, and the last good build stays live.
 
 on:
-  push:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -19,11 +26,14 @@ on:
         options: ['', vimalmenon, completeautomate]
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ github.event.workflow_run.head_branch || github.ref }}
   cancel-in-progress: false
 
 jobs:
   deploy:
+    # workflow_dispatch bypasses the gate on purpose — that is the manual lever for
+    # re-publishing without a new commit.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -37,6 +47,10 @@ jobs:
             secret: COMPLETEAAUTOMATE_DEPLOY_KEY
     steps:
       - uses: actions/checkout@v4
+        with:
+          # On workflow_run, github.sha is the default branch head, not the commit CI
+          # validated — check out the commit that actually passed.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
@@ -77,5 +91,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "no changes to publish"; exit 0; fi
-          git commit -q -m "deploy: ${{ matrix.app }} from ${{ github.repository }}@${{ github.sha }}"
+          git commit -q -m "deploy: ${{ matrix.app }} from ${{ github.repository }}@${{ github.event.workflow_run.head_sha || github.sha }}"
           git push -q origin deploy
