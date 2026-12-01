@@ -27,7 +27,7 @@ export default defineConfig({
   webServer: selectedApps.map(({ name, port }) => {
     const serverPort = process.env.VISUAL_APP ? 4173 : port;
     return {
-      command: `python3 -m http.server ${serverPort} --directory apps/${name}/out`,
+      command: `node scripts/serve-export.mjs ${name} ${serverPort}`,
       reuseExistingServer: !process.env.CI,
       stdout: "ignore",
       url: `http://127.0.0.1:${serverPort}/`,
