@@ -1,0 +1,43 @@
+name: Visual baselines
+
+# Screenshot baselines are only valid on the image that produced them. Regenerate
+# them here rather than on a laptop, then commit the artifact:
+#
+#   gh workflow run "Visual baselines" --repo vimalmenon/web
+#   gh run download <run-id> --repo vimalmenon/web -n visual-baselines -D /tmp/baselines
+#   cp /tmp/baselines/*.png tests/visual/homepage.spec.ts-snapshots/
+#
+# Run this after any intentional visual change, otherwise CI fails on a diff that
+# is correct but unrecorded.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build both static sites
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install chromium
+
+      - name: Write the baselines
+        run: npx playwright test --update-snapshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: tests/visual/homepage.spec.ts-snapshots/*.png
+          if-no-files-found: error
+          retention-days: 7
