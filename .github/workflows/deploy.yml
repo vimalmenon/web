@@ -44,10 +44,16 @@ jobs:
           node-version: 26
           cache: npm
 
-      - name: Build ${{ matrix.app }}
+      - name: Verify ${{ matrix.app }} before publishing
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
         run: |
           npm ci
+          npm run eslint -w @repo/${{ matrix.app }}
+          npm run tsc -w @repo/${{ matrix.app }}
+
+      - name: Build ${{ matrix.app }}
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
+        run: |
           npm run build -w @repo/${{ matrix.app }}
 
       - name: Publish ${{ matrix.app }} to ${{ matrix.repo }}
