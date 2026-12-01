@@ -13,7 +13,10 @@
     "dev:vimalmenon": "npm run dev -w @repo/vimalmenon",
     "dev:completeautomate": "npm run dev -w @repo/completeautomate",
     "lint": "npm run eslint -w @repo/vimalmenon && npm run eslint -w @repo/completeautomate",
-    "tsc": "npm run tsc -w @repo/vimalmenon && npm run tsc -w @repo/completeautomate"
+    "tsc": "npm run tsc -w @repo/vimalmenon && npm run tsc -w @repo/completeautomate",
+    "test:visual": "npm run build && playwright test",
+    "test:visual:update": "npm run build && playwright test --update-snapshots",
+    "test:visual:ci": "playwright test"
   },
   "engines": {
     "node": ">=22"

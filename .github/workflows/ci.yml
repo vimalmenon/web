@@ -26,3 +26,20 @@ jobs:
         run: npm run tsc -w @repo/${{ matrix.app }}
       - name: Build ${{ matrix.app }}
         run: npm run build -w @repo/${{ matrix.app }}
+
+  visual:
+    runs-on: macos-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build both static sites
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Compare homepage screenshots
+        run: npm run test:visual:ci
