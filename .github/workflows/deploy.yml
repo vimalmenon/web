@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
 
       - name: Build ${{ matrix.app }}
