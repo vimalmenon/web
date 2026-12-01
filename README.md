@@ -26,9 +26,9 @@ no PAT, nothing broad stored anywhere.
 this repo ──build──▶ apps/x/out ──push (deploy key)──▶ site repo:deploy ──▶ Pages
 ```
 
-| site | source app | Pages host (serves its `deploy` branch) |
-|---|---|---|
-| vimalmenon.com | `apps/vimalmenon` | `vimalmenon/vimalmenon.github.io` |
+| site                 | source app              | Pages host (serves its `deploy` branch) |
+| -------------------- | ----------------------- | --------------------------------------- |
+| vimalmenon.com       | `apps/vimalmenon`       | `vimalmenon/vimalmenon.github.io`       |
 | completeautomate.com | `apps/completeautomate` | `vimalmenon/completeautomate.github.io` |
 
 Secrets required here: `VIMALMENON_DEPLOY_KEY`, `COMPLETEAAUTOMATE_DEPLOY_KEY` — the
@@ -57,14 +57,60 @@ Per-app site identity (brand, nav, footer, canonical URL, JSON-LD person) lives
 in `apps/<app>/src/site.config.tsx`. That is the only file a new site needs to
 change to pick up the shell.
 
+## TODO
+
+Two testing gaps. Nothing exercises the built output today, and the toolchain to
+close both is already installed and unused.
+
+### 1. Browser test
+
+`playwright@1.65` is already a dependency and there is no `playwright.config.ts` —
+no test ever loads the site in a browser. Assert against the **built export**, not
+the dev server, because that is what ships:
+
+```bash
+npm run build -w @repo/vimalmenon
+npx serve apps/vimalmenon/out      # then point Playwright at it
+```
+
+Worth asserting, in this order:
+
+- both sites: `/` returns 200 and renders the shell — one `header.shell-header`, one
+  `#main-content`, one skip link
+- every local `href` on `/` resolves, so the site cannot 404 against itself
+- `/version.json` returns JSON whose `commit` matches the pushed `GITHUB_SHA`
+- `/robots.txt` does not disallow `/`, and `/sitemap.xml` parses as XML
+- no console errors and no failed network requests on load
+- `/admin` on vimalmenon carries `noindex` and, once COM-116 lands, redirects
+
+Run it in CI between the build step and the publish step, so a red test blocks a
+deploy rather than reporting after it.
+
+### 2. Snapshot test
+
+`jest`, `@testing-library/react` and `@testing-library/jest-dom` are installed,
+`jest.config.ts` and `vitest.config.ts` both exist, and `npm test` fails with
+**"No tests found"** — there are zero test files in either app.
+
+Cover the shell contract, which is the part both sites depend on:
+
+- `SiteShell` renders header, footer and main for a minimal `SiteConfig` — DOM snapshot
+- `buildMetadata()` for a given config — plain-object snapshot; this is the one that
+  catches SEO regressions such as a dropped `og:image`
+- `siteJsonLd()` for `apps/vimalmenon/src/site.config.tsx`
+- one `<head>` metadata snapshot per app
+
+Keep them narrow. A snapshot of a whole page churns on every copy edit and gets
+blindly updated, which is worse than no test.
+
 ## Docs
 
-| file | covers |
-|---|---|
-| [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md) | portfolio routes, deploy target, CV build |
-| [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech |
-| [`packages/shell/README.md`](packages/shell/README.md) | exported components, props contract, adding a third site |
-| [`packages/theme/README.md`](packages/theme/README.md) | shared CSS tokens and why the import is relative |
+| file                                                                 | covers                                                   |
+| -------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md)             | portfolio routes, deploy target, CV build                |
+| [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech                          |
+| [`packages/shell/README.md`](packages/shell/README.md)               | exported components, props contract, adding a third site |
+| [`packages/theme/README.md`](packages/theme/README.md)               | shared CSS tokens and why the import is relative         |
 
 ## Notes
 
