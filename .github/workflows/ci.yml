@@ -28,7 +28,7 @@ jobs:
         run: npm run build -w @repo/${{ matrix.app }}
 
   visual:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     needs: verify
     steps:
       - uses: actions/checkout@v4
@@ -41,5 +41,11 @@ jobs:
         run: npm run build
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Compare homepage screenshots
+      - name: Compare Vimal Menon homepage screenshot
         run: npm run test:visual:ci
+        env:
+          VISUAL_APP: vimalmenon
+      - name: Compare Complete Automate homepage screenshot
+        run: npm run test:visual:ci
+        env:
+          VISUAL_APP: completeautomate

@@ -1,13 +1,19 @@
 import { expect, test } from "playwright/test";
 
 const apps = [
-  { name: "vimalmenon", url: "http://127.0.0.1:4173/" },
-  { name: "completeautomate", url: "http://127.0.0.1:4174/" },
+  { name: "vimalmenon", port: 4173 },
+  { name: "completeautomate", port: 4174 },
 ];
 
 for (const app of apps) {
   test(`${app.name} homepage matches its screenshot`, async ({ page }) => {
-    const response = await page.goto(app.url);
+    test.skip(
+      Boolean(process.env.VISUAL_APP) && process.env.VISUAL_APP !== app.name,
+    );
+
+    const port = process.env.VISUAL_APP ? 4173 : app.port;
+    const url = `http://127.0.0.1:${port}/`;
+    const response = await page.goto(url);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
