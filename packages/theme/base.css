@@ -9,6 +9,13 @@
   --color-muted-foreground: rgb(var(--muted-foreground, var(--muted)));
   --color-card: rgb(var(--card, var(--surface)));
   --color-ring: rgb(var(--ring, var(--primary)));
+
+  /* Overlay surfaces. A site whose palette predates popover/accent-foreground
+     was silently rendering `bg-popover text-popover-foreground` with no rule at
+     all — a menu with a transparent background, which reads as a broken control
+     rather than a missing token. */
+  --color-popover: rgb(var(--popover, var(--surface)));
+  --color-popover-foreground: rgb(var(--popover-foreground, var(--foreground)));
 }
 
 /* The shell is markup-agnostic about animation libraries: headers slide in with

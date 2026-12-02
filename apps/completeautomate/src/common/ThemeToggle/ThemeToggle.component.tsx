@@ -44,7 +44,7 @@ export const ThemeToggle: React.FC = (): JSX.Element => {
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
-          className="z-50 w-56 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+          className="z-50 w-56 overflow-hidden rounded-md border border-border/60 bg-popover p-1 text-popover-foreground shadow-md"
           sideOffset={4}
         >
           <DropdownMenu.Label className="px-2 py-1.5 text-sm font-semibold">
@@ -57,7 +57,7 @@ export const ThemeToggle: React.FC = (): JSX.Element => {
           </DropdownMenu.Label>
           {options.map(({ Icon, label, value }) => (
             <DropdownMenu.Item
-              className="relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm select-none outline-hidden focus:bg-accent focus:text-accent-foreground"
+              className="relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm select-none outline-hidden focus:bg-foreground/5"
               key={value}
               onSelect={(): void => setTheme(value)}
             >
