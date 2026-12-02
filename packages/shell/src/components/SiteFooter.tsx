@@ -15,8 +15,8 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
 }) => (
   <footer className="border-t border-border/60 bg-background/80">
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
-        <div>
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="md:col-span-2">
           <Logo brand={brand} />
           {contactHref ? (
             <a className="mt-3 inline-block text-sm text-muted-foreground hover:text-primary" href={contactHref}>
