@@ -9,6 +9,9 @@ name: Admin image
 #
 # The tag is the commit SHA and nothing else. homelab-army pins an exact tag, and
 # a moving `latest` makes a rollback impossible to reason about.
+#
+# This build takes no secret: the Hestia API key is injected at container start by
+# the nginx config, not baked into the bundle.
 
 on:
   push:
@@ -45,8 +48,6 @@ jobs:
           context: .
           file: apps/admin/Dockerfile
           push: true
-          build-args: |
-            VITE_HESTIA_API_KEY=${{ secrets.HESTIA_API_KEY }}
           tags: ghcr.io/vimalmenon/web-admin:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
