@@ -2,10 +2,13 @@ name: Admin image
 
 # Builds the admin dashboard image for admin.completeautomate.com.
 #
-# The cluster is ARM64 (Raspberry Pi nodes), so the image must be arm64 or the
-# pod sits in ImagePullBackOff with "no matching manifest". The tag is the commit
-# SHA and nothing else: homelab-army pins an exact digest-able tag, and a moving
-# `latest` would make a rollback impossible to reason about.
+# The cluster is ARM64 (Raspberry Pi nodes), so this runs on GitHub's native arm64
+# runner. The first version built under QEMU on an x86 runner and was still
+# installing dependencies 35 minutes in; emulating npm ci for the MUI tree is not
+# worth the saving.
+#
+# The tag is the commit SHA and nothing else. homelab-army pins an exact tag, and
+# a moving `latest` makes a rollback impossible to reason about.
 
 on:
   push:
@@ -19,15 +22,12 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
@@ -39,12 +39,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push arm64 image
+      - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/admin/Dockerfile
-          platforms: linux/arm64
           push: true
           build-args: |
             VITE_HESTIA_API_KEY=${{ secrets.HESTIA_API_KEY }}
