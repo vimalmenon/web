@@ -16,7 +16,10 @@
     "tsc": "npm run tsc -w @repo/vimalmenon && npm run tsc -w @repo/completeautomate",
     "test:visual": "npm run build && playwright test",
     "test:visual:update": "npm run build && playwright test --update-snapshots",
-    "test:visual:ci": "playwright test"
+    "test:visual:ci": "playwright test",
+    "build:admin": "npm run build -w @repo/admin",
+    "dev:admin": "npm run dev -w @repo/admin",
+    "tsc:admin": "npm run tsc -w @repo/admin"
   },
   "engines": {
     "node": ">=22"

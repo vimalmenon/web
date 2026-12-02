@@ -27,6 +27,23 @@ jobs:
       - name: Build ${{ matrix.app }}
         run: npm run build -w @repo/${{ matrix.app }}
 
+  admin:
+    # The admin dashboard (apps/admin) is a Vite SPA, not a Next export, so it has
+    # no eslint script and no visual baseline. Type-check and build are what can
+    # break here; the image build lives in admin-image.yml.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Type-check admin
+        run: npm run tsc -w @repo/admin
+      - name: Build admin
+        run: npm run build -w @repo/admin
+
   visual:
     # linux, because the committed baselines are the linux ones: a screenshot
     # baseline generated on a different machine cannot gate another machine

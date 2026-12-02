@@ -1,0 +1,53 @@
+name: Admin image
+
+# Builds the admin dashboard image for admin.completeautomate.com.
+#
+# The cluster is ARM64 (Raspberry Pi nodes), so the image must be arm64 or the
+# pod sits in ImagePullBackOff with "no matching manifest". The tag is the commit
+# SHA and nothing else: homelab-army pins an exact digest-able tag, and a moving
+# `latest` would make a rollback impossible to reason about.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/admin/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/admin-image.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push arm64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            VITE_HESTIA_API_KEY=${{ secrets.HESTIA_API_KEY }}
+          tags: ghcr.io/vimalmenon/web-admin:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
