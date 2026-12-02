@@ -45,9 +45,9 @@ export default function AuthCallbackPage(): JSX.Element {
             </p>
             <Link
               className="text-sm font-medium text-foreground underline underline-offset-2 hover:opacity-80"
-              href="/login"
+              href="/contact"
             >
-              Try again
+              Get in touch
             </Link>
           </>
         )}
