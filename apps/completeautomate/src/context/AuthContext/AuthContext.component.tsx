@@ -84,8 +84,10 @@ export const AuthContext: React.FC<{ children: React.ReactNode }> = ({ children 
     if (configured && Env.NEXT_PUBLIC_COGNITO_DOMAIN) {
       signInWithRedirect();
     } else {
-      // Auth not configured — redirect to admin directly
-      window.location.href = '/admin';
+      // Previously this sent the visitor to /admin, a route that does not exist
+      // in the export, so "sign in" landed on a 404. Until the pool exists there
+      // is nothing to sign in to, so point at the only useful page instead.
+      window.location.href = '/contact';
     }
   }, [configured]);
 
