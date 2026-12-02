@@ -29,8 +29,12 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>): JSX.E
   );
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<'div'>): JSX.Element {
-  return <h4 data-slot="card-title" className={cn('leading-none', className)} {...props} />;
+function CardTitle({
+  as: Tag = 'h3',
+  className,
+  ...props
+}: React.ComponentProps<'div'> & { as?: 'h2' | 'h3' | 'h4' }): JSX.Element {
+  return <Tag data-slot="card-title" className={cn('leading-none', className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>): JSX.Element {

@@ -11,9 +11,9 @@
 :root {
   --background: 243 247 250;
   --foreground: 15 23 42;
-  --primary: 8 145 178;
+  --primary: 14 116 144;
   --primary-light: 34 211 238;
-  --primary-dark: 14 116 144;
+  --primary-dark: 21 94 117;
   --primary-foreground: 240 249 255;
   --accent: 6 182 212;
   --accent-muted: 14 165 233;
@@ -97,8 +97,13 @@ body::after {
   background: rgb(var(--accent) / 0.12);
 }
 
-a {
-  color: inherit;
+@layer base {
+  /* Unlayered rules outrank every @layer, so this `a { color: inherit }` was
+     silently beating `text-primary-foreground` and friends on every link: a CTA
+     with bg-primary rendered #0f172a text at 3.33:1. Keep it, but inside base. */
+  a {
+    color: inherit;
+  }
 }
 
 ::selection {

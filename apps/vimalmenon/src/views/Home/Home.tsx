@@ -195,7 +195,7 @@ export const Home: React.FC = () => {
                     height={500}
                     priority
                     sizes="(max-width: 768px) 90vw, 448px"
-                    src="/profile.jpg"
+                    src="/profile.webp"
                     width={500}
                   />
                 </div>

@@ -257,7 +257,7 @@ export function Release(): JSX.Element {
 
                 <CardHeader className="space-y-4">
                   <div className="space-y-2">
-                    <CardTitle className="group-hover:text-primary transition-colors">
+                    <CardTitle as="h2" className="group-hover:text-primary transition-colors">
                       {project.name}
                     </CardTitle>
                     <CardDescription className="text-base leading-relaxed">
@@ -335,7 +335,7 @@ export function Release(): JSX.Element {
               <Github className="h-10 w-10 text-white" />
             </div>
 
-            <h3 className="text-3xl font-bold mb-4">Want to Collaborate?</h3>
+            <h2 className="text-3xl font-bold mb-4">Want to Collaborate?</h2>
             <p className="text-lg text-muted-foreground mb-8">
               I&apos;m always excited to work on new projects and collaborate with fellow
               developers. Feel free to reach out if you have an idea or want to contribute to any of

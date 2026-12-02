@@ -223,9 +223,9 @@ export default function ServicesPage(): JSX.Element {
                 className="rounded-[1.5rem] border border-border/60 bg-surface/70 p-6 text-center"
               >
                 <span className="text-3xl">{benefit.icon}</span>
-                <h3 className="mt-3 text-base font-semibold tracking-[-0.02em] text-foreground">
+                <h2 className="mt-3 text-base font-semibold tracking-[-0.02em] text-foreground">
                   {benefit.title}
-                </h3>
+                </h2>
                 <p className="mt-2 text-sm leading-6 text-muted">{benefit.description}</p>
               </div>
             ))}
