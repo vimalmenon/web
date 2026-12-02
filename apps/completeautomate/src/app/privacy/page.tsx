@@ -1,5 +1,24 @@
 import { JSX } from 'react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://completeautomate.com/privacy/',
+  },
+  description:
+    'How Complete Automate collects, uses and stores information submitted through this website.',
+  openGraph: {
+    description:
+      'How Complete Automate collects, uses and stores information submitted through this website.',
+    siteName: 'Complete Automate',
+    title: 'Privacy Policy | Complete Automate',
+    type: 'website',
+    url: 'https://completeautomate.com/privacy/',
+  },
+  title: 'Privacy Policy',
+};
+
 export default function PrivacyPolicyPage(): JSX.Element {
   return (
     <div className="px-6 py-16 sm:py-20">

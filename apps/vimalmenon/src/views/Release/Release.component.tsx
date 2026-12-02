@@ -16,6 +16,18 @@ import {
   ImageWithFallback,
 } from '@components';
 
+// `toLocaleDateString()` formats in the *runtime's* locale: the build machine
+// produced one string and the visitor's browser another, so React logged
+// "hydration failed because the server rendered text didn't match" (error #418)
+// on this page. A fixed locale and time zone make the output identical on both.
+const formatDate = (value: string): string =>
+  new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+    year: 'numeric',
+  }).format(new Date(value));
+
 export function Release(): JSX.Element {
   const projects = [
     {
@@ -286,7 +298,7 @@ export function Release(): JSX.Element {
                     </div>
                     <div className="flex items-center space-x-1">
                       <Calendar className="h-3 w-3" />
-                      <span>{new Date(project.date).toLocaleDateString()}</span>
+                      <span>{formatDate(project.date)}</span>
                     </div>
                   </div>
 

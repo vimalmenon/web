@@ -34,7 +34,7 @@ export default function LoginPage(): JSX.Element {
         </button>
 
         {!configured && (
-          <p className="mt-4 text-xs text-amber-600 dark:text-amber-400">
+          <p className="mt-4 text-xs text-amber-700 dark:text-amber-400">
             Cognito not configured — admin is open (no auth).
           </p>
         )}

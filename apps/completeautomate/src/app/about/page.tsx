@@ -1,5 +1,7 @@
 import { JSX } from 'react';
 
+import type { Metadata } from 'next';
+
 import Link from 'next/link';
 
 const values = [
@@ -22,6 +24,23 @@ const values = [
     title: 'Human-Centered',
   },
 ];
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://completeautomate.com/about/',
+  },
+  description:
+    'Who builds Complete Automate, how we work, and the principles behind the AI automation systems we deploy for small business operations.',
+  openGraph: {
+    description:
+      'Who builds Complete Automate, how we work, and the principles behind the AI automation systems we deploy for small business operations.',
+    siteName: 'Complete Automate',
+    title: 'About | Complete Automate',
+    type: 'website',
+    url: 'https://completeautomate.com/about/',
+  },
+  title: 'About',
+};
 
 export default function AboutPage(): JSX.Element {
   return (

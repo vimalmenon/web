@@ -1,5 +1,22 @@
 import { JSX } from 'react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://completeautomate.com/terms/',
+  },
+  description: 'The terms that apply when you use the Complete Automate website and services.',
+  openGraph: {
+    description: 'The terms that apply when you use the Complete Automate website and services.',
+    siteName: 'Complete Automate',
+    title: 'Terms of Service | Complete Automate',
+    type: 'website',
+    url: 'https://completeautomate.com/terms/',
+  },
+  title: 'Terms of Service',
+};
+
 export default function TermsPage(): JSX.Element {
   return (
     <div className="px-6 py-16 sm:py-20">
