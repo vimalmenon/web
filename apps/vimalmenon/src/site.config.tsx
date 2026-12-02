@@ -99,6 +99,6 @@ export const footerProps: SiteFooterProps = {
   columns,
   contactHref: 'mailto:realvimalmenon@proton.me',
   contactLabel: 'realvimalmenon@proton.me',
-  copyright: `© ${new Date().getFullYear()} Vimal Menon. Built with Next.js · deployed from vimalmenon/web.`,
+  copyright: `© ${new Date().getFullYear()} Vimal Menon. All rights reserved.`,
   social,
 };
