@@ -1,5 +1,10 @@
 /* styles/globals.css */
 @import 'tailwindcss';
+
+/* Tailwind v4 only scans the app's own tree by default, so utilities used solely by
+   the shared shell were missing from this site's CSS and rendered unstyled. */
+@source '../../../../packages/shell/src';
+@source '../../../../packages/theme';
 @import '../../../../packages/theme/base.css';
 
 @theme {

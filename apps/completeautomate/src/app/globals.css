@@ -1,4 +1,10 @@
 @import "tailwindcss";
+
+/* Tailwind v4 only scans the app's own tree by default, so utilities used solely by
+   the shared shell were missing from this site's CSS: the header lost h-16 and
+   lg:px-8 (36px tall instead of 64) and the desktop nav never un-hid. */
+@source "../../../../packages/shell/src";
+@source "../../../../packages/theme";
 @import '../../../../packages/theme/base.css';
 @plugin "@tailwindcss/typography";
 
