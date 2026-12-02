@@ -88,6 +88,7 @@ const columns: FooterColumn[] = [
     links: [
       { href: 'https://github.com/vimalmenon', label: 'GitHub' },
       { href: 'https://www.linkedin.com/in/real-vimal-menon/', label: 'LinkedIn' },
+      { href: 'https://completeautomate.com/', label: 'Complete Automate' },
       { href: '/vimal-menon.pdf', label: 'Resume' },
     ],
     title: 'Elsewhere',
