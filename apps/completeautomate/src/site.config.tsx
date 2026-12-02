@@ -1,4 +1,3 @@
-import { Logo } from '@common';
 import { HeaderNavigation } from '@data';
 import type {
   Brand,
@@ -30,9 +29,8 @@ export const site: SiteConfig = {
 };
 
 const brand: Brand = {
-  logo: <Logo size={36} />,
+  initials: 'CA',
   name: 'CompleteAutomate',
-  tagline: 'AI-Powered Automation',
 };
 
 const toNavItems = (
