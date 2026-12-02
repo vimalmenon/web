@@ -16,7 +16,7 @@ export const SiteShell: React.FC<SiteShellProps> = ({
     </a>
     <SiteHeader {...header} />
     {beforeMain}
-    <main className="flex-1" id="main-content">
+    <main className="flex-1 overflow-x-clip" id="main-content">
       {children}
     </main>
     <SiteFooter {...footer} />
