@@ -1,14 +1,15 @@
 import type { ViewState } from './types';
 
-export const API_BASE = 'https://hestia.completeautomate.com';
+/**
+ * The backend, reached same-origin. nginx proxies /admin-api/ to Hestia and adds
+ * the API key on the server side (see nginx.conf.template), so no credential is
+ * shipped to the browser and there is no cross-origin request to authorise.
+ */
+export const API_BASE = '/admin-api';
 
-/** API key injected at build time. Set via VITE_HESTIA_API_KEY env var. */
-const API_KEY = import.meta.env.VITE_HESTIA_API_KEY as string | undefined;
-
-/** Build headers with Content-Type and optional API key for Hestia auth. */
+/** Build headers for a Hestia request. */
 export function apiHeaders(extra?: Record<string, string>): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (API_KEY) headers['X-API-Key'] = API_KEY;
   if (extra) Object.assign(headers, extra);
   return headers;
 }

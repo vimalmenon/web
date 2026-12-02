@@ -1,7 +1,7 @@
 # The admin dashboard, built from this monorepo and served by nginx in k8s.
 #
-# Build context is the repo root:
-#   docker build -f apps/admin/Dockerfile --build-arg VITE_HESTIA_API_KEY=... -t admin .
+# Build context is the repo root, and it takes no secret:
+#   docker build -f apps/admin/Dockerfile -t admin .
 #
 # Only this workspace's dependencies are installed, so the image carries none of
 # the Next.js apps.
@@ -16,18 +16,16 @@ RUN npm ci --workspace @repo/admin --include-workspace-root=false --no-audit --n
 
 COPY apps/admin/ apps/admin/
 
-# Baked into the bundle at build time, as the previous image did. The dashboard
-# calls hestia.completeautomate.com cross-origin, so an ingress cannot inject the
-# key unless the API first moves behind a non-colliding path prefix (the SPA owns
-# /portfolio, /leads and /messages itself).
-ARG VITE_HESTIA_API_KEY
-ENV VITE_HESTIA_API_KEY=$VITE_HESTIA_API_KEY
-
+# No build-time secret. The Hestia API key is injected at runtime by the nginx
+# config rendered from nginx.conf.template, so it never reaches the bundle and the
+# image can be published without leaking anything.
 RUN npm run build --workspace @repo/admin
 
 FROM nginx:alpine
 
-COPY apps/admin/nginx.conf /etc/nginx/conf.d/default.conf
+# The nginx image renders /etc/nginx/templates/*.template into conf.d at start,
+# substituting environment variables (HESTIA_API_KEY, HESTIA_UPSTREAM).
+COPY apps/admin/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /repo/apps/admin/dist /usr/share/nginx/html
 
 EXPOSE 80
