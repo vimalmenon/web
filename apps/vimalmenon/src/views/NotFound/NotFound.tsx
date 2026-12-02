@@ -64,7 +64,7 @@ export const NotFound: React.FC = () => (
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/blog">
+            <Link href="/blogs">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Browse Blog
             </Link>
@@ -80,7 +80,7 @@ export const NotFound: React.FC = () => (
         >
           <p className="text-sm text-muted-foreground mb-4">You might be looking for:</p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Link href="/blog">
+            <Link href="/blogs">
               <Button variant="link" size="sm">
                 Blog Posts
               </Button>

@@ -27,9 +27,74 @@ export const metadata: Metadata = {
   },
 };
 
+const SITE_URL = 'https://completeautomate.com';
+
+const allEntries = BlogCollections.flatMap((collection) => collection.entries);
+
+// A Blog node with the full post list, plus a CollectionPage that names it, is
+// what lets a crawler read the index as a blog rather than a plain page.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@id': `${SITE_URL}/blogs/`,
+      '@type': 'Blog',
+      blogPost: allEntries.map((entry) => ({
+        '@type': 'BlogPosting',
+        datePublished: entry.publishedAt,
+        description: entry.description,
+        headline: entry.title,
+        image: `${SITE_URL}/og/${entry.id}.png`,
+        url: `${SITE_URL}/blogs/${entry.id}/`,
+      })),
+      description:
+        'Guides on AI workflow automation for small business, AI terms explained, and AI systems design.',
+      inLanguage: 'en',
+      name: 'Complete Automate Blog',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+      url: `${SITE_URL}/blogs/`,
+    },
+    {
+      '@id': `${SITE_URL}/blogs/#webpage`,
+      '@type': 'CollectionPage',
+      about: { '@id': `${SITE_URL}/blogs/` },
+      description:
+        'Guides on AI workflow automation for small business, AI terms explained, and AI systems design.',
+      inLanguage: 'en',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      name: 'Blog — AI Automation Guides for Small Business',
+      url: `${SITE_URL}/blogs/`,
+    },
+    {
+      '@id': `${SITE_URL}/#organization`,
+      '@type': 'Organization',
+      logo: {
+        '@type': 'ImageObject',
+        height: 192,
+        url: `${SITE_URL}/favicon-192.png`,
+        width: 192,
+      },
+      name: 'Complete Automate',
+      url: `${SITE_URL}/`,
+    },
+    {
+      '@id': `${SITE_URL}/#website`,
+      '@type': 'WebSite',
+      inLanguage: 'en',
+      name: 'Complete Automate',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+      url: `${SITE_URL}/`,
+    },
+  ],
+};
+
 export default function BlogsPage(): JSX.Element {
   return (
     <div className="space-y-8">
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        type="application/ld+json"
+      />
       {BlogCollections.map((collection) => (
         <section
           key={collection.id}

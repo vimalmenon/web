@@ -62,7 +62,7 @@ export const Header = (): React.JSX.Element => {
     {
       badge: 'New',
       description: 'Articles & insights',
-      href: '/blog',
+      href: '/blogs',
       icon: BookOpen,
       name: 'Blog',
     },

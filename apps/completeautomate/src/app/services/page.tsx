@@ -298,6 +298,61 @@ export default function ServicesPage(): JSX.Element {
           </section>
         </ScrollReveal>
 
+        {/* Contextual links into the blog: a services page that only links back to
+            its own CTA leaves the guides unreachable from the page that ranks. */}
+        <ScrollReveal delay={450} duration={600}>
+          <section aria-labelledby="services-reading" className="mt-20">
+            <h2
+              className="text-2xl font-semibold tracking-[-0.04em] text-foreground"
+              id="services-reading"
+            >
+              Read before you automate
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">
+              The decisions that make or break an automation project are made before any code is
+              written. These guides cover them in order.
+            </p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {[
+                {
+                  description:
+                    'Follow one task end to end and write down where context is lost before you pick what to automate.',
+                  href: '/blogs/workflow-audit',
+                  label: 'How to audit a manual workflow before automating it',
+                },
+                {
+                  description:
+                    'Three questions that separate a process worth automating from one that needs redesign first.',
+                  href: '/blogs/automation-readiness',
+                  label: 'The readiness checklist for small teams',
+                },
+                {
+                  description:
+                    'Which steps should never be fully automatic, and where the approval gate belongs.',
+                  href: '/blogs/human-review',
+                  label: 'Where human review belongs in an automated workflow',
+                },
+                {
+                  description:
+                    'The signals that an automation is failing quietly, and what to log so you can see it.',
+                  href: '/blogs/observability',
+                  label: 'Detecting a workflow that is failing quietly',
+                },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link
+                    className="flex h-full flex-col rounded-2xl border border-border/60 bg-surface/75 p-6 transition hover:border-primary/30 hover:bg-surface"
+                    href={link.href}
+                  >
+                    <span className="text-sm font-semibold text-foreground">{link.label}</span>
+                    <span className="mt-2 text-xs leading-6 text-muted">{link.description}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </ScrollReveal>
+
         {/* FAQ Section */}
         <ScrollReveal delay={500} duration={600}>
           <section className="mt-20">
