@@ -1,0 +1,127 @@
+/** Small shared pieces so seven pages do not each invent their own chip and card. */
+
+const toneClasses = {
+  neutral: 'border-border text-muted',
+  primary: 'border-primary/40 bg-primary/5 text-primary',
+  info: 'border-accent/40 bg-accent/5 text-accent',
+  success: 'border-success/40 bg-success/5 text-success',
+  warning: 'border-warning/40 bg-warning/5 text-warning',
+  danger: 'border-danger/40 bg-danger/5 text-danger',
+} as const;
+
+export type Tone = keyof typeof toneClasses;
+
+export function Badge({
+  children,
+  tone = 'neutral',
+  className = '',
+}: {
+  children: React.ReactNode;
+  tone?: Tone;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${toneClasses[tone]} ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function Button({
+  children,
+  onClick,
+  variant = 'outline',
+  size = 'md',
+  disabled,
+  type = 'button',
+  className = '',
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  variant?: 'primary' | 'outline' | 'ghost';
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+  className?: string;
+}) {
+  const variants = {
+    primary: 'bg-primary text-primary-foreground hover:bg-primary-dark',
+    outline: 'border border-border bg-surface hover:bg-surface-muted',
+    ghost: 'hover:bg-surface-muted',
+  };
+  const sizes = { sm: 'px-2.5 py-1 text-xs', md: 'px-3 py-1.5 text-sm' };
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Card({
+  children,
+  className = '',
+  as: Tag = 'div',
+}: {
+  children: React.ReactNode;
+  className?: string;
+  as?: 'div' | 'li' | 'section' | 'article';
+}) {
+  return (
+    <Tag className={`rounded-card border border-border bg-surface p-4 ${className}`}>{children}</Tag>
+  );
+}
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+      </div>
+      {actions}
+    </div>
+  );
+}
+
+/** One way to say "this did not load", used everywhere instead of a blank screen. */
+export function ErrorNote({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+      {children}
+    </p>
+  );
+}
+
+export function EmptyNote({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="rounded-card border border-dashed border-border bg-surface p-8 text-center text-sm text-muted">
+      {children}
+    </p>
+  );
+}
+
+export function Skeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="space-y-2" aria-busy="true" aria-live="polite">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="h-10 animate-pulse rounded bg-surface-muted/70" />
+      ))}
+      <span className="sr-only">Loading</span>
+    </div>
+  );
+}

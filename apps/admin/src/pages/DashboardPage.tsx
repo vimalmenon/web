@@ -1,40 +1,34 @@
 import { useEffect, useState } from 'react';
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import CardActionArea from '@mui/material/CardActionArea';
-import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
-import Chip from '@mui/material/Chip';
-import LinearProgress from '@mui/material/LinearProgress';
-import MemoryRoundedIcon from '@mui/icons-material/MemoryRounded';
-import CircleIcon from '@mui/icons-material/Circle';
-import RouterIcon from '@mui/icons-material/Router';
-import ShieldRoundedIcon from '@mui/icons-material/ShieldRounded';
-import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
-import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
-import ApiRoundedIcon from '@mui/icons-material/ApiRounded';
-import PlayCircleRoundedIcon from '@mui/icons-material/PlayCircleRounded';
-import MonitorHeartRoundedIcon from '@mui/icons-material/MonitorHeartRounded';
-import LockRoundedIcon from '@mui/icons-material/LockRounded';
-import DnsRoundedIcon from '@mui/icons-material/DnsRounded';
-import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded';
-import WebRoundedIcon from '@mui/icons-material/WebRounded';
-import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
-import SlideshowRoundedIcon from '@mui/icons-material/SlideshowRounded';
-import AdsClickRoundedIcon from '@mui/icons-material/AdsClickRounded';
-import RouterRoundedIcon from '@mui/icons-material/RouterRounded';
-import CloudQueueRoundedIcon from '@mui/icons-material/CloudQueueRounded';
-import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
-import ComputerIcon from '@mui/icons-material/Computer';
-import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
-import TrackChangesRoundedIcon from '@mui/icons-material/TrackChangesRounded';
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Braces,
+  Cloud,
+  Globe,
+  LayoutDashboard,
+  Lock,
+  Mail,
+  MemoryStick,
+  Monitor,
+  MousePointerClick,
+  Network,
+  PlayCircle,
+  Presentation,
+  Router,
+  Server,
+  Settings,
+  Shield,
+  Target,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Badge, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 
 interface AppLink {
   name: string;
   url: string;
   description: string;
-  icon: React.ReactNode;
+  icon: LucideIcon;
   category: string;
   tags?: string[];
   internal?: boolean;
@@ -45,7 +39,7 @@ const apps: AppLink[] = [
     name: 'Admin Dashboard',
     url: 'https://admin.completeautomate.com',
     description: 'Helios admin panel — messages, leads, services',
-    icon: <DashboardRoundedIcon fontSize="large" />,
+    icon: LayoutDashboard,
     category: 'Core',
     tags: ['MUI'],
   },
@@ -53,7 +47,7 @@ const apps: AppLink[] = [
     name: 'Messages API',
     url: 'https://messages.completeautomate.com',
     description: 'Angelos — customer email / message processing endpoint',
-    icon: <EmailRoundedIcon fontSize="large" />,
+    icon: Mail,
     category: 'Core',
     tags: ['API'],
   },
@@ -61,7 +55,7 @@ const apps: AppLink[] = [
     name: 'ArgoCD',
     url: 'https://argocd.completeautomate.com',
     description: 'GitOps deployment — sync & manage all k8s apps',
-    icon: <CloudQueueRoundedIcon fontSize="large" />,
+    icon: Cloud,
     category: 'Infra',
     tags: ['GitOps'],
   },
@@ -69,7 +63,7 @@ const apps: AppLink[] = [
     name: 'Hestia API',
     url: 'https://hestia.completeautomate.com/docs',
     description: 'Backend API (FastAPI) — service health & data endpoints',
-    icon: <ApiRoundedIcon fontSize="large" />,
+    icon: Braces,
     category: 'Core',
     tags: ['Swagger', 'FastAPI'],
   },
@@ -77,7 +71,7 @@ const apps: AppLink[] = [
     name: 'Wiki',
     url: 'https://wiki.completeautomate.com',
     description: 'Athena — documentation & knowledge base',
-    icon: <MenuBookRoundedIcon fontSize="large" />,
+    icon: BookOpen,
     category: 'Core',
     tags: ['Docs'],
   },
@@ -85,7 +79,7 @@ const apps: AppLink[] = [
     name: 'Linear',
     url: 'https://linear.app',
     description: 'Issue tracking & project management',
-    icon: <TrackChangesRoundedIcon fontSize="large" />,
+    icon: Target,
     category: 'Tools',
     tags: ['Project Mgmt'],
   },
@@ -93,7 +87,7 @@ const apps: AppLink[] = [
     name: 'Complete Automate',
     url: 'https://completeautomate.com',
     description: 'Company website — marketing, services & info',
-    icon: <WebRoundedIcon fontSize="large" />,
+    icon: Globe,
     category: 'Core',
     tags: ['Website'],
   },
@@ -101,7 +95,7 @@ const apps: AppLink[] = [
     name: 'Ops (Semaphore)',
     url: 'https://ops.completeautomate.com',
     description: 'Ansible automation — run playbooks & manage infra',
-    icon: <PlayCircleRoundedIcon fontSize="large" />,
+    icon: PlayCircle,
     category: 'Infra',
     tags: ['Ansible'],
   },
@@ -109,7 +103,7 @@ const apps: AppLink[] = [
     name: 'Status',
     url: 'https://status.completeautomate.com',
     description: 'Uptime Kuma — real-time service health monitoring',
-    icon: <MonitorHeartRoundedIcon fontSize="large" />,
+    icon: Activity,
     category: 'Infra',
     tags: ['Monitoring'],
   },
@@ -117,7 +111,7 @@ const apps: AppLink[] = [
     name: 'Grafana',
     url: 'https://grafana.completeautomate.com',
     description: 'Dashboards & metrics — cluster observability & alerts',
-    icon: <BarChartRoundedIcon fontSize="large" />,
+    icon: BarChart3,
     category: 'Infra',
     tags: ['Monitoring'],
   },
@@ -125,7 +119,7 @@ const apps: AppLink[] = [
     name: 'Vault',
     url: 'https://vault.completeautomate.com',
     description: 'Vaultwarden — password & credential management',
-    icon: <LockRoundedIcon fontSize="large" />,
+    icon: Lock,
     category: 'Infra',
     tags: ['Security'],
   },
@@ -133,7 +127,7 @@ const apps: AppLink[] = [
     name: 'n8n',
     url: 'https://n8n.completeautomate.com',
     description: 'Workflow automation — connect APIs & automate tasks',
-    icon: <AccountTreeRoundedIcon fontSize="large" />,
+    icon: Network,
     category: 'Automation',
     tags: ['Workflows'],
   },
@@ -141,7 +135,7 @@ const apps: AppLink[] = [
     name: 'Homepage',
     url: 'https://homepage.completeautomate.com',
     description: 'Custom start page with bookmarks & widgets',
-    icon: <WebRoundedIcon fontSize="large" />,
+    icon: Globe,
     category: 'Other',
     tags: ['Startpage'],
   },
@@ -149,7 +143,7 @@ const apps: AppLink[] = [
     name: 'NetAlertX',
     url: 'https://netalertx.completeautomate.com',
     description: 'Network monitoring — device discovery & alerts',
-    icon: <RouterRoundedIcon fontSize="large" />,
+    icon: Router,
     category: 'Infra',
     tags: ['Network'],
   },
@@ -157,7 +151,7 @@ const apps: AppLink[] = [
     name: 'Slides',
     url: 'https://slides.completeautomate.com',
     description: 'Presentation slides & content displays',
-    icon: <SlideshowRoundedIcon fontSize="large" />,
+    icon: Presentation,
     category: 'Other',
     tags: ['Presentations'],
   },
@@ -165,7 +159,7 @@ const apps: AppLink[] = [
     name: 'Auth (Authelia)',
     url: 'https://auth.completeautomate.com',
     description: 'SSO & authentication gateway for all services',
-    icon: <ShieldRoundedIcon fontSize="large" />,
+    icon: Shield,
     category: 'Infra',
     tags: ['SSO'],
   },
@@ -173,7 +167,7 @@ const apps: AppLink[] = [
     name: 'ArgoCD CLI',
     url: 'https://argocd.completeautomate.com/settings',
     description: 'ArgoCD settings & project configuration',
-    icon: <SettingsRoundedIcon fontSize="large" />,
+    icon: Settings,
     category: 'Infra',
     tags: ['Admin'],
   },
@@ -181,7 +175,7 @@ const apps: AppLink[] = [
     name: 'Pi-hole',
     url: 'http://pihole.homelab.local/admin',
     description: 'DNS ad-blocking & network-wide blocker (LAN only)',
-    icon: <DnsRoundedIcon fontSize="large" />,
+    icon: Server,
     category: 'Infra',
     tags: ['DNS', 'LAN'],
     internal: true,
@@ -190,19 +184,20 @@ const apps: AppLink[] = [
     name: 'YouTube',
     url: 'http://youtube.homelab.local',
     description: 'Orpheus — YouTube content processing (LAN only)',
-    icon: <AdsClickRoundedIcon fontSize="large" />,
+    icon: MousePointerClick,
     category: 'Other',
     tags: ['Media', 'LAN'],
     internal: true,
   },
 ];
 
+/** Category headings keep their own accent colour, mapped from the old MUI palette keys. */
 const categoryColors: Record<string, string> = {
-  Core: 'primary.main',
-  Infra: 'warning.main',
-  Automation: 'success.main',
-  Tools: 'secondary.main',
-  Other: 'text.secondary',
+  Core: 'text-primary',
+  Infra: 'text-warning',
+  Automation: 'text-success',
+  Tools: 'text-accent',
+  Other: 'text-muted',
 };
 
 interface NodeInfo {
@@ -223,9 +218,36 @@ interface NodeInfo {
 
 const NODE_API = '/api/v1/cluster/nodes';
 
+/** Bar colour follows the old LinearProgress thresholds: >80 error, >60 warning, else primary. */
+function barTone(percent: number) {
+  return percent > 80 ? 'bg-danger' : percent > 60 ? 'bg-warning' : 'bg-primary';
+}
+
+function Meter({ label, percent, detail }: { label: string; percent: number; detail: string }) {
+  const value = Math.min(percent ?? 0, 100);
+  return (
+    <div>
+      <p className="mb-0.5 text-[11px] text-muted">{label}</p>
+      <p className="text-xs font-semibold">{percent}%</p>
+      <p className="text-[10px] text-muted">{detail}</p>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface-muted"
+      >
+        <div className={`h-full rounded-full ${barTone(percent)}`} style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
 function NodeInfoBar() {
   const [nodes, setNodes] = useState<NodeInfo[]>([]);
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch(NODE_API)
@@ -234,203 +256,142 @@ function NodeInfoBar() {
         setNodes(d.nodes || []);
         setError(false);
       })
-      .catch(() => setError(true));
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
 
-  if (error) return null;
+  const nodeList = nodes ?? [];
 
   return (
-    <Box sx={{ mb: 4 }}>
-      <Typography
-        variant="subtitle1"
-        sx={{ mb: 2, fontWeight: 600, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1 }}
-      >
-        <MemoryRoundedIcon fontSize="small" />
+    <section className="mb-8">
+      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
+        <MemoryStick aria-hidden className="h-4 w-4" />
         Cluster Nodes
-      </Typography>
-      <Grid container spacing={2}>
-        {nodes.map((node) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={node.name}>
-            <Card variant="outlined" sx={{ height: '100%' }}>
-              <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                  {node.source === 'hermes' ? (
-                    <ComputerIcon sx={{ color: 'secondary.main', fontSize: 20 }} />
-                  ) : (
-                    <RouterIcon sx={{ color: 'primary.main', fontSize: 20 }} />
-                  )}
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, flexGrow: 1 }}>
-                    {node.name}
-                  </Typography>
-                  <Chip
-                    icon={<CircleIcon sx={{ fontSize: 8, color: node.ready ? 'success.main' : 'error.main' }} />}
-                    label={node.ready ? 'Ready' : 'Not Ready'}
-                    size="small"
-                    color={node.ready ? 'success' : 'error'}
-                    variant="outlined"
-                    sx={{ height: 22, '& .MuiChip-icon': { ml: 0.5 } }}
+      </h3>
+
+      {error ? (
+        <ErrorNote>Could not load cluster nodes.</ErrorNote>
+      ) : loading ? (
+        <Skeleton rows={2} />
+      ) : nodeList.length === 0 ? (
+        <EmptyNote>No cluster nodes reported.</EmptyNote>
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {nodeList.map((node) => (
+            <li key={node.name} className="rounded-card border border-border bg-surface p-4">
+              <div className="mb-1.5 flex items-center gap-2">
+                {node.source === 'hermes' ? (
+                  <Monitor aria-hidden className="h-5 w-5 shrink-0 text-accent" />
+                ) : (
+                  <Router aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                )}
+                <h4 className="min-w-0 flex-1 truncate text-sm font-semibold">{node.name}</h4>
+                <Badge tone={node.ready ? 'success' : 'danger'}>
+                  <span
+                    aria-hidden
+                    className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${
+                      node.ready ? 'bg-success' : 'bg-danger'
+                    }`}
                   />
-                </Box>
-                <Grid container spacing={1.5} sx={{ mt: 0.5 }}>
-                  <Grid size={4}>
-                    <Box>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.3 }}>
-                        CPU
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
-                        {node.cpu_percent}%
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.65rem' }}>
-                        {node.cpu_used_m}m / {node.cpu}
-                      </Typography>
-                      <LinearProgress
-                        variant="determinate"
-                        value={Math.min(node.cpu_percent, 100)}
-                        sx={{ mt: 0.5, height: 4, borderRadius: 2 }}
-                        color={node.cpu_percent > 80 ? 'error' : node.cpu_percent > 60 ? 'warning' : 'primary'}
-                      />
-                    </Box>
-                  </Grid>
-                  <Grid size={4}>
-                    <Box>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.3 }}>
-                        Memory
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
-                        {node.memory_percent}%
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.65rem' }}>
-                        {node.memory_used} / {node.memory}
-                      </Typography>
-                      <LinearProgress
-                        variant="determinate"
-                        value={Math.min(node.memory_percent, 100)}
-                        sx={{ mt: 0.5, height: 4, borderRadius: 2 }}
-                        color={node.memory_percent > 80 ? 'error' : node.memory_percent > 60 ? 'warning' : 'primary'}
-                      />
-                    </Box>
-                  </Grid>
-                  <Grid size={4}>
-                    <Box>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 0.3 }}>
-                        Storage
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {node.storage}
-                      </Typography>
-                    </Box>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
+                  {node.ready ? 'Ready' : 'Not Ready'}
+                </Badge>
+              </div>
+
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                <Meter
+                  label="CPU"
+                  percent={node.cpu_percent}
+                  detail={`${node.cpu_used_m}m / ${node.cpu}`}
+                />
+                <Meter
+                  label="Memory"
+                  percent={node.memory_percent}
+                  detail={`${node.memory_used} / ${node.memory}`}
+                />
+                <div>
+                  <p className="mb-0.5 text-[11px] text-muted">Storage</p>
+                  <p className="text-xs font-semibold">{node.storage}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
-
 
 export function DashboardPage() {
   const categories = [...new Set(apps.map((a) => a.category))];
 
   return (
-    <Box sx={{ p: 1 }}>
+    <div>
       <NodeInfoBar />
 
-      <Typography variant="h4" sx={{ mb: 1, fontWeight: 700 }}>
-        Bookmarks
-      </Typography>
-      <Typography variant="body2" sx={{ mb: 4, color: 'text.secondary' }}>
-        Quick access to all services — click to open in a new tab
-      </Typography>
+      <PageHeader
+        title="Bookmarks"
+        description="Quick access to all services — click to open in a new tab"
+      />
 
-      {categories.map((category) => (
-        <Box key={category} sx={{ mb: 4 }}>
-          <Typography
-            variant="subtitle1"
-            sx={{
-              mb: 2,
-              fontWeight: 600,
-              color: categoryColors[category] || 'text.secondary',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            {category}
-          </Typography>
-          <Grid container spacing={2}>
-            {apps
-              .filter((a) => a.category === category)
-              .map((app) => (
-                <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={app.name}>
-                  <Card
-                    variant="outlined"
-                    sx={{
-                      height: '100%',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        borderColor: 'primary.main',
-                        boxShadow: 2,
-                        transform: 'translateY(-2px)',
-                      },
-                    }}
-                  >
-                    <CardActionArea
-                      href={app.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={{ height: '100%', p: 1.5 }}
-                    >
-                      <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1.5,
-                            mb: 1,
-                          }}
+      {categories.length === 0 ? (
+        <EmptyNote>No bookmarks configured.</EmptyNote>
+      ) : (
+        categories.map((category) => {
+          const items = (apps ?? []).filter((a) => a.category === category) ?? [];
+
+          return (
+            <section key={category} className="mb-8">
+              <h3
+                className={`mb-2 text-base font-semibold ${
+                  categoryColors[category] || 'text-muted'
+                }`}
+              >
+                {category}
+              </h3>
+
+              {items.length === 0 ? (
+                <EmptyNote>Nothing in this category yet.</EmptyNote>
+              ) : (
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {items.map((app) => {
+                    const Icon = app.icon;
+                    return (
+                      <li key={app.name}>
+                        <a
+                          href={app.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
                         >
-                          <Box sx={{ color: 'primary.main', lineHeight: 0 }}>
-                            {app.icon}
-                          </Box>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                            {app.name}
-                          </Typography>
-                        </Box>
-                        <Typography
-                          variant="body2"
-                          sx={{ color: 'text.secondary', mb: 1.5, lineHeight: 1.4 }}
-                        >
-                          {app.description}
-                        </Typography>
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                          <Chip
-                            label={app.internal ? 'LAN' : 'Public'}
-                            size="small"
-                            color={app.internal ? 'default' : 'success'}
-                            variant="outlined"
-                            sx={{ height: 20, fontSize: '0.7rem' }}
-                          />
-                          {app.tags?.map((tag) => (
-                            <Chip
-                              key={tag}
-                              label={tag}
-                              size="small"
-                              variant="outlined"
-                              sx={{ height: 20, fontSize: '0.7rem' }}
-                            />
-                          ))}
-                        </Box>
-                      </CardContent>
-                    </CardActionArea>
-                  </Card>
-                </Grid>
-              ))}
-          </Grid>
-        </Box>
-      ))}
-    </Box>
+                          <div className="flex items-center gap-3">
+                            <Icon aria-hidden className="h-6 w-6 shrink-0 text-primary" />
+                            <h4 className="text-sm font-semibold leading-tight">{app.name}</h4>
+                          </div>
+                          <p className="mt-1 text-sm leading-snug text-muted">
+                            {app.description}
+                          </p>
+                          <ul className="mt-auto flex flex-wrap gap-1.5 pt-3">
+                            <li>
+                              <Badge tone={app.internal ? 'neutral' : 'success'}>
+                                {app.internal ? 'LAN' : 'Public'}
+                              </Badge>
+                            </li>
+                            {(app.tags ?? []).map((tag) => (
+                              <li key={tag}>
+                                <Badge>{tag}</Badge>
+                              </li>
+                            ))}
+                          </ul>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })
+      )}
+    </div>
   );
 }

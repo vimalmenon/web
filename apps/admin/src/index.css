@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* The admin palette, carried over from the MUI theme it replaces so the dashboard
+   still reads as completeautomate.com rather than a generic grey console:
+   cyan primary, slate text, near-white canvas. Values are the same RGB triples the
+   public site uses, so a token change can be made in one mental place. */
+@theme {
+  --color-background: rgb(243 247 250);
+  --color-foreground: rgb(15 23 42);
+  --color-surface: rgb(255 255 255);
+  --color-surface-muted: rgb(226 232 240);
+  --color-border: rgb(226 232 240);
+  --color-muted: rgb(100 116 139);
+  --color-primary: rgb(14 116 144);
+  --color-primary-light: rgb(34 211 238);
+  --color-primary-dark: rgb(21 94 117);
+  --color-primary-foreground: rgb(240 249 255);
+  --color-accent: rgb(6 182 212);
+  --color-success: rgb(22 163 74);
+  --color-warning: rgb(180 83 9);
+  --color-danger: rgb(185 28 28);
+
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One focus ring for the whole app. The MUI version relied on the theme's
+     default, which meant keyboard users got a faint ripple and nothing else. */
+  :where(a, button, [role='button'], input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

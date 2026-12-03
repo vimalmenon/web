@@ -1,81 +1,109 @@
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { useNavigate } from 'react-router-dom';
-import { DataGrid, GridColDef, GridActionsCellItem } from '@mui/x-data-grid';
+import { EyeOff, RefreshCw, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime, formatDate } from '../lib/helios';
-import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
-import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import type { Message } from '../lib/types';
+import { Button, PageHeader } from '../components/ui';
+import DataTable, { type Column } from '../components/ui/DataTable';
+
+interface MessageRow {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  read: boolean;
+  created_at: string;
+}
 
 export function MessagesPage() {
   const navigate = useNavigate();
   const { messages, msgLoading, msgError, fetchMessages, markRead, deleteMessage } = useHeliosData();
 
-  const columns: GridColDef[] = [
+  const columns: Column<MessageRow>[] = [
     {
-      field: 'read',
-      headerName: '',
-      width: 50,
-      renderCell: (params) => (
-        <Box
-          sx={{
-            width: 10,
-            height: 10,
-            borderRadius: '50%',
-            bgcolor: params.value ? 'grey.400' : 'primary.main',
-          }}
-        />
-      ),
-    },
-    { field: 'name', headerName: 'From', width: 200 },
-    { field: 'email', headerName: 'Email', width: 250 },
-    { field: 'subject', headerName: 'Subject', width: 300 },
-    {
-      field: 'created_at',
-      headerName: 'Received',
-      width: 160,
-      renderCell: (params) => (
-        <Stack>
-          <Typography variant="caption">{formatTime(params.value)}</Typography>
-          <Typography variant="caption" color="text.secondary">
-            {formatDate(params.value)}
-          </Typography>
-        </Stack>
+      key: 'read',
+      header: 'Read',
+      className: 'w-16',
+      render: (row) => (
+        <span
+          className={[
+            'block h-2.5 w-2.5 rounded-full',
+            row.read ? 'bg-surface-muted' : 'bg-primary',
+          ].join(' ')}
+        >
+          <span className="sr-only">{row.read ? 'Read' : 'Unread'}</span>
+        </span>
       ),
     },
     {
-      field: 'actions',
-      type: 'actions',
-      headerName: 'Actions',
-      width: 100,
-      getActions: (params) => [
-        <GridActionsCellItem
-          key="read"
-          icon={<VisibilityOffRoundedIcon />}
-          label="Mark Read"
-          onClick={() => markRead(params.id as string)}
-          showInMenu
-        />,
-        <GridActionsCellItem
-          key="delete"
-          icon={<DeleteRoundedIcon />}
-          label="Delete"
-          onClick={() => {
-            if (globalThis.confirm(`Delete message from ${params.row.name}?`)) {
-              deleteMessage(params.id as string);
-            }
-          }}
-          showInMenu
-        />,
-      ],
+      key: 'name',
+      header: 'From',
+      render: (row) => (
+        <span className="block max-w-[180px] truncate font-medium">{row.name}</span>
+      ),
+    },
+    {
+      key: 'email',
+      header: 'Email',
+      render: (row) => (
+        <span className="block max-w-[220px] truncate text-muted">{row.email}</span>
+      ),
+    },
+    {
+      key: 'subject',
+      header: 'Subject',
+      render: (row) => <span className="block max-w-[280px] truncate">{row.subject}</span>,
+    },
+    {
+      key: 'created_at',
+      header: 'Received',
+      className: 'w-40',
+      render: (row) => (
+        <span className="block leading-tight">
+          <span className="block text-xs">{formatTime(row.created_at)}</span>
+          <span className="block text-xs text-muted">{formatDate(row.created_at)}</span>
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      className: 'w-24',
+      render: (row) => (
+        <span className="flex items-center gap-1">
+          <button
+            type="button"
+            title="Mark Read"
+            aria-label={`Mark message from ${row.name} as read`}
+            className="rounded p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+            onClick={(event) => {
+              event.stopPropagation();
+              markRead(row.id);
+            }}
+          >
+            <EyeOff aria-hidden className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            title="Delete"
+            aria-label={`Delete message from ${row.name}`}
+            className="rounded p-1 text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+            onClick={(event) => {
+              event.stopPropagation();
+              if (globalThis.confirm(`Delete message from ${row.name}?`)) {
+                deleteMessage(row.id);
+              }
+            }}
+          >
+            <Trash2 aria-hidden className="h-4 w-4" />
+          </button>
+        </span>
+      ),
     },
   ];
 
-  const rows = messages.map((m: Message) => ({
+  const rows: MessageRow[] = (messages ?? []).map((m: Message) => ({
     id: m.id,
     name: m.name,
     email: m.email,
@@ -86,36 +114,29 @@ export function MessagesPage() {
   }));
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-        <Typography component="h2" variant="h6">
-          Inbox
-        </Typography>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<RefreshRoundedIcon />}
-          onClick={fetchMessages}
-        >
-          Refresh
-        </Button>
-      </Stack>
-      {msgError && (
-        <Typography color="error" sx={{ mb: 2 }}>
-          {msgError}
-        </Typography>
-      )}
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        loading={msgLoading}
-        density="compact"
-        initialState={{ pagination: { paginationModel: { pageSize: 20 } } }}
-        pageSizeOptions={[10, 20, 50]}
-        onRowClick={(params) => navigate(`/messages/${params.id}`)}
-        sx={{ cursor: 'pointer' }}
-        autoHeight
+    <div className="w-full">
+      <PageHeader
+        title="Inbox"
+        description="Everything sent through the contact form."
+        actions={
+          <Button variant="outline" size="sm" onClick={fetchMessages}>
+            <RefreshCw aria-hidden className="h-4 w-4" />
+            Refresh
+          </Button>
+        }
       />
-    </Box>
+
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        loading={msgLoading}
+        error={msgError}
+        emptyLabel="No messages yet."
+        onRowClick={(row) => navigate(`/messages/${row.id}`)}
+        initialPageSize={20}
+        pageSizeOptions={[10, 20, 50]}
+      />
+    </div>
   );
 }

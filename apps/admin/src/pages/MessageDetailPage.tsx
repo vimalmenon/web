@@ -1,114 +1,120 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, CheckCircle, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatDate, formatTime } from '../lib/helios';
 import type { Message } from '../lib/types';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import { Badge, Button, Card, EmptyNote, Skeleton } from '../components/ui';
 
 export function MessageDetailPage() {
   const navigate = useNavigate();
   const { messageId } = useParams();
-  const { messages, markRead, deleteMessage } = useHeliosData();
-  const message = messages.find((m: Message) => m.id === messageId) ?? null;
+  const { messages, msgLoading, markRead, deleteMessage } = useHeliosData();
+  const message = (messages ?? []).find((m: Message) => m.id === messageId) ?? null;
+
+  if (msgLoading && !message) {
+    return (
+      <div className="w-full max-w-3xl">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/messages')}
+          className="mb-3 -ml-1 text-muted"
+        >
+          <ArrowLeft aria-hidden className="h-4 w-4" />
+          Messages
+        </Button>
+        <h2 className="mb-3 text-xl font-bold tracking-tight">Loading message…</h2>
+        <Skeleton rows={4} />
+      </div>
+    );
+  }
 
   if (!message) {
     return (
-      <Box sx={{ py: 4, textAlign: 'center' }}>
-        <Typography color="text.secondary">Message not found.</Typography>
-        <Button onClick={() => navigate('/messages')} sx={{ mt: 2 }}>
+      <div className="w-full max-w-3xl">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/messages')}
+          className="mb-3 -ml-1 text-muted"
+        >
+          <ArrowLeft aria-hidden className="h-4 w-4" />
+          Messages
+        </Button>
+        <h2 className="mb-3 text-xl font-bold tracking-tight">Message not found</h2>
+        <EmptyNote>Message not found.</EmptyNote>
+        <Button className="mt-3" onClick={() => navigate('/messages')}>
           Back to Inbox
         </Button>
-      </Box>
+      </div>
     );
   }
 
   return (
-    <Box sx={{ maxWidth: 800 }}>
+    <div className="w-full max-w-3xl">
       <Button
-        startIcon={<ArrowBackRoundedIcon />}
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/messages')}
-        sx={{ mb: 2, color: 'text.secondary' }}
+        className="mb-3 -ml-1 text-muted"
       >
+        <ArrowLeft aria-hidden className="h-4 w-4" />
         Messages
       </Button>
 
-      <Card variant="outlined">
-        <CardContent>
-          <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
-            <Box>
-              <Typography variant="h5" fontWeight={700}>
-                {message.subject}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                {message.name} &lt;{message.email}&gt;
-              </Typography>
-            </Box>
-            <Stack direction="row" gap={1} alignItems="center">
-              <Chip
-                label={message.read ? 'Read' : 'Unread'}
-                color={message.read ? 'default' : 'primary'}
-                size="small"
-              />
-              <Typography variant="caption" color="text.secondary">
-                <Box>{formatTime(message.created_at)}</Box>
-                <Box>{formatDate(message.created_at)}</Box>
-              </Typography>
-            </Stack>
-          </Stack>
+      <Card as="article">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="break-words text-xl font-bold tracking-tight">{message.subject}</h2>
+            <p className="mt-0.5 break-words text-sm text-muted">
+              {message.name} &lt;{message.email}&gt;
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={message.read ? 'neutral' : 'primary'}>
+              {message.read ? 'Read' : 'Unread'}
+            </Badge>
+            <span className="block text-right text-xs text-muted">
+              <span className="block">{formatTime(message.created_at)}</span>
+              <span className="block">{formatDate(message.created_at)}</span>
+            </span>
+          </div>
+        </div>
 
-          <Box
-            sx={{
-              mt: 3,
-              p: 2,
-              bgcolor: 'grey.50',
-              borderRadius: 1,
-              whiteSpace: 'pre-wrap',
-              typography: 'body2',
-              lineHeight: 1.8,
-            }}
-          >
-            {message.message}
-          </Box>
+        <div className="mt-4 whitespace-pre-wrap break-words rounded-lg bg-surface-muted/60 p-3 text-sm leading-relaxed">
+          {message.message}
+        </div>
 
-          <Stack direction="row" gap={1} sx={{ mt: 3 }}>
-            {!message.read && (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<CheckCircleOutlineRoundedIcon />}
-                onClick={() => {
-                  markRead(message.id);
-                  navigate('/messages');
-                }}
-              >
-                Mark Read
-              </Button>
-            )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {!message.read && (
             <Button
-              variant="outlined"
-              color="error"
-              size="small"
-              startIcon={<DeleteOutlineRoundedIcon />}
+              variant="primary"
+              size="sm"
               onClick={() => {
-                if (globalThis.confirm('Delete this message?')) {
-                  deleteMessage(message.id);
-                  navigate('/messages');
-                }
+                markRead(message.id);
+                navigate('/messages');
               }}
             >
-              Delete
+              <CheckCircle aria-hidden className="h-4 w-4" />
+              Mark Read
             </Button>
-          </Stack>
-        </CardContent>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="border border-danger/40 text-danger hover:bg-danger/5"
+            onClick={() => {
+              if (globalThis.confirm('Delete this message?')) {
+                deleteMessage(message.id);
+                navigate('/messages');
+              }
+            }}
+          >
+            <Trash2 aria-hidden className="h-4 w-4" />
+            Delete
+          </Button>
+        </div>
       </Card>
-    </Box>
+    </div>
   );
 }

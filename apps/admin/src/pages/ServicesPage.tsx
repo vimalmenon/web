@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Chip from '@mui/material/Chip';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import CircularProgress from '@mui/material/CircularProgress';
-import Alert from '@mui/material/Alert';
+import { RefreshCw } from 'lucide-react';
+import { Badge, Button, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import type { Tone } from '../components/ui';
 import { API_BASE } from '../lib/helios';
 
 interface ServiceStatus {
@@ -23,19 +14,20 @@ interface ServiceStatus {
   checked_at: string;
 }
 
-const statusColor = (status: ServiceStatus['status']): 'success' | 'error' | 'warning' => {
+/** Status is a tone on the shared Badge plus a dot, never a bare colour. */
+const statusTone = (status: ServiceStatus['status']): Tone => {
   switch (status) {
     case 'up': return 'success';
-    case 'down': return 'error';
+    case 'down': return 'danger';
     case 'error': return 'warning';
   }
 };
 
 const statusDot = (status: ServiceStatus['status']): string => {
   switch (status) {
-    case 'up': return '🟢';
-    case 'down': return '🔴';
-    case 'error': return '🟡';
+    case 'up': return 'bg-success';
+    case 'down': return 'bg-danger';
+    case 'error': return 'bg-warning';
   }
 };
 
@@ -48,48 +40,35 @@ function formatLatency(ms: number | null): string {
 
 function ServiceRow({ service }: { service: ServiceStatus }) {
   return (
-    <TableRow
-      sx={{
-        '&:last-child td, &:last-child th': { border: 0 },
-        opacity: service.status === 'up' ? 1 : 0.85,
-      }}
+    <tr
+      className={[
+        'border-b border-border/60 last:border-0 hover:bg-surface-muted/40',
+        service.status === 'up' ? '' : 'opacity-[0.85]',
+      ].join(' ')}
     >
-      <TableCell component="th" scope="row">
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {statusDot(service.status)}
-          </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {service.name}
-          </Typography>
-        </Box>
-      </TableCell>
-      <TableCell>
-        <Chip
-          size="small"
-          color={statusColor(service.status)}
-          label={service.status.toUpperCase()}
-          variant="outlined"
-        />
-      </TableCell>
-      <TableCell>{formatLatency(service.latency_ms)}</TableCell>
-      <TableCell>
+      <th scope="row" className="whitespace-nowrap px-3 py-2 text-left align-middle">
+        <span className="flex items-center gap-2 text-sm font-semibold">
+          <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${statusDot(service.status)}`} />
+          {service.name}
+        </span>
+      </th>
+      <td className="whitespace-nowrap px-3 py-2 align-middle">
+        <Badge tone={statusTone(service.status)}>{service.status.toUpperCase()}</Badge>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 align-middle tabular-nums">
+        {formatLatency(service.latency_ms)}
+      </td>
+      <td className="px-3 py-2 align-middle">
         {service.error ? (
-          <Typography variant="body2" color="error" sx={{ fontSize: '0.8rem', maxWidth: 300 }}>
-            {service.error}
-          </Typography>
+          <span className="block max-w-[300px] text-xs text-danger">{service.error}</span>
         ) : (
-          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
-            HTTP {service.response_status}
-          </Typography>
+          <span className="text-xs text-muted">HTTP {service.response_status}</span>
         )}
-      </TableCell>
-      <TableCell>
-        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
-          {new Date(service.checked_at).toLocaleTimeString()}
-        </Typography>
-      </TableCell>
-    </TableRow>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 align-middle text-xs text-muted">
+        {new Date(service.checked_at).toLocaleTimeString()}
+      </td>
+    </tr>
   );
 }
 
@@ -107,7 +86,7 @@ export function ServicesPage() {
       const resp = await fetch(`${API_BASE}/api/v1/services/status`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      setServices(data.services);
+      setServices(data.services ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load service status');
     }
@@ -123,68 +102,71 @@ export function ServicesPage() {
     return () => clearInterval(interval);
   }, [fetchStatus]);
 
-  const upCount = services.filter((s) => s.status === 'up').length;
-  const totalCount = services.length;
+  const rows = services ?? [];
+  const upCount = rows.filter((s) => s.status === 'up').length;
+  const totalCount = rows.length;
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-        <CircularProgress />
-      </Box>
+      <div>
+        <PageHeader title="Service Health" description="Checking every microservice…" />
+        <Skeleton rows={5} />
+      </div>
     );
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-        <Box>
-          <Typography component="h2" variant="h6" sx={{ mb: 0.5 }}>
-            Service Health
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {upCount} / {totalCount} services healthy
-          </Typography>
-        </Box>
-        <Chip
-          label={refreshing ? 'Refreshing…' : 'Auto-refresh 30s'}
-          size="small"
-          variant="outlined"
-          color={refreshing ? 'warning' : 'default'}
-          onClick={() => fetchStatus(true)}
-          sx={{ cursor: 'pointer' }}
-        />
-      </Box>
+    <div>
+      <PageHeader
+        title="Service Health"
+        description={`${upCount} / ${totalCount} services healthy`}
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => fetchStatus(true)}
+            className={refreshing ? 'text-warning' : ''}
+          >
+            <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Refreshing…' : 'Auto-refresh 30s'}
+          </Button>
+        }
+      />
 
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <div className="mb-4">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
       )}
 
-      <TableContainer component={Paper} variant="outlined">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Service</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Latency</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Response</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Checked</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {services.map((service) => (
-              <ServiceRow key={service.name} service={service} />
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      {services.length === 0 && !error && (
-        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
-          No services returned from the status endpoint.
-        </Typography>
+      {rows.length === 0 ? (
+        <EmptyNote>No services returned from the status endpoint.</EmptyNote>
+      ) : (
+        <div className="overflow-hidden rounded-card border border-border bg-surface">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-border bg-surface-muted/50 text-left">
+                  {['Service', 'Status', 'Latency', 'Response', 'Checked'].map((header) => (
+                    <th
+                      key={header}
+                      scope="col"
+                      className="whitespace-nowrap px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted"
+                    >
+                      {header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((service) => (
+                  <ServiceRow key={service.name} service={service} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

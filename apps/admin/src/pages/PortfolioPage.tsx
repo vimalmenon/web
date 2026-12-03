@@ -1,13 +1,9 @@
 import { usePortfolio } from '../hooks/usePortfolio';
-
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import type { PortfolioHolding } from '../hooks/usePortfolio';
+import { RefreshCw } from 'lucide-react';
+import DataTable from '../components/ui/DataTable';
+import type { Column } from '../components/ui/DataTable';
+import { Button, Card, ErrorNote, PageHeader } from '../components/ui';
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -22,135 +18,105 @@ function formatPct(value: number): string {
   return `${sign}${value.toFixed(2)}%`;
 }
 
-// Numeric columns: right-align the cells *and* the headers so digits line up
-// under each other. Without headerAlign the header stays left while the data
-// is pulled right by type:'number', which is what looked misaligned.
-const numCol = { align: 'right', headerAlign: 'right' } as const;
+// Numeric cells are right-aligned and use tabular figures, so decimal points
+// stack in a straight column instead of drifting with proportional numerals.
+const numCell = 'text-right tabular-nums whitespace-nowrap';
 
-const columns: GridColDef[] = [
+const columns: Column<PortfolioHolding>[] = [
   {
-    field: 'ticker',
-    headerName: 'Ticker',
-    width: 100,
-    renderCell: (params) => (
-      <Typography fontWeight={600}>{params.value}</Typography>
-    ),
+    key: 'ticker',
+    header: 'Ticker',
+    className: 'whitespace-nowrap font-semibold',
   },
-  { field: 'name', headerName: 'Company', width: 220 },
+  { key: 'name', header: 'Company', className: 'whitespace-nowrap' },
   {
-    field: 'shares',
-    headerName: 'Qty',
-    width: 100,
-    ...numCol,
-    renderCell: (params) => (
-      <Typography component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-        {params.row.shares.toLocaleString()}
-        {params.row.unit && params.row.unit !== 'shares' ? ` ${params.row.unit}` : ''}
-      </Typography>
+    key: 'shares',
+    header: 'Qty',
+    className: numCell,
+    render: (row) => (
+      <>
+        {row.shares.toLocaleString()}
+        {row.unit && row.unit !== 'shares' ? ` ${row.unit}` : ''}
+      </>
     ),
   },
   {
-    field: 'price',
-    headerName: 'Price',
-    width: 120,
-    type: 'number',
-    ...numCol,
-    valueFormatter: (value: number) => formatCurrency(value),
+    key: 'price',
+    header: 'Price',
+    className: numCell,
+    render: (row) => formatCurrency(row.price),
   },
   {
     // Only holdings with a known purchase price show a cost; the rest render an
     // em dash rather than a fabricated basis.
-    field: 'cost_basis',
-    headerName: 'Cost',
-    width: 105,
-    ...numCol,
-    valueFormatter: (value: number | null) =>
-      value === null || value === undefined ? '—' : formatCurrency(value),
+    key: 'cost_basis',
+    header: 'Cost',
+    className: `${numCell} text-muted`,
+    render: (row) =>
+      row.cost_basis === null || row.cost_basis === undefined ? '—' : formatCurrency(row.cost_basis),
   },
   {
     // What the position actually cost — cost basis × quantity, as opposed to
     // what it is worth now.
-    field: 'cost_value',
-    headerName: 'Invested',
-    width: 125,
-    ...numCol,
-    valueFormatter: (value: number | null) =>
-      value === null || value === undefined ? '—' : formatCurrency(value),
+    key: 'cost_value',
+    header: 'Invested',
+    className: `${numCell} text-muted`,
+    render: (row) =>
+      row.cost_value === null || row.cost_value === undefined ? '—' : formatCurrency(row.cost_value),
   },
   {
-    field: 'change_pct',
-    headerName: 'Change %',
-    width: 110,
-    ...numCol,
-    renderCell: (params) => {
-      const val = params.value as number;
-      return (
-        <Typography color={val >= 0 ? 'success.main' : 'error.main'}>
-          {formatPct(val)}
-        </Typography>
-      );
-    },
+    key: 'change_pct',
+    header: 'Change %',
+    className: numCell,
+    render: (row) => (
+      <span className={row.change_pct >= 0 ? 'text-success' : 'text-danger'}>
+        {formatPct(row.change_pct)}
+      </span>
+    ),
   },
   {
-    field: 'change_dollar',
-    headerName: 'Change €',
-    width: 120,
-    ...numCol,
-    renderCell: (params) => {
-      const val = params.value as number;
-      return (
-        <Typography color={val >= 0 ? 'success.main' : 'error.main'}>
-          {formatCurrency(val)}
-        </Typography>
-      );
-    },
+    key: 'change_dollar',
+    header: 'Change €',
+    className: numCell,
+    render: (row) => (
+      <span className={row.change_dollar >= 0 ? 'text-success' : 'text-danger'}>
+        {formatCurrency(row.change_dollar)}
+      </span>
+    ),
   },
   {
-    field: 'total_value',
-    headerName: 'Total Value',
-    width: 140,
-    type: 'number',
-    ...numCol,
-    valueFormatter: (value: number) => formatCurrency(value),
+    key: 'total_value',
+    header: 'Total Value',
+    className: numCell,
+    render: (row) => formatCurrency(row.total_value),
   },
   {
-    field: 'total_pnl',
-    headerName: 'P&L',
-    width: 120,
-    ...numCol,
-    renderCell: (params) => {
-      const val = params.value as number;
-      return (
-        <Typography color={val >= 0 ? 'success.main' : 'error.main'} fontWeight={600}>
-          {formatCurrency(val)}
-        </Typography>
-      );
-    },
+    key: 'total_pnl',
+    header: 'P&L',
+    className: `${numCell} font-semibold`,
+    render: (row) => (
+      <span className={row.total_pnl >= 0 ? 'text-success' : 'text-danger'}>
+        {formatCurrency(row.total_pnl)}
+      </span>
+    ),
   },
   {
-    // Gain since purchase. Rendered as "+23.96% (+€11,289.82)"; blank where no
-    // cost basis exists.
-    field: 'total_return_pct',
-    headerName: 'Return',
-    width: 175,
-    ...numCol,
-    renderCell: (params) => {
-      const pct = params.row.total_return_pct;
+    // Gain since purchase. Rendered as "+23.96% (+€11,289.82)"; an em dash where
+    // no cost basis exists.
+    key: 'total_return_pct',
+    header: 'Return',
+    className: numCell,
+    render: (row) => {
+      const pct = row.total_return_pct;
       if (pct === null || pct === undefined) {
-        return <Typography color="text.disabled">—</Typography>;
+        return <span className="text-muted">—</span>;
       }
-      const abs = params.row.total_return ?? 0;
+      const abs = row.total_return ?? 0;
       return (
-        <Typography
-          color={pct >= 0 ? 'success.main' : 'error.main'}
-          fontWeight={600}
-          sx={{ fontVariantNumeric: 'tabular-nums' }}
-        >
+        <span className={pct >= 0 ? 'font-semibold text-success' : 'font-semibold text-danger'}>
           {formatPct(pct)}{' '}
-          <Box component="span" sx={{ fontWeight: 400, opacity: 0.75 }}>
-            ({formatCurrency(abs)})
-          </Box>
-        </Typography>
+          <span className="font-normal opacity-75">({formatCurrency(abs)})</span>
+        </span>
       );
     },
   },
@@ -158,92 +124,66 @@ const columns: GridColDef[] = [
 
 export function PortfolioPage() {
   const { data, loading, error, refresh } = usePortfolio();
+  const holdings = data?.holdings ?? [];
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" gutterBottom>
-        Portfolio
-      </Typography>
+    <div>
+      <PageHeader title="Portfolio" />
 
       {error && (
-        <Typography color="error" sx={{ mb: 2 }}>
-          {error}
-        </Typography>
+        <div className="mb-4">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
       )}
 
       {/* Summary cards */}
       {data && (
-        <Stack direction="row" spacing={3} sx={{ mb: 3 }}>
-          <Card sx={{ minWidth: 200 }}>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                Total Value
-              </Typography>
-              <Typography variant="h5">{formatCurrency(data.total_value)}</Typography>
-            </CardContent>
+        <ul className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <Card as="li">
+            <p className="text-[11px] uppercase tracking-wide text-muted">Total Value</p>
+            <p className="mt-1 text-xl font-semibold">{formatCurrency(data.total_value)}</p>
           </Card>
-          <Card sx={{ minWidth: 200 }}>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                Today's P&L
-              </Typography>
-              <Typography
-                variant="h5"
-                color={data.total_pnl >= 0 ? 'success.main' : 'error.main'}
-              >
-                {formatCurrency(data.total_pnl)}
-              </Typography>
-            </CardContent>
+          <Card as="li">
+            <p className="text-[11px] uppercase tracking-wide text-muted">Today&rsquo;s P&amp;L</p>
+            <p
+              className={`mt-1 text-xl font-semibold ${
+                data.total_pnl >= 0 ? 'text-success' : 'text-danger'
+              }`}
+            >
+              {formatCurrency(data.total_pnl)}
+            </p>
           </Card>
-          <Card sx={{ minWidth: 200 }}>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                Market
-              </Typography>
-              <Typography variant="h5">
-                {data.market_open === null
-                  ? '—'
-                  : data.market_open
-                    ? '🟢 Open'
-                    : '🔴 Closed'}
-              </Typography>
-            </CardContent>
+          <Card as="li">
+            <p className="text-[11px] uppercase tracking-wide text-muted">Market</p>
+            <p className="mt-1 text-xl font-semibold">
+              {data.market_open === null
+                ? '—'
+                : data.market_open
+                  ? '🟢 Open'
+                  : '🔴 Closed'}
+            </p>
           </Card>
-        </Stack>
+        </ul>
       )}
 
       {/* Table */}
-      <Card>
-        <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="subtitle2" color="text.secondary">
-            {data ? `Updated ${new Date(data.updated_at).toLocaleTimeString()}` : 'Loading…'}
-          </Typography>
-          <Button
-            size="small"
-            startIcon={<RefreshRoundedIcon />}
-            onClick={refresh}
-            disabled={loading}
-          >
-            Refresh
-          </Button>
-        </Box>
-        <DataGrid
-          rows={data?.holdings ?? []}
-          columns={columns}
-          getRowId={(row) => row.ticker}
-          loading={loading}
-          autoHeight
-          disableRowSelectionOnClick
-          sx={{
-            border: 'none',
-            // Tabular figures: equal-width digits, so decimal points stack in a
-            // straight column instead of drifting with proportional numerals.
-            '& .MuiDataGrid-cell, & .MuiDataGrid-columnHeaderTitle': {
-              fontVariantNumeric: 'tabular-nums',
-            },
-          }}
-        />
-      </Card>
-    </Box>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted">
+          {data ? `Updated ${new Date(data.updated_at).toLocaleTimeString()}` : 'Loading…'}
+        </p>
+        <Button size="sm" onClick={refresh} disabled={loading}>
+          <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
+
+      <DataTable
+        columns={columns}
+        rows={holdings}
+        rowKey={(row) => row.ticker}
+        loading={loading}
+        emptyLabel="No holdings in the portfolio yet."
+      />
+    </div>
   );
 }

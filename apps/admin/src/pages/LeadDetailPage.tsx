@@ -1,51 +1,67 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { LEAD_STATES, formatDate, formatTime } from '../lib/helios';
 import type { Lead } from '../lib/types';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Grid from '@mui/material/Grid';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import { Badge, Button, Card, EmptyNote, Skeleton, type Tone } from '../components/ui';
 
+const stateTones: Record<string, Tone> = {
+  discovery: 'info',
+  contacted: 'primary',
+  qualified: 'success',
+  won: 'warning',
+  not_interested: 'neutral',
+};
+
+function stateTone(state: string): Tone {
+  return stateTones[state] ?? 'neutral';
+}
+
+function scoreTone(score: number): Tone {
+  if (score >= 8) return 'success';
+  if (score >= 5) return 'warning';
+  return 'neutral';
+}
+
+/** A label/value pair inside a `<dl>`; renders nothing when there is no value. */
 function EnrichmentField({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <Box>
-      <Typography variant="caption" color="text.secondary">
-        {label}:
-      </Typography>{' '}
-      <Typography variant="body2">{value}</Typography>
-    </Box>
+    <div className="min-w-0">
+      <dt className="text-[11px] uppercase tracking-wide text-muted">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm text-foreground">{value}</dd>
+    </div>
   );
 }
 
+/** Same pair, but the value is an outbound link named by its host. */
 function LinkField({ label, href }: { label: string; href: string | null }) {
   if (!href) return null;
   return (
-    <Box>
-      <Typography variant="caption" color="text.secondary">
-        {label}:
-      </Typography>{' '}
-      <Button
-        variant="text"
-        size="small"
-        href={href}
-        target="_blank"
-        endIcon={<OpenInNewRoundedIcon fontSize="small" />}
-        sx={{ textTransform: 'none', p: 0, minWidth: 0 }}
-      >
-        {href.replace(/^https?:\/\//, '').split('/')[0]}
-      </Button>
-    </Box>
+    <div className="min-w-0">
+      <dt className="text-[11px] uppercase tracking-wide text-muted">{label}</dt>
+      <dd className="mt-0.5">
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex max-w-full items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <span className="truncate">{href.replace(/^https?:\/\//, '').split('/')[0]}</span>
+          <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
+        </a>
+      </dd>
+    </div>
+  );
+}
+
+function BackLink({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <Button variant="ghost" size="sm" onClick={onClick} className="mb-3 -ml-1 text-muted">
+      <ArrowLeft aria-hidden className="h-4 w-4" />
+      {children}
+    </Button>
   );
 }
 
@@ -61,210 +77,181 @@ export function LeadDetailPage() {
   const lead: Lead | null =
     leadDetail?.id === leadId
       ? leadDetail
-      : leads.find((l: Lead) => l.id === leadId) ?? null;
+      : (leads ?? []).find((l: Lead) => l.id === leadId) ?? null;
 
   if (detailLoading) {
     return (
-      <Box sx={{ py: 4, textAlign: 'center' }}>
-        <Typography color="text.secondary">Loading lead details…</Typography>
-      </Box>
+      <div className="w-full max-w-3xl">
+        <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
+        <h2 className="mb-3 text-xl font-bold tracking-tight">Loading lead…</h2>
+        <Skeleton rows={5} />
+      </div>
     );
   }
 
   if (!lead) {
     return (
-      <Box sx={{ py: 4, textAlign: 'center' }}>
-        <Typography color="text.secondary">Lead not found.</Typography>
-        <Button onClick={() => navigate('/leads')} sx={{ mt: 2 }}>
+      <div className="w-full max-w-3xl">
+        <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
+        <h2 className="mb-3 text-xl font-bold tracking-tight">Lead not found</h2>
+        <EmptyNote>Lead not found.</EmptyNote>
+        <Button className="mt-3" onClick={() => navigate('/leads')}>
           Back to Pipeline
         </Button>
-      </Box>
+      </div>
     );
   }
 
+  const techStack = lead.tech_stack ?? [];
+  const recentNews = lead.recent_news ?? [];
+  const history = lead.history ?? [];
+
   return (
-    <Box sx={{ maxWidth: 900 }}>
-      <Button
-        startIcon={<ArrowBackRoundedIcon />}
-        onClick={() => navigate('/leads')}
-        sx={{ mb: 2, color: 'text.secondary' }}
-      >
-        Leads
-      </Button>
+    <div className="w-full max-w-3xl">
+      <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
 
-      {/* Header Card */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent>
-          <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
-            <Box>
-              <Stack direction="row" gap={1} alignItems="center">
-                <Typography variant="h5" fontWeight={700}>
-                  {lead.company || lead.title}
-                </Typography>
-                <Chip label={lead.source} size="small" variant="outlined" />
-              </Stack>
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
-                {formatTime(lead.seen_at)} · {formatDate(lead.seen_at)}
-              </Typography>
-            </Box>
-            <Stack direction="row" gap={1}>
-              <Chip label={lead.state} size="small" />
-              <Chip label={`${lead.score}/10`} size="small" />
-              <Chip label={lead.urgency} size="small" variant="outlined" />
-            </Stack>
-          </Stack>
-        </CardContent>
+      {/* Header */}
+      <Card as="section" className="mb-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="break-words text-xl font-bold tracking-tight">
+                {lead.company || lead.title}
+              </h2>
+              <Badge>{lead.source}</Badge>
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              {formatTime(lead.seen_at)} · {formatDate(lead.seen_at)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={stateTone(lead.state)}>{lead.state}</Badge>
+            <Badge tone={scoreTone(lead.score)}>{`${lead.score}/10`}</Badge>
+            <Badge>{lead.urgency}</Badge>
+          </div>
+        </div>
       </Card>
 
-      {/* State Changer */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="subtitle2" gutterBottom>
-            Change State
-          </Typography>
-          <ToggleButtonGroup
-            value={lead.state}
-            exclusive
-            onChange={(_, newState) => {
-              if (newState) updateState(lead.id, newState);
-            }}
-            size="small"
-          >
-            {LEAD_STATES.map((state) => (
-              <ToggleButton key={state} value={state}>
+      {/* State changer */}
+      <Card as="section" className="mb-3">
+        <h3 className="mb-2 text-sm font-semibold">Change State</h3>
+        <div className="flex flex-wrap gap-1">
+          {LEAD_STATES.map((state) => {
+            const active = lead.state === state;
+            return (
+              <button
+                key={state}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  if (!active) updateState(lead.id, state);
+                }}
+                className={[
+                  'rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground',
+                ].join(' ')}
+              >
                 {state}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </CardContent>
+              </button>
+            );
+          })}
+        </div>
       </Card>
 
-      {/* Pain Point & Fit */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card variant="outlined" sx={{ height: '100%' }}>
-            <CardContent>
-              <Typography variant="subtitle2" gutterBottom>
-                Pain Point
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {lead.pain_point}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card variant="outlined" sx={{ height: '100%' }}>
-            <CardContent>
-              <Typography variant="subtitle2" gutterBottom>
-                Fit Reason
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {lead.fit_reason}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      {/* Pain point & fit */}
+      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+        <Card as="section" className="h-full">
+          <h3 className="text-sm font-semibold">Pain Point</h3>
+          <p className="mt-1 break-words text-sm text-muted">{lead.pain_point}</p>
+        </Card>
+        <Card as="section" className="h-full">
+          <h3 className="text-sm font-semibold">Fit Reason</h3>
+          <p className="mt-1 break-words text-sm text-muted">{lead.fit_reason}</p>
+        </Card>
+      </div>
 
       {/* Angle */}
       {lead.angle && (
-        <Card variant="outlined" sx={{ mb: 3 }}>
-          <CardContent>
-            <Typography variant="subtitle2" gutterBottom>
-              Suggested Angle
-            </Typography>
-            <Typography variant="body2" fontStyle="italic" color="text.secondary">
-              {lead.angle}
-            </Typography>
-          </CardContent>
+        <Card as="section" className="mb-3">
+          <h3 className="text-sm font-semibold">Suggested Angle</h3>
+          <p className="mt-1 break-words text-sm italic text-muted">{lead.angle}</p>
         </Card>
       )}
 
       {/* Enrichment */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent>
-          <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
-            <Typography variant="subtitle2">Enrichment</Typography>
-            <Chip
-              label={lead.enriched_at ? 'Enriched' : 'None yet'}
-              color={lead.enriched_at ? 'success' : 'default'}
-              size="small"
+      <Card as="section" className="mb-3">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h3 className="text-sm font-semibold">Enrichment</h3>
+          <Badge tone={lead.enriched_at ? 'success' : 'neutral'}>
+            {lead.enriched_at ? 'Enriched' : 'None yet'}
+          </Badge>
+        </div>
+
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <LinkField label="Website" href={lead.website} />
+          <LinkField label="LinkedIn" href={lead.linkedin} />
+          <EnrichmentField
+            label="Contact"
+            value={
+              lead.contact_name
+                ? `${lead.contact_name}${lead.contact_email ? ` (${lead.contact_email})` : ''}`
+                : null
+            }
+          />
+          <EnrichmentField label="Funding" value={lead.funding} />
+          {lead.budget_min != null && (
+            <EnrichmentField
+              label="Budget"
+              value={`$${lead.budget_min.toLocaleString()}${lead.budget_max ? ` – $${lead.budget_max.toLocaleString()}` : ''} (${lead.budget_confidence || 'unknown'})`}
             />
-          </Stack>
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <LinkField label="Website" href={lead.website} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <LinkField label="LinkedIn" href={lead.linkedin} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <EnrichmentField
-                label="Contact"
-                value={
-                  lead.contact_name
-                    ? `${lead.contact_name}${lead.contact_email ? ` (${lead.contact_email})` : ''}`
-                    : null
-                }
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <EnrichmentField label="Funding" value={lead.funding} />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              {lead.budget_min != null && (
-                <EnrichmentField
-                  label="Budget"
-                  value={`$${lead.budget_min.toLocaleString()}${lead.budget_max ? ` – $${lead.budget_max.toLocaleString()}` : ''} (${lead.budget_confidence || 'unknown'})`}
-                />
-              )}
-            </Grid>
-            <Grid size={12}>
-              {lead.tech_stack.length > 0 && (
-                <EnrichmentField label="Tech Stack" value={lead.tech_stack.join(', ')} />
-              )}
-            </Grid>
-            {lead.recent_news.length > 0 && (
-              <Grid size={12}>
-                <Typography variant="caption" color="text.secondary">
-                  Recent News:
-                </Typography>
-                <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
-                  {lead.recent_news.slice(0, 5).map((item) => (
-                    <li key={item}>
-                      <Typography variant="body2" noWrap>
-                        {item}
-                      </Typography>
-                    </li>
-                  ))}
-                </ul>
-              </Grid>
-            )}
-          </Grid>
-        </CardContent>
+          )}
+          {techStack.length > 0 && (
+            <div className="min-w-0 sm:col-span-2">
+              <dt className="text-[11px] uppercase tracking-wide text-muted">Tech Stack</dt>
+              <dd className="mt-0.5 flex flex-wrap gap-1.5">
+                {techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        {recentNews.length > 0 && (
+          <div className="mt-3">
+            <p className="text-[11px] uppercase tracking-wide text-muted">Recent News</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {recentNews.slice(0, 5).map((item) => (
+                <li key={item} className="truncate text-sm text-muted">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Card>
 
-      {/* State History */}
-      {lead.history.length > 1 && (
-        <Card variant="outlined">
-          <CardContent>
-            <Typography variant="subtitle2" gutterBottom>
-              State History
-            </Typography>
-            <Stack gap={1}>
-              {lead.history.map((h) => (
-                <Stack key={`${h.state}-${h.at}`} direction="row" gap={2} alignItems="center">
-                  <Chip label={h.state} size="small" />
-                  <Typography variant="caption" color="text.secondary">
-                    {formatDate(h.at)}
-                  </Typography>
-                </Stack>
-              ))}
-            </Stack>
-          </CardContent>
+      {/* State history */}
+      {history.length > 1 && (
+        <Card as="section">
+          <h3 className="mb-2 text-sm font-semibold">State History</h3>
+          <ul className="space-y-1.5">
+            {history.map((h) => (
+              <li key={`${h.state}-${h.at}`} className="flex flex-wrap items-center gap-2">
+                <Badge tone={stateTone(h.state)}>{h.state}</Badge>
+                <span className="text-xs text-muted">{formatDate(h.at)}</span>
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
-    </Box>
+    </div>
   );
 }

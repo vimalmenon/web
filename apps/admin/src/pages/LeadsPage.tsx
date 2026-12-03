@@ -1,79 +1,95 @@
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { useNavigate } from 'react-router-dom';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { RefreshCw } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime } from '../lib/helios';
 import type { Lead } from '../lib/types';
+import { Badge, Button, PageHeader, type Tone } from '../components/ui';
+import DataTable, { type Column } from '../components/ui/DataTable';
 
-function ScoreChip({ score }: { score: number }) {
-  const color = score >= 8 ? 'success' : score >= 5 ? 'warning' : 'default';
-  return <Chip label={`${score}/10`} color={color} size="small" variant="outlined" />;
+/** Score reads the same way the old outlined Chip did: hot, warm, cold. */
+function scoreTone(score: number): Tone {
+  if (score >= 8) return 'success';
+  if (score >= 5) return 'warning';
+  return 'neutral';
 }
 
-function StateChip({ state }: { state: string }) {
-  const colorMap: Record<string, 'info' | 'primary' | 'success' | 'warning' | 'default'> = {
-    discovery: 'info',
-    contacted: 'primary',
-    qualified: 'success',
-    won: 'warning',
-    not_interested: 'default',
-  };
-  return <Chip label={state} color={colorMap[state] || 'default'} size="small" />;
+const stateTones: Record<string, Tone> = {
+  discovery: 'info',
+  contacted: 'primary',
+  qualified: 'success',
+  won: 'warning',
+  not_interested: 'neutral',
+};
+
+function ScoreBadge({ score }: { score: number }) {
+  return <Badge tone={scoreTone(score)}>{`${score}/10`}</Badge>;
+}
+
+function StateBadge({ state }: { state: string }) {
+  return <Badge tone={stateTones[state] ?? 'neutral'}>{state}</Badge>;
+}
+
+interface LeadRow {
+  id: string;
+  source: string;
+  company: string;
+  score: number;
+  state: string;
+  urgency: string;
+  pain_point: string;
+  seen_at: string;
 }
 
 export function LeadsPage() {
   const navigate = useNavigate();
   const { leads, leadLoading, leadError, fetchLeads } = useHeliosData();
 
-  const columns: GridColDef[] = [
-    { field: 'source', headerName: 'Source', width: 100 },
+  const columns: Column<LeadRow>[] = [
     {
-      field: 'company',
-      headerName: 'Company',
-      width: 200,
-      renderCell: (params) => (
-        <Typography variant="body2" fontWeight={500} noWrap>
-          {params.value}
-        </Typography>
+      key: 'source',
+      header: 'Source',
+      className: 'w-28',
+      render: (row) => <span className="text-muted">{row.source}</span>,
+    },
+    {
+      key: 'company',
+      header: 'Company',
+      render: (row) => (
+        <span className="block max-w-[220px] truncate font-medium">{row.company}</span>
       ),
     },
     {
-      field: 'score',
-      headerName: 'Score',
-      width: 100,
-      renderCell: (params) => <ScoreChip score={params.value} />,
+      key: 'score',
+      header: 'Score',
+      className: 'w-24',
+      render: (row) => <ScoreBadge score={row.score} />,
     },
     {
-      field: 'state',
-      headerName: 'State',
-      width: 130,
-      renderCell: (params) => <StateChip state={params.value} />,
+      key: 'state',
+      header: 'State',
+      className: 'w-36',
+      render: (row) => <StateBadge state={row.state} />,
     },
     {
-      field: 'urgency',
-      headerName: 'Urgency',
-      width: 100,
-      renderCell: (params) => (
-        <Chip label={params.value} size="small" variant="outlined" />
-      ),
+      key: 'urgency',
+      header: 'Urgency',
+      className: 'w-28',
+      render: (row) => <Badge>{row.urgency}</Badge>,
     },
-    { field: 'pain_point', headerName: 'Pain Point', width: 350 },
     {
-      field: 'seen_at',
-      headerName: 'Seen',
-      width: 100,
-      renderCell: (params) => (
-        <Typography variant="caption">{formatTime(params.value)}</Typography>
-      ),
+      key: 'pain_point',
+      header: 'Pain Point',
+      render: (row) => <span className="block max-w-[380px] truncate">{row.pain_point}</span>,
+    },
+    {
+      key: 'seen_at',
+      header: 'Seen',
+      className: 'w-28',
+      render: (row) => <span className="text-xs text-muted">{formatTime(row.seen_at)}</span>,
     },
   ];
 
-  const rows = leads.map((l: Lead) => ({
+  const rows: LeadRow[] = (leads ?? []).map((l: Lead) => ({
     id: l.id,
     source: l.source,
     company: l.company || l.title,
@@ -85,36 +101,29 @@ export function LeadsPage() {
   }));
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-        <Typography component="h2" variant="h6">
-          Pipeline
-        </Typography>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<RefreshRoundedIcon />}
-          onClick={fetchLeads}
-        >
-          Refresh
-        </Button>
-      </Stack>
-      {leadError && (
-        <Typography color="error" sx={{ mb: 2 }}>
-          {leadError}
-        </Typography>
-      )}
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        loading={leadLoading}
-        density="compact"
-        initialState={{ pagination: { paginationModel: { pageSize: 20 } } }}
-        pageSizeOptions={[10, 20, 50]}
-        onRowClick={(params) => navigate(`/leads/${params.id}`)}
-        sx={{ cursor: 'pointer' }}
-        autoHeight
+    <div className="w-full">
+      <PageHeader
+        title="Pipeline"
+        description="Every signal the scouts have picked up, newest first."
+        actions={
+          <Button variant="outline" size="sm" onClick={fetchLeads}>
+            <RefreshCw aria-hidden className="h-4 w-4" />
+            Refresh
+          </Button>
+        }
       />
-    </Box>
+
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        loading={leadLoading}
+        error={leadError}
+        emptyLabel="No leads in the pipeline yet."
+        onRowClick={(row) => navigate(`/leads/${row.id}`)}
+        initialPageSize={20}
+        pageSizeOptions={[10, 20, 50]}
+      />
+    </div>
   );
 }

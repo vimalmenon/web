@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+  Activity,
+  Home,
+  Mail,
+  Menu,
+  Network,
+  PanelLeftClose,
+  Target,
+  TrendingUp,
+  X,
+} from 'lucide-react';
+
+const nav = [
+  { text: 'Overview', to: '/', icon: Home },
+  { text: 'Inbox', to: '/messages', icon: Mail },
+  { text: 'Pipeline', to: '/leads', icon: Target },
+  { text: 'Services', to: '/services', icon: Activity },
+  { text: 'Portfolio', to: '/portfolio', icon: TrendingUp },
+  { text: 'Architecture', to: '/architecture', icon: Network },
+] as const;
+
+/**
+ * The application chrome, rebuilt in Tailwind.
+ *
+ * Two things differ from the MUI drawer it replaces, both deliberate:
+ *
+ * 1. The sidebar is real navigation (`NavLink`), so the current page is marked
+ *    with `aria-current="page"` instead of a colour a screen reader cannot see.
+ * 2. It is a full-height column, not a 320px drawer pinned under a 40px app bar,
+ *    so content never has to guess at a float offset.
+ */
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  // Detail routes (/leads/:id, /messages/:id) are not nav entries, so match by
+  // prefix and let them report their parent section rather than defaulting to
+  // Overview in the header.
+  const current =
+    nav.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ?? nav[0];
+
+  return (
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* Desktop sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface md:flex">
+        <Brand />
+        <NavList onNavigate={() => undefined} />
+        <SidebarFooter />
+      </aside>
+
+      {/* Mobile drawer */}
+      {open && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <button
+            aria-label="Close navigation"
+            className="absolute inset-0 bg-foreground/40"
+            onClick={() => setOpen(false)}
+          />
+          <aside className="relative flex h-full w-64 flex-col border-r border-border bg-surface">
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-sm font-semibold tracking-tight">Admin</span>
+              <button
+                className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground"
+                onClick={() => setOpen(false)}
+              >
+                <X aria-hidden className="h-4 w-4" />
+                <span className="sr-only">Close</span>
+              </button>
+            </div>
+            <NavList onNavigate={() => setOpen(false)} />
+            <SidebarFooter />
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 items-center gap-3 border-b border-border bg-surface px-4">
+          <button
+            className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
+            onClick={() => setOpen(true)}
+          >
+            <Menu aria-hidden className="h-5 w-5" />
+            <span className="sr-only">Open navigation</span>
+          </button>
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-semibold tracking-tight">{current.text}</h1>
+            <p className="truncate text-xs text-muted">completeautomate.com</p>
+          </div>
+          <span className="ml-auto hidden items-center gap-2 text-xs text-muted sm:flex">
+            <PanelLeftClose aria-hidden className="h-4 w-4" />
+            hello@completeautomate.com
+          </span>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1700px] flex-1 px-4 py-6 sm:px-6">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-2 border-b border-border px-4 py-4">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+        CA
+      </span>
+      <div className="leading-tight">
+        <p className="text-sm font-semibold">Admin</p>
+        <p className="text-[11px] text-muted">Lead desk</p>
+      </div>
+    </div>
+  );
+}
+
+function NavList({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Sections">
+      {nav.map(({ text, to, icon: Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={to === '/'}
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            [
+              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+              isActive
+                ? 'bg-primary/10 font-semibold text-primary'
+                : 'text-muted hover:bg-surface-muted hover:text-foreground',
+            ].join(' ')
+          }
+        >
+          <Icon aria-hidden className="h-4 w-4 shrink-0" />
+          {text}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function SidebarFooter() {
+  return (
+    <div className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-muted">
+      <p>Olympus k3s cluster</p>
+      <p className="text-muted/80">authelia · one_factor</p>
+    </div>
+  );
+}

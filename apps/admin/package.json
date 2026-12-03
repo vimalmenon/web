@@ -21,10 +21,13 @@
     "@mui/x-data-grid": "^9.1.0",
     "@mui/x-date-pickers": "^9.1.0",
     "@mui/x-tree-view": "^9.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "dayjs": "^1.11.13",
+    "lucide-react": "^1.86.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.17.0"
+    "react-router-dom": "^7.17.0",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
