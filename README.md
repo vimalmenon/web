@@ -1,12 +1,14 @@
 # web
 
-One source repo for two sites. The shell — header, footer, navigation, theme
-plumbing and SEO/JSON-LD helpers — lives in `packages/shell` and is rendered by
-both apps. A change to the shell ships to both sites on the next merge.
+One source monorepo for three applications: two public Next.js sites and a
+privately served admin dashboard. The shell — header, footer, navigation, theme
+plumbing and SEO/JSON-LD helpers — lives in `packages/shell` and is shared by
+both public apps.
 
 ```
 apps/vimalmenon         vimalmenon.com       Next.js static export → GitHub Pages
 apps/completeautomate   completeautomate.com Next.js static export → GitHub Pages
+apps/admin              admin.completeautomate.com Vite SPA → ARM64 container
 packages/shell          header, footer, layout, nav types, SEO + JSON-LD
 packages/theme          shared Tailwind base both apps @import
 ```
@@ -51,18 +53,40 @@ repos/<owner>/<repo>/actions/workflows/<file>/enable` brings one back for a roll
 
 ## Working on it
 
-```
+```bash
 npm install
 npm run dev:vimalmenon
 npm run dev:completeautomate
-npm run build          # both apps
-npm run lint           # eslint, both apps
-npm run tsc            # tsc, both apps
+npm run dev:admin
+npm run build          # both public static apps
+npm run lint           # eslint, both public apps
+npm run tsc            # tsc, both public apps
+npm run build:admin
+npm run tsc:admin
 ```
 
 Per-app site identity (brand, nav, footer, canonical URL, JSON-LD person) lives
 in `apps/<app>/src/site.config.tsx`. That is the only file a new site needs to
 change to pick up the shell.
+
+## Admin dashboard
+
+`apps/admin` is a Vite 6 + React 19 single-page application backed by the Hestia
+API. It is a separate workspace from the static Next.js exports:
+
+- `npm run dev:admin` starts the Vite development server.
+- `npm run build:admin` type-checks and writes the production bundle to
+  `apps/admin/dist/`.
+- `npm run tsc:admin` runs the TypeScript check without building.
+
+The dashboard image is built for ARM64 and published to GHCR at
+`ghcr.io/vimalmenon/web-admin:<commit-sha>`. The Hestia API key is not bundled:
+the nginx container substitutes `HESTIA_API_KEY` and `HESTIA_UPSTREAM` at startup
+and proxies same-origin `/admin-api/` requests to Hestia.
+
+The CI workflow type-checks and builds the admin app on every relevant change.
+The `Admin image` workflow builds and publishes a new image when files under
+`apps/admin`, the lockfile or package manifest, or the image workflow change.
 
 ## Visual regression tests
 
