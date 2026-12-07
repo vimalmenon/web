@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Cloud,
   Cpu,
@@ -12,6 +13,7 @@ import {
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { API_BASE } from '../lib/helios';
 
 interface ServiceInfo {
   name: string;
@@ -136,7 +138,59 @@ const services: ServiceInfo[] = [
   },
 ];
 
+/** Map a card's display name to its key in /api/v1/services/status. */
+function healthKey(name: string): string | undefined {
+  if (name === 'Arachne') return undefined; // CronJob — no HTTP health endpoint
+  if (name === 'Admin') return 'helios'; // renamed from Helios
+  return name.toLowerCase();
+}
+
+function statusDot(status: string | undefined): string {
+  switch (status) {
+    case 'up':
+      return 'bg-success';
+    case 'down':
+      return 'bg-danger';
+    case 'error':
+      return 'bg-warning';
+    default:
+      return 'bg-muted';
+  }
+}
+
 export default function ServicesOverviewPage() {
+  const [healthMap, setHealthMap] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const resp = await fetch(`${API_BASE}/api/v1/services/status`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (cancelled) return;
+        const map: Record<string, string> = {};
+        for (const s of data.services ?? []) {
+          map[s.name] = s.status;
+        }
+        setHealthMap(map);
+      } catch {
+        // leave dots grey on failure
+      }
+    };
+    void load();
+    const interval = setInterval(load, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
+
+  const dotFor = (name: string): string => {
+    const key = healthKey(name);
+    return statusDot(key ? healthMap[key] : undefined);
+  };
+
   return (
     <div>
       <h2 className="text-2xl font-bold tracking-tight">Micro‑Army Architecture</h2>
@@ -162,7 +216,13 @@ export default function ServicesOverviewPage() {
             <div className="flex items-start gap-3">
               <Icon aria-hidden className="mt-0.5 h-7 w-7 shrink-0 text-primary" />
               <div className="min-w-0">
-                <h3 className="text-base font-bold leading-tight">{name}</h3>
+                <h3 className="flex items-center gap-2 text-base font-bold leading-tight">
+                  <span
+                    aria-hidden
+                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotFor(name)}`}
+                  />
+                  {name}
+                </h3>
                 <p className="mt-0.5 text-xs text-primary">{god}</p>
               </div>
             </div>
