@@ -15,7 +15,7 @@ export function useLeads() {
     setError(null);
     try {
       const resp = await fetch(`${API_BASE}/leads`, {
-        headers: apiHeaders(),
+        headers: await apiHeaders(),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
@@ -34,7 +34,7 @@ export function useLeads() {
     setDetailLoading(true);
     try {
       const resp = await fetch(`${API_BASE}/leads/${id}`, {
-        headers: apiHeaders(),
+        headers: await apiHeaders(),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
@@ -50,7 +50,7 @@ export function useLeads() {
     try {
       const resp = await fetch(`${API_BASE}/leads/${id}`, {
         method: 'PATCH',
-        headers: apiHeaders(),
+        headers: await apiHeaders(),
         body: JSON.stringify({ state: newState }),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
