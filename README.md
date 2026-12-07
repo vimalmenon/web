@@ -59,7 +59,7 @@ npm run dev:vimalmenon
 npm run dev:completeautomate
 npm run dev:admin
 npm run build          # both public static apps
-npm run lint           # eslint, both public apps
+npm run lint           # Oxlint, shared by all three apps
 npm run tsc            # tsc, both public apps
 npm run build:admin
 npm run tsc:admin
@@ -84,7 +84,7 @@ The dashboard image is built for ARM64 and published to GHCR at
 the nginx container substitutes `HESTIA_API_KEY` and `HESTIA_UPSTREAM` at startup
 and proxies same-origin `/admin-api/` requests to Hestia.
 
-The CI workflow type-checks and builds the admin app on every relevant change.
+The CI workflow lints, type-checks, and builds the admin app on every relevant change.
 The `Admin image` workflow builds and publishes a new image when files under
 `apps/admin`, the lockfile or package manifest, or the image workflow change.
 

@@ -26,7 +26,9 @@ export function useLeads() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchLeads(); }, [fetchLeads]);
+  useEffect(() => {
+    fetchLeads();
+  }, [fetchLeads]);
 
   const fetchLeadDetail = useCallback(async (id: string) => {
     setDetailLoading(true);
@@ -61,5 +63,14 @@ export function useLeads() {
     }
   };
 
-  return { leads, loading, error, leadDetail, detailLoading, fetchLeads, fetchLeadDetail, updateState };
+  return {
+    leads,
+    loading,
+    error,
+    leadDetail,
+    detailLoading,
+    fetchLeads,
+    fetchLeadDetail,
+    updateState,
+  };
 }

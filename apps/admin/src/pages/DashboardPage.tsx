@@ -367,9 +367,7 @@ export function DashboardPage() {
                             <Icon aria-hidden className="h-6 w-6 shrink-0 text-primary" />
                             <h4 className="text-sm font-semibold leading-tight">{app.name}</h4>
                           </div>
-                          <p className="mt-1 text-sm leading-snug text-muted">
-                            {app.description}
-                          </p>
+                          <p className="mt-1 text-sm leading-snug text-muted">{app.description}</p>
                           <ul className="mt-auto flex flex-wrap gap-1.5 pt-3">
                             <li>
                               <Badge tone={app.internal ? 'neutral' : 'success'}>

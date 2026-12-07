@@ -40,33 +40,50 @@ export function formatDate(iso: string): string {
 
 export function sourceIcon(source: string): string {
   switch (source) {
-    case 'reddit': return '🤖';
-    case 'hackernews': return '💬';
-    case 'google_news': return '📰';
-    case 'indeed': return '💼';
-    case 'crunchbase': return '📊';
-    case 'producthunt': return '🚀';
-    default: return '📡';
+    case 'reddit':
+      return '🤖';
+    case 'hackernews':
+      return '💬';
+    case 'google_news':
+      return '📰';
+    case 'indeed':
+      return '💼';
+    case 'crunchbase':
+      return '📊';
+    case 'producthunt':
+      return '🚀';
+    default:
+      return '📡';
   }
 }
 
 export function urgencyColor(urgency: string): string {
   switch (urgency) {
-    case 'high': return 'text-red-400 bg-red-600/20';
-    case 'medium': return 'text-yellow-400 bg-yellow-600/20';
-    case 'low': return 'text-gray-400 bg-gray-600/20';
-    default: return 'text-gray-500 bg-gray-600/10';
+    case 'high':
+      return 'text-red-400 bg-red-600/20';
+    case 'medium':
+      return 'text-yellow-400 bg-yellow-600/20';
+    case 'low':
+      return 'text-gray-400 bg-gray-600/20';
+    default:
+      return 'text-gray-500 bg-gray-600/10';
   }
 }
 
 export function stateColor(state: string): string {
   switch (state) {
-    case 'discovery': return 'text-cyan-400 bg-cyan-600/20';
-    case 'contacted': return 'text-blue-400 bg-blue-600/20';
-    case 'qualified': return 'text-green-400 bg-green-600/20';
-    case 'not_interested': return 'text-gray-500 bg-gray-600/20';
-    case 'won': return 'text-yellow-400 bg-yellow-600/20';
-    default: return 'text-gray-400 bg-gray-600/15';
+    case 'discovery':
+      return 'text-cyan-400 bg-cyan-600/20';
+    case 'contacted':
+      return 'text-blue-400 bg-blue-600/20';
+    case 'qualified':
+      return 'text-green-400 bg-green-600/20';
+    case 'not_interested':
+      return 'text-gray-500 bg-gray-600/20';
+    case 'won':
+      return 'text-yellow-400 bg-yellow-600/20';
+    default:
+      return 'text-gray-400 bg-gray-600/15';
   }
 }
 

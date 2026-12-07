@@ -18,7 +18,8 @@ interface MessageRow {
 
 export function MessagesPage() {
   const navigate = useNavigate();
-  const { messages, msgLoading, msgError, fetchMessages, markRead, deleteMessage } = useHeliosData();
+  const { messages, msgLoading, msgError, fetchMessages, markRead, deleteMessage } =
+    useHeliosData();
 
   const columns: Column<MessageRow>[] = [
     {
@@ -39,16 +40,12 @@ export function MessagesPage() {
     {
       key: 'name',
       header: 'From',
-      render: (row) => (
-        <span className="block max-w-[180px] truncate font-medium">{row.name}</span>
-      ),
+      render: (row) => <span className="block max-w-[180px] truncate font-medium">{row.name}</span>,
     },
     {
       key: 'email',
       header: 'Email',
-      render: (row) => (
-        <span className="block max-w-[220px] truncate text-muted">{row.email}</span>
-      ),
+      render: (row) => <span className="block max-w-[220px] truncate text-muted">{row.email}</span>,
     },
     {
       key: 'subject',

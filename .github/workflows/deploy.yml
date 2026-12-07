@@ -62,7 +62,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == '' || github.event.inputs.app == matrix.app
         run: |
           npm ci
-          npm run eslint -w @repo/${{ matrix.app }}
+          npm run lint -w @repo/${{ matrix.app }}
           npm run tsc -w @repo/${{ matrix.app }}
 
       - name: Build ${{ matrix.app }}

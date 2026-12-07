@@ -53,7 +53,9 @@ const columns: Column<PortfolioHolding>[] = [
     header: 'Cost',
     className: `${numCell} text-muted`,
     render: (row) =>
-      row.cost_basis === null || row.cost_basis === undefined ? '—' : formatCurrency(row.cost_basis),
+      row.cost_basis === null || row.cost_basis === undefined
+        ? '—'
+        : formatCurrency(row.cost_basis),
   },
   {
     // What the position actually cost — cost basis × quantity, as opposed to
@@ -62,7 +64,9 @@ const columns: Column<PortfolioHolding>[] = [
     header: 'Invested',
     className: `${numCell} text-muted`,
     render: (row) =>
-      row.cost_value === null || row.cost_value === undefined ? '—' : formatCurrency(row.cost_value),
+      row.cost_value === null || row.cost_value === undefined
+        ? '—'
+        : formatCurrency(row.cost_value),
   },
   {
     key: 'change_pct',
@@ -114,8 +118,7 @@ const columns: Column<PortfolioHolding>[] = [
       const abs = row.total_return ?? 0;
       return (
         <span className={pct >= 0 ? 'font-semibold text-success' : 'font-semibold text-danger'}>
-          {formatPct(pct)}{' '}
-          <span className="font-normal opacity-75">({formatCurrency(abs)})</span>
+          {formatPct(pct)} <span className="font-normal opacity-75">({formatCurrency(abs)})</span>
         </span>
       );
     },
@@ -156,11 +159,7 @@ export function PortfolioPage() {
           <Card as="li">
             <p className="text-[11px] uppercase tracking-wide text-muted">Market</p>
             <p className="mt-1 text-xl font-semibold">
-              {data.market_open === null
-                ? '—'
-                : data.market_open
-                  ? '🟢 Open'
-                  : '🔴 Closed'}
+              {data.market_open === null ? '—' : data.market_open ? '🟢 Open' : '🔴 Closed'}
             </p>
           </Card>
         </ul>

@@ -48,12 +48,15 @@ export default function DataTable<T>({
   const safePage = Math.min(page, pageCount - 1);
   const visible = useMemo(
     () => rows.slice(safePage * pageSize, safePage * pageSize + pageSize),
-    [rows, safePage, pageSize],
+    [rows, safePage, pageSize]
   );
 
   if (error) {
     return (
-      <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+      <p
+        role="alert"
+        className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
+      >
         {error}
       </p>
     );

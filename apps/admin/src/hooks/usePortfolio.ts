@@ -50,7 +50,9 @@ export function usePortfolio() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchPortfolio(); }, [fetchPortfolio]);
+  useEffect(() => {
+    fetchPortfolio();
+  }, [fetchPortfolio]);
 
   return { data, loading, error, refresh: fetchPortfolio };
 }

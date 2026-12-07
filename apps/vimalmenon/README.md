@@ -16,7 +16,7 @@ From the repo root, not from here — the workspace owns the install:
 npm install
 npm run dev:vimalmenon      # http://localhost:3000
 npm run build:vimalmenon    # emits apps/vimalmenon/out
-npm run eslint -w @repo/vimalmenon
+npm run lint -w @repo/vimalmenon
 npm run tsc -w @repo/vimalmenon
 ```
 

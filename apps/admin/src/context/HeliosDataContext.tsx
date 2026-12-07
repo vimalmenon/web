@@ -26,8 +26,25 @@ type HeliosDataContextValue = {
 const HeliosDataContext = createContext<HeliosDataContextValue | null>(null);
 
 export function HeliosDataProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const { messages, loading: msgLoading, error: msgError, unreadCount, fetchMessages, markRead, deleteMessage } = useMessages();
-  const { leads, loading: leadLoading, error: leadError, leadDetail, detailLoading, fetchLeads, fetchLeadDetail, updateState } = useLeads();
+  const {
+    messages,
+    loading: msgLoading,
+    error: msgError,
+    unreadCount,
+    fetchMessages,
+    markRead,
+    deleteMessage,
+  } = useMessages();
+  const {
+    leads,
+    loading: leadLoading,
+    error: leadError,
+    leadDetail,
+    detailLoading,
+    fetchLeads,
+    fetchLeadDetail,
+    updateState,
+  } = useLeads();
 
   const hotCount = leads.filter((lead) => lead.score >= 8).length;
   const warmCount = leads.filter((lead) => lead.score >= 5 && lead.score < 8).length;
@@ -69,14 +86,10 @@ export function HeliosDataProvider({ children }: Readonly<{ children: ReactNode 
       updateState,
       hotCount,
       warmCount,
-    ],
+    ]
   );
 
-  return (
-    <HeliosDataContext.Provider value={value}>
-      {children}
-    </HeliosDataContext.Provider>
-  );
+  return <HeliosDataContext.Provider value={value}>{children}</HeliosDataContext.Provider>;
 }
 
 export function useHeliosData() {

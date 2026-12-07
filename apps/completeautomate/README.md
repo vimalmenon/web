@@ -15,7 +15,7 @@ From the repo root — the workspace owns the install:
 npm install
 npm run dev:completeautomate      # http://localhost:3000
 npm run build:completeautomate    # emits apps/completeautomate/out
-npm run eslint -w @repo/completeautomate
+npm run lint -w @repo/completeautomate
 npm run tsc -w @repo/completeautomate
 ```
 

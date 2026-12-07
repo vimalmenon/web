@@ -29,7 +29,7 @@ completeautomate.github.io/
 ├── tsconfig.json             # TypeScript config
 ├── next.config.ts            # Next.js config
 ├── postcss.config.mjs         # PostCSS config
-└── eslint.config.mjs         # ESLint config
+└── .oxlintrc.json            # Extends shared Oxlint config
 ```
 
 ---
@@ -87,7 +87,7 @@ Navigation header for the web interface.
 
 ### Code Style
 
-- **TypeScript**: Use ESLint configuration provided
+- **TypeScript**: Use the shared Oxlint configuration
 - **Naming**: Use camelCase for variables and functions
 - **Components**: Use functional components with hooks
 - **Files**: Use PascalCase for component files
@@ -218,7 +218,7 @@ The development server automatically reloads when you make changes to your code.
 - [TypeScript Documentation](https://www.typescriptlang.org/docs/)
 - [Tailwind CSS](https://tailwindcss.com/docs)
 - [React Documentation](https://react.dev)
-- [ESLint Documentation](https://eslint.org/docs/)
+- [Oxlint Documentation](https://oxc.rs/docs/guide/usage/linter.html)
 
 ---
 

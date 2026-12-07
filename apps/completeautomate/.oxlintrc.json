@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "ignorePatterns": [
+    "node_modules/*",
+    ".next/*",
+    ".next/**",
+    "next-env.d.ts",
+    "/pages/api/**/*.ts",
+    "out/*",
+    "jest.setup.js",
+    "jest.config.js",
+    ".prettierrc.js"
+  ]
+}
