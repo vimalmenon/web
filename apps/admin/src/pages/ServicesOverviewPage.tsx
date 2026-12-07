@@ -4,6 +4,7 @@ import {
   Database,
   LayoutDashboard,
   Mail,
+  MessageSquare,
   Network,
   Radio,
   Send,
@@ -92,6 +93,16 @@ const services: ServiceInfo[] = [
       'The central API gateway and service health monitor — the hearth fire that connects and coordinates all microservices.',
     icon: Cpu,
     tech: ['Python', 'FastAPI', 'k8s'],
+  },
+  {
+    name: 'Hermes',
+    god: 'Ἑρμῆς — Messenger of the Gods',
+    myth: 'Swift-footed herald who carried messages between Olympus and mortals on winged sandals.',
+    function: 'Telegram Messaging',
+    description:
+      'Sends messages to Telegram via the Bot API — the herald that delivers notifications and alerts to the team chat.',
+    icon: MessageSquare,
+    tech: ['Python', 'FastAPI', 'Telegram Bot API'],
   },
   {
     name: 'Iris',
