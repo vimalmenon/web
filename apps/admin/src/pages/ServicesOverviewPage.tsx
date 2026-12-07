@@ -30,6 +30,7 @@ interface ServiceHealth {
   latency_ms: number | null;
   error: string | null;
   checked_at: string;
+  version: string;
 }
 
 const services: ServiceInfo[] = [
@@ -172,6 +173,10 @@ function formatLatency(ms: number | null): string {
   return `${(ms / 1000).toFixed(1)}s`;
 }
 
+function shortVersion(version: string): string {
+  return version.length > 7 ? version.slice(0, 7) : version;
+}
+
 export default function ServicesOverviewPage() {
   const [healthMap, setHealthMap] = useState<Record<string, ServiceHealth>>({});
 
@@ -190,6 +195,7 @@ export default function ServicesOverviewPage() {
             latency_ms: s.latency_ms ?? null,
             error: s.error ?? null,
             checked_at: s.checked_at,
+            version: s.version ?? '',
           };
         }
         setHealthMap(map);
@@ -257,6 +263,9 @@ export default function ServicesOverviewPage() {
                 <p className="mt-2 text-xs text-muted">
                   <span className="font-medium capitalize">{h.status}</span>
                   {h.latency_ms !== null && <span> · {formatLatency(h.latency_ms)}</span>}
+                  {h.version && (
+                    <span> · <span className="font-mono">{shortVersion(h.version)}</span></span>
+                  )}
                   <span> · {new Date(h.checked_at).toLocaleTimeString()}</span>
                   {h.error && <span className="text-danger"> · {h.error}</span>}
                 </p>
