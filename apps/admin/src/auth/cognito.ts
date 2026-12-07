@@ -42,6 +42,21 @@ export async function getCognitoUser() {
   return getCurrentUser();
 }
 
+/**
+ * Read the signed-in user's email from the ID token (`email` scope). Returns
+ * null when unavailable, so callers can fall back to a non-admin state.
+ */
+export async function getCognitoEmail(): Promise<string | null> {
+  try {
+    const session = await fetchAuthSession();
+    const payload = session.tokens?.idToken?.payload as Record<string, unknown> | undefined;
+    const email = payload?.email;
+    return typeof email === 'string' ? email : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function signInWithGoogle(): Promise<void> {
   await signInWithRedirect({ provider: 'Google' });
 }
