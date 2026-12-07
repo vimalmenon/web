@@ -7,7 +7,6 @@ import {
   Network,
   Radio,
   Send,
-  Server,
   Sparkles,
   Video,
 } from 'lucide-react';
@@ -43,16 +42,6 @@ const services: ServiceInfo[] = [
       'Syncs Cloudflare tunnel configuration, weaving a web of secure connections that expose internal services to the internet.',
     icon: Network,
     tech: ['Python', 'Cloudflare', 'k8s'],
-  },
-  {
-    name: 'Arch',
-    god: 'Ἀρχή — The Beginning / Origin',
-    myth: 'The primordial origin — the first principle from which all things flow.',
-    function: 'Static File Server',
-    description:
-      'Serves static content for public-facing landing pages and assets. The entry point to the Complete Automate web presence.',
-    icon: Server,
-    tech: ['Nginx', 'Static'],
   },
   {
     name: 'Athena',
