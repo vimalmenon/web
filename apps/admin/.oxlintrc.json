@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "ignorePatterns": ["node_modules/*", "dist/*", "verify-tailwind.tmp.mjs"],
+  "rules": {
+    "sort/destructuring-properties": "off",
+    "sort/import-members": "off",
+    "sort/object-properties": "off",
+    "typescript/explicit-function-return-type": "off"
+  }
+}

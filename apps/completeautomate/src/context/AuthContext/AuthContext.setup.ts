@@ -15,7 +15,7 @@ export function configureAmplify(): void {
   const redirectUrl = Env.NEXT_PUBLIC_COGNITO_REDIRECT_URL;
   const signoutUrl = Env.NEXT_PUBLIC_COGNITO_SIGNOUT_URL;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   const authConfig: any = {
     Cognito: {
       region: Env.NEXT_PUBLIC_COGNITO_REGION,

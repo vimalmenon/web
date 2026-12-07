@@ -12,7 +12,7 @@
     "build:completeautomate": "npm run build -w @repo/completeautomate",
     "dev:vimalmenon": "npm run dev -w @repo/vimalmenon",
     "dev:completeautomate": "npm run dev -w @repo/completeautomate",
-    "lint": "npm run eslint -w @repo/vimalmenon && npm run eslint -w @repo/completeautomate",
+    "lint": "npm run lint -w @repo/vimalmenon && npm run lint -w @repo/completeautomate && npm run lint -w @repo/admin",
     "tsc": "npm run tsc -w @repo/vimalmenon && npm run tsc -w @repo/completeautomate",
     "test:visual": "npm run build && playwright test",
     "test:visual:update": "npm run build && playwright test --update-snapshots",
@@ -23,5 +23,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-sort": "^4.0.0"
   }
 }

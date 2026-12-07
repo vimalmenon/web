@@ -77,7 +77,7 @@ export function LeadDetailPage() {
   const lead: Lead | null =
     leadDetail?.id === leadId
       ? leadDetail
-      : (leads ?? []).find((l: Lead) => l.id === leadId) ?? null;
+      : ((leads ?? []).find((l: Lead) => l.id === leadId) ?? null);
 
   if (detailLoading) {
     return (

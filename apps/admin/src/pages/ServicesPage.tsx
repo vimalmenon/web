@@ -17,17 +17,23 @@ interface ServiceStatus {
 /** Status is a tone on the shared Badge plus a dot, never a bare colour. */
 const statusTone = (status: ServiceStatus['status']): Tone => {
   switch (status) {
-    case 'up': return 'success';
-    case 'down': return 'danger';
-    case 'error': return 'warning';
+    case 'up':
+      return 'success';
+    case 'down':
+      return 'danger';
+    case 'error':
+      return 'warning';
   }
 };
 
 const statusDot = (status: ServiceStatus['status']): string => {
   switch (status) {
-    case 'up': return 'bg-success';
-    case 'down': return 'bg-danger';
-    case 'error': return 'bg-warning';
+    case 'up':
+      return 'bg-success';
+    case 'down':
+      return 'bg-danger';
+    case 'error':
+      return 'bg-warning';
   }
 };
 
@@ -48,7 +54,10 @@ function ServiceRow({ service }: { service: ServiceStatus }) {
     >
       <th scope="row" className="whitespace-nowrap px-3 py-2 text-left align-middle">
         <span className="flex items-center gap-2 text-sm font-semibold">
-          <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${statusDot(service.status)}`} />
+          <span
+            aria-hidden
+            className={`h-2 w-2 shrink-0 rounded-full ${statusDot(service.status)}`}
+          />
           {service.name}
         </span>
       </th>
@@ -94,7 +103,9 @@ export function ServicesPage() {
     setRefreshing(false);
   }, []);
 
-  useEffect(() => { fetchStatus(); }, [fetchStatus]);
+  useEffect(() => {
+    fetchStatus();
+  }, [fetchStatus]);
 
   // Auto-refresh every 30 seconds
   useEffect(() => {

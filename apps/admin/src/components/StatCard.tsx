@@ -20,13 +20,24 @@ function Sparkline({ data, trend }: { data: number[]; trend: StatCardProps['tren
   const step = width / (data.length - 1);
   const y = (value: number) => height - ((value - min) / span) * height;
 
-  const line = data.map((v, i) => `${i === 0 ? 'M' : 'L'}${(i * step).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const line = data
+    .map((v, i) => `${i === 0 ? 'M' : 'L'}${(i * step).toFixed(1)} ${y(v).toFixed(1)}`)
+    .join(' ');
   const area = `${line} L${width} ${height} L0 ${height} Z`;
   const stroke =
-    trend === 'up' ? 'var(--color-success)' : trend === 'down' ? 'var(--color-danger)' : 'var(--color-muted)';
+    trend === 'up'
+      ? 'var(--color-success)'
+      : trend === 'down'
+        ? 'var(--color-danger)'
+        : 'var(--color-muted)';
 
   return (
-    <svg aria-hidden viewBox={`0 0 ${width} ${height}`} className="h-8 w-full" preserveAspectRatio="none">
+    <svg
+      aria-hidden
+      viewBox={`0 0 ${width} ${height}`}
+      className="h-8 w-full"
+      preserveAspectRatio="none"
+    >
       <path d={area} fill={stroke} opacity="0.12" />
       <path d={line} fill="none" stroke={stroke} strokeWidth="1.75" strokeLinecap="round" />
     </svg>

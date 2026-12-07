@@ -26,7 +26,9 @@ export function useMessages() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchMessages(); }, [fetchMessages]);
+  useEffect(() => {
+    fetchMessages();
+  }, [fetchMessages]);
 
   const markRead = async (id: string) => {
     try {

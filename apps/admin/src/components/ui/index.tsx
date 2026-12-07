@@ -74,7 +74,9 @@ export function Card({
   as?: 'div' | 'li' | 'section' | 'article';
 }) {
   return (
-    <Tag className={`rounded-card border border-border bg-surface p-4 ${className}`}>{children}</Tag>
+    <Tag className={`rounded-card border border-border bg-surface p-4 ${className}`}>
+      {children}
+    </Tag>
   );
 }
 
@@ -101,7 +103,10 @@ export function PageHeader({
 /** One way to say "this did not load", used everywhere instead of a blank screen. */
 export function ErrorNote({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+    <p
+      role="alert"
+      className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
+    >
       {children}
     </p>
   );

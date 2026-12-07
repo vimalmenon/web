@@ -9,6 +9,8 @@
     "build": "tsc && vite build",
     "tsc": "tsc --noEmit",
     "typecheck": "tsc",
+    "lint": "oxlint --max-warnings 5",
+    "lint:fix": "oxlint --fix",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -25,7 +27,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
+    "oxlint": "^1.96.0",
     "vite": "^6.4.6"
   }
 }

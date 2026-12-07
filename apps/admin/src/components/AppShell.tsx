@@ -38,7 +38,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // prefix and let them report their parent section rather than defaulting to
   // Overview in the header.
   const current =
-    nav.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ?? nav[0];
+    nav.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
+    nav[0];
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">

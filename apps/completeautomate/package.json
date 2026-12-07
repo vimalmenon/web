@@ -8,8 +8,8 @@
     "prebuild": "node scripts/version.mjs",
     "build": "next build",
     "start": "next start",
-    "eslint": "npx eslint --max-warnings 5",
-    "eslint:fix": "npx eslint --fix",
+    "lint": "oxlint --max-warnings 5",
+    "lint:fix": "oxlint --fix",
     "tsc": "tsc --noEmit -p tsconfig.tsc.json",
     "update": "ncu -u --timeout 300000"
   },
@@ -32,19 +32,15 @@
     "@repo/theme": "*"
   },
   "devDependencies": {
+
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint-config-next": "16.5.0",
-    "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-sort": "^4.0.0",
+    "oxlint": "^1.96.0",
     "tailwindcss": "^4",
-    "typescript": "^6"
+    "typescript": "^7.0.2"
   },
   "optionalDependencies": {
     "lightningcss-linux-x64-gnu": "^1.33.0"
