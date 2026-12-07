@@ -25,6 +25,13 @@ interface ServiceInfo {
   tech: string[];
 }
 
+interface ServiceHealth {
+  status: 'up' | 'down' | 'error';
+  latency_ms: number | null;
+  error: string | null;
+  checked_at: string;
+}
+
 const services: ServiceInfo[] = [
   {
     name: 'Angelos',
@@ -158,8 +165,15 @@ function statusDot(status: string | undefined): string {
   }
 }
 
+function formatLatency(ms: number | null): string {
+  if (ms === null) return '—';
+  if (ms < 1) return '<1ms';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
 export default function ServicesOverviewPage() {
-  const [healthMap, setHealthMap] = useState<Record<string, string>>({});
+  const [healthMap, setHealthMap] = useState<Record<string, ServiceHealth>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -169,9 +183,14 @@ export default function ServicesOverviewPage() {
         if (!resp.ok) return;
         const data = await resp.json();
         if (cancelled) return;
-        const map: Record<string, string> = {};
+        const map: Record<string, ServiceHealth> = {};
         for (const s of data.services ?? []) {
-          map[s.name] = s.status;
+          map[s.name] = {
+            status: s.status,
+            latency_ms: s.latency_ms ?? null,
+            error: s.error ?? null,
+            checked_at: s.checked_at,
+          };
         }
         setHealthMap(map);
       } catch {
@@ -186,10 +205,12 @@ export default function ServicesOverviewPage() {
     };
   }, []);
 
-  const dotFor = (name: string): string => {
+  const healthFor = (name: string): ServiceHealth | undefined => {
     const key = healthKey(name);
-    return statusDot(key ? healthMap[key] : undefined);
+    return key ? healthMap[key] : undefined;
   };
+
+  const dotFor = (name: string): string => statusDot(healthFor(name)?.status);
 
   return (
     <div>
@@ -229,6 +250,18 @@ export default function ServicesOverviewPage() {
 
             <p className="mt-3 text-sm font-semibold text-accent">{fn}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
+            {(() => {
+              const h = healthFor(name);
+              if (!h) return null;
+              return (
+                <p className="mt-2 text-xs text-muted">
+                  <span className="font-medium capitalize">{h.status}</span>
+                  {h.latency_ms !== null && <span> · {formatLatency(h.latency_ms)}</span>}
+                  <span> · {new Date(h.checked_at).toLocaleTimeString()}</span>
+                  {h.error && <span className="text-danger"> · {h.error}</span>}
+                </p>
+              );
+            })()}
             <p className="mt-3 text-xs italic text-muted">{myth}</p>
 
             <ul className="mt-3 flex flex-wrap gap-1.5">

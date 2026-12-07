@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  Activity,
   Home,
   LogOut,
   Mail,
@@ -18,7 +17,6 @@ const nav = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Inbox', to: '/messages', icon: Mail },
   { text: 'Pipeline', to: '/leads', icon: Target },
-  { text: 'Services', to: '/services', icon: Activity },
   { text: 'Portfolio', to: '/portfolio', icon: TrendingUp },
   { text: 'Architecture', to: '/architecture', icon: Network },
 ] as const;

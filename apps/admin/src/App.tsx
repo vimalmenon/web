@@ -12,7 +12,6 @@ import { LeadsPage } from './pages/LeadsPage';
 import { MessageDetailPage } from './pages/MessageDetailPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
-import { ServicesPage } from './pages/ServicesPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 
 import AppShell from './components/AppShell';
@@ -62,7 +61,7 @@ function AuthenticatedApp() {
         <Route path="/messages/:messageId" element={<MessageDetailPage />} />
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/leads/:leadId" element={<LeadDetailPage />} />
-        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services" element={<Navigate to="/architecture" replace />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
