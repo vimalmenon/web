@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useMatch } from 'react-router-dom';
 
+import SignInPage from './components/SignInPage';
+import { useAuth } from './context/AuthContext';
+import { HeliosDataProvider } from './context/HeliosDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
@@ -27,6 +30,18 @@ import AppShell from './components/AppShell';
  * shared context before the page mounts.
  */
 export default function App() {
+  const { status } = useAuth();
+
+  if (status !== 'authenticated') return <SignInPage />;
+
+  return (
+    <HeliosDataProvider>
+      <AuthenticatedApp />
+    </HeliosDataProvider>
+  );
+}
+
+function AuthenticatedApp() {
   const { fetchLeadDetail } = useHeliosData();
   const leadDetailMatch = useMatch('/leads/:leadId');
 
