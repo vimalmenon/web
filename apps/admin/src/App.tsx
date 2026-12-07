@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Route, Routes, useMatch } from 'react-router-dom';
 
 import SignInPage from './components/SignInPage';
+import AccessDeniedPage from './components/AccessDeniedPage';
 import { useAuth } from './context/AuthContext';
 import { HeliosDataProvider } from './context/HeliosDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
@@ -30,9 +31,10 @@ import AppShell from './components/AppShell';
  * shared context before the page mounts.
  */
 export default function App() {
-  const { status } = useAuth();
+  const { status, isAdmin } = useAuth();
 
   if (status !== 'authenticated') return <SignInPage />;
+  if (!isAdmin) return <AccessDeniedPage />;
 
   return (
     <HeliosDataProvider>
