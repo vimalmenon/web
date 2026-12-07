@@ -80,6 +80,4 @@ generate via `generateStaticParams`:
 ## Notes
 
 - `next.config.ts` pins `images: { unoptimized: true }` — static export, no optimiser.
-- `src/common/Header` and `src/common/Footer` are the pre-shell implementations and are
-  no longer rendered (`app/layout.tsx` renders `@repo/shell`). Delete when convenient.
 - The `prebuild` script writes `public/version.json` from `package.json` on every build.

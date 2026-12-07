@@ -22,7 +22,8 @@ matrix entry — never a third copy of the chrome.
 
 ```bash
 npm install
-npm run build        # lints and builds both apps
+npm run lint
+npm run build        # builds both public apps
 ```
 
 ## Conventions
