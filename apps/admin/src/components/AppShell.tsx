@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   Home,
+  LogOut,
   Mail,
   Menu,
   Network,
@@ -11,6 +12,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const nav = [
   { text: 'Overview', to: '/', icon: Home },
@@ -34,6 +36,7 @@ const nav = [
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const { error: authError, signOut } = useAuth();
   // Detail routes (/leads/:id, /messages/:id) are not nav entries, so match by
   // prefix and let them report their parent section rather than defaulting to
   // Overview in the header.
@@ -88,11 +91,31 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <h1 className="truncate text-sm font-semibold tracking-tight">{current.text}</h1>
             <p className="truncate text-xs text-muted">completeautomate.com</p>
           </div>
-          <span className="ml-auto hidden items-center gap-2 text-xs text-muted sm:flex">
-            <PanelLeftClose aria-hidden className="h-4 w-4" />
-            hello@completeautomate.com
-          </span>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden items-center gap-2 text-xs text-muted sm:flex">
+              <PanelLeftClose aria-hidden className="h-4 w-4" />
+              hello@completeautomate.com
+            </span>
+            <button
+              aria-label="Sign out"
+              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
+              onClick={() => void signOut()}
+              type="button"
+            >
+              <LogOut aria-hidden className="h-4 w-4" />
+              <span className="sr-only sm:not-sr-only">Sign out</span>
+            </button>
+          </div>
         </header>
+
+        {authError && (
+          <p
+            className="border-b border-danger/30 bg-danger/5 px-4 py-2 text-sm text-danger"
+            role="alert"
+          >
+            {authError}
+          </p>
+        )}
 
         <main className="mx-auto w-full max-w-[1700px] flex-1 px-4 py-6 sm:px-6">{children}</main>
       </div>

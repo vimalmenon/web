@@ -16,6 +16,11 @@ RUN npm ci --workspace @repo/admin --include-workspace-root=false --no-audit --n
 
 COPY apps/admin/ apps/admin/
 
+# Cognito configuration is public SPA metadata, supplied at image-build time.
+ARG VITE_COGNITO_USER_POOL_ID
+ARG VITE_COGNITO_USER_POOL_CLIENT_ID
+ARG VITE_COGNITO_DOMAIN
+
 # No build-time secret. The Hestia API key is injected at runtime by the nginx
 # config rendered from nginx.conf.template, so it never reaches the bundle and the
 # image can be published without leaking anything.
