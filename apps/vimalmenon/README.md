@@ -64,9 +64,6 @@ so the text survives ATS extraction.
 
 - `next.config.ts` pins `images: { unoptimized: true }`. A static export has no image
   optimiser, so without it `next/image` emits `/_next/image/?url=…` srcsets that 404.
-- `src/components/partials/Header`, `src/components/partials/Footer` and the
-  `@components` barrels around them are the pre-shell implementations. Nothing renders
-  them — `src/layouts/MainLayout` renders `@repo/shell`. Delete when convenient.
 - Tailwind's shared base is imported by relative path
   (`../../../../packages/theme/base.css`); Tailwind 4 will not resolve it as a package
   subpath.

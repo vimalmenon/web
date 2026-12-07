@@ -139,8 +139,5 @@ visual changes.
   `globals.css` (`../../../../packages/theme/base.css`). Tailwind v4's package
   resolver rejects a subpath import even with a `style` export condition, so the
   relative path is deliberate.
-- `apps/vimalmenon/src/components/partials/{Header,Footer}` and
-  `apps/completeautomate/src/common/{Header,Footer}` are the pre-shell
-  implementations. Nothing renders them — both layouts render `@repo/shell`.
 - Both apps pin `images.unoptimized` in `next.config.ts`; without it `next/image`
   emits `/_next/image/?url=…` srcsets that 404 on a static host.
