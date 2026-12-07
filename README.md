@@ -13,6 +13,12 @@ packages/shell          header, footer, layout, nav types, SEO + JSON-LD
 packages/theme          shared Tailwind base both apps @import
 ```
 
+## Toolchain
+
+Use Node.js 22 or newer. All three apps use TypeScript 7 and Oxlint. The root
+`.oxlintrc.json` contains the shared rules; each app's `.oxlintrc.json` extends
+it for any app-specific settings.
+
 ## Why the deploy looks the way it does
 
 A GitHub repository can serve **one** custom domain, and both sites already have one.
@@ -75,9 +81,13 @@ change to pick up the shell.
 API. It is a separate workspace from the static Next.js exports:
 
 - `npm run dev:admin` starts the Vite development server.
+- `npm run lint -w @repo/admin` runs Oxlint for Admin.
 - `npm run build:admin` type-checks and writes the production bundle to
   `apps/admin/dist/`.
 - `npm run tsc:admin` runs the TypeScript check without building.
+
+See [apps/admin/README.md](./apps/admin/README.md) for Admin development and
+deployment details.
 
 The dashboard image is built for ARM64 and published to GHCR at
 `ghcr.io/vimalmenon/web-admin:<commit-sha>`. The Hestia API key is not bundled:
@@ -130,6 +140,7 @@ visual changes.
 | -------------------------------------------------------------------- | -------------------------------------------------------- |
 | [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md)             | portfolio routes, deploy target, CV build                |
 | [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech                          |
+| [`apps/admin/README.md`](apps/admin/README.md)                       | local development, lint/type-check/build, deployment     |
 | [`packages/shell/README.md`](packages/shell/README.md)               | exported components, props contract, adding a third site |
 | [`packages/theme/README.md`](packages/theme/README.md)               | shared CSS tokens and why the import is relative         |
 
