@@ -1,15 +1,27 @@
+import { fetchAuthSession } from 'aws-amplify/auth';
 import type { ViewState } from './types';
 
 /**
- * The backend, reached same-origin. nginx proxies /admin-api/ to Hestia and adds
- * the API key on the server side (see nginx.conf.template), so no credential is
- * shipped to the browser and there is no cross-origin request to authorise.
+ * The backend, reached same-origin. nginx proxies /admin-api/ to Hestia (see
+ * nginx.conf.template). Hestia verifies the Cognito bearer token server-side and
+ * checks admin-group membership, so the access token must be sent with every
+ * request — a missing/invalid token is rejected with 401.
  */
 export const API_BASE = '/admin-api';
 
-/** Build headers for a Hestia request. */
-export function apiHeaders(extra?: Record<string, string>): Record<string, string> {
+/**
+ * Build headers for a Hestia request, including the Cognito access token as a
+ * Bearer credential.
+ */
+export async function apiHeaders(extra?: Record<string, string>): Promise<Record<string, string>> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const session = await fetchAuthSession();
+    const token = session.tokens?.accessToken?.toString();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  } catch {
+    // No token — the backend will reject with 401.
+  }
   if (extra) Object.assign(headers, extra);
   return headers;
 }

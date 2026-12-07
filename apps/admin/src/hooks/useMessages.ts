@@ -14,7 +14,7 @@ export function useMessages() {
     setError(null);
     try {
       const resp = await fetch(`${API_BASE}/messages`, {
-        headers: apiHeaders(),
+        headers: await apiHeaders(),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
@@ -34,7 +34,7 @@ export function useMessages() {
     try {
       const resp = await fetch(`${API_BASE}/messages/${id}/read`, {
         method: 'PATCH',
-        headers: apiHeaders(),
+        headers: await apiHeaders(),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       setMessages((prev) =>
@@ -50,7 +50,7 @@ export function useMessages() {
     try {
       const resp = await fetch(`${API_BASE}/messages/${id}`, {
         method: 'DELETE',
-        headers: apiHeaders(),
+        headers: await apiHeaders(),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       setMessages((prev) => prev.filter((message) => message.id !== id));

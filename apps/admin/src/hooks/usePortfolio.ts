@@ -40,7 +40,7 @@ export function usePortfolio() {
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch(`${API_BASE}/portfolio`, { headers: apiHeaders() });
+      const resp = await fetch(`${API_BASE}/portfolio`, { headers: await apiHeaders() });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const json = await resp.json();
       setData(json);
