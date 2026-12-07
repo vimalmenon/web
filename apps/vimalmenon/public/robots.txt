@@ -1,8 +1,4 @@
 User-agent: *
 Allow: /
 
-# The admin area is a private dashboard, not site content.
-Disallow: /admin
-Disallow: /admin/
-
 Sitemap: https://vimalmenon.com/sitemap.xml
