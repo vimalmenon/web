@@ -28,6 +28,7 @@ import {
   Badge,
   Button,
   Card,
+  ClearableInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
@@ -169,13 +170,12 @@ export default function ScriptWriterPage() {
         </h3>
 
         <div className="mt-3 flex items-center gap-2">
-          <input
-            type="text"
+          <ClearableInput
             value={topic}
-            onChange={(e) => setTopic(e.target.value)}
+            onChange={setTopic}
             placeholder="Topic (e.g. Kubernetes on a Raspberry Pi homelab)"
             aria-label="Topic"
-            className="min-w-0 flex-1 rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+            className="px-4 py-2.5"
           />
           <Button
             variant="outline"
@@ -210,10 +210,9 @@ export default function ScriptWriterPage() {
         <div className="mt-4">
           <label className="text-xs font-medium text-muted">Focus points</label>
           <div className="mt-1 flex items-center gap-2">
-            <input
-              type="text"
+            <ClearableInput
               value={focusInput}
-              onChange={(e) => setFocusInput(e.target.value)}
+              onChange={setFocusInput}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -222,7 +221,7 @@ export default function ScriptWriterPage() {
               }}
               placeholder="e.g. cost savings, security, real examples"
               aria-label="Add focus point"
-              className="min-w-0 flex-1 rounded-card border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              className="px-3 py-2"
             />
             <Button variant="outline" size="sm" onClick={addFocus}>
               <Plus aria-hidden className="h-3.5 w-3.5" />
