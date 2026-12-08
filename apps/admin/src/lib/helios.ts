@@ -142,6 +142,22 @@ export async function createStory(
   return (await resp.json()) as { identifier: string; url: string | null };
 }
 
+/** Apply a product-owner decision: approved creates a story; all are logged to the wiki. */
+export async function decide(
+  title: string,
+  decision: 'approved' | 'denied' | 'postponed',
+  description = '',
+  priority?: number
+): Promise<{ decision: string; title: string; identifier: string | null }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/decision`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ title, decision, description, priority }),
+  });
+  if (!resp.ok) throw new Error(`Decision failed: ${resp.status}`);
+  return (await resp.json()) as { decision: string; title: string; identifier: string | null };
+}
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
