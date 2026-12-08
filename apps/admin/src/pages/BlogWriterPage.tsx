@@ -26,6 +26,7 @@ import {
   Badge,
   Button,
   Card,
+  ClearableInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
@@ -159,13 +160,12 @@ export default function BlogWriterPage() {
         </h3>
 
         <div className="mt-3 flex items-center gap-2">
-          <input
-            type="text"
+          <ClearableInput
             value={topic}
-            onChange={(e) => setTopic(e.target.value)}
+            onChange={setTopic}
             placeholder="Topic (e.g. Building a homelab on Raspberry Pi)"
             aria-label="Topic"
-            className="min-w-0 flex-1 rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+            className="px-4 py-2.5"
           />
           <Button
             variant="outline"
@@ -199,13 +199,13 @@ export default function BlogWriterPage() {
 
         <div className="mt-4">
           <label className="text-xs font-medium text-muted">Scope</label>
-          <input
-            type="text"
+          <ClearableInput
             value={scope}
-            onChange={(e) => setScope(e.target.value)}
+            onChange={setScope}
             placeholder="How to scope it (e.g. beginner-friendly guide, or a technical deep-dive)"
             aria-label="Scope"
-            className="mt-1 w-full rounded-card border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+            wrapperClassName="mt-1"
+            className="px-3 py-2"
           />
         </div>
 

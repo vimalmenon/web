@@ -1,3 +1,5 @@
+import { X } from 'lucide-react';
+
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
 const toneClasses = {
@@ -127,6 +129,49 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
         <div key={i} className="h-10 animate-pulse rounded bg-surface-muted/70" />
       ))}
       <span className="sr-only">Loading</span>
+    </div>
+  );
+}
+
+/** A text input with a built-in ✕ button that clears the value. Reusable across forms. */
+export function ClearableInput({
+  value,
+  onChange,
+  placeholder,
+  className = '',
+  wrapperClassName = '',
+  'aria-label': ariaLabel,
+  onKeyDown,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+  wrapperClassName?: string;
+  'aria-label'?: string;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+}) {
+  return (
+    <div className={`relative min-w-0 flex-1 ${wrapperClassName}`}>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        className={`w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none ${className}`}
+      />
+      {value !== '' && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label={`Clear ${ariaLabel ?? 'input'}`}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+        >
+          <X aria-hidden className="h-3.5 w-3.5" />
+        </button>
+      )}
     </div>
   );
 }
