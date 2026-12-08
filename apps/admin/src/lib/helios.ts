@@ -57,6 +57,24 @@ export async function askSophia(
   return (await resp.json()) as { answer: string; sources: SophiaSource[] };
 }
 
+/**
+ * Ask Sophia about cluster logs — queries Loki and summarizes. Admin-only on
+ * the backend, so it sends the Cognito bearer token via apiHeaders().
+ */
+export async function askSophiaLogs(
+  question: string
+): Promise<{ answer: string; sources: SophiaSource[] }> {
+  const resp = await fetch(`${SOPHIA_BASE}/ask-logs`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ question }),
+  });
+  if (!resp.ok) {
+    throw new Error(`Sophia logs request failed: ${resp.status}`);
+  }
+  return (await resp.json()) as { answer: string; sources: SophiaSource[] };
+}
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
