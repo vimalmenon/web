@@ -10,7 +10,16 @@ import {
   suggestNext,
 } from '../lib/helios';
 import type { BacklogItem, CreatedStory, ImprovementItem, NextSuggestion } from '../lib/helios';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  ClearableInput,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Skeleton,
+} from '../components/ui';
 
 const PRIORITY_TONE: Record<number, 'danger' | 'warning' | 'success' | 'neutral'> = {
   1: 'danger',
@@ -204,15 +213,14 @@ export default function ProductOwnerPage() {
           Linear.
         </p>
         <div className="mt-3 flex items-center gap-2">
-          <input
-            type="text"
+          <ClearableInput
             value={ideaInput}
-            onChange={(e) => setIdeaInput(e.target.value)}
+            onChange={setIdeaInput}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void onCreateFromInput();
             }}
             placeholder="e.g. Add dark mode to the admin dashboard"
-            className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+            className="px-3 py-2"
           />
           <Button
             variant="primary"
@@ -500,12 +508,11 @@ export default function ProductOwnerPage() {
                         </p>
                       )}
                       <div className="mt-3 flex items-center gap-2">
-                        <input
-                          type="text"
+                        <ClearableInput
                           value={enhanceInput}
-                          onChange={(e) => setEnhanceInput(e.target.value)}
+                          onChange={setEnhanceInput}
                           placeholder="Enhance this story (e.g. add acceptance criteria)"
-                          className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                          className="px-3 py-2"
                         />
                         <Button
                           variant="outline"

@@ -460,12 +460,11 @@ function JobCard({
 
           <div className="space-y-2 border-t border-border pt-3">
             <div className="flex items-center gap-2">
-              <input
-                type="text"
+              <ClearableInput
                 value={scope}
-                onChange={(e) => setScope(e.target.value)}
+                onChange={setScope}
                 placeholder="Change scope (e.g. narrow to just the cost comparison)"
-                className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                className="px-3 py-2"
               />
               <Button
                 variant="outline"
@@ -477,12 +476,11 @@ function JobCard({
               </Button>
             </div>
             <div className="flex items-center gap-2">
-              <input
-                type="text"
+              <ClearableInput
                 value={enhance}
-                onChange={(e) => setEnhance(e.target.value)}
+                onChange={setEnhance}
                 placeholder="Enhance (e.g. make the intro punchier)"
-                className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                className="px-3 py-2"
               />
               <Button
                 variant="outline"
