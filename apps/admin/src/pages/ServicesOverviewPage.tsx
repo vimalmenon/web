@@ -189,6 +189,7 @@ function shortVersion(version: string): string {
 
 export default function ServicesOverviewPage() {
   const [healthMap, setHealthMap] = useState<Record<string, ServiceHealth>>({});
+  const [filter, setFilter] = useState<'all' | 'up' | 'down'>('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -228,6 +229,20 @@ export default function ServicesOverviewPage() {
 
   const dotFor = (name: string): string => statusDot(healthFor(name)?.status);
 
+  const matchesFilter = (name: string): boolean => {
+    const status = healthFor(name)?.status;
+    if (filter === 'up') return status === 'up';
+    if (filter === 'down') return status === 'down' || status === 'error';
+    return true;
+  };
+
+  const visibleServices = services.filter((s) => matchesFilter(s.name));
+
+  const downCount = services.filter((s) => {
+    const status = healthFor(s.name)?.status;
+    return status === 'down' || status === 'error';
+  }).length;
+
   return (
     <div>
       <h2 className="text-2xl font-bold tracking-tight">Micro‑Army Architecture</h2>
@@ -244,8 +259,49 @@ export default function ServicesOverviewPage() {
         </code>
       </p>
 
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
+          <button
+            type="button"
+            onClick={() => setFilter('all')}
+            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+              filter === 'all'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted hover:text-foreground'
+            }`}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('up')}
+            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+              filter === 'up'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted hover:text-foreground'
+            }`}
+          >
+            Up
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('down')}
+            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+              filter === 'down'
+                ? 'bg-danger text-primary-foreground'
+                : 'text-muted hover:text-foreground'
+            }`}
+          >
+            Down{downCount > 0 ? ` (${downCount})` : ''}
+          </button>
+        </div>
+        <span className="text-xs text-muted">
+          {visibleServices.length} of {services.length} services
+        </span>
+      </div>
+
       <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {services.map(({ name, god, myth, function: fn, description, icon: Icon, tech }) => (
+        {visibleServices.map(({ name, god, myth, function: fn, description, icon: Icon, tech }) => (
           <li
             key={name}
             className="group rounded-card border border-border bg-surface p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
