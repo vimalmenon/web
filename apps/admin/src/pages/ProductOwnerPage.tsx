@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
-import { createStory, getBacklog, suggestImprovements, suggestNext } from '../lib/helios';
+import { decide, getBacklog, suggestImprovements, suggestNext } from '../lib/helios';
 import type { BacklogItem, ImprovementItem, NextSuggestion } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 
@@ -17,18 +17,29 @@ function priorityLabel(p: number | null): string {
 
 const DONE_STATES = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']);
 
+const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 1, label: 'Urgent' },
+  { value: 2, label: 'High' },
+  { value: 3, label: 'Medium' },
+  { value: 4, label: 'Low' },
+];
+
 export default function ProductOwnerPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [recommendation, setRecommendation] = useState('');
   const [picks, setPicks] = useState<NextSuggestion[]>([]);
   const [improvements, setImprovements] = useState<ImprovementItem[]>([]);
-  const [approved, setApproved] = useState<Record<string, string>>({});
-  const [creating, setCreating] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<
+    Record<string, { decision: string; identifier: string | null }>
+  >({});
+  const [deciding, setDeciding] = useState<string | null>(null);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
   const [error, setError] = useState(false);
   const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'done'>('active');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -72,23 +83,29 @@ export default function ProductOwnerPage() {
     }
   };
 
-  const onApprove = async (item: ImprovementItem) => {
-    setCreating(item.title);
+  const onDecide = async (item: ImprovementItem, decision: 'approved' | 'denied' | 'postponed') => {
+    setDeciding(item.title);
     setError(false);
     try {
-      const created = await createStory(item.title, item.description, item.priority ?? undefined);
-      setApproved((prev) => ({ ...prev, [item.title]: created.identifier }));
+      const result = await decide(
+        item.title,
+        decision,
+        item.description,
+        item.priority ?? undefined
+      );
+      setDecisions((prev) => ({ ...prev, [item.title]: result }));
     } catch {
       setError(true);
     } finally {
-      setCreating(null);
+      setDeciding(null);
     }
   };
 
   const filteredBacklog = backlog.filter((item) => {
     const done = DONE_STATES.has(item.state ?? '');
-    if (backlogFilter === 'active') return !done;
-    if (backlogFilter === 'done') return done;
+    if (backlogFilter === 'active' && done) return false;
+    if (backlogFilter === 'done' && !done) return false;
+    if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     return true;
   });
 
@@ -174,7 +191,7 @@ export default function ProductOwnerPage() {
           ) : (
             <ul className="mt-3 space-y-2">
               {improvements.map((item) => {
-                const created = approved[item.title];
+                const d = decisions[item.title];
                 return (
                   <li
                     key={item.title}
@@ -187,23 +204,55 @@ export default function ProductOwnerPage() {
                           <p className="mt-0.5 text-xs text-muted">{item.description}</p>
                         )}
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                         {item.priority !== null && (
                           <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
                             {priorityLabel(item.priority)}
                           </Badge>
                         )}
-                        {created ? (
-                          <Badge tone="success">{created}</Badge>
-                        ) : (
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => void onApprove(item)}
-                            disabled={creating === item.title}
+                        {d ? (
+                          <Badge
+                            tone={
+                              d.decision === 'approved'
+                                ? 'success'
+                                : d.decision === 'denied'
+                                  ? 'danger'
+                                  : 'warning'
+                            }
                           >
-                            {creating === item.title ? 'Creating…' : 'Approve'}
-                          </Button>
+                            {d.decision === 'approved'
+                              ? `✓ ${d.identifier}`
+                              : d.decision === 'denied'
+                                ? '✗ Denied'
+                                : '⏸ Later'}
+                          </Badge>
+                        ) : (
+                          <>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => void onDecide(item, 'approved')}
+                              disabled={deciding === item.title}
+                            >
+                              {deciding === item.title ? '…' : 'Approve'}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => void onDecide(item, 'postponed')}
+                              disabled={deciding === item.title}
+                            >
+                              Later
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => void onDecide(item, 'denied')}
+                              disabled={deciding === item.title}
+                            >
+                              Deny
+                            </Button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -256,6 +305,22 @@ export default function ProductOwnerPage() {
             >
               Done
             </button>
+          </div>
+          <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
+            {PRIORITY_FILTERS.map((f) => (
+              <button
+                key={String(f.value)}
+                type="button"
+                onClick={() => setPriorityFilter(f.value)}
+                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                  priorityFilter === f.value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted hover:text-foreground'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
           <span className="text-xs text-muted">
             {filteredBacklog.length} of {backlog.length}
