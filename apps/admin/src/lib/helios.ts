@@ -112,13 +112,34 @@ export async function suggestNext(): Promise<{
 }
 
 /** Ask the AI product owner to propose improvements (propose-only). */
-export async function suggestImprovements(): Promise<{ improvements: string }> {
+export interface ImprovementItem {
+  title: string;
+  description: string;
+  priority: number | null;
+}
+
+export async function suggestImprovements(): Promise<{ improvements: ImprovementItem[] }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/suggest-improvements`, {
     method: 'POST',
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Suggest-improvements failed: ${resp.status}`);
-  return (await resp.json()) as { improvements: string };
+  return (await resp.json()) as { improvements: ImprovementItem[] };
+}
+
+/** Create a Linear story from an approved suggestion. */
+export async function createStory(
+  title: string,
+  description = '',
+  priority?: number
+): Promise<{ identifier: string; url: string | null }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ title, description, priority }),
+  });
+  if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; url: string | null };
 }
 
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
