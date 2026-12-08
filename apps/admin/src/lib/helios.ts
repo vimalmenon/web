@@ -143,6 +143,26 @@ export async function createStory(
   return (await resp.json()) as { identifier: string; url: string | null };
 }
 
+/** A story the AI product owner generated from free-form input. */
+export interface CreatedStory {
+  identifier: string;
+  url: string | null;
+  title: string;
+  description: string;
+  priority: number | null;
+}
+
+/** Give free-form input to the AI product owner; it drafts + creates a new story. */
+export async function createStoryFromInput(input: string): Promise<CreatedStory> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/create-from-input`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ input }),
+  });
+  if (!resp.ok) throw new Error(`Create-from-input failed: ${resp.status}`);
+  return (await resp.json()) as CreatedStory;
+}
+
 /** Apply a product-owner decision: approved creates a story; all are logged to the wiki. */
 export async function decide(
   title: string,
