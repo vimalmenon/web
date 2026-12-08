@@ -264,7 +264,10 @@ export default function ServicesOverviewPage() {
                   <span className="font-medium capitalize">{h.status}</span>
                   {h.latency_ms !== null && <span> · {formatLatency(h.latency_ms)}</span>}
                   {h.version && (
-                    <span> · <span className="font-mono">{shortVersion(h.version)}</span></span>
+                    <span>
+                      {' '}
+                      · <span className="font-mono">{shortVersion(h.version)}</span>
+                    </span>
                   )}
                   <span> · {new Date(h.checked_at).toLocaleTimeString()}</span>
                   {h.error && <span className="text-danger"> · {h.error}</span>}
