@@ -179,146 +179,6 @@ export async function decide(
   return (await resp.json()) as { decision: string; title: string; identifier: string | null };
 }
 
-/** YouTube script writer — jobs + topics (admin-gated via /ask-api/script/*). */
-export interface OutlineSection {
-  title: string;
-  summary: string;
-  focus_points: string[];
-  weight: number;
-}
-
-export interface ScriptSource {
-  title: string;
-  url: string;
-  content: string;
-}
-
-export interface Chapter {
-  time: string;
-  title: string;
-}
-
-export interface ScriptMetadata {
-  title: string;
-  titles: string[];
-  description: string;
-  tags: string[];
-  chapters: Chapter[];
-}
-
-export interface ScriptJob {
-  id: string;
-  topic: string;
-  focus_points: string[];
-  status: string;
-  progress: number;
-  outline: OutlineSection[];
-  script: string | null;
-  metadata: ScriptMetadata | null;
-  sources: ScriptSource[];
-  error: string | null;
-}
-
-export async function submitScriptJob(
-  topic: string,
-  opts: { focusPoints?: string[]; audience?: string; length?: string; tone?: string } = {}
-): Promise<ScriptJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-    body: JSON.stringify({
-      topic,
-      focus_points: opts.focusPoints ?? [],
-      audience: opts.audience,
-      length: opts.length,
-      tone: opts.tone,
-    }),
-  });
-  if (!resp.ok) throw new Error(`Script submit failed: ${resp.status}`);
-  return (await resp.json()) as ScriptJob;
-}
-
-export async function listScriptJobs(): Promise<ScriptJob[]> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs`, { headers: await apiHeaders() });
-  if (!resp.ok) throw new Error(`Script list failed: ${resp.status}`);
-  return ((await resp.json()) as { jobs: ScriptJob[] }).jobs;
-}
-
-export async function regenerateScript(id: string, focusPoints: string[]): Promise<ScriptJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/regenerate`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-    body: JSON.stringify({ focus_points: focusPoints }),
-  });
-  if (!resp.ok) throw new Error(`Script regenerate failed: ${resp.status}`);
-  return (await resp.json()) as ScriptJob;
-}
-
-export async function suggestTopics(niche = 'homelab cloud AI'): Promise<string[]> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/topics`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-    body: JSON.stringify({ niche }),
-  });
-  if (!resp.ok) throw new Error(`Topic suggestion failed: ${resp.status}`);
-  return ((await resp.json()) as { topics: string[] }).topics;
-}
-
-export async function deleteScriptJob(id: string): Promise<void> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}`, {
-    method: 'DELETE',
-    headers: await apiHeaders(),
-  });
-  if (!resp.ok) throw new Error(`Script delete failed: ${resp.status}`);
-}
-
-export async function patchScriptJob(
-  id: string,
-  fields: { script?: string; title?: string; description?: string; tags?: string[] }
-): Promise<ScriptJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}`, {
-    method: 'PATCH',
-    headers: await apiHeaders(),
-    body: JSON.stringify(fields),
-  });
-  if (!resp.ok) throw new Error(`Script patch failed: ${resp.status}`);
-  return (await resp.json()) as ScriptJob;
-}
-
-export async function reviseScript(
-  id: string,
-  scope: string,
-  focusPoints: string[],
-  keepSections: string[]
-): Promise<ScriptJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/revise`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-    body: JSON.stringify({ scope, focus_points: focusPoints, keep_sections: keepSections }),
-  });
-  if (!resp.ok) throw new Error(`Script revise failed: ${resp.status}`);
-  return (await resp.json()) as ScriptJob;
-}
-
-export async function enhanceScript(id: string, instruction = ''): Promise<ScriptJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/enhance`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-    body: JSON.stringify({ instruction }),
-  });
-  if (!resp.ok) throw new Error(`Script enhance failed: ${resp.status}`);
-  return (await resp.json()) as ScriptJob;
-}
-
-export async function markScriptDone(id: string): Promise<ScriptJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/done`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-  });
-  if (!resp.ok) throw new Error(`Script mark-done failed: ${resp.status}`);
-  return (await resp.json()) as ScriptJob;
-}
-
 export async function decideNextStory(
   identifier: string,
   title: string,
@@ -346,124 +206,168 @@ export async function enhanceStory(
   return (await resp.json()) as { identifier: string; title: string; description: string };
 }
 
-/** Blog writer — AI blog post jobs (admin-gated via /ask-api/blog/*). */
-export interface BlogMetadata {
+/** Phased content pipeline (blog + script) — types + clients. */
+export interface OutlineSection {
+  title: string;
+  summary: string;
+  focus_points: string[];
+  weight: number;
+}
+
+export interface ScriptSource {
+  title: string;
+  url: string;
+  content: string;
+}
+
+export interface ContentMetadata {
   title: string;
   titles: string[];
   description: string;
   tags: string[];
   slug: string;
+  chapters: { time: string; title: string }[];
 }
 
-export interface BlogJob {
+export type ContentFlow = 'blog' | 'script';
+
+export interface ContentItem {
   id: string;
+  kind: ContentFlow;
+  phase: string;
   topic: string;
-  scope: string;
-  status: string;
-  progress: number;
+  angle: string;
+  audience: string;
+  tone: string;
+  length: string;
+  brief: Record<string, string> | null;
   outline: OutlineSection[];
-  post: string | null;
-  metadata: BlogMetadata | null;
+  draft: string | null;
+  metadata: Partial<ContentMetadata> | null;
   sources: ScriptSource[];
   error: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export async function submitBlogJob(
+/** Ordered phases for the content pipeline. */
+export const PHASES = ['idea', 'research', 'outline', 'draft', 'revise', 'ready', 'done'] as const;
+
+const FLOW_BASE = (flow: ContentFlow) => `${SOPHIA_BASE}/${flow}`;
+
+export async function createIdea(
+  flow: ContentFlow,
   topic: string,
-  opts: { scope?: string; audience?: string; length?: string; tone?: string } = {}
-): Promise<BlogJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs`, {
+  opts: { angle?: string; audience?: string; tone?: string; length?: string } = {}
+): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items`, {
     method: 'POST',
     headers: await apiHeaders(),
     body: JSON.stringify({
       topic,
-      scope: opts.scope ?? '',
+      angle: opts.angle ?? '',
       audience: opts.audience,
-      length: opts.length,
       tone: opts.tone,
+      length: opts.length,
     }),
   });
-  if (!resp.ok) throw new Error(`Blog submit failed: ${resp.status}`);
-  return (await resp.json()) as BlogJob;
+  if (!resp.ok) throw new Error(`Create idea failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
 }
 
-export async function listBlogJobs(): Promise<BlogJob[]> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs`, { headers: await apiHeaders() });
-  if (!resp.ok) throw new Error(`Blog list failed: ${resp.status}`);
-  return ((await resp.json()) as { jobs: BlogJob[] }).jobs;
+export async function listItems(flow: ContentFlow, phase?: string): Promise<ContentItem[]> {
+  const q = phase ? `?phase=${encodeURIComponent(phase)}` : '';
+  const resp = await fetch(`${FLOW_BASE(flow)}/items${q}`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`List items failed: ${resp.status}`);
+  return ((await resp.json()) as { items: ContentItem[] }).items;
 }
 
-export async function regenerateBlog(id: string, scope: string): Promise<BlogJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/regenerate`, {
+export async function getItem(flow: ContentFlow, id: string): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Get item failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
+}
+
+export async function advanceItem(flow: ContentFlow, id: string): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}/advance`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ scope }),
   });
-  if (!resp.ok) throw new Error(`Blog regenerate failed: ${resp.status}`);
-  return (await resp.json()) as BlogJob;
+  if (!resp.ok) throw new Error(`Advance failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
 }
 
-export async function deleteBlogJob(id: string): Promise<void> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}`, {
-    method: 'DELETE',
+export async function backItem(flow: ContentFlow, id: string, phase: string): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}/back`, {
+    method: 'POST',
     headers: await apiHeaders(),
+    body: JSON.stringify({ phase }),
   });
-  if (!resp.ok) throw new Error(`Blog delete failed: ${resp.status}`);
+  if (!resp.ok) throw new Error(`Back failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
 }
 
-export async function patchBlogJob(
+export async function patchItem(
+  flow: ContentFlow,
   id: string,
-  fields: { post?: string; title?: string; description?: string; tags?: string[] }
-): Promise<BlogJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}`, {
+  fields: Record<string, unknown>
+): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}`, {
     method: 'PATCH',
     headers: await apiHeaders(),
     body: JSON.stringify(fields),
   });
-  if (!resp.ok) throw new Error(`Blog patch failed: ${resp.status}`);
-  return (await resp.json()) as BlogJob;
+  if (!resp.ok) throw new Error(`Patch item failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
 }
 
-export async function reviseBlog(
+export async function reviseItem(
+  flow: ContentFlow,
   id: string,
   scope: string,
   keepSections: string[]
-): Promise<BlogJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/revise`, {
+): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}/revise`, {
     method: 'POST',
     headers: await apiHeaders(),
     body: JSON.stringify({ scope, keep_sections: keepSections }),
   });
-  if (!resp.ok) throw new Error(`Blog revise failed: ${resp.status}`);
-  return (await resp.json()) as BlogJob;
+  if (!resp.ok) throw new Error(`Revise failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
 }
 
-export async function enhanceBlog(id: string, instruction = ''): Promise<BlogJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/enhance`, {
+export async function enhanceItem(
+  flow: ContentFlow,
+  id: string,
+  instruction = ''
+): Promise<ContentItem> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}/enhance`, {
     method: 'POST',
     headers: await apiHeaders(),
     body: JSON.stringify({ instruction }),
   });
-  if (!resp.ok) throw new Error(`Blog enhance failed: ${resp.status}`);
-  return (await resp.json()) as BlogJob;
+  if (!resp.ok) throw new Error(`Enhance failed: ${resp.status}`);
+  return (await resp.json()) as ContentItem;
 }
 
-export async function markBlogDone(id: string): Promise<BlogJob> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/done`, {
-    method: 'POST',
+export async function deleteItem(flow: ContentFlow, id: string): Promise<void> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/items/${id}`, {
+    method: 'DELETE',
     headers: await apiHeaders(),
   });
-  if (!resp.ok) throw new Error(`Blog mark-done failed: ${resp.status}`);
-  return (await resp.json()) as BlogJob;
+  if (!resp.ok) throw new Error(`Delete item failed: ${resp.status}`);
 }
 
-export async function suggestBlogTopics(niche = 'homelab cloud AI'): Promise<string[]> {
-  const resp = await fetch(`${SOPHIA_BASE}/blog/topics`, {
+export async function suggestContentTopics(
+  flow: ContentFlow,
+  niche = 'homelab cloud AI'
+): Promise<string[]> {
+  const resp = await fetch(`${FLOW_BASE(flow)}/topics`, {
     method: 'POST',
     headers: await apiHeaders(),
     body: JSON.stringify({ niche }),
   });
-  if (!resp.ok) throw new Error(`Blog topic suggestion failed: ${resp.status}`);
+  if (!resp.ok) throw new Error(`Topic suggestion failed: ${resp.status}`);
   return ((await resp.json()) as { topics: string[] }).topics;
 }
 
