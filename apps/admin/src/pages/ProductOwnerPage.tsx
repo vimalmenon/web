@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
-import { decide, getBacklog, suggestImprovements, suggestNext } from '../lib/helios';
+import {
+  decide,
+  decideNextStory,
+  getBacklog,
+  suggestImprovements,
+  suggestNext,
+} from '../lib/helios';
 import type { BacklogItem, ImprovementItem, NextSuggestion } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 
@@ -34,6 +40,10 @@ export default function ProductOwnerPage() {
     Record<string, { decision: string; identifier: string | null }>
   >({});
   const [deciding, setDeciding] = useState<string | null>(null);
+  const [nextDecisions, setNextDecisions] = useState<
+    Record<string, { decision: string; identifier: string | null }>
+  >({});
+  const [nextDeciding, setNextDeciding] = useState<string | null>(null);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
@@ -101,6 +111,19 @@ export default function ProductOwnerPage() {
     }
   };
 
+  const onNextDecide = async (p: NextSuggestion, decision: 'approved' | 'denied') => {
+    setNextDeciding(p.identifier);
+    setError(false);
+    try {
+      const result = await decideNextStory(p.identifier, p.title, decision);
+      setNextDecisions((prev) => ({ ...prev, [p.identifier]: result }));
+    } catch {
+      setError(true);
+    } finally {
+      setNextDeciding(null);
+    }
+  };
+
   const filteredBacklog = backlog.filter((item) => {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
@@ -159,22 +182,51 @@ export default function ProductOwnerPage() {
           )}
           {picks.length > 0 && (
             <ul className="mt-4 space-y-2">
-              {picks.map((p) => (
-                <li
-                  key={p.identifier}
-                  className="flex items-center justify-between rounded border border-border bg-surface-muted px-3 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {p.identifier} — {p.title}
-                    </p>
-                    {p.epic && <p className="text-[11px] text-muted">epic {p.epic}</p>}
-                  </div>
-                  <Badge tone={PRIORITY_TONE[p.priority ?? 4] ?? 'neutral'}>
-                    {priorityLabel(p.priority)}
-                  </Badge>
-                </li>
-              ))}
+              {picks.map((p) => {
+                const d = nextDecisions[p.identifier];
+                return (
+                  <li
+                    key={p.identifier}
+                    className="flex items-center justify-between rounded border border-border bg-surface-muted px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {p.identifier} — {p.title}
+                      </p>
+                      {p.epic && <p className="text-[11px] text-muted">epic {p.epic}</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Badge tone={PRIORITY_TONE[p.priority ?? 4] ?? 'neutral'}>
+                        {priorityLabel(p.priority)}
+                      </Badge>
+                      {d ? (
+                        <Badge tone={d.decision === 'approved' ? 'success' : 'danger'}>
+                          {d.decision === 'approved' ? '✓ Applied' : '✗ Discarded'}
+                        </Badge>
+                      ) : (
+                        <>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => void onNextDecide(p, 'approved')}
+                            disabled={nextDeciding === p.identifier}
+                          >
+                            {nextDeciding === p.identifier ? '…' : 'Apply'}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void onNextDecide(p, 'denied')}
+                            disabled={nextDeciding === p.identifier}
+                          >
+                            Discard
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Card>
