@@ -15,6 +15,8 @@ function priorityLabel(p: number | null): string {
   return { 0: 'None', 1: 'Urgent', 2: 'High', 3: 'Medium', 4: 'Low' }[p ?? 0] ?? '?';
 }
 
+const DONE_STATES = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']);
+
 export default function ProductOwnerPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [recommendation, setRecommendation] = useState('');
@@ -24,6 +26,7 @@ export default function ProductOwnerPage() {
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
   const [error, setError] = useState(false);
+  const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'done'>('active');
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -66,6 +69,13 @@ export default function ProductOwnerPage() {
       setLoadingImprovements(false);
     }
   };
+
+  const filteredBacklog = backlog.filter((item) => {
+    const done = DONE_STATES.has(item.state ?? '');
+    if (backlogFilter === 'active') return !done;
+    if (backlogFilter === 'done') return done;
+    return true;
+  });
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -157,15 +167,57 @@ export default function ProductOwnerPage() {
       <section className="mt-8">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted">
           <ClipboardList aria-hidden className="h-4 w-4" />
-          Backlog ({backlog.length})
+          Backlog
         </h3>
+
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('active')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'active'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('all')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'all'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('done')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'done'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              Done
+            </button>
+          </div>
+          <span className="text-xs text-muted">
+            {filteredBacklog.length} of {backlog.length}
+          </span>
+        </div>
+
         {loadingBacklog ? (
           <Skeleton rows={6} />
-        ) : backlog.length === 0 ? (
+        ) : filteredBacklog.length === 0 ? (
           <EmptyNote>No backlog items.</EmptyNote>
         ) : (
           <ul className="space-y-1">
-            {backlog.map((item) => (
+            {filteredBacklog.map((item) => (
               <li
                 key={item.identifier}
                 className="flex items-center justify-between rounded border border-border bg-surface px-3 py-2"
