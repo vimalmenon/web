@@ -370,6 +370,25 @@ export async function suggestContentTopics(
   return ((await resp.json()) as { topics: string[] }).topics;
 }
 
+/** Anomaly detection — flag + explain cluster anomalies (admin-gated /ask-api/anomalies). */
+export interface Anomaly {
+  service: string;
+  metric: string;
+  value: string;
+  baseline: string;
+  severity: 'info' | 'warning' | 'critical';
+  cause: string;
+  grafana_url: string | null;
+  loki_url: string | null;
+  observed_at: string;
+}
+
+export async function getAnomalies(): Promise<Anomaly[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/anomalies`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Anomalies failed: ${resp.status}`);
+  return ((await resp.json()) as { anomalies: Anomaly[] }).anomalies;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',
