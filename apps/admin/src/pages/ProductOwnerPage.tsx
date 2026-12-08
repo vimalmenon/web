@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
-import { getBacklog, suggestImprovements, suggestNext } from '../lib/helios';
-import type { BacklogItem, NextSuggestion } from '../lib/helios';
+import { createStory, getBacklog, suggestImprovements, suggestNext } from '../lib/helios';
+import type { BacklogItem, ImprovementItem, NextSuggestion } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 
 const PRIORITY_TONE: Record<number, 'danger' | 'warning' | 'success' | 'neutral'> = {
@@ -21,7 +21,9 @@ export default function ProductOwnerPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [recommendation, setRecommendation] = useState('');
   const [picks, setPicks] = useState<NextSuggestion[]>([]);
-  const [improvements, setImprovements] = useState('');
+  const [improvements, setImprovements] = useState<ImprovementItem[]>([]);
+  const [approved, setApproved] = useState<Record<string, string>>({});
+  const [creating, setCreating] = useState<string | null>(null);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
@@ -67,6 +69,19 @@ export default function ProductOwnerPage() {
       setError(true);
     } finally {
       setLoadingImprovements(false);
+    }
+  };
+
+  const onApprove = async (item: ImprovementItem) => {
+    setCreating(item.title);
+    setError(false);
+    try {
+      const created = await createStory(item.title, item.description, item.priority ?? undefined);
+      setApproved((prev) => ({ ...prev, [item.title]: created.identifier }));
+    } catch {
+      setError(true);
+    } finally {
+      setCreating(null);
     }
   };
 
@@ -148,7 +163,7 @@ export default function ProductOwnerPage() {
         </Card>
       )}
 
-      {(improvements || loadingImprovements) && (
+      {(improvements.length > 0 || loadingImprovements) && (
         <Card className="mt-6">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Lightbulb aria-hidden className="h-4 w-4 text-accent" />
@@ -157,9 +172,45 @@ export default function ProductOwnerPage() {
           {loadingImprovements ? (
             <Skeleton rows={3} />
           ) : (
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-              {improvements}
-            </p>
+            <ul className="mt-3 space-y-2">
+              {improvements.map((item) => {
+                const created = approved[item.title];
+                return (
+                  <li
+                    key={item.title}
+                    className="rounded border border-border bg-surface-muted p-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground">{item.title}</p>
+                        {item.description && (
+                          <p className="mt-0.5 text-xs text-muted">{item.description}</p>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {item.priority !== null && (
+                          <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
+                            {priorityLabel(item.priority)}
+                          </Badge>
+                        )}
+                        {created ? (
+                          <Badge tone="success">{created}</Badge>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => void onApprove(item)}
+                            disabled={creating === item.title}
+                          >
+                            {creating === item.title ? 'Creating…' : 'Approve'}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </Card>
       )}
