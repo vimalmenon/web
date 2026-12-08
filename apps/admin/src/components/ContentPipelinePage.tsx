@@ -64,7 +64,6 @@ export default function ContentPipelinePage({
   const [topic, setTopic] = useState('');
   const [angle, setAngle] = useState('');
   const [audience, setAudience] = useState('general');
-  const [length, setLength] = useState(defaultLength);
   const [tone, setTone] = useState('professional');
 
   const [items, setItems] = useState<ContentItem[]>([]);
@@ -105,7 +104,7 @@ export default function ContentPipelinePage({
     setSubmitting(true);
     setError(false);
     try {
-      await createIdea(flow, t, { angle, audience, tone, length });
+      await createIdea(flow, t, { angle, audience, tone });
       setTopic('');
       setAngle('');
       await refresh();
@@ -220,15 +219,6 @@ export default function ContentPipelinePage({
             />
           </label>
           <label className="flex items-center gap-2">
-            <span className="text-xs text-muted">Length</span>
-            <input
-              type="text"
-              value={length}
-              onChange={(e) => setLength(e.target.value)}
-              className="w-36 rounded border border-border bg-surface px-2 py-1 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
-          </label>
-          <label className="flex items-center gap-2">
             <span className="text-xs text-muted">Tone</span>
             <Select
               value={tone}
@@ -277,6 +267,7 @@ export default function ContentPipelinePage({
               flow={flow}
               item={item}
               draftLabel={draftLabel}
+              defaultLength={defaultLength}
               onUpdate={updateItem}
               onDelete={removeItem}
             />
@@ -291,16 +282,19 @@ function ContentCard({
   flow,
   item,
   draftLabel,
+  defaultLength,
   onUpdate,
   onDelete,
 }: {
   flow: ContentFlow;
   item: ContentItem;
   draftLabel: string;
+  defaultLength: string;
   onUpdate: (item: ContentItem) => void;
   onDelete: (id: string) => void;
 }) {
   const [draft, setDraft] = useState(item.draft ?? '');
+  const [length, setLength] = useState(item.length ?? '');
   const [scope, setScope] = useState('');
   const [enhanceInstr, setEnhanceInstr] = useState('');
   const [keep, setKeep] = useState<Set<string>>(new Set());
@@ -310,6 +304,10 @@ function ContentCard({
   useEffect(() => {
     setDraft(item.draft ?? '');
   }, [item.draft]);
+
+  useEffect(() => {
+    setLength(item.length ?? '');
+  }, [item.length]);
 
   const run = async (key: string, fn: () => Promise<ContentItem>) => {
     setBusy(key);
@@ -350,6 +348,15 @@ function ContentCard({
     }
   };
 
+  const handleAdvance = () => {
+    void run('advance', async () => {
+      if (item.phase === 'outline' && length !== (item.length ?? '')) {
+        await patchItem(flow, item.id, { length });
+      }
+      return await advanceItem(flow, item.id);
+    });
+  };
+
   const idx = PHASES.indexOf(item.phase as (typeof PHASES)[number]);
   const prevPhase = idx > 0 ? PHASES[idx - 1] : null;
 
@@ -380,12 +387,28 @@ function ContentCard({
         <PhaseStepper
           current={item.phase}
           busy={busy !== null}
-          onAdvance={() => void run('advance', () => advanceItem(flow, item.id))}
+          onAdvance={() => void handleAdvance()}
           onBack={() => {
             if (prevPhase) void run('back', () => backItem(flow, item.id, prevPhase));
           }}
         />
       </div>
+
+      {item.phase === 'outline' && (
+        <div className="mt-3">
+          <label className="text-xs font-semibold uppercase tracking-wide text-muted">Length</label>
+          <input
+            type="text"
+            value={length}
+            onChange={(e) => setLength(e.target.value)}
+            placeholder={defaultLength}
+            className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+          <p className="mt-1 text-xs text-muted">
+            Set the target length before advancing to draft (leave empty for the default).
+          </p>
+        </div>
+      )}
 
       {item.brief && (
         <div className="mt-3 rounded border border-border bg-surface-muted p-3">

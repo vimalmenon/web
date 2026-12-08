@@ -258,7 +258,7 @@ const FLOW_BASE = (flow: ContentFlow) => `${SOPHIA_BASE}/${flow}`;
 export async function createIdea(
   flow: ContentFlow,
   topic: string,
-  opts: { angle?: string; audience?: string; tone?: string; length?: string } = {}
+  opts: { angle?: string; audience?: string; tone?: string } = {}
 ): Promise<ContentItem> {
   const resp = await fetch(`${FLOW_BASE(flow)}/items`, {
     method: 'POST',
@@ -268,7 +268,6 @@ export async function createIdea(
       angle: opts.angle ?? '',
       audience: opts.audience,
       tone: opts.tone,
-      length: opts.length,
     }),
   });
   if (!resp.ok) throw new Error(`Create idea failed: ${resp.status}`);
