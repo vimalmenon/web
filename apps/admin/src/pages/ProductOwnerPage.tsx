@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp, Wand2 } from 'lucide-react';
 import {
+  createStoryFromInput,
   decide,
   decideNextStory,
   enhanceStory,
@@ -8,7 +9,7 @@ import {
   suggestImprovements,
   suggestNext,
 } from '../lib/helios';
-import type { BacklogItem, ImprovementItem, NextSuggestion } from '../lib/helios';
+import type { BacklogItem, CreatedStory, ImprovementItem, NextSuggestion } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 
 const PRIORITY_TONE: Record<number, 'danger' | 'warning' | 'success' | 'neutral'> = {
@@ -54,6 +55,9 @@ export default function ProductOwnerPage() {
   const [error, setError] = useState(false);
   const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'done'>('active');
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
+  const [ideaInput, setIdeaInput] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createdStory, setCreatedStory] = useState<CreatedStory | null>(null);
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -145,6 +149,23 @@ export default function ProductOwnerPage() {
     }
   };
 
+  const onCreateFromInput = async () => {
+    const text = ideaInput.trim();
+    if (!text) return;
+    setCreating(true);
+    setError(false);
+    try {
+      const story = await createStoryFromInput(text);
+      setCreatedStory(story);
+      setIdeaInput('');
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const filteredBacklog = backlog.filter((item) => {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
@@ -172,6 +193,45 @@ export default function ProductOwnerPage() {
       />
 
       {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+
+      <Card className="mt-6">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Wand2 aria-hidden className="h-4 w-4 text-primary" />
+          Tell the product owner
+        </h3>
+        <p className="mt-1 text-xs text-muted">
+          Describe a feature or fix in your own words — the AI drafts a story and files it in
+          Linear.
+        </p>
+        <div className="mt-3 flex items-center gap-2">
+          <input
+            type="text"
+            value={ideaInput}
+            onChange={(e) => setIdeaInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void onCreateFromInput();
+            }}
+            placeholder="e.g. Add dark mode to the admin dashboard"
+            className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+          />
+          <Button
+            variant="primary"
+            onClick={() => void onCreateFromInput()}
+            disabled={creating || !ideaInput.trim()}
+          >
+            {creating ? 'Drafting…' : 'Create story'}
+          </Button>
+        </div>
+        {createdStory && (
+          <p className="mt-3 text-sm text-foreground">
+            Created <span className="font-medium">{createdStory.identifier}</span> —{' '}
+            {createdStory.title}{' '}
+            <Badge tone={PRIORITY_TONE[createdStory.priority ?? 4] ?? 'neutral'}>
+              {priorityLabel(createdStory.priority)}
+            </Badge>
+          </p>
+        )}
+      </Card>
 
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" onClick={() => void onSuggestNext()} disabled={loadingNext}>
