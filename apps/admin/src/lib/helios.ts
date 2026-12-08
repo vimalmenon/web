@@ -346,6 +346,127 @@ export async function enhanceStory(
   return (await resp.json()) as { identifier: string; title: string; description: string };
 }
 
+/** Blog writer — AI blog post jobs (admin-gated via /ask-api/blog/*). */
+export interface BlogMetadata {
+  title: string;
+  titles: string[];
+  description: string;
+  tags: string[];
+  slug: string;
+}
+
+export interface BlogJob {
+  id: string;
+  topic: string;
+  scope: string;
+  status: string;
+  progress: number;
+  outline: OutlineSection[];
+  post: string | null;
+  metadata: BlogMetadata | null;
+  sources: ScriptSource[];
+  error: string | null;
+}
+
+export async function submitBlogJob(
+  topic: string,
+  opts: { scope?: string; audience?: string; length?: string; tone?: string } = {}
+): Promise<BlogJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({
+      topic,
+      scope: opts.scope ?? '',
+      audience: opts.audience,
+      length: opts.length,
+      tone: opts.tone,
+    }),
+  });
+  if (!resp.ok) throw new Error(`Blog submit failed: ${resp.status}`);
+  return (await resp.json()) as BlogJob;
+}
+
+export async function listBlogJobs(): Promise<BlogJob[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Blog list failed: ${resp.status}`);
+  return ((await resp.json()) as { jobs: BlogJob[] }).jobs;
+}
+
+export async function regenerateBlog(id: string, scope: string): Promise<BlogJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/regenerate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ scope }),
+  });
+  if (!resp.ok) throw new Error(`Blog regenerate failed: ${resp.status}`);
+  return (await resp.json()) as BlogJob;
+}
+
+export async function deleteBlogJob(id: string): Promise<void> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Blog delete failed: ${resp.status}`);
+}
+
+export async function patchBlogJob(
+  id: string,
+  fields: { post?: string; title?: string; description?: string; tags?: string[] }
+): Promise<BlogJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}`, {
+    method: 'PATCH',
+    headers: await apiHeaders(),
+    body: JSON.stringify(fields),
+  });
+  if (!resp.ok) throw new Error(`Blog patch failed: ${resp.status}`);
+  return (await resp.json()) as BlogJob;
+}
+
+export async function reviseBlog(
+  id: string,
+  scope: string,
+  keepSections: string[]
+): Promise<BlogJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/revise`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ scope, keep_sections: keepSections }),
+  });
+  if (!resp.ok) throw new Error(`Blog revise failed: ${resp.status}`);
+  return (await resp.json()) as BlogJob;
+}
+
+export async function enhanceBlog(id: string, instruction = ''): Promise<BlogJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/enhance`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ instruction }),
+  });
+  if (!resp.ok) throw new Error(`Blog enhance failed: ${resp.status}`);
+  return (await resp.json()) as BlogJob;
+}
+
+export async function markBlogDone(id: string): Promise<BlogJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/jobs/${id}/done`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Blog mark-done failed: ${resp.status}`);
+  return (await resp.json()) as BlogJob;
+}
+
+export async function suggestBlogTopics(niche = 'homelab cloud AI'): Promise<string[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/blog/topics`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ niche }),
+  });
+  if (!resp.ok) throw new Error(`Blog topic suggestion failed: ${resp.status}`);
+  return ((await resp.json()) as { topics: string[] }).topics;
+}
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
