@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MessageCircle, Send, Sparkles } from 'lucide-react';
-import { askSophia } from '../lib/helios';
+import { askSophia, askSophiaLogs } from '../lib/helios';
 
 interface Source {
   id: string;
@@ -13,6 +13,7 @@ export default function AskPage() {
   const [sources, setSources] = useState<Source[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [mode, setMode] = useState<'architecture' | 'logs'>('architecture');
 
   const submit = async () => {
     const q = question.trim();
@@ -24,7 +25,7 @@ export default function AskPage() {
     setSources([]);
 
     try {
-      const result = await askSophia(q);
+      const result = mode === 'logs' ? await askSophiaLogs(q) : await askSophia(q);
       setAnswer(result.answer);
       setSources(result.sources ?? []);
     } catch {
@@ -41,8 +42,35 @@ export default function AskPage() {
         Ask Sophia
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Ask about the Complete Automate architecture and get a grounded, cited answer.
+        {mode === 'architecture'
+          ? 'Ask about the Complete Automate architecture and get a grounded, cited answer.'
+          : 'Ask about cluster logs and errors — grounded in Loki.'}
       </p>
+
+      <div className="mt-4 flex gap-1 rounded-card border border-border bg-surface p-1">
+        <button
+          type="button"
+          onClick={() => setMode('architecture')}
+          className={`flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+            mode === 'architecture'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted hover:text-foreground'
+          }`}
+        >
+          Architecture
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode('logs')}
+          className={`flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+            mode === 'logs'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted hover:text-foreground'
+          }`}
+        >
+          Logs
+        </button>
+      </div>
 
       <form
         className="mt-6 flex items-center gap-2"
@@ -55,7 +83,11 @@ export default function AskPage() {
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="How do the services talk to each other?"
+          placeholder={
+            mode === 'architecture'
+              ? 'How do the services talk to each other?'
+              : 'Are there any errors in pythia?'
+          }
           aria-label="Ask a question"
           className="min-w-0 flex-1 rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
         />
