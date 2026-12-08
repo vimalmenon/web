@@ -44,7 +44,7 @@ export interface SophiaSource {
  * response so callers can surface an error state.
  */
 export async function askSophia(
-  question: string,
+  question: string
 ): Promise<{ answer: string; sources: SophiaSource[] }> {
   const resp = await fetch(`${SOPHIA_BASE}/ask`, {
     method: 'POST',
