@@ -13,6 +13,7 @@ import { MessageDetailPage } from './pages/MessageDetailPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
+import AskPage from './pages/AskPage';
 
 import AppShell from './components/AppShell';
 
@@ -64,6 +65,7 @@ function AuthenticatedApp() {
         <Route path="/services" element={<Navigate to="/architecture" replace />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
+        <Route path="/ask" element={<AskPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
