@@ -15,6 +15,7 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
 import ProductOwnerPage from './pages/ProductOwnerPage';
+import ScriptWriterPage from './pages/ScriptWriterPage';
 
 import AppShell from './components/AppShell';
 
@@ -68,6 +69,7 @@ function AuthenticatedApp() {
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="/ask" element={<AskPage />} />
         <Route path="/product-owner" element={<ProductOwnerPage />} />
+        <Route path="/youtube-script" element={<ScriptWriterPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

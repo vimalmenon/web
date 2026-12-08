@@ -158,6 +158,91 @@ export async function decide(
   return (await resp.json()) as { decision: string; title: string; identifier: string | null };
 }
 
+/** YouTube script writer — jobs + topics (admin-gated via /ask-api/script/*). */
+export interface OutlineSection {
+  title: string;
+  summary: string;
+  focus_points: string[];
+  weight: number;
+}
+
+export interface ScriptSource {
+  title: string;
+  url: string;
+  content: string;
+}
+
+export interface Chapter {
+  time: string;
+  title: string;
+}
+
+export interface ScriptMetadata {
+  title: string;
+  titles: string[];
+  description: string;
+  tags: string[];
+  chapters: Chapter[];
+}
+
+export interface ScriptJob {
+  id: string;
+  topic: string;
+  focus_points: string[];
+  status: string;
+  progress: number;
+  outline: OutlineSection[];
+  script: string | null;
+  metadata: ScriptMetadata | null;
+  sources: ScriptSource[];
+  error: string | null;
+}
+
+export async function submitScriptJob(
+  topic: string,
+  opts: { focusPoints?: string[]; audience?: string; length?: string; tone?: string } = {}
+): Promise<ScriptJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({
+      topic,
+      focus_points: opts.focusPoints ?? [],
+      audience: opts.audience,
+      length: opts.length,
+      tone: opts.tone,
+    }),
+  });
+  if (!resp.ok) throw new Error(`Script submit failed: ${resp.status}`);
+  return (await resp.json()) as ScriptJob;
+}
+
+export async function listScriptJobs(): Promise<ScriptJob[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Script list failed: ${resp.status}`);
+  return ((await resp.json()) as { jobs: ScriptJob[] }).jobs;
+}
+
+export async function regenerateScript(id: string, focusPoints: string[]): Promise<ScriptJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/regenerate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ focus_points: focusPoints }),
+  });
+  if (!resp.ok) throw new Error(`Script regenerate failed: ${resp.status}`);
+  return (await resp.json()) as ScriptJob;
+}
+
+export async function suggestTopics(niche = 'homelab cloud AI'): Promise<string[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/topics`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ niche }),
+  });
+  if (!resp.ok) throw new Error(`Topic suggestion failed: ${resp.status}`);
+  return ((await resp.json()) as { topics: string[] }).topics;
+}
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
