@@ -82,6 +82,7 @@ export interface BacklogItem {
   priority: number | null;
   parent: string | null;
   url: string | null;
+  description: string | null;
 }
 
 export interface NextSuggestion {
@@ -310,6 +311,19 @@ export async function decideNextStory(
   });
   if (!resp.ok) throw new Error(`Next-story decision failed: ${resp.status}`);
   return (await resp.json()) as { decision: string; title: string; identifier: string | null };
+}
+
+export async function enhanceStory(
+  identifier: string,
+  instruction: string
+): Promise<{ identifier: string; title: string; description: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/enhance`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ identifier, instruction }),
+  });
+  if (!resp.ok) throw new Error(`Story enhance failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; title: string; description: string };
 }
 
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];

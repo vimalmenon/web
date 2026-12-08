@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
+import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp, Wand2 } from 'lucide-react';
 import {
   decide,
   decideNextStory,
+  enhanceStory,
   getBacklog,
   suggestImprovements,
   suggestNext,
@@ -44,6 +45,9 @@ export default function ProductOwnerPage() {
     Record<string, { decision: string; identifier: string | null }>
   >({});
   const [nextDeciding, setNextDeciding] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [enhanceInput, setEnhanceInput] = useState('');
+  const [enhancing, setEnhancing] = useState<string | null>(null);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
@@ -121,6 +125,23 @@ export default function ProductOwnerPage() {
       setError(true);
     } finally {
       setNextDeciding(null);
+    }
+  };
+
+  const onEnhance = async (identifier: string) => {
+    const inst = enhanceInput.trim();
+    if (!inst) return;
+    setEnhancing(identifier);
+    setError(false);
+    try {
+      await enhanceStory(identifier, inst);
+      setEnhanceInput('');
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setEnhancing(null);
     }
   };
 
@@ -385,24 +406,62 @@ export default function ProductOwnerPage() {
           <EmptyNote>No backlog items.</EmptyNote>
         ) : (
           <ul className="space-y-1">
-            {filteredBacklog.map((item) => (
-              <li
-                key={item.identifier}
-                className="flex items-center justify-between rounded border border-border bg-surface px-3 py-2"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {item.identifier} — {item.title}
-                  </p>
-                  {item.state && <p className="text-[11px] text-muted">{item.state}</p>}
-                </div>
-                {item.priority !== null && (
-                  <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
-                    {priorityLabel(item.priority)}
-                  </Badge>
-                )}
-              </li>
-            ))}
+            {filteredBacklog.map((item) => {
+              const expanded = expandedId === item.identifier;
+              return (
+                <li
+                  key={item.identifier}
+                  className="rounded border border-border bg-surface px-3 py-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                    className="flex w-full items-center justify-between gap-3 text-left"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {item.identifier} — {item.title}
+                      </p>
+                      {item.state && <p className="text-[11px] text-muted">{item.state}</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {item.priority !== null && (
+                        <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
+                          {priorityLabel(item.priority)}
+                        </Badge>
+                      )}
+                    </div>
+                  </button>
+                  {expanded && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      {item.description && (
+                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                          {item.description}
+                        </p>
+                      )}
+                      <div className="mt-3 flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={enhanceInput}
+                          onChange={(e) => setEnhanceInput(e.target.value)}
+                          placeholder="Enhance this story (e.g. add acceptance criteria)"
+                          className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                        />
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void onEnhance(item.identifier)}
+                          disabled={enhancing === item.identifier || !enhanceInput.trim()}
+                        >
+                          <Wand2 aria-hidden className="h-3.5 w-3.5" />
+                          {enhancing === item.identifier ? '…' : 'Enhance'}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
