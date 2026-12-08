@@ -481,6 +481,18 @@ export const TONE_OPTIONS = [
   'persuasive',
 ] as const;
 
+/** Audience choices for the AI writers (script + blog). */
+export const AUDIENCE_OPTIONS = [
+  'general',
+  'beginners',
+  'intermediate',
+  'advanced',
+  'developers',
+  'business owners',
+  'tech enthusiasts',
+  'students',
+] as const;
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {

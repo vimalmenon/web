@@ -22,6 +22,7 @@ import {
   reviseScript,
   submitScriptJob,
   suggestTopics,
+  AUDIENCE_OPTIONS,
   TONE_OPTIONS,
   type ScriptJob,
 } from '../lib/helios';
@@ -254,11 +255,12 @@ export default function ScriptWriterPage() {
         <div className="mt-4 flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-2">
             <span className="text-xs text-muted">Audience</span>
-            <input
-              type="text"
+            <Select
               value={audience}
-              onChange={(e) => setAudience(e.target.value)}
-              className="w-32 rounded border border-border bg-surface px-2 py-1 text-sm text-foreground focus:border-primary focus:outline-none"
+              onChange={setAudience}
+              options={AUDIENCE_OPTIONS}
+              aria-label="Audience"
+              className="w-36"
             />
           </label>
           <label className="flex items-center gap-2">
