@@ -144,6 +144,16 @@ const services: ServiceInfo[] = [
     icon: Sparkles,
     tech: ['Python', 'FastAPI', 'LLM'],
   },
+  {
+    name: 'Sophia',
+    god: 'Σοφία — Goddess of Wisdom',
+    myth: 'Personification of wisdom, sprung from the mind of Zeus — counsel sought by gods and mortals alike.',
+    function: 'RAG Q&A Assistant',
+    description:
+      'Answers natural-language questions about the architecture — retrieving from the wiki (Athena) and generating grounded, cited answers via Pythia.',
+    icon: Sparkles,
+    tech: ['Python', 'FastAPI', 'RAG', 'LLM'],
+  },
 ];
 
 /** Map a card's display name to its key in /api/v1/services/status. */
