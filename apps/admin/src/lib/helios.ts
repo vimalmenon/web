@@ -75,6 +75,52 @@ export async function askSophiaLogs(
   return (await resp.json()) as { answer: string; sources: SophiaSource[] };
 }
 
+export interface BacklogItem {
+  identifier: string;
+  title: string;
+  state: string | null;
+  priority: number | null;
+  parent: string | null;
+  url: string | null;
+}
+
+export interface NextSuggestion {
+  identifier: string;
+  title: string;
+  priority: number | null;
+  epic: string | null;
+}
+
+/** Read the Linear COM backlog via Sophia's /po/backlog (admin-gated). */
+export async function getBacklog(): Promise<BacklogItem[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
+  return ((await resp.json()) as { items: BacklogItem[] }).items;
+}
+
+/** Ask the AI product owner which story to pick up next. */
+export async function suggestNext(): Promise<{
+  recommendation: string;
+  backlog: NextSuggestion[];
+}> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/suggest-next`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Suggest-next failed: ${resp.status}`);
+  return (await resp.json()) as { recommendation: string; backlog: NextSuggestion[] };
+}
+
+/** Ask the AI product owner to propose improvements (propose-only). */
+export async function suggestImprovements(): Promise<{ improvements: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/suggest-improvements`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Suggest-improvements failed: ${resp.status}`);
+  return (await resp.json()) as { improvements: string };
+}
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
