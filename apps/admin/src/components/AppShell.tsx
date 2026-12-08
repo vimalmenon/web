@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
+  Activity,
   Clapperboard,
   ClipboardList,
   FileText,
@@ -23,6 +24,7 @@ const nav = [
   { text: 'Pipeline', to: '/leads', icon: Target },
   { text: 'Portfolio', to: '/portfolio', icon: TrendingUp },
   { text: 'Architecture', to: '/architecture', icon: Network },
+  { text: 'Anomalies', to: '/anomalies', icon: Activity },
   { text: 'Ask', to: '/ask', icon: MessageCircle },
   { text: 'Product Owner', to: '/product-owner', icon: ClipboardList },
   { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
