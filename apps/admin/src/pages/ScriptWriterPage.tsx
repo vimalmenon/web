@@ -1,8 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Clapperboard, Copy, Lightbulb, Plus, RefreshCw, Sparkles, X } from 'lucide-react';
 import {
+  Check,
+  Clapperboard,
+  Copy,
+  Lightbulb,
+  Lock,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  Unlock,
+  Wand2,
+  X,
+} from 'lucide-react';
+import {
+  deleteScriptJob,
+  enhanceScript,
   listScriptJobs,
-  regenerateScript,
+  markScriptDone,
+  patchScriptJob,
+  reviseScript,
   submitScriptJob,
   suggestTopics,
   type ScriptJob,
@@ -24,6 +41,7 @@ const STATUS_TONE: Record<string, Tone> = {
   outlining: 'info',
   writing: 'info',
   finalizing: 'info',
+  ready: 'primary',
   done: 'success',
   failed: 'danger',
 };
@@ -33,6 +51,7 @@ const RUNNING = new Set(['queued', 'researching', 'outlining', 'writing', 'final
 const FILTERS = [
   ['all', 'All'],
   ['running', 'Running'],
+  ['ready', 'Ready'],
   ['done', 'Done'],
   ['failed', 'Failed'],
 ] as const;
@@ -47,7 +66,9 @@ export default function ScriptWriterPage() {
 
   const [jobs, setJobs] = useState<ScriptJob[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'running' | 'done' | 'failed'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'running' | 'ready' | 'done' | 'failed'>(
+    'all'
+  );
   const [loadingJobs, setLoadingJobs] = useState(false);
   const [loadingTopics, setLoadingTopics] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -68,6 +89,14 @@ export default function ScriptWriterPage() {
   useEffect(() => {
     void refreshJobs();
   }, [refreshJobs]);
+
+  const updateJob = (updated: ScriptJob) => {
+    setJobs((prev) => prev.map((j) => (j.id === updated.id ? updated : j)));
+  };
+
+  const removeJob = (id: string) => {
+    setJobs((prev) => prev.filter((j) => j.id !== id));
+  };
 
   const submit = async () => {
     const t = topic.trim();
@@ -105,18 +134,9 @@ export default function ScriptWriterPage() {
     setFocusInput('');
   };
 
-  const onRegenerate = async (job: ScriptJob, points: string[]) => {
-    setError(false);
-    try {
-      await regenerateScript(job.id, points);
-      await refreshJobs();
-    } catch {
-      setError(true);
-    }
-  };
-
   const filtered = jobs.filter((j) => {
     if (statusFilter === 'running') return RUNNING.has(j.status);
+    if (statusFilter === 'ready') return j.status === 'ready';
     if (statusFilter === 'done') return j.status === 'done';
     if (statusFilter === 'failed') return j.status === 'failed';
     return true;
@@ -126,7 +146,7 @@ export default function ScriptWriterPage() {
     <div className="mx-auto max-w-4xl">
       <PageHeader
         title="YouTube Script"
-        description="AI scriptwriter — research, validate, and write a full narration plus metadata."
+        description="AI scriptwriter — research, write, and refine a full narration plus metadata."
         actions={
           <Button
             variant="outline"
@@ -301,7 +321,7 @@ export default function ScriptWriterPage() {
       ) : (
         <ul className="space-y-3">
           {filtered.map((job) => (
-            <JobCard key={job.id} job={job} onRegenerate={onRegenerate} />
+            <JobCard key={job.id} job={job} onUpdate={updateJob} onDelete={removeJob} />
           ))}
         </ul>
       )}
@@ -311,13 +331,30 @@ export default function ScriptWriterPage() {
 
 function JobCard({
   job,
-  onRegenerate,
+  onUpdate,
+  onDelete,
 }: {
   job: ScriptJob;
-  onRegenerate: (job: ScriptJob, points: string[]) => void;
+  onUpdate: (job: ScriptJob) => void;
+  onDelete: (id: string) => void;
 }) {
+  const [script, setScript] = useState(job.script ?? '');
+  const [title, setTitle] = useState(job.metadata?.titles?.[0] ?? '');
+  const [description, setDescription] = useState(job.metadata?.description ?? '');
+  const [keep, setKeep] = useState<Set<string>>(new Set());
+  const [scope, setScope] = useState('');
+  const [enhance, setEnhance] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const [pointsInput, setPointsInput] = useState(job.focus_points.join(', '));
+
+  useEffect(() => {
+    setScript(job.script ?? '');
+    setTitle(job.metadata?.titles?.[0] ?? '');
+    setDescription(job.metadata?.description ?? '');
+    setKeep(new Set());
+    setScope('');
+    setEnhance('');
+  }, [job.script, job.metadata, job.status]);
 
   const copy = async (label: string, text: string) => {
     try {
@@ -329,7 +366,37 @@ function JobCard({
     }
   };
 
+  const toggleKeep = (sectionTitle: string) => {
+    setKeep((prev) => {
+      const next = new Set(prev);
+      if (next.has(sectionTitle)) next.delete(sectionTitle);
+      else next.add(sectionTitle);
+      return next;
+    });
+  };
+
+  const run = async (key: string, fn: () => Promise<ScriptJob>) => {
+    setBusy(key);
+    try {
+      onUpdate(await fn());
+    } catch {
+      /* ignore — the card stays as-is */
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const dump = async () => {
+    try {
+      await deleteScriptJob(job.id);
+    } catch {
+      /* ignore */
+    }
+    onDelete(job.id);
+  };
+
   const meta = job.metadata;
+  const ready = job.status === 'ready';
 
   return (
     <li className="rounded-card border border-border bg-surface p-4">
@@ -341,15 +408,21 @@ function JobCard({
             <span className="text-xs text-muted">{job.progress}%</span>
           </div>
         </div>
-        {job.focus_points.length > 0 && (
-          <div className="flex shrink-0 flex-wrap justify-end gap-1">
-            {job.focus_points.map((p) => (
-              <Badge key={p} tone="info">
-                {p}
-              </Badge>
-            ))}
-          </div>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {job.focus_points.length > 0 && (
+            <div className="hidden flex-wrap justify-end gap-1 sm:flex">
+              {job.focus_points.map((p) => (
+                <Badge key={p} tone="info">
+                  {p}
+                </Badge>
+              ))}
+            </div>
+          )}
+          <Button variant="ghost" size="sm" onClick={() => void dump()}>
+            <Trash2 aria-hidden className="h-3.5 w-3.5" />
+            Dump
+          </Button>
+        </div>
       </div>
 
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
@@ -360,6 +433,139 @@ function JobCard({
       </div>
 
       {job.error && <p className="mt-2 text-xs text-danger">{job.error}</p>}
+
+      {ready && (
+        <div className="mt-4 space-y-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Title
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Description
+            </label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={4}
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Script
+            </label>
+            <textarea
+              value={script}
+              onChange={(e) => setScript(e.target.value)}
+              rows={16}
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 font-mono text-sm leading-relaxed text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          {job.outline.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Keep sections (locked sections are preserved on revise)
+              </p>
+              <ul className="mt-1.5 space-y-1">
+                {job.outline.map((s) => (
+                  <li
+                    key={s.title}
+                    className="flex items-center justify-between rounded border border-border bg-surface-muted px-2.5 py-1.5"
+                  >
+                    <span className="text-sm text-foreground">{s.title}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleKeep(s.title)}
+                      className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:text-foreground"
+                    >
+                      {keep.has(s.title) ? (
+                        <>
+                          <Lock aria-hidden className="h-3 w-3" /> Keep
+                        </>
+                      ) : (
+                        <>
+                          <Unlock aria-hidden className="h-3 w-3" /> Free
+                        </>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="space-y-2 border-t border-border pt-3">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={scope}
+                onChange={(e) => setScope(e.target.value)}
+                placeholder="Change scope (e.g. narrow to just the cost comparison)"
+                className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy !== null}
+                onClick={() => void run('revise', () => reviseScript(job.id, scope, [], [...keep]))}
+              >
+                {busy === 'revise' ? '…' : 'Revise'}
+              </Button>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={enhance}
+                onChange={(e) => setEnhance(e.target.value)}
+                placeholder="Enhance (e.g. make the hook punchier)"
+                className="min-w-0 flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy !== null}
+                onClick={() => void run('enhance', () => enhanceScript(job.id, enhance))}
+              >
+                <Wand2 aria-hidden className="h-3.5 w-3.5" />
+                {busy === 'enhance' ? '…' : 'Enhance'}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={busy !== null}
+              onClick={() =>
+                void run('save', () => patchScriptJob(job.id, { script, title, description }))
+              }
+            >
+              {busy === 'save' ? '…' : 'Save edits'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy !== null}
+              onClick={() => void run('done', () => markScriptDone(job.id))}
+            >
+              <Check aria-hidden className="h-3.5 w-3.5" />
+              Mark done
+            </Button>
+          </div>
+        </div>
+      )}
 
       {job.status === 'done' && meta && (
         <div className="mt-4 space-y-4">
@@ -409,30 +615,6 @@ function JobCard({
             </Section>
           )}
 
-          {job.outline.length > 0 && (
-            <Section title="Outline (focus allocation)">
-              <ul className="space-y-2">
-                {job.outline.map((s) => (
-                  <li key={s.title} className="rounded border border-border bg-surface-muted p-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-foreground">{s.title}</span>
-                      <span className="text-xs text-muted">weight {s.weight}/10</span>
-                    </div>
-                    {s.focus_points.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {s.focus_points.map((f) => (
-                          <Badge key={f} tone="primary">
-                            {f}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
           {job.script && (
             <Section title="Script">
               <pre className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -465,35 +647,6 @@ function JobCard({
               </ul>
             </Section>
           )}
-        </div>
-      )}
-
-      {job.status === 'done' && (
-        <div className="mt-4 border-t border-border pt-3">
-          <label className="text-xs font-medium text-muted">
-            Edit focus points (comma-separated)
-          </label>
-          <div className="mt-1 flex items-center gap-2">
-            <input
-              type="text"
-              value={pointsInput}
-              onChange={(e) => setPointsInput(e.target.value)}
-              className="min-w-0 flex-1 rounded-card border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const pts = pointsInput
-                  .split(',')
-                  .map((p) => p.trim())
-                  .filter(Boolean);
-                void onRegenerate(job, pts);
-              }}
-            >
-              Regenerate
-            </Button>
-          </div>
         </div>
       )}
     </li>

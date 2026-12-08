@@ -243,6 +243,75 @@ export async function suggestTopics(niche = 'homelab cloud AI'): Promise<string[
   return ((await resp.json()) as { topics: string[] }).topics;
 }
 
+export async function deleteScriptJob(id: string): Promise<void> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Script delete failed: ${resp.status}`);
+}
+
+export async function patchScriptJob(
+  id: string,
+  fields: { script?: string; title?: string; description?: string; tags?: string[] }
+): Promise<ScriptJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}`, {
+    method: 'PATCH',
+    headers: await apiHeaders(),
+    body: JSON.stringify(fields),
+  });
+  if (!resp.ok) throw new Error(`Script patch failed: ${resp.status}`);
+  return (await resp.json()) as ScriptJob;
+}
+
+export async function reviseScript(
+  id: string,
+  scope: string,
+  focusPoints: string[],
+  keepSections: string[]
+): Promise<ScriptJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/revise`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ scope, focus_points: focusPoints, keep_sections: keepSections }),
+  });
+  if (!resp.ok) throw new Error(`Script revise failed: ${resp.status}`);
+  return (await resp.json()) as ScriptJob;
+}
+
+export async function enhanceScript(id: string, instruction = ''): Promise<ScriptJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/enhance`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ instruction }),
+  });
+  if (!resp.ok) throw new Error(`Script enhance failed: ${resp.status}`);
+  return (await resp.json()) as ScriptJob;
+}
+
+export async function markScriptDone(id: string): Promise<ScriptJob> {
+  const resp = await fetch(`${SOPHIA_BASE}/script/jobs/${id}/done`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Script mark-done failed: ${resp.status}`);
+  return (await resp.json()) as ScriptJob;
+}
+
+export async function decideNextStory(
+  identifier: string,
+  title: string,
+  decision: 'approved' | 'denied'
+): Promise<{ decision: string; title: string; identifier: string | null }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/next-story/decision`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ identifier, title, decision }),
+  });
+  if (!resp.ok) throw new Error(`Next-story decision failed: ${resp.status}`);
+  return (await resp.json()) as { decision: string; title: string; identifier: string | null };
+}
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
