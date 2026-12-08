@@ -10,6 +10,13 @@ import type { ViewState } from './types';
 export const API_BASE = '/admin-api';
 
 /**
+ * The Sophia RAG service, reached same-origin. nginx proxies /ask-api/ to
+ * Sophia (see nginx.conf.template), forwarding only the Cognito bearer token —
+ * Sophia has no API key of its own.
+ */
+export const SOPHIA_BASE = '/ask-api';
+
+/**
  * Build headers for a Hestia request, including the Cognito access token as a
  * Bearer credential.
  */
@@ -24,6 +31,30 @@ export async function apiHeaders(extra?: Record<string, string>): Promise<Record
   }
   if (extra) Object.assign(headers, extra);
   return headers;
+}
+
+export interface SophiaSource {
+  id: string;
+  title: string;
+}
+
+/**
+ * Ask Sophia a question about the Complete Automate architecture. Returns the
+ * grounded answer plus the sources it was cited from. Throws on a non-ok
+ * response so callers can surface an error state.
+ */
+export async function askSophia(
+  question: string,
+): Promise<{ answer: string; sources: SophiaSource[] }> {
+  const resp = await fetch(`${SOPHIA_BASE}/ask`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ question }),
+  });
+  if (!resp.ok) {
+    throw new Error(`Sophia request failed: ${resp.status}`);
+  }
+  return (await resp.json()) as { answer: string; sources: SophiaSource[] };
 }
 
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];

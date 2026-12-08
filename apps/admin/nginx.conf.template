@@ -36,6 +36,23 @@ server {
         add_header Cache-Control "no-store";
     }
 
+    # Sophia, the RAG service. No API key — just forward the Cognito bearer
+    # token. The LLM can be slow, so allow a longer read timeout.
+    location /ask-api/ {
+        proxy_pass ${SOPHIA_UPSTREAM}/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Authorization $http_authorization;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 60s;
+        # Never let a cached response stand in for a live one.
+        proxy_buffering off;
+        add_header Cache-Control "no-store";
+    }
+
     # Static assets with cache. Vite content-hashes these filenames, so a
     # changed file gets a new name and this can safely be immutable for a year.
     location /assets/ {

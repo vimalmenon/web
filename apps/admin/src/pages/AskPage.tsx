@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { MessageCircle, Send, Sparkles } from 'lucide-react';
+import { askSophia } from '../lib/helios';
+
+interface Source {
+  id: string;
+  title: string;
+}
+
+export default function AskPage() {
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [sources, setSources] = useState<Source[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  const submit = async () => {
+    const q = question.trim();
+    if (!q || loading) return;
+
+    setLoading(true);
+    setError(false);
+    setAnswer('');
+    setSources([]);
+
+    try {
+      const result = await askSophia(q);
+      setAnswer(result.answer);
+      setSources(result.sources ?? []);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+        <Sparkles aria-hidden className="h-6 w-6 text-primary" />
+        Ask Sophia
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        Ask about the Complete Automate architecture and get a grounded, cited answer.
+      </p>
+
+      <form
+        className="mt-6 flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="How do the services talk to each other?"
+          aria-label="Ask a question"
+          className="min-w-0 flex-1 rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={loading || !question.trim()}
+          className="flex shrink-0 items-center gap-2 rounded-card bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Send aria-hidden className="h-4 w-4" />
+          Ask
+        </button>
+      </form>
+
+      {loading && (
+        <p className="mt-6 flex items-center gap-2 text-sm text-muted">
+          <MessageCircle aria-hidden className="h-4 w-4 animate-pulse" />
+          Thinking…
+        </p>
+      )}
+
+      {error && !loading && (
+        <p
+          role="alert"
+          className="mt-6 rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
+        >
+          Could not get an answer.
+        </p>
+      )}
+
+      {!loading && !error && answer && (
+        <div className="mt-6 rounded-card border border-border bg-surface p-5">
+          <div className="flex items-start gap-3">
+            <MessageCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{answer}</p>
+          </div>
+
+          {sources.length > 0 && (
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Sources</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {sources.map((source) => (
+                  <li
+                    key={source.id}
+                    className="rounded border border-border bg-surface-muted px-2.5 py-1.5"
+                  >
+                    <p className="text-xs font-medium text-foreground">{source.title}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{source.id}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

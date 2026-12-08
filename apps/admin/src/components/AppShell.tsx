@@ -5,6 +5,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  MessageCircle,
   Network,
   PanelLeftClose,
   Target,
@@ -19,6 +20,7 @@ const nav = [
   { text: 'Pipeline', to: '/leads', icon: Target },
   { text: 'Portfolio', to: '/portfolio', icon: TrendingUp },
   { text: 'Architecture', to: '/architecture', icon: Network },
+  { text: 'Ask', to: '/ask', icon: MessageCircle },
 ] as const;
 
 /**
