@@ -467,6 +467,20 @@ export async function suggestBlogTopics(niche = 'homelab cloud AI'): Promise<str
   return ((await resp.json()) as { topics: string[] }).topics;
 }
 
+/** Tone choices for the AI writers (script + blog). */
+export const TONE_OPTIONS = [
+  'professional',
+  'friendly',
+  'conversational',
+  'casual',
+  'formal',
+  'authoritative',
+  'enthusiastic',
+  'humorous',
+  'educational',
+  'persuasive',
+] as const;
+
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
 export function formatTime(iso: string): string {
