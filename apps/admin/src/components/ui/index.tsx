@@ -175,3 +175,33 @@ export function ClearableInput({
     </div>
   );
 }
+
+/** A native dropdown, styled to match the other inputs. Reusable across forms. */
+export function Select({
+  value,
+  onChange,
+  options,
+  className = '',
+  'aria-label': ariaLabel,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly string[];
+  className?: string;
+  'aria-label'?: string;
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={ariaLabel}
+      className={`rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none ${className}`}
+    >
+      {options.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
+  );
+}

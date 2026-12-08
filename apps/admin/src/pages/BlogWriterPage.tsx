@@ -20,6 +20,7 @@ import {
   reviseBlog,
   submitBlogJob,
   suggestBlogTopics,
+  TONE_OPTIONS,
   type BlogJob,
 } from '../lib/helios';
 import {
@@ -30,6 +31,7 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  Select,
   Skeleton,
   type Tone,
 } from '../components/ui';
@@ -230,11 +232,12 @@ export default function BlogWriterPage() {
           </label>
           <label className="flex items-center gap-2">
             <span className="text-xs text-muted">Tone</span>
-            <input
-              type="text"
+            <Select
               value={tone}
-              onChange={(e) => setTone(e.target.value)}
-              className="w-32 rounded border border-border bg-surface px-2 py-1 text-sm text-foreground focus:border-primary focus:outline-none"
+              onChange={setTone}
+              options={TONE_OPTIONS}
+              aria-label="Tone"
+              className="w-32"
             />
           </label>
         </div>
