@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Send, Sparkles } from 'lucide-react';
 import { askSophia, askSophiaLogs } from '../lib/helios';
+import { ClearableInput } from '../components/ui';
 
 interface Source {
   id: string;
@@ -79,17 +80,16 @@ export default function AskPage() {
           void submit();
         }}
       >
-        <input
-          type="text"
+        <ClearableInput
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={setQuestion}
           placeholder={
             mode === 'architecture'
               ? 'How do the services talk to each other?'
               : 'Are there any errors in pythia?'
           }
           aria-label="Ask a question"
-          className="min-w-0 flex-1 rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+          className="px-4 py-2.5"
         />
         <button
           type="submit"
