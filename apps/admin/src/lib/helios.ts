@@ -441,6 +441,21 @@ export async function getServiceHistory(name: string): Promise<ServiceHistory> {
   return (await resp.json()) as ServiceHistory;
 }
 
+/** Aggregated release notes (recent merged PRs) across Complete Automate repos. */
+export interface ReleaseNote {
+  repo: string;
+  number: number;
+  title: string;
+  merged_at: string;
+  html_url: string;
+}
+
+export async function getReleaseNotes(): Promise<ReleaseNote[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/release-notes`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Release notes failed: ${resp.status}`);
+  return ((await resp.json()) as { releases: ReleaseNote[] }).releases;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

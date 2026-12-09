@@ -5,6 +5,7 @@ import {
   Clapperboard,
   ClipboardList,
   FileText,
+  History,
   Home,
   LogOut,
   Mail,
@@ -29,6 +30,7 @@ const nav = [
   { text: 'Product Owner', to: '/product-owner', icon: ClipboardList },
   { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
   { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
+  { text: 'Release Notes', to: '/release-notes', icon: History },
 ] as const;
 
 /**
