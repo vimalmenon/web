@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import { apiHeaders } from '../lib/helios';
 
 interface AppLink {
   name: string;
@@ -278,14 +279,18 @@ function NodeInfoBar() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(NODE_API)
-      .then((r) => r.json())
-      .then((d) => {
+    (async () => {
+      try {
+        const resp = await fetch(NODE_API, { headers: await apiHeaders() });
+        const d = await resp.json();
         setNodes(d.nodes || []);
         setError(false);
-      })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+      } catch {
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   const nodeList = nodes ?? [];
