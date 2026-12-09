@@ -11,9 +11,10 @@ import {
   Gauge,
   History,
   Home,
-  LogOut,
   LineChart,
+  LogOut,
   Mail,
+  Map,
   Menu,
   MessageCircle,
   Network,
@@ -21,6 +22,7 @@ import {
   ScrollText,
   Target,
   TrendingUp,
+  Wand2,
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -37,7 +39,16 @@ const nav: (NavLink | NavGroup)[] = [
   { text: 'Architecture', to: '/architecture', icon: Network },
   { text: 'Anomalies', to: '/anomalies', icon: Activity },
   { text: 'Ask', to: '/ask', icon: MessageCircle },
-  { text: 'Product Owner', to: '/product-owner', icon: ClipboardList },
+  {
+    text: 'Product Owner',
+    icon: ClipboardList,
+    children: [
+      { text: 'Create Story', to: '/product-owner/create', icon: Wand2 },
+      { text: 'Focus', to: '/product-owner/focus', icon: Target },
+      { text: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
+      { text: 'Backlog', to: '/product-owner/backlog', icon: ClipboardList },
+    ],
+  },
   { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
   { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
   { text: 'Release Notes', to: '/release-notes', icon: History },
@@ -53,23 +64,10 @@ const nav: (NavLink | NavGroup)[] = [
   { text: 'Screenshots', to: '/screenshots', icon: Camera },
 ];
 
-/**
- * The application chrome, rebuilt in Tailwind.
- *
- * Two things differ from the MUI drawer it replaces, both deliberate:
- *
- * 1. The sidebar is real navigation (`NavLink`), so the current page is marked
- *    with `aria-current="page"` instead of a colour a screen reader cannot see.
- * 2. It is a full-height column, not a 320px drawer pinned under a 40px app bar,
- *    so content never has to guess at a float offset.
- */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const { error: authError, signOut } = useAuth();
-  // Detail routes (/leads/:id, /messages/:id) are not nav entries, so match by
-  // prefix and let them report their parent section rather than defaulting to
-  // Overview in the header.
   const leaves = nav.flatMap((item) => ('children' in item ? item.children : [item]));
   const current =
     leaves.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
@@ -77,14 +75,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface md:flex">
         <Brand />
         <NavList onNavigate={() => undefined} />
         <SidebarFooter />
       </aside>
 
-      {/* Mobile drawer */}
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
           <button
