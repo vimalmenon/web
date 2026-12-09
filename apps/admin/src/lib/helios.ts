@@ -425,6 +425,22 @@ export async function getAnomalies(): Promise<Anomaly[]> {
   return ((await resp.json()) as { anomalies: Anomaly[] }).anomalies;
 }
 
+/** 24h health history for one service (timeline + restarts + error count). */
+export interface ServiceHistory {
+  name: string;
+  timeline: { ts: number; up: 0 | 1 }[];
+  restarts: number;
+  errors: number;
+}
+
+export async function getServiceHistory(name: string): Promise<ServiceHistory> {
+  const resp = await fetch(`${API_BASE}/api/v1/services/${encodeURIComponent(name)}/history`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Service history failed: ${resp.status}`);
+  return (await resp.json()) as ServiceHistory;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

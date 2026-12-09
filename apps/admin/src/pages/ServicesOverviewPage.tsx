@@ -13,7 +13,8 @@ import {
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { API_BASE, apiHeaders } from '../lib/helios';
+import { API_BASE, apiHeaders, getServiceHistory } from '../lib/helios';
+import type { ServiceHistory } from '../lib/helios';
 
 interface ServiceInfo {
   name: string;
@@ -190,6 +191,9 @@ function shortVersion(version: string): string {
 export default function ServicesOverviewPage() {
   const [healthMap, setHealthMap] = useState<Record<string, ServiceHealth>>({});
   const [filter, setFilter] = useState<'all' | 'up' | 'down'>('all');
+  const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [serviceHistory, setServiceHistory] = useState<ServiceHistory | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -230,6 +234,21 @@ export default function ServicesOverviewPage() {
   };
 
   const dotFor = (name: string): string => statusDot(healthFor(name)?.status);
+
+  const openService = async (name: string) => {
+    setSelectedService(name);
+    const key = healthKey(name);
+    if (!key) return; // Arachne — no HTTP health endpoint
+    setHistoryLoading(true);
+    setServiceHistory(null);
+    try {
+      setServiceHistory(await getServiceHistory(key));
+    } catch {
+      setServiceHistory(null);
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
 
   const matchesFilter = (name: string): boolean => {
     const status = healthFor(name)?.status;
@@ -306,7 +325,8 @@ export default function ServicesOverviewPage() {
         {visibleServices.map(({ name, god, myth, function: fn, description, icon: Icon, tech }) => (
           <li
             key={name}
-            className="group rounded-card border border-border bg-surface p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
+            onClick={() => void openService(name)}
+            className="group cursor-pointer rounded-card border border-border bg-surface p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
           >
             <div className="flex items-start gap-3">
               <Icon aria-hidden className="mt-0.5 h-7 w-7 shrink-0 text-primary" />
@@ -357,6 +377,72 @@ export default function ServicesOverviewPage() {
           </li>
         ))}
       </ul>
+
+      {selectedService && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setSelectedService(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-card border border-border bg-surface p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold">{selectedService}</h3>
+              <button
+                type="button"
+                onClick={() => setSelectedService(null)}
+                className="text-muted hover:text-foreground"
+              >
+                ✕
+              </button>
+            </div>
+
+            {historyLoading ? (
+              <p className="mt-4 text-sm text-muted">Loading history…</p>
+            ) : serviceHistory ? (
+              <>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">
+                  24h up / down
+                </p>
+                {serviceHistory.timeline.length > 0 ? (
+                  <div className="mt-2 flex h-8 w-full gap-px overflow-hidden rounded">
+                    {serviceHistory.timeline.map((p) => (
+                      <span
+                        key={p.ts}
+                        title={new Date(p.ts * 1000).toLocaleString()}
+                        className={`flex-1 ${p.up ? 'bg-success' : 'bg-danger'}`}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-muted">
+                    No timeline data — this service is not scraped by Prometheus.
+                  </p>
+                )}
+                <dl className="mt-4 space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Restarts (24h)</dt>
+                    <dd className="font-medium">{serviceHistory.restarts}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Errors (24h)</dt>
+                    <dd className="font-medium">{serviceHistory.errors}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Current status</dt>
+                    <dd className="font-medium capitalize">
+                      {healthFor(selectedService)?.status ?? 'unknown'}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              <p className="mt-4 text-sm text-muted">No history available.</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
