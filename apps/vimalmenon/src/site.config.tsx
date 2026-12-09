@@ -9,7 +9,7 @@ import type {
 } from '@repo/shell';
 import { Github, Linkedin } from 'lucide-react';
 
-import { footerNavigation, mainNavigation } from '@data';
+import { footerNavigation, mainNavigation, profileUrls } from '@data';
 
 export const site: SiteConfig = {
   description:
@@ -45,7 +45,7 @@ export const site: SiteConfig = {
       'Azure',
     ],
     name: 'Vimal Menon',
-    sameAs: ['https://github.com/vimalmenon', 'https://www.linkedin.com/in/real-vimal-menon/'],
+    sameAs: [profileUrls.github, profileUrls.linkedin],
     worksFor: 'Société Générale',
   },
   url: 'https://vimalmenon.com',
@@ -67,13 +67,13 @@ export const headerProps: SiteHeaderProps = {
 const social: SocialLink[] = [
   {
     external: true,
-    href: 'https://github.com/vimalmenon',
+    href: profileUrls.github,
     icon: <Github className="h-4 w-4" />,
     label: 'GitHub',
   },
   {
     external: true,
-    href: 'https://www.linkedin.com/in/real-vimal-menon/',
+    href: profileUrls.linkedin,
     icon: <Linkedin className="h-4 w-4" />,
     label: 'LinkedIn',
   },
@@ -86,10 +86,9 @@ const columns: FooterColumn[] = [
   },
   {
     links: [
-      { href: 'https://github.com/vimalmenon', label: 'GitHub' },
-      { href: 'https://www.linkedin.com/in/real-vimal-menon/', label: 'LinkedIn' },
+      { href: profileUrls.github, label: 'GitHub' },
+      { href: profileUrls.linkedin, label: 'LinkedIn' },
       { href: 'https://completeautomate.com/', label: 'Complete Automate' },
-      { href: '/vimal-menon.pdf', label: 'Resume' },
     ],
     title: 'Elsewhere',
   },
