@@ -5,6 +5,7 @@ import {
   Map,
   RefreshCw,
   Sparkles,
+  Target,
   TrendingUp,
   Wand2,
 } from 'lucide-react';
@@ -17,8 +18,11 @@ import {
   deleteStory,
   enhanceStory,
   getBacklog,
+  getFocus,
   getRoadmap,
   pickStory,
+  setFocus,
+  suggestFocus,
   suggestImprovements,
   suggestNext,
   suggestStory,
@@ -28,6 +32,7 @@ import {
 import type {
   BacklogItem,
   CreatedStory,
+  FocusSuggestion,
   ImprovementItem,
   NextSuggestion,
   Roadmap,
@@ -99,6 +104,11 @@ export default function ProductOwnerPage() {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [loadingRoadmap, setLoadingRoadmap] = useState(false);
   const [syncingRoadmap, setSyncingRoadmap] = useState(false);
+  const [focus, setFocusValue] = useState<string | null>(null);
+  const [focusInput, setFocusInput] = useState('');
+  const [settingFocus, setSettingFocus] = useState(false);
+  const [suggestedFocus, setSuggestedFocus] = useState<FocusSuggestion | null>(null);
+  const [loadingFocus, setLoadingFocus] = useState(false);
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -140,6 +150,50 @@ export default function ProductOwnerPage() {
       setError(true);
     } finally {
       setSyncingRoadmap(false);
+    }
+  };
+
+  const refreshFocus = useCallback(async () => {
+    try {
+      setFocusValue(await getFocus());
+    } catch {
+      // Focus is non-critical; keep it silent on failure.
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshFocus();
+  }, [refreshFocus]);
+
+  const applyFocus = async (value: string) => {
+    setSettingFocus(true);
+    setError(false);
+    try {
+      setFocusValue(await setFocus(value));
+      setFocusInput('');
+      setSuggestedFocus(null);
+    } catch {
+      setError(true);
+    } finally {
+      setSettingFocus(false);
+    }
+  };
+
+  const onSetFocus = async () => {
+    const text = focusInput.trim();
+    if (!text) return;
+    await applyFocus(text);
+  };
+
+  const onSuggestFocus = async () => {
+    setLoadingFocus(true);
+    setError(false);
+    try {
+      setSuggestedFocus(await suggestFocus());
+    } catch {
+      setError(true);
+    } finally {
+      setLoadingFocus(false);
     }
   };
 
@@ -351,6 +405,69 @@ export default function ProductOwnerPage() {
       />
 
       {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+
+      <Card className="mt-6">
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Target aria-hidden className="h-4 w-4 text-primary" />
+            Focus
+          </h3>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void onSuggestFocus()}
+            disabled={loadingFocus}
+          >
+            <Sparkles aria-hidden className="h-3.5 w-3.5" />
+            {loadingFocus ? 'Thinking…' : 'Suggest'}
+          </Button>
+        </div>
+        {focus ? (
+          <p className="mt-2 text-sm">
+            <span className="font-medium text-foreground">{focus}</span>{' '}
+            <span className="text-muted">— current focus</span>
+          </p>
+        ) : (
+          <p className="mt-2 text-xs text-muted">
+            No focus set — the PO suggests across the whole backlog.
+          </p>
+        )}
+        <div className="mt-3 flex items-center gap-2">
+          <ClearableInput
+            value={focusInput}
+            onChange={setFocusInput}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void onSetFocus();
+            }}
+            placeholder="e.g. Backup hardening, Admin PWA, vimalmenon.com"
+            className="px-3 py-2"
+          />
+          <Button
+            variant="primary"
+            onClick={() => void onSetFocus()}
+            disabled={settingFocus || !focusInput.trim()}
+          >
+            {settingFocus ? 'Setting…' : 'Set focus'}
+          </Button>
+        </div>
+        {suggestedFocus && (
+          <div className="mt-3 rounded border border-border bg-surface-muted p-3">
+            <p className="text-sm font-medium text-foreground">{suggestedFocus.focus}</p>
+            {suggestedFocus.reasoning && (
+              <p className="mt-1 text-xs text-muted">{suggestedFocus.reasoning}</p>
+            )}
+            <Button
+              variant="primary"
+              size="sm"
+              className="mt-2"
+              onClick={() => void applyFocus(suggestedFocus.focus)}
+              disabled={settingFocus}
+            >
+              Apply this focus
+            </Button>
+          </div>
+        )}
+      </Card>
 
       <Card className="mt-6">
         <div className="flex items-center justify-between">

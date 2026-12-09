@@ -169,6 +169,40 @@ export async function syncRoadmap(): Promise<Roadmap> {
   return (await resp.json()) as Roadmap;
 }
 
+/** The PO focus area — which app/feature to target next. */
+export interface FocusSuggestion {
+  focus: string;
+  reasoning: string;
+}
+
+/** Read the current PO focus area (null when unset). */
+export async function getFocus(): Promise<string | null> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/focus`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Focus failed: ${resp.status}`);
+  return ((await resp.json()) as { focus: string | null }).focus;
+}
+
+/** Set the PO focus area (which app/feature to target next). */
+export async function setFocus(focus: string): Promise<string | null> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/focus`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ focus }),
+  });
+  if (!resp.ok) throw new Error(`Focus set failed: ${resp.status}`);
+  return ((await resp.json()) as { focus: string | null }).focus;
+}
+
+/** Ask the AI product owner to propose the next focus area. */
+export async function suggestFocus(): Promise<FocusSuggestion> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/focus/suggest`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Focus suggest failed: ${resp.status}`);
+  return (await resp.json()) as FocusSuggestion;
+}
+
 /** Ask the AI product owner which story to pick up next. */
 export async function suggestNext(): Promise<{
   recommendation: string;
