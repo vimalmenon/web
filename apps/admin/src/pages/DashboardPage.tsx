@@ -42,7 +42,7 @@ interface AppLink {
 const apps: AppLink[] = [
   {
     name: 'Admin Dashboard',
-    url: 'https://hestia.completeautomate.com',
+    url: 'https://admin.completeautomate.com',
     description: 'Helios admin panel — messages, leads, services',
     icon: LayoutDashboard,
     category: 'Core',
@@ -66,8 +66,8 @@ const apps: AppLink[] = [
   },
   {
     name: 'Hestia API',
-    url: 'https://hestia.homelab.local/docs',
-    description: 'Backend API (FastAPI) — service health & data endpoints (LAN)',
+    url: 'https://hestia.completeautomate.com/docs',
+    description: 'Backend API (FastAPI) — service health & data endpoints',
     icon: Braces,
     category: 'Core',
     tags: ['Swagger', 'FastAPI'],
