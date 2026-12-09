@@ -1,0 +1,359 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ClipboardList, RefreshCw, Wand2 } from 'lucide-react';
+import {
+  cancelStory,
+  deleteStory,
+  enhanceStory,
+  getBacklog,
+  pickStory,
+  updatePriority,
+} from '../lib/helios';
+import type { BacklogItem } from '../lib/helios';
+import {
+  Badge,
+  Button,
+  ClearableInput,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Skeleton,
+} from '../components/ui';
+import { DONE_STATES, PRIORITY_TONE, priorityLabel } from '../lib/po';
+
+const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 1, label: 'Urgent' },
+  { value: 2, label: 'High' },
+  { value: 3, label: 'Medium' },
+  { value: 4, label: 'Low' },
+];
+
+export default function BacklogPage() {
+  const [backlog, setBacklog] = useState<BacklogItem[]>([]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [enhanceInput, setEnhanceInput] = useState('');
+  const [enhancing, setEnhancing] = useState<string | null>(null);
+  const [retiring, setRetiring] = useState<string | null>(null);
+  const [loadingBacklog, setLoadingBacklog] = useState(false);
+  const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'todo' | 'done'>('active');
+  const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
+  const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
+  const [error, setError] = useState(false);
+
+  const refreshBacklog = useCallback(async () => {
+    setLoadingBacklog(true);
+    setError(false);
+    try {
+      setBacklog(await getBacklog());
+    } catch {
+      setError(true);
+    } finally {
+      setLoadingBacklog(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshBacklog();
+  }, [refreshBacklog]);
+
+  const onEnhance = async (identifier: string) => {
+    const instruction = enhanceInput.trim();
+    if (!instruction) return;
+    setEnhancing(identifier);
+    setError(false);
+    try {
+      await enhanceStory(identifier, instruction);
+      setEnhanceInput('');
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setEnhancing(null);
+    }
+  };
+
+  const onCancelStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await cancelStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onDeleteStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await deleteStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onPickStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await pickStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onPriorityChange = async (identifier: string, priority: number) => {
+    setUpdatingPriority(identifier);
+    setError(false);
+    try {
+      await updatePriority(identifier, priority);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setUpdatingPriority(null);
+    }
+  };
+
+  const filteredBacklog = backlog.filter((item) => {
+    const done = DONE_STATES.has(item.state ?? '');
+    if (backlogFilter === 'active' && done) return false;
+    if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
+    if (backlogFilter === 'done' && !done) return false;
+    if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
+    return true;
+  });
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <PageHeader
+        title="Backlog"
+        description="Review, prioritize, enhance, and manage product-owner stories."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void refreshBacklog()}
+            disabled={loadingBacklog}
+          >
+            <RefreshCw aria-hidden className="h-3.5 w-3.5" />
+            Refresh
+          </Button>
+        }
+      />
+
+      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+
+      <section className="mt-6">
+        <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted">
+          <ClipboardList aria-hidden className="h-4 w-4" />
+          Backlog
+        </h3>
+
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('active')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'active'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('todo')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'todo'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              Todo
+            </button>
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('all')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'all'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('done')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'done'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              Done
+            </button>
+          </div>
+          <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
+            {PRIORITY_FILTERS.map((filter) => (
+              <button
+                key={String(filter.value)}
+                type="button"
+                onClick={() => setPriorityFilter(filter.value)}
+                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                  priorityFilter === filter.value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted hover:text-foreground'
+                }`}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-muted">
+            {filteredBacklog.length} of {backlog.length}
+          </span>
+        </div>
+
+        {loadingBacklog ? (
+          <Skeleton rows={6} />
+        ) : filteredBacklog.length === 0 ? (
+          <EmptyNote>No backlog items.</EmptyNote>
+        ) : (
+          <ul className="space-y-1">
+            {filteredBacklog.map((item) => {
+              const expanded = expandedId === item.identifier;
+              return (
+                <li
+                  key={item.identifier}
+                  className="rounded border border-border bg-surface px-3 py-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                    className="flex w-full items-center justify-between gap-3 text-left"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {item.identifier} — {item.title}
+                      </p>
+                      {item.state && <p className="text-[11px] text-muted">{item.state}</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {item.priority !== null && (
+                        <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
+                          {priorityLabel(item.priority)}
+                        </Badge>
+                      )}
+                    </div>
+                  </button>
+                  {expanded && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      {item.description && (
+                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                          {item.description}
+                        </p>
+                      )}
+                      <div className="mt-3 flex items-center gap-2">
+                        <label
+                          htmlFor={`priority-${item.identifier}`}
+                          className="text-xs font-medium text-muted"
+                        >
+                          Priority
+                        </label>
+                        <select
+                          id={`priority-${item.identifier}`}
+                          value={item.priority ?? 0}
+                          onChange={(event) =>
+                            void onPriorityChange(item.identifier, Number(event.target.value))
+                          }
+                          disabled={updatingPriority === item.identifier}
+                          className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
+                        >
+                          <option value={0}>None</option>
+                          <option value={1}>Urgent</option>
+                          <option value={2}>High</option>
+                          <option value={3}>Medium</option>
+                          <option value={4}>Low</option>
+                        </select>
+                        {updatingPriority === item.identifier && (
+                          <span className="text-xs text-muted">Saving…</span>
+                        )}
+                      </div>
+                      {item.state !== 'Todo' && !DONE_STATES.has(item.state ?? '') && (
+                        <div className="mt-3">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => void onPickStory(item.identifier)}
+                            disabled={retiring === item.identifier || enhancing === item.identifier}
+                          >
+                            {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+                          </Button>
+                        </div>
+                      )}
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <ClearableInput
+                          value={enhanceInput}
+                          onChange={setEnhanceInput}
+                          placeholder="Enhance this story (e.g. add acceptance criteria)"
+                          className="px-3 py-2"
+                        />
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void onEnhance(item.identifier)}
+                          disabled={
+                            enhancing === item.identifier ||
+                            retiring === item.identifier ||
+                            !enhanceInput.trim()
+                          }
+                        >
+                          <Wand2 aria-hidden className="h-3.5 w-3.5" />
+                          {enhancing === item.identifier ? '…' : 'Enhance'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void onCancelStory(item.identifier)}
+                          disabled={retiring === item.identifier || enhancing === item.identifier}
+                        >
+                          {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-danger"
+                          onClick={() => void onDeleteStory(item.identifier)}
+                          disabled={retiring === item.identifier || enhancing === item.identifier}
+                        >
+                          {retiring === item.identifier ? 'Deleting…' : 'Delete'}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -14,7 +14,10 @@ import { MessagesPage } from './pages/MessagesPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
-import ProductOwnerPage from './pages/ProductOwnerPage';
+import CreateStoryPage from './pages/CreateStoryPage';
+import FocusPage from './pages/FocusPage';
+import RoadmapPage from './pages/RoadmapPage';
+import BacklogPage from './pages/BacklogPage';
 import ScriptWriterPage from './pages/ScriptWriterPage';
 import BlogWriterPage from './pages/BlogWriterPage';
 import AnomaliesPage from './pages/AnomaliesPage';
@@ -26,19 +29,6 @@ import ScreenshotsPage from './pages/ScreenshotsPage';
 
 import AppShell from './components/AppShell';
 
-/**
- * Routing is declarative now, and that fixes two real pages.
- *
- * The previous version hand-matched paths with `useMatch` and rendered
- * `<LeadDetailPage />` directly. `useParams()` only reads the match created by a
- * `<Route>`, so both detail pages received an empty id and always fell through to
- * their "not found" state — /leads/:id and /messages/:id were unreachable, which
- * was true long before any of this styling work.
- *
- * Rendering the detail pages through a `Route` gives them their params. The
- * `useMatch` call stays, because the lead detail has to be prefetched into the
- * shared context before the page mounts.
- */
 export default function App() {
   const { status, isAdmin } = useAuth();
 
@@ -75,7 +65,11 @@ function AuthenticatedApp() {
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="/ask" element={<AskPage />} />
-        <Route path="/product-owner" element={<ProductOwnerPage />} />
+        <Route path="/product-owner" element={<Navigate to="/product-owner/create" replace />} />
+        <Route path="/product-owner/create" element={<CreateStoryPage />} />
+        <Route path="/product-owner/focus" element={<FocusPage />} />
+        <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
+        <Route path="/product-owner/backlog" element={<BacklogPage />} />
         <Route path="/youtube-script" element={<ScriptWriterPage />} />
         <Route path="/blog-writer" element={<BlogWriterPage />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />
