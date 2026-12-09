@@ -75,6 +75,24 @@ export async function askSophiaLogs(
   return (await resp.json()) as { answer: string; sources: SophiaSource[] };
 }
 
+/** A persisted Sophia chat thread. */
+export interface Thread {
+  id: string;
+  question: string;
+  answer: string;
+  sources: SophiaSource[];
+  created_at: string;
+}
+
+export async function getThreads(query?: string): Promise<Thread[]> {
+  const params = query ? `?q=${encodeURIComponent(query)}` : '';
+  const resp = await fetch(`${SOPHIA_BASE}/ask/threads${params}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Threads failed: ${resp.status}`);
+  return ((await resp.json()) as { threads: Thread[] }).threads;
+}
+
 export interface BacklogItem {
   identifier: string;
   title: string;
