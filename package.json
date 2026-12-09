@@ -17,6 +17,8 @@
     "test:visual": "npm run build && playwright test",
     "test:visual:update": "npm run build && playwright test --update-snapshots",
     "test:visual:ci": "playwright test",
+    "test:smoke": "npm run build && playwright test --config=playwright.smoke.config.ts",
+    "test:smoke:ci": "playwright test --config=playwright.smoke.config.ts",
     "build:admin": "npm run build -w @repo/admin",
     "dev:admin": "npm run dev -w @repo/admin",
     "tsc:admin": "npm run tsc -w @repo/admin"
