@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   Bell,
+  Camera,
+  ChevronDown,
   Clapperboard,
   ClipboardList,
   FileText,
+  Gauge,
   History,
   Home,
   LogOut,
@@ -18,12 +21,15 @@ import {
   ScrollText,
   Target,
   TrendingUp,
-  Camera,
   X,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const nav = [
+type NavLink = { text: string; to: string; icon: LucideIcon };
+type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
+
+const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Inbox', to: '/messages', icon: Mail },
   { text: 'Pipeline', to: '/leads', icon: Target },
@@ -35,11 +41,17 @@ const nav = [
   { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
   { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
   { text: 'Release Notes', to: '/release-notes', icon: History },
-  { text: 'Logs', to: '/logs', icon: ScrollText },
-  { text: 'Metrics', to: '/metrics', icon: LineChart },
+  {
+    text: 'Observability',
+    icon: Gauge,
+    children: [
+      { text: 'Logs', to: '/logs', icon: ScrollText },
+      { text: 'Metrics', to: '/metrics', icon: LineChart },
+    ],
+  },
   { text: 'Alerts', to: '/alerts', icon: Bell },
   { text: 'Screenshots', to: '/screenshots', icon: Camera },
-] as const;
+];
 
 /**
  * The application chrome, rebuilt in Tailwind.
@@ -58,9 +70,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Detail routes (/leads/:id, /messages/:id) are not nav entries, so match by
   // prefix and let them report their parent section rather than defaulting to
   // Overview in the header.
+  const leaves = nav.flatMap((item) => ('children' in item ? item.children : [item]));
   const current =
-    nav.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
-    nav[0];
+    leaves.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
+    leaves[0];
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -158,26 +171,77 @@ function Brand() {
 function NavList({ onNavigate }: { onNavigate: () => void }) {
   return (
     <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Sections">
-      {nav.map(({ text, to, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === '/'}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            [
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-              isActive
-                ? 'bg-primary/10 font-semibold text-primary'
-                : 'text-muted hover:bg-surface-muted hover:text-foreground',
-            ].join(' ')
-          }
-        >
-          <Icon aria-hidden className="h-4 w-4 shrink-0" />
-          {text}
-        </NavLink>
-      ))}
+      {nav.map((entry) =>
+        'children' in entry ? (
+          <NavGroupItem key={entry.text} entry={entry} onNavigate={onNavigate} />
+        ) : (
+          <NavItem key={entry.to} item={entry} onNavigate={onNavigate} />
+        )
+      )}
     </nav>
+  );
+}
+
+function NavItem({ item, onNavigate }: { item: NavLink; onNavigate: () => void }) {
+  const Icon = item.icon;
+  return (
+    <NavLink
+      to={item.to}
+      end={item.to === '/'}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        [
+          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+          isActive
+            ? 'bg-primary/10 font-semibold text-primary'
+            : 'text-muted hover:bg-surface-muted hover:text-foreground',
+        ].join(' ')
+      }
+    >
+      <Icon aria-hidden className="h-4 w-4 shrink-0" />
+      {item.text}
+    </NavLink>
+  );
+}
+
+function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () => void }) {
+  const { pathname } = useLocation();
+  const ParentIcon = entry.icon;
+  const childActive = entry.children.some((c) => pathname.startsWith(c.to));
+  const [expanded, setExpanded] = useState(childActive);
+
+  useEffect(() => {
+    if (childActive) setExpanded(true);
+  }, [childActive]);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        className={[
+          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+          childActive
+            ? 'bg-primary/10 font-semibold text-primary'
+            : 'text-muted hover:bg-surface-muted hover:text-foreground',
+        ].join(' ')}
+      >
+        <ParentIcon aria-hidden className="h-4 w-4 shrink-0" />
+        {entry.text}
+        <ChevronDown
+          aria-hidden
+          className={`ml-auto h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {expanded && (
+        <div className="mt-1 space-y-1 pl-3">
+          {entry.children.map((child) => (
+            <NavItem key={child.to} item={child} onNavigate={onNavigate} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
