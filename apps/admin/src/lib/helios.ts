@@ -182,7 +182,7 @@ export async function decide(
 export async function decideNextStory(
   identifier: string,
   title: string,
-  decision: 'approved' | 'denied'
+  decision: 'pick' | 'later'
 ): Promise<{ decision: string; title: string; identifier: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/next-story/decision`, {
     method: 'POST',
