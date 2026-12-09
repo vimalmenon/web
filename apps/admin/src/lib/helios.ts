@@ -580,6 +580,7 @@ export const AUDIENCE_OPTIONS = [
   'intermediate',
   'advanced',
   'developers',
+  'product managers',
   'business owners',
   'tech enthusiasts',
   'students',
