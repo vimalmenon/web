@@ -13,7 +13,7 @@ import {
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { API_BASE } from '../lib/helios';
+import { API_BASE, apiHeaders } from '../lib/helios';
 
 interface ServiceInfo {
   name: string;
@@ -195,7 +195,9 @@ export default function ServicesOverviewPage() {
     let cancelled = false;
     const load = async () => {
       try {
-        const resp = await fetch(`${API_BASE}/api/v1/services/status`);
+        const resp = await fetch(`${API_BASE}/api/v1/services/status`, {
+          headers: await apiHeaders(),
+        });
         if (!resp.ok) return;
         const data = await resp.json();
         if (cancelled) return;
