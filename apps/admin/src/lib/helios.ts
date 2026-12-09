@@ -510,6 +510,37 @@ export async function getServiceMetrics(
   return (await resp.json()) as ServiceMetrics;
 }
 
+/** Unified alert from the alert center. */
+export interface Alert {
+  id: string;
+  source: string;
+  name: string;
+  severity: 'critical' | 'warning' | 'info';
+  labels: Record<string, string>;
+  acknowledged: boolean;
+  muted_until: string | null;
+  snoozed_until: string | null;
+}
+
+export async function getAlerts(): Promise<Alert[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/alerts`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Alerts failed: ${resp.status}`);
+  return ((await resp.json()) as { alerts: Alert[] }).alerts;
+}
+
+async function postAlertAction(id: string, action: 'ack' | 'mute' | 'snooze', minutes?: number) {
+  const resp = await fetch(`${API_BASE}/api/v1/alerts/${encodeURIComponent(id)}/${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify(minutes !== undefined ? { minutes } : {}),
+  });
+  if (!resp.ok) throw new Error(`Alert ${action} failed: ${resp.status}`);
+}
+
+export const ackAlert = (id: string) => postAlertAction(id, 'ack');
+export const muteAlert = (id: string, minutes = 60) => postAlertAction(id, 'mute', minutes);
+export const snoozeAlert = (id: string, minutes = 60) => postAlertAction(id, 'snooze', minutes);
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

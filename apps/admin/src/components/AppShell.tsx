@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
+  Bell,
   Clapperboard,
   ClipboardList,
   FileText,
@@ -35,6 +36,7 @@ const nav = [
   { text: 'Release Notes', to: '/release-notes', icon: History },
   { text: 'Logs', to: '/logs', icon: ScrollText },
   { text: 'Metrics', to: '/metrics', icon: LineChart },
+  { text: 'Alerts', to: '/alerts', icon: Bell },
 ] as const;
 
 /**
