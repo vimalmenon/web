@@ -423,10 +423,21 @@ export default function ProductOwnerPage() {
           </Button>
         </div>
         {focus ? (
-          <p className="mt-2 text-sm">
-            <span className="font-medium text-foreground">{focus}</span>{' '}
-            <span className="text-muted">— current focus</span>
-          </p>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p className="text-sm">
+              <span className="font-medium text-foreground">{focus}</span>{' '}
+              <span className="text-muted">— current focus</span>
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-danger"
+              onClick={() => void applyFocus('')}
+              disabled={settingFocus}
+            >
+              {settingFocus ? 'Clearing…' : 'Clear'}
+            </Button>
+          </div>
         ) : (
           <p className="mt-2 text-xs text-muted">
             No focus set — the PO suggests across the whole backlog.
