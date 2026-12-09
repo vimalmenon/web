@@ -1,0 +1,188 @@
+import { useEffect, useState } from 'react';
+import { Camera, ExternalLink, Upload } from 'lucide-react';
+import { addScreenshot, listScreenshots } from '../lib/helios';
+import type { ScreenshotRecord } from '../lib/helios';
+import { Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
+
+const WEBSITES = [
+  { value: 'admin', label: 'Admin' },
+  { value: 'vimal-menon', label: 'Vimal Menon' },
+  { value: 'complete-automate', label: 'Complete Automate' },
+];
+
+export default function ScreenshotsPage() {
+  const [items, setItems] = useState<ScreenshotRecord[]>([]);
+  const [scene, setScene] = useState('');
+  const [website, setWebsite] = useState('admin');
+  const [url, setUrl] = useState('');
+  const [imageData, setImageData] = useState<string | null>(null);
+  const [fileName, setFileName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+
+  const refresh = async () => {
+    try {
+      setItems(await listScreenshots());
+    } catch {
+      setError(true);
+    }
+  };
+
+  useEffect(() => {
+    void refresh();
+  }, []);
+
+  const onFile = (file: File) => {
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      setImageData(dataUrl.split(',')[1] ?? dataUrl);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const submit = async () => {
+    if ((!imageData && !url.trim()) || !scene.trim()) return;
+    setSaving(true);
+    setError(false);
+    try {
+      await addScreenshot({
+        name: fileName || undefined,
+        data: imageData ?? undefined,
+        url: url.trim() || undefined,
+        scene: scene.trim(),
+        website,
+      });
+      setScene('');
+      setUrl('');
+      setImageData(null);
+      setFileName('');
+      await refresh();
+    } catch {
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <PageHeader
+        title="Screenshots"
+        description="A library of page screenshots — upload an image or link a URL, tagged by scene and website."
+      />
+
+      {error && <ErrorNote>Could not reach the screenshots service.</ErrorNote>}
+
+      <Card className="mt-6">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Camera aria-hidden className="h-4 w-4 text-primary" />
+          Add a screenshot
+        </h3>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-medium text-muted" htmlFor="scene">
+              Scene
+            </label>
+            <input
+              id="scene"
+              value={scene}
+              onChange={(e) => setScene(e.target.value)}
+              placeholder="e.g. Dashboard overview, Login page, Settings"
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted" htmlFor="website">
+              Website
+            </label>
+            <select
+              id="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            >
+              {WEBSITES.map((w) => (
+                <option key={w.value} value={w.value}>
+                  {w.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-medium text-muted" htmlFor="file">
+              Image (file)
+            </label>
+            <input
+              id="file"
+              type="file"
+              accept="image/*"
+              onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
+              className="mt-1 block w-full text-sm text-muted"
+            />
+            {fileName && <p className="mt-1 text-xs text-muted">{fileName}</p>}
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted" htmlFor="url">
+              …or URL
+            </label>
+            <input
+              id="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://…"
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            />
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <Button
+            variant="primary"
+            onClick={() => void submit()}
+            disabled={saving || (!imageData && !url.trim()) || !scene.trim()}
+          >
+            <Upload aria-hidden className="h-3.5 w-3.5" />
+            {saving ? 'Saving…' : 'Save screenshot'}
+          </Button>
+        </div>
+      </Card>
+
+      <section className="mt-8">
+        <h3 className="mb-2 text-sm font-semibold text-muted">Library</h3>
+        {items.length === 0 ? (
+          <EmptyNote>No screenshots yet.</EmptyNote>
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {items.map((item) => (
+              <li key={item.id} className="rounded border border-border bg-surface p-3">
+                <p className="text-sm font-medium text-foreground">{item.scene || item.name}</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {WEBSITES.find((w) => w.value === item.website)?.label ?? item.website}
+                  {' · '}
+                  {new Date(item.created_at).toLocaleString()}
+                </p>
+                {item.source_url && (
+                  <a
+                    href={item.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  >
+                    <ExternalLink aria-hidden className="h-3 w-3" />
+                    {item.source_url}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -18,6 +18,7 @@ import {
   ScrollText,
   Target,
   TrendingUp,
+  Camera,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +38,7 @@ const nav = [
   { text: 'Logs', to: '/logs', icon: ScrollText },
   { text: 'Metrics', to: '/metrics', icon: LineChart },
   { text: 'Alerts', to: '/alerts', icon: Bell },
+  { text: 'Screenshots', to: '/screenshots', icon: Camera },
 ] as const;
 
 /**
