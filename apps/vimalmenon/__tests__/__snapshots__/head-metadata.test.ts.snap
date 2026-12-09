@@ -1,0 +1,69 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Vimal Menon head metadata matches the site metadata snapshot 1`] = `
+{
+  "alternates": {
+    "canonical": "/",
+  },
+  "authors": [
+    {
+      "name": "Vimal Menon",
+      "url": "https://vimalmenon.com",
+    },
+  ],
+  "creator": "Vimal Menon",
+  "description": "Full-stack developer in Hong Kong with 16 years building React, TypeScript and Python web products, Kubernetes platforms and cloud architecture. CKAD certified.",
+  "keywords": [
+    "Vimal Menon",
+    "full-stack developer",
+    "Hong Kong developer",
+    "React developer",
+    "TypeScript",
+    "Next.js",
+    "Python",
+    "FastAPI",
+    "Kubernetes",
+    "cloud architecture",
+    "CKAD",
+  ],
+  "metadataBase": "https://vimalmenon.com/",
+  "openGraph": {
+    "description": "Full-stack developer in Hong Kong with 16 years building React, TypeScript and Python web products, Kubernetes platforms and cloud architecture. CKAD certified.",
+    "images": [
+      {
+        "alt": "Vimal Menon — Senior Full-Stack Engineer",
+        "height": 630,
+        "url": "https://vimalmenon.com/og-image.png",
+        "width": 1200,
+      },
+    ],
+    "locale": "en_HK",
+    "siteName": "Vimal Menon",
+    "title": "Vimal Menon | Full-Stack Developer & Cloud Architect",
+    "type": "website",
+    "url": "https://vimalmenon.com/",
+  },
+  "robots": {
+    "follow": true,
+    "googleBot": {
+      "follow": true,
+      "index": true,
+      "max-image-preview": "large",
+    },
+    "index": true,
+  },
+  "title": {
+    "default": "Vimal Menon | Full-Stack Developer & Cloud Architect",
+    "template": "%s | Vimal Menon",
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "description": "Full-stack developer in Hong Kong with 16 years building React, TypeScript and Python web products, Kubernetes platforms and cloud architecture. CKAD certified.",
+    "images": [
+      "https://vimalmenon.com/og-image.png",
+    ],
+    "site": undefined,
+    "title": "Vimal Menon | Full-Stack Developer & Cloud Architect",
+  },
+}
+`;
