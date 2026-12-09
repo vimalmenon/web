@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp, Wand2 } from 'lucide-react';
 import {
+  cancelStory,
   createStoryFromInput,
   decide,
   decideNextStory,
+  deleteStory,
   enhanceStory,
   getBacklog,
   suggestImprovements,
@@ -58,6 +60,7 @@ export default function ProductOwnerPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [enhanceInput, setEnhanceInput] = useState('');
   const [enhancing, setEnhancing] = useState<string | null>(null);
+  const [retiring, setRetiring] = useState<string | null>(null);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
@@ -155,6 +158,34 @@ export default function ProductOwnerPage() {
       setError(true);
     } finally {
       setEnhancing(null);
+    }
+  };
+
+  const onCancelStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await cancelStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onDeleteStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await deleteStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
     }
   };
 
@@ -507,7 +538,7 @@ export default function ProductOwnerPage() {
                           {item.description}
                         </p>
                       )}
-                      <div className="mt-3 flex items-center gap-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         <ClearableInput
                           value={enhanceInput}
                           onChange={setEnhanceInput}
@@ -518,10 +549,31 @@ export default function ProductOwnerPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => void onEnhance(item.identifier)}
-                          disabled={enhancing === item.identifier || !enhanceInput.trim()}
+                          disabled={
+                            enhancing === item.identifier ||
+                            retiring === item.identifier ||
+                            !enhanceInput.trim()
+                          }
                         >
                           <Wand2 aria-hidden className="h-3.5 w-3.5" />
                           {enhancing === item.identifier ? '…' : 'Enhance'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void onCancelStory(item.identifier)}
+                          disabled={retiring === item.identifier || enhancing === item.identifier}
+                        >
+                          {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-danger"
+                          onClick={() => void onDeleteStory(item.identifier)}
+                          disabled={retiring === item.identifier || enhancing === item.identifier}
+                        >
+                          {retiring === item.identifier ? 'Deleting…' : 'Delete'}
                         </Button>
                       </div>
                     </div>

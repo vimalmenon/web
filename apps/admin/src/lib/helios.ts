@@ -206,6 +206,30 @@ export async function enhanceStory(
   return (await resp.json()) as { identifier: string; title: string; description: string };
 }
 
+/** Mark a backlog story as no longer required (moves it to Linear's Canceled state). */
+export async function cancelStory(
+  identifier: string
+): Promise<{ identifier: string; state: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/cancel`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Story cancellation failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; state: string };
+}
+
+/** Hard-delete a backlog story from Linear. */
+export async function deleteStory(
+  identifier: string
+): Promise<{ identifier: string; deleted: boolean }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Story deletion failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; deleted: boolean };
+}
+
 /** Phased content pipeline (blog + script) — types + clients. */
 export interface OutlineSection {
   title: string;
