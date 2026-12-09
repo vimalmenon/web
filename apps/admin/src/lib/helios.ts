@@ -559,6 +559,28 @@ export const ackAlert = (id: string) => postAlertAction(id, 'ack');
 export const muteAlert = (id: string, minutes = 60) => postAlertAction(id, 'mute', minutes);
 export const snoozeAlert = (id: string, minutes = 60) => postAlertAction(id, 'snooze', minutes);
 
+/** The latest daily operations digest. */
+export interface Digest {
+  digest: string;
+  created_at: string | null;
+}
+
+export async function getLatestDigest(): Promise<Digest | null> {
+  const resp = await fetch(`${API_BASE}/api/v1/digest/latest`, { headers: await apiHeaders() });
+  if (resp.status === 404) return null;
+  if (!resp.ok) throw new Error(`Digest failed: ${resp.status}`);
+  return (await resp.json()) as Digest;
+}
+
+export async function generateDigest(): Promise<{ digest: string; topics: string[] }> {
+  const resp = await fetch(`${API_BASE}/api/v1/digest/generate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Digest generate failed: ${resp.status}`);
+  return (await resp.json()) as { digest: string; topics: string[] };
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

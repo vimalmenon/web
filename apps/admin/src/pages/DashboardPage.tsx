@@ -18,6 +18,7 @@ import {
   Monitor,
   MousePointerClick,
   Network,
+  Newspaper,
   PlayCircle,
   Presentation,
   Router,
@@ -27,7 +28,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
-import { apiHeaders } from '../lib/helios';
+import { apiHeaders, generateDigest, getLatestDigest } from '../lib/helios';
+import type { Digest } from '../lib/helios';
 
 interface AppLink {
   name: string;
@@ -354,12 +356,86 @@ function NodeInfoBar() {
   );
 }
 
+function DailyDigestCard() {
+  const [digest, setDigest] = useState<Digest | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      setDigest(await getLatestDigest());
+      setError(false);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const generate = async () => {
+    setGenerating(true);
+    try {
+      await generateDigest();
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  return (
+    <section className="mb-8">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-primary">
+          <Newspaper aria-hidden className="h-4 w-4" />
+          Daily Digest
+        </h3>
+        <button
+          type="button"
+          onClick={() => void generate()}
+          disabled={generating}
+          className="rounded border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+        >
+          {generating ? 'Generating…' : 'Generate now'}
+        </button>
+      </div>
+
+      {error ? (
+        <ErrorNote>Could not load the daily digest.</ErrorNote>
+      ) : loading ? (
+        <Skeleton rows={3} />
+      ) : !digest ? (
+        <EmptyNote>No digest yet — generate one for the morning summary.</EmptyNote>
+      ) : (
+        <div className="rounded-card border border-border bg-surface p-4">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+            {digest.digest}
+          </p>
+          {digest.created_at && (
+            <p className="mt-2 text-xs text-muted">
+              {new Date(digest.created_at).toLocaleString()}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const categories = [...new Set(apps.map((a) => a.category))];
 
   return (
     <div>
       <NodeInfoBar />
+      <DailyDigestCard />
 
       <PageHeader
         title="Bookmarks"
