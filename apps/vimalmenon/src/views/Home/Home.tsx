@@ -5,7 +5,6 @@ import {
   Award,
   Briefcase,
   Calendar,
-  Download,
   ExternalLink,
   Github,
   Linkedin,
@@ -26,6 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@components';
+import { profileUrls } from '@data';
 
 export const Home: React.FC = () => {
   const experiences = [
@@ -35,6 +35,7 @@ export const Home: React.FC = () => {
         'Building the front end and the FastAPI services behind it for a platform where engineers provision, manage and retire server infrastructure. React and TypeScript, Kubernetes and GitHub Actions for deploys, with ownership through to production.',
       duration: 'Sept 2021 - Present',
       id: 1,
+      impact: 'Owns infrastructure tooling from React interface through FastAPI services and Kubernetes delivery.',
       location: 'Hong Kong',
       position: 'Senior Software Engineer',
       technologies: ['React', 'TypeScript', 'FastApi', 'Python', 'Kubernetes', 'Docker'],
@@ -46,6 +47,7 @@ export const Home: React.FC = () => {
         'Set the team coding standards and put the tooling behind them, built the shared component library, and restructured data flow and application state to cut wasted renders.',
       duration: '2020 - 2021',
       id: 2,
+      impact: 'Standardized team delivery through shared components, coding practices, and simpler application state.',
       location: 'Hong Kong',
       position: 'Senior Software Engineer',
       technologies: ['React', 'TypeScript', 'JavaScript'],
@@ -57,6 +59,7 @@ export const Home: React.FC = () => {
         'Built responsive React applications and the component and test structure the team kept using, mentoring junior developers and settling requirements with adjacent teams.',
       duration: '2019 - 2020',
       id: 3,
+      impact: 'Improved long-term maintainability and supported consistent delivery across React application teams.',
       location: 'Hong Kong',
       position: 'Senior Software Engineer',
       technologies: ['React', 'TypeScript', 'JavaScript'],
@@ -72,6 +75,7 @@ export const Home: React.FC = () => {
       id: 1,
       issuer: 'The Linux Foundation',
       title: 'Certified Kubernetes Application Developer (CKAD)',
+      url: 'https://www.cncf.io/training/certification/ckad/',
     },
     {
       badge: 'Beginner',
@@ -80,13 +84,14 @@ export const Home: React.FC = () => {
       id: 2,
       issuer: 'Microsoft',
       title: 'Microsoft Azure Fundamentals (AZ-900)',
+      url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/',
     },
   ];
 
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <section className="py-12 px-4 sm:py-16 sm:px-6 lg:py-20 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Content */}
@@ -122,9 +127,8 @@ export const Home: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
-                  A passionate full-stack developer who loves creating beautiful, functional, and
-                  user-centered digital experiences. I specialize in modern web technologies and
-                  cloud architecture.
+                  Senior Full-Stack Engineer in Hong Kong, building React and TypeScript platforms,
+                  Python and FastAPI services, and Kubernetes infrastructure.
                 </motion.p>
               </div>
 
@@ -134,18 +138,12 @@ export const Home: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                <Link href="/release" className="w-full sm:w-auto">
-                  <Button size="lg" className="group w-full sm:w-auto">
+                <Button size="lg" className="group w-full sm:w-auto" asChild>
+                  <Link href="/release">
                     View My Work
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
-                <a href="./vimal-menon.pdf" target="_blank" className="w-full sm:w-auto">
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                    <Download className="mr-2 h-4 w-4" />
-                    Download Resume
-                  </Button>
-                </a>
+                  </Link>
+                </Button>
               </motion.div>
 
               <motion.div
@@ -155,23 +153,19 @@ export const Home: React.FC = () => {
                 transition={{ delay: 0.5 }}
               >
                 <Button size="icon" variant="ghost" asChild>
-                  <a href="https://github.com/vimalmenon" target="_blank" rel="noopener noreferrer">
+                  <a href={profileUrls.github} target="_blank" rel="noopener noreferrer">
                     <Github className="h-5 w-5" />
                     <span className="sr-only">GitHub</span>
                   </a>
                 </Button>
                 <Button size="icon" variant="ghost" asChild>
-                  <a
-                    href="https://linkedin.com/in/vimalmenon"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={profileUrls.linkedin} target="_blank" rel="noopener noreferrer">
                     <Linkedin className="h-5 w-5" />
                     <span className="sr-only">LinkedIn</span>
                   </a>
                 </Button>
                 <Button size="icon" variant="ghost" asChild>
-                  <a href="mailto:realvimalmenon@proton.me">
+                  <a href={profileUrls.email}>
                     <Mail className="h-5 w-5" />
                     <span className="sr-only">Email</span>
                   </a>
@@ -186,7 +180,7 @@ export const Home: React.FC = () => {
               transition={{ delay: 0.2, duration: 0.6 }}
               className="relative"
             >
-              <div className="aspect-square max-w-md mx-auto relative">
+              <div className="aspect-square max-w-64 sm:max-w-sm lg:max-w-md mx-auto relative">
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-primary/5 rounded-2xl transform rotate-3"></div>
                 <div className="relative bg-card border rounded-2xl overflow-hidden shadow-xl">
                   <Image
@@ -206,14 +200,14 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Experience Timeline */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/30">
+      <section className="py-16 px-4 sm:py-20 sm:px-6 lg:px-8 bg-muted/30">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12 sm:mb-16"
           >
             <Badge variant="outline" className="mb-4">
               <Briefcase className="h-3 w-3 mr-2" />
@@ -254,7 +248,7 @@ export const Home: React.FC = () => {
                   </div>
 
                   {/* Content */}
-                  <div className="flex-1 pb-12">
+                  <div className="flex-1 pb-8 sm:pb-12">
                     <div
                       className={`bg-card rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow border ${
                         exp.type === 'current' ? 'border-primary/40 ring-1 ring-primary/20' : ''
@@ -289,6 +283,7 @@ export const Home: React.FC = () => {
                       <p className="text-muted-foreground mb-4 leading-relaxed">
                         {exp.description}
                       </p>
+                      <p className="text-sm font-medium mb-4 text-foreground/80">{exp.impact}</p>
 
                       {/* Technologies */}
                       <div className="flex flex-wrap gap-2">
@@ -308,14 +303,14 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Certifications */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <section className="py-16 px-4 sm:py-20 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12 sm:mb-16"
           >
             <Badge variant="outline" className="mb-4">
               <Award className="h-3 w-3 mr-2" />
@@ -328,7 +323,7 @@ export const Home: React.FC = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {certifications.map((cert, index) => (
               <motion.div
                 key={cert.id}
@@ -351,9 +346,11 @@ export const Home: React.FC = () => {
                   <CardContent>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">{cert.date}</span>
-                      <Button size="sm" variant="ghost">
-                        <ExternalLink className="h-4 w-4" />
-                        <span className="sr-only">View Certificate</span>
+                      <Button size="sm" variant="ghost" asChild>
+                        <a href={cert.url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-4 w-4" />
+                          <span className="sr-only">View {cert.title} details</span>
+                        </a>
                       </Button>
                     </div>
                   </CardContent>
@@ -365,7 +362,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Education */}
-      <section className="pb-20 px-4 sm:px-6 lg:px-8">
+      <section className="pb-16 px-4 sm:pb-20 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
