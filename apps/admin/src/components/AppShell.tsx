@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Network,
   PanelLeftClose,
+  ScrollText,
   Target,
   TrendingUp,
   X,
@@ -31,6 +32,7 @@ const nav = [
   { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
   { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
   { text: 'Release Notes', to: '/release-notes', icon: History },
+  { text: 'Logs', to: '/logs', icon: ScrollText },
 ] as const;
 
 /**
