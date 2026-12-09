@@ -641,6 +641,43 @@ export async function getActionLog(): Promise<ActionLogEntry[]> {
   return ((await resp.json()) as { actions: ActionLogEntry[] }).actions;
 }
 
+/** A screenshot library entry. */
+export interface ScreenshotRecord {
+  id: string;
+  name: string;
+  scene: string;
+  website: string;
+  s3_key: string | null;
+  url: string | null;
+  source_url: string | null;
+  created_at: string;
+}
+
+/** Input to add a screenshot: an uploaded image (base64) or a reference URL. */
+export interface ScreenshotInput {
+  name?: string;
+  data?: string;
+  url?: string;
+  scene: string;
+  website: string;
+}
+
+export async function addScreenshot(input: ScreenshotInput): Promise<ScreenshotRecord> {
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) throw new Error(`Screenshot upload failed: ${resp.status}`);
+  return (await resp.json()) as ScreenshotRecord;
+}
+
+export async function listScreenshots(): Promise<ScreenshotRecord[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Screenshots list failed: ${resp.status}`);
+  return ((await resp.json()) as { items: ScreenshotRecord[] }).items;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',
