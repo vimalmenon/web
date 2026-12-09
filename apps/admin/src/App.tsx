@@ -21,6 +21,7 @@ import AnomaliesPage from './pages/AnomaliesPage';
 import ReleaseNotesPage from './pages/ReleaseNotesPage';
 import LogExplorerPage from './pages/LogExplorerPage';
 import MetricsDashboardPage from './pages/MetricsDashboardPage';
+import AlertsPage from './pages/AlertsPage';
 
 import AppShell from './components/AppShell';
 
@@ -80,6 +81,7 @@ function AuthenticatedApp() {
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/logs" element={<LogExplorerPage />} />
         <Route path="/metrics" element={<MetricsDashboardPage />} />
+        <Route path="/alerts" element={<AlertsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
