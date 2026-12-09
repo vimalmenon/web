@@ -1,12 +1,5 @@
-# Rendered at container start by the nginx image's envsubst entrypoint:
-# templates/*.template -> conf.d/*.conf, substituting only variables that exist
-# in the environment (HESTIA_API_KEY and HESTIA_UPSTREAM come from the k8s Secret
-# and the deployment env). nginx's own $uri, $host etc. are untouched because
-# they are not environment variables.
-#
-# This is the whole point of the file: the Hestia API key lives here, server-side,
-# and never in the JavaScript bundle. The browser calls same-origin /admin-api/...
-# and this proxy adds the header on the way out.
+# Static SPA server — no backend proxy. The dashboard calls the Hestia API
+# directly at https://hestia.completeautomate.com (CORS is enabled server-side).
 server {
     listen 80;
     server_name _;
@@ -16,42 +9,6 @@ server {
     gzip on;
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
     gzip_min_length 1000;
-
-    # Hestia, with the API key attached here rather than in the bundle.
-    location /admin-api/ {
-        proxy_pass ${HESTIA_UPSTREAM}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        # Forward the browser's Cognito bearer token so Hestia can verify it
-        # server-side and enforce admin-group membership.
-        proxy_set_header Authorization $http_authorization;
-        proxy_set_header X-API-Key ${HESTIA_API_KEY};
-        proxy_connect_timeout 5s;
-        proxy_read_timeout 30s;
-        # Never let a cached response stand in for a live one.
-        proxy_buffering off;
-        add_header Cache-Control "no-store";
-    }
-
-    # Sophia, the RAG service. No API key — just forward the Cognito bearer
-    # token. The LLM can be slow, so allow a longer read timeout.
-    location /ask-api/ {
-        proxy_pass ${SOPHIA_UPSTREAM}/;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Authorization $http_authorization;
-        proxy_connect_timeout 5s;
-        proxy_read_timeout 60s;
-        # Never let a cached response stand in for a live one.
-        proxy_buffering off;
-        add_header Cache-Control "no-store";
-    }
 
     # Static assets with cache. Vite content-hashes these filenames, so a
     # changed file gets a new name and this can safely be immutable for a year.
@@ -66,8 +23,7 @@ server {
     # heuristic freshness (10% of the time since Last-Modified) and will reuse a
     # stale index.html for hours. That stale copy points at an older
     # content-hashed bundle still sitting in the browser cache, so a deploy
-    # silently does not take effect — which is exactly how the portfolio kept
-    # rendering in USD after the EUR switch on 1 Nov 2026.
+    # silently does not take effect.
     location / {
         try_files $uri $uri/ /index.html;
         add_header Cache-Control "no-cache";

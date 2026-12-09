@@ -21,15 +21,11 @@ ARG VITE_COGNITO_USER_POOL_ID
 ARG VITE_COGNITO_USER_POOL_CLIENT_ID
 ARG VITE_COGNITO_DOMAIN
 
-# No build-time secret. The Hestia API key is injected at runtime by the nginx
-# config rendered from nginx.conf.template, so it never reaches the bundle and the
-# image can be published without leaking anything.
 RUN npm run build --workspace @repo/admin
 
 FROM nginx:alpine
 
-# The nginx image renders /etc/nginx/templates/*.template into conf.d at start,
-# substituting environment variables (HESTIA_API_KEY, HESTIA_UPSTREAM).
+# Static SPA only — no backend proxy. The dashboard calls the Hestia API directly.
 COPY apps/admin/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /repo/apps/admin/dist /usr/share/nginx/html
 

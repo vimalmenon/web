@@ -245,7 +245,7 @@ interface NodeInfo {
   ready: boolean;
 }
 
-const NODE_API = '/api/v1/cluster/nodes';
+const NODE_API = 'https://hestia.completeautomate.com/api/v1/cluster/nodes';
 
 /** Bar colour follows the old LinearProgress thresholds: >80 error, >60 warning, else primary. */
 function barTone(percent: number) {
