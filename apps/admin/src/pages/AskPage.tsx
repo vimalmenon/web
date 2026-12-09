@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MessageCircle, Send, Sparkles } from 'lucide-react';
-import { askSophia, askSophiaLogs } from '../lib/helios';
+import { askSophia, askSophiaLogs, getThreads } from '../lib/helios';
+import type { Thread } from '../lib/helios';
 import { ClearableInput } from '../components/ui';
 
 interface Source {
@@ -15,6 +16,26 @@ export default function AskPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [mode, setMode] = useState<'architecture' | 'logs'>('architecture');
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [historySearch, setHistorySearch] = useState('');
+
+  const loadThreads = async (search?: string) => {
+    try {
+      setThreads(await getThreads(search?.trim() || undefined));
+    } catch {
+      // leave the list as-is on failure
+    }
+  };
+
+  useEffect(() => {
+    void loadThreads();
+  }, []);
+
+  const viewThread = (t: Thread) => {
+    setQuestion(t.question);
+    setAnswer(t.answer);
+    setSources(t.sources ?? []);
+  };
 
   const submit = async () => {
     const q = question.trim();
@@ -29,6 +50,7 @@ export default function AskPage() {
       const result = mode === 'logs' ? await askSophiaLogs(q) : await askSophia(q);
       setAnswer(result.answer);
       setSources(result.sources ?? []);
+      void loadThreads();
     } catch {
       setError(true);
     } finally {
@@ -142,6 +164,51 @@ export default function AskPage() {
           )}
         </div>
       )}
+
+      <div className="mt-8 border-t border-border pt-6">
+        <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
+          <MessageCircle aria-hidden className="h-4 w-4" />
+          History
+        </h3>
+        <div className="mt-3 flex gap-2">
+          <input
+            value={historySearch}
+            onChange={(e) => setHistorySearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void loadThreads(historySearch);
+            }}
+            placeholder="Search past questions…"
+            className="flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          />
+          <button
+            type="button"
+            onClick={() => void loadThreads(historySearch)}
+            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground hover:bg-surface-muted"
+          >
+            Search
+          </button>
+        </div>
+        {threads.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">No saved conversations yet.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface">
+            {threads.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => viewThread(t)}
+                  className="w-full px-4 py-3 text-left hover:bg-surface-muted"
+                >
+                  <p className="text-sm font-medium text-foreground">{t.question}</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {new Date(t.created_at).toLocaleString()}
+                  </p>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
