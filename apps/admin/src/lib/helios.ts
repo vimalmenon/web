@@ -7,14 +7,14 @@ import type { ViewState } from './types';
  * checks admin-group membership, so the access token must be sent with every
  * request — a missing/invalid token is rejected with 401.
  */
-export const API_BASE = '/admin-api';
+export const API_BASE = 'https://hestia.completeautomate.com';
 
 /**
  * The Sophia RAG service, reached same-origin. nginx proxies /ask-api/ to
  * Sophia (see nginx.conf.template), forwarding only the Cognito bearer token —
  * Sophia has no API key of its own.
  */
-export const SOPHIA_BASE = '/ask-api';
+export const SOPHIA_BASE = 'https://hestia.completeautomate.com';
 
 /**
  * Build headers for a Hestia request, including the Cognito access token as a
