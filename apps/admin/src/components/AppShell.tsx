@@ -44,7 +44,6 @@ const nav: (NavLink | NavGroup)[] = [
     icon: ClipboardList,
     children: [
       { text: 'Create Story', to: '/product-owner/create', icon: Wand2 },
-      { text: 'Focus', to: '/product-owner/focus', icon: Target },
       { text: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
       { text: 'Backlog', to: '/product-owner/backlog', icon: ClipboardList },
     ],

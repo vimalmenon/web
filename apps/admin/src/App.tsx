@@ -15,7 +15,6 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
 import CreateStoryPage from './pages/CreateStoryPage';
-import FocusPage from './pages/FocusPage';
 import RoadmapPage from './pages/RoadmapPage';
 import BacklogPage from './pages/BacklogPage';
 import ScriptWriterPage from './pages/ScriptWriterPage';
@@ -67,7 +66,6 @@ function AuthenticatedApp() {
         <Route path="/ask" element={<AskPage />} />
         <Route path="/product-owner" element={<Navigate to="/product-owner/create" replace />} />
         <Route path="/product-owner/create" element={<CreateStoryPage />} />
-        <Route path="/product-owner/focus" element={<FocusPage />} />
         <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
         <Route path="/product-owner/backlog" element={<BacklogPage />} />
         <Route path="/youtube-script" element={<ScriptWriterPage />} />
