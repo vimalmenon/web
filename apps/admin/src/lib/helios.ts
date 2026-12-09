@@ -131,6 +131,44 @@ export async function getBacklog(): Promise<BacklogItem[]> {
   return ((await resp.json()) as { items: BacklogItem[] }).items;
 }
 
+/** A story grouped under an epic in the product roadmap. */
+export interface RoadmapStory {
+  identifier: string;
+  title: string;
+  priority: number | null;
+  state: string | null;
+}
+
+/** One epic in the roadmap, with its stories. */
+export interface RoadmapEpic {
+  identifier: string;
+  title: string;
+  stories: RoadmapStory[];
+}
+
+/** The structured roadmap: epics → stories, plus unparented stories. */
+export interface Roadmap {
+  epics: RoadmapEpic[];
+  orphans: RoadmapStory[];
+}
+
+/** Read the product roadmap (epics → stories) from Sophia's /po/roadmap. */
+export async function getRoadmap(): Promise<Roadmap> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/roadmap`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Roadmap failed: ${resp.status}`);
+  return (await resp.json()) as Roadmap;
+}
+
+/** Rebuild the roadmap and persist it to the wiki's product-roadmap article. */
+export async function syncRoadmap(): Promise<Roadmap> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/roadmap/sync`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Roadmap sync failed: ${resp.status}`);
+  return (await resp.json()) as Roadmap;
+}
+
 /** Ask the AI product owner which story to pick up next. */
 export async function suggestNext(): Promise<{
   recommendation: string;
