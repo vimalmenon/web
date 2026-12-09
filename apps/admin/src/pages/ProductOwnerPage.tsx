@@ -8,6 +8,7 @@ import {
   deleteStory,
   enhanceStory,
   getBacklog,
+  pickStory,
   suggestImprovements,
   suggestNext,
 } from '../lib/helios';
@@ -180,6 +181,20 @@ export default function ProductOwnerPage() {
     setError(false);
     try {
       await deleteStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onPickStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await pickStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
     } catch {
@@ -537,6 +552,18 @@ export default function ProductOwnerPage() {
                         <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                           {item.description}
                         </p>
+                      )}
+                      {item.state !== 'Todo' && !DONE_STATES.has(item.state ?? '') && (
+                        <div className="mt-3">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => void onPickStory(item.identifier)}
+                            disabled={retiring === item.identifier || enhancing === item.identifier}
+                          >
+                            {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+                          </Button>
+                        </div>
                       )}
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <ClearableInput

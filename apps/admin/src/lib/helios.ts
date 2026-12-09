@@ -230,6 +230,18 @@ export async function deleteStory(
   return (await resp.json()) as { identifier: string; deleted: boolean };
 }
 
+/** Move a backlog story to Todo (pick it up now). */
+export async function pickStory(
+  identifier: string
+): Promise<{ identifier: string; state: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/pick`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Story pick failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; state: string };
+}
+
 /** Phased content pipeline (blog + script) — types + clients. */
 export interface OutlineSection {
   title: string;
