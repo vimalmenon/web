@@ -11,6 +11,7 @@ import {
   pickStory,
   suggestImprovements,
   suggestNext,
+  updatePriority,
 } from '../lib/helios';
 import type { BacklogItem, CreatedStory, ImprovementItem, NextSuggestion } from '../lib/helios';
 import {
@@ -66,7 +67,8 @@ export default function ProductOwnerPage() {
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
   const [error, setError] = useState(false);
-  const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'done'>('active');
+  const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'todo' | 'done'>('active');
+  const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
   const [ideaInput, setIdeaInput] = useState('');
   const [creating, setCreating] = useState(false);
@@ -204,6 +206,19 @@ export default function ProductOwnerPage() {
     }
   };
 
+  const onPriorityChange = async (identifier: string, priority: number) => {
+    setUpdatingPriority(identifier);
+    setError(false);
+    try {
+      await updatePriority(identifier, priority);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setUpdatingPriority(null);
+    }
+  };
+
   const onCreateFromInput = async () => {
     const text = ideaInput.trim();
     if (!text) return;
@@ -224,6 +239,7 @@ export default function ProductOwnerPage() {
   const filteredBacklog = backlog.filter((item) => {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
+    if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
     if (backlogFilter === 'done' && !done) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     return true;
@@ -472,6 +488,17 @@ export default function ProductOwnerPage() {
             </button>
             <button
               type="button"
+              onClick={() => setBacklogFilter('todo')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'todo'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              Todo
+            </button>
+            <button
+              type="button"
               onClick={() => setBacklogFilter('all')}
               className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
                 backlogFilter === 'all'
@@ -553,6 +580,32 @@ export default function ProductOwnerPage() {
                           {item.description}
                         </p>
                       )}
+                      <div className="mt-3 flex items-center gap-2">
+                        <label
+                          htmlFor={`priority-${item.identifier}`}
+                          className="text-xs font-medium text-muted"
+                        >
+                          Priority
+                        </label>
+                        <select
+                          id={`priority-${item.identifier}`}
+                          value={item.priority ?? 0}
+                          onChange={(e) =>
+                            void onPriorityChange(item.identifier, Number(e.target.value))
+                          }
+                          disabled={updatingPriority === item.identifier}
+                          className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
+                        >
+                          <option value={0}>None</option>
+                          <option value={1}>Urgent</option>
+                          <option value={2}>High</option>
+                          <option value={3}>Medium</option>
+                          <option value={4}>Low</option>
+                        </select>
+                        {updatingPriority === item.identifier && (
+                          <span className="text-xs text-muted">Saving…</span>
+                        )}
+                      </div>
                       {item.state !== 'Todo' && !DONE_STATES.has(item.state ?? '') && (
                         <div className="mt-3">
                           <Button

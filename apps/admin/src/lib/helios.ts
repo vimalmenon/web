@@ -274,6 +274,20 @@ export async function pickStory(
   return (await resp.json()) as { identifier: string; state: string };
 }
 
+/** Set a backlog story's priority (0=None, 1=Urgent, 2=High, 3=Medium, 4=Low). */
+export async function updatePriority(
+  identifier: string,
+  priority: number
+): Promise<{ identifier: string; priority: number | null }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/priority`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ priority }),
+  });
+  if (!resp.ok) throw new Error(`Priority update failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; priority: number | null };
+}
+
 /** Phased content pipeline (blog + script) — types + clients. */
 export interface OutlineSection {
   title: string;
