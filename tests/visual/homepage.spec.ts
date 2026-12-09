@@ -41,3 +41,20 @@ for (const app of apps) {
     });
   });
 }
+
+test("vimalmenon contact page matches its screenshot", async ({ page }) => {
+  test.skip(
+    Boolean(process.env.VISUAL_APP) && process.env.VISUAL_APP !== "vimalmenon",
+  );
+
+  const response = await page.goto("http://127.0.0.1:4173/contact/");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot("vimalmenon-contact-page.png", {
+    animations: "disabled",
+    caret: "hide",
+    fullPage: true,
+  });
+});
