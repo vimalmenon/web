@@ -38,14 +38,20 @@ export interface SophiaSource {
   title: string;
 }
 
+export interface SophiaAction {
+  type: string;
+  target: string;
+}
+
 /**
  * Ask Sophia a question about the Complete Automate architecture. Returns the
- * grounded answer plus the sources it was cited from. Throws on a non-ok
- * response so callers can surface an error state.
+ * grounded answer plus the sources it was cited from, plus any runnable actions
+ * Sophia suggests. Throws on a non-ok response so callers can surface an error
+ * state.
  */
 export async function askSophia(
   question: string
-): Promise<{ answer: string; sources: SophiaSource[] }> {
+): Promise<{ answer: string; sources: SophiaSource[]; actions: SophiaAction[] }> {
   const resp = await fetch(`${SOPHIA_BASE}/ask`, {
     method: 'POST',
     headers: await apiHeaders(),
@@ -54,7 +60,11 @@ export async function askSophia(
   if (!resp.ok) {
     throw new Error(`Sophia request failed: ${resp.status}`);
   }
-  return (await resp.json()) as { answer: string; sources: SophiaSource[] };
+  return (await resp.json()) as {
+    answer: string;
+    sources: SophiaSource[];
+    actions: SophiaAction[];
+  };
 }
 
 /**
@@ -63,7 +73,7 @@ export async function askSophia(
  */
 export async function askSophiaLogs(
   question: string
-): Promise<{ answer: string; sources: SophiaSource[] }> {
+): Promise<{ answer: string; sources: SophiaSource[]; actions: SophiaAction[] }> {
   const resp = await fetch(`${SOPHIA_BASE}/ask-logs`, {
     method: 'POST',
     headers: await apiHeaders(),
@@ -72,7 +82,11 @@ export async function askSophiaLogs(
   if (!resp.ok) {
     throw new Error(`Sophia logs request failed: ${resp.status}`);
   }
-  return (await resp.json()) as { answer: string; sources: SophiaSource[] };
+  return (await resp.json()) as {
+    answer: string;
+    sources: SophiaSource[];
+    actions: SophiaAction[];
+  };
 }
 
 /** A persisted Sophia chat thread. */
@@ -579,6 +593,38 @@ export async function generateDigest(): Promise<{ digest: string; topics: string
   });
   if (!resp.ok) throw new Error(`Digest generate failed: ${resp.status}`);
   return (await resp.json()) as { digest: string; topics: string[] };
+}
+
+/** A persisted runnable-action audit entry. */
+export interface ActionLogEntry {
+  id: string;
+  action_type: string;
+  target: string;
+  success: boolean;
+  message: string;
+  actor: string;
+  created_at: string;
+}
+
+/** Execute a confirmed runnable action (restart_deployment | delete_pod). */
+export async function runAction(
+  type: string,
+  target: string
+): Promise<{ success: boolean; message: string }> {
+  const resp = await fetch(`${API_BASE}/api/v1/actions/run`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ type, target }),
+  });
+  if (!resp.ok) throw new Error(`Action failed: ${resp.status}`);
+  return (await resp.json()) as { success: boolean; message: string };
+}
+
+/** Return the runnable-action audit log, newest first. */
+export async function getActionLog(): Promise<ActionLogEntry[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/actions/log`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Action log failed: ${resp.status}`);
+  return ((await resp.json()) as { actions: ActionLogEntry[] }).actions;
 }
 
 /** Tone choices for the AI writers (script + blog). */
