@@ -160,6 +160,22 @@ export async function suggestImprovements(): Promise<{ improvements: Improvement
   return (await resp.json()) as { improvements: ImprovementItem[] };
 }
 
+/** Ask the AI product owner to propose a single new roadmap story. */
+export interface StoryDraft {
+  title: string;
+  description: string;
+  priority: number | null;
+}
+
+export async function suggestStory(): Promise<StoryDraft> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/suggest-story`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Suggest-story failed: ${resp.status}`);
+  return (await resp.json()) as StoryDraft;
+}
+
 /** Create a Linear story from an approved suggestion. */
 export async function createStory(
   title: string,

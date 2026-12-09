@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, Lightbulb, RefreshCw, Sparkles, TrendingUp, Wand2 } from 'lucide-react';
 import {
   cancelStory,
+  createStory,
   createStoryFromInput,
   decide,
   decideNextStory,
@@ -11,9 +12,16 @@ import {
   pickStory,
   suggestImprovements,
   suggestNext,
+  suggestStory,
   updatePriority,
 } from '../lib/helios';
-import type { BacklogItem, CreatedStory, ImprovementItem, NextSuggestion } from '../lib/helios';
+import type {
+  BacklogItem,
+  CreatedStory,
+  ImprovementItem,
+  NextSuggestion,
+  StoryDraft,
+} from '../lib/helios';
 import {
   Badge,
   Button,
@@ -73,6 +81,10 @@ export default function ProductOwnerPage() {
   const [ideaInput, setIdeaInput] = useState('');
   const [creating, setCreating] = useState(false);
   const [createdStory, setCreatedStory] = useState<CreatedStory | null>(null);
+  const [suggestedStory, setSuggestedStory] = useState<StoryDraft | null>(null);
+  const [loadingStory, setLoadingStory] = useState(false);
+  const [addingStory, setAddingStory] = useState(false);
+  const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -113,6 +125,40 @@ export default function ProductOwnerPage() {
       setError(true);
     } finally {
       setLoadingImprovements(false);
+    }
+  };
+
+  const onSuggestStory = async () => {
+    setLoadingStory(true);
+    setError(false);
+    setSuggestedStory(null);
+    setAddedStory(null);
+    try {
+      setSuggestedStory(await suggestStory());
+    } catch {
+      setError(true);
+    } finally {
+      setLoadingStory(false);
+    }
+  };
+
+  const onAddStory = async () => {
+    if (!suggestedStory || !suggestedStory.title) return;
+    setAddingStory(true);
+    setError(false);
+    try {
+      const created = await createStory(
+        suggestedStory.title,
+        suggestedStory.description,
+        suggestedStory.priority ?? undefined
+      );
+      setAddedStory({ identifier: created.identifier, title: suggestedStory.title });
+      setSuggestedStory(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setAddingStory(false);
     }
   };
 
@@ -316,6 +362,10 @@ export default function ProductOwnerPage() {
           <Lightbulb aria-hidden className="h-4 w-4" />
           {loadingImprovements ? 'Thinking…' : 'Propose improvements'}
         </Button>
+        <Button variant="outline" onClick={() => void onSuggestStory()} disabled={loadingStory}>
+          <Wand2 aria-hidden className="h-4 w-4" />
+          {loadingStory ? 'Thinking…' : 'Propose Story'}
+        </Button>
       </div>
 
       {(recommendation || loadingNext) && (
@@ -464,6 +514,57 @@ export default function ProductOwnerPage() {
               })}
             </ul>
           )}
+        </Card>
+      )}
+
+      {(suggestedStory || loadingStory || addedStory) && (
+        <Card className="mt-6">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Sparkles aria-hidden className="h-4 w-4 text-primary" />
+            Proposed story
+          </h3>
+          {loadingStory ? (
+            <Skeleton rows={3} />
+          ) : addedStory ? (
+            <p className="mt-2 text-sm text-foreground">
+              Added <span className="font-medium">{addedStory.identifier}</span> —{' '}
+              {addedStory.title}
+            </p>
+          ) : suggestedStory ? (
+            <div className="mt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-medium text-foreground">{suggestedStory.title}</p>
+                {suggestedStory.priority !== null && (
+                  <Badge tone={PRIORITY_TONE[suggestedStory.priority] ?? 'neutral'}>
+                    {priorityLabel(suggestedStory.priority)}
+                  </Badge>
+                )}
+              </div>
+              {suggestedStory.description && (
+                <p className="mt-1 whitespace-pre-wrap text-xs text-muted">
+                  {suggestedStory.description}
+                </p>
+              )}
+              <div className="mt-3 flex gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => void onAddStory()}
+                  disabled={addingStory}
+                >
+                  {addingStory ? 'Adding…' : 'Add to board'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSuggestedStory(null)}
+                  disabled={addingStory}
+                >
+                  Discard
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </Card>
       )}
 
