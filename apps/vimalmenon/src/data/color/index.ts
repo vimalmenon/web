@@ -1,4 +1,4 @@
-import { Icons } from '@data';
+import { Icons } from '../icons';
 import { ColorTheme, IColorModeItem, IColorThemeItem } from '@types';
 
 export const colorModeOptions: IColorModeItem[] = [

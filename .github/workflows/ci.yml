@@ -24,6 +24,8 @@ jobs:
         run: npm run lint -w @repo/${{ matrix.app }}
       - name: Type-check ${{ matrix.app }}
         run: npm run tsc -w @repo/${{ matrix.app }}
+      - name: Test ${{ matrix.app }}
+        run: npm test -w @repo/${{ matrix.app }}
       - name: Build ${{ matrix.app }}
         run: npm run build -w @repo/${{ matrix.app }}
 

@@ -6,5 +6,5 @@
     "**/*.tsx",
     "jest.config.js"
   ],
-  "exclude": ["node_modules", "types", ".next"]
+  "exclude": ["node_modules", "types", ".next", "__tests__"]
 }

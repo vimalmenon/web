@@ -1,0 +1,83 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Complete Automate head metadata matches the site metadata snapshot 1`] = `
+{
+  "alternates": {
+    "canonical": "/",
+  },
+  "description": "AI workflow automation for small business — Complete Automate designs AI systems that eliminate repetitive work, tighten operations, and give your team calmer systems to run on.",
+  "icons": {
+    "apple": "/apple-touch-icon.png",
+    "icon": [
+      {
+        "sizes": "16x16",
+        "type": "image/png",
+        "url": "/favicon-16.png",
+      },
+      {
+        "sizes": "32x32",
+        "type": "image/png",
+        "url": "/favicon-32.png",
+      },
+      {
+        "sizes": "192x192",
+        "type": "image/png",
+        "url": "/favicon-192.png",
+      },
+      {
+        "type": "image/svg+xml",
+        "url": "/icon.svg",
+      },
+    ],
+    "shortcut": "/favicon.ico",
+  },
+  "keywords": [
+    "AI workflow automation",
+    "AI automation for small business",
+    "business automation services",
+    "AI assistant for small business",
+    "workflow automation consulting",
+    "AI productivity tools",
+    "automate business workflows",
+  ],
+  "metadataBase": "https://completeautomate.com/",
+  "openGraph": {
+    "description": "AI workflow automation for small business — Complete Automate designs AI systems that eliminate repetitive work, tighten operations, and give your team calmer systems to run on.",
+    "images": [
+      {
+        "alt": "Complete Automate — AI Workflow Automation for Small Business",
+        "height": 630,
+        "url": "https://completeautomate.com/logo.svg",
+        "width": 1200,
+      },
+    ],
+    "locale": "en_US",
+    "siteName": "Complete Automate",
+    "title": "Complete Automate — AI Workflow Automation for Small Business",
+    "type": "website",
+    "url": "https://completeautomate.com/",
+  },
+  "robots": {
+    "follow": true,
+    "googleBot": {
+      "follow": true,
+      "index": true,
+      "max-image-preview": "large",
+    },
+    "index": true,
+  },
+  "title": {
+    "default": "Complete Automate — AI Workflow Automation for Small Business",
+    "template": "%s | Complete Automate",
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "description": "AI workflow automation for small business — Complete Automate designs AI systems that eliminate repetitive work, tighten operations, and give your team calmer systems to run on.",
+    "images": [
+      "https://completeautomate.com/logo.svg",
+    ],
+    "site": undefined,
+    "title": "Complete Automate — AI Workflow Automation for Small Business",
+  },
+}
+`;

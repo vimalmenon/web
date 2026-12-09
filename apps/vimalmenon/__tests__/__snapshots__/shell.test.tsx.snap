@@ -1,0 +1,237 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`SiteShell renders the shell landmarks and snapshot 1`] = `
+<div>
+  <div
+    class="flex min-h-screen flex-col"
+  >
+    <a
+      class="shell-skip-link"
+      href="#main-content"
+    >
+      Skip to content
+    </a>
+    <header
+      class="shell-header sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 text-foreground backdrop-blur-xl "
+    >
+      <div
+        class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8"
+      >
+        <a
+          class="flex items-center gap-2 leading-none"
+          href="/"
+        >
+          <span
+            class="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+          >
+            ES
+          </span>
+          <span
+            class="flex flex-col"
+          >
+            <span
+              class="text-lg font-semibold tracking-tight text-foreground"
+            >
+              Example Site
+            </span>
+          </span>
+        </a>
+        <nav
+          aria-label="Main"
+          class="hidden items-center gap-1 md:flex"
+        >
+          <a
+            class="rounded-md px-3 py-2 text-sm font-medium transition-colors text-foreground/80 hover:bg-primary/10 hover:text-primary"
+            href="/"
+          >
+            Home
+          </a>
+        </nav>
+        <div
+          class="flex items-center gap-2"
+        >
+          <button
+            aria-controls="shell-mobile-nav"
+            aria-expanded="false"
+            aria-label="Open menu"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border/60 text-foreground md:hidden"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-menu h-4 w-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 5h16"
+              />
+              <path
+                d="M4 12h16"
+              />
+              <path
+                d="M4 19h16"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main
+      class="flex-1 overflow-x-clip"
+      id="main-content"
+    >
+      <p>
+        Example content
+      </p>
+    </main>
+    <footer
+      class="border-t border-border/60 bg-background/80"
+    >
+      <div
+        class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8"
+      >
+        <div
+          class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4"
+        >
+          <div
+            class="md:col-span-2"
+          >
+            <a
+              class="flex items-center gap-2 leading-none"
+              href="/"
+            >
+              <span
+                class="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+              >
+                ES
+              </span>
+              <span
+                class="flex flex-col"
+              >
+                <span
+                  class="text-lg font-semibold tracking-tight text-foreground"
+                >
+                  Example Site
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <div
+          class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-6 sm:flex-row sm:items-center"
+        >
+          <p
+            class="text-xs text-muted-foreground"
+          >
+            © 2026 Example Site
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+`;
+
+exports[`buildMetadata builds the expected metadata object 1`] = `
+{
+  "alternates": {
+    "canonical": "/about/",
+  },
+  "description": "A sample site for testing shared SEO builders.",
+  "keywords": [
+    "sample",
+    "testing",
+  ],
+  "metadataBase": "https://example.com/",
+  "openGraph": {
+    "description": "A sample site for testing shared SEO builders.",
+    "images": [
+      {
+        "alt": "Example Site",
+        "height": 630,
+        "url": "https://example.com/images/og.png",
+        "width": 1200,
+      },
+    ],
+    "locale": "en_GB",
+    "siteName": "Example Site",
+    "title": "About Example Site",
+    "type": "website",
+    "url": "https://example.com/about/",
+  },
+  "robots": {
+    "follow": true,
+    "googleBot": {
+      "follow": true,
+      "index": true,
+      "max-image-preview": "large",
+    },
+    "index": true,
+  },
+  "title": {
+    "absolute": "About Example Site",
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "description": "A sample site for testing shared SEO builders.",
+    "images": [
+      "https://example.com/images/og.png",
+    ],
+    "site": "@example",
+    "title": "About Example Site",
+  },
+}
+`;
+
+exports[`siteJsonLd builds the expected Person and WebSite graph 1`] = `
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://vimalmenon.com/#person",
+      "@type": "Person",
+      "email": undefined,
+      "jobTitle": "Senior Full-Stack Engineer",
+      "knowsAbout": [
+        "React",
+        "TypeScript",
+        "Next.js",
+        "Python",
+        "FastAPI",
+        "Kubernetes",
+        "Cloud architecture",
+        "Azure",
+      ],
+      "name": "Vimal Menon",
+      "sameAs": [
+        "https://github.com/vimalmenon",
+        "https://www.linkedin.com/in/real-vimal-menon/",
+      ],
+      "url": "https://vimalmenon.com",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Société Générale",
+      },
+    },
+    {
+      "@id": "https://vimalmenon.com/#website",
+      "@type": "WebSite",
+      "description": "Full-stack developer in Hong Kong with 16 years building React, TypeScript and Python web products, Kubernetes platforms and cloud architecture. CKAD certified.",
+      "inLanguage": "en-HK",
+      "name": "Vimal Menon",
+      "publisher": {
+        "@id": "https://vimalmenon.com/#person",
+      },
+      "url": "https://vimalmenon.com",
+    },
+  ],
+}
+`;
