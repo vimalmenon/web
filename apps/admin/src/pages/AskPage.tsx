@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle, Send, Sparkles } from 'lucide-react';
-import { askSophia, askSophiaLogs, getThreads } from '../lib/helios';
-import type { Thread } from '../lib/helios';
+import { askSophia, askSophiaLogs, getActionLog, getThreads, runAction } from '../lib/helios';
+import type { ActionLogEntry, SophiaAction, Thread } from '../lib/helios';
 import { ClearableInput } from '../components/ui';
 
 interface Source {
@@ -13,6 +13,11 @@ export default function AskPage() {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [sources, setSources] = useState<Source[]>([]);
+  const [actions, setActions] = useState<SophiaAction[]>([]);
+  const [confirmAction, setConfirmAction] = useState<SophiaAction | null>(null);
+  const [actionResult, setActionResult] = useState('');
+  const [runningAction, setRunningAction] = useState(false);
+  const [audit, setAudit] = useState<ActionLogEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [mode, setMode] = useState<'architecture' | 'logs'>('architecture');
@@ -27,14 +32,25 @@ export default function AskPage() {
     }
   };
 
+  const loadAudit = async () => {
+    try {
+      setAudit(await getActionLog());
+    } catch {
+      // leave as-is on failure
+    }
+  };
+
   useEffect(() => {
     void loadThreads();
+    void loadAudit();
   }, []);
 
   const viewThread = (t: Thread) => {
     setQuestion(t.question);
     setAnswer(t.answer);
     setSources(t.sources ?? []);
+    setActions([]);
+    setActionResult('');
   };
 
   const submit = async () => {
@@ -45,16 +61,35 @@ export default function AskPage() {
     setError(false);
     setAnswer('');
     setSources([]);
+    setActions([]);
+    setActionResult('');
+    setConfirmAction(null);
 
     try {
       const result = mode === 'logs' ? await askSophiaLogs(q) : await askSophia(q);
       setAnswer(result.answer);
       setSources(result.sources ?? []);
+      setActions(result.actions ?? []);
       void loadThreads();
     } catch {
       setError(true);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const runPendingAction = async () => {
+    if (!confirmAction) return;
+    setRunningAction(true);
+    try {
+      const result = await runAction(confirmAction.type, confirmAction.target);
+      setActionResult(result.message);
+      setAudit(await getActionLog());
+    } catch {
+      setActionResult('Action failed.');
+    } finally {
+      setRunningAction(false);
+      setConfirmAction(null);
     }
   };
 
@@ -162,6 +197,59 @@ export default function AskPage() {
               </ul>
             </div>
           )}
+
+          {actions.length > 0 && (
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Suggested actions
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {actions.map((action, i) => (
+                  <button
+                    key={`${action.type}-${action.target}-${i}`}
+                    type="button"
+                    onClick={() => setConfirmAction(action)}
+                    className="rounded border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
+                  >
+                    {action.type === 'restart_deployment' ? 'Restart' : 'Delete'} {action.target}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {confirmAction && (
+            <div className="mt-4 rounded border border-danger/30 bg-danger/5 p-3">
+              <p className="text-sm text-foreground">
+                Confirm{' '}
+                {confirmAction.type === 'restart_deployment'
+                  ? 'restart of deployment'
+                  : 'deletion of pod'}{' '}
+                <span className="font-semibold">{confirmAction.target}</span>?
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => void runPendingAction()}
+                  disabled={runningAction}
+                  className="rounded bg-danger px-3 py-1.5 text-xs font-semibold text-white hover:bg-danger/90 disabled:opacity-50"
+                >
+                  {runningAction ? 'Running…' : 'Confirm'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction(null)}
+                  className="rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-muted"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          {actionResult && !confirmAction && (
+            <p className="mt-3 text-xs text-muted">{actionResult}</p>
+          )}
         </div>
       )}
 
@@ -204,6 +292,33 @@ export default function AskPage() {
                     {new Date(t.created_at).toLocaleString()}
                   </p>
                 </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-8 border-t border-border pt-6">
+        <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
+          Action history
+        </h3>
+        {audit.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">No actions run yet.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface">
+            {audit.map((entry) => (
+              <li key={entry.id} className="px-4 py-3">
+                <p className="text-sm text-foreground">
+                  <span className="font-medium">
+                    {entry.action_type.replace('_', ' ')} {entry.target}
+                  </span>{' '}
+                  <span className={entry.success ? 'text-foreground' : 'text-danger'}>
+                    {entry.success ? '✓ succeeded' : '✗ failed'}
+                  </span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {new Date(entry.created_at).toLocaleString()} — {entry.message}
+                </p>
               </li>
             ))}
           </ul>
