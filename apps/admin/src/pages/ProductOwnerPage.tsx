@@ -132,7 +132,7 @@ export default function ProductOwnerPage() {
     }
   };
 
-  const onNextDecide = async (p: NextSuggestion, decision: 'approved' | 'denied') => {
+  const onNextDecide = async (p: NextSuggestion, decision: 'pick' | 'later') => {
     setNextDeciding(p.identifier);
     setError(false);
     try {
@@ -335,26 +335,26 @@ export default function ProductOwnerPage() {
                         {priorityLabel(p.priority)}
                       </Badge>
                       {d ? (
-                        <Badge tone={d.decision === 'approved' ? 'success' : 'danger'}>
-                          {d.decision === 'approved' ? '✓ Applied' : '✗ Discarded'}
+                        <Badge tone={d.decision === 'pick' ? 'success' : 'warning'}>
+                          {d.decision === 'pick' ? '✓ Picked' : '⏸ Later'}
                         </Badge>
                       ) : (
                         <>
                           <Button
                             variant="primary"
                             size="sm"
-                            onClick={() => void onNextDecide(p, 'approved')}
+                            onClick={() => void onNextDecide(p, 'pick')}
                             disabled={nextDeciding === p.identifier}
                           >
-                            {nextDeciding === p.identifier ? '…' : 'Apply'}
+                            {nextDeciding === p.identifier ? '…' : 'Pick this now'}
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => void onNextDecide(p, 'denied')}
+                            onClick={() => void onNextDecide(p, 'later')}
                             disabled={nextDeciding === p.identifier}
                           >
-                            Discard
+                            For later
                           </Button>
                         </>
                       )}
