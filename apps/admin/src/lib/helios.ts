@@ -483,6 +483,33 @@ export async function queryLogs(params: {
   return (await resp.json()) as LogQueryResult;
 }
 
+/** Per-service metric timeseries for the metrics dashboard. */
+export interface MetricSeries {
+  key: string;
+  label: string;
+  unit: string;
+  values: { ts: number; value: number }[];
+}
+
+export interface ServiceMetrics {
+  name: string;
+  metrics: MetricSeries[];
+}
+
+export async function getServiceMetrics(
+  name: string,
+  range = '1h',
+  step = '1m'
+): Promise<ServiceMetrics> {
+  const params = new URLSearchParams({ range, step });
+  const resp = await fetch(
+    `${API_BASE}/api/v1/services/${encodeURIComponent(name)}/metrics?${params.toString()}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Service metrics failed: ${resp.status}`);
+  return (await resp.json()) as ServiceMetrics;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

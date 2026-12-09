@@ -8,6 +8,7 @@ import {
   History,
   Home,
   LogOut,
+  LineChart,
   Mail,
   Menu,
   MessageCircle,
@@ -33,6 +34,7 @@ const nav = [
   { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
   { text: 'Release Notes', to: '/release-notes', icon: History },
   { text: 'Logs', to: '/logs', icon: ScrollText },
+  { text: 'Metrics', to: '/metrics', icon: LineChart },
 ] as const;
 
 /**
