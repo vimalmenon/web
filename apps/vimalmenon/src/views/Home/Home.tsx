@@ -35,7 +35,8 @@ export const Home: React.FC = () => {
         'Building the front end and the FastAPI services behind it for a platform where engineers provision, manage and retire server infrastructure. React and TypeScript, Kubernetes and GitHub Actions for deploys, with ownership through to production.',
       duration: 'Sept 2021 - Present',
       id: 1,
-      impact: 'Owns infrastructure tooling from React interface through FastAPI services and Kubernetes delivery.',
+      impact:
+        'Owns infrastructure tooling from React interface through FastAPI services and Kubernetes delivery.',
       location: 'Hong Kong',
       position: 'Senior Software Engineer',
       technologies: ['React', 'TypeScript', 'FastApi', 'Python', 'Kubernetes', 'Docker'],
@@ -47,7 +48,8 @@ export const Home: React.FC = () => {
         'Set the team coding standards and put the tooling behind them, built the shared component library, and restructured data flow and application state to cut wasted renders.',
       duration: '2020 - 2021',
       id: 2,
-      impact: 'Standardized team delivery through shared components, coding practices, and simpler application state.',
+      impact:
+        'Standardized team delivery through shared components, coding practices, and simpler application state.',
       location: 'Hong Kong',
       position: 'Senior Software Engineer',
       technologies: ['React', 'TypeScript', 'JavaScript'],
@@ -59,7 +61,8 @@ export const Home: React.FC = () => {
         'Built responsive React applications and the component and test structure the team kept using, mentoring junior developers and settling requirements with adjacent teams.',
       duration: '2019 - 2020',
       id: 3,
-      impact: 'Improved long-term maintainability and supported consistent delivery across React application teams.',
+      impact:
+        'Improved long-term maintainability and supported consistent delivery across React application teams.',
       location: 'Hong Kong',
       position: 'Senior Software Engineer',
       technologies: ['React', 'TypeScript', 'JavaScript'],
