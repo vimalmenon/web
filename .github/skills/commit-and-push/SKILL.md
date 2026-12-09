@@ -12,6 +12,9 @@ Use this skill when the user asks to save and publish local work.
 - Run `git status --short`, `git diff --stat`, and `git diff --check`.
 - Inspect the actual diff and exclude unrelated or accidental files.
 - Do not commit secrets, credentials, build output, caches, or session state.
+- Check lint, TypeScript compilation (`tsc`), and visual comparison before committing.
+  Run the relevant app lint and `tsc` commands, and run the visual regression
+  comparison when the change affects UI.
 - When the change introduces or fixes behavior, run the smallest relevant test,
   type-check, lint, or build that can validate it.
 - Never amend an existing commit or rewrite history unless the user explicitly
