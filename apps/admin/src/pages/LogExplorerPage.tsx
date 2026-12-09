@@ -1,0 +1,197 @@
+import { useState } from 'react';
+import { askSophiaLogs, queryLogs } from '../lib/helios';
+import type { LogEntry } from '../lib/helios';
+
+const LOG_SERVICES = [
+  'angelos',
+  'athena',
+  'atlas',
+  'clio',
+  'helios',
+  'hermes',
+  'hestia',
+  'iris',
+  'orpheus',
+  'pythia',
+  'sophia',
+] as const;
+
+const TIME_RANGES = [
+  { label: '15 minutes', minutes: 15 },
+  { label: '1 hour', minutes: 60 },
+  { label: '6 hours', minutes: 360 },
+  { label: '24 hours', minutes: 1440 },
+];
+
+function capitalize(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+export default function LogExplorerPage() {
+  const [service, setService] = useState('');
+  const [text, setText] = useState('');
+  const [since, setSince] = useState(60);
+  const [entries, setEntries] = useState<LogEntry[] | null>(null);
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState(false);
+  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+
+  const runSearch = async (sinceMinutes: number = since) => {
+    setSearching(true);
+    setError(false);
+    setAiAnswer(null);
+    try {
+      const result = await queryLogs({
+        service: service || undefined,
+        text: text || undefined,
+        since_minutes: sinceMinutes,
+      });
+      setEntries(result.entries);
+      setQuery(result.query);
+    } catch {
+      setError(true);
+      setEntries(null);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const askSophia = async () => {
+    if (!text) return;
+    setAiLoading(true);
+    setAiAnswer(null);
+    try {
+      const res = await askSophiaLogs(text);
+      setAiAnswer(res.answer);
+    } catch {
+      setAiAnswer('Sophia could not answer that right now.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold tracking-tight">Log Explorer</h2>
+      <p className="mt-1 max-w-3xl text-sm text-muted">
+        Search and filter cluster logs directly, without leaving for Grafana.
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Service
+          <select
+            value={service}
+            onChange={(e) => setService(e.target.value)}
+            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          >
+            <option value="">All services</option>
+            {LOG_SERVICES.map((s) => (
+              <option key={s} value={s}>
+                {capitalize(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Search
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void runSearch();
+            }}
+            placeholder="error, timeout, checkout…"
+            className="w-64 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Time range
+          <select
+            value={since}
+            onChange={(e) => setSince(Number(e.target.value))}
+            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          >
+            {TIME_RANGES.map((t) => (
+              <option key={t.minutes} value={t.minutes}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          onClick={() => void runSearch()}
+          disabled={searching}
+          className="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+        >
+          {searching ? 'Searching…' : 'Search'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void runSearch(15)}
+          disabled={searching}
+          className="rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+        >
+          Tail latest
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void askSophia()}
+          disabled={!text || aiLoading}
+          className="rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+        >
+          {aiLoading ? 'Asking…' : 'Ask Sophia'}
+        </button>
+      </div>
+
+      {error && <p className="mt-4 text-sm text-danger">Could not query logs.</p>}
+
+      {aiAnswer !== null && (
+        <div className="mt-4 rounded-card border border-border bg-surface p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Sophia&apos;s read
+          </p>
+          <p className="mt-1 text-sm leading-relaxed">{aiAnswer}</p>
+        </div>
+      )}
+
+      {entries !== null && (
+        <div className="mt-4">
+          <p className="text-xs text-muted">
+            {entries.length} line{entries.length === 1 ? '' : 's'}
+            {query && (
+              <code className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 font-mono">{query}</code>
+            )}
+          </p>
+          {entries.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">No matching log lines.</p>
+          ) : (
+            <ul className="mt-2 divide-y divide-border rounded-card border border-border bg-surface font-mono text-xs">
+              {entries.map((entry, i) => (
+                <li key={i} className="flex gap-3 px-3 py-1.5">
+                  <span className="shrink-0 text-muted">
+                    {new Date(entry.ts / 1000000).toLocaleTimeString()}
+                  </span>
+                  {entry.app && (
+                    <span className="shrink-0 rounded border border-border px-1 text-[10px] text-muted">
+                      {entry.app}
+                    </span>
+                  )}
+                  <span className="min-w-0 break-all text-foreground">{entry.line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

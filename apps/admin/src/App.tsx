@@ -19,6 +19,7 @@ import ScriptWriterPage from './pages/ScriptWriterPage';
 import BlogWriterPage from './pages/BlogWriterPage';
 import AnomaliesPage from './pages/AnomaliesPage';
 import ReleaseNotesPage from './pages/ReleaseNotesPage';
+import LogExplorerPage from './pages/LogExplorerPage';
 
 import AppShell from './components/AppShell';
 
@@ -76,6 +77,7 @@ function AuthenticatedApp() {
         <Route path="/blog-writer" element={<BlogWriterPage />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
+        <Route path="/logs" element={<LogExplorerPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

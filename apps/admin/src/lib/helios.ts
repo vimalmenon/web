@@ -456,6 +456,33 @@ export async function getReleaseNotes(): Promise<ReleaseNote[]> {
   return ((await resp.json()) as { releases: ReleaseNote[] }).releases;
 }
 
+/** Structured log entry returned by the log explorer. */
+export interface LogEntry {
+  ts: number;
+  line: string;
+  app: string;
+}
+
+export interface LogQueryResult {
+  entries: LogEntry[];
+  query: string;
+}
+
+export async function queryLogs(params: {
+  service?: string;
+  text?: string;
+  since_minutes?: number;
+  limit?: number;
+}): Promise<LogQueryResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/logs/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify(params),
+  });
+  if (!resp.ok) throw new Error(`Log query failed: ${resp.status}`);
+  return (await resp.json()) as LogQueryResult;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',
