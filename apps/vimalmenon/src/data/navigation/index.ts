@@ -33,6 +33,18 @@ export const Release: INavigationItem = {
   url: '/release',
 };
 
+export const Contact: INavigationItem = {
+  breadcrumb: [
+    { icon: 'Home', name: 'Home', url: '/' },
+    { icon: 'Mail', name: 'Contact', url: '' },
+  ],
+  exact: true,
+  icon: 'Mail',
+  name: 'Contact',
+  segments: ['/contact'],
+  url: '/contact',
+};
+
 export const admin: INavigationItem = {
   breadcrumb: [
     {
@@ -76,13 +88,14 @@ export const workflows: INavigationItem = {
 };
 export const adminNavigation: INavigationItem[] = [admin, workflows];
 
-export const mainNavigation: INavigationItem[] = [Home, blogs, Release];
+export const mainNavigation: INavigationItem[] = [Home, blogs, Release, Contact];
 
-export const footerNavigation: INavigationItem[] = [Home, blogs, Release];
+export const footerNavigation: INavigationItem[] = [Home, blogs, Release, Contact];
 
 export const navigationMap = {
   admin,
   blogs,
+  Contact,
   Home,
   Release,
   workflows,
