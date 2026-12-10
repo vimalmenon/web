@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Brain, Lightbulb, Scale, Sparkles, Trash2 } from 'lucide-react';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
+import { Brain, Lightbulb, ListChecks, Scale, Sparkles, Trash2 } from 'lucide-react';
+import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
+import { createStory } from '../lib/helios';
 import {
   approveProposal,
   deleteGuideline,
+  getGapReport,
   getOracleFocus,
   listGuidelines,
   listProposals,
@@ -12,10 +14,22 @@ import {
   rejectProposal,
   upsertGuideline,
 } from '../lib/oracle';
-import type { Guideline, OracleDecision, OracleFocus, Proposal } from '../lib/oracle';
+import type {
+  GapReportResponse,
+  Guideline,
+  OracleDecision,
+  OracleFocus,
+  Proposal,
+} from '../lib/oracle';
 
 const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
+
+const severityTone: Record<string, Tone> = {
+  high: 'danger',
+  medium: 'warning',
+  low: 'neutral',
+};
 
 export default function OraclePage() {
   const [question, setQuestion] = useState('');
@@ -24,6 +38,7 @@ export default function OraclePage() {
   const [focus, setFocus] = useState<OracleFocus | null>(null);
   const [guidelines, setGuidelines] = useState<Guideline[]>([]);
   const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [gapReport, setGapReport] = useState<GapReportResponse | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [category, setCategory] = useState('');
@@ -31,7 +46,10 @@ export default function OraclePage() {
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [savingGuideline, setSavingGuideline] = useState(false);
   const [proposingImprovements, setProposingImprovements] = useState(false);
+  const [generatingGapReport, setGeneratingGapReport] = useState(false);
   const [processingProposal, setProcessingProposal] = useState<string | null>(null);
+  const [sharingGap, setSharingGap] = useState<number | null>(null);
+  const [sharedGap, setSharedGap] = useState<number | null>(null);
   const [suggestionNote, setSuggestionNote] = useState('');
   const [error, setError] = useState('');
 
@@ -128,6 +146,41 @@ export default function OraclePage() {
       setError('Could not propose improvements.');
     } finally {
       setProposingImprovements(false);
+    }
+  };
+
+  const generateGapReport = async () => {
+    if (generatingGapReport) return;
+
+    setGeneratingGapReport(true);
+    setError('');
+    try {
+      setGapReport(await getGapReport());
+    } catch {
+      setError('Could not generate the gap report.');
+    } finally {
+      setGeneratingGapReport(false);
+    }
+  };
+
+  const shareGap = async (
+    index: number,
+    title: string,
+    description: string,
+    gapPriority: number
+  ) => {
+    if (sharingGap !== null) return;
+
+    setSharingGap(index);
+    setSharedGap(null);
+    setError('');
+    try {
+      await createStory(title, description, Math.min(gapPriority, 4));
+      setSharedGap(index);
+    } catch {
+      setError('Could not share the gap to PM.');
+    } finally {
+      setSharingGap(null);
     }
   };
 
@@ -415,6 +468,64 @@ export default function OraclePage() {
               </>
             )}
           </div>
+        </Card>
+
+        <Card as="section">
+          <div className="flex items-center gap-2">
+            <ListChecks aria-hidden className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Gap report</h3>
+          </div>
+
+          <div className="mt-4">
+            <Button
+              variant="primary"
+              onClick={() => void generateGapReport()}
+              disabled={generatingGapReport}
+            >
+              <ListChecks aria-hidden className="h-4 w-4" />
+              {generatingGapReport ? 'Generating…' : 'Generate report'}
+            </Button>
+          </div>
+
+          {gapReport && (
+            <div className="mt-5 space-y-3">
+              {gapReport.gaps.length === 0 ? (
+                <EmptyNote>No gaps identified</EmptyNote>
+              ) : (
+                gapReport.gaps.map((gap, index) => (
+                  <div
+                    key={`${gap.title}-${index}`}
+                    className="rounded-lg border border-border p-3"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold">{gap.title}</p>
+                      <Badge tone={severityTone[gap.severity.toLowerCase()] ?? 'neutral'}>
+                        {gap.severity}
+                      </Badge>
+                      <span className="text-xs text-muted">Priority {gap.priority}</span>
+                    </div>
+                    <p className="mt-1 text-sm text-muted">{gap.description}</p>
+                    <div className="mt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={sharingGap !== null}
+                        onClick={() =>
+                          void shareGap(index, gap.title, gap.description, gap.priority)
+                        }
+                      >
+                        {sharingGap === index
+                          ? 'Sharing…'
+                          : sharedGap === index
+                            ? 'Shared ✓'
+                            : 'Share to PM'}
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </Card>
       </div>
     </div>
