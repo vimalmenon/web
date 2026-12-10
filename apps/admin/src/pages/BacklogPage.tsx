@@ -10,15 +10,15 @@ import {
 } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
 import {
-  Badge,
   Button,
   ClearableInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
   Skeleton,
+  StoryRow,
 } from '../components/ui';
-import { DONE_STATES, PRIORITY_TONE, priorityLabel } from '../lib/po';
+import { DONE_STATES } from '../lib/po';
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -27,23 +27,6 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 3, label: 'Medium' },
   { value: 4, label: 'Low' },
 ];
-
-const STORY_LABELS = new Set([
-  'UI',
-  'Infra',
-  'Backend',
-  'Features',
-  'admin.completeautomate.com',
-  'completeautomate.com',
-  'hestia-api',
-]);
-
-const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' | 'primary'> = {
-  UI: 'info',
-  Infra: 'warning',
-  Backend: 'success',
-  Features: 'primary',
-};
 
 export default function BacklogPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
@@ -257,7 +240,6 @@ export default function BacklogPage() {
             {filteredBacklog.map((item) => {
               const expanded = expandedId === item.identifier;
               const done = DONE_STATES.has(item.state ?? '');
-              const labels = (item.labels ?? []).filter((label) => STORY_LABELS.has(label));
 
               return (
                 <li
@@ -269,28 +251,13 @@ export default function BacklogPage() {
                     onClick={() => setExpandedId(expanded ? null : item.identifier)}
                     className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words text-sm font-medium text-foreground">
-                        {item.identifier} — {item.title}
-                      </p>
-                      {item.state && <p className="text-[11px] text-muted">{item.state}</p>}
-                    </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-1 sm:justify-end">
-                      {item.priority !== null && (
-                        <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
-                          {priorityLabel(item.priority)}
-                        </Badge>
-                      )}
-                      {labels.map((label) => (
-                        <Badge
-                          key={label}
-                          tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
-                          className="px-1.5 py-0 text-[10px]"
-                        >
-                          {label}
-                        </Badge>
-                      ))}
-                    </div>
+                    <StoryRow
+                      identifier={item.identifier}
+                      title={item.title}
+                      state={item.state}
+                      priority={item.priority}
+                      labels={item.labels}
+                    />
                   </button>
                   {expanded && (
                     <div className="mt-3 border-t border-border pt-3">
