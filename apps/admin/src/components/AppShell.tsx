@@ -19,6 +19,7 @@ import {
   MessageCircle,
   Network,
   PanelLeftClose,
+  PenLine,
   ScrollText,
   Target,
   TrendingUp,
@@ -48,8 +49,14 @@ const nav: (NavLink | NavGroup)[] = [
       { text: 'Backlog', to: '/product-owner/backlog', icon: ClipboardList },
     ],
   },
-  { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
-  { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
+  {
+    text: 'Content Writers',
+    icon: PenLine,
+    children: [
+      { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
+      { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
+    ],
+  },
   { text: 'Release Notes', to: '/release-notes', icon: History },
   {
     text: 'Observability',
