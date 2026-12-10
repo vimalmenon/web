@@ -414,7 +414,7 @@ function ContentCard({
         <div className="mt-3 rounded border border-border bg-surface-muted p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Research brief</p>
           {item.brief.key_facts && (
-            <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
               {item.brief.key_facts}
             </p>
           )}
@@ -502,7 +502,7 @@ function ContentCard({
             </ul>
           )}
           {meta.description && (
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
               {meta.description}
             </p>
           )}

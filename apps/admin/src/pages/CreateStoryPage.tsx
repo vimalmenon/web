@@ -385,7 +385,7 @@ export default function CreateStoryPage() {
           {loadingNext ? (
             <Skeleton rows={2} />
           ) : (
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
               {recommendation}
             </p>
           )}
@@ -538,7 +538,7 @@ export default function CreateStoryPage() {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                   What&apos;s next
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
                   {digest.next}
                 </p>
               </div>
@@ -546,7 +546,7 @@ export default function CreateStoryPage() {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Proposed improvements
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
                   {digest.improvements}
                 </p>
               </div>
@@ -554,7 +554,7 @@ export default function CreateStoryPage() {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Wiki drift
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
                   {digest.drift}
                 </p>
               </div>
@@ -587,7 +587,7 @@ export default function CreateStoryPage() {
                 )}
               </div>
               {suggestedStory.description && (
-                <p className="mt-1 whitespace-pre-wrap text-xs text-muted">
+                <p className="mt-1 whitespace-pre-wrap break-words text-xs text-muted">
                   {suggestedStory.description}
                 </p>
               )}

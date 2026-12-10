@@ -329,7 +329,7 @@ export default function BacklogPage() {
                   {expanded && (
                     <div className="mt-3 border-t border-border pt-3">
                       {item.description ? (
-                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
                           {item.description}
                         </p>
                       ) : (

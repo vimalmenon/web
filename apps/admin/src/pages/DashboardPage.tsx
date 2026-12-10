@@ -415,7 +415,7 @@ function DailyDigestCard() {
         <EmptyNote>No digest yet — generate one for the morning summary.</EmptyNote>
       ) : (
         <div className="rounded-card border border-border bg-surface p-4">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
             {digest.digest}
           </p>
           {digest.created_at && (
