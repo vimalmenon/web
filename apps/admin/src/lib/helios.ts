@@ -281,15 +281,28 @@ export async function suggestStory(): Promise<StoryDraft> {
 export async function createStory(
   title: string,
   description = '',
-  priority?: number
+  priority?: number,
+  acceptanceCriteria = ''
 ): Promise<{ identifier: string; url: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ title, description, priority }),
+    body: JSON.stringify({ title, description, priority, acceptance_criteria: acceptanceCriteria }),
   });
   if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
   return (await resp.json()) as { identifier: string; url: string | null };
+}
+
+/** Soft-archive a backlog story (moves it to Linear's Archived state). */
+export async function archiveStory(
+  identifier: string
+): Promise<{ identifier: string; state: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/archive`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Archive failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; state: string };
 }
 
 /** A story the AI product owner generated from free-form input. */
