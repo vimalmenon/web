@@ -203,6 +203,17 @@ export async function suggestFocus(): Promise<FocusSuggestion> {
   return (await resp.json()) as FocusSuggestion;
 }
 
+/** Ask the AI for short suggestions to complete a partial text input. */
+export async function suggestText(text: string): Promise<string[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/suggest-text`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ text }),
+  });
+  if (!resp.ok) throw new Error(`Suggest-text failed: ${resp.status}`);
+  return ((await resp.json()) as { suggestions: string[] }).suggestions;
+}
+
 /** Ask the AI product owner which story to pick up next. */
 export async function suggestNext(): Promise<{
   recommendation: string;

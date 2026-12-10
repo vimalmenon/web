@@ -1,5 +1,7 @@
 import { X } from 'lucide-react';
 
+export { SuggestionTextarea } from './SuggestionTextarea';
+
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
 const toneClasses = {

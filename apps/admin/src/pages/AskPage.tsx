@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle, Send, Sparkles } from 'lucide-react';
-import { askSophia, askSophiaLogs, getActionLog, getThreads, runAction } from '../lib/helios';
+import {
+  askSophia,
+  askSophiaLogs,
+  getActionLog,
+  getThreads,
+  runAction,
+  suggestText,
+} from '../lib/helios';
 import type { ActionLogEntry, SophiaAction, Thread } from '../lib/helios';
-import { ClearableInput } from '../components/ui';
+import { SuggestionTextarea } from '../components/ui';
 
 interface Source {
   id: string;
@@ -137,9 +144,10 @@ export default function AskPage() {
           void submit();
         }}
       >
-        <ClearableInput
+        <SuggestionTextarea
           value={question}
           onChange={setQuestion}
+          suggest={suggestText}
           placeholder={
             mode === 'architecture'
               ? 'How do the services talk to each other?'
