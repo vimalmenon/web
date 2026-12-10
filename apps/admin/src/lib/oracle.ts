@@ -21,6 +21,20 @@ export interface OracleDecision {
   created_at: string;
 }
 
+export interface OracleFocus {
+  focus: string;
+  top_guidelines: Guideline[];
+  recent_decisions: OracleDecision[];
+}
+
+export async function getOracleFocus(): Promise<OracleFocus> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load Oracle focus: ${resp.status}`);
+  return (await resp.json()) as OracleFocus;
+}
+
 export async function listGuidelines(): Promise<Guideline[]> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/guidelines`, {
     headers: await apiHeaders(),
