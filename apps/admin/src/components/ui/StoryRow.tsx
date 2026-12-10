@@ -8,6 +8,7 @@ export function StoryRow({
   priority,
   labels = [],
   epic,
+  createdAt,
   right,
 }: {
   identifier: string;
@@ -16,6 +17,7 @@ export function StoryRow({
   priority?: number | null;
   labels?: string[];
   epic?: string | null;
+  createdAt?: string | null;
   right?: React.ReactNode;
 }) {
   return (
@@ -26,6 +28,9 @@ export function StoryRow({
         </p>
         {state && <p className="text-[11px] text-muted">{state}</p>}
         {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
+        {createdAt && (
+          <p className="text-[11px] text-muted">Created {new Date(createdAt).toLocaleString()}</p>
+        )}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-1 sm:justify-end">
         {priority !== null && priority !== undefined && (
