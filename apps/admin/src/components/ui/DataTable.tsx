@@ -147,14 +147,14 @@ export default function DataTable<T>({
             </select>
           </label>
           <button
-            className="rounded border border-border px-2 py-1 disabled:opacity-40"
+            className="rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40"
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={safePage === 0}
           >
             Previous
           </button>
           <button
-            className="rounded border border-border px-2 py-1 disabled:opacity-40"
+            className="rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40"
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
             disabled={safePage >= pageCount - 1}
           >
