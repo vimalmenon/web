@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Camera, ExternalLink, RefreshCw, Upload } from 'lucide-react';
-import { addScreenshot, listScreenshots, suggestScreenshot } from '../lib/helios';
+import {
+  addScreenshot,
+  createStory,
+  createStoryFromInput,
+  listScreenshots,
+  suggestScreenshot,
+} from '../lib/helios';
 import type { DesignSuggestResponse, ScreenshotRecord } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
 
@@ -18,6 +24,14 @@ const SEVERITY_TONE: Record<string, Tone> = {
   low: 'neutral',
 };
 
+const SEVERITY_PRIORITY: Record<string, number> = {
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+
+type SuggestionAction = 'creating' | 'created' | 'sending' | 'sent';
+
 export default function ScreenshotsPage() {
   const [items, setItems] = useState<ScreenshotRecord[]>([]);
   const [scene, setScene] = useState('');
@@ -32,6 +46,9 @@ export default function ScreenshotsPage() {
   const [saving, setSaving] = useState(false);
   const [suggesting, setSuggesting] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<Record<string, DesignSuggestResponse>>({});
+  const [suggestionActions, setSuggestionActions] = useState<
+    Partial<Record<string, SuggestionAction>>
+  >({});
   const [error, setError] = useState(false);
 
   const refresh = useCallback(
@@ -99,11 +116,63 @@ export default function ScreenshotsPage() {
     }
   };
 
+  const createSuggestionStory = async (
+    key: string,
+    title: string,
+    description: string,
+    severity: string,
+    component: string,
+    standard: string
+  ) => {
+    setSuggestionActions((current) => ({ ...current, [key]: 'creating' }));
+    setError(false);
+    const desc = [
+      `${description}\n\nSeverity: ${severity}`,
+      component && `Component: ${component}`,
+      standard && `Standard: ${standard}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await createStory(title, desc, SEVERITY_PRIORITY[severity]);
+      setSuggestionActions((current) => ({ ...current, [key]: 'created' }));
+    } catch {
+      setSuggestionActions((current) => ({ ...current, [key]: undefined }));
+      setError(true);
+    }
+  };
+
+  const sendSuggestionToPo = async (
+    key: string,
+    title: string,
+    description: string,
+    severity: string,
+    component: string,
+    standard: string
+  ) => {
+    setSuggestionActions((current) => ({ ...current, [key]: 'sending' }));
+    setError(false);
+    const input = [
+      `UX review: ${title} (${severity}) — ${description}`,
+      component && `Component: ${component}`,
+      standard && `Standard: ${standard}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await createStoryFromInput(input);
+      setSuggestionActions((current) => ({ ...current, [key]: 'sent' }));
+    } catch {
+      setSuggestionActions((current) => ({ ...current, [key]: undefined }));
+      setError(true);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title="Screenshots"
-        description="A library of page screenshots — upload an image or link a URL, tagged by scene and website."
+        title="UX Designer"
+        description="Upload a screen and get an AI design review; turn findings into stories."
       />
 
       {error && <ErrorNote>Could not reach the screenshots service.</ErrorNote>}
@@ -284,7 +353,7 @@ export default function ScreenshotsPage() {
                       onClick={() => void suggest(item.id)}
                       disabled={suggesting !== null}
                     >
-                      {suggesting === item.id ? 'Suggesting…' : 'Suggest'}
+                      {suggesting === item.id ? 'Reviewing…' : 'Review'}
                     </Button>
                   </div>
 
@@ -302,27 +371,77 @@ export default function ScreenshotsPage() {
 
                   {result && (
                     <div className="mt-3 space-y-2 border-t border-border pt-3">
-                      {result.suggestions.map((suggestion, index) => (
-                        <div
-                          key={`${suggestion.title}-${index}`}
-                          className="rounded border border-border bg-surface-muted/30 p-2"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-xs font-semibold text-foreground">
-                              {suggestion.title}
+                      {result.suggestions.map((suggestion, index) => {
+                        const key = `${item.id}-${index}`;
+                        const action = suggestionActions[key];
+                        const disabled = action !== undefined;
+
+                        return (
+                          <div
+                            key={`${suggestion.title}-${index}`}
+                            className="rounded border border-border bg-surface-muted/30 p-2"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-xs font-semibold text-foreground">
+                                {suggestion.title}
+                              </p>
+                              <Badge tone={SEVERITY_TONE[suggestion.severity] ?? 'neutral'}>
+                                {suggestion.severity}
+                              </Badge>
+                              {suggestion.component && (
+                                <span className="text-xs text-muted">{suggestion.component}</span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs leading-relaxed text-foreground">
+                              {suggestion.description}
                             </p>
-                            <Badge tone={SEVERITY_TONE[suggestion.severity] ?? 'neutral'}>
-                              {suggestion.severity}
-                            </Badge>
-                            {suggestion.component && (
-                              <span className="text-xs text-muted">{suggestion.component}</span>
-                            )}
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={disabled}
+                                onClick={() =>
+                                  void createSuggestionStory(
+                                    key,
+                                    suggestion.title,
+                                    suggestion.description,
+                                    suggestion.severity,
+                                    suggestion.component,
+                                    suggestion.standard
+                                  )
+                                }
+                              >
+                                {action === 'creating'
+                                  ? 'Creating…'
+                                  : action === 'created'
+                                    ? 'Created ✓'
+                                    : 'Create story'}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={disabled}
+                                onClick={() =>
+                                  void sendSuggestionToPo(
+                                    key,
+                                    suggestion.title,
+                                    suggestion.description,
+                                    suggestion.severity,
+                                    suggestion.component,
+                                    suggestion.standard
+                                  )
+                                }
+                              >
+                                {action === 'sending'
+                                  ? 'Sending…'
+                                  : action === 'sent'
+                                    ? 'Sent ✓'
+                                    : 'Send to PO'}
+                              </Button>
+                            </div>
                           </div>
-                          <p className="mt-1 text-xs leading-relaxed text-foreground">
-                            {suggestion.description}
-                          </p>
-                        </div>
-                      ))}
+                        );
+                      })}
                       {result.warnings.map((warning, index) => (
                         <p key={`${warning}-${index}`} className="text-xs text-muted">
                           {warning}
