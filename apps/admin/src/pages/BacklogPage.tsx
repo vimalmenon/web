@@ -314,6 +314,7 @@ export default function BacklogPage() {
                           <Button
                             variant="primary"
                             size="sm"
+                            className="w-full sm:w-auto"
                             onClick={() => void onPickStory(item.identifier)}
                             disabled={retiring === item.identifier || enhancing === item.identifier}
                           >
@@ -321,7 +322,7 @@ export default function BacklogPage() {
                           </Button>
                         </div>
                       )}
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                         <ClearableInput
                           value={enhanceInput}
                           onChange={setEnhanceInput}
@@ -332,6 +333,7 @@ export default function BacklogPage() {
                         <Button
                           variant="outline"
                           size="sm"
+                          className="w-full sm:w-auto"
                           onClick={() => void onEnhance(item.identifier)}
                           disabled={
                             done ||
@@ -346,6 +348,7 @@ export default function BacklogPage() {
                         <Button
                           variant="outline"
                           size="sm"
+                          className="w-full sm:w-auto"
                           onClick={() => void onCancelStory(item.identifier)}
                           disabled={
                             done || retiring === item.identifier || enhancing === item.identifier
@@ -356,7 +359,7 @@ export default function BacklogPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-danger"
+                          className="w-full text-danger sm:w-auto"
                           onClick={() => void onDeleteStory(item.identifier)}
                           disabled={retiring === item.identifier || enhancing === item.identifier}
                         >
