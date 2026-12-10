@@ -76,8 +76,7 @@ export function SuggestionTextarea({
 
   const selectSuggestion = (suggestion: string) => {
     justSelected.current = true;
-    const trimmed = value.trimEnd();
-    onChange(trimmed ? `${trimmed} ${suggestion}` : suggestion);
+    onChange(value + suggestion);
     setSuggestions([]);
     setLoading(false);
   };
