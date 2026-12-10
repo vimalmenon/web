@@ -36,7 +36,9 @@ export default function BacklogPage() {
   const [enhancing, setEnhancing] = useState<string | null>(null);
   const [retiring, setRetiring] = useState<string | null>(null);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
-  const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'todo' | 'done'>('active');
+  const [backlogFilter, setBacklogFilter] = useState<
+    'all' | 'active' | 'todo' | 'inprogress' | 'done'
+  >('active');
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -170,6 +172,7 @@ export default function BacklogPage() {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
     if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
+    if (backlogFilter === 'inprogress' && item.state !== 'In Progress') return false;
     if (backlogFilter === 'done' && !done) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     return true;
@@ -225,6 +228,17 @@ export default function BacklogPage() {
               }`}
             >
               Todo
+            </button>
+            <button
+              type="button"
+              onClick={() => setBacklogFilter('inprogress')}
+              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                backlogFilter === 'inprogress'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              In Progress
             </button>
             <button
               type="button"
@@ -362,7 +376,7 @@ export default function BacklogPage() {
                           <span className="text-xs text-muted">Saving…</span>
                         )}
                       </div>
-                      {item.state !== 'Todo' && !DONE_STATES.has(item.state ?? '') && (
+                      {item.state !== 'In Progress' && !DONE_STATES.has(item.state ?? '') && (
                         <div className="mt-3">
                           <Button
                             variant="primary"
