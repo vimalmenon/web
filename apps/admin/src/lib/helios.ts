@@ -243,6 +243,21 @@ export async function suggestImprovements(): Promise<{ improvements: Improvement
   return (await resp.json()) as { improvements: ImprovementItem[] };
 }
 
+export interface PoDigest {
+  next: string;
+  improvements: string;
+  drift: string;
+}
+
+export async function getPoDigest(): Promise<PoDigest> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/digest`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`PO digest failed: ${resp.status}`);
+  return (await resp.json()) as PoDigest;
+}
+
 /** Ask the AI product owner to propose a single new roadmap story. */
 export interface StoryDraft {
   title: string;

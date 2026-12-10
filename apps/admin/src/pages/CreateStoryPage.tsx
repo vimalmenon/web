@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Lightbulb, Sparkles, Target, TrendingUp, Wand2 } from 'lucide-react';
+import { Lightbulb, ScrollText, Sparkles, Target, TrendingUp, Wand2 } from 'lucide-react';
 import {
   createStory,
   createStoryFromInput,
   decide,
   decideNextStory,
   getFocus,
+  getPoDigest,
   setFocus,
   suggestFocus,
   suggestImprovements,
@@ -18,6 +19,7 @@ import type {
   FocusSuggestion,
   ImprovementItem,
   NextSuggestion,
+  PoDigest,
   StoryDraft,
 } from '../lib/helios';
 import {
@@ -41,6 +43,7 @@ export default function CreateStoryPage() {
   const [recommendation, setRecommendation] = useState('');
   const [picks, setPicks] = useState<NextSuggestion[]>([]);
   const [improvements, setImprovements] = useState<ImprovementItem[]>([]);
+  const [digest, setDigest] = useState<PoDigest | null>(null);
   const [decisions, setDecisions] = useState<
     Record<string, { decision: string; identifier: string | null }>
   >({});
@@ -51,6 +54,7 @@ export default function CreateStoryPage() {
   const [nextDeciding, setNextDeciding] = useState<string | null>(null);
   const [loadingNext, setLoadingNext] = useState(false);
   const [loadingImprovements, setLoadingImprovements] = useState(false);
+  const [loadingDigest, setLoadingDigest] = useState(false);
   const [ideaInput, setIdeaInput] = useState('');
   const [creating, setCreating] = useState(false);
   const [createdStory, setCreatedStory] = useState<CreatedStory | null>(null);
@@ -68,9 +72,24 @@ export default function CreateStoryPage() {
     }
   }, []);
 
+  const refreshNext = useCallback(async () => {
+    setLoadingNext(true);
+    setError(false);
+    try {
+      const result = await suggestNext();
+      setRecommendation(result.recommendation);
+      setPicks(result.backlog ?? []);
+    } catch {
+      setError(true);
+    } finally {
+      setLoadingNext(false);
+    }
+  }, []);
+
   useEffect(() => {
     void refreshFocus();
-  }, [refreshFocus]);
+    void refreshNext();
+  }, [refreshFocus, refreshNext]);
 
   const applyFocus = async (value: string) => {
     setSettingFocus(true);
@@ -105,17 +124,7 @@ export default function CreateStoryPage() {
   };
 
   const onSuggestNext = async () => {
-    setLoadingNext(true);
-    setError(false);
-    try {
-      const result = await suggestNext();
-      setRecommendation(result.recommendation);
-      setPicks(result.backlog ?? []);
-    } catch {
-      setError(true);
-    } finally {
-      setLoadingNext(false);
-    }
+    await refreshNext();
   };
 
   const onSuggestImprovements = async () => {
@@ -127,6 +136,18 @@ export default function CreateStoryPage() {
       setError(true);
     } finally {
       setLoadingImprovements(false);
+    }
+  };
+
+  const onRunDigest = async () => {
+    setLoadingDigest(true);
+    setError(false);
+    try {
+      setDigest(await getPoDigest());
+    } catch {
+      setError(true);
+    } finally {
+      setLoadingDigest(false);
     }
   };
 
@@ -342,6 +363,10 @@ export default function CreateStoryPage() {
           <Lightbulb aria-hidden className="h-4 w-4" />
           {loadingImprovements ? 'Thinking…' : 'Propose improvements'}
         </Button>
+        <Button variant="outline" onClick={() => void onRunDigest()} disabled={loadingDigest}>
+          <ScrollText aria-hidden className="h-4 w-4" />
+          {loadingDigest ? 'Digesting…' : 'Run digest'}
+        </Button>
         <Button variant="outline" onClick={() => void onSuggestStory()} disabled={loadingStory}>
           <Wand2 aria-hidden className="h-4 w-4" />
           {loadingStory ? 'Thinking…' : 'Propose Story'}
@@ -352,7 +377,7 @@ export default function CreateStoryPage() {
         <Card className="mt-6">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <TrendingUp aria-hidden className="h-4 w-4 text-primary" />
-            What&apos;s next
+            What to focus next
           </h3>
           {loadingNext ? (
             <Skeleton rows={2} />
@@ -494,6 +519,45 @@ export default function CreateStoryPage() {
               })}
             </ul>
           )}
+        </Card>
+      )}
+
+      {(digest || loadingDigest) && (
+        <Card className="mt-6">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <ScrollText aria-hidden className="h-4 w-4 text-primary" />
+            Digest
+          </h3>
+          {loadingDigest && !digest ? (
+            <Skeleton rows={4} />
+          ) : digest ? (
+            <div className="mt-3 space-y-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  What&apos;s next
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  {digest.next}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Proposed improvements
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  {digest.improvements}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Wiki drift
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  {digest.drift}
+                </p>
+              </div>
+            </div>
+          ) : null}
         </Card>
       )}
 
