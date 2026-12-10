@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, RefreshCw, Wand2 } from 'lucide-react';
 import {
+  archiveStory,
   cancelStory,
   deleteStory,
   enhanceStory,
@@ -41,6 +42,7 @@ export default function BacklogPage() {
   >('active');
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
+  const [view, setView] = useState<'list' | 'board'>('list');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
@@ -96,6 +98,20 @@ export default function BacklogPage() {
     setError(false);
     try {
       await deleteStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onArchiveStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await archiveStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
     } catch {
@@ -282,10 +298,220 @@ export default function BacklogPage() {
           <span className="text-xs text-muted">
             {filteredBacklog.length} of {backlog.length}
           </span>
+          <div className="ml-auto flex gap-1 rounded-card border border-border bg-surface p-1">
+            {(['list', 'board'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setView(option)}
+                className={`rounded px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
+                  view === option
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted hover:text-foreground'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
         </div>
 
         {loadingBacklog ? (
           <Skeleton rows={6} />
+        ) : view === 'board' ? (
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                name: 'Backlog',
+                matches: (item: BacklogItem) => item.state === 'Backlog' || item.state === 'Todo',
+              },
+              {
+                name: 'In Progress',
+                matches: (item: BacklogItem) => item.state === 'In Progress',
+              },
+              {
+                name: 'Done',
+                matches: (item: BacklogItem) => DONE_STATES.has(item.state ?? ''),
+              },
+            ].map((column) => {
+              const stories = filteredBacklog.filter(column.matches);
+              return (
+                <section
+                  key={column.name}
+                  className="rounded-card border border-border bg-surface p-3"
+                >
+                  <h4 className="mb-3 text-sm font-semibold text-foreground">
+                    {column.name} <span className="text-muted">({stories.length})</span>
+                  </h4>
+                  {stories.length === 0 ? (
+                    <p className="py-2 text-sm text-muted">Empty</p>
+                  ) : (
+                    <ul className="space-y-1">
+                      {stories.map((item) => {
+                        const expanded = expandedId === item.identifier;
+                        const done = DONE_STATES.has(item.state ?? '');
+                        return (
+                          <li
+                            key={item.identifier}
+                            className="rounded border border-border bg-surface-muted px-3 py-2"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                              className="flex w-full flex-col gap-2 text-left"
+                            >
+                              <StoryRow
+                                identifier={item.identifier}
+                                title={item.title}
+                                state={item.state}
+                                priority={item.priority}
+                                labels={item.labels}
+                              />
+                            </button>
+                            {expanded && (
+                              <div className="mt-3 border-t border-border pt-3">
+                                {item.description ? (
+                                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+                                    {item.description}
+                                  </p>
+                                ) : (
+                                  <p className="text-sm text-muted">No description.</p>
+                                )}
+                                {(item.parent || item.url) && (
+                                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                                    {item.parent && <span>Epic: {item.parent}</span>}
+                                    {item.url && (
+                                      <a
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="text-primary hover:underline"
+                                      >
+                                        Open story
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
+                                <div className="mt-3 flex items-center gap-2">
+                                  <label
+                                    htmlFor={`priority-${item.identifier}`}
+                                    className="text-xs font-medium text-muted"
+                                  >
+                                    Priority
+                                  </label>
+                                  <select
+                                    id={`priority-${item.identifier}`}
+                                    value={item.priority ?? 0}
+                                    onChange={(event) =>
+                                      void onPriorityChange(
+                                        item.identifier,
+                                        Number(event.target.value)
+                                      )
+                                    }
+                                    disabled={done || updatingPriority === item.identifier}
+                                    className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
+                                  >
+                                    <option value={0}>None</option>
+                                    <option value={1}>Urgent</option>
+                                    <option value={2}>High</option>
+                                    <option value={3}>Medium</option>
+                                    <option value={4}>Low</option>
+                                  </select>
+                                  {updatingPriority === item.identifier && (
+                                    <span className="text-xs text-muted">Saving…</span>
+                                  )}
+                                </div>
+                                {item.state !== 'In Progress' && !done && (
+                                  <div className="mt-3">
+                                    <Button
+                                      variant="primary"
+                                      size="sm"
+                                      className="w-full sm:w-auto"
+                                      onClick={() => void onPickStory(item.identifier)}
+                                      disabled={
+                                        retiring === item.identifier ||
+                                        enhancing === item.identifier
+                                      }
+                                    >
+                                      {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+                                    </Button>
+                                  </div>
+                                )}
+                                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                  <ClearableInput
+                                    value={enhanceInput}
+                                    onChange={setEnhanceInput}
+                                    placeholder="Enhance this story (e.g. add acceptance criteria)"
+                                    className="px-3 py-2"
+                                    disabled={done}
+                                  />
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-full sm:w-auto"
+                                    onClick={() => void onEnhance(item.identifier)}
+                                    disabled={
+                                      done ||
+                                      enhancing === item.identifier ||
+                                      retiring === item.identifier ||
+                                      !enhanceInput.trim()
+                                    }
+                                  >
+                                    <Wand2 aria-hidden className="h-3.5 w-3.5" />
+                                    {enhancing === item.identifier ? '…' : 'Enhance'}
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-full sm:w-auto"
+                                    onClick={() => void onCancelStory(item.identifier)}
+                                    disabled={
+                                      done ||
+                                      retiring === item.identifier ||
+                                      enhancing === item.identifier
+                                    }
+                                  >
+                                    {retiring === item.identifier
+                                      ? 'Canceling…'
+                                      : 'No longer required'}
+                                  </Button>
+                                  {!done && (
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="w-full sm:w-auto"
+                                      onClick={() => void onArchiveStory(item.identifier)}
+                                      disabled={
+                                        retiring === item.identifier ||
+                                        enhancing === item.identifier
+                                      }
+                                    >
+                                      {retiring === item.identifier ? 'Archiving…' : 'Archive'}
+                                    </Button>
+                                  )}
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="w-full text-danger sm:w-auto"
+                                    onClick={() => void onDeleteStory(item.identifier)}
+                                    disabled={
+                                      retiring === item.identifier || enhancing === item.identifier
+                                    }
+                                  >
+                                    {retiring === item.identifier ? 'Deleting…' : 'Delete'}
+                                  </Button>
+                                </div>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
         ) : filteredBacklog.length === 0 ? (
           <EmptyNote>No backlog items.</EmptyNote>
         ) : (
@@ -423,6 +649,17 @@ export default function BacklogPage() {
                         >
                           {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
                         </Button>
+                        {!done && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            onClick={() => void onArchiveStory(item.identifier)}
+                            disabled={retiring === item.identifier || enhancing === item.identifier}
+                          >
+                            {retiring === item.identifier ? 'Archiving…' : 'Archive'}
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="sm"

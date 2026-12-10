@@ -63,6 +63,7 @@ export default function CreateStoryPage() {
   const [suggestedStory, setSuggestedStory] = useState<StoryDraft | null>(null);
   const [loadingStory, setLoadingStory] = useState(false);
   const [addingStory, setAddingStory] = useState(false);
+  const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [error, setError] = useState(false);
 
@@ -175,10 +176,12 @@ export default function CreateStoryPage() {
       const created = await createStory(
         suggestedStory.title,
         suggestedStory.description,
-        suggestedStory.priority ?? undefined
+        suggestedStory.priority ?? undefined,
+        acceptanceCriteria.trim()
       );
       setAddedStory({ identifier: created.identifier, title: suggestedStory.title });
       setSuggestedStory(null);
+      setAcceptanceCriteria('');
     } catch {
       setError(true);
     } finally {
@@ -591,6 +594,20 @@ export default function CreateStoryPage() {
                   {suggestedStory.description}
                 </p>
               )}
+              <label
+                htmlFor="acceptance-criteria"
+                className="mt-3 block text-xs font-medium text-muted"
+              >
+                Acceptance criteria (optional)
+              </label>
+              <textarea
+                id="acceptance-criteria"
+                value={acceptanceCriteria}
+                onChange={(event) => setAcceptanceCriteria(event.target.value)}
+                placeholder="What must be true for this story to be complete?"
+                rows={3}
+                className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
               <div className="mt-3 flex gap-2">
                 <Button
                   variant="primary"
