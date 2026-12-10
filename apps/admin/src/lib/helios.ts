@@ -116,6 +116,7 @@ export interface BacklogItem {
   parent: string | null;
   url: string | null;
   description: string | null;
+  created_at?: string | null;
   labels: string[];
 }
 

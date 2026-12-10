@@ -226,9 +226,10 @@ export default function BacklogPage() {
         ) : (
           <p className="text-sm text-muted">No description.</p>
         )}
-        {(item.parent || item.url) && (
+        {(item.parent || item.url || item.created_at) && (
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {item.parent && <span>Epic: {item.parent}</span>}
+            {item.created_at && <span>Created: {new Date(item.created_at).toLocaleString()}</span>}
             {item.url && (
               <a
                 href={item.url}
@@ -503,6 +504,7 @@ export default function BacklogPage() {
                                 state={item.state}
                                 priority={item.priority}
                                 labels={item.labels}
+                                createdAt={item.created_at}
                               />
                             </button>
                             {expanded && renderExpandedStory(item)}
@@ -546,6 +548,7 @@ export default function BacklogPage() {
                               state={item.state}
                               priority={item.priority}
                               labels={item.labels}
+                              createdAt={item.created_at}
                             />
                             <span className="text-xs text-muted">
                               Assignee: {item.assignee ?? 'Unassigned'}
@@ -598,6 +601,7 @@ export default function BacklogPage() {
                       state={item.state}
                       priority={item.priority}
                       labels={item.labels}
+                      createdAt={item.created_at}
                     />
                   </button>
                   {expanded && renderExpandedStory(item)}
