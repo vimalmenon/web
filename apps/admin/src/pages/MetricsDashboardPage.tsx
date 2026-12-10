@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { getServiceMetrics } from '../lib/helios';
+import { Badge } from '../components/ui';
+import { freshness, getServiceMetrics } from '../lib/helios';
 import type { MetricSeries, ServiceMetrics } from '../lib/helios';
 
 const SERVICES = [
@@ -149,20 +150,31 @@ export default function MetricsDashboardPage() {
 
       {data && (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {data.metrics.map((series) => (
-            <div key={series.key} className="rounded-card border border-border bg-surface p-4">
-              <div className="flex items-baseline justify-between">
-                <h3 className="text-sm font-semibold">{series.label}</h3>
-                <span className="font-mono text-sm text-primary">{current(series)}</span>
+          {data.metrics.map((series) => {
+            const last = series.values[series.values.length - 1];
+            const f = last ? freshness(last.ts * 1000) : null;
+
+            return (
+              <div key={series.key} className="rounded-card border border-border bg-surface p-4">
+                <div className="flex items-baseline justify-between">
+                  <h3 className="text-sm font-semibold">{series.label}</h3>
+                  <span className="font-mono text-sm text-primary">{current(series)}</span>
+                </div>
+                <div className="mt-3">
+                  <Sparkline series={series} />
+                </div>
+                <p className="mt-1 text-[11px] text-muted">
+                  {series.values.length} points · {series.unit}
+                  {f && (
+                    <>
+                      {' · '}updated {f.label}
+                      {f.stale && <Badge tone="warning">stale</Badge>}
+                    </>
+                  )}
+                </p>
               </div>
-              <div className="mt-3">
-                <Sparkline series={series} />
-              </div>
-              <p className="mt-1 text-[11px] text-muted">
-                {series.values.length} points · {series.unit}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

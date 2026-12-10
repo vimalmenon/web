@@ -33,6 +33,7 @@ export default function LogExplorerPage() {
   const [since, setSince] = useState(60);
   const [entries, setEntries] = useState<LogEntry[] | null>(null);
   const [query, setQuery] = useState('');
+  const [queriedAt, setQueriedAt] = useState<Date | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(false);
   const [aiAnswer, setAiAnswer] = useState<string | null>(null);
@@ -50,6 +51,7 @@ export default function LogExplorerPage() {
       });
       setEntries(result.entries);
       setQuery(result.query);
+      setQueriedAt(new Date());
     } catch {
       setError(true);
       setEntries(null);
@@ -167,6 +169,7 @@ export default function LogExplorerPage() {
         <div className="mt-4">
           <p className="text-xs text-muted">
             {entries.length} line{entries.length === 1 ? '' : 's'}
+            {queriedAt && <> · queried at {queriedAt.toLocaleTimeString()}</>}
             {query && (
               <code className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 font-mono">{query}</code>
             )}
