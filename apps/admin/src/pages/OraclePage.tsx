@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Brain, History, Scale, Sparkles, Trash2 } from 'lucide-react';
+import { Brain, History, Lightbulb, Scale, Sparkles, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
 import {
+  approveProposal,
   deleteGuideline,
   flagDecision,
   getOracleFocus,
   listDecisions,
   listGuidelines,
+  listProposals,
+  proposeImprovements,
   queryOracle,
+  rejectProposal,
   upsertGuideline,
 } from '../lib/oracle';
-import type { Guideline, OracleDecision, OracleFocus } from '../lib/oracle';
+import type { Guideline, OracleDecision, OracleFocus, Proposal } from '../lib/oracle';
 
 const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
@@ -21,12 +25,16 @@ export default function OraclePage() {
   const [focus, setFocus] = useState<OracleFocus | null>(null);
   const [guidelines, setGuidelines] = useState<Guideline[]>([]);
   const [decisions, setDecisions] = useState<OracleDecision[]>([]);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [category, setCategory] = useState('');
   const [priority, setPriority] = useState('0');
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [savingGuideline, setSavingGuideline] = useState(false);
+  const [proposingImprovements, setProposingImprovements] = useState(false);
+  const [processingProposal, setProcessingProposal] = useState<string | null>(null);
+  const [suggestionNote, setSuggestionNote] = useState('');
   const [error, setError] = useState('');
 
   const refresh = async () => {
@@ -36,8 +44,11 @@ export default function OraclePage() {
   };
 
   useEffect(() => {
-    void Promise.all([refresh(), getOracleFocus()])
-      .then(([, nextFocus]) => setFocus(nextFocus))
+    void Promise.all([refresh(), getOracleFocus(), listProposals()])
+      .then(([, nextFocus, nextProposals]) => {
+        setFocus(nextFocus);
+        setProposals(nextProposals);
+      })
       .catch(() => setError('Could not load Oracle data.'));
   }, []);
 
@@ -100,6 +111,45 @@ export default function OraclePage() {
       setError('Could not update the decision review.');
     }
   };
+
+  const suggestImprovements = async () => {
+    if (proposingImprovements) return;
+
+    setProposingImprovements(true);
+    setSuggestionNote('');
+    setError('');
+    try {
+      const suggested = await proposeImprovements();
+      setProposals(await listProposals());
+      setSuggestionNote(`${suggested.length} proposals suggested`);
+    } catch {
+      setError('Could not propose improvements.');
+    } finally {
+      setProposingImprovements(false);
+    }
+  };
+
+  const reviewProposal = async (id: string, approve: boolean) => {
+    if (processingProposal) return;
+
+    setProcessingProposal(id);
+    setError('');
+    try {
+      if (approve) {
+        await approveProposal(id);
+      } else {
+        await rejectProposal(id);
+      }
+      setProposals(await listProposals());
+    } catch {
+      setError(`Could not ${approve ? 'approve' : 'reject'} the proposal.`);
+    } finally {
+      setProcessingProposal(null);
+    }
+  };
+
+  const pendingProposals = proposals.filter((proposal) => proposal.status === 'pending');
+  const processedProposals = proposals.filter((proposal) => proposal.status !== 'pending');
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -310,6 +360,71 @@ export default function OraclePage() {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        </Card>
+
+        <Card as="section">
+          <div className="flex items-center gap-2">
+            <Lightbulb aria-hidden className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Self-improvement</h3>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              variant="primary"
+              onClick={() => void suggestImprovements()}
+              disabled={proposingImprovements}
+            >
+              <Lightbulb aria-hidden className="h-4 w-4" />
+              {proposingImprovements ? 'Proposing…' : 'Propose improvements'}
+            </Button>
+            {suggestionNote && <span className="text-sm text-muted">{suggestionNote}</span>}
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {proposals.length === 0 ? (
+              <EmptyNote>No proposals yet.</EmptyNote>
+            ) : (
+              <>
+                {pendingProposals.map((proposal) => (
+                  <div key={proposal.id} className="rounded-lg border border-border p-3">
+                    <p className="font-semibold">{proposal.title}</p>
+                    <p className="mt-1 text-sm text-muted">{proposal.content}</p>
+                    <p className="mt-2 text-xs text-muted">
+                      {proposal.category || 'Uncategorized'} · Priority {proposal.priority}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={processingProposal !== null}
+                        onClick={() => void reviewProposal(proposal.id, true)}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={processingProposal !== null}
+                        onClick={() => void reviewProposal(proposal.id, false)}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+
+                {processedProposals.length > 0 && (
+                  <div className="space-y-1 text-sm text-muted">
+                    {processedProposals.map((proposal) => (
+                      <p key={proposal.id}>
+                        {proposal.title} · {proposal.status}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </Card>

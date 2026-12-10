@@ -27,6 +27,17 @@ export interface OracleFocus {
   recent_decisions: OracleDecision[];
 }
 
+export interface Proposal {
+  id: string;
+  type: string;
+  title: string;
+  content: string;
+  category: string;
+  priority: number;
+  status: string;
+  created_at: string;
+}
+
 export async function getOracleFocus(): Promise<OracleFocus> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus`, {
     headers: await apiHeaders(),
@@ -102,4 +113,40 @@ export async function flagDecision(
   );
   if (!resp.ok) throw new Error(`Failed to flag decision: ${resp.status}`);
   return (await resp.json()) as OracleDecision;
+}
+
+export async function proposeImprovements(): Promise<Proposal[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/improve`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to propose improvements: ${resp.status}`);
+  return (await resp.json()) as Proposal[];
+}
+
+export async function listProposals(): Promise<Proposal[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/proposals`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load proposals: ${resp.status}`);
+  const data = (await resp.json()) as { items: Proposal[] };
+  return data.items;
+}
+
+export async function approveProposal(id: string): Promise<Proposal> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/proposals/${id}/approve`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to approve proposal: ${resp.status}`);
+  return (await resp.json()) as Proposal;
+}
+
+export async function rejectProposal(id: string): Promise<Proposal> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/proposals/${id}/reject`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to reject proposal: ${resp.status}`);
+  return (await resp.json()) as Proposal;
 }
