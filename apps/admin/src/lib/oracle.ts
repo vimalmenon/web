@@ -92,30 +92,6 @@ export async function queryOracle(question: string): Promise<OracleDecision> {
   return result.decision;
 }
 
-export async function listDecisions(): Promise<OracleDecision[]> {
-  const resp = await fetch(`${API_BASE}/api/v1/oracle/decisions`, {
-    headers: await apiHeaders(),
-  });
-  if (!resp.ok) throw new Error(`Failed to load decisions: ${resp.status}`);
-  return (await resp.json()) as OracleDecision[];
-}
-
-export async function flagDecision(
-  id: string,
-  correct: boolean,
-  note?: string
-): Promise<OracleDecision> {
-  const resp = await fetch(
-    `${API_BASE}/api/v1/oracle/decisions/${id}/feedback?correct=${correct}&note=${encodeURIComponent(note ?? '')}`,
-    {
-      method: 'POST',
-      headers: await apiHeaders(),
-    }
-  );
-  if (!resp.ok) throw new Error(`Failed to flag decision: ${resp.status}`);
-  return (await resp.json()) as OracleDecision;
-}
-
 export async function proposeImprovements(): Promise<Proposal[]> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/improve`, {
     method: 'POST',

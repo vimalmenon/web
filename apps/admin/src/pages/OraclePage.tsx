@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Brain, History, Lightbulb, Scale, Sparkles, Trash2 } from 'lucide-react';
+import { Brain, Lightbulb, Scale, Sparkles, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
 import {
   approveProposal,
   deleteGuideline,
-  flagDecision,
   getOracleFocus,
-  listDecisions,
   listGuidelines,
   listProposals,
   proposeImprovements,
@@ -24,7 +22,6 @@ export default function OraclePage() {
   const [decision, setDecision] = useState<OracleDecision | null>(null);
   const [focus, setFocus] = useState<OracleFocus | null>(null);
   const [guidelines, setGuidelines] = useState<Guideline[]>([]);
-  const [decisions, setDecisions] = useState<OracleDecision[]>([]);
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -38,9 +35,7 @@ export default function OraclePage() {
   const [error, setError] = useState('');
 
   const refresh = async () => {
-    const [nextGuidelines, nextDecisions] = await Promise.all([listGuidelines(), listDecisions()]);
-    setGuidelines(nextGuidelines);
-    setDecisions(nextDecisions);
+    setGuidelines(await listGuidelines());
   };
 
   useEffect(() => {
@@ -99,16 +94,6 @@ export default function OraclePage() {
       setGuidelines(await listGuidelines());
     } catch {
       setError('Could not delete the guideline.');
-    }
-  };
-
-  const reviewDecision = async (id: string, correct: boolean) => {
-    setError('');
-    try {
-      await flagDecision(id, correct);
-      setDecisions(await listDecisions());
-    } catch {
-      setError('Could not update the decision review.');
     }
   };
 
@@ -318,57 +303,6 @@ export default function OraclePage() {
                   >
                     <Trash2 aria-hidden className="h-4 w-4" />
                   </Button>
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <History aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Decision history</h3>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {decisions.length === 0 ? (
-              <EmptyNote>No decisions yet.</EmptyNote>
-            ) : (
-              decisions.map((item) => (
-                <div key={item.id} className="rounded-lg border border-border p-3">
-                  <p className="text-sm text-muted">{item.question}</p>
-                  <p className="mt-2 font-semibold">{item.decision}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Badge
-                      tone={
-                        item.correct === true
-                          ? 'success'
-                          : item.correct === false
-                            ? 'danger'
-                            : 'neutral'
-                      }
-                    >
-                      {item.correct === true
-                        ? 'correct'
-                        : item.correct === false
-                          ? 'incorrect'
-                          : 'unreviewed'}
-                    </Badge>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void reviewDecision(item.id, true)}
-                    >
-                      Correct
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void reviewDecision(item.id, false)}
-                    >
-                      Incorrect
-                    </Button>
-                  </div>
                 </div>
               ))
             )}
