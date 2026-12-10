@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 
+export { StoryRow } from './StoryRow';
 export { SuggestionTextarea } from './SuggestionTextarea';
 
 /** Small shared pieces so seven pages do not each invent their own chip and card. */

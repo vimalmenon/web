@@ -30,6 +30,7 @@ import {
   ErrorNote,
   PageHeader,
   Skeleton,
+  StoryRow,
   SuggestionTextarea,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
@@ -395,41 +396,38 @@ export default function CreateStoryPage() {
                     key={item.identifier}
                     className="flex items-center justify-between rounded border border-border bg-surface-muted px-3 py-2"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-foreground">
-                        {item.identifier} — {item.title}
-                      </p>
-                      {item.epic && <p className="text-[11px] text-muted">epic {item.epic}</p>}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Badge tone={PRIORITY_TONE[item.priority ?? 4] ?? 'neutral'}>
-                        {priorityLabel(item.priority)}
-                      </Badge>
-                      {decision ? (
-                        <Badge tone={decision.decision === 'pick' ? 'success' : 'warning'}>
-                          {decision.decision === 'pick' ? '✓ Picked' : '⏸ Later'}
-                        </Badge>
-                      ) : (
-                        <>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => void onNextDecide(item, 'pick')}
-                            disabled={nextDeciding === item.identifier}
-                          >
-                            {nextDeciding === item.identifier ? '…' : 'Pick this now'}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void onNextDecide(item, 'later')}
-                            disabled={nextDeciding === item.identifier}
-                          >
-                            For later
-                          </Button>
-                        </>
-                      )}
-                    </div>
+                    <StoryRow
+                      identifier={item.identifier}
+                      title={item.title}
+                      priority={item.priority}
+                      epic={item.epic}
+                      right={
+                        decision ? (
+                          <Badge tone={decision.decision === 'pick' ? 'success' : 'warning'}>
+                            {decision.decision === 'pick' ? '✓ Picked' : '⏸ Later'}
+                          </Badge>
+                        ) : (
+                          <>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => void onNextDecide(item, 'pick')}
+                              disabled={nextDeciding === item.identifier}
+                            >
+                              {nextDeciding === item.identifier ? '…' : 'Pick this now'}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => void onNextDecide(item, 'later')}
+                              disabled={nextDeciding === item.identifier}
+                            >
+                              For later
+                            </Button>
+                          </>
+                        )
+                      }
+                    />
                   </li>
                 );
               })}

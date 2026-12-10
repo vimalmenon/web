@@ -10,3 +10,20 @@ export function priorityLabel(p: number | null): string {
 }
 
 export const DONE_STATES = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']);
+
+export const STORY_LABELS = new Set([
+  'UI',
+  'Infra',
+  'Backend',
+  'Features',
+  'admin.completeautomate.com',
+  'completeautomate.com',
+  'hestia-api',
+]);
+
+export const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' | 'primary'> = {
+  UI: 'info',
+  Infra: 'warning',
+  Backend: 'success',
+  Features: 'primary',
+};
