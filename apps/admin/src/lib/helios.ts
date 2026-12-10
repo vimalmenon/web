@@ -818,6 +818,12 @@ export function formatTime(iso: string): string {
   return d.toLocaleDateString();
 }
 
+/** Compute a freshness label + staleness flag from a timestamp (ms since epoch). */
+export function freshness(ms: number, staleAfterMin = 10): { label: string; stale: boolean } {
+  const ageMin = Math.max(0, (Date.now() - ms) / 60000);
+  return { label: formatTime(new Date(ms).toISOString()), stale: ageMin > staleAfterMin };
+}
+
 export function formatDate(iso: string): string {
   const d = new Date(iso);
   const month = d.toLocaleString('en-US', { month: 'short' });

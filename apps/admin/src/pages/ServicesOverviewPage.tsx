@@ -13,7 +13,8 @@ import {
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { API_BASE, apiHeaders, getServiceHistory } from '../lib/helios';
+import { Badge } from '../components/ui';
+import { API_BASE, apiHeaders, freshness, getServiceHistory } from '../lib/helios';
 import type { ServiceHistory } from '../lib/helios';
 
 interface ServiceInfo {
@@ -347,6 +348,7 @@ export default function ServicesOverviewPage() {
             {(() => {
               const h = healthFor(name);
               if (!h) return null;
+              const f = freshness(new Date(h.checked_at).getTime());
               return (
                 <p className="mt-2 text-xs text-muted">
                   <span className="font-medium capitalize">{h.status}</span>
@@ -357,7 +359,8 @@ export default function ServicesOverviewPage() {
                       · <span className="font-mono">{shortVersion(h.version)}</span>
                     </span>
                   )}
-                  <span> · {new Date(h.checked_at).toLocaleTimeString()}</span>
+                  <span title={new Date(h.checked_at).toLocaleString()}> · updated {f.label}</span>
+                  {f.stale && <Badge tone="warning">stale</Badge>}
                   {h.error && <span className="text-danger"> · {h.error}</span>}
                 </p>
               );
