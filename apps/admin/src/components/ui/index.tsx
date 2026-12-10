@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 export { PONav } from './PONav';
 export { StoryRow } from './StoryRow';
 export { SuggestionTextarea } from './SuggestionTextarea';
+export { TabLinks, Tabs } from './Tabs';
+export type { TabLinkOption, TabOption } from './Tabs';
 
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
