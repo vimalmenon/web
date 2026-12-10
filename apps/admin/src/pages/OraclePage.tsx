@@ -222,8 +222,19 @@ export default function OraclePage() {
 
           {decision && (
             <div className="mt-5 border-t border-border pt-5">
-              <p className="text-sm font-semibold">{decision.decision}</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{decision.rationale}</p>
+              {decision.clarifying_question ? (
+                <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
+                  <span className="font-semibold">The Oracle needs clarification:</span>{' '}
+                  {decision.clarifying_question}
+                </p>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold">{decision.decision}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
+                    {decision.rationale}
+                  </p>
+                </>
+              )}
               {decision.guidelines_used.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {decision.guidelines_used.map((id) => (
