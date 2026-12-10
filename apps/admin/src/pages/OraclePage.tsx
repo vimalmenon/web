@@ -19,6 +19,7 @@ const inputClass =
 
 export default function OraclePage() {
   const [question, setQuestion] = useState('');
+  const [clarification, setClarification] = useState('');
   const [decision, setDecision] = useState<OracleDecision | null>(null);
   const [focus, setFocus] = useState<OracleFocus | null>(null);
   const [guidelines, setGuidelines] = useState<Guideline[]>([]);
@@ -55,6 +56,22 @@ export default function OraclePage() {
     setError('');
     try {
       setDecision(await queryOracle(value));
+    } catch {
+      setError('Could not query the Oracle.');
+    } finally {
+      setLoadingQuestion(false);
+    }
+  };
+
+  const submitClarification = async () => {
+    const value = clarification.trim();
+    if (!value || loadingQuestion) return;
+
+    setLoadingQuestion(true);
+    setError('');
+    try {
+      setDecision(await queryOracle(`${question.trim()}\n\nClarification: ${value}`));
+      setClarification('');
     } catch {
       setError('Could not query the Oracle.');
     } finally {
@@ -208,10 +225,36 @@ export default function OraclePage() {
           {decision && (
             <div className="mt-5 border-t border-border pt-5">
               {decision.clarifying_question ? (
-                <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
-                  <span className="font-semibold">The Oracle needs clarification:</span>{' '}
-                  {decision.clarifying_question}
-                </p>
+                <div className="space-y-3">
+                  <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
+                    <span className="font-semibold">The Oracle needs clarification:</span>{' '}
+                    {decision.clarifying_question}
+                  </p>
+                  <form
+                    className="space-y-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void submitClarification();
+                    }}
+                  >
+                    <textarea
+                      value={clarification}
+                      onChange={(event) => setClarification(event.target.value)}
+                      placeholder="Explain in simple text…"
+                      aria-label="Clarification"
+                      rows={3}
+                      className={inputClass}
+                    />
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={loadingQuestion || !clarification.trim()}
+                    >
+                      <Sparkles aria-hidden className="h-4 w-4" />
+                      {loadingQuestion ? 'Thinking…' : 'Answer'}
+                    </Button>
+                  </form>
+                </div>
               ) : (
                 <>
                   <p className="text-sm font-semibold">{decision.decision}</p>
