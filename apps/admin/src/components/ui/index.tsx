@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 
+export { PONav } from './PONav';
 export { StoryRow } from './StoryRow';
 export { SuggestionTextarea } from './SuggestionTextarea';
 
