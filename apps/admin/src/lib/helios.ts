@@ -112,6 +112,7 @@ export interface BacklogItem {
   title: string;
   state: string | null;
   priority: number | null;
+  assignee: string | null;
   parent: string | null;
   url: string | null;
   description: string | null;
