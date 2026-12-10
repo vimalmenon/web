@@ -114,7 +114,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-3 border-b border-border bg-surface px-4">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur">
           <button
             className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
             onClick={() => setOpen(true)}
