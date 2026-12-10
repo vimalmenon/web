@@ -15,6 +15,7 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  PONav,
   Skeleton,
   StoryRow,
 } from '../components/ui';
@@ -139,6 +140,7 @@ export default function BacklogPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
+      <PONav />
       <PageHeader
         title="Backlog"
         description="Review, prioritize, enhance, and manage product-owner stories."

@@ -8,6 +8,7 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  PONav,
   Skeleton,
   StoryRow,
 } from '../components/ui';
@@ -47,6 +48,7 @@ export default function RoadmapPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
+      <PONav />
       <PageHeader title="Roadmap" description="Review the product roadmap grouped by epic." />
 
       {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}

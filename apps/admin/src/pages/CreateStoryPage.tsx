@@ -29,6 +29,7 @@ import {
   ClearableInput,
   ErrorNote,
   PageHeader,
+  PONav,
   Skeleton,
   StoryRow,
   SuggestionTextarea,
@@ -234,6 +235,7 @@ export default function CreateStoryPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
+      <PONav />
       <PageHeader
         title="Create Story"
         description="Create stories and ask the AI product owner what to build or improve next."
