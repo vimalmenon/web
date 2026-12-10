@@ -115,6 +115,7 @@ export interface BacklogItem {
   parent: string | null;
   url: string | null;
   description: string | null;
+  labels: string[];
 }
 
 export interface NextSuggestion {
@@ -137,6 +138,8 @@ export interface RoadmapStory {
   title: string;
   priority: number | null;
   state: string | null;
+  labels: string[];
+  description: string | null;
 }
 
 /** One epic in the roadmap, with its stories. */

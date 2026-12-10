@@ -1,9 +1,59 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Map, RefreshCw } from 'lucide-react';
 import { getRoadmap, syncRoadmap } from '../lib/helios';
-import type { Roadmap } from '../lib/helios';
+import type { Roadmap, RoadmapStory } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
+
+const STORY_LABELS = new Set([
+  'UI',
+  'Infra',
+  'Backend',
+  'Features',
+  'admin.completeautomate.com',
+  'completeautomate.com',
+  'hestia-api',
+]);
+
+const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' | 'primary'> = {
+  UI: 'info',
+  Infra: 'warning',
+  Backend: 'success',
+  Features: 'primary',
+};
+
+function StoryRow({ story }: { story: RoadmapStory }) {
+  const labels = (story.labels ?? []).filter((label) => STORY_LABELS.has(label));
+
+  return (
+    <li className="space-y-1 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium text-foreground">{story.identifier}</span>
+        <span className="min-w-0 truncate text-foreground">{story.title}</span>
+        {story.priority !== null && (
+          <Badge tone={PRIORITY_TONE[story.priority] ?? 'neutral'}>
+            {priorityLabel(story.priority)}
+          </Badge>
+        )}
+        {labels.map((label) => (
+          <Badge
+            key={label}
+            tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
+            className="px-1.5 py-0 text-[10px]"
+          >
+            {label}
+          </Badge>
+        ))}
+        {story.state && <span className="text-xs text-muted">{story.state}</span>}
+      </div>
+      {story.description && (
+        <p className="line-clamp-2 text-xs text-muted" title={story.description}>
+          {story.description}
+        </p>
+      )}
+    </li>
+  );
+}
 
 export default function RoadmapPage() {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
@@ -70,16 +120,8 @@ export default function RoadmapPage() {
                   {epic.title} <span className="font-normal normal-case">({epic.identifier})</span>
                 </p>
                 <ul className="mt-1 space-y-1">
-                  {epic.stories.map((s) => (
-                    <li key={s.identifier} className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-foreground">{s.identifier}</span>
-                      <span className="min-w-0 truncate text-foreground">{s.title}</span>
-                      {s.priority !== null && (
-                        <Badge tone={PRIORITY_TONE[s.priority] ?? 'neutral'}>
-                          {priorityLabel(s.priority)}
-                        </Badge>
-                      )}
-                    </li>
+                  {epic.stories.map((story) => (
+                    <StoryRow key={story.identifier} story={story} />
                   ))}
                 </ul>
               </div>
@@ -90,16 +132,8 @@ export default function RoadmapPage() {
                   Unparented
                 </p>
                 <ul className="mt-1 space-y-1">
-                  {roadmap.orphans.map((s) => (
-                    <li key={s.identifier} className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-foreground">{s.identifier}</span>
-                      <span className="min-w-0 truncate text-foreground">{s.title}</span>
-                      {s.priority !== null && (
-                        <Badge tone={PRIORITY_TONE[s.priority] ?? 'neutral'}>
-                          {priorityLabel(s.priority)}
-                        </Badge>
-                      )}
-                    </li>
+                  {roadmap.orphans.map((story) => (
+                    <StoryRow key={story.identifier} story={story} />
                   ))}
                 </ul>
               </div>

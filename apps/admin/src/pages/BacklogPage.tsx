@@ -28,6 +28,23 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 4, label: 'Low' },
 ];
 
+const STORY_LABELS = new Set([
+  'UI',
+  'Infra',
+  'Backend',
+  'Features',
+  'admin.completeautomate.com',
+  'completeautomate.com',
+  'hestia-api',
+]);
+
+const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' | 'primary'> = {
+  UI: 'info',
+  Infra: 'warning',
+  Backend: 'success',
+  Features: 'primary',
+};
+
 export default function BacklogPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -240,6 +257,8 @@ export default function BacklogPage() {
             {filteredBacklog.map((item) => {
               const expanded = expandedId === item.identifier;
               const done = DONE_STATES.has(item.state ?? '');
+              const labels = (item.labels ?? []).filter((label) => STORY_LABELS.has(label));
+
               return (
                 <li
                   key={item.identifier}
@@ -256,20 +275,46 @@ export default function BacklogPage() {
                       </p>
                       {item.state && <p className="text-[11px] text-muted">{item.state}</p>}
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
                       {item.priority !== null && (
                         <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
                           {priorityLabel(item.priority)}
                         </Badge>
                       )}
+                      {labels.map((label) => (
+                        <Badge
+                          key={label}
+                          tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
+                          className="px-1.5 py-0 text-[10px]"
+                        >
+                          {label}
+                        </Badge>
+                      ))}
                     </div>
                   </button>
                   {expanded && (
                     <div className="mt-3 border-t border-border pt-3">
-                      {item.description && (
+                      {item.description ? (
                         <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                           {item.description}
                         </p>
+                      ) : (
+                        <p className="text-sm text-muted">No description.</p>
+                      )}
+                      {(item.parent || item.url) && (
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                          {item.parent && <span>Epic: {item.parent}</span>}
+                          {item.url && (
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary hover:underline"
+                            >
+                              Open story
+                            </a>
+                          )}
+                        </div>
                       )}
                       <div className="mt-3 flex items-center gap-2">
                         <label
