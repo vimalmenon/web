@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -18,7 +18,6 @@ import {
   Menu,
   MessageCircle,
   Network,
-  PanelLeftClose,
   PenLine,
   ScrollText,
   Sparkles,
@@ -28,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { getCognitoEmail } from '../auth/cognito';
 import { useAuth } from '../context/AuthContext';
 
 type NavLink = { text: string; to: string; icon: LucideIcon };
@@ -75,7 +75,7 @@ const nav: (NavLink | NavGroup)[] = [
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const { error: authError, signOut } = useAuth();
+  const { error: authError } = useAuth();
   const leaves = nav.flatMap((item) => ('children' in item ? item.children : [item]));
   const current =
     leaves.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
@@ -126,20 +126,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <h1 className="truncate text-sm font-semibold tracking-tight">{current.text}</h1>
             <p className="truncate text-xs text-muted">completeautomate.com</p>
           </div>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="hidden items-center gap-2 text-xs text-muted sm:flex">
-              <PanelLeftClose aria-hidden className="h-4 w-4" />
-              hello@completeautomate.com
-            </span>
-            <button
-              aria-label="Sign out"
-              className="flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
-              onClick={() => void signOut()}
-              type="button"
-            >
-              <LogOut aria-hidden className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only">Sign out</span>
-            </button>
+          <div className="ml-auto">
+            <ProfileMenu />
           </div>
         </header>
 
@@ -154,6 +142,111 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="mx-auto w-full max-w-[1700px] flex-1 px-4 py-6 sm:px-6">{children}</main>
       </div>
+    </div>
+  );
+}
+
+function ProfileMenu() {
+  const [email, setEmail] = useState('');
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const { signOut } = useAuth();
+
+  useEffect(() => {
+    let active = true;
+
+    void getCognitoEmail().then((value) => {
+      if (active) setEmail(value ?? '');
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const displayEmail = email || 'Account';
+  const initial = email.charAt(0).toUpperCase() || '?';
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        ref={buttonRef}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Open profile menu for ${displayEmail}`}
+        className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
+        onClick={() => setOpen((value) => !value)}
+        type="button"
+      >
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+          {initial}
+        </span>
+        <span className="hidden max-w-56 truncate sm:inline">{displayEmail}</span>
+      </button>
+
+      {open && (
+        <div
+          aria-label="Profile menu"
+          className="absolute right-0 z-50 mt-2 w-52 rounded-card border border-border bg-surface p-1 shadow-lg"
+          role="menu"
+        >
+          <NavLink
+            className="flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
+            onClick={() => setOpen(false)}
+            role="menuitem"
+            to="/messages"
+          >
+            <Mail aria-hidden className="h-4 w-4" />
+            Messages
+          </NavLink>
+          <NavLink
+            className="flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
+            onClick={() => setOpen(false)}
+            role="menuitem"
+            to="/portfolio"
+          >
+            <TrendingUp aria-hidden className="h-4 w-4" />
+            Portfolio
+          </NavLink>
+          <button
+            className="flex min-h-11 w-full items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
+            onClick={() => {
+              setOpen(false);
+              void signOut();
+            }}
+            role="menuitem"
+            type="button"
+          >
+            <LogOut aria-hidden className="h-4 w-4" />
+            Sign out
+          </button>
+        </div>
+      )}
     </div>
   );
 }
