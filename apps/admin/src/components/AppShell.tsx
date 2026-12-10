@@ -3,7 +3,6 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   Bell,
-  Camera,
   ChevronDown,
   Clapperboard,
   ClipboardList,
@@ -18,6 +17,7 @@ import {
   Menu,
   MessageCircle,
   Network,
+  PenTool,
   PenLine,
   ScrollText,
   Sparkles,
@@ -69,7 +69,7 @@ const nav: (NavLink | NavGroup)[] = [
       { text: 'Alerts', to: '/alerts', icon: Bell },
     ],
   },
-  { text: 'Screenshots', to: '/screenshots', icon: Camera },
+  { text: 'UX Designer', to: '/screenshots', icon: PenTool },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
