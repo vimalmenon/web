@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { History, Scale, Sparkles, Trash2 } from 'lucide-react';
+import { Brain, History, Scale, Sparkles, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
 import {
   deleteGuideline,
   flagDecision,
+  getOracleFocus,
   listDecisions,
   listGuidelines,
   queryOracle,
   upsertGuideline,
 } from '../lib/oracle';
-import type { Guideline, OracleDecision } from '../lib/oracle';
+import type { Guideline, OracleDecision, OracleFocus } from '../lib/oracle';
 
 const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
@@ -17,6 +18,7 @@ const inputClass =
 export default function OraclePage() {
   const [question, setQuestion] = useState('');
   const [decision, setDecision] = useState<OracleDecision | null>(null);
+  const [focus, setFocus] = useState<OracleFocus | null>(null);
   const [guidelines, setGuidelines] = useState<Guideline[]>([]);
   const [decisions, setDecisions] = useState<OracleDecision[]>([]);
   const [title, setTitle] = useState('');
@@ -34,7 +36,9 @@ export default function OraclePage() {
   };
 
   useEffect(() => {
-    void refresh().catch(() => setError('Could not load Oracle data.'));
+    void Promise.all([refresh(), getOracleFocus()])
+      .then(([, nextFocus]) => setFocus(nextFocus))
+      .catch(() => setError('Could not load Oracle data.'));
   }, []);
 
   const ask = async () => {
@@ -107,6 +111,38 @@ export default function OraclePage() {
       {error && <ErrorNote>{error}</ErrorNote>}
 
       <div className="mt-6 space-y-6">
+        <Card as="section">
+          <div className="flex items-center gap-2">
+            <Brain aria-hidden className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Focus</h3>
+          </div>
+
+          {focus && (
+            <>
+              <p className="mt-4 whitespace-pre-wrap font-semibold">{focus.focus}</p>
+
+              {focus.top_guidelines.length === 0 && focus.recent_decisions.length === 0 ? (
+                <div className="mt-4">
+                  <EmptyNote>No focus details yet.</EmptyNote>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-2 text-sm text-muted">
+                  {focus.top_guidelines.map((guideline) => (
+                    <p key={guideline.id}>
+                      [{guideline.category}] {guideline.title}
+                    </p>
+                  ))}
+                  {focus.recent_decisions.map((item) => (
+                    <p key={item.id}>
+                      Q: {item.question} — Decision: {item.decision}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </Card>
+
         <Card as="section">
           <div className="flex items-center gap-2">
             <Sparkles aria-hidden className="h-5 w-5 text-primary" />
