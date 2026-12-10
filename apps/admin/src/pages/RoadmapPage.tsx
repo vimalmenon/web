@@ -29,7 +29,7 @@ function StoryRow({ story }: { story: RoadmapStory }) {
     <li className="space-y-1 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium text-foreground">{story.identifier}</span>
-        <span className="min-w-0 truncate text-foreground">{story.title}</span>
+        <span className="min-w-0 break-words text-foreground">{story.title}</span>
         {story.priority !== null && (
           <Badge tone={PRIORITY_TONE[story.priority] ?? 'neutral'}>
             {priorityLabel(story.priority)}
