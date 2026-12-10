@@ -35,9 +35,7 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 
 const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
-  { text: 'Inbox', to: '/messages', icon: Mail },
   { text: 'Pipeline', to: '/leads', icon: Target },
-  { text: 'Portfolio', to: '/portfolio', icon: TrendingUp },
   { text: 'Architecture', to: '/architecture', icon: Network },
   { text: 'Anomalies', to: '/anomalies', icon: Activity },
   { text: 'Ask', to: '/ask', icon: MessageCircle },
