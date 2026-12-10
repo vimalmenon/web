@@ -260,7 +260,7 @@ export default function CreateStoryPage() {
           </Button>
         </div>
         {focus ? (
-          <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm">
               <span className="font-medium text-foreground">{focus}</span>{' '}
               <span className="text-muted">— current focus</span>

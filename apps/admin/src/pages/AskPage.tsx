@@ -186,7 +186,9 @@ export default function AskPage() {
         <div className="mt-6 rounded-card border border-border bg-surface p-5">
           <div className="flex items-start gap-3">
             <MessageCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{answer}</p>
+            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+              {answer}
+            </p>
           </div>
 
           {sources.length > 0 && (

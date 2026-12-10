@@ -276,7 +276,7 @@ export default function ServicesOverviewPage() {
       <p className="mt-2 text-xs text-muted">
         <code className="rounded bg-surface-muted px-1.5 py-0.5">microservices</code> namespace ·
         internal DNS{' '}
-        <code className="rounded bg-surface-muted px-1.5 py-0.5">
+        <code className="break-all rounded bg-surface-muted px-1.5 py-0.5">
           &lt;name&gt;.microservices.svc.cluster.local:8000
         </code>
       </p>
