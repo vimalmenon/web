@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Brain, Lightbulb, ListChecks, Scale, Sparkles, Trash2 } from 'lucide-react';
+import { Brain, Lightbulb, ListChecks, Scale, Sparkles, Target, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
 import { createStory } from '../lib/helios';
 import {
   approveProposal,
   deleteGuideline,
+  focusOracle,
   getGapReport,
   getOracleFocus,
   listGuidelines,
@@ -19,6 +20,7 @@ import type {
   Guideline,
   OracleDecision,
   OracleFocus,
+  OracleFocusChat,
   Proposal,
 } from '../lib/oracle';
 
@@ -51,6 +53,10 @@ export default function OraclePage() {
   const [sharingGap, setSharingGap] = useState<number | null>(null);
   const [sharedGap, setSharedGap] = useState<number | null>(null);
   const [suggestionNote, setSuggestionNote] = useState('');
+  const [focusMessage, setFocusMessage] = useState('');
+  const [focusClarification, setFocusClarification] = useState('');
+  const [focusResult, setFocusResult] = useState<OracleFocusChat | null>(null);
+  const [sendingFocus, setSendingFocus] = useState(false);
   const [error, setError] = useState('');
 
   const refresh = async () => {
@@ -94,6 +100,48 @@ export default function OraclePage() {
       setError('Could not query the Oracle.');
     } finally {
       setLoadingQuestion(false);
+    }
+  };
+
+  const submitFocus = async () => {
+    const message = focusMessage.trim();
+    if (!message || sendingFocus) return;
+
+    setSendingFocus(true);
+    setError('');
+    setFocusResult(null);
+    try {
+      const result = await focusOracle(message);
+      setFocusResult(result);
+      if (result.action === 'focus' || result.action === 'defocus') {
+        setFocusMessage('');
+        setFocus(await getOracleFocus());
+      }
+    } catch {
+      setError('Could not update the Oracle focus.');
+    } finally {
+      setSendingFocus(false);
+    }
+  };
+
+  const submitFocusClarification = async () => {
+    const value = focusClarification.trim();
+    if (!value || sendingFocus) return;
+
+    setSendingFocus(true);
+    setError('');
+    try {
+      const result = await focusOracle(`${focusMessage.trim()}\n\nClarification: ${value}`);
+      setFocusResult(result);
+      if (result.action === 'focus' || result.action === 'defocus') {
+        setFocusMessage('');
+        setFocusClarification('');
+        setFocus(await getOracleFocus());
+      }
+    } catch {
+      setError('Could not update the Oracle focus.');
+    } finally {
+      setSendingFocus(false);
     }
   };
 
@@ -205,6 +253,8 @@ export default function OraclePage() {
 
   const pendingProposals = proposals.filter((proposal) => proposal.status === 'pending');
   const processedProposals = proposals.filter((proposal) => proposal.status !== 'pending');
+  const focusedTargets = focusResult?.focused ?? focus?.focused ?? [];
+  const defocusedTargets = focusResult?.defocused ?? focus?.defocused ?? [];
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -245,6 +295,106 @@ export default function OraclePage() {
                 </div>
               )}
             </>
+          )}
+        </Card>
+
+        <Card as="section">
+          <div className="flex items-center gap-2">
+            <Target aria-hidden className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Focus & Defocus</h3>
+          </div>
+
+          <p className="mt-2 text-sm text-muted">
+            Tell the Oracle which story or feature to focus on next, or which to deprioritize.
+          </p>
+
+          <form
+            className="mt-4 flex flex-col gap-3 sm:flex-row"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submitFocus();
+            }}
+          >
+            <input
+              value={focusMessage}
+              onChange={(event) => setFocusMessage(event.target.value)}
+              placeholder='e.g. "focus on COM-608" or "defocus the PWA"'
+              aria-label="Focus instruction"
+              className={inputClass}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              className="shrink-0"
+              disabled={sendingFocus || !focusMessage.trim()}
+            >
+              {sendingFocus ? 'Updating…' : 'Set focus'}
+            </Button>
+          </form>
+
+          {focusResult && focusResult.action === 'clarify' && (
+            <div className="mt-5 space-y-3">
+              <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
+                <span className="font-semibold">The Oracle needs clarification:</span>{' '}
+                {focusResult.clarifying_question}
+              </p>
+              <form
+                className="space-y-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void submitFocusClarification();
+                }}
+              >
+                <textarea
+                  value={focusClarification}
+                  onChange={(event) => setFocusClarification(event.target.value)}
+                  placeholder="Explain in simple text…"
+                  aria-label="Focus clarification"
+                  rows={3}
+                  className={inputClass}
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={sendingFocus || !focusClarification.trim()}
+                >
+                  {sendingFocus ? 'Updating…' : 'Answer'}
+                </Button>
+              </form>
+            </div>
+          )}
+
+          {focusResult && focusResult.action !== 'clarify' && (
+            <p className="mt-5 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+              {focusResult.action === 'focus'
+                ? `Focused on ${focusResult.target}`
+                : `Defocused ${focusResult.target}`}
+            </p>
+          )}
+
+          {focusedTargets.length === 0 && defocusedTargets.length === 0 && !focusResult ? (
+            <div className="mt-5">
+              <EmptyNote>No focus targets yet.</EmptyNote>
+            </div>
+          ) : (
+            <div className="mt-5 space-y-3 text-sm text-muted">
+              <div>
+                <p className="mb-2">Focused</p>
+                <div className="flex flex-wrap gap-2">
+                  {focusedTargets.map((target) => (
+                    <Badge key={target}>{target}</Badge>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2">Defocused</p>
+                <div className="flex flex-wrap gap-2">
+                  {defocusedTargets.map((target) => (
+                    <Badge key={target}>{target}</Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
         </Card>
 

@@ -26,6 +26,16 @@ export interface OracleFocus {
   focus: string;
   top_guidelines: Guideline[];
   recent_decisions: OracleDecision[];
+  focused: string[];
+  defocused: string[];
+}
+
+export interface OracleFocusChat {
+  action: string;
+  target: string;
+  clarifying_question: string;
+  focused: string[];
+  defocused: string[];
 }
 
 export interface Proposal {
@@ -146,4 +156,14 @@ export async function getGapReport(): Promise<GapReportResponse> {
   });
   if (!resp.ok) throw new Error(`Failed to load gap report: ${resp.status}`);
   return (await resp.json()) as GapReportResponse;
+}
+
+export async function focusOracle(message: string): Promise<OracleFocusChat> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ message }),
+  });
+  if (!resp.ok) throw new Error(`Failed to update Oracle focus: ${resp.status}`);
+  return (await resp.json()) as OracleFocusChat;
 }
