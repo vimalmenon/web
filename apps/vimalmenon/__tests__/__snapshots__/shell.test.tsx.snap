@@ -214,6 +214,7 @@ exports[`siteJsonLd builds the expected Person and WebSite graph 1`] = `
       "sameAs": [
         "https://github.com/vimalmenon",
         "https://www.linkedin.com/in/real-vimal-menon/",
+        "https://www.instagram.com/i_am_vimalmenon/",
       ],
       "url": "https://vimalmenon.com",
       "worksFor": {

@@ -7,7 +7,7 @@ import type {
   SiteHeaderProps,
   SocialLink,
 } from '@repo/shell';
-import { Github, Linkedin } from 'lucide-react';
+import { Github, Instagram, Linkedin } from 'lucide-react';
 
 import { footerNavigation, mainNavigation, profileUrls } from '@data';
 
@@ -45,7 +45,7 @@ export const site: SiteConfig = {
       'Azure',
     ],
     name: 'Vimal Menon',
-    sameAs: [profileUrls.github, profileUrls.linkedin],
+    sameAs: [profileUrls.github, profileUrls.linkedin, profileUrls.instagram],
     worksFor: 'Société Générale',
   },
   url: 'https://vimalmenon.com',
@@ -77,6 +77,12 @@ const social: SocialLink[] = [
     icon: <Linkedin className="h-4 w-4" />,
     label: 'LinkedIn',
   },
+  {
+    external: true,
+    href: profileUrls.instagram,
+    icon: <Instagram className="h-4 w-4" />,
+    label: 'Instagram',
+  },
 ];
 
 const columns: FooterColumn[] = [
@@ -88,6 +94,7 @@ const columns: FooterColumn[] = [
     links: [
       { href: profileUrls.github, label: 'GitHub' },
       { href: profileUrls.linkedin, label: 'LinkedIn' },
+      { href: profileUrls.instagram, label: 'Instagram' },
       { href: 'https://completeautomate.com/', label: 'Complete Automate' },
     ],
     title: 'Elsewhere',
