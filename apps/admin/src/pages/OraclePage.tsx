@@ -224,7 +224,7 @@ export default function OraclePage() {
 
           {focus && (
             <>
-              <p className="mt-4 whitespace-pre-wrap font-semibold">{focus.focus}</p>
+              <p className="mt-4 whitespace-pre-wrap break-words font-semibold">{focus.focus}</p>
 
               {focus.top_guidelines.length === 0 && focus.recent_decisions.length === 0 ? (
                 <div className="mt-4">
@@ -311,7 +311,7 @@ export default function OraclePage() {
               ) : (
                 <>
                   <p className="text-sm font-semibold">{decision.decision}</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
                     {decision.rationale}
                   </p>
                 </>
