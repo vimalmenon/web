@@ -9,7 +9,7 @@ import {
   suggestText,
 } from '../lib/helios';
 import type { ActionLogEntry, SophiaAction, Thread } from '../lib/helios';
-import { SuggestionTextarea } from '../components/ui';
+import { SuggestionTextarea, Tabs } from '../components/ui';
 
 interface Source {
   id: string;
@@ -112,30 +112,17 @@ export default function AskPage() {
           : 'Ask about cluster logs and errors — grounded in Loki.'}
       </p>
 
-      <div className="mt-4 flex gap-1 rounded-card border border-border bg-surface p-1">
-        <button
-          type="button"
-          onClick={() => setMode('architecture')}
-          className={`flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-            mode === 'architecture'
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted hover:text-foreground'
-          }`}
-        >
-          Architecture
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('logs')}
-          className={`flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-            mode === 'logs'
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted hover:text-foreground'
-          }`}
-        >
-          Logs
-        </button>
-      </div>
+      <Tabs
+        aria-label="Ask Sophia data source"
+        options={[
+          { value: 'architecture', label: 'Architecture' },
+          { value: 'logs', label: 'Logs' },
+        ]}
+        value={mode}
+        onValueChange={setMode}
+        grow
+        className="mt-4"
+      />
 
       <form
         className="mt-6 flex items-center gap-2"

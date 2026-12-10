@@ -21,6 +21,7 @@ import {
   PONav,
   Skeleton,
   StoryRow,
+  Tabs,
 } from '../components/ui';
 import { DONE_STATES } from '../lib/po';
 
@@ -472,98 +473,34 @@ export default function BacklogPage() {
         </h3>
 
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
-            <button
-              type="button"
-              onClick={() => setBacklogFilter('active')}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                backlogFilter === 'active'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted hover:text-foreground'
-              }`}
-            >
-              Active
-            </button>
-            <button
-              type="button"
-              onClick={() => setBacklogFilter('todo')}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                backlogFilter === 'todo'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted hover:text-foreground'
-              }`}
-            >
-              Todo
-            </button>
-            <button
-              type="button"
-              onClick={() => setBacklogFilter('inprogress')}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                backlogFilter === 'inprogress'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted hover:text-foreground'
-              }`}
-            >
-              In Progress
-            </button>
-            <button
-              type="button"
-              onClick={() => setBacklogFilter('all')}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                backlogFilter === 'all'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted hover:text-foreground'
-              }`}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              onClick={() => setBacklogFilter('done')}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                backlogFilter === 'done'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted hover:text-foreground'
-              }`}
-            >
-              Done
-            </button>
-          </div>
-          <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
-            {PRIORITY_FILTERS.map((filter) => (
-              <button
-                key={String(filter.value)}
-                type="button"
-                onClick={() => setPriorityFilter(filter.value)}
-                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                  priorityFilter === filter.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted hover:text-foreground'
-                }`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            aria-label="Backlog status"
+            options={[
+              { value: 'active', label: 'Active' },
+              { value: 'todo', label: 'Todo' },
+              { value: 'inprogress', label: 'In Progress' },
+              { value: 'all', label: 'All' },
+              { value: 'done', label: 'Done' },
+            ]}
+            value={backlogFilter}
+            onValueChange={setBacklogFilter}
+          />
+          <Tabs
+            aria-label="Backlog priority"
+            options={PRIORITY_FILTERS}
+            value={priorityFilter}
+            onValueChange={setPriorityFilter}
+          />
           <span className="text-xs text-muted">
             {filteredBacklog.length} of {backlog.length}
           </span>
-          <div className="ml-auto flex gap-1 rounded-card border border-border bg-surface p-1">
-            {VIEW_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setView(option.value)}
-                className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                  view === option.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted hover:text-foreground'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            aria-label="Backlog view"
+            options={VIEW_OPTIONS}
+            value={view}
+            onValueChange={setView}
+            className="ml-auto"
+          />
         </div>
 
         {loadingBacklog ? (

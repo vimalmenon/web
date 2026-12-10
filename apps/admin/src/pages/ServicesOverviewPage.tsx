@@ -13,7 +13,7 @@ import {
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Badge } from '../components/ui';
+import { Badge, Tabs } from '../components/ui';
 import { API_BASE, apiHeaders, freshness, getServiceHistory } from '../lib/helios';
 import type { ServiceHistory } from '../lib/helios';
 
@@ -282,41 +282,20 @@ export default function ServicesOverviewPage() {
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-card border border-border bg-surface p-1">
-          <button
-            type="button"
-            onClick={() => setFilter('all')}
-            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-              filter === 'all'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted hover:text-foreground'
-            }`}
-          >
-            All
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('up')}
-            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-              filter === 'up'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted hover:text-foreground'
-            }`}
-          >
-            Up
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('down')}
-            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-              filter === 'down'
-                ? 'bg-danger text-primary-foreground'
-                : 'text-muted hover:text-foreground'
-            }`}
-          >
-            Down{downCount > 0 ? ` (${downCount})` : ''}
-          </button>
-        </div>
+        <Tabs
+          aria-label="Service status"
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'up', label: 'Up' },
+            {
+              value: 'down',
+              label: `Down${downCount > 0 ? ` (${downCount})` : ''}`,
+              activeClassName: 'bg-danger text-primary-foreground',
+            },
+          ]}
+          value={filter}
+          onValueChange={setFilter}
+        />
         <span className="text-xs text-muted">
           {visibleServices.length} of {services.length} services
         </span>

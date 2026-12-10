@@ -33,10 +33,14 @@ import {
   Skeleton,
   StoryRow,
   SuggestionTextarea,
+  Tabs,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 
+type PoTool = 'next' | 'improvements' | 'digest' | 'story';
+
 export default function CreateStoryPage() {
+  const [activeTool, setActiveTool] = useState<PoTool>('next');
   const [focus, setFocusValue] = useState<string | null>(null);
   const [focusInput, setFocusInput] = useState('');
   const [settingFocus, setSettingFocus] = useState(false);
@@ -166,6 +170,14 @@ export default function CreateStoryPage() {
     } finally {
       setLoadingStory(false);
     }
+  };
+
+  const onToolChange = (tool: PoTool) => {
+    setActiveTool(tool);
+    if (tool === 'next') void onSuggestNext();
+    if (tool === 'improvements') void onSuggestImprovements();
+    if (tool === 'digest') void onRunDigest();
+    if (tool === 'story') void onSuggestStory();
   };
 
   const onAddStory = async () => {
@@ -356,41 +368,44 @@ export default function CreateStoryPage() {
         )}
       </Card>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="primary" onClick={() => void onSuggestNext()} disabled={loadingNext}>
-          <Sparkles aria-hidden className="h-4 w-4" />
-          {loadingNext ? 'Thinking…' : 'Suggest next story'}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => void onSuggestImprovements()}
-          disabled={loadingImprovements}
-        >
-          <Lightbulb aria-hidden className="h-4 w-4" />
-          {loadingImprovements ? 'Thinking…' : 'Propose improvements'}
-        </Button>
-        <Button variant="outline" onClick={() => void onRunDigest()} disabled={loadingDigest}>
-          <ScrollText aria-hidden className="h-4 w-4" />
-          {loadingDigest ? 'Digesting…' : 'Run digest'}
-        </Button>
-        <Button variant="outline" onClick={() => void onSuggestStory()} disabled={loadingStory}>
-          <Wand2 aria-hidden className="h-4 w-4" />
-          {loadingStory ? 'Thinking…' : 'Propose Story'}
-        </Button>
-      </div>
+      <Tabs
+        aria-label="Product owner tools"
+        options={[
+          { value: 'next', label: 'Next story', icon: Sparkles },
+          { value: 'improvements', label: 'Improvements', icon: Lightbulb },
+          { value: 'digest', label: 'Digest', icon: ScrollText },
+          { value: 'story', label: 'Proposed story', icon: Wand2 },
+        ]}
+        value={activeTool}
+        onValueChange={onToolChange}
+        grow
+        className="mt-6"
+      />
 
-      {(recommendation || loadingNext) && (
+      {activeTool === 'next' && (
         <Card className="mt-6">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <TrendingUp aria-hidden className="h-4 w-4 text-primary" />
-            What to focus next
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <TrendingUp aria-hidden className="h-4 w-4 text-primary" />
+              What to focus next
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void onSuggestNext()}
+              disabled={loadingNext}
+            >
+              {loadingNext ? 'Thinking…' : 'Refresh suggestion'}
+            </Button>
+          </div>
           {loadingNext ? (
             <Skeleton rows={2} />
-          ) : (
+          ) : recommendation ? (
             <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
               {recommendation}
             </p>
+          ) : (
+            <p className="mt-2 text-sm text-muted">No next-story recommendation is available.</p>
           )}
           {picks.length > 0 && (
             <ul className="mt-4 space-y-2">
@@ -443,15 +458,25 @@ export default function CreateStoryPage() {
         </Card>
       )}
 
-      {(improvements.length > 0 || loadingImprovements) && (
+      {activeTool === 'improvements' && (
         <Card className="mt-6">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Lightbulb aria-hidden className="h-4 w-4 text-accent" />
-            Proposed improvements
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Lightbulb aria-hidden className="h-4 w-4 text-accent" />
+              Proposed improvements
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void onSuggestImprovements()}
+              disabled={loadingImprovements}
+            >
+              {loadingImprovements ? 'Thinking…' : 'Regenerate'}
+            </Button>
+          </div>
           {loadingImprovements ? (
             <Skeleton rows={3} />
-          ) : (
+          ) : improvements.length > 0 ? (
             <ul className="mt-3 space-y-2">
               {improvements.map((item) => {
                 const decision = decisions[item.title];
@@ -523,16 +548,28 @@ export default function CreateStoryPage() {
                 );
               })}
             </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">No improvement proposals are available.</p>
           )}
         </Card>
       )}
 
-      {(digest || loadingDigest) && (
+      {activeTool === 'digest' && (
         <Card className="mt-6">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <ScrollText aria-hidden className="h-4 w-4 text-primary" />
-            Digest
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <ScrollText aria-hidden className="h-4 w-4 text-primary" />
+              Digest
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void onRunDigest()}
+              disabled={loadingDigest}
+            >
+              {loadingDigest ? 'Digesting…' : 'Refresh digest'}
+            </Button>
+          </div>
           {loadingDigest && !digest ? (
             <Skeleton rows={4} />
           ) : digest ? (
@@ -562,16 +599,28 @@ export default function CreateStoryPage() {
                 </p>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-2 text-sm text-muted">No digest has been generated yet.</p>
+          )}
         </Card>
       )}
 
-      {(suggestedStory || loadingStory || addedStory) && (
+      {activeTool === 'story' && (
         <Card className="mt-6">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles aria-hidden className="h-4 w-4 text-primary" />
-            Proposed story
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Sparkles aria-hidden className="h-4 w-4 text-primary" />
+              Proposed story
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void onSuggestStory()}
+              disabled={loadingStory}
+            >
+              {loadingStory ? 'Thinking…' : 'Regenerate'}
+            </Button>
+          </div>
           {loadingStory ? (
             <Skeleton rows={3} />
           ) : addedStory ? (
@@ -627,7 +676,9 @@ export default function CreateStoryPage() {
                 </Button>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-2 text-sm text-muted">No story proposal is available.</p>
+          )}
         </Card>
       )}
     </div>
