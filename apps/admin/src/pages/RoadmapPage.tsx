@@ -183,7 +183,7 @@ export default function RoadmapPage() {
         </div>
       ) : (
         <>
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-5">
             <SummaryCard label="Epics" value={summary.epics} icon={Map} />
             <SummaryCard label="Stories" value={summary.stories} icon={Layers3} />
             <SummaryCard label="In progress" value={summary.active} icon={CircleDot} tone="info" />
@@ -193,7 +193,7 @@ export default function RoadmapPage() {
               value={summary.urgent}
               icon={AlertTriangle}
               tone="warning"
-              className="col-span-2 sm:col-span-1"
+              className="sm:col-span-1"
             />
           </div>
 
