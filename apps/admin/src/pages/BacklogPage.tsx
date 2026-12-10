@@ -21,8 +21,10 @@ import {
   PONav,
   Skeleton,
   StoryRow,
+  StorySpecs,
   Tabs,
 } from '../components/ui';
+import type { StorySpecValues } from '../components/ui';
 import { DONE_STATES } from '../lib/po';
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
@@ -54,10 +56,10 @@ export default function BacklogPage() {
   const [view, setView] = useState<'list' | 'board' | 'grouped'>('list');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [error, setError] = useState(false);
-  const [specDraft, setSpecDraft] = useState<{
-    acceptance_criteria: string;
-    test_notes: string;
-  }>({ acceptance_criteria: '', test_notes: '' });
+  const [specDraft, setSpecDraft] = useState<StorySpecValues>({
+    acceptance_criteria: '',
+    test_notes: '',
+  });
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
 
@@ -278,66 +280,15 @@ export default function BacklogPage() {
         ) : (
           <p className="text-sm text-muted">No description.</p>
         )}
-        <div className="mt-4 space-y-3">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Specs</h4>
-          {loadingSpecs ? (
-            <p className="text-sm text-muted">Loading specs…</p>
-          ) : (
-            <>
-              <div>
-                <label
-                  htmlFor={`acceptance-criteria-${item.identifier}`}
-                  className="text-xs font-medium text-muted"
-                >
-                  Acceptance criteria
-                </label>
-                <textarea
-                  id={`acceptance-criteria-${item.identifier}`}
-                  value={specDraft.acceptance_criteria}
-                  onChange={(event) =>
-                    setSpecDraft((current) => ({
-                      ...current,
-                      acceptance_criteria: event.target.value,
-                    }))
-                  }
-                  placeholder="e.g. Given/When/Then…"
-                  rows={3}
-                  className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor={`test-notes-${item.identifier}`}
-                  className="text-xs font-medium text-muted"
-                >
-                  Test notes
-                </label>
-                <textarea
-                  id={`test-notes-${item.identifier}`}
-                  value={specDraft.test_notes}
-                  onChange={(event) =>
-                    setSpecDraft((current) => ({
-                      ...current,
-                      test_notes: event.target.value,
-                    }))
-                  }
-                  placeholder="Manual test steps, edge cases…"
-                  rows={3}
-                  className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
-                />
-              </div>
-              <Button
-                variant="primary"
-                size="sm"
-                className="w-full sm:w-auto"
-                onClick={() => void onSaveSpecs(item.identifier)}
-                disabled={loadingSpecs || savingSpecs}
-              >
-                {savingSpecs ? 'Saving…' : 'Save specs'}
-              </Button>
-            </>
-          )}
-        </div>
+        <StorySpecs
+          identifier={item.identifier}
+          values={specDraft}
+          loading={loadingSpecs}
+          readOnly={done}
+          saving={savingSpecs}
+          onChange={setSpecDraft}
+          onSave={() => void onSaveSpecs(item.identifier)}
+        />
         {(item.parent || item.url || item.created_at) && (
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {item.parent && <span>Epic: {item.parent}</span>}
@@ -354,27 +305,34 @@ export default function BacklogPage() {
             )}
           </div>
         )}
-        <div className="mt-3 flex items-center gap-2">
-          <label htmlFor={`priority-${item.identifier}`} className="text-xs font-medium text-muted">
-            Priority
-          </label>
-          <select
-            id={`priority-${item.identifier}`}
-            value={item.priority ?? 0}
-            onChange={(event) => void onPriorityChange(item.identifier, Number(event.target.value))}
-            disabled={done || updatingPriority === item.identifier}
-            className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
-          >
-            <option value={0}>None</option>
-            <option value={1}>Urgent</option>
-            <option value={2}>High</option>
-            <option value={3}>Medium</option>
-            <option value={4}>Low</option>
-          </select>
-          {updatingPriority === item.identifier && (
-            <span className="text-xs text-muted">Saving…</span>
-          )}
-        </div>
+        {!done && (
+          <div className="mt-3 flex items-center gap-2">
+            <label
+              htmlFor={`priority-${item.identifier}`}
+              className="text-xs font-medium text-muted"
+            >
+              Priority
+            </label>
+            <select
+              id={`priority-${item.identifier}`}
+              value={item.priority ?? 0}
+              onChange={(event) =>
+                void onPriorityChange(item.identifier, Number(event.target.value))
+              }
+              disabled={updatingPriority === item.identifier}
+              className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
+            >
+              <option value={0}>None</option>
+              <option value={1}>Urgent</option>
+              <option value={2}>High</option>
+              <option value={3}>Medium</option>
+              <option value={4}>Low</option>
+            </select>
+            {updatingPriority === item.identifier && (
+              <span className="text-xs text-muted">Saving…</span>
+            )}
+          </div>
+        )}
         {item.state !== 'In Progress' && !done && (
           <div className="mt-3">
             <Button
@@ -389,47 +347,47 @@ export default function BacklogPage() {
           </div>
         )}
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <ClearableInput
-            value={enhanceInput}
-            onChange={setEnhanceInput}
-            placeholder="Enhance this story (e.g. add acceptance criteria)"
-            className="px-3 py-2"
-            disabled={done}
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto"
-            onClick={() => void onEnhance(item.identifier)}
-            disabled={
-              done ||
-              enhancing === item.identifier ||
-              retiring === item.identifier ||
-              !enhanceInput.trim()
-            }
-          >
-            <Wand2 aria-hidden className="h-3.5 w-3.5" />
-            {enhancing === item.identifier ? '…' : 'Enhance'}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto"
-            onClick={() => void onCancelStory(item.identifier)}
-            disabled={done || retiring === item.identifier || enhancing === item.identifier}
-          >
-            {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
-          </Button>
           {!done && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => void onArchiveStory(item.identifier)}
-              disabled={retiring === item.identifier || enhancing === item.identifier}
-            >
-              {retiring === item.identifier ? 'Archiving…' : 'Archive'}
-            </Button>
+            <>
+              <ClearableInput
+                value={enhanceInput}
+                onChange={setEnhanceInput}
+                placeholder="Enhance this story (e.g. add acceptance criteria)"
+                className="px-3 py-2"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onEnhance(item.identifier)}
+                disabled={
+                  enhancing === item.identifier ||
+                  retiring === item.identifier ||
+                  !enhanceInput.trim()
+                }
+              >
+                <Wand2 aria-hidden className="h-3.5 w-3.5" />
+                {enhancing === item.identifier ? '…' : 'Enhance'}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onCancelStory(item.identifier)}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onArchiveStory(item.identifier)}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? 'Archiving…' : 'Archive'}
+              </Button>
+            </>
           )}
           <Button
             variant="ghost"
