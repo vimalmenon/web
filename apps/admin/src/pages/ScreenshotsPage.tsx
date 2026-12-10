@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Camera, ExternalLink, Upload } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Camera, ExternalLink, RefreshCw, Upload } from 'lucide-react';
 import { addScreenshot, listScreenshots } from '../lib/helios';
 import type { ScreenshotRecord } from '../lib/helios';
 import { Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
@@ -10,27 +10,37 @@ const WEBSITES = [
   { value: 'complete-automate', label: 'Complete Automate' },
 ];
 
+const VIEWPORTS = ['desktop', 'mobile', 'tablet', '390x844'];
+
 export default function ScreenshotsPage() {
   const [items, setItems] = useState<ScreenshotRecord[]>([]);
   const [scene, setScene] = useState('');
   const [website, setWebsite] = useState('admin');
+  const [viewport, setViewport] = useState('');
   const [url, setUrl] = useState('');
+  const [pageFilter, setPageFilter] = useState('');
+  const [viewportFilter, setViewportFilter] = useState('');
+  const [since, setSince] = useState('');
   const [imageData, setImageData] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
 
-  const refresh = async () => {
-    try {
-      setItems(await listScreenshots());
-    } catch {
-      setError(true);
-    }
-  };
+  const refresh = useCallback(
+    async (filters: { page?: string; viewport?: string; since?: string } = {}) => {
+      try {
+        setItems(await listScreenshots(filters));
+        setError(false);
+      } catch {
+        setError(true);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    void refresh();
-  }, []);
+    void refresh({ page: pageFilter, viewport: viewportFilter, since });
+  }, [pageFilter, viewportFilter, since, refresh]);
 
   const onFile = (file: File) => {
     setFileName(file.name);
@@ -53,12 +63,14 @@ export default function ScreenshotsPage() {
         url: url.trim() || undefined,
         scene: scene.trim(),
         website,
+        viewport: viewport.trim() || undefined,
       });
       setScene('');
+      setViewport('');
       setUrl('');
       setImageData(null);
       setFileName('');
-      await refresh();
+      await refresh({ page: pageFilter, viewport: viewportFilter, since });
     } catch {
       setError(true);
     } finally {
@@ -81,7 +93,7 @@ export default function ScreenshotsPage() {
           Add a screenshot
         </h3>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <div>
             <label className="text-xs font-medium text-muted" htmlFor="scene">
               Scene
@@ -110,6 +122,30 @@ export default function ScreenshotsPage() {
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted" htmlFor="viewport">
+              Viewport
+            </label>
+            <input
+              id="viewport"
+              value={viewport}
+              onChange={(e) => setViewport(e.target.value)}
+              placeholder="desktop / mobile / tablet / 390x844"
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            />
+            <div className="mt-1 flex flex-wrap gap-1">
+              {VIEWPORTS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setViewport(preset)}
+                  className="rounded border border-border px-2 py-0.5 text-xs text-muted hover:text-foreground"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -154,7 +190,48 @@ export default function ScreenshotsPage() {
       </Card>
 
       <section className="mt-8">
-        <h3 className="mb-2 text-sm font-semibold text-muted">Library</h3>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-muted">Library</h3>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void refresh({ page: pageFilter, viewport: viewportFilter, since })}
+          >
+            <RefreshCw aria-hidden className="h-3.5 w-3.5" />
+            Refresh
+          </Button>
+        </div>
+
+        <div className="mb-3 flex flex-wrap gap-2">
+          <select
+            aria-label="Filter by viewport"
+            value={viewportFilter}
+            onChange={(e) => setViewportFilter(e.target.value)}
+            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          >
+            <option value="">All viewports</option>
+            {VIEWPORTS.map((preset) => (
+              <option key={preset} value={preset}>
+                {preset}
+              </option>
+            ))}
+          </select>
+          <input
+            aria-label="Filter by page"
+            value={pageFilter}
+            onChange={(e) => setPageFilter(e.target.value)}
+            placeholder="Page"
+            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          />
+          <input
+            aria-label="Filter screenshots since"
+            type="date"
+            value={since}
+            onChange={(e) => setSince(e.target.value)}
+            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          />
+        </div>
+
         {items.length === 0 ? (
           <EmptyNote>No screenshots yet.</EmptyNote>
         ) : (
@@ -166,6 +243,11 @@ export default function ScreenshotsPage() {
                   {WEBSITES.find((w) => w.value === item.website)?.label ?? item.website}
                   {' · '}
                   {new Date(item.created_at).toLocaleString()}
+                  {item.viewport && (
+                    <span className="ml-2 rounded bg-muted/10 px-1.5 py-0.5 text-[10px]">
+                      {item.viewport}
+                    </span>
+                  )}
                 </p>
                 {item.source_url && (
                   <a

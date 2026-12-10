@@ -767,6 +767,7 @@ export interface ScreenshotRecord {
   s3_key: string | null;
   url: string | null;
   source_url: string | null;
+  viewport: string;
   created_at: string;
 }
 
@@ -777,6 +778,7 @@ export interface ScreenshotInput {
   url?: string;
   scene: string;
   website: string;
+  viewport?: string;
 }
 
 export async function addScreenshot(input: ScreenshotInput): Promise<ScreenshotRecord> {
@@ -789,8 +791,22 @@ export async function addScreenshot(input: ScreenshotInput): Promise<ScreenshotR
   return (await resp.json()) as ScreenshotRecord;
 }
 
-export async function listScreenshots(): Promise<ScreenshotRecord[]> {
-  const resp = await fetch(`${API_BASE}/api/v1/screenshots`, { headers: await apiHeaders() });
+export async function listScreenshots(
+  filters: {
+    page?: string;
+    viewport?: string;
+    since?: string;
+  } = {}
+): Promise<ScreenshotRecord[]> {
+  const params = new URLSearchParams();
+  if (filters.page) params.set('page', filters.page);
+  if (filters.viewport) params.set('viewport', filters.viewport);
+  if (filters.since) params.set('since', filters.since);
+
+  const query = params.toString();
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots${query ? `?${query}` : ''}`, {
+    headers: await apiHeaders(),
+  });
   if (!resp.ok) throw new Error(`Screenshots list failed: ${resp.status}`);
   return ((await resp.json()) as { items: ScreenshotRecord[] }).items;
 }
