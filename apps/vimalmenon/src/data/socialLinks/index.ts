@@ -4,6 +4,7 @@ export const profileUrls = {
   email: 'mailto:realvimalmenon@proton.me',
   emailAddress: 'realvimalmenon@proton.me',
   github: 'https://github.com/vimalmenon',
+  instagram: 'https://www.instagram.com/i_am_vimalmenon/',
   linkedin: 'https://www.linkedin.com/in/real-vimal-menon/',
 } as const;
 
