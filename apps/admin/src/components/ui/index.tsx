@@ -2,6 +2,8 @@ import { X } from 'lucide-react';
 
 export { PONav } from './PONav';
 export { StoryRow } from './StoryRow';
+export { StorySpecs } from './StorySpecs';
+export type { StorySpecValues } from './StorySpecs';
 export { SuggestionTextarea } from './SuggestionTextarea';
 export { TabLinks, Tabs } from './Tabs';
 export type { TabLinkOption, TabOption } from './Tabs';
