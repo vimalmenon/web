@@ -420,6 +420,33 @@ export async function updatePriority(
   return (await resp.json()) as { identifier: string; priority: number | null };
 }
 
+export interface StorySpecs {
+  identifier: string;
+  acceptance_criteria: string;
+  test_notes: string;
+}
+
+export async function getStorySpecs(identifier: string): Promise<StorySpecs> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${encodeURIComponent(identifier)}/specs`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Story specs failed: ${resp.status}`);
+  return (await resp.json()) as StorySpecs;
+}
+
+export async function setStorySpecs(
+  identifier: string,
+  specs: { acceptance_criteria: string; test_notes: string }
+): Promise<StorySpecs> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${encodeURIComponent(identifier)}/specs`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(specs),
+  });
+  if (!resp.ok) throw new Error(`Story specs save failed: ${resp.status}`);
+  return (await resp.json()) as StorySpecs;
+}
+
 /** Phased content pipeline (blog + script) — types + clients. */
 export interface OutlineSection {
   title: string;
