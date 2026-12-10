@@ -26,7 +26,8 @@ export async function listGuidelines(): Promise<Guideline[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load guidelines: ${resp.status}`);
-  return (await resp.json()) as Guideline[];
+  const data = (await resp.json()) as { items: Guideline[] };
+  return data.items;
 }
 
 export async function upsertGuideline(input: {
