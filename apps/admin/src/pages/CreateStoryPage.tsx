@@ -407,10 +407,11 @@ export default function CreateStoryPage() {
                             {decision.decision === 'pick' ? '✓ Picked' : '⏸ Later'}
                           </Badge>
                         ) : (
-                          <>
+                          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                             <Button
                               variant="primary"
                               size="sm"
+                              className="w-full sm:w-auto"
                               onClick={() => void onNextDecide(item, 'pick')}
                               disabled={nextDeciding === item.identifier}
                             >
@@ -419,12 +420,13 @@ export default function CreateStoryPage() {
                             <Button
                               variant="ghost"
                               size="sm"
+                              className="w-full sm:w-auto"
                               onClick={() => void onNextDecide(item, 'later')}
                               disabled={nextDeciding === item.identifier}
                             >
                               For later
                             </Button>
-                          </>
+                          </div>
                         )
                       }
                     />
