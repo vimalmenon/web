@@ -144,6 +144,7 @@ export function ClearableInput({
   wrapperClassName = '',
   'aria-label': ariaLabel,
   onKeyDown,
+  disabled,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -152,6 +153,7 @@ export function ClearableInput({
   wrapperClassName?: string;
   'aria-label'?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className={`relative min-w-0 flex-1 ${wrapperClassName}`}>
@@ -162,9 +164,10 @@ export function ClearableInput({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className={`w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none ${className}`}
+        disabled={disabled}
+        className={`w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
       />
-      {value !== '' && (
+      {value !== '' && !disabled && (
         <button
           type="button"
           onClick={() => onChange('')}

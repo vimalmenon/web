@@ -239,6 +239,7 @@ export default function BacklogPage() {
           <ul className="space-y-1">
             {filteredBacklog.map((item) => {
               const expanded = expandedId === item.identifier;
+              const done = DONE_STATES.has(item.state ?? '');
               return (
                 <li
                   key={item.identifier}
@@ -283,7 +284,7 @@ export default function BacklogPage() {
                           onChange={(event) =>
                             void onPriorityChange(item.identifier, Number(event.target.value))
                           }
-                          disabled={updatingPriority === item.identifier}
+                          disabled={done || updatingPriority === item.identifier}
                           className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
                         >
                           <option value={0}>None</option>
@@ -314,12 +315,14 @@ export default function BacklogPage() {
                           onChange={setEnhanceInput}
                           placeholder="Enhance this story (e.g. add acceptance criteria)"
                           className="px-3 py-2"
+                          disabled={done}
                         />
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => void onEnhance(item.identifier)}
                           disabled={
+                            done ||
                             enhancing === item.identifier ||
                             retiring === item.identifier ||
                             !enhanceInput.trim()
@@ -332,7 +335,9 @@ export default function BacklogPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => void onCancelStory(item.identifier)}
-                          disabled={retiring === item.identifier || enhancing === item.identifier}
+                          disabled={
+                            done || retiring === item.identifier || enhancing === item.identifier
+                          }
                         >
                           {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
                         </Button>
