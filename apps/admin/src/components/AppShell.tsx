@@ -100,7 +100,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-between px-4 py-3">
               <span className="text-sm font-semibold tracking-tight">Admin</span>
               <button
-                className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground"
+                className="grid h-11 w-11 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground"
                 onClick={() => setOpen(false)}
               >
                 <X aria-hidden className="h-4 w-4" />
@@ -116,7 +116,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur">
           <button
-            className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
             onClick={() => setOpen(true)}
           >
             <Menu aria-hidden className="h-5 w-5" />
@@ -133,7 +133,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <button
               aria-label="Sign out"
-              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
+              className="flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground"
               onClick={() => void signOut()}
               type="button"
             >
@@ -195,7 +195,7 @@ function NavItem({ item, onNavigate }: { item: NavLink; onNavigate: () => void }
       onClick={onNavigate}
       className={({ isActive }) =>
         [
-          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+          'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
           isActive
             ? 'bg-primary/10 font-semibold text-primary'
             : 'text-muted hover:bg-surface-muted hover:text-foreground',
@@ -225,7 +225,7 @@ function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () =
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
         className={[
-          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+          'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
           childActive
             ? 'bg-primary/10 font-semibold text-primary'
             : 'text-muted hover:bg-surface-muted hover:text-foreground',
