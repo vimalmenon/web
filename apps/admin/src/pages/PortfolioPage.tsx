@@ -28,7 +28,7 @@ const columns: Column<PortfolioHolding>[] = [
     header: 'Ticker',
     className: 'whitespace-nowrap font-semibold',
   },
-  { key: 'name', header: 'Company', className: 'whitespace-nowrap' },
+  { key: 'name', header: 'Company', className: 'whitespace-normal break-words' },
   {
     key: 'shares',
     header: 'Qty',

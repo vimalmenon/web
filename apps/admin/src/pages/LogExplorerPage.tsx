@@ -171,7 +171,9 @@ export default function LogExplorerPage() {
             {entries.length} line{entries.length === 1 ? '' : 's'}
             {queriedAt && <> · queried at {queriedAt.toLocaleTimeString()}</>}
             {query && (
-              <code className="ml-2 rounded bg-surface-muted px-1.5 py-0.5 font-mono">{query}</code>
+              <code className="ml-2 break-all rounded bg-surface-muted px-1.5 py-0.5 font-mono">
+                {query}
+              </code>
             )}
           </p>
           {entries.length === 0 ? (

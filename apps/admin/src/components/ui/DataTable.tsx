@@ -84,7 +84,7 @@ export default function DataTable<T>({
   return (
     <div className="overflow-hidden rounded-card border border-border bg-surface">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-sm">
+        <table className="w-full table-fixed border-collapse text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted/50 text-left">
               {columns.map((col) => (
@@ -109,7 +109,10 @@ export default function DataTable<T>({
                 ].join(' ')}
               >
                 {columns.map((col) => (
-                  <td key={col.key} className={`px-3 py-2 align-middle ${col.className ?? ''}`}>
+                  <td
+                    key={col.key}
+                    className={`min-w-0 px-3 py-2 align-middle ${col.className ?? ''}`}
+                  >
                     {col.render
                       ? col.render(row)
                       : String((row as Record<string, unknown>)[col.key] ?? '')}
