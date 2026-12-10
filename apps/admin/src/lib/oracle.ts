@@ -39,6 +39,18 @@ export interface Proposal {
   created_at: string;
 }
 
+export interface GapItem {
+  title: string;
+  description: string;
+  severity: string;
+  priority: number;
+}
+
+export interface GapReportResponse {
+  gaps: GapItem[];
+  baseline: Guideline[];
+}
+
 export async function getOracleFocus(): Promise<OracleFocus> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus`, {
     headers: await apiHeaders(),
@@ -126,4 +138,12 @@ export async function rejectProposal(id: string): Promise<Proposal> {
   });
   if (!resp.ok) throw new Error(`Failed to reject proposal: ${resp.status}`);
   return (await resp.json()) as Proposal;
+}
+
+export async function getGapReport(): Promise<GapReportResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/gap-report`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load gap report: ${resp.status}`);
+  return (await resp.json()) as GapReportResponse;
 }
