@@ -1,23 +1,71 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Map, RefreshCw } from 'lucide-react';
-import { getRoadmap, syncRoadmap } from '../lib/helios';
-import type { Roadmap } from '../lib/helios';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  CircleDot,
+  Columns3,
+  Layers3,
+  List,
+  Map,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
+import { getRoadmap, syncRoadmap } from '../lib/helios';
+import type { Roadmap, RoadmapEpic, RoadmapStory } from '../lib/helios';
+import {
+  Badge,
   Button,
   Card,
+  ClearableInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
   PONav,
   Skeleton,
-  StoryRow,
+  Tabs,
 } from '../components/ui';
+import { DONE_STATES, PRIORITY_TONE, priorityLabel } from '../lib/po';
+
+type RoadmapView = 'overview' | 'board' | 'list';
+type StateFilter = 'all' | 'active' | 'in-progress' | 'done';
+type PriorityFilter = 'all' | 'urgent' | 'high';
+
+const VIEW_OPTIONS = [
+  { value: 'overview', label: 'Overview', icon: Layers3 },
+  { value: 'board', label: 'Board', icon: Columns3 },
+  { value: 'list', label: 'List', icon: List },
+] as const;
+
+const BOARD_COLUMNS = [
+  {
+    key: 'todo',
+    title: 'Todo',
+    matches: (story: RoadmapStory) => !isDone(story.state) && story.state !== 'In Progress',
+  },
+  {
+    key: 'in-progress',
+    title: 'In Progress',
+    matches: (story: RoadmapStory) => story.state === 'In Progress',
+  },
+  {
+    key: 'done',
+    title: 'Done',
+    matches: (story: RoadmapStory) => isDone(story.state),
+  },
+] as const;
 
 export default function RoadmapPage() {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [loadingRoadmap, setLoadingRoadmap] = useState(false);
   const [syncingRoadmap, setSyncingRoadmap] = useState(false);
   const [error, setError] = useState(false);
+  const [view, setView] = useState<RoadmapView>('overview');
+  const [query, setQuery] = useState('');
+  const [stateFilter, setStateFilter] = useState<StateFilter>('all');
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
+  const [epicFilter, setEpicFilter] = useState('all');
+  const [expandedEpics, setExpandedEpics] = useState<Set<string>>(new Set());
 
   const refreshRoadmap = useCallback(async () => {
     setLoadingRoadmap(true);
@@ -34,6 +82,12 @@ export default function RoadmapPage() {
     void refreshRoadmap();
   }, [refreshRoadmap]);
 
+  useEffect(() => {
+    if (!roadmap) return;
+    const firstEpic = roadmap.epics[0]?.identifier;
+    setExpandedEpics(firstEpic ? new Set([firstEpic]) : new Set());
+  }, [roadmap]);
+
   const onSyncRoadmap = async () => {
     setSyncingRoadmap(true);
     setError(false);
@@ -46,88 +100,499 @@ export default function RoadmapPage() {
     }
   };
 
+  const allStories = useMemo(
+    () => (roadmap ? [...roadmap.epics.flatMap((epic) => epic.stories), ...roadmap.orphans] : []),
+    [roadmap]
+  );
+
+  const visibleStories = useMemo(
+    () =>
+      new Set(
+        allStories
+          .filter((story) => matchesFilters(story, query, stateFilter, priorityFilter))
+          .map((story) => story.identifier)
+      ),
+    [allStories, priorityFilter, query, stateFilter]
+  );
+
+  const filteredEpics =
+    roadmap?.epics
+      .filter((epic) => epicFilter === 'all' || epic.identifier === epicFilter)
+      .map((epic) => ({
+        ...epic,
+        stories: epic.stories.filter((story) => visibleStories.has(story.identifier)),
+      }))
+      .filter((epic) => epic.stories.length > 0) ?? [];
+
+  const filteredOrphans =
+    epicFilter === 'all'
+      ? (roadmap?.orphans.filter((story) => visibleStories.has(story.identifier)) ?? [])
+      : [];
+
+  const visibleCount =
+    filteredEpics.reduce((sum, epic) => sum + epic.stories.length, 0) + filteredOrphans.length;
+
+  const toggleEpic = (identifier: string) => {
+    setExpandedEpics((current) => {
+      const next = new Set(current);
+      if (next.has(identifier)) next.delete(identifier);
+      else next.add(identifier);
+      return next;
+    });
+  };
+
+  const summary = {
+    epics: roadmap?.epics.length ?? 0,
+    stories: allStories.length,
+    active: allStories.filter((story) => story.state === 'In Progress').length,
+    done: allStories.filter((story) => isDone(story.state)).length,
+    urgent: allStories.filter((story) => story.priority === 1 || story.priority === 2).length,
+  };
+
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-6xl">
       <PONav />
-      <PageHeader title="Roadmap" description="Review the product roadmap grouped by epic." />
-
-      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
-
-      <Card className="mt-6">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Map aria-hidden className="h-4 w-4 text-primary" />
-            Roadmap
-          </h3>
+      <PageHeader
+        title="Roadmap"
+        description="Track progress by epic and focus the next product work."
+        actions={
           <Button
             variant="outline"
             size="sm"
             onClick={() => void onSyncRoadmap()}
             disabled={syncingRoadmap}
           >
-            <RefreshCw aria-hidden className="h-3.5 w-3.5" />
+            <RefreshCw
+              aria-hidden
+              className={`h-3.5 w-3.5 ${syncingRoadmap ? 'animate-spin' : ''}`}
+            />
             {syncingRoadmap ? 'Syncing…' : 'Sync to wiki'}
           </Button>
-        </div>
-        {loadingRoadmap ? (
-          <Skeleton rows={5} />
-        ) : roadmap ? (
-          <div className="mt-4 space-y-4">
-            {roadmap.epics.map((epic) => (
-              <div key={epic.identifier}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  {epic.title} <span className="font-normal normal-case">({epic.identifier})</span>
-                </p>
-                <ul className="mt-1 space-y-1">
-                  {epic.stories.map((story) => (
-                    <li key={story.identifier} className="space-y-1">
-                      <StoryRow
-                        identifier={story.identifier}
-                        title={story.title}
-                        priority={story.priority}
-                        state={story.state}
-                        labels={story.labels}
-                      />
-                      {story.description && (
-                        <p className="line-clamp-2 text-xs text-muted" title={story.description}>
-                          {story.description}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            {roadmap.orphans.length > 0 && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Unparented
-                </p>
-                <ul className="mt-1 space-y-1">
-                  {roadmap.orphans.map((story) => (
-                    <li key={story.identifier} className="space-y-1">
-                      <StoryRow
-                        identifier={story.identifier}
-                        title={story.title}
-                        priority={story.priority}
-                        state={story.state}
-                        labels={story.labels}
-                      />
-                      {story.description && (
-                        <p className="line-clamp-2 text-xs text-muted" title={story.description}>
-                          {story.description}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        ) : (
+        }
+      />
+
+      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+
+      {loadingRoadmap && !roadmap ? (
+        <Card className="mt-6">
+          <Skeleton rows={7} />
+        </Card>
+      ) : !roadmap ? (
+        <div className="mt-6">
           <EmptyNote>No roadmap yet — click &quot;Sync to wiki&quot; to generate it.</EmptyNote>
-        )}
-      </Card>
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <SummaryCard label="Epics" value={summary.epics} icon={Map} />
+            <SummaryCard label="Stories" value={summary.stories} icon={Layers3} />
+            <SummaryCard label="In progress" value={summary.active} icon={CircleDot} tone="info" />
+            <SummaryCard label="Completed" value={summary.done} icon={List} tone="success" />
+            <SummaryCard
+              label="High priority"
+              value={summary.urgent}
+              icon={AlertTriangle}
+              tone="warning"
+              className="col-span-2 sm:col-span-1"
+            />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <div className="min-w-56 flex-1 sm:max-w-sm">
+              <div className="relative">
+                <Search
+                  aria-hidden
+                  className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                />
+                <ClearableInput
+                  value={query}
+                  onChange={setQuery}
+                  aria-label="Search roadmap"
+                  placeholder="Search stories and descriptions"
+                  className="py-2 pl-9"
+                />
+              </div>
+            </div>
+            <select
+              aria-label="Filter by roadmap status"
+              value={stateFilter}
+              onChange={(event) => setStateFilter(event.target.value as StateFilter)}
+              className="min-h-10 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            >
+              <option value="all">All statuses</option>
+              <option value="active">Not completed</option>
+              <option value="in-progress">In progress</option>
+              <option value="done">Completed</option>
+            </select>
+            <select
+              aria-label="Filter by roadmap priority"
+              value={priorityFilter}
+              onChange={(event) => setPriorityFilter(event.target.value as PriorityFilter)}
+              className="min-h-10 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            >
+              <option value="all">All priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">Urgent + high</option>
+            </select>
+            <select
+              aria-label="Filter by epic"
+              value={epicFilter}
+              onChange={(event) => setEpicFilter(event.target.value)}
+              className="min-h-10 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            >
+              <option value="all">All epics</option>
+              {roadmap.epics.map((epic) => (
+                <option key={epic.identifier} value={epic.identifier}>
+                  {epic.title}
+                </option>
+              ))}
+            </select>
+            <span className="ml-auto text-xs text-muted">
+              {visibleCount} of {allStories.length} stories
+            </span>
+          </div>
+
+          <Tabs
+            aria-label="Roadmap view"
+            options={VIEW_OPTIONS}
+            value={view}
+            onValueChange={setView}
+            className="mt-3"
+          />
+
+          {visibleCount === 0 ? (
+            <div className="mt-4">
+              <EmptyNote>No stories match these filters.</EmptyNote>
+            </div>
+          ) : view === 'overview' ? (
+            <RoadmapOverview
+              epics={filteredEpics}
+              orphans={filteredOrphans}
+              expandedEpics={expandedEpics}
+              onToggleEpic={toggleEpic}
+            />
+          ) : view === 'board' ? (
+            <RoadmapBoard epics={filteredEpics} orphans={filteredOrphans} />
+          ) : (
+            <RoadmapList epics={filteredEpics} orphans={filteredOrphans} />
+          )}
+        </>
+      )}
     </div>
   );
+}
+
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone = 'primary',
+  className = '',
+}: {
+  label: string;
+  value: number;
+  icon: typeof Map;
+  tone?: 'primary' | 'info' | 'success' | 'warning';
+  className?: string;
+}) {
+  const tones = {
+    primary: 'bg-primary/10 text-primary',
+    info: 'bg-accent/10 text-accent',
+    success: 'bg-success/10 text-success',
+    warning: 'bg-warning/10 text-warning',
+  };
+
+  return (
+    <Card className={`flex items-center gap-3 p-3 ${className}`}>
+      <span className={`rounded-lg p-2 ${tones[tone]}`}>
+        <Icon aria-hidden className="h-4 w-4" />
+      </span>
+      <div>
+        <p className="text-xl font-bold leading-none text-foreground">{value}</p>
+        <p className="mt-1 text-[11px] text-muted">{label}</p>
+      </div>
+    </Card>
+  );
+}
+
+function RoadmapOverview({
+  epics,
+  orphans,
+  expandedEpics,
+  onToggleEpic,
+}: {
+  epics: RoadmapEpic[];
+  orphans: RoadmapStory[];
+  expandedEpics: Set<string>;
+  onToggleEpic: (identifier: string) => void;
+}) {
+  return (
+    <div className="mt-4 grid gap-3 lg:grid-cols-2">
+      {epics.map((epic) => (
+        <EpicCard
+          key={epic.identifier}
+          epic={epic}
+          expanded={expandedEpics.has(epic.identifier)}
+          onToggle={() => onToggleEpic(epic.identifier)}
+        />
+      ))}
+      {orphans.length > 0 && (
+        <Card className="border-warning/40 bg-warning/5 lg:col-span-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle aria-hidden className="h-4 w-4 text-warning" />
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">Needs an epic</h3>
+              <p className="text-xs text-muted">
+                {orphans.length} {orphans.length === 1 ? 'story is' : 'stories are'} unparented.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 grid gap-2 md:grid-cols-2">
+            {orphans.map((story) => (
+              <RoadmapStoryCard key={story.identifier} story={story} />
+            ))}
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function EpicCard({
+  epic,
+  expanded,
+  onToggle,
+}: {
+  epic: RoadmapEpic;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const done = epic.stories.filter((story) => isDone(story.state)).length;
+  const active = epic.stories.filter((story) => story.state === 'In Progress').length;
+  const progress = epic.stories.length === 0 ? 0 : Math.round((done / epic.stories.length) * 100);
+  const highestPriority = Math.min(
+    ...epic.stories
+      .map((story) => story.priority)
+      .filter((priority): priority is number => priority !== null && priority > 0),
+    4
+  );
+
+  return (
+    <Card className="p-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex w-full items-start gap-3 rounded-card p-4 text-left hover:bg-surface-muted/40"
+      >
+        <span className="mt-0.5 rounded-lg bg-primary/10 p-2 text-primary">
+          <Map aria-hidden className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                {epic.identifier}
+              </p>
+              <h3 className="mt-0.5 break-words text-sm font-semibold text-foreground">
+                {epic.title}
+              </h3>
+            </div>
+            <Badge tone={PRIORITY_TONE[highestPriority] ?? 'neutral'}>
+              {priorityLabel(highestPriority)}
+            </Badge>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[11px] text-muted">
+            <span>
+              {done} of {epic.stories.length} complete
+              {active > 0 ? ` · ${active} active` : ''}
+            </span>
+            <span className="font-medium">{progress}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={`${epic.title} completion`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width]"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+        {expanded ? (
+          <ChevronDown aria-hidden className="mt-1 h-4 w-4 shrink-0 text-muted" />
+        ) : (
+          <ChevronRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-muted" />
+        )}
+      </button>
+      {expanded && (
+        <div className="space-y-2 border-t border-border p-3">
+          {epic.stories.map((story) => (
+            <RoadmapStoryCard key={story.identifier} story={story} />
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function RoadmapBoard({ epics, orphans }: { epics: RoadmapEpic[]; orphans: RoadmapStory[] }) {
+  const stories = [...epics.flatMap((epic) => epic.stories), ...orphans];
+
+  return (
+    <div className="mt-4 grid gap-3 lg:grid-cols-3">
+      {BOARD_COLUMNS.map((column) => {
+        const columnStories = stories.filter(column.matches);
+        return (
+          <section
+            key={column.key}
+            className="rounded-card border border-border bg-surface-muted/20 p-3"
+          >
+            <h3 className="mb-3 flex items-center justify-between text-sm font-semibold text-foreground">
+              {column.title}
+              <span className="text-xs font-normal text-muted">{columnStories.length}</span>
+            </h3>
+            {columnStories.length === 0 ? (
+              <p className="py-6 text-center text-xs text-muted">No stories</p>
+            ) : (
+              <div className="space-y-2">
+                {columnStories.map((story) => (
+                  <RoadmapStoryCard
+                    key={story.identifier}
+                    story={story}
+                    epic={
+                      epics.find((epic) =>
+                        epic.stories.some((item) => item.identifier === story.identifier)
+                      )?.title
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function RoadmapList({ epics, orphans }: { epics: RoadmapEpic[]; orphans: RoadmapStory[] }) {
+  return (
+    <div className="mt-4 space-y-4">
+      {epics.map((epic) => (
+        <section key={epic.identifier}>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+            {epic.title} <span className="font-normal normal-case">({epic.identifier})</span>
+          </h3>
+          <div className="grid gap-2 md:grid-cols-2">
+            {epic.stories.map((story) => (
+              <RoadmapStoryCard key={story.identifier} story={story} />
+            ))}
+          </div>
+        </section>
+      ))}
+      {orphans.length > 0 && (
+        <section>
+          <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-warning">
+            <AlertTriangle aria-hidden className="h-3.5 w-3.5" />
+            Needs an epic
+          </h3>
+          <div className="grid gap-2 md:grid-cols-2">
+            {orphans.map((story) => (
+              <RoadmapStoryCard key={story.identifier} story={story} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function RoadmapStoryCard({ story, epic }: { story: RoadmapStory; epic?: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const hasDescription = Boolean(story.description?.trim());
+
+  return (
+    <article className="rounded border border-border bg-surface p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold text-muted">{story.identifier}</p>
+          <h4 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
+            {story.title}
+          </h4>
+          {epic && <p className="mt-1 text-[11px] text-muted">{epic}</p>}
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          {story.priority !== null && (
+            <Badge tone={PRIORITY_TONE[story.priority] ?? 'neutral'}>
+              {priorityLabel(story.priority)}
+            </Badge>
+          )}
+          {story.state && <Badge tone={stateTone(story.state)}>{story.state}</Badge>}
+        </div>
+      </div>
+      {story.labels.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {story.labels.map((label) => (
+            <span
+              key={label}
+              className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted"
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
+      {hasDescription && expanded && (
+        <p className="mt-2 whitespace-pre-wrap break-words border-t border-border pt-2 text-xs leading-relaxed text-muted">
+          {story.description}
+        </p>
+      )}
+      {hasDescription && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={() => setExpanded((current) => !current)}
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            {expanded ? 'Hide details' : 'Show details'}
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function matchesFilters(
+  story: RoadmapStory,
+  query: string,
+  state: StateFilter,
+  priority: PriorityFilter
+) {
+  const searchText =
+    `${story.identifier} ${story.title} ${story.description ?? ''} ${story.labels.join(
+      ' '
+    )}`.toLowerCase();
+  if (query.trim() && !searchText.includes(query.trim().toLowerCase())) return false;
+  if (state === 'active' && isDone(story.state)) return false;
+  if (state === 'in-progress' && story.state !== 'In Progress') return false;
+  if (state === 'done' && !isDone(story.state)) return false;
+  if (priority === 'urgent' && story.priority !== 1) return false;
+  if (priority === 'high' && story.priority !== 1 && story.priority !== 2) return false;
+  return true;
+}
+
+function isDone(state: string | null) {
+  return state !== null && DONE_STATES.has(state);
+}
+
+function stateTone(state: string): 'success' | 'info' | 'warning' | 'neutral' {
+  if (DONE_STATES.has(state)) return 'success';
+  if (state === 'In Progress') return 'info';
+  if (state === 'Blocked') return 'warning';
+  return 'neutral';
 }
