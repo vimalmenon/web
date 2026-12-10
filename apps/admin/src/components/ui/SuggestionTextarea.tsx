@@ -97,7 +97,7 @@ export function SuggestionTextarea({
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear input"
-          className="absolute right-2 top-2 rounded-full p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+          className="absolute right-2 top-2 rounded-full p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
         >
           <X aria-hidden className="h-3.5 w-3.5" />
         </button>
@@ -118,7 +118,7 @@ export function SuggestionTextarea({
               type="button"
               role="option"
               onClick={() => selectSuggestion(suggestion)}
-              className="block w-full px-3 py-2 text-left text-sm text-foreground hover:bg-surface-muted"
+              className="block min-h-11 w-full px-3 py-2 text-left text-sm text-foreground hover:bg-surface-muted"
             >
               {suggestion}
             </button>

@@ -15,7 +15,7 @@ export function PONav() {
           key={to}
           to={to}
           className={({ isActive }) =>
-            `flex-1 rounded px-3 py-2 text-center text-sm font-medium transition-colors ${
+            `flex-1 min-h-11 rounded px-3 py-2 text-center text-sm font-medium transition-colors ${
               isActive ? 'bg-primary text-primary-foreground' : 'text-muted hover:text-foreground'
             }`
           }
