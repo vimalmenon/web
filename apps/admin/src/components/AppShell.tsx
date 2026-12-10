@@ -66,9 +66,9 @@ const nav: (NavLink | NavGroup)[] = [
     children: [
       { text: 'Logs', to: '/logs', icon: ScrollText },
       { text: 'Metrics', to: '/metrics', icon: LineChart },
+      { text: 'Alerts', to: '/alerts', icon: Bell },
     ],
   },
-  { text: 'Alerts', to: '/alerts', icon: Bell },
   { text: 'Screenshots', to: '/screenshots', icon: Camera },
 ];
 
