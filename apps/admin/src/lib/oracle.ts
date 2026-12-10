@@ -16,6 +16,7 @@ export interface OracleDecision {
   question: string;
   decision: string;
   rationale: string;
+  clarifying_question: string;
   guidelines_used: string[];
   correct: boolean | null;
   created_at: string;
