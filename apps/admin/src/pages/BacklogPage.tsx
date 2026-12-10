@@ -39,6 +39,7 @@ export default function BacklogPage() {
   const [backlogFilter, setBacklogFilter] = useState<'all' | 'active' | 'todo' | 'done'>('active');
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
   const refreshBacklog = useCallback(async () => {
@@ -126,6 +127,42 @@ export default function BacklogPage() {
       setError(true);
     } finally {
       setUpdatingPriority(null);
+    }
+  };
+
+  const handleDrop = async (targetIdentifier: string) => {
+    if (draggingId === null || draggingId === targetIdentifier) {
+      setDraggingId(null);
+      return;
+    }
+
+    const draggedIndex = backlog.findIndex((item) => item.identifier === draggingId);
+    const targetIndex = backlog.findIndex((item) => item.identifier === targetIdentifier);
+
+    if (draggedIndex === -1 || targetIndex === -1) {
+      setDraggingId(null);
+      return;
+    }
+
+    const targetItem = backlog[targetIndex];
+    const newPriority = targetItem.priority ?? 0;
+    const reordered = [...backlog];
+    const [draggedItem] = reordered.splice(draggedIndex, 1);
+
+    reordered.splice(targetIndex, 0, {
+      ...draggedItem,
+      priority: newPriority,
+    });
+    setBacklog(reordered);
+
+    try {
+      setError(false);
+      await updatePriority(draggingId, newPriority);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setDraggingId(null);
     }
   };
 
@@ -246,7 +283,21 @@ export default function BacklogPage() {
               return (
                 <li
                   key={item.identifier}
-                  className="rounded border border-border bg-surface px-3 py-2"
+                  draggable={!done}
+                  onDragStart={(event) => {
+                    if (done) return;
+                    setDraggingId(item.identifier);
+                    event.dataTransfer.effectAllowed = 'move';
+                  }}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                  }}
+                  onDrop={() => void handleDrop(item.identifier)}
+                  onDragEnd={() => setDraggingId(null)}
+                  className={`rounded border border-border bg-surface px-3 py-2 ${
+                    draggingId === item.identifier ? 'opacity-50' : ''
+                  }`}
                 >
                   <button
                     type="button"
