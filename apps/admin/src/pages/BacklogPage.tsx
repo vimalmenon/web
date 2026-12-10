@@ -6,7 +6,9 @@ import {
   deleteStory,
   enhanceStory,
   getBacklog,
+  getStorySpecs,
   pickStory,
+  setStorySpecs,
   updatePriority,
 } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
@@ -51,6 +53,12 @@ export default function BacklogPage() {
   const [view, setView] = useState<'list' | 'board' | 'grouped'>('list');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [specDraft, setSpecDraft] = useState<{
+    acceptance_criteria: string;
+    test_notes: string;
+  }>({ acceptance_criteria: '', test_notes: '' });
+  const [loadingSpecs, setLoadingSpecs] = useState(false);
+  const [savingSpecs, setSavingSpecs] = useState(false);
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -67,6 +75,32 @@ export default function BacklogPage() {
   useEffect(() => {
     void refreshBacklog();
   }, [refreshBacklog]);
+
+  useEffect(() => {
+    if (expandedId === null) return;
+
+    let cancelled = false;
+    setLoadingSpecs(true);
+
+    void getStorySpecs(expandedId)
+      .then((storySpecs) => {
+        if (cancelled) return;
+        setSpecDraft({
+          acceptance_criteria: storySpecs.acceptance_criteria,
+          test_notes: storySpecs.test_notes,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingSpecs(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [expandedId]);
 
   const onEnhance = async (identifier: string) => {
     const instruction = enhanceInput.trim();
@@ -154,6 +188,23 @@ export default function BacklogPage() {
     }
   };
 
+  const onSaveSpecs = async (identifier: string) => {
+    setSavingSpecs(true);
+    setError(false);
+
+    try {
+      const savedSpecs = await setStorySpecs(identifier, specDraft);
+      setSpecDraft({
+        acceptance_criteria: savedSpecs.acceptance_criteria,
+        test_notes: savedSpecs.test_notes,
+      });
+    } catch {
+      setError(true);
+    } finally {
+      setSavingSpecs(false);
+    }
+  };
+
   const handleDrop = async (targetIdentifier: string) => {
     if (draggingId === null || draggingId === targetIdentifier) {
       setDraggingId(null);
@@ -226,6 +277,66 @@ export default function BacklogPage() {
         ) : (
           <p className="text-sm text-muted">No description.</p>
         )}
+        <div className="mt-4 space-y-3">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Specs</h4>
+          {loadingSpecs ? (
+            <p className="text-sm text-muted">Loading specs…</p>
+          ) : (
+            <>
+              <div>
+                <label
+                  htmlFor={`acceptance-criteria-${item.identifier}`}
+                  className="text-xs font-medium text-muted"
+                >
+                  Acceptance criteria
+                </label>
+                <textarea
+                  id={`acceptance-criteria-${item.identifier}`}
+                  value={specDraft.acceptance_criteria}
+                  onChange={(event) =>
+                    setSpecDraft((current) => ({
+                      ...current,
+                      acceptance_criteria: event.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Given/When/Then…"
+                  rows={3}
+                  className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`test-notes-${item.identifier}`}
+                  className="text-xs font-medium text-muted"
+                >
+                  Test notes
+                </label>
+                <textarea
+                  id={`test-notes-${item.identifier}`}
+                  value={specDraft.test_notes}
+                  onChange={(event) =>
+                    setSpecDraft((current) => ({
+                      ...current,
+                      test_notes: event.target.value,
+                    }))
+                  }
+                  placeholder="Manual test steps, edge cases…"
+                  rows={3}
+                  className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                />
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onSaveSpecs(item.identifier)}
+                disabled={loadingSpecs || savingSpecs}
+              >
+                {savingSpecs ? 'Saving…' : 'Save specs'}
+              </Button>
+            </>
+          )}
+        </div>
         {(item.parent || item.url || item.created_at) && (
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {item.parent && <span>Epic: {item.parent}</span>}
