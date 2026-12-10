@@ -811,6 +811,30 @@ export async function listScreenshots(
   return ((await resp.json()) as { items: ScreenshotRecord[] }).items;
 }
 
+export interface DesignSuggestion {
+  title: string;
+  description: string;
+  severity: string;
+  component: string;
+  standard: string;
+}
+
+export interface DesignSuggestResponse {
+  screenshot_id: string;
+  standards_article: string;
+  suggestions: DesignSuggestion[];
+  warnings: string[];
+}
+
+export async function suggestScreenshot(id: string): Promise<DesignSuggestResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots/${id}/suggest`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Screenshot suggestion failed: ${resp.status}`);
+  return (await resp.json()) as DesignSuggestResponse;
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

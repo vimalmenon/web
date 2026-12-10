@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Camera, ExternalLink, RefreshCw, Upload } from 'lucide-react';
-import { addScreenshot, listScreenshots } from '../lib/helios';
-import type { ScreenshotRecord } from '../lib/helios';
-import { Button, Card, EmptyNote, ErrorNote, PageHeader } from '../components/ui';
+import { addScreenshot, listScreenshots, suggestScreenshot } from '../lib/helios';
+import type { DesignSuggestResponse, ScreenshotRecord } from '../lib/helios';
+import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
 
 const WEBSITES = [
   { value: 'admin', label: 'Admin' },
@@ -11,6 +11,12 @@ const WEBSITES = [
 ];
 
 const VIEWPORTS = ['desktop', 'mobile', 'tablet', '390x844'];
+
+const SEVERITY_TONE: Record<string, Tone> = {
+  high: 'danger',
+  medium: 'warning',
+  low: 'neutral',
+};
 
 export default function ScreenshotsPage() {
   const [items, setItems] = useState<ScreenshotRecord[]>([]);
@@ -24,6 +30,8 @@ export default function ScreenshotsPage() {
   const [imageData, setImageData] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [suggesting, setSuggesting] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<Record<string, DesignSuggestResponse>>({});
   const [error, setError] = useState(false);
 
   const refresh = useCallback(
@@ -75,6 +83,19 @@ export default function ScreenshotsPage() {
       setError(true);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const suggest = async (id: string) => {
+    setSuggesting(id);
+    setError(false);
+    try {
+      const result = await suggestScreenshot(id);
+      setSuggestions((current) => ({ ...current, [id]: result }));
+    } catch {
+      setError(true);
+    } finally {
+      setSuggesting(null);
     }
   };
 
@@ -236,32 +257,82 @@ export default function ScreenshotsPage() {
           <EmptyNote>No screenshots yet.</EmptyNote>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
-            {items.map((item) => (
-              <li key={item.id} className="rounded border border-border bg-surface p-3">
-                <p className="text-sm font-medium text-foreground">{item.scene || item.name}</p>
-                <p className="mt-0.5 text-xs text-muted">
-                  {WEBSITES.find((w) => w.value === item.website)?.label ?? item.website}
-                  {' · '}
-                  {new Date(item.created_at).toLocaleString()}
-                  {item.viewport && (
-                    <span className="ml-2 rounded bg-muted/10 px-1.5 py-0.5 text-[10px]">
-                      {item.viewport}
-                    </span>
+            {items.map((item) => {
+              const result = suggestions[item.id];
+
+              return (
+                <li key={item.id} className="rounded border border-border bg-surface p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {item.scene || item.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {WEBSITES.find((w) => w.value === item.website)?.label ?? item.website}
+                        {' · '}
+                        {new Date(item.created_at).toLocaleString()}
+                        {item.viewport && (
+                          <span className="ml-2 rounded bg-muted/10 px-1.5 py-0.5 text-[10px]">
+                            {item.viewport}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void suggest(item.id)}
+                      disabled={suggesting !== null}
+                    >
+                      {suggesting === item.id ? 'Suggesting…' : 'Suggest'}
+                    </Button>
+                  </div>
+
+                  {item.source_url && (
+                    <a
+                      href={item.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    >
+                      <ExternalLink aria-hidden className="h-3 w-3" />
+                      {item.source_url}
+                    </a>
                   )}
-                </p>
-                {item.source_url && (
-                  <a
-                    href={item.source_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                  >
-                    <ExternalLink aria-hidden className="h-3 w-3" />
-                    {item.source_url}
-                  </a>
-                )}
-              </li>
-            ))}
+
+                  {result && (
+                    <div className="mt-3 space-y-2 border-t border-border pt-3">
+                      {result.suggestions.map((suggestion, index) => (
+                        <div
+                          key={`${suggestion.title}-${index}`}
+                          className="rounded border border-border bg-surface-muted/30 p-2"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-xs font-semibold text-foreground">
+                              {suggestion.title}
+                            </p>
+                            <Badge tone={SEVERITY_TONE[suggestion.severity] ?? 'neutral'}>
+                              {suggestion.severity}
+                            </Badge>
+                            {suggestion.component && (
+                              <span className="text-xs text-muted">{suggestion.component}</span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-foreground">
+                            {suggestion.description}
+                          </p>
+                        </div>
+                      ))}
+                      {result.warnings.map((warning, index) => (
+                        <p key={`${warning}-${index}`} className="text-xs text-muted">
+                          {warning}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
