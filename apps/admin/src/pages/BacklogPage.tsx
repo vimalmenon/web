@@ -267,15 +267,15 @@ export default function BacklogPage() {
                   <button
                     type="button"
                     onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                    className="flex w-full items-center justify-between gap-3 text-left"
+                    className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-foreground">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-medium text-foreground">
                         {item.identifier} — {item.title}
                       </p>
                       {item.state && <p className="text-[11px] text-muted">{item.state}</p>}
                     </div>
-                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1 sm:justify-end">
                       {item.priority !== null && (
                         <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
                           {priorityLabel(item.priority)}
