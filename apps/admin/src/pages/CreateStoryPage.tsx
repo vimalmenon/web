@@ -11,6 +11,7 @@ import {
   suggestImprovements,
   suggestNext,
   suggestStory,
+  suggestText,
 } from '../lib/helios';
 import type {
   CreatedStory,
@@ -27,6 +28,7 @@ import {
   ErrorNote,
   PageHeader,
   Skeleton,
+  SuggestionTextarea,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 
@@ -301,12 +303,10 @@ export default function CreateStoryPage() {
           Linear.
         </p>
         <div className="mt-3 flex items-center gap-2">
-          <ClearableInput
+          <SuggestionTextarea
             value={ideaInput}
             onChange={setIdeaInput}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void onCreateFromInput();
-            }}
+            suggest={suggestText}
             placeholder="e.g. Add dark mode to the admin dashboard"
             className="px-3 py-2"
           />
