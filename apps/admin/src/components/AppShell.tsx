@@ -21,6 +21,7 @@ import {
   PanelLeftClose,
   PenLine,
   ScrollText,
+  Sparkles,
   Target,
   TrendingUp,
   Wand2,
@@ -40,6 +41,7 @@ const nav: (NavLink | NavGroup)[] = [
   { text: 'Architecture', to: '/architecture', icon: Network },
   { text: 'Anomalies', to: '/anomalies', icon: Activity },
   { text: 'Ask', to: '/ask', icon: MessageCircle },
+  { text: 'Oracle', to: '/oracle', icon: Sparkles },
   {
     text: 'Product Owner',
     icon: ClipboardList,
