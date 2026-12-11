@@ -34,6 +34,7 @@ import type { LucideIcon } from 'lucide-react';
 import { getCognitoEmail } from '../auth/cognito';
 import { useAuth } from '../context/AuthContext';
 import InstallPromptBanner from './InstallPromptBanner';
+import UpdatePromptBanner from './UpdatePromptBanner';
 
 type NavLink = { text: string; to: string; icon: LucideIcon };
 type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
@@ -145,6 +146,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <InstallPromptBanner />
+        <UpdatePromptBanner />
 
         {authError && (
           <p
