@@ -100,11 +100,9 @@ self.addEventListener('notificationclick', (event) => {
   const targetUrl = new URL(target, self.location.origin).href;
 
   event.waitUntil(
-    self.clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((clients) => {
-        const client = clients.find((item) => item.url === targetUrl);
-        return client ? client.focus() : self.clients.openWindow(targetUrl);
-      })
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const client = clients.find((item) => item.url === targetUrl);
+      return client ? client.focus() : self.clients.openWindow(targetUrl);
+    })
   );
 });
