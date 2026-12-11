@@ -1239,6 +1239,56 @@ export function scoreColor(score: number): string {
   return 'text-gray-500';
 }
 
+export interface PushSubscriptionRecord {
+  id: string;
+  endpoint: string;
+  created_at: string | null;
+  user_agent: string;
+}
+
+export async function getVapidPublicKey(): Promise<{ public_key: string; subject: string }> {
+  const resp = await fetch(`${API_BASE}/push/vapid-public-key`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load VAPID public key: ${resp.status}`);
+  return (await resp.json()) as { public_key: string; subject: string };
+}
+
+export async function savePushSubscription(sub: {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}): Promise<PushSubscriptionRecord> {
+  const resp = await fetch(`${API_BASE}/push/subscriptions`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({
+      endpoint: sub.endpoint,
+      keys: { p256dh: sub.p256dh, auth: sub.auth },
+      user_agent: navigator.userAgent,
+    }),
+  });
+  if (!resp.ok) throw new Error(`Failed to save push subscription: ${resp.status}`);
+  return (await resp.json()) as PushSubscriptionRecord;
+}
+
+export async function listPushSubscriptions(): Promise<PushSubscriptionRecord[]> {
+  const resp = await fetch(`${API_BASE}/push/subscriptions`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load push subscriptions: ${resp.status}`);
+  return ((await resp.json()) as { items: PushSubscriptionRecord[] }).items;
+}
+
+export async function deletePushSubscription(id: string): Promise<boolean> {
+  const resp = await fetch(`${API_BASE}/push/subscriptions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to delete push subscription: ${resp.status}`);
+  return ((await resp.json()) as { deleted: boolean }).deleted;
+}
+
 export function getPageTitle(tab: ViewState['tab']): string {
   if (tab === 'dashboard') return 'Signals and sections';
   if (tab === 'messages' || tab === 'message-detail') return 'Inbox workspace';
