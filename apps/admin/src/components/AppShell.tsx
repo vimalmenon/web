@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   Bell,
+  Bot,
   ChevronDown,
   Clapperboard,
   ClipboardList,
@@ -36,10 +37,15 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Pipeline', to: '/leads', icon: Target },
-  { text: 'Architecture', to: '/architecture', icon: Network },
-  { text: 'Anomalies', to: '/anomalies', icon: Activity },
-  { text: 'Ask', to: '/ask', icon: MessageCircle },
-  { text: 'Oracle', to: '/oracle', icon: Sparkles },
+  {
+    text: 'Agents',
+    icon: Bot,
+    children: [
+      { text: 'Ask', to: '/ask', icon: MessageCircle },
+      { text: 'Oracle', to: '/oracle', icon: Sparkles },
+      { text: 'UX Designer', to: '/screenshots', icon: PenTool },
+    ],
+  },
   {
     text: 'Product Owner',
     icon: ClipboardList,
@@ -57,17 +63,18 @@ const nav: (NavLink | NavGroup)[] = [
       { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
     ],
   },
-  { text: 'Release Notes', to: '/release-notes', icon: History },
   {
     text: 'Observability',
     icon: Gauge,
     children: [
+      { text: 'Architecture', to: '/architecture', icon: Network },
+      { text: 'Anomalies', to: '/anomalies', icon: Activity },
+      { text: 'Release Notes', to: '/release-notes', icon: History },
       { text: 'Logs', to: '/logs', icon: ScrollText },
       { text: 'Metrics', to: '/metrics', icon: LineChart },
       { text: 'Alerts', to: '/alerts', icon: Bell },
     ],
   },
-  { text: 'UX Designer', to: '/screenshots', icon: PenTool },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
