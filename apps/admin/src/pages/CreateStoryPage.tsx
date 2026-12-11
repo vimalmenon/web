@@ -249,7 +249,7 @@ export default function CreateStoryPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full max-w-[1700px]">
       <PONav />
       <PageHeader
         title="Create Story"
@@ -295,7 +295,7 @@ export default function CreateStoryPage() {
             No focus set — the PO suggests across the whole backlog.
           </p>
         )}
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <ClearableInput
             value={focusInput}
             onChange={setFocusInput}
@@ -303,10 +303,12 @@ export default function CreateStoryPage() {
               if (e.key === 'Enter') void onSetFocus();
             }}
             placeholder="e.g. Backup hardening, Admin PWA, vimalmenon.com"
+            aria-label="Product owner focus"
             className="px-3 py-2"
           />
           <Button
             variant="primary"
+            className="w-full sm:w-auto"
             onClick={() => void onSetFocus()}
             disabled={settingFocus || !focusInput.trim()}
           >
@@ -341,16 +343,18 @@ export default function CreateStoryPage() {
           Describe a feature or fix in your own words — the AI drafts a story and files it in
           Linear.
         </p>
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
           <SuggestionTextarea
             value={ideaInput}
             onChange={setIdeaInput}
             suggest={suggestText}
             placeholder="e.g. Add dark mode to the admin dashboard"
+            aria-label="Story idea"
             className="px-3 py-2"
           />
           <Button
             variant="primary"
+            className="w-full sm:w-auto"
             onClick={() => void onCreateFromInput()}
             disabled={creating || !ideaInput.trim()}
           >
@@ -414,7 +418,7 @@ export default function CreateStoryPage() {
                 return (
                   <li
                     key={item.identifier}
-                    className="flex items-center justify-between rounded border border-border bg-surface-muted px-3 py-2"
+                    className="rounded border border-border bg-surface-muted px-3 py-2"
                   >
                     <StoryRow
                       identifier={item.identifier}
@@ -485,14 +489,14 @@ export default function CreateStoryPage() {
                     key={item.title}
                     className="rounded border border-border bg-surface-muted p-3"
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-foreground">{item.title}</p>
                         {item.description && (
                           <p className="mt-0.5 text-xs text-muted">{item.description}</p>
                         )}
                       </div>
-                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:flex-wrap sm:items-center sm:justify-end">
                         {item.priority !== null && (
                           <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
                             {priorityLabel(item.priority)}
@@ -519,6 +523,7 @@ export default function CreateStoryPage() {
                             <Button
                               variant="primary"
                               size="sm"
+                              className="w-full sm:w-auto"
                               onClick={() => void onDecide(item, 'approved')}
                               disabled={deciding === item.title}
                             >
@@ -527,6 +532,7 @@ export default function CreateStoryPage() {
                             <Button
                               variant="outline"
                               size="sm"
+                              className="w-full sm:w-auto"
                               onClick={() => void onDecide(item, 'postponed')}
                               disabled={deciding === item.title}
                             >
@@ -535,6 +541,7 @@ export default function CreateStoryPage() {
                             <Button
                               variant="ghost"
                               size="sm"
+                              className="col-span-2 w-full sm:w-auto"
                               onClick={() => void onDecide(item, 'denied')}
                               disabled={deciding === item.title}
                             >
@@ -657,10 +664,11 @@ export default function CreateStoryPage() {
                 rows={3}
                 className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               />
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <Button
                   variant="primary"
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => void onAddStory()}
                   disabled={addingStory}
                 >
@@ -669,6 +677,7 @@ export default function CreateStoryPage() {
                 <Button
                   variant="ghost"
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => setSuggestedStory(null)}
                   disabled={addingStory}
                 >
