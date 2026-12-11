@@ -59,6 +59,7 @@ export default function BacklogPage() {
   const [specDraft, setSpecDraft] = useState<StorySpecValues>({
     acceptance_criteria: '',
     test_notes: '',
+    copilot_prompt: '',
   });
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
@@ -91,6 +92,7 @@ export default function BacklogPage() {
         setSpecDraft({
           acceptance_criteria: storySpecs.acceptance_criteria,
           test_notes: storySpecs.test_notes,
+          copilot_prompt: storySpecs.copilot_prompt,
         });
       })
       .catch(() => {
@@ -200,6 +202,7 @@ export default function BacklogPage() {
       setSpecDraft({
         acceptance_criteria: savedSpecs.acceptance_criteria,
         test_notes: savedSpecs.test_notes,
+        copilot_prompt: savedSpecs.copilot_prompt,
       });
     } catch {
       setError(true);

@@ -1,8 +1,11 @@
+import { useState } from 'react';
+
 import { Button } from './index';
 
 export interface StorySpecValues {
   acceptance_criteria: string;
   test_notes: string;
+  copilot_prompt: string;
 }
 
 export function StorySpecs({
@@ -22,6 +25,20 @@ export function StorySpecs({
   onChange?: (values: StorySpecValues) => void;
   onSave?: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+
+  const copyPrompt = () => {
+    void navigator.clipboard.writeText(values.copilot_prompt);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  const copyButton = values.copilot_prompt ? (
+    <Button variant="outline" size="sm" className="mt-2 w-full sm:w-auto" onClick={copyPrompt}>
+      {copied ? 'Copied!' : 'Copy prompt'}
+    </Button>
+  ) : null;
+
   return (
     <div className="mt-4 space-y-3">
       <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Specs</h4>
@@ -31,6 +48,15 @@ export function StorySpecs({
         <div className="space-y-3">
           <ReadOnlySpec label="Acceptance criteria" value={values.acceptance_criteria} />
           <ReadOnlySpec label="Test notes" value={values.test_notes} />
+          {values.copilot_prompt ? (
+            <div>
+              <p className="text-xs font-medium text-muted">Copilot prompt</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
+                {values.copilot_prompt}
+              </p>
+              {copyButton}
+            </div>
+          ) : null}
         </div>
       ) : (
         <>
@@ -58,6 +84,20 @@ export function StorySpecs({
               className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
+          <div>
+            <label className="block text-xs font-medium text-muted">
+              Copilot prompt
+              <textarea
+                id={`copilot-prompt-${identifier}`}
+                value={values.copilot_prompt}
+                onChange={(event) => onChange?.({ ...values, copilot_prompt: event.target.value })}
+                placeholder="Optional Copilot prompt a user can run to implement this story…"
+                rows={3}
+                className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
+            </label>
+            {copyButton}
+          </div>
           <Button
             variant="primary"
             size="sm"
