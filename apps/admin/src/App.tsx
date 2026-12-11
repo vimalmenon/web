@@ -16,6 +16,7 @@ import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
 import CreateStoryPage from './pages/CreateStoryPage';
 import RoadmapPage from './pages/RoadmapPage';
+import TraceabilityPage from './pages/TraceabilityPage';
 import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
 import ScriptWriterPage from './pages/ScriptWriterPage';
@@ -70,6 +71,7 @@ function AuthenticatedApp() {
         <Route path="/product-owner" element={<Navigate to="/product-owner/create" replace />} />
         <Route path="/product-owner/create" element={<CreateStoryPage />} />
         <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
+        <Route path="/product-owner/traceability" element={<TraceabilityPage />} />
         <Route path="/product-owner/backlog" element={<BacklogPage />} />
         <Route path="/product-owner/readiness" element={<ReadinessPage />} />
         <Route path="/youtube-script" element={<ScriptWriterPage />} />
