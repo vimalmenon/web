@@ -105,8 +105,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setOpen(false)}
           />
           <aside className="relative flex h-full w-64 flex-col border-r border-border bg-surface">
-            <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-sm font-semibold tracking-tight">Admin</span>
+            <div className="flex h-14 items-center border-b border-border pr-2">
+              <Brand mobile />
               <button
                 className="grid h-11 w-11 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground"
                 onClick={() => setOpen(false)}
@@ -132,7 +132,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-semibold tracking-tight">{current.text}</h1>
-            <p className="truncate text-xs text-muted">completeautomate.com</p>
+            <p className="truncate text-xs text-muted">Admin console</p>
           </div>
           <div className="ml-auto">
             <ProfileMenu />
@@ -259,15 +259,19 @@ function ProfileMenu() {
   );
 }
 
-function Brand() {
+function Brand({ mobile = false }: { mobile?: boolean }) {
   return (
-    <div className="flex items-center gap-2 border-b border-border px-4 py-4">
+    <div
+      className={`flex h-14 items-center gap-3 px-4 ${
+        mobile ? 'min-w-0 flex-1' : 'border-b border-border'
+      }`}
+    >
       <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
         CA
       </span>
-      <div className="leading-tight">
-        <p className="text-sm font-semibold">Admin</p>
-        <p className="text-[11px] text-muted">Lead desk</p>
+      <div className="min-w-0 leading-tight">
+        <p className="truncate text-sm font-semibold">Complete Automate</p>
+        <p className="truncate text-[11px] text-muted">Admin console</p>
       </div>
     </div>
   );

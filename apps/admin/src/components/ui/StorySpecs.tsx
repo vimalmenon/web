@@ -41,12 +41,17 @@ export function StorySpecs({
   ) : null;
 
   return (
-    <div className="mt-4 space-y-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Specs</h4>
+    <section className="mt-4 rounded-card border border-border bg-surface-muted/20 p-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Story specs</h4>
+        {!loading && !readOnly && onSave && (
+          <span className="text-[11px] text-muted">Saved to the story</span>
+        )}
+      </div>
       {loading ? (
         <p className="text-sm text-muted">Loading specs…</p>
       ) : readOnly ? (
-        <div className="space-y-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <ReadOnlySpec label="Acceptance criteria" value={values.acceptance_criteria} />
           <ReadOnlySpec label="Test notes" value={values.test_notes} />
           <ReadOnlySpec label="Blocked by" value={values.blocked_by.join(', ')} />
@@ -61,8 +66,8 @@ export function StorySpecs({
           ) : null}
         </div>
       ) : (
-        <>
-          <label className="block text-xs font-medium text-muted">
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="block min-w-0 text-xs font-medium text-muted">
             Acceptance criteria
             <textarea
               id={`acceptance-criteria-${identifier}`}
@@ -71,22 +76,22 @@ export function StorySpecs({
                 onChange?.({ ...values, acceptance_criteria: event.target.value })
               }
               placeholder="e.g. Given/When/Then…"
-              rows={3}
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              rows={4}
+              className="mt-1 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
-          <label className="block text-xs font-medium text-muted">
+          <label className="block min-w-0 text-xs font-medium text-muted">
             Test notes
             <textarea
               id={`test-notes-${identifier}`}
               value={values.test_notes}
               onChange={(event) => onChange?.({ ...values, test_notes: event.target.value })}
               placeholder="Manual test steps, edge cases…"
-              rows={3}
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              rows={4}
+              className="mt-1 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
-          <label className="block text-xs font-medium text-muted">
+          <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">
             Blocked by
             <input
               type="text"
@@ -105,7 +110,7 @@ export function StorySpecs({
               className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
-          <div>
+          <div className="min-w-0 md:col-span-2">
             <label className="block text-xs font-medium text-muted">
               Copilot prompt
               <textarea
@@ -119,24 +124,26 @@ export function StorySpecs({
             </label>
             {copyButton}
           </div>
-          <Button
-            variant="primary"
-            size="sm"
-            className="w-full sm:w-auto"
-            onClick={onSave}
-            disabled={saving || !onSave}
-          >
-            {saving ? 'Saving…' : 'Save specs'}
-          </Button>
-        </>
+          <div className="flex justify-end md:col-span-2">
+            <Button
+              variant="primary"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={onSave}
+              disabled={saving || !onSave}
+            >
+              {saving ? 'Saving…' : 'Save specs'}
+            </Button>
+          </div>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 
 function ReadOnlySpec({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0 rounded border border-border bg-surface p-3">
       <p className="text-xs font-medium text-muted">{label}</p>
       <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
         {value || 'Not provided.'}

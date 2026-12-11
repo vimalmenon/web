@@ -66,6 +66,10 @@ function DependencyBadges({
   );
 }
 
+function MetaPill({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-full bg-surface-muted px-2 py-1">{children}</span>;
+}
+
 export default function BacklogPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -351,14 +355,19 @@ export default function BacklogPage() {
     const done = DONE_STATES.has(item.state ?? '');
 
     return (
-      <div className="mt-3 border-t border-border pt-3">
-        {item.description ? (
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
-            {item.description}
+      <div className="mt-3 space-y-3 border-t border-border pt-3">
+        <div className="rounded-card border border-border bg-surface-muted/20 p-3">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Description
           </p>
-        ) : (
-          <p className="text-sm text-muted">No description.</p>
-        )}
+          {item.description ? (
+            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+              {item.description}
+            </p>
+          ) : (
+            <p className="text-sm text-muted">No description.</p>
+          )}
+        </div>
         <StorySpecs
           identifier={item.identifier}
           values={specDraft}
@@ -373,25 +382,27 @@ export default function BacklogPage() {
           item.created_at ||
           dates.get(item.identifier)?.started_at ||
           dates.get(item.identifier)?.completed_at) && (
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-            {item.parent && <span>Epic: {item.parent}</span>}
-            {item.created_at && <span>Created: {new Date(item.created_at).toLocaleString()}</span>}
+          <div className="flex flex-wrap gap-2 text-[11px] text-muted">
+            {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
+            {item.created_at && (
+              <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
+            )}
             {dates.get(item.identifier)?.started_at && (
-              <span>
+              <MetaPill>
                 Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
-              </span>
+              </MetaPill>
             )}
             {dates.get(item.identifier)?.completed_at && (
-              <span>
+              <MetaPill>
                 Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
-              </span>
+              </MetaPill>
             )}
             {item.url && (
               <a
                 href={item.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-primary hover:underline"
+                className="rounded-full bg-primary/10 px-2 py-1 font-medium text-primary hover:bg-primary/15"
               >
                 Open story
               </a>
@@ -399,50 +410,43 @@ export default function BacklogPage() {
           </div>
         )}
         {!done && (
-          <div className="mt-3 flex items-center gap-2">
-            <label
-              htmlFor={`priority-${item.identifier}`}
-              className="text-xs font-medium text-muted"
-            >
-              Priority
-            </label>
-            <select
-              id={`priority-${item.identifier}`}
-              value={item.priority ?? 0}
-              onChange={(event) =>
-                void onPriorityChange(item.identifier, Number(event.target.value))
-              }
-              disabled={updatingPriority === item.identifier}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground"
-            >
-              <option value={0}>None</option>
-              <option value={1}>Urgent</option>
-              <option value={2}>High</option>
-              <option value={3}>Medium</option>
-              <option value={4}>Low</option>
-            </select>
-            {updatingPriority === item.identifier && (
-              <span className="text-xs text-muted">Saving…</span>
+          <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor={`priority-${item.identifier}`}
+                className="text-xs font-medium text-muted"
+              >
+                Priority
+              </label>
+              <select
+                id={`priority-${item.identifier}`}
+                value={item.priority ?? 0}
+                onChange={(event) =>
+                  void onPriorityChange(item.identifier, Number(event.target.value))
+                }
+                disabled={updatingPriority === item.identifier}
+                className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+              >
+                <option value={0}>None</option>
+                <option value={1}>Urgent</option>
+                <option value={2}>High</option>
+                <option value={3}>Medium</option>
+                <option value={4}>Low</option>
+              </select>
+            </div>
+            {item.state !== 'In Progress' && (
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onPickStory(item.identifier)}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+              </Button>
             )}
-          </div>
-        )}
-        {item.state !== 'In Progress' && !done && (
-          <div className="mt-3">
             <Button
-              variant="primary"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => void onPickStory(item.identifier)}
-              disabled={retiring === item.identifier || enhancing === item.identifier}
-            >
-              {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
-            </Button>
-          </div>
-        )}
-        {!done && (
-          <div className="mt-3">
-            <Button
-              variant="primary"
+              variant="outline"
               size="sm"
               className="w-full sm:w-auto"
               onClick={() => void onCompleteStory(item.identifier)}
@@ -452,7 +456,7 @@ export default function BacklogPage() {
             </Button>
           </div>
         )}
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           {!done && (
             <>
               <ClearableInput
