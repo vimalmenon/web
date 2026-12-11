@@ -27,3 +27,18 @@ export const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' |
   Backend: 'success',
   Features: 'primary',
 };
+
+export type StateTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
+
+export const STATE_TONE: Record<string, StateTone> = {
+  Backlog: 'neutral',
+  Pending: 'warning',
+  Todo: 'neutral',
+  Ready: 'success',
+  'In Progress': 'info',
+  Blocked: 'danger',
+  Done: 'primary',
+  Canceled: 'neutral',
+  Duplicate: 'neutral',
+  Archived: 'neutral',
+};

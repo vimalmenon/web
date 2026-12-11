@@ -506,6 +506,20 @@ export async function updatePriority(
   return (await resp.json()) as { identifier: string; priority: number | null };
 }
 
+/** Move a story to a non-terminal workflow state (Pending/Ready/Blocked/...). */
+export async function transitionStory(
+  identifier: string,
+  state: string
+): Promise<{ identifier: string; state: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/transition`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ state }),
+  });
+  if (!resp.ok) throw new Error(`Story transition failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; state: string };
+}
+
 export interface StorySpecs {
   identifier: string;
   acceptance_criteria: string;

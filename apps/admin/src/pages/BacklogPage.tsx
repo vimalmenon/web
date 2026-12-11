@@ -11,6 +11,7 @@ import {
   getStorySpecs,
   pickStory,
   setStorySpecs,
+  transitionStory,
   updatePriority,
 } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
@@ -244,6 +245,20 @@ export default function BacklogPage() {
     }
   };
 
+  const onTransition = async (identifier: string, state: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await transitionStory(identifier, state);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
   const onCompleteStory = async (identifier: string) => {
     setRetiring(identifier);
     setError(false);
@@ -434,7 +449,7 @@ export default function BacklogPage() {
                 <option value={4}>Low</option>
               </select>
             </div>
-            {item.state !== 'In Progress' && (
+            {item.state !== 'In Progress' && item.state !== 'Blocked' && (
               <Button
                 variant="primary"
                 size="sm"
@@ -443,6 +458,50 @@ export default function BacklogPage() {
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
                 {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+              </Button>
+            )}
+            {item.state === 'Blocked' && (
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onTransition(item.identifier, 'In Progress')}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? '…' : 'Unblock'}
+              </Button>
+            )}
+            {(item.state === 'Backlog' || item.state === 'Todo' || item.state === 'Pending') && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onTransition(item.identifier, 'Ready')}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? '…' : 'Mark ready'}
+              </Button>
+            )}
+            {(item.state === 'Backlog' || item.state === 'Todo') && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onTransition(item.identifier, 'Pending')}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? '…' : 'Mark pending'}
+              </Button>
+            )}
+            {(item.state === 'In Progress' || item.state === 'Ready') && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onTransition(item.identifier, 'Blocked')}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? '…' : 'Block'}
               </Button>
             )}
             <Button
@@ -574,15 +633,31 @@ export default function BacklogPage() {
         {loadingBacklog ? (
           <Skeleton rows={6} />
         ) : view === 'board' ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {[
               {
                 name: 'Backlog',
-                matches: (item: BacklogItem) => item.state === 'Backlog' || item.state === 'Todo',
+                matches: (item: BacklogItem) => item.state === 'Backlog',
+              },
+              {
+                name: 'Pending',
+                matches: (item: BacklogItem) => item.state === 'Pending',
+              },
+              {
+                name: 'Todo',
+                matches: (item: BacklogItem) => item.state === 'Todo',
+              },
+              {
+                name: 'Ready',
+                matches: (item: BacklogItem) => item.state === 'Ready',
               },
               {
                 name: 'In Progress',
                 matches: (item: BacklogItem) => item.state === 'In Progress',
+              },
+              {
+                name: 'Blocked',
+                matches: (item: BacklogItem) => item.state === 'Blocked',
               },
               {
                 name: 'Done',
