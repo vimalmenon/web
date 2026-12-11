@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { trackEvent } from '../lib/telemetry';
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
@@ -21,12 +23,14 @@ export function useInstallPrompt() {
       event.preventDefault();
       promptEvent.current = event as BeforeInstallPromptEvent;
       setCanInstall(true);
+      void trackEvent('install_prompt_shown');
     };
 
     const handleAppInstalled = () => {
       setInstalled(true);
       setCanInstall(false);
       promptEvent.current = null;
+      void trackEvent('app_installed');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);

@@ -7,6 +7,7 @@ import { useAuth } from './context/AuthContext';
 import { HeliosDataProvider } from './context/HeliosDataContext';
 import { ProductOwnerDataProvider } from './context/ProductOwnerDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
+import { trackEvent } from './lib/telemetry';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -52,6 +53,10 @@ export default function App() {
 function AuthenticatedApp() {
   const { fetchLeadDetail } = useHeliosData();
   const leadDetailMatch = useMatch('/leads/:leadId');
+
+  useEffect(() => {
+    void trackEvent('session_start');
+  }, []);
 
   useEffect(() => {
     const leadId = leadDetailMatch?.params.leadId;

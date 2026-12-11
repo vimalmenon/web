@@ -6,6 +6,7 @@ import {
   listPushSubscriptions,
   savePushSubscription,
 } from '../lib/helios';
+import { trackEvent } from '../lib/telemetry';
 import type { PushSubscriptionRecord } from '../lib/helios';
 
 export type PushPermissionState = 'unsupported' | 'denied' | 'granted' | 'default' | 'prompt';
@@ -78,6 +79,7 @@ export function usePushNotifications() {
         p256dh: json.keys!.p256dh,
         auth: json.keys!.auth,
       });
+      void trackEvent('notification_opted_in');
       await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to enable push notifications');
