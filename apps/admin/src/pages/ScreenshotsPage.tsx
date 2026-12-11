@@ -8,6 +8,7 @@ import {
   suggestScreenshot,
 } from '../lib/helios';
 import type { DesignSuggestResponse, ScreenshotRecord } from '../lib/helios';
+import { focusOracle } from '../lib/oracle';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
 
 const WEBSITES = [
@@ -30,13 +31,15 @@ const SEVERITY_PRIORITY: Record<string, number> = {
   low: 3,
 };
 
-type SuggestionAction = 'creating' | 'created' | 'sending' | 'sent';
+type SuggestionAction =
+  'creating' | 'created' | 'sending' | 'sent' | 'oracleSending' | 'oracleSent';
 
 export default function ScreenshotsPage() {
   const [items, setItems] = useState<ScreenshotRecord[]>([]);
   const [scene, setScene] = useState('');
   const [website, setWebsite] = useState('admin');
   const [viewport, setViewport] = useState('');
+  const [scope, setScope] = useState('screen');
   const [url, setUrl] = useState('');
   const [pageFilter, setPageFilter] = useState('');
   const [viewportFilter, setViewportFilter] = useState('');
@@ -89,6 +92,7 @@ export default function ScreenshotsPage() {
         scene: scene.trim(),
         website,
         viewport: viewport.trim() || undefined,
+        scope,
       });
       setScene('');
       setViewport('');
@@ -168,6 +172,32 @@ export default function ScreenshotsPage() {
     }
   };
 
+  const sendSuggestionToOracle = async (
+    key: string,
+    title: string,
+    description: string,
+    severity: string,
+    component: string,
+    standard: string
+  ) => {
+    setSuggestionActions((current) => ({ ...current, [key]: 'oracleSending' }));
+    setError(false);
+    const input = [
+      `UX review: ${title} (${severity}) — ${description}`,
+      component && `Component: ${component}`,
+      standard && `Standard: ${standard}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await focusOracle(input);
+      setSuggestionActions((current) => ({ ...current, [key]: 'oracleSent' }));
+    } catch {
+      setSuggestionActions((current) => ({ ...current, [key]: undefined }));
+      setError(true);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
@@ -236,6 +266,20 @@ export default function ScreenshotsPage() {
                 </button>
               ))}
             </div>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted" htmlFor="scope">
+              Capture scope
+            </label>
+            <select
+              id="scope"
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            >
+              <option value="screen">Full screen</option>
+              <option value="component">Component only</option>
+            </select>
           </div>
         </div>
 
@@ -345,6 +389,17 @@ export default function ScreenshotsPage() {
                             {item.viewport}
                           </span>
                         )}
+                        {item.scope && (
+                          <span
+                            className={`ml-2 rounded px-1.5 py-0.5 text-[10px] ${
+                              item.scope === 'component'
+                                ? 'bg-amber-500/10 text-amber-700'
+                                : 'bg-muted/10'
+                            }`}
+                          >
+                            {item.scope === 'component' ? 'Component' : 'Full screen'}
+                          </span>
+                        )}
                       </p>
                     </div>
                     <Button
@@ -437,6 +492,27 @@ export default function ScreenshotsPage() {
                                   : action === 'sent'
                                     ? 'Sent ✓'
                                     : 'Send to PO'}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={disabled}
+                                onClick={() =>
+                                  void sendSuggestionToOracle(
+                                    key,
+                                    suggestion.title,
+                                    suggestion.description,
+                                    suggestion.severity,
+                                    suggestion.component,
+                                    suggestion.standard
+                                  )
+                                }
+                              >
+                                {action === 'oracleSending'
+                                  ? 'Sharing…'
+                                  : action === 'oracleSent'
+                                    ? 'Shared ✓'
+                                    : 'Send to Oracle'}
                               </Button>
                             </div>
                           </div>

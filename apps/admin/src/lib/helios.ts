@@ -913,6 +913,7 @@ export interface ScreenshotRecord {
   url: string | null;
   source_url: string | null;
   viewport: string;
+  scope: string;
   created_at: string;
 }
 
@@ -924,6 +925,7 @@ export interface ScreenshotInput {
   scene: string;
   website: string;
   viewport?: string;
+  scope?: string;
 }
 
 export async function addScreenshot(input: ScreenshotInput): Promise<ScreenshotRecord> {
