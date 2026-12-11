@@ -158,6 +158,65 @@ export interface Roadmap {
   orphans: RoadmapStory[];
 }
 
+/** A dependency attached to a traceability story. */
+export interface DependencyLink {
+  identifier: string;
+  title: string | null;
+  cross_epic: boolean;
+}
+
+/** A story in the epic-to-story traceability view. */
+export interface TraceabilityStory {
+  identifier: string;
+  title: string;
+  priority: number | null;
+  state: string | null;
+  labels: string[];
+  dependencies: DependencyLink[];
+}
+
+/** One epic in the traceability view, with its stories. */
+export interface TraceabilityEpic {
+  identifier: string;
+  title: string;
+  stories: TraceabilityStory[];
+}
+
+/** A dependency edge between two stories. */
+export interface DependencyEdge {
+  source: string;
+  target: string;
+  cross_epic: boolean;
+}
+
+/** An epic consuming shared infrastructure. */
+export interface SharedDependencyConsumer {
+  identifier: string;
+  title: string | null;
+}
+
+/** A shared infrastructure dependency and its consuming epics. */
+export interface SharedDependency {
+  name: string;
+  consumers: SharedDependencyConsumer[];
+  status: string | null;
+}
+
+/** The structured story-to-epic and dependency traceability view. */
+export interface Traceability {
+  epics: TraceabilityEpic[];
+  orphans: TraceabilityStory[];
+  dependencies: DependencyEdge[];
+  shared_dependencies: SharedDependency[];
+}
+
+/** Read epic-to-story traceability from Sophia's /po/traceability. */
+export async function getTraceability(): Promise<Traceability> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/traceability`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Traceability failed: ${resp.status}`);
+  return (await resp.json()) as Traceability;
+}
+
 /** Read the product roadmap (epics → stories) from Sophia's /po/roadmap. */
 export async function getRoadmap(): Promise<Roadmap> {
   const resp = await fetch(`${SOPHIA_BASE}/po/roadmap`, { headers: await apiHeaders() });

@@ -9,6 +9,7 @@ import {
   ClipboardList,
   FileText,
   Gauge,
+  GitBranch,
   History,
   Home,
   LineChart,
@@ -54,6 +55,7 @@ const nav: (NavLink | NavGroup)[] = [
     children: [
       { text: 'Create Story', to: '/product-owner/create', icon: Wand2 },
       { text: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
+      { text: 'Traceability', to: '/product-owner/traceability', icon: GitBranch },
       { text: 'Backlog', to: '/product-owner/backlog', icon: ClipboardList },
       { text: 'Readiness', to: '/product-owner/readiness', icon: ListChecks },
     ],
