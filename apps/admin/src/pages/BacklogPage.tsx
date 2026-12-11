@@ -384,7 +384,7 @@ export default function BacklogPage() {
 
     return (
       <div className="mt-3 space-y-3 border-t border-border pt-3">
-        <div className="rounded-card border border-border bg-surface-muted/20 p-3">
+        <div className="rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
             Description
           </p>
@@ -438,8 +438,8 @@ export default function BacklogPage() {
           </div>
         )}
         {!done && (
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="flex items-center gap-2">
+          <div className="grid gap-2 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4 lg:flex lg:flex-wrap lg:items-center">
+            <div className="flex items-center justify-between gap-2 sm:col-span-2 lg:justify-start">
               <label
                 htmlFor={`priority-${item.identifier}`}
                 className="text-xs font-medium text-muted"
@@ -453,7 +453,7 @@ export default function BacklogPage() {
                   void onPriorityChange(item.identifier, Number(event.target.value))
                 }
                 disabled={updatingPriority === item.identifier}
-                className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+                className="min-w-28 rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
               >
                 <option value={0}>None</option>
                 <option value={1}>Urgent</option>
@@ -488,7 +488,7 @@ export default function BacklogPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full sm:w-auto"
+                className="w-full"
                 onClick={() => void onTransition(item.identifier, 'Ready')}
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
@@ -499,7 +499,7 @@ export default function BacklogPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full sm:w-auto"
+                className="w-full"
                 onClick={() => void onTransition(item.identifier, 'Pending')}
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
@@ -528,13 +528,15 @@ export default function BacklogPage() {
             </Button>
           </div>
         )}
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="grid gap-2 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
           {!done && (
             <>
               <ClearableInput
                 value={enhanceInput}
                 onChange={setEnhanceInput}
                 placeholder="Enhance this story (e.g. add acceptance criteria)"
+                aria-label={`Enhancement instruction for ${item.identifier}`}
+                wrapperClassName="sm:col-span-2"
                 className="px-3 py-2"
               />
               <Button
@@ -563,7 +565,7 @@ export default function BacklogPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full sm:w-auto"
+                className="w-full"
                 onClick={() => void onArchiveStory(item.identifier)}
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
@@ -574,7 +576,7 @@ export default function BacklogPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-danger sm:w-auto"
+            className="w-full text-danger sm:justify-self-end"
             onClick={() => void onDeleteStory(item.identifier)}
             disabled={retiring === item.identifier || enhancing === item.identifier}
           >
