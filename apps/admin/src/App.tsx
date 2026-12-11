@@ -5,6 +5,7 @@ import SignInPage from './components/SignInPage';
 import AccessDeniedPage from './components/AccessDeniedPage';
 import { useAuth } from './context/AuthContext';
 import { HeliosDataProvider } from './context/HeliosDataContext';
+import { ProductOwnerDataProvider } from './context/ProductOwnerDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
@@ -40,7 +41,9 @@ export default function App() {
 
   return (
     <HeliosDataProvider>
-      <AuthenticatedApp />
+      <ProductOwnerDataProvider>
+        <AuthenticatedApp />
+      </ProductOwnerDataProvider>
     </HeliosDataProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClipboardList, Plus, RefreshCw, Wand2 } from 'lucide-react';
 import {
   archiveStory,
@@ -7,8 +7,6 @@ import {
   createStoryIntake,
   deleteStory,
   enhanceStory,
-  getAllStorySpecs,
-  getBacklog,
   getStorySpecs,
   pickStory,
   setStorySpecs,
@@ -32,6 +30,7 @@ import {
 } from '../components/ui';
 import type { StorySpecValues } from '../components/ui';
 import { DONE_STATES } from '../lib/po';
+import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -48,6 +47,7 @@ const VIEW_OPTIONS = [
 ] as const;
 
 const INTAKE_STATES = ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'];
+const PAGE_SIZE = 50;
 
 function DependencyBadges({
   identifier,
@@ -76,20 +76,32 @@ function MetaPill({ children }: { children: React.ReactNode }) {
 }
 
 export default function BacklogPage() {
-  const [backlog, setBacklog] = useState<BacklogItem[]>([]);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const {
+    backlog,
+    setBacklog,
+    dependencyMaps,
+    dates,
+    loadingBacklog,
+    error,
+    setError,
+    expandedId,
+    setExpandedId,
+    backlogFilter,
+    setBacklogFilter,
+    priorityFilter,
+    setPriorityFilter,
+    view,
+    setView,
+    page,
+    setPage,
+    refreshBacklog,
+    loadDependencies,
+  } = useProductOwnerData();
   const [enhanceInput, setEnhanceInput] = useState('');
   const [enhancing, setEnhancing] = useState<string | null>(null);
   const [retiring, setRetiring] = useState<string | null>(null);
-  const [loadingBacklog, setLoadingBacklog] = useState(false);
-  const [backlogFilter, setBacklogFilter] = useState<
-    'all' | 'active' | 'todo' | 'inprogress' | 'done'
-  >('active');
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
-  const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
-  const [view, setView] = useState<'list' | 'board' | 'grouped'>('list');
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [error, setError] = useState(false);
   const [specDraft, setSpecDraft] = useState<StorySpecValues>({
     acceptance_criteria: '',
     test_notes: '',
@@ -98,13 +110,6 @@ export default function BacklogPage() {
   });
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
-  const [dependencyMaps, setDependencyMaps] = useState<{
-    blockedBy: Map<string, string[]>;
-    blocks: Map<string, string[]>;
-  }>({ blockedBy: new Map(), blocks: new Map() });
-  const [dates, setDates] = useState<
-    Map<string, { started_at: string | null; completed_at: string | null }>
-  >(new Map());
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [intakeTitle, setIntakeTitle] = useState('');
   const [intakeDescription, setIntakeDescription] = useState('');
@@ -112,48 +117,6 @@ export default function BacklogPage() {
   const [intakeEpic, setIntakeEpic] = useState('');
   const [intakeState, setIntakeState] = useState('Backlog');
   const [submittingIntake, setSubmittingIntake] = useState(false);
-
-  const refreshBacklog = useCallback(async () => {
-    setLoadingBacklog(true);
-    setError(false);
-    try {
-      setBacklog(await getBacklog());
-    } catch {
-      setError(true);
-    } finally {
-      setLoadingBacklog(false);
-    }
-  }, []);
-
-  const loadDependencies = useCallback(async () => {
-    try {
-      const specs = await getAllStorySpecs();
-      const blockedBy = new Map<string, string[]>();
-      const blocks = new Map<string, string[]>();
-      const dates = new Map<string, { started_at: string | null; completed_at: string | null }>();
-      for (const spec of specs) {
-        const deps = spec.blocked_by ?? [];
-        dates.set(spec.identifier, {
-          started_at: spec.started_at ?? null,
-          completed_at: spec.completed_at ?? null,
-        });
-        if (deps.length === 0) continue;
-        blockedBy.set(spec.identifier, deps);
-        for (const blocker of deps) {
-          blocks.set(blocker, [...(blocks.get(blocker) ?? []), spec.identifier]);
-        }
-      }
-      setDependencyMaps({ blockedBy, blocks });
-      setDates(dates);
-    } catch {
-      // fail-soft: flags simply don't render
-    }
-  }, []);
-
-  useEffect(() => {
-    void refreshBacklog();
-    void loadDependencies();
-  }, [refreshBacklog, loadDependencies]);
 
   useEffect(() => {
     if (expandedId === null) return;
@@ -390,8 +353,13 @@ export default function BacklogPage() {
     return true;
   });
 
+  const pageCount = Math.ceil(filteredBacklog.length / PAGE_SIZE);
+  const currentPage = pageCount === 0 ? 0 : Math.min(page, pageCount - 1);
+  const pageStart = currentPage * PAGE_SIZE;
+  const paginatedBacklog = filteredBacklog.slice(pageStart, pageStart + PAGE_SIZE);
+
   const groupedBacklog = Array.from(
-    filteredBacklog.reduce((groups, item) => {
+    paginatedBacklog.reduce((groups, item) => {
       const epic = item.parent ?? 'No epic';
       const stories = groups.get(epic) ?? [];
       stories.push(item);
@@ -746,13 +714,19 @@ export default function BacklogPage() {
               { value: 'done', label: 'Done' },
             ]}
             value={backlogFilter}
-            onValueChange={setBacklogFilter}
+            onValueChange={(value) => {
+              setBacklogFilter(value);
+              setPage(0);
+            }}
           />
           <Tabs
             aria-label="Backlog priority"
             options={PRIORITY_FILTERS}
             value={priorityFilter}
-            onValueChange={setPriorityFilter}
+            onValueChange={(value) => {
+              setPriorityFilter(value);
+              setPage(0);
+            }}
           />
           <span className="text-xs text-muted">
             {filteredBacklog.length} of {backlog.length}
@@ -761,10 +735,45 @@ export default function BacklogPage() {
             aria-label="Backlog view"
             options={VIEW_OPTIONS}
             value={view}
-            onValueChange={setView}
+            onValueChange={(value) => {
+              setView(value);
+              setPage(0);
+            }}
             className="ml-auto"
           />
         </div>
+
+        {filteredBacklog.length > 0 && (
+          <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted">
+            <span>
+              Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
+              {filteredBacklog.length}
+            </span>
+            {pageCount > 1 && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentPage === 0}
+                  onClick={() => setPage((value) => Math.max(0, value - 1))}
+                >
+                  Previous
+                </Button>
+                <span>
+                  Page {currentPage + 1} of {pageCount}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentPage >= pageCount - 1}
+                  onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
 
         {loadingBacklog ? (
           <Skeleton rows={6} />
@@ -800,7 +809,7 @@ export default function BacklogPage() {
                 matches: (item: BacklogItem) => DONE_STATES.has(item.state ?? ''),
               },
             ].map((column) => {
-              const stories = filteredBacklog.filter(column.matches);
+              const stories = paginatedBacklog.filter(column.matches);
               return (
                 <section
                   key={column.name}
@@ -904,7 +913,7 @@ export default function BacklogPage() {
           <EmptyNote>No backlog items.</EmptyNote>
         ) : (
           <ul className="space-y-1">
-            {filteredBacklog.map((item) => {
+            {paginatedBacklog.map((item) => {
               const expanded = expandedId === item.identifier;
               const done = DONE_STATES.has(item.state ?? '');
 
