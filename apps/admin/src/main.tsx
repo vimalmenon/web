@@ -5,6 +5,7 @@ import App from './App';
 import { configureCognito } from './auth/cognito';
 import { AuthProvider } from './context/AuthContext';
 import './index.css';
+import './sw';
 import '@fontsource/inter/300.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
