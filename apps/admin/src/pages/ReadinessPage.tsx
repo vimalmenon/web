@@ -54,7 +54,7 @@ export default function ReadinessPage() {
   }, [refreshBurndown, refreshReadiness]);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PONav />
       <PageHeader
         title="Readiness"

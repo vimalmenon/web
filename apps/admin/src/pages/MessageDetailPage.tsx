@@ -13,7 +13,7 @@ export function MessageDetailPage() {
 
   if (msgLoading && !message) {
     return (
-      <div className="w-full max-w-3xl">
+      <div className="w-full">
         <Button
           variant="ghost"
           size="sm"
@@ -31,7 +31,7 @@ export function MessageDetailPage() {
 
   if (!message) {
     return (
-      <div className="w-full max-w-3xl">
+      <div className="w-full">
         <Button
           variant="ghost"
           size="sm"
@@ -51,7 +51,7 @@ export function MessageDetailPage() {
   }
 
   return (
-    <div className="w-full max-w-3xl">
+    <div className="w-full">
       <Button
         variant="ghost"
         size="sm"

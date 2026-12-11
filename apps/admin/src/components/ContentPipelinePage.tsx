@@ -132,7 +132,7 @@ export default function ContentPipelinePage({
   const title = flow === 'blog' ? 'Blog Writer' : 'YouTube Script';
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PageHeader
         title={title}
         description={`AI ${noun} — collect an idea, then research, outline, draft, revise, and finish, one phase at a time.`}

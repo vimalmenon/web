@@ -249,7 +249,7 @@ export default function CreateStoryPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1700px]">
+    <div className="mx-auto w-full">
       <PONav />
       <PageHeader
         title="Create Story"

@@ -34,7 +34,7 @@ export default function TraceabilityPage() {
     : [];
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full">
       <PONav />
       <PageHeader
         title="Traceability"

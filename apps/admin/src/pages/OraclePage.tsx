@@ -345,7 +345,7 @@ export default function OraclePage() {
   const defocusedTargets = focusResult?.defocused ?? focus?.defocused ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PageHeader
         title="Business Oracle"
         description="Ask business questions, manage operating guidelines, and review Oracle decisions."

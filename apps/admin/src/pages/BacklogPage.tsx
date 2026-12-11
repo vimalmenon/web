@@ -588,7 +588,7 @@ export default function BacklogPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PONav />
       <PageHeader
         title="Backlog"

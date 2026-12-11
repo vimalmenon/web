@@ -201,7 +201,7 @@ export default function ScreenshotsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PageHeader
         title="UX Designer"
         description="Upload a screen and get an AI design review; turn findings into stories."
