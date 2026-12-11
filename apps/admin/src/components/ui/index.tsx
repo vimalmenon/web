@@ -197,7 +197,7 @@ export function Select({
 }: {
   value: string;
   onChange: (value: string) => void;
-  options: readonly string[];
+  options: readonly (string | { value: string; label: string })[];
   className?: string;
   'aria-label'?: string;
 }) {
@@ -208,11 +208,15 @@ export function Select({
       aria-label={ariaLabel}
       className={`rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none ${className}`}
     >
-      {options.map((o) => (
-        <option key={o} value={o}>
-          {o}
-        </option>
-      ))}
+      {options.map((option) => {
+        const value = typeof option === 'string' ? option : option.value;
+        const label = typeof option === 'string' ? option : option.label;
+        return (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        );
+      })}
     </select>
   );
 }

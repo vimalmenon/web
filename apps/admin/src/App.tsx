@@ -27,6 +27,7 @@ import MetricsDashboardPage from './pages/MetricsDashboardPage';
 import AlertsPage from './pages/AlertsPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
+import QAPage from './pages/QAPage';
 
 import AppShell from './components/AppShell';
 
@@ -80,6 +81,7 @@ function AuthenticatedApp() {
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/screenshots" element={<ScreenshotsPage />} />
         <Route path="/oracle" element={<OraclePage />} />
+        <Route path="/qa" element={<QAPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
