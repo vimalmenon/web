@@ -10,6 +10,28 @@ server {
     gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
     gzip_min_length 1000;
 
+    # PWA: web app manifest — must revalidate so name/icons/start_url updates
+    # take effect promptly, and served with the spec MIME type.
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # PWA: service worker — served at the root scope so it can control the whole
+    # app; MUST NOT be cached (browsers bypass the HTTP cache for SW, but keep it
+    # no-cache for correctness).
+    location = /sw.js {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # PWA: icons — immutable, same policy as /assets/.
+    location /icons/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
     # Static assets with cache. Vite content-hashes these filenames, so a
     # changed file gets a new name and this can safely be immutable for a year.
     location /assets/ {
