@@ -11,6 +11,7 @@ import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadsPage } from './pages/LeadsPage';
 import { MessageDetailPage } from './pages/MessageDetailPage';
 import { MessagesPage } from './pages/MessagesPage';
+import NotificationsPage from './pages/NotificationsPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
@@ -84,6 +85,7 @@ function AuthenticatedApp() {
         <Route path="/screenshots" element={<ScreenshotsPage />} />
         <Route path="/oracle" element={<OraclePage />} />
         <Route path="/qa" element={<QAPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

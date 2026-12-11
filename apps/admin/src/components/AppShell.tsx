@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   Bell,
+  BellRing,
   Bot,
   ChevronDown,
   Clapperboard,
@@ -40,6 +41,7 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Pipeline', to: '/leads', icon: Target },
+  { text: 'Notifications', to: '/notifications', icon: BellRing },
   {
     text: 'Agents',
     icon: Bot,
