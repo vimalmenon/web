@@ -392,6 +392,28 @@ export async function createStory(
   return (await resp.json()) as { identifier: string; url: string | null };
 }
 
+/** Input for the manual story-intake form on the Backlog page. */
+export interface IntakeStoryInput {
+  title: string;
+  description: string;
+  priority: number | null;
+  parent: string | null;
+  state: string | null;
+}
+
+/** Create a story via the manual intake form (no LLM) — posts to /po/create-story. */
+export async function createStoryIntake(
+  input: IntakeStoryInput
+): Promise<{ identifier: string; url: string | null }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ ...input, acceptance_criteria: '' }),
+  });
+  if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; url: string | null };
+}
+
 /** Soft-archive a backlog story (moves it to Linear's Archived state). */
 export async function archiveStory(
   identifier: string

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ClipboardList, RefreshCw, Wand2 } from 'lucide-react';
+import { ClipboardList, Plus, RefreshCw, Wand2 } from 'lucide-react';
 import {
   archiveStory,
   cancelStory,
   completeStory,
+  createStoryIntake,
   deleteStory,
   enhanceStory,
   getAllStorySpecs,
@@ -18,6 +19,7 @@ import type { BacklogItem } from '../lib/helios';
 import {
   Badge,
   Button,
+  Card,
   ClearableInput,
   EmptyNote,
   ErrorNote,
@@ -44,6 +46,8 @@ const VIEW_OPTIONS = [
   { value: 'board', label: 'Board' },
   { value: 'grouped', label: 'Grooming' },
 ] as const;
+
+const INTAKE_STATES = ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'];
 
 function DependencyBadges({
   identifier,
@@ -101,6 +105,13 @@ export default function BacklogPage() {
   const [dates, setDates] = useState<
     Map<string, { started_at: string | null; completed_at: string | null }>
   >(new Map());
+  const [intakeOpen, setIntakeOpen] = useState(false);
+  const [intakeTitle, setIntakeTitle] = useState('');
+  const [intakeDescription, setIntakeDescription] = useState('');
+  const [intakePriority, setIntakePriority] = useState(3);
+  const [intakeEpic, setIntakeEpic] = useState('');
+  const [intakeState, setIntakeState] = useState('Backlog');
+  const [submittingIntake, setSubmittingIntake] = useState(false);
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -306,6 +317,33 @@ export default function BacklogPage() {
     }
   };
 
+  const onSubmitIntake = async () => {
+    const title = intakeTitle.trim();
+    if (!title) return;
+    setSubmittingIntake(true);
+    setError(false);
+    try {
+      await createStoryIntake({
+        title,
+        description: intakeDescription.trim(),
+        priority: intakePriority,
+        parent: intakeEpic || null,
+        state: intakeState,
+      });
+      setIntakeTitle('');
+      setIntakeDescription('');
+      setIntakePriority(3);
+      setIntakeEpic('');
+      setIntakeState('Backlog');
+      setIntakeOpen(false);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setSubmittingIntake(false);
+    }
+  };
+
   const handleDrop = async (targetIdentifier: string) => {
     if (draggingId === null || draggingId === targetIdentifier) {
       setDraggingId(null);
@@ -365,6 +403,13 @@ export default function BacklogPage() {
     if (secondEpic === 'No epic') return -1;
     return firstEpic.localeCompare(secondEpic);
   });
+
+  const epicIds = new Set(
+    backlog.map((item) => item.parent).filter((p): p is string => Boolean(p))
+  );
+  const epicOptions = backlog
+    .filter((item) => epicIds.has(item.identifier))
+    .sort((a, b) => a.identifier.localeCompare(b.identifier));
 
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
@@ -590,6 +635,97 @@ export default function BacklogPage() {
           </Button>
         }
       />
+
+      <div className="mt-6">
+        <Button
+          variant={intakeOpen ? 'ghost' : 'primary'}
+          size="sm"
+          onClick={() => setIntakeOpen((open) => !open)}
+        >
+          <Plus aria-hidden className="h-3.5 w-3.5" />
+          {intakeOpen ? 'Cancel' : 'New story'}
+        </Button>
+
+        {intakeOpen && (
+          <Card className="mt-3">
+            <h3 className="text-sm font-semibold">Intake a new story</h3>
+            <p className="mt-1 text-xs text-muted">
+              Capture a story directly — title, description, priority, epic, and status.
+            </p>
+            <div className="mt-4 flex flex-col gap-3">
+              <ClearableInput
+                value={intakeTitle}
+                onChange={setIntakeTitle}
+                placeholder="Story title"
+                className="px-3 py-2"
+              />
+              <textarea
+                value={intakeDescription}
+                onChange={(event) => setIntakeDescription(event.target.value)}
+                placeholder="Description (optional)"
+                rows={3}
+                className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+                  Priority
+                  <select
+                    value={intakePriority}
+                    onChange={(event) => setIntakePriority(Number(event.target.value))}
+                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+                  >
+                    <option value={0}>None</option>
+                    <option value={1}>Urgent</option>
+                    <option value={2}>High</option>
+                    <option value={3}>Medium</option>
+                    <option value={4}>Low</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+                  Epic
+                  <select
+                    value={intakeEpic}
+                    onChange={(event) => setIntakeEpic(event.target.value)}
+                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+                  >
+                    <option value="">No epic</option>
+                    {epicOptions.map((epic) => (
+                      <option key={epic.identifier} value={epic.identifier}>
+                        {epic.identifier} — {epic.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+                  Status
+                  <select
+                    value={intakeState}
+                    onChange={(event) => setIntakeState(event.target.value)}
+                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+                  >
+                    {INTAKE_STATES.map((state) => (
+                      <option key={state} value={state}>
+                        {state}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="w-full sm:w-auto"
+                  onClick={() => void onSubmitIntake()}
+                  disabled={submittingIntake || !intakeTitle.trim()}
+                >
+                  {submittingIntake ? 'Adding…' : 'Add story'}
+                </Button>
+              </div>
+            </div>
+          </Card>
+        )}
+      </div>
 
       {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
 
