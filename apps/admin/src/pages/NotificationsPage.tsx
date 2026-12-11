@@ -1,8 +1,23 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { usePushNotifications } from '../hooks/usePushNotifications';
-import { formatDate, sendTestNotification } from '../lib/helios';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import {
+  formatDate,
+  listNotificationHistory,
+  sendCustomNotification,
+  sendTestNotification,
+} from '../lib/helios';
+import type { NotificationRecord } from '../lib/helios';
+import {
+  Badge,
+  Button,
+  Card,
+  ClearableInput,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Skeleton,
+} from '../components/ui';
 
 const PERMISSION_TONE = {
   granted: 'success',
@@ -18,6 +33,31 @@ export default function NotificationsPage() {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ sent: number; failed: number } | null>(null);
   const [testError, setTestError] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendSuccess, setSendSuccess] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [history, setHistory] = useState<NotificationRecord[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    setHistoryError(null);
+
+    try {
+      setHistory(await listNotificationHistory());
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : 'Failed to load notification history');
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
 
   const handleSendTest = async () => {
     setTesting(true);
@@ -31,6 +71,26 @@ export default function NotificationsPage() {
       setTestError(err instanceof Error ? err.message : 'Failed to send test notification');
     } finally {
       setTesting(false);
+    }
+  };
+
+  const handleSendCustom = async () => {
+    setSending(true);
+    setSendSuccess(null);
+    setSendError(null);
+
+    try {
+      const result = await sendCustomNotification(title.trim(), message.trim());
+      setSendSuccess(
+        `Sent to ${result.sent} device(s)${result.failed > 0 ? ` (${result.failed} failed)` : ''}.`
+      );
+      setTitle('');
+      setMessage('');
+      await loadHistory();
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Failed to send notification');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -48,6 +108,51 @@ export default function NotificationsPage() {
       />
 
       {error && <ErrorNote>{error}</ErrorNote>}
+
+      <Card className="mt-4">
+        <div className="flex flex-col gap-3">
+          <h3 className="font-semibold">Send custom notification</h3>
+
+          <ClearableInput
+            value={title}
+            onChange={(value) => setTitle(value.slice(0, 120))}
+            placeholder="Title"
+            aria-label="Notification title"
+            className="px-3 py-2"
+            disabled={sending}
+          />
+
+          <textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Message"
+            aria-label="Notification message"
+            maxLength={1000}
+            rows={4}
+            disabled={sending}
+            className="w-full rounded-card border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:opacity-60"
+          />
+
+          <p className="text-right text-xs text-muted">{message.length}/1000</p>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="primary"
+              className="w-full sm:w-auto"
+              onClick={() => void handleSendCustom()}
+              disabled={title.trim() === '' || message.trim() === '' || sending}
+            >
+              Send notification
+            </Button>
+          </div>
+
+          {sendError ? (
+            <ErrorNote>{sendError}</ErrorNote>
+          ) : sendSuccess ? (
+            <p className="text-sm text-green-600 dark:text-green-400">{sendSuccess}</p>
+          ) : null}
+        </div>
+      </Card>
 
       <Card className="mt-4">
         <div className="flex flex-col gap-3">
@@ -142,6 +247,34 @@ export default function NotificationsPage() {
                 >
                   Remove
                 </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="mt-4">
+        <h3 className="mb-3 font-semibold">Notification history</h3>
+
+        {historyLoading ? (
+          <Skeleton rows={3} />
+        ) : historyError ? (
+          <ErrorNote>{historyError}</ErrorNote>
+        ) : history.length === 0 ? (
+          <EmptyNote>No notifications sent yet</EmptyNote>
+        ) : (
+          <ul className="space-y-3">
+            {history.map((notification) => (
+              <li
+                key={notification.id}
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+              >
+                <p className="font-medium">{notification.title}</p>
+                <p className="break-words text-sm">{notification.body}</p>
+                <p className="mt-1 text-xs text-muted">
+                  {notification.sender} ·{' '}
+                  {notification.created_at ? formatDate(notification.created_at) : '—'}
+                </p>
               </li>
             ))}
           </ul>
