@@ -12,6 +12,7 @@ import {
   History,
   Home,
   LineChart,
+  ListChecks,
   LogOut,
   Mail,
   Map,
@@ -53,6 +54,7 @@ const nav: (NavLink | NavGroup)[] = [
       { text: 'Create Story', to: '/product-owner/create', icon: Wand2 },
       { text: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
       { text: 'Backlog', to: '/product-owner/backlog', icon: ClipboardList },
+      { text: 'Readiness', to: '/product-owner/readiness', icon: ListChecks },
     ],
   },
   {
