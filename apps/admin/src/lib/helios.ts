@@ -50,12 +50,13 @@ export interface SophiaAction {
  * state.
  */
 export async function askSophia(
-  question: string
+  question: string,
+  history: { question: string; answer: string }[] = []
 ): Promise<{ answer: string; sources: SophiaSource[]; actions: SophiaAction[] }> {
   const resp = await fetch(`${SOPHIA_BASE}/ask`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history }),
   });
   if (!resp.ok) {
     throw new Error(`Sophia request failed: ${resp.status}`);
@@ -406,6 +407,18 @@ export async function pickStory(
   return (await resp.json()) as { identifier: string; state: string };
 }
 
+/** Mark a backlog story as done (records its completion date server-side). */
+export async function completeStory(
+  identifier: string
+): Promise<{ identifier: string; state: string }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/complete`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Story completion failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; state: string };
+}
+
 /** Set a backlog story's priority (0=None, 1=Urgent, 2=High, 3=Medium, 4=Low). */
 export async function updatePriority(
   identifier: string,
@@ -426,6 +439,8 @@ export interface StorySpecs {
   test_notes: string;
   copilot_prompt: string;
   blocked_by: string[];
+  started_at: string | null;
+  completed_at: string | null;
 }
 
 export async function getStorySpecs(identifier: string): Promise<StorySpecs> {

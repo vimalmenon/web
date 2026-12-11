@@ -3,6 +3,7 @@ import { ClipboardList, RefreshCw, Wand2 } from 'lucide-react';
 import {
   archiveStory,
   cancelStory,
+  completeStory,
   deleteStory,
   enhanceStory,
   getAllStorySpecs,
@@ -92,6 +93,9 @@ export default function BacklogPage() {
     blockedBy: Map<string, string[]>;
     blocks: Map<string, string[]>;
   }>({ blockedBy: new Map(), blocks: new Map() });
+  const [dates, setDates] = useState<
+    Map<string, { started_at: string | null; completed_at: string | null }>
+  >(new Map());
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -110,8 +114,13 @@ export default function BacklogPage() {
       const specs = await getAllStorySpecs();
       const blockedBy = new Map<string, string[]>();
       const blocks = new Map<string, string[]>();
+      const dates = new Map<string, { started_at: string | null; completed_at: string | null }>();
       for (const spec of specs) {
         const deps = spec.blocked_by ?? [];
+        dates.set(spec.identifier, {
+          started_at: spec.started_at ?? null,
+          completed_at: spec.completed_at ?? null,
+        });
         if (deps.length === 0) continue;
         blockedBy.set(spec.identifier, deps);
         for (const blocker of deps) {
@@ -119,6 +128,7 @@ export default function BacklogPage() {
         }
       }
       setDependencyMaps({ blockedBy, blocks });
+      setDates(dates);
     } catch {
       // fail-soft: flags simply don't render
     }
@@ -221,6 +231,20 @@ export default function BacklogPage() {
     setError(false);
     try {
       await pickStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onCompleteStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await completeStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
     } catch {
@@ -344,10 +368,24 @@ export default function BacklogPage() {
           onChange={setSpecDraft}
           onSave={() => void onSaveSpecs(item.identifier)}
         />
-        {(item.parent || item.url || item.created_at) && (
+        {(item.parent ||
+          item.url ||
+          item.created_at ||
+          dates.get(item.identifier)?.started_at ||
+          dates.get(item.identifier)?.completed_at) && (
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {item.parent && <span>Epic: {item.parent}</span>}
             {item.created_at && <span>Created: {new Date(item.created_at).toLocaleString()}</span>}
+            {dates.get(item.identifier)?.started_at && (
+              <span>
+                Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
+              </span>
+            )}
+            {dates.get(item.identifier)?.completed_at && (
+              <span>
+                Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
+              </span>
+            )}
             {item.url && (
               <a
                 href={item.url}
@@ -398,6 +436,19 @@ export default function BacklogPage() {
               disabled={retiring === item.identifier || enhancing === item.identifier}
             >
               {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+            </Button>
+          </div>
+        )}
+        {!done && (
+          <div className="mt-3">
+            <Button
+              variant="primary"
+              size="sm"
+              className="w-full sm:w-auto"
+              onClick={() => void onCompleteStory(item.identifier)}
+              disabled={retiring === item.identifier || enhancing === item.identifier}
+            >
+              {retiring === item.identifier ? 'Completing…' : 'Mark done'}
             </Button>
           </div>
         )}
