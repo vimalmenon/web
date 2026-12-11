@@ -175,6 +175,36 @@ export async function syncRoadmap(): Promise<Roadmap> {
   return (await resp.json()) as Roadmap;
 }
 
+export interface ReadinessStory {
+  identifier: string;
+  title: string;
+  state: string | null;
+  priority: number | null;
+  missing_sections: string[];
+  parent: string | null;
+  epic_linked: boolean;
+  ready: boolean;
+  url: string | null;
+}
+
+export interface ReadinessSummary {
+  total: number;
+  ready: number;
+  needs_work: number;
+}
+
+export interface Readiness {
+  stories: ReadinessStory[];
+  summary: ReadinessSummary;
+}
+
+/** Read backlog-health readiness (template completeness + epic linkage). */
+export async function getReadiness(): Promise<Readiness> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/readiness`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Readiness failed: ${resp.status}`);
+  return (await resp.json()) as Readiness;
+}
+
 /** The PO focus area — which app/feature to target next. */
 export interface FocusSuggestion {
   focus: string;
