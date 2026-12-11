@@ -6,6 +6,7 @@ export interface StorySpecValues {
   acceptance_criteria: string;
   test_notes: string;
   copilot_prompt: string;
+  blocked_by: string[];
 }
 
 export function StorySpecs({
@@ -48,6 +49,7 @@ export function StorySpecs({
         <div className="space-y-3">
           <ReadOnlySpec label="Acceptance criteria" value={values.acceptance_criteria} />
           <ReadOnlySpec label="Test notes" value={values.test_notes} />
+          <ReadOnlySpec label="Blocked by" value={values.blocked_by.join(', ')} />
           {values.copilot_prompt ? (
             <div>
               <p className="text-xs font-medium text-muted">Copilot prompt</p>
@@ -81,6 +83,25 @@ export function StorySpecs({
               onChange={(event) => onChange?.({ ...values, test_notes: event.target.value })}
               placeholder="Manual test steps, edge cases…"
               rows={3}
+              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+            />
+          </label>
+          <label className="block text-xs font-medium text-muted">
+            Blocked by
+            <input
+              type="text"
+              id={`blocked-by-${identifier}`}
+              value={values.blocked_by.join(', ')}
+              onChange={(event) =>
+                onChange?.({
+                  ...values,
+                  blocked_by: event.target.value
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                })
+              }
+              placeholder="Comma-separated story IDs, e.g. COM-188, COM-186"
               className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
