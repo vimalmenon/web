@@ -30,6 +30,7 @@ export default function AskPage() {
   const [mode, setMode] = useState<'architecture' | 'logs'>('architecture');
   const [threads, setThreads] = useState<Thread[]>([]);
   const [historySearch, setHistorySearch] = useState('');
+  const [history, setHistory] = useState<{ question: string; answer: string }[]>([]);
 
   const loadThreads = async (search?: string) => {
     try {
@@ -73,10 +74,13 @@ export default function AskPage() {
     setConfirmAction(null);
 
     try {
-      const result = mode === 'logs' ? await askSophiaLogs(q) : await askSophia(q);
+      const result = mode === 'logs' ? await askSophiaLogs(q) : await askSophia(q, history);
       setAnswer(result.answer);
       setSources(result.sources ?? []);
       setActions(result.actions ?? []);
+      if (mode === 'architecture') {
+        setHistory((prev) => [...prev, { question: q, answer: result.answer }]);
+      }
       void loadThreads();
     } catch {
       setError(true);
@@ -152,6 +156,39 @@ export default function AskPage() {
           Ask
         </button>
       </form>
+
+      {history.length > 0 && (
+        <div className="mt-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
+              Conversation
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                setHistory([]);
+                setAnswer('');
+                setSources([]);
+                setActions([]);
+                setActionResult('');
+              }}
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Start new conversation
+            </button>
+          </div>
+          <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface">
+            {history.map((turn, i) => (
+              <li key={i} className="px-4 py-3">
+                <p className="text-sm font-medium text-foreground">{turn.question}</p>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted">
+                  {turn.answer}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {loading && (
         <p className="mt-6 flex items-center gap-2 text-sm text-muted">
