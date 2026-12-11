@@ -101,7 +101,7 @@ export default function NotificationsPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PageHeader
         title="Notifications"
         description="Opt in to receive push notifications from the admin console on this device."

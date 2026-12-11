@@ -105,7 +105,7 @@ export default function AskPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto w-full">
       <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
         <Sparkles aria-hidden className="h-6 w-6 text-primary" />
         Ask Sophia

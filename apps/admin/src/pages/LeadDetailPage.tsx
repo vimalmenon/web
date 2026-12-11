@@ -81,7 +81,7 @@ export function LeadDetailPage() {
 
   if (detailLoading) {
     return (
-      <div className="w-full max-w-3xl">
+      <div className="w-full">
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         <h2 className="mb-3 text-xl font-bold tracking-tight">Loading lead…</h2>
         <Skeleton rows={5} />
@@ -91,7 +91,7 @@ export function LeadDetailPage() {
 
   if (!lead) {
     return (
-      <div className="w-full max-w-3xl">
+      <div className="w-full">
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         <h2 className="mb-3 text-xl font-bold tracking-tight">Lead not found</h2>
         <EmptyNote>Lead not found.</EmptyNote>
@@ -107,7 +107,7 @@ export function LeadDetailPage() {
   const history = lead.history ?? [];
 
   return (
-    <div className="w-full max-w-3xl">
+    <div className="w-full">
       <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
 
       {/* Header */}

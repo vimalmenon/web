@@ -39,7 +39,7 @@ export default function AnomaliesPage() {
   }, [refresh]);
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PageHeader
         title="Anomalies"
         description="Cluster anomalies with a probable cause, deep-linked to logs and metrics."

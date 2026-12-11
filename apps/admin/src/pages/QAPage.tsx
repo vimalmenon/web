@@ -97,7 +97,7 @@ export default function QAPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto w-full">
       <PageHeader
         title="Q&A"
         description="Ask the Product Owner, Oracle, or UX Designer a question and track the answer."
