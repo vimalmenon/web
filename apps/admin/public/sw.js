@@ -1,5 +1,7 @@
 /* eslint-disable no-undef */
 const CACHE_NAME = 'admin-shell-v1';
+const HEALTH_CACHE = 'admin-health-v1';
+const HEALTH_PATH_SUFFIX = '/api/v1/self-health';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -21,7 +23,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) =>
         Promise.all(
           cacheNames
-            .filter((cacheName) => cacheName !== CACHE_NAME)
+            .filter((cacheName) => cacheName !== CACHE_NAME && cacheName !== HEALTH_CACHE)
             .map((cacheName) => caches.delete(cacheName))
         )
       )
@@ -36,12 +38,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const url = new URL(request.url);
+
+  if (url.pathname.endsWith(HEALTH_PATH_SUFFIX)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const responseToCache = response.clone();
+            return caches
+              .open(HEALTH_CACHE)
+              .then((cache) => cache.put(request, responseToCache).then(() => response));
+          }
+
+          return caches.match(request).then((cachedResponse) => cachedResponse || response);
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(() => caches.match('/index.html')));
     return;
   }
-
-  const url = new URL(request.url);
 
   if (
     url.origin === self.location.origin &&
