@@ -64,3 +64,47 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    (async () => {
+      let title = 'Complete Automate';
+      let body = 'New notification';
+      let url = '/';
+
+      if (event.data) {
+        try {
+          const payload = event.data.json();
+          title = payload.title || title;
+          body = payload.body || body;
+          url = payload.url || url;
+        } catch {
+          body = await event.data.text();
+        }
+      }
+
+      return self.registration.showNotification(title, {
+        body,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url },
+        tag: 'admin-notification',
+      });
+    })()
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || '/';
+  const targetUrl = new URL(target, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        const client = clients.find((item) => item.url === targetUrl);
+        return client ? client.focus() : self.clients.openWindow(targetUrl);
+      })
+  );
+});
