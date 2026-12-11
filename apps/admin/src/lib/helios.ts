@@ -205,6 +205,29 @@ export async function getReadiness(): Promise<Readiness> {
   return (await resp.json()) as Readiness;
 }
 
+export interface BurndownPoint {
+  date: string;
+  remaining: number;
+  ideal: number;
+}
+
+export interface Burndown {
+  start: string | null;
+  end: string | null;
+  total: number;
+  remaining: number;
+  completed: number;
+  points: BurndownPoint[];
+  empty: boolean;
+}
+
+/** Read the sprint burn-down (remaining vs ideal per day) from /po/burndown. */
+export async function getBurndown(): Promise<Burndown> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/burndown`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Burndown failed: ${resp.status}`);
+  return (await resp.json()) as Burndown;
+}
+
 export type QARole = 'product-owner' | 'oracle' | 'ux-designer';
 
 export interface QAQuestion {
