@@ -430,9 +430,29 @@ function DailyDigestCard() {
   );
 }
 
+function formatUptime(seconds: number): string {
+  if (seconds < 60) return `${Math.floor(seconds)}s`;
+  const minutes = Math.floor(seconds / 60);
+  if (seconds < 3600) return `${minutes}m`;
+  const hours = Math.floor(seconds / 3600);
+  if (seconds < 86400) return `${hours}h ${minutes % 60}m`;
+  const days = Math.floor(seconds / 86400);
+  return `${days}d ${hours % 24}h`;
+}
+
+function formatLatency(ms: number | null): string {
+  if (ms === null) return '—';
+  if (ms < 1) return '<1ms';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
 function SelfHealthBar() {
   const { health, loading, error } = useSelfHealth();
   const fresh = health ? freshness(new Date(health.checked_at).getTime()) : null;
+  const upCount = health?.dependencies.filter((d) => d.status === 'up').length ?? 0;
+  const total = health?.dependencies.length ?? 0;
+  const degradedCount = total - upCount;
 
   return (
     <section className="mb-8">
@@ -457,11 +477,25 @@ function SelfHealthBar() {
             <span>· updated {fresh?.label}</span>
             {fresh?.stale && <Badge tone="warning">stale</Badge>}
           </div>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 break-words text-xs text-muted">
+            <span>
+              <span className="font-medium text-foreground">Uptime:</span>{' '}
+              {formatUptime(health.uptime_seconds)}
+            </span>
+            <span>
+              <span className="font-medium text-foreground">Dependencies:</span> {upCount}/{total}{' '}
+              up
+              {degradedCount > 0 && <Badge tone="danger">{degradedCount} degraded</Badge>}
+            </span>
+            <span>
+              <span className="font-medium text-foreground">Memory:</span> {health.memory_rss_mb} MB
+            </span>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {health.dependencies.map((dependency) => (
               <span
                 key={dependency.name}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-1 text-xs text-muted"
+                className="inline-flex items-center gap-1.5 break-words rounded-full border border-border px-2 py-1 text-xs text-muted"
               >
                 <span
                   aria-hidden
@@ -475,7 +509,7 @@ function SelfHealthBar() {
                           : 'bg-muted'
                   }`}
                 />
-                {dependency.name}
+                {dependency.name} · {formatLatency(dependency.latency_ms)}
               </span>
             ))}
           </div>
