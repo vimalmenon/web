@@ -45,6 +45,7 @@ const nav: (NavLink | NavGroup)[] = [
       { text: 'Ask', to: '/ask', icon: MessageCircle },
       { text: 'Oracle', to: '/oracle', icon: Sparkles },
       { text: 'UX Designer', to: '/screenshots', icon: PenTool },
+      { text: 'Q&A', to: '/qa', icon: MessageCircle },
     ],
   },
   {

@@ -205,6 +205,49 @@ export async function getReadiness(): Promise<Readiness> {
   return (await resp.json()) as Readiness;
 }
 
+export type QARole = 'product-owner' | 'oracle' | 'ux-designer';
+
+export interface QAQuestion {
+  id: string;
+  role: string;
+  question: string;
+  answer: string;
+  status: string;
+  author: string;
+  created_at: string;
+  answered_at: string | null;
+}
+
+/** List Q&A questions (GET /qa wraps results in `items`). */
+export async function listQuestions(): Promise<QAQuestion[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/qa`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`QA list failed: ${resp.status}`);
+  const data = (await resp.json()) as { items: QAQuestion[] };
+  return data.items;
+}
+
+/** Post a new Q&A question to one of the three agents. */
+export async function createQuestion(role: QARole, question: string): Promise<QAQuestion> {
+  const resp = await fetch(`${SOPHIA_BASE}/qa`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ role, question }),
+  });
+  if (!resp.ok) throw new Error(`QA create failed: ${resp.status}`);
+  return (await resp.json()) as QAQuestion;
+}
+
+/** Answer a Q&A question (marks it answered). */
+export async function answerQuestion(id: string, answer: string): Promise<QAQuestion> {
+  const resp = await fetch(`${SOPHIA_BASE}/qa/${id}/answer`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ answer }),
+  });
+  if (!resp.ok) throw new Error(`QA answer failed: ${resp.status}`);
+  return (await resp.json()) as QAQuestion;
+}
+
 /** The PO focus area — which app/feature to target next. */
 export interface FocusSuggestion {
   focus: string;
