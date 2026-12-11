@@ -1310,6 +1310,42 @@ export async function sendTestNotification(): Promise<PushTestResponse> {
   return (await resp.json()) as PushTestResponse;
 }
 
+export interface NotificationRecord {
+  id: string;
+  title: string;
+  body: string;
+  sender: string;
+  created_at: string | null;
+}
+
+export interface CustomNotificationResponse {
+  sent: number;
+  failed: number;
+  results: PushTestResult[];
+  notification: NotificationRecord;
+}
+
+export async function sendCustomNotification(
+  title: string,
+  body: string
+): Promise<CustomNotificationResponse> {
+  const resp = await fetch(`${API_BASE}/push/send`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ title, body }),
+  });
+  if (!resp.ok) throw new Error(`Failed to send notification: ${resp.status}`);
+  return (await resp.json()) as CustomNotificationResponse;
+}
+
+export async function listNotificationHistory(): Promise<NotificationRecord[]> {
+  const resp = await fetch(`${API_BASE}/push/history`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load notification history: ${resp.status}`);
+  return ((await resp.json()) as { items: NotificationRecord[] }).items;
+}
+
 export function getPageTitle(tab: ViewState['tab']): string {
   if (tab === 'dashboard') return 'Signals and sections';
   if (tab === 'messages' || tab === 'message-detail') return 'Inbox workspace';
