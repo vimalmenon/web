@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Layers3, ListChecks, RefreshCw, Unlink } from 'lucide-react';
-import { getReadiness } from '../lib/helios';
-import type { Readiness, ReadinessStory } from '../lib/helios';
+import { getBurndown, getReadiness } from '../lib/helios';
+import type { Burndown, Readiness, ReadinessStory } from '../lib/helios';
 import {
   Badge,
   Button,
@@ -24,6 +24,7 @@ const MISSING_SECTION_LABELS: Record<string, string> = {
 
 export default function ReadinessPage() {
   const [readiness, setReadiness] = useState<Readiness | null>(null);
+  const [burndown, setBurndown] = useState<Burndown | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -39,9 +40,18 @@ export default function ReadinessPage() {
     }
   }, []);
 
+  const refreshBurndown = useCallback(async () => {
+    try {
+      setBurndown(await getBurndown());
+    } catch {
+      setError(true);
+    }
+  }, []);
+
   useEffect(() => {
     void refreshReadiness();
-  }, [refreshReadiness]);
+    void refreshBurndown();
+  }, [refreshBurndown, refreshReadiness]);
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -53,7 +63,10 @@ export default function ReadinessPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void refreshReadiness()}
+            onClick={() => {
+              void refreshReadiness();
+              void refreshBurndown();
+            }}
             disabled={loading}
           >
             <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -91,6 +104,8 @@ export default function ReadinessPage() {
               tone="warning"
             />
           </div>
+
+          <BurndownCard burndown={burndown} />
 
           <div className="mt-5 flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
@@ -146,6 +161,129 @@ function SummaryCard({
         <p className="text-xl font-bold leading-none text-foreground">{value}</p>
         <p className="mt-1 text-[11px] text-muted">{label}</p>
       </div>
+    </Card>
+  );
+}
+
+function BurndownCard({ burndown }: { burndown: Burndown | null }) {
+  if (!burndown) {
+    return (
+      <Card className="mt-6">
+        <Skeleton rows={3} />
+      </Card>
+    );
+  }
+
+  if (burndown.empty) {
+    return (
+      <Card className="mt-6 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Burn-down</h3>
+            <p className="mt-1 text-[11px] text-muted">Sprint progress over time</p>
+          </div>
+          <p className="text-xs text-muted">
+            <span className="font-semibold text-foreground">{burndown.remaining}</span> of{' '}
+            {burndown.total} stories remaining
+          </p>
+        </div>
+        <div className="mt-3">
+          <EmptyNote>
+            No sprint/date data yet — complete stories via the Product Owner to start a burn-down.
+          </EmptyNote>
+        </div>
+      </Card>
+    );
+  }
+
+  const width = 600;
+  const height = 220;
+  const left = 24;
+  const right = 24;
+  const top = 16;
+  const bottom = 32;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const maxValue = Math.max(
+    1,
+    burndown.total,
+    burndown.remaining,
+    ...burndown.points.map((point) => point.ideal)
+  );
+  const x = (index: number) =>
+    left + (burndown.points.length > 1 ? (index / (burndown.points.length - 1)) * plotWidth : 0);
+  const y = (value: number) => top + (1 - value / maxValue) * plotHeight;
+  const actualPoints = burndown.points
+    .map((point, index) => `${x(index)},${y(point.remaining)}`)
+    .join(' ');
+  const idealPoints = burndown.points
+    .map((point, index) => `${x(index)},${y(point.ideal)}`)
+    .join(' ');
+
+  return (
+    <Card className="mt-6 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">Burn-down</h3>
+          <p className="mt-1 text-[11px] text-muted">Sprint progress over time</p>
+        </div>
+        <p className="text-xs text-muted">
+          <span className="font-semibold text-foreground">{burndown.remaining}</span> of{' '}
+          {burndown.total} stories remaining
+        </p>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-primary" />
+          Actual
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-muted" />
+          Ideal
+        </span>
+      </div>
+
+      <svg
+        viewBox="0 0 600 220"
+        className="mt-2 w-full text-primary"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Sprint burn-down chart"
+      >
+        <polyline
+          points={actualPoints}
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <polyline
+          points={idealPoints}
+          fill="none"
+          stroke="currentColor"
+          strokeDasharray="5 5"
+          strokeLinecap="round"
+          strokeWidth="1.5"
+          opacity="0.45"
+          vectorEffect="non-scaling-stroke"
+        />
+        <text x={left} y={height - 8} fill="currentColor" fontSize="11" opacity="0.65">
+          {burndown.points[0]?.date}
+        </text>
+        <text
+          x={width - right}
+          y={height - 8}
+          fill="currentColor"
+          fontSize="11"
+          opacity="0.65"
+          textAnchor="end"
+        >
+          {burndown.points[burndown.points.length - 1]?.date}
+        </text>
+      </svg>
     </Card>
   );
 }
