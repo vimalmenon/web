@@ -1021,6 +1021,33 @@ export async function getActionLog(): Promise<ActionLogEntry[]> {
   return ((await resp.json()) as { actions: ActionLogEntry[] }).actions;
 }
 
+/** One dependency's reachability status, as reported by /api/v1/self-health. */
+export interface SelfHealthDependency {
+  name: string;
+  status: 'up' | 'down' | 'error';
+  latency_ms: number | null;
+  error: string | null;
+}
+
+/** Hestia's own process health + dependency reachability (admin-gated). */
+export interface SelfHealth {
+  service: string;
+  status: 'healthy' | 'degraded';
+  version: string;
+  uptime_seconds: number;
+  memory_rss_mb: number;
+  pid: number;
+  dependencies: SelfHealthDependency[];
+  checked_at: string;
+}
+
+/** Fetch Hestia's self-health report (process vitals + dependency reachability). */
+export async function getSelfHealth(): Promise<SelfHealth> {
+  const resp = await fetch(`${API_BASE}/api/v1/self-health`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Self-health failed: ${resp.status}`);
+  return (await resp.json()) as SelfHealth;
+}
+
 /** A screenshot library entry. */
 export interface ScreenshotRecord {
   id: string;

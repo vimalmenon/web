@@ -28,7 +28,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
-import { apiHeaders, generateDigest, getLatestDigest } from '../lib/helios';
+import { useSelfHealth } from '../hooks/useSelfHealth';
+import { apiHeaders, freshness, generateDigest, getLatestDigest } from '../lib/helios';
 import type { Digest } from '../lib/helios';
 
 interface AppLink {
@@ -429,11 +430,67 @@ function DailyDigestCard() {
   );
 }
 
+function SelfHealthBar() {
+  const { health, loading, error } = useSelfHealth();
+  const fresh = health ? freshness(new Date(health.checked_at).getTime()) : null;
+
+  return (
+    <section className="mb-8">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-primary">
+          <Activity aria-hidden className="h-4 w-4" />
+          Self-Monitoring
+        </h3>
+        <Badge tone={health?.status === 'healthy' ? 'success' : 'danger'}>
+          {health?.status === 'healthy' ? 'Healthy' : 'Degraded'}
+        </Badge>
+      </div>
+
+      {loading ? (
+        <Skeleton rows={2} />
+      ) : error ? (
+        <ErrorNote>Could not load self-monitoring health.</ErrorNote>
+      ) : health ? (
+        <div className="rounded-card border border-border bg-surface p-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+            <span className="font-mono">{health.version}</span>
+            <span>· updated {fresh?.label}</span>
+            {fresh?.stale && <Badge tone="warning">stale</Badge>}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {health.dependencies.map((dependency) => (
+              <span
+                key={dependency.name}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-1 text-xs text-muted"
+              >
+                <span
+                  aria-hidden
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    dependency.status === 'up'
+                      ? 'bg-success'
+                      : dependency.status === 'down'
+                        ? 'bg-danger'
+                        : dependency.status === 'error'
+                          ? 'bg-warning'
+                          : 'bg-muted'
+                  }`}
+                />
+                {dependency.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const categories = [...new Set(apps.map((a) => a.category))];
 
   return (
     <div>
+      <SelfHealthBar />
       <NodeInfoBar />
       <DailyDigestCard />
 
