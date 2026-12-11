@@ -496,7 +496,7 @@ export default function CreateStoryPage() {
                           <p className="mt-0.5 text-xs text-muted">{item.description}</p>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:flex-wrap sm:items-center sm:justify-end">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0 sm:flex-wrap sm:items-center sm:justify-end">
                         {item.priority !== null && (
                           <Badge tone={PRIORITY_TONE[item.priority] ?? 'neutral'}>
                             {priorityLabel(item.priority)}
@@ -541,7 +541,7 @@ export default function CreateStoryPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="col-span-2 w-full sm:w-auto"
+                              className="w-full sm:w-auto"
                               onClick={() => void onDecide(item, 'denied')}
                               disabled={deciding === item.title}
                             >
