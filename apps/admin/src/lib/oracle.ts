@@ -167,3 +167,69 @@ export async function focusOracle(message: string): Promise<OracleFocusChat> {
   if (!resp.ok) throw new Error(`Failed to update Oracle focus: ${resp.status}`);
   return (await resp.json()) as OracleFocusChat;
 }
+
+export interface OracleQuestion {
+  id: string;
+  question: string;
+  answer: string;
+  status: string;
+  created_at: string;
+  answered_at: string | null;
+}
+
+export interface OracleDigest {
+  updated: boolean;
+  summary: string;
+  last_digest_at: string | null;
+}
+
+export interface OracleKnowledge {
+  content: string;
+  updated_at: string | null;
+}
+
+export async function listQuestions(): Promise<OracleQuestion[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/questions`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load Oracle questions: ${resp.status}`);
+  const data = (await resp.json()) as { items: OracleQuestion[] };
+  return data.items;
+}
+
+export async function askQuestion(question: string): Promise<OracleQuestion> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/questions`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ question }),
+  });
+  if (!resp.ok) throw new Error(`Failed to ask the Oracle: ${resp.status}`);
+  return (await resp.json()) as OracleQuestion;
+}
+
+export async function answerQuestion(id: string, answer: string): Promise<OracleQuestion> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/questions/${id}/answer`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ answer }),
+  });
+  if (!resp.ok) throw new Error(`Failed to answer the question: ${resp.status}`);
+  return (await resp.json()) as OracleQuestion;
+}
+
+export async function digestOracle(): Promise<OracleDigest> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/digest`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Oracle digest failed: ${resp.status}`);
+  return (await resp.json()) as OracleDigest;
+}
+
+export async function getKnowledge(): Promise<OracleKnowledge> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/knowledge`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load Oracle knowledge: ${resp.status}`);
+  return (await resp.json()) as OracleKnowledge;
+}
