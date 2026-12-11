@@ -1,4 +1,10 @@
-import { PRIORITY_TONE, priorityLabel, SECTION_LABEL_TONE, STORY_LABELS } from '../../lib/po';
+import {
+  PRIORITY_TONE,
+  priorityLabel,
+  SECTION_LABEL_TONE,
+  STATE_TONE,
+  STORY_LABELS,
+} from '../../lib/po';
 import { Badge } from './index';
 
 export function StoryRow({
@@ -26,7 +32,13 @@ export function StoryRow({
         <p className="break-words text-sm font-medium text-foreground">
           {identifier} — {title}
         </p>
-        {state && <p className="text-[11px] text-muted">{state}</p>}
+        {state && (
+          <p className="mt-1">
+            <Badge tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
+              {state}
+            </Badge>
+          </p>
+        )}
         {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
         {createdAt && (
           <p className="text-[11px] text-muted">Created {new Date(createdAt).toLocaleString()}</p>
