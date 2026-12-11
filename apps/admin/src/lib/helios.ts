@@ -425,6 +425,7 @@ export interface StorySpecs {
   acceptance_criteria: string;
   test_notes: string;
   copilot_prompt: string;
+  blocked_by: string[];
 }
 
 export async function getStorySpecs(identifier: string): Promise<StorySpecs> {
@@ -435,9 +436,22 @@ export async function getStorySpecs(identifier: string): Promise<StorySpecs> {
   return (await resp.json()) as StorySpecs;
 }
 
+export async function getAllStorySpecs(): Promise<StorySpecs[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/specs`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`All story specs failed: ${resp.status}`);
+  return (await resp.json()) as StorySpecs[];
+}
+
 export async function setStorySpecs(
   identifier: string,
-  specs: { acceptance_criteria: string; test_notes: string; copilot_prompt: string }
+  specs: {
+    acceptance_criteria: string;
+    test_notes: string;
+    copilot_prompt: string;
+    blocked_by: string[];
+  }
 ): Promise<StorySpecs> {
   const resp = await fetch(`${SOPHIA_BASE}/po/story/${encodeURIComponent(identifier)}/specs`, {
     method: 'POST',

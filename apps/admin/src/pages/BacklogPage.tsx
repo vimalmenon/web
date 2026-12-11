@@ -5,6 +5,7 @@ import {
   cancelStory,
   deleteStory,
   enhanceStory,
+  getAllStorySpecs,
   getBacklog,
   getStorySpecs,
   pickStory,
@@ -13,6 +14,7 @@ import {
 } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
 import {
+  Badge,
   Button,
   ClearableInput,
   EmptyNote,
@@ -41,6 +43,28 @@ const VIEW_OPTIONS = [
   { value: 'grouped', label: 'Grooming' },
 ] as const;
 
+function DependencyBadges({
+  identifier,
+  blockedBy,
+  blocks,
+}: {
+  identifier: string;
+  blockedBy: Map<string, string[]>;
+  blocks: Map<string, string[]>;
+}) {
+  const blocked = blockedBy.get(identifier);
+  const blocking = blocks.get(identifier);
+  if (!blocked?.length && !blocking?.length) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {blocked && blocked.length > 0 && (
+        <Badge tone="warning">Blocked by {blocked.join(', ')}</Badge>
+      )}
+      {blocking && blocking.length > 0 && <Badge tone="info">Blocks {blocking.join(', ')}</Badge>}
+    </div>
+  );
+}
+
 export default function BacklogPage() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -60,9 +84,14 @@ export default function BacklogPage() {
     acceptance_criteria: '',
     test_notes: '',
     copilot_prompt: '',
+    blocked_by: [],
   });
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
+  const [dependencyMaps, setDependencyMaps] = useState<{
+    blockedBy: Map<string, string[]>;
+    blocks: Map<string, string[]>;
+  }>({ blockedBy: new Map(), blocks: new Map() });
 
   const refreshBacklog = useCallback(async () => {
     setLoadingBacklog(true);
@@ -76,9 +105,29 @@ export default function BacklogPage() {
     }
   }, []);
 
+  const loadDependencies = useCallback(async () => {
+    try {
+      const specs = await getAllStorySpecs();
+      const blockedBy = new Map<string, string[]>();
+      const blocks = new Map<string, string[]>();
+      for (const spec of specs) {
+        const deps = spec.blocked_by ?? [];
+        if (deps.length === 0) continue;
+        blockedBy.set(spec.identifier, deps);
+        for (const blocker of deps) {
+          blocks.set(blocker, [...(blocks.get(blocker) ?? []), spec.identifier]);
+        }
+      }
+      setDependencyMaps({ blockedBy, blocks });
+    } catch {
+      // fail-soft: flags simply don't render
+    }
+  }, []);
+
   useEffect(() => {
     void refreshBacklog();
-  }, [refreshBacklog]);
+    void loadDependencies();
+  }, [refreshBacklog, loadDependencies]);
 
   useEffect(() => {
     if (expandedId === null) return;
@@ -93,6 +142,7 @@ export default function BacklogPage() {
           acceptance_criteria: storySpecs.acceptance_criteria,
           test_notes: storySpecs.test_notes,
           copilot_prompt: storySpecs.copilot_prompt,
+          blocked_by: storySpecs.blocked_by ?? [],
         });
       })
       .catch(() => {
@@ -203,7 +253,9 @@ export default function BacklogPage() {
         acceptance_criteria: savedSpecs.acceptance_criteria,
         test_notes: savedSpecs.test_notes,
         copilot_prompt: savedSpecs.copilot_prompt,
+        blocked_by: savedSpecs.blocked_by ?? [],
       });
+      await loadDependencies();
     } catch {
       setError(true);
     } finally {
@@ -516,6 +568,11 @@ export default function BacklogPage() {
                                 createdAt={item.created_at}
                               />
                             </button>
+                            <DependencyBadges
+                              identifier={item.identifier}
+                              blockedBy={dependencyMaps.blockedBy}
+                              blocks={dependencyMaps.blocks}
+                            />
                             {expanded && renderExpandedStory(item)}
                           </li>
                         );
@@ -563,6 +620,11 @@ export default function BacklogPage() {
                               Assignee: {item.assignee ?? 'Unassigned'}
                             </span>
                           </button>
+                          <DependencyBadges
+                            identifier={item.identifier}
+                            blockedBy={dependencyMaps.blockedBy}
+                            blocks={dependencyMaps.blocks}
+                          />
                           {expanded && renderExpandedStory(item)}
                         </li>
                       );
@@ -613,6 +675,11 @@ export default function BacklogPage() {
                       createdAt={item.created_at}
                     />
                   </button>
+                  <DependencyBadges
+                    identifier={item.identifier}
+                    blockedBy={dependencyMaps.blockedBy}
+                    blocks={dependencyMaps.blocks}
+                  />
                   {expanded && renderExpandedStory(item)}
                 </li>
               );
