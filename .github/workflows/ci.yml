@@ -44,6 +44,8 @@ jobs:
         run: npm run lint -w @repo/admin
       - name: Responsive lint admin
         run: node scripts/responsive-lint.mjs
+      - name: Accessibility lint admin
+        run: node scripts/accessibility-lint.mjs
       - name: Type-check admin
         run: npm run tsc -w @repo/admin
       - name: Build admin
