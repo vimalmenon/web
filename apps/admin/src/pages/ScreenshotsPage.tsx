@@ -31,6 +31,8 @@ const SEVERITY_PRIORITY: Record<string, number> = {
   low: 3,
 };
 
+const WIKI_BASE = 'https://wiki.completeautomate.com';
+
 type SuggestionAction =
   'creating' | 'created' | 'sending' | 'sent' | 'oracleSending' | 'oracleSent';
 
@@ -426,6 +428,17 @@ export default function ScreenshotsPage() {
 
                   {result && (
                     <div className="mt-3 space-y-2 border-t border-border pt-3">
+                      {result.standards_article && (
+                        <a
+                          href={`${WIKI_BASE}/wiki/${result.standards_article}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                        >
+                          <ExternalLink aria-hidden className="h-3 w-3" />
+                          View design standards in the wiki
+                        </a>
+                      )}
                       {result.suggestions.map((suggestion, index) => {
                         const key = `${item.id}-${index}`;
                         const action = suggestionActions[key];
@@ -445,6 +458,11 @@ export default function ScreenshotsPage() {
                               </Badge>
                               {suggestion.component && (
                                 <span className="text-xs text-muted">{suggestion.component}</span>
+                              )}
+                              {suggestion.standard && (
+                                <span className="text-xs text-muted">
+                                  Standard: {suggestion.standard}
+                                </span>
                               )}
                             </div>
                             <p className="mt-1 text-xs leading-relaxed text-foreground">
