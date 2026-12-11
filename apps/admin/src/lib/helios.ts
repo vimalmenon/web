@@ -1289,6 +1289,27 @@ export async function deletePushSubscription(id: string): Promise<boolean> {
   return ((await resp.json()) as { deleted: boolean }).deleted;
 }
 
+export interface PushTestResult {
+  endpoint: string;
+  ok: boolean;
+  error: string;
+}
+
+export interface PushTestResponse {
+  sent: number;
+  failed: number;
+  results: PushTestResult[];
+}
+
+export async function sendTestNotification(): Promise<PushTestResponse> {
+  const resp = await fetch(`${API_BASE}/push/test`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to send test notification: ${resp.status}`);
+  return (await resp.json()) as PushTestResponse;
+}
+
 export function getPageTitle(tab: ViewState['tab']): string {
   if (tab === 'dashboard') return 'Signals and sections';
   if (tab === 'messages' || tab === 'message-detail') return 'Inbox workspace';

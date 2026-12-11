@@ -1,5 +1,7 @@
+import { useState } from 'react';
+
 import { usePushNotifications } from '../hooks/usePushNotifications';
-import { formatDate } from '../lib/helios';
+import { formatDate, sendTestNotification } from '../lib/helios';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 
 const PERMISSION_TONE = {
@@ -13,6 +15,30 @@ const PERMISSION_TONE = {
 export default function NotificationsPage() {
   const { permission, subscribed, subscriptions, loading, busy, error, enable, disable, remove } =
     usePushNotifications();
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ sent: number; failed: number } | null>(null);
+  const [testError, setTestError] = useState<string | null>(null);
+
+  const handleSendTest = async () => {
+    setTesting(true);
+    setTestResult(null);
+    setTestError(null);
+
+    try {
+      const result = await sendTestNotification();
+      setTestResult(result);
+    } catch (err) {
+      setTestError(err instanceof Error ? err.message : 'Failed to send test notification');
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const testResultMessage = testResult
+    ? `Test notification sent to ${testResult.sent} device(s)${
+        testResult.failed > 0 ? ` (${testResult.failed} failed)` : ''
+      }.`
+    : null;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -57,6 +83,23 @@ export default function NotificationsPage() {
               </Button>
             )}
           </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => void handleSendTest()}
+              disabled={testing || busy}
+            >
+              Send test notification
+            </Button>
+          </div>
+
+          {testError ? (
+            <ErrorNote>{testError}</ErrorNote>
+          ) : testResultMessage ? (
+            <p className="text-sm text-green-600 dark:text-green-400">{testResultMessage}</p>
+          ) : null}
 
           {permission === 'denied' && (
             <p className="text-sm text-muted">
