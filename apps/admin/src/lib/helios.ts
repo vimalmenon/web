@@ -424,6 +424,7 @@ export interface StorySpecs {
   identifier: string;
   acceptance_criteria: string;
   test_notes: string;
+  copilot_prompt: string;
 }
 
 export async function getStorySpecs(identifier: string): Promise<StorySpecs> {
@@ -436,7 +437,7 @@ export async function getStorySpecs(identifier: string): Promise<StorySpecs> {
 
 export async function setStorySpecs(
   identifier: string,
-  specs: { acceptance_criteria: string; test_notes: string }
+  specs: { acceptance_criteria: string; test_notes: string; copilot_prompt: string }
 ): Promise<StorySpecs> {
   const resp = await fetch(`${SOPHIA_BASE}/po/story/${encodeURIComponent(identifier)}/specs`, {
     method: 'POST',
