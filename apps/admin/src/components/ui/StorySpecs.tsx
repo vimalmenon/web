@@ -41,11 +41,13 @@ export function StorySpecs({
   ) : null;
 
   return (
-    <section className="mt-4 rounded-card border border-border bg-surface-muted/20 p-3">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <section className="rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Story specs</h4>
         {!loading && !readOnly && onSave && (
-          <span className="text-[11px] text-muted">Saved to the story</span>
+          <span className="rounded-full bg-surface px-2 py-1 text-[11px] text-muted">
+            Saved to the story
+          </span>
         )}
       </div>
       {loading ? (
@@ -76,8 +78,8 @@ export function StorySpecs({
                 onChange?.({ ...values, acceptance_criteria: event.target.value })
               }
               placeholder="e.g. Given/When/Then…"
-              rows={4}
-              className="mt-1 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              rows={5}
+              className="mt-1 min-h-28 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
           <label className="block min-w-0 text-xs font-medium text-muted">
@@ -87,8 +89,8 @@ export function StorySpecs({
               value={values.test_notes}
               onChange={(event) => onChange?.({ ...values, test_notes: event.target.value })}
               placeholder="Manual test steps, edge cases…"
-              rows={4}
-              className="mt-1 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              rows={5}
+              className="mt-1 min-h-28 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
           <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">
