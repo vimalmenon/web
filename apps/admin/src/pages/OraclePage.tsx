@@ -1,15 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Brain, Lightbulb, ListChecks, Scale, Sparkles, Target, Trash2 } from 'lucide-react';
+import {
+  Brain,
+  Inbox,
+  Lightbulb,
+  ListChecks,
+  RefreshCw,
+  Scale,
+  Sparkles,
+  Target,
+  Trash2,
+} from 'lucide-react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
 import { createStory } from '../lib/helios';
 import {
+  answerQuestion,
   approveProposal,
+  askQuestion,
   deleteGuideline,
+  digestOracle,
   focusOracle,
   getGapReport,
+  getKnowledge,
   getOracleFocus,
   listGuidelines,
   listProposals,
+  listQuestions,
   proposeImprovements,
   queryOracle,
   rejectProposal,
@@ -19,8 +34,11 @@ import type {
   GapReportResponse,
   Guideline,
   OracleDecision,
+  OracleDigest,
   OracleFocus,
   OracleFocusChat,
+  OracleKnowledge,
+  OracleQuestion,
   Proposal,
 } from '../lib/oracle';
 
@@ -58,16 +76,32 @@ export default function OraclePage() {
   const [focusResult, setFocusResult] = useState<OracleFocusChat | null>(null);
   const [sendingFocus, setSendingFocus] = useState(false);
   const [error, setError] = useState('');
+  const [questions, setQuestions] = useState<OracleQuestion[]>([]);
+  const [newQuestion, setNewQuestion] = useState('');
+  const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
+  const [digest, setDigest] = useState<OracleDigest | null>(null);
+  const [knowledge, setKnowledge] = useState<OracleKnowledge | null>(null);
+  const [askingQuestion, setAskingQuestion] = useState(false);
+  const [answeringId, setAnsweringId] = useState<string | null>(null);
+  const [digesting, setDigesting] = useState(false);
 
   const refresh = async () => {
     setGuidelines(await listGuidelines());
   };
 
   useEffect(() => {
-    void Promise.all([refresh(), getOracleFocus(), listProposals()])
-      .then(([, nextFocus, nextProposals]) => {
+    void Promise.all([
+      refresh(),
+      getOracleFocus(),
+      listProposals(),
+      listQuestions(),
+      getKnowledge(),
+    ])
+      .then(([, nextFocus, nextProposals, nextQuestions, nextKnowledge]) => {
         setFocus(nextFocus);
         setProposals(nextProposals);
+        setQuestions(nextQuestions);
+        setKnowledge(nextKnowledge);
       })
       .catch(() => setError('Could not load Oracle data.'));
   }, []);
@@ -251,8 +285,62 @@ export default function OraclePage() {
     }
   };
 
+  const submitQuestion = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = newQuestion.trim();
+    if (!value || askingQuestion) return;
+    setAskingQuestion(true);
+    setError('');
+    try {
+      await askQuestion(value);
+      setNewQuestion('');
+      setQuestions(await listQuestions());
+    } catch {
+      setError('Could not ask the product owner.');
+    } finally {
+      setAskingQuestion(false);
+    }
+  };
+
+  const submitAnswer = async (id: string) => {
+    const value = (answerDrafts[id] ?? '').trim();
+    if (!value || answeringId !== null) return;
+    setAnsweringId(id);
+    setError('');
+    try {
+      await answerQuestion(id, value);
+      setAnswerDrafts((drafts) => {
+        const next = { ...drafts };
+        delete next[id];
+        return next;
+      });
+      setQuestions(await listQuestions());
+    } catch {
+      setError('Could not answer the question.');
+    } finally {
+      setAnsweringId(null);
+    }
+  };
+
+  const runDigest = async () => {
+    if (digesting) return;
+    setDigesting(true);
+    setError('');
+    setDigest(null);
+    try {
+      setDigest(await digestOracle());
+      setKnowledge(await getKnowledge());
+    } catch {
+      setError('Could not digest knowledge updates.');
+    } finally {
+      setDigesting(false);
+    }
+  };
+
   const pendingProposals = proposals.filter((proposal) => proposal.status === 'pending');
   const processedProposals = proposals.filter((proposal) => proposal.status !== 'pending');
+  const pendingQuestions = questions.filter((question) => question.status === 'pending');
+  const answeredQuestions = questions.filter((question) => question.status !== 'pending');
   const focusedTargets = focusResult?.focused ?? focus?.focused ?? [];
   const defocusedTargets = focusResult?.defocused ?? focus?.defocused ?? [];
 
@@ -473,6 +561,102 @@ export default function OraclePage() {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+        </Card>
+
+        <Card as="section">
+          <div className="flex items-center gap-2">
+            <Inbox aria-hidden className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Product Owner Q&A</h3>
+          </div>
+
+          <div className="mt-4">
+            <Button variant="primary" onClick={() => void runDigest()} disabled={digesting}>
+              <RefreshCw aria-hidden className="h-4 w-4" />
+              {digesting ? 'Digesting…' : 'Digest knowledge'}
+            </Button>
+            {digest &&
+              (digest.updated ? (
+                <p className="mt-3 whitespace-pre-wrap break-words text-sm">{digest.summary}</p>
+              ) : (
+                <div className="mt-3">
+                  <EmptyNote>{digest.summary}</EmptyNote>
+                </div>
+              ))}
+          </div>
+
+          <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={submitQuestion}>
+            <input
+              value={newQuestion}
+              onChange={(event) => setNewQuestion(event.target.value)}
+              placeholder="Ask the product owner a question…"
+              aria-label="Ask the product owner"
+              className={inputClass}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              className="shrink-0"
+              disabled={askingQuestion || !newQuestion.trim()}
+            >
+              {askingQuestion ? 'Asking…' : 'Ask'}
+            </Button>
+          </form>
+
+          {pendingQuestions.length > 0 && (
+            <div className="mt-5 space-y-3">
+              <p className="text-sm font-semibold">Pending questions</p>
+              {pendingQuestions.map((question) => (
+                <div key={question.id} className="rounded-lg border border-border p-3">
+                  <p className="text-sm">{question.question}</p>
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <textarea
+                      value={answerDrafts[question.id] ?? ''}
+                      onChange={(event) =>
+                        setAnswerDrafts((drafts) => ({
+                          ...drafts,
+                          [question.id]: event.target.value,
+                        }))
+                      }
+                      placeholder="Answer the question…"
+                      aria-label={`Answer: ${question.question}`}
+                      rows={2}
+                      className={inputClass}
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={
+                        answeringId === question.id || !(answerDrafts[question.id] ?? '').trim()
+                      }
+                      onClick={() => void submitAnswer(question.id)}
+                    >
+                      {answeringId === question.id ? 'Answering…' : 'Answer'}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {answeredQuestions.length > 0 && (
+            <div className="mt-5 space-y-2 text-sm text-muted">
+              <p className="font-semibold text-foreground">Answered</p>
+              {answeredQuestions.map((question) => (
+                <p key={question.id}>
+                  Q: {question.question} — A: {question.answer}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {knowledge && knowledge.content && (
+            <div className="mt-5 border-t border-border pt-4">
+              <p className="text-sm font-semibold">Knowledge</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted">
+                {knowledge.content}
+              </p>
             </div>
           )}
         </Card>
