@@ -10,5 +10,12 @@ export function PONav() {
     { label: 'Traceability', to: '/product-owner/traceability', icon: GitBranch },
   ];
 
-  return <TabLinks aria-label="Product owner pages" options={tabs} grow className="mb-4" />;
+  return (
+    <TabLinks
+      aria-label="Product owner pages"
+      options={tabs}
+      grow
+      className="mb-4 flex-wrap sm:flex-nowrap"
+    />
+  );
 }
