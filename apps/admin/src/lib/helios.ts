@@ -1346,6 +1346,14 @@ export async function listNotificationHistory(): Promise<NotificationRecord[]> {
   return ((await resp.json()) as { items: NotificationRecord[] }).items;
 }
 
+export async function deleteNotificationHistory(id: string): Promise<void> {
+  const resp = await fetch(`${API_BASE}/push/history/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to delete notification: ${resp.status}`);
+}
+
 export function getPageTitle(tab: ViewState['tab']): string {
   if (tab === 'dashboard') return 'Signals and sections';
   if (tab === 'messages' || tab === 'message-detail') return 'Inbox workspace';
