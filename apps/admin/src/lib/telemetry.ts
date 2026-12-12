@@ -30,6 +30,7 @@ export interface ActivityUser {
 
 export interface ActivityEvent {
   type: ActivityEventType;
+  outcome?: string | null;
   user?: ActivityUser | null;
   session?: string | null;
   page?: string | null;
