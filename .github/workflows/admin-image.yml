@@ -55,3 +55,30 @@ jobs:
             VITE_COGNITO_DOMAIN=${{ vars.VITE_COGNITO_DOMAIN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  bump:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bump GitOps image tag
+        env:
+          DEPLOY_KEY: ${{ secrets.HOMELAB_DEPLOY_KEY }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git clone --depth 1 git@github.com:vimalmenon/homelab-army.git
+          cd homelab-army
+          sed -i 's/^    newTag: "[^"]*"/    newTag: "${{ github.sha }}"/' services/helios/kustomization.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "no change to deploy"
+            exit 0
+          fi
+          git add services/helios/kustomization.yaml
+          git commit -m "deploy: bump admin image to ${{ github.sha }}"
+          git push origin main
