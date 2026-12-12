@@ -33,6 +33,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { getCognitoEmail } from '../auth/cognito';
 import { useAuth } from '../context/AuthContext';
+import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
 import UpdatePromptBanner from './UpdatePromptBanner';
 
@@ -147,6 +148,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <InstallPromptBanner />
         <UpdatePromptBanner />
+        <ConnectionBanner />
 
         {authError && (
           <p
