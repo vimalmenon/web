@@ -10,6 +10,7 @@ import {
 } from '../auth/cognito';
 import { ADMIN_EMAILS } from '../constants';
 import { isMockMode } from '../lib/apiMode';
+import { trackActivity } from '../lib/telemetry';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unconfigured' | 'error';
 
@@ -72,7 +73,10 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     if (!isCognitoConfigured) return;
 
     const stopListening = Hub.listen('auth', ({ payload }) => {
-      if (payload.event === 'signedIn' || payload.event === 'tokenRefresh') {
+      if (payload.event === 'signedIn') {
+        void refreshSession();
+        void trackActivity('auth_login', { outcome: 'success' });
+      } else if (payload.event === 'tokenRefresh') {
         void refreshSession();
       } else if (payload.event === 'signedOut') {
         setStatus('unauthenticated');
@@ -81,6 +85,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       } else if (payload.event === 'signInWithRedirect_failure') {
         setStatus('unauthenticated');
         setError('Google sign-in failed. Please try again.');
+        void trackActivity('auth_login', { outcome: 'failure' });
       } else if (payload.event === 'tokenRefresh_failure') {
         setStatus('error');
         setError('Your Cognito session could not be refreshed. Please sign in again.');
@@ -103,6 +108,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const signOut = useCallback(async () => {
     setError(null);
     try {
+      await trackActivity('auth_logout', { outcome: 'success' });
       await signOutFromCognito();
       setStatus('unauthenticated');
       setIsAdmin(false);
