@@ -229,39 +229,59 @@ function ProfileMenu() {
       {open && (
         <div
           aria-label="Profile menu"
-          className="absolute right-0 z-50 mt-2 w-52 rounded-card border border-border bg-surface p-1 shadow-lg"
+          className="absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-lg"
           role="menu"
         >
-          <NavLink
-            className="flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
-            onClick={() => setOpen(false)}
-            role="menuitem"
-            to="/messages"
-          >
-            <Mail aria-hidden className="h-4 w-4" />
-            Messages
-          </NavLink>
-          <NavLink
-            className="flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
-            onClick={() => setOpen(false)}
-            role="menuitem"
-            to="/portfolio"
-          >
-            <TrendingUp aria-hidden className="h-4 w-4" />
-            Portfolio
-          </NavLink>
-          <button
-            className="flex min-h-11 w-full items-center gap-2 rounded px-3 py-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
-            onClick={() => {
-              setOpen(false);
-              void signOut();
-            }}
-            role="menuitem"
-            type="button"
-          >
-            <LogOut aria-hidden className="h-4 w-4" />
-            Sign out
-          </button>
+          <div className="border-b border-border px-3 py-3">
+            <p className="text-xs font-medium text-muted">Signed in as</p>
+            <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{displayEmail}</p>
+          </div>
+          <div className="p-1">
+            <NavLink
+              className={({ isActive }) =>
+                `flex min-h-11 items-center gap-3 rounded px-3 py-2 text-sm ${
+                  isActive
+                    ? 'bg-primary/10 font-semibold text-primary'
+                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
+                }`
+              }
+              onClick={() => setOpen(false)}
+              role="menuitem"
+              to="/messages"
+            >
+              <Mail aria-hidden className="h-4 w-4" />
+              Messages
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `flex min-h-11 items-center gap-3 rounded px-3 py-2 text-sm ${
+                  isActive
+                    ? 'bg-primary/10 font-semibold text-primary'
+                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
+                }`
+              }
+              onClick={() => setOpen(false)}
+              role="menuitem"
+              to="/portfolio"
+            >
+              <TrendingUp aria-hidden className="h-4 w-4" />
+              Portfolio
+            </NavLink>
+          </div>
+          <div className="border-t border-border p-1">
+            <button
+              className="flex min-h-11 w-full items-center gap-3 rounded px-3 py-2 text-sm text-danger hover:bg-danger/10"
+              onClick={() => {
+                setOpen(false);
+                void signOut();
+              }}
+              role="menuitem"
+              type="button"
+            >
+              <LogOut aria-hidden className="h-4 w-4" />
+              Sign out
+            </button>
+          </div>
         </div>
       )}
     </div>
