@@ -41,7 +41,7 @@ const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
   {
-    text: 'Complete Automate Team',
+    text: 'AI Team',
     icon: Building2,
     children: [
       { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },

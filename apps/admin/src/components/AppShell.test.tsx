@@ -36,7 +36,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AppShell', () => {
-  it('renders the Complete Automate Team navigation group', async () => {
+  it('renders the AI Team navigation group', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppShell>
@@ -45,7 +45,7 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('Complete Automate Team')).toBeTruthy();
+    expect(await screen.findByText('AI Team')).toBeTruthy();
   });
 
   it('renders the Code Analyst page', async () => {
@@ -70,7 +70,7 @@ describe('AppShell', () => {
     );
 
     const groupButton = await screen.findByRole('button', {
-      name: /Complete Automate Team/,
+      name: /AI Team/,
     });
 
     expect(groupButton.getAttribute('aria-expanded')).toBe('false');
