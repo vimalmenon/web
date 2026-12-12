@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Badge, Button, Card, ClearableInput, EmptyNote, Skeleton } from './ui';
 import {
+  acceptDecompositionCandidate,
   acceptServiceProposal,
   dismissServiceProposal,
   generateDecomposition,
@@ -28,6 +29,8 @@ export default function ServiceAdvisorPanel() {
   const [note, setNote] = useState('');
   const [report, setReport] = useState<DecompositionReport | null>(null);
   const [decompBusy, setDecompBusy] = useState(false);
+  const [createdCandidates, setCreatedCandidates] = useState<Record<number, string>>({});
+  const [candidateBusy, setCandidateBusy] = useState<number | null>(null);
 
   const refreshProposals = async () => {
     try {
@@ -101,6 +104,22 @@ export default function ServiceAdvisorPanel() {
       setError(err instanceof Error ? err.message : 'Failed to generate decomposition analysis.');
     } finally {
       setDecompBusy(false);
+    }
+  };
+
+  const acceptCandidate = async (index: number) => {
+    if (!report) return;
+    setCandidateBusy(index);
+    setError('');
+
+    try {
+      const result = await acceptDecompositionCandidate(report.id, index);
+      setCreatedCandidates((prev) => ({ ...prev, [index]: result.identifier ?? 'story' }));
+      setNote(`Created ${result.identifier ?? 'story'}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create story from candidate.');
+    } finally {
+      setCandidateBusy(null);
     }
   };
 
@@ -222,7 +241,7 @@ export default function ServiceAdvisorPanel() {
             {report.candidates.length > 0 && (
               <div className="space-y-3">
                 <h3 className="font-semibold">Candidates</h3>
-                {report.candidates.map((candidate) => (
+                {report.candidates.map((candidate, index) => (
                   <div
                     key={`${candidate.name}-${candidate.split_from}`}
                     className="rounded-card border border-border p-4"
@@ -238,6 +257,21 @@ export default function ServiceAdvisorPanel() {
                       <Badge tone={riskTone(candidate.risk)}>{candidate.risk}</Badge>
                     </div>
                     <p className="mt-2 text-sm text-muted">{candidate.migration_sketch}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={candidateBusy === index || createdCandidates[index] !== undefined}
+                        onClick={() => void acceptCandidate(index)}
+                      >
+                        {candidateBusy === index ? 'Creating...' : 'Create story'}
+                      </Button>
+                      {createdCandidates[index] !== undefined && (
+                        <span className="text-sm text-success">
+                          Created {createdCandidates[index]} ✓
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

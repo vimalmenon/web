@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ServiceAdvisorPanel from './ServiceAdvisorPanel';
 import {
+  acceptDecompositionCandidate,
   acceptServiceProposal,
   dismissServiceProposal,
   generateDecomposition,
@@ -17,6 +18,7 @@ vi.mock('../lib/helios', () => ({
   dismissServiceProposal: vi.fn(),
   generateDecomposition: vi.fn(),
   listDecompositionReports: vi.fn(),
+  acceptDecompositionCandidate: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -199,5 +201,45 @@ describe('ServiceAdvisorPanel', () => {
 
     const error = await screen.findByText(/Failed to generate service proposals/);
     expect(error).toBeTruthy();
+  });
+
+  it('creates a story from a decomposition candidate', async () => {
+    vi.mocked(generateDecomposition).mockResolvedValue({
+      id: 'dc-1',
+      summary: 'split payments out',
+      candidates: [
+        {
+          name: 'hestia-gateway',
+          split_from: 'Hestia',
+          why: 'gw role',
+          principle: 'SRP',
+          effort: 'M',
+          migration_sketch: 'extract routing',
+          risk: 'medium',
+        },
+      ],
+      anti_patterns: [],
+      status: 'pending',
+      created_at: '',
+    });
+    vi.mocked(acceptDecompositionCandidate).mockResolvedValue({
+      identifier: 'COM-555',
+      url: null,
+      report_id: 'dc-1',
+      candidate_index: 0,
+    });
+
+    render(<ServiceAdvisorPanel />);
+    fireEvent.click(screen.getByRole('button', { name: /Analyse/ }));
+    await screen.findByText(/hestia-gateway/);
+
+    fireEvent.click(screen.getByRole('button', { name: /Create story/ }));
+    await waitFor(() => expect(vi.mocked(acceptDecompositionCandidate)).toHaveBeenCalled());
+
+    const [reportId, indexArg] = vi.mocked(acceptDecompositionCandidate).mock.calls[0];
+    expect(reportId).toBe('dc-1');
+    expect(indexArg).toBe(0);
+    const created = await screen.findAllByText(/Created COM-555/);
+    expect(created.length).toBeGreaterThan(0);
   });
 });
