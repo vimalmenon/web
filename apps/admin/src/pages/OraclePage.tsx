@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
+import FocusManagement from '../components/FocusManagement';
 import { createStory } from '../lib/helios';
 import {
   answerQuestion,
@@ -385,6 +386,8 @@ export default function OraclePage() {
             </>
           )}
         </Card>
+
+        <FocusManagement />
 
         <Card as="section">
           <div className="flex items-center gap-2">
