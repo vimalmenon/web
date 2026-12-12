@@ -34,6 +34,7 @@ export interface ActivityEvent {
   user?: ActivityUser | null;
   session?: string | null;
   page?: string | null;
+  referrer?: string | null;
   element?: string | null;
   message?: string | null;
   stack?: string | null;
@@ -50,6 +51,8 @@ let userContextPromise: Promise<ActivityUser | null> | null = null;
 let flushPromise: Promise<void> | null = null;
 let flushedOnUnload = false;
 let errorTrackingInitialized = false;
+let pageViewTrackingInitialized = false;
+let previousPath: string | null = null;
 
 function getSessionId(): string {
   if (sessionId) return sessionId;
@@ -178,6 +181,33 @@ export function initErrorTracking(): void {
       page: window.location.pathname,
     }).catch(() => undefined);
   });
+}
+
+export function initPageViewTracking(): void {
+  if (pageViewTrackingInitialized || typeof window === 'undefined') return;
+  pageViewTrackingInitialized = true;
+
+  const emit = (): void => {
+    void trackActivity('page_view', {
+      page: window.location.pathname,
+      referrer: previousPath ?? (document.referrer || null),
+    }).catch(() => undefined);
+    previousPath = window.location.pathname;
+  };
+
+  emit();
+  window.addEventListener('popstate', emit);
+
+  const originalPushState = history.pushState.bind(history);
+  const originalReplaceState = history.replaceState.bind(history);
+  history.pushState = (...args) => {
+    originalPushState(...args);
+    emit();
+  };
+  history.replaceState = (...args) => {
+    originalReplaceState(...args);
+    emit();
+  };
 }
 
 if (typeof window !== 'undefined') {
