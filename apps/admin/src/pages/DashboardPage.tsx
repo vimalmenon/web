@@ -27,7 +27,15 @@ import {
   Target,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Badge, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import {
+  Badge,
+  ClearableInput,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Skeleton,
+  Tabs,
+} from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
 import { apiHeaders, freshness, generateDigest, getLatestDigest } from '../lib/helios';
 import type { Digest } from '../lib/helios';
@@ -299,7 +307,7 @@ function NodeInfoBar() {
   const nodeList = nodes ?? [];
 
   return (
-    <section className="mb-8">
+    <section>
       <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
         <MemoryStick aria-hidden className="h-4 w-4" />
         Cluster Nodes
@@ -392,8 +400,8 @@ function DailyDigestCard() {
   };
 
   return (
-    <section className="mb-8">
-      <div className="mb-2 flex items-center justify-between">
+    <section>
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="flex items-center gap-2 text-base font-semibold text-primary">
           <Newspaper aria-hidden className="h-4 w-4" />
           Daily Digest
@@ -402,7 +410,7 @@ function DailyDigestCard() {
           type="button"
           onClick={() => void generate()}
           disabled={generating}
-          className="rounded border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+          className="min-h-11 w-full rounded border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground hover:bg-surface-muted disabled:opacity-50 sm:min-h-0 sm:w-auto"
         >
           {generating ? 'Generating…' : 'Generate now'}
         </button>
@@ -455,8 +463,8 @@ function SelfHealthBar() {
   const degradedCount = total - upCount;
 
   return (
-    <section className="mb-8">
-      <div className="mb-2 flex items-center justify-between">
+    <section>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-base font-semibold text-primary">
           <Activity aria-hidden className="h-4 w-4" />
           Self-Monitoring
@@ -549,23 +557,56 @@ function SelfHealthBar() {
 
 export function DashboardPage() {
   const categories = [...new Set(apps.map((a) => a.category))];
+  const [bookmarkSearch, setBookmarkSearch] = useState('');
+  const [bookmarkCategory, setBookmarkCategory] = useState('All');
+  const query = bookmarkSearch.trim().toLowerCase();
+  const visibleCategories =
+    bookmarkCategory === 'All' ? categories : categories.filter((c) => c === bookmarkCategory);
+  const visibleApps = (items: AppLink[]) =>
+    items.filter((item) =>
+      [item.name, item.description, item.category, ...(item.tags ?? [])]
+        .join(' ')
+        .toLowerCase()
+        .includes(query)
+    );
 
   return (
-    <div>
-      <SelfHealthBar />
+    <div className="space-y-6">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
+        <SelfHealthBar />
+        <DailyDigestCard />
+      </div>
       <NodeInfoBar />
-      <DailyDigestCard />
 
-      <PageHeader
-        title="Bookmarks"
-        description="Quick access to all services — click to open in a new tab"
-      />
+      <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
 
-      {categories.length === 0 ? (
+      <div className="mb-6 space-y-3">
+        <ClearableInput
+          value={bookmarkSearch}
+          onChange={setBookmarkSearch}
+          placeholder="Search services…"
+          aria-label="Search service bookmarks"
+          className="min-h-11 px-3 py-2"
+          wrapperClassName="w-full"
+        />
+        <Tabs
+          aria-label="Bookmark categories"
+          options={[
+            { value: 'All', label: 'All' },
+            ...categories.map((category) => ({ value: category, label: category })),
+          ]}
+          value={bookmarkCategory}
+          onValueChange={setBookmarkCategory}
+          className="max-w-full"
+        />
+      </div>
+
+      {visibleCategories.length === 0 ? (
         <EmptyNote>No bookmarks configured.</EmptyNote>
       ) : (
-        categories.map((category) => {
-          const items = (apps ?? []).filter((a) => a.category === category) ?? [];
+        visibleCategories.map((category) => {
+          const items = visibleApps((apps ?? []).filter((a) => a.category === category) ?? []);
+          if (items.length === 0) return null;
 
           return (
             <section key={category} className="mb-8">
