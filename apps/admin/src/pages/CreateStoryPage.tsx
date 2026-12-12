@@ -381,7 +381,8 @@ export default function CreateStoryPage() {
         value={activeTool}
         onValueChange={onToolChange}
         grow
-        className="mt-6"
+        gridMobile
+        className="mt-6 sm:w-fit"
       />
 
       {activeTool === 'next' && (
