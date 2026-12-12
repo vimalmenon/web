@@ -450,7 +450,7 @@ export default function OraclePage() {
                 <Button
                   type="submit"
                   variant="primary"
-                  className="shrink-0"
+                  className="w-full shrink-0 sm:w-auto"
                   disabled={sendingFocus || !focusMessage.trim()}
                 >
                   {sendingFocus ? 'Updating…' : 'Set focus'}
