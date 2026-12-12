@@ -22,6 +22,19 @@ function getInitialPermission(): PushPermissionState {
   return Notification.permission;
 }
 
+async function getCurrentSubscription(): Promise<PushSubscription | null> {
+  if (typeof window === 'undefined') return null;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    if (!registration.pushManager) return null;
+    return await registration.pushManager.getSubscription();
+  } catch {
+    return null;
+  }
+}
+
 export function usePushNotifications() {
   const [permission, setPermission] = useState<PushPermissionState>(getInitialPermission);
   const [subscribed, setSubscribed] = useState(false);
@@ -35,9 +48,7 @@ export function usePushNotifications() {
     setError(null);
     try {
       const [current, saved] = await Promise.all([
-        navigator.serviceWorker.ready.then((registration) =>
-          registration.pushManager.getSubscription()
-        ),
+        getCurrentSubscription(),
         listPushSubscriptions(),
       ]);
       setSubscribed(current !== null);
@@ -92,15 +103,16 @@ export function usePushNotifications() {
     setBusy(true);
     setError(null);
     try {
-      const subscription = await navigator.serviceWorker.ready.then((registration) =>
-        registration.pushManager.getSubscription()
-      );
+      const subscription = await getCurrentSubscription();
 
-      if (subscription) {
-        await subscription.unsubscribe();
-        const record = subscriptions.find((item) => item.endpoint === subscription.endpoint);
-        if (record) await deletePushSubscription(record.id);
+      if (!subscription) {
+        await refresh();
+        return;
       }
+
+      await subscription.unsubscribe();
+      const record = subscriptions.find((item) => item.endpoint === subscription.endpoint);
+      if (record) await deletePushSubscription(record.id);
 
       await refresh();
     } catch (e) {
