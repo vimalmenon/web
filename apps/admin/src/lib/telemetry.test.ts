@@ -10,7 +10,13 @@ vi.mock('./helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
 }));
 
-import { flushActivityEvents, initErrorTracking, trackActivity, trackEvent } from './telemetry';
+import {
+  flushActivityEvents,
+  initErrorTracking,
+  initPageViewTracking,
+  trackActivity,
+  trackEvent,
+} from './telemetry';
 
 describe('activity telemetry', () => {
   beforeEach(async () => {
@@ -129,6 +135,47 @@ describe('activity telemetry', () => {
     const request = fetchMock.mock.calls[0][1] as RequestInit;
     const body = JSON.parse(String(request.body)) as { events: Array<Record<string, unknown>> };
     expect(body.events.filter((event) => event.type === 'error')).toHaveLength(1);
+  });
+
+  it('tracks initial and navigated page views once with the previous path as referrer', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const initialPath = window.location.pathname;
+
+    initPageViewTracking();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const initialBody = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as {
+      events: Array<Record<string, unknown>>;
+    };
+    expect(initialBody.events).toContainEqual(
+      expect.objectContaining({ type: 'page_view', page: initialPath })
+    );
+
+    initPageViewTracking();
+    history.pushState({}, '', '/dashboard');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const body = JSON.parse(String(fetchMock.mock.calls[1][1].body)) as {
+      events: Array<Record<string, unknown>>;
+    };
+    expect(body.events).toContainEqual(
+      expect.objectContaining({
+        type: 'page_view',
+        page: '/dashboard',
+        referrer: initialPath,
+      })
+    );
+    expect(
+      fetchMock.mock.calls.flatMap(([, request]) => {
+        const requestBody = JSON.parse(String((request as RequestInit).body)) as {
+          events: Array<Record<string, unknown>>;
+        };
+        return requestBody.events.filter((event) => event.type === 'page_view');
+      })
+    ).toHaveLength(2);
   });
 
   it('keeps the legacy telemetry function working', async () => {

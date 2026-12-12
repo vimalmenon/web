@@ -5,7 +5,7 @@ import App from './App';
 import { configureCognito } from './auth/cognito';
 import { AuthProvider } from './context/AuthContext';
 import { isMockMode } from './lib/apiMode';
-import { initErrorTracking } from './lib/telemetry';
+import { initErrorTracking, initPageViewTracking } from './lib/telemetry';
 import './index.css';
 import './sw';
 import '@fontsource/inter/300.css';
@@ -18,6 +18,7 @@ configureCognito();
 
 async function bootstrap() {
   initErrorTracking();
+  initPageViewTracking();
 
   if (isMockMode()) {
     const { worker } = await import('./mocks/browser');
