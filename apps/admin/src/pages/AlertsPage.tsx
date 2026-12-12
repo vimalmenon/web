@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ackAlert, getAlerts, muteAlert, snoozeAlert } from '../lib/helios';
 import type { Alert } from '../lib/helios';
+import AlertRoutingSettings from '../components/AlertRoutingSettings';
 
 function severityClass(severity: Alert['severity']): string {
   switch (severity) {
@@ -131,6 +132,16 @@ export default function AlertsPage() {
           )}
         </>
       )}
+
+      <div className="mt-8">
+        <h3 className="text-lg font-semibold">Routing &amp; escalation</h3>
+        <p className="mt-1 max-w-3xl text-sm text-muted">
+          Direct each severity tier to the right channels and set its acknowledgement SLA.
+        </p>
+        <div className="mt-4">
+          <AlertRoutingSettings />
+        </div>
+      </div>
     </div>
   );
 }

@@ -956,6 +956,40 @@ export const ackAlert = (id: string) => postAlertAction(id, 'ack');
 export const muteAlert = (id: string, minutes = 60) => postAlertAction(id, 'mute', minutes);
 export const snoozeAlert = (id: string, minutes = 60) => postAlertAction(id, 'snooze', minutes);
 
+export const ALERT_CHANNELS = ['webpush', 'telegram', 'email', 'inapp'] as const;
+
+export interface AlertRoutingTier {
+  tier: 'critical' | 'warning' | 'info';
+  channels: string[];
+  ack_minutes: number;
+  escalate_to: string;
+  business_hours_only: boolean;
+  enabled: boolean;
+}
+
+export type AlertRoutingUpdate = Partial<Omit<AlertRoutingTier, 'tier'>>;
+
+export async function getAlertRouting(): Promise<AlertRoutingTier[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/alerts/routing`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Alert routing failed: ${resp.status}`);
+  return ((await resp.json()) as { tiers: AlertRoutingTier[] }).tiers;
+}
+
+export async function updateAlertRouting(
+  tier: AlertRoutingTier['tier'],
+  data: AlertRoutingUpdate
+): Promise<AlertRoutingTier> {
+  const resp = await fetch(`${API_BASE}/api/v1/alerts/routing/${encodeURIComponent(tier)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify(data),
+  });
+  if (!resp.ok) throw new Error(`Alert routing update failed: ${resp.status}`);
+  return (await resp.json()) as AlertRoutingTier;
+}
+
 /** The latest daily operations digest. */
 export interface Digest {
   digest: string;
