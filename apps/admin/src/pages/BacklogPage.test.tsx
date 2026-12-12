@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
 import type { BacklogItem } from '../lib/helios';
+import { transitionStory } from '../lib/helios';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 
@@ -356,5 +357,90 @@ describe('BacklogPage action gating', () => {
 
       cleanup();
     }
+  });
+});
+
+describe('BacklogPage COM-634 transitions', () => {
+  it('Mark todo visible for Pending and calls Todo', async () => {
+    vi.mocked(transitionStory).mockClear();
+    ctx.current = makeCtx({
+      backlog: [story('COM-P', 'Pending', 'Pending story')],
+      expandedId: 'COM-P',
+    });
+
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /Mark todo/ }));
+    await Promise.resolve();
+
+    expect(transitionStory).toHaveBeenCalledWith('COM-P', 'Todo');
+  });
+
+  it('Mark todo hidden for Todo/Backlog/Ready', () => {
+    for (const state of ['Todo', 'Backlog', 'Ready']) {
+      ctx.current = makeCtx({
+        backlog: [story('COM-P', state, `${state} story`)],
+        expandedId: 'COM-P',
+      });
+
+      renderPage();
+
+      expect(screen.queryByRole('button', { name: /Mark todo/ })).toBeNull();
+
+      cleanup();
+    }
+  });
+
+  it('Mark ready still visible for Pending (both buttons)', () => {
+    ctx.current = makeCtx({
+      backlog: [story('COM-P', 'Pending', 'Pending story')],
+      expandedId: 'COM-P',
+    });
+
+    renderPage();
+
+    expect(screen.getByRole('button', { name: /Mark todo/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Mark ready/ })).toBeTruthy();
+  });
+
+  it('Block visible for Ready and clicking calls Blocked', async () => {
+    vi.mocked(transitionStory).mockClear();
+    ctx.current = makeCtx({
+      backlog: [story('COM-B', 'Ready', 'Ready story')],
+      expandedId: 'COM-B',
+    });
+
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Block' }));
+    await Promise.resolve();
+
+    expect(transitionStory).toHaveBeenCalledWith('COM-B', 'Blocked');
+  });
+
+  it('Unblock visible for Blocked and restores fallback In Progress', async () => {
+    vi.mocked(transitionStory).mockClear();
+    ctx.current = makeCtx({
+      backlog: [story('COM-U', 'Blocked', 'Blocked story')],
+      expandedId: 'COM-U',
+    });
+
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /Unblock/i }));
+    await Promise.resolve();
+
+    expect(transitionStory).toHaveBeenCalledWith('COM-U', 'In Progress');
+  });
+
+  it('Block hidden for Todo', () => {
+    ctx.current = makeCtx({
+      backlog: [story('COM-T', 'Todo', 'Todo story')],
+      expandedId: 'COM-T',
+    });
+
+    renderPage();
+
+    expect(screen.queryByRole('button', { name: 'Block' })).toBeNull();
   });
 });

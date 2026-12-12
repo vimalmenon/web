@@ -100,6 +100,7 @@ export default function BacklogPage() {
   const [enhanceInput, setEnhanceInput] = useState('');
   const [enhancing, setEnhancing] = useState<string | null>(null);
   const [retiring, setRetiring] = useState<string | null>(null);
+  const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [specDraft, setSpecDraft] = useState<StorySpecValues>({
@@ -486,10 +487,26 @@ export default function BacklogPage() {
                 variant="primary"
                 size="sm"
                 className="w-full sm:w-auto"
-                onClick={() => void onTransition(item.identifier, 'In Progress')}
+                onClick={() =>
+                  void onTransition(
+                    item.identifier,
+                    preBlockState[item.identifier] ?? 'In Progress'
+                  )
+                }
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Unblock'}
+              </Button>
+            )}
+            {item.state === 'Pending' && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => void onTransition(item.identifier, 'Todo')}
+                disabled={retiring === item.identifier || enhancing === item.identifier}
+              >
+                {retiring === item.identifier ? '…' : 'Mark todo'}
               </Button>
             )}
             {(item.state === 'Backlog' || item.state === 'Todo' || item.state === 'Pending') && (
@@ -519,7 +536,13 @@ export default function BacklogPage() {
                 variant="outline"
                 size="sm"
                 className="w-full sm:w-auto"
-                onClick={() => void onTransition(item.identifier, 'Blocked')}
+                onClick={() => {
+                  setPreBlockState((prev) => ({
+                    ...prev,
+                    [item.identifier]: item.state ?? 'In Progress',
+                  }));
+                  void onTransition(item.identifier, 'Blocked');
+                }}
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Block'}
