@@ -33,6 +33,22 @@ const frontendStandards = [
   'list endpoints unwrapped via { items: [...] }',
 ];
 
+const ciPractices = [
+  'lint + typecheck + tests + build all green before merge',
+  'pytest gate on every micro-army build-<svc>.yml',
+  'web ci.yml matrix: npm lint/tsc/test/build per app',
+  'smoke + visual + browser tests in CI',
+];
+
+const cdPractices = [
+  'GitOps only — never edit the cluster directly',
+  'per-service image build on push to main -> GHCR',
+  'bump kustomize newTag in homelab-army -> ArgoCD sync',
+  'admin image auto-bumps its newTag (admin-image.yml)',
+  'confirm deployed image == merge SHA + Synced/Healthy',
+  '>=70% test coverage on changed files (owner rule)',
+];
+
 const riskOrder: Record<string, number> = { low: 0, medium: 1, high: 2 };
 
 function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
@@ -253,6 +269,28 @@ export default function CodeAnalystPage() {
                 </div>
               </div>
             )}
+          </Card>
+
+          <Card className="mt-4">
+            <h3 className="font-semibold">CI/CD best practices</h3>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div>
+                <h4 className="text-sm font-medium">Continuous Integration</h4>
+                <ul className="mt-2 space-y-1 text-sm text-muted">
+                  {ciPractices.map((practice) => (
+                    <li key={practice}>{practice}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium">Continuous Delivery</h4>
+                <ul className="mt-2 space-y-1 text-sm text-muted">
+                  {cdPractices.map((practice) => (
+                    <li key={practice}>{practice}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </Card>
 
           <Card className="mt-4">
