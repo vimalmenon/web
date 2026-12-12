@@ -27,6 +27,9 @@ export function StorySpecs({
   onSave?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [showAdditional, setShowAdditional] = useState(
+    values.blocked_by.length > 0 || Boolean(values.copilot_prompt)
+  );
 
   const copyPrompt = () => {
     void navigator.clipboard.writeText(values.copilot_prompt);
@@ -54,9 +57,13 @@ export function StorySpecs({
         <p className="text-sm text-muted">Loading specs…</p>
       ) : readOnly ? (
         <div className="grid gap-3 md:grid-cols-2">
-          <ReadOnlySpec label="Acceptance criteria" value={values.acceptance_criteria} />
-          <ReadOnlySpec label="Test notes" value={values.test_notes} />
-          <ReadOnlySpec label="Blocked by" value={values.blocked_by.join(', ')} />
+          {values.acceptance_criteria && (
+            <ReadOnlySpec label="Acceptance criteria" value={values.acceptance_criteria} />
+          )}
+          {values.test_notes && <ReadOnlySpec label="Test notes" value={values.test_notes} />}
+          {values.blocked_by.length > 0 && (
+            <ReadOnlySpec label="Blocked by" value={values.blocked_by.join(', ')} />
+          )}
           {values.copilot_prompt ? (
             <div>
               <p className="text-xs font-medium text-muted">Copilot prompt</p>
@@ -93,39 +100,51 @@ export function StorySpecs({
               className="mt-1 min-h-28 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
             />
           </label>
-          <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">
-            Blocked by
-            <input
-              type="text"
-              id={`blocked-by-${identifier}`}
-              value={values.blocked_by.join(', ')}
-              onChange={(event) =>
-                onChange?.({
-                  ...values,
-                  blocked_by: event.target.value
-                    .split(',')
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                })
-              }
-              placeholder="Comma-separated story IDs, e.g. COM-188, COM-186"
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
-            />
-          </label>
-          <div className="min-w-0 md:col-span-2">
-            <label className="block text-xs font-medium text-muted">
-              Copilot prompt
-              <textarea
-                id={`copilot-prompt-${identifier}`}
-                value={values.copilot_prompt}
-                onChange={(event) => onChange?.({ ...values, copilot_prompt: event.target.value })}
-                placeholder="Optional Copilot prompt a user can run to implement this story…"
-                rows={3}
-                className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
-              />
-            </label>
-            {copyButton}
-          </div>
+          {!showAdditional ? (
+            <div className="md:col-span-2">
+              <Button variant="outline" size="sm" onClick={() => setShowAdditional(true)}>
+                Add optional details
+              </Button>
+            </div>
+          ) : (
+            <>
+              <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">
+                Blocked by
+                <input
+                  type="text"
+                  id={`blocked-by-${identifier}`}
+                  value={values.blocked_by.join(', ')}
+                  onChange={(event) =>
+                    onChange?.({
+                      ...values,
+                      blocked_by: event.target.value
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  placeholder="Comma-separated story IDs, e.g. COM-188, COM-186"
+                  className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                />
+              </label>
+              <div className="min-w-0 md:col-span-2">
+                <label className="block text-xs font-medium text-muted">
+                  Copilot prompt
+                  <textarea
+                    id={`copilot-prompt-${identifier}`}
+                    value={values.copilot_prompt}
+                    onChange={(event) =>
+                      onChange?.({ ...values, copilot_prompt: event.target.value })
+                    }
+                    placeholder="Optional Copilot prompt a user can run to implement this story…"
+                    rows={3}
+                    className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                  />
+                </label>
+                {copyButton}
+              </div>
+            </>
+          )}
           <div className="flex justify-end md:col-span-2">
             <Button
               variant="primary"
