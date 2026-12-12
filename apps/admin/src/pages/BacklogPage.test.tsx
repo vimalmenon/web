@@ -249,6 +249,21 @@ describe('BacklogPage filters', () => {
     expect(screen.getByText(/All Backlog one/)).toBeTruthy();
     expect(screen.getByText(/All Done one/)).toBeTruthy();
   });
+
+  it('blocked filter shows only Blocked stories', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'blocked',
+      backlog: [
+        story('COM-BLOCKED', 'Blocked', 'Blocked one'),
+        story('COM-TODO', 'Todo', 'Todo one'),
+      ],
+    });
+
+    renderPage();
+
+    expect(screen.getByText(/Blocked one/)).toBeTruthy();
+    expect(screen.queryByText(/Todo one/)).toBeNull();
+  });
 });
 
 describe('BacklogPage action gating', () => {
