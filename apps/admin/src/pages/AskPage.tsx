@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle, Send, Sparkles } from 'lucide-react';
-import { askSophia, askSophiaLogs, getActionLog, getThreads, runAction } from '../lib/helios';
-import type { ActionLogEntry, SophiaAction, Thread } from '../lib/helios';
+import {
+  askSophia,
+  askSophiaLogs,
+  getActionLog,
+  getConversation,
+  getConversations,
+  getThreads,
+  runAction,
+} from '../lib/helios';
+import type { ActionLogEntry, ConversationSummary, SophiaAction, Thread } from '../lib/helios';
 import { Textarea, Tabs } from '../components/ui';
 
 interface Source {
@@ -24,6 +32,8 @@ export default function AskPage() {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [historySearch, setHistorySearch] = useState('');
   const [history, setHistory] = useState<{ question: string; answer: string }[]>([]);
+  const [conversationId, setConversationId] = useState<string | undefined>(undefined);
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
 
   const loadThreads = async (search?: string) => {
     try {
@@ -41,9 +51,18 @@ export default function AskPage() {
     }
   };
 
+  const loadConversations = async () => {
+    try {
+      setConversations(await getConversations());
+    } catch {
+      // leave as-is on failure
+    }
+  };
+
   useEffect(() => {
     void loadThreads();
     void loadAudit();
+    void loadConversations();
   }, []);
 
   const viewThread = (t: Thread) => {
@@ -52,6 +71,20 @@ export default function AskPage() {
     setSources(t.sources ?? []);
     setActions([]);
     setActionResult('');
+  };
+
+  const viewConversation = async (conversationIdToLoad: string) => {
+    try {
+      const turns = await getConversation(conversationIdToLoad);
+      setConversationId(conversationIdToLoad);
+      setHistory(turns.map((t) => ({ question: t.question, answer: t.answer })));
+      setAnswer('');
+      setSources([]);
+      setActions([]);
+      setActionResult('');
+    } catch {
+      // ignore load failure
+    }
   };
 
   const submit = async () => {
@@ -67,12 +100,24 @@ export default function AskPage() {
     setConfirmAction(null);
 
     try {
-      const result = mode === 'logs' ? await askSophiaLogs(q) : await askSophia(q, history);
+      let result: {
+        answer: string;
+        sources: Source[];
+        actions: SophiaAction[];
+        conversation_id?: string;
+      };
+      if (mode === 'logs') {
+        result = await askSophiaLogs(q);
+      } else {
+        result = await askSophia(q, history, conversationId);
+      }
       setAnswer(result.answer);
       setSources(result.sources ?? []);
       setActions(result.actions ?? []);
       if (mode === 'architecture') {
         setHistory((prev) => [...prev, { question: q, answer: result.answer }]);
+        if (result.conversation_id) setConversationId(result.conversation_id);
+        void loadConversations();
       }
       void loadThreads();
     } catch {
@@ -158,7 +203,9 @@ export default function AskPage() {
             <button
               type="button"
               onClick={() => {
+                setConversationId(undefined);
                 setHistory([]);
+                setQuestion('');
                 setAnswer('');
                 setSources([]);
                 setActions([]);
@@ -276,6 +323,34 @@ export default function AskPage() {
           {actionResult && !confirmAction && (
             <p className="mt-3 text-xs text-muted">{actionResult}</p>
           )}
+        </div>
+      )}
+
+      {conversations.length > 0 && (
+        <div className="mt-8 border-t border-border pt-6">
+          <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
+            <MessageCircle aria-hidden className="h-4 w-4" />
+            Conversations
+          </h3>
+          <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface">
+            {conversations.map((conv) => (
+              <li key={conv.conversation_id}>
+                <button
+                  type="button"
+                  onClick={() => void viewConversation(conv.conversation_id)}
+                  className={`w-full px-4 py-3 text-left hover:bg-surface-muted ${
+                    conv.conversation_id === conversationId ? 'bg-surface-muted' : ''
+                  }`}
+                >
+                  <p className="text-sm font-medium text-foreground">{conv.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {conv.turn_count} turn{conv.turn_count === 1 ? '' : 's'} ·{' '}
+                    {new Date(conv.updated_at).toLocaleString()}
+                  </p>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

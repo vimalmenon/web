@@ -51,12 +51,22 @@ export interface SophiaAction {
  */
 export async function askSophia(
   question: string,
-  history: { question: string; answer: string }[] = []
-): Promise<{ answer: string; sources: SophiaSource[]; actions: SophiaAction[] }> {
+  history: { question: string; answer: string }[] = [],
+  conversationId?: string
+): Promise<{
+  answer: string;
+  sources: SophiaSource[];
+  actions: SophiaAction[];
+  conversation_id?: string;
+}> {
   const resp = await fetch(`${SOPHIA_BASE}/ask`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ question, history }),
+    body: JSON.stringify({
+      question,
+      history,
+      conversation_id: conversationId,
+    }),
   });
   if (!resp.ok) {
     throw new Error(`Sophia request failed: ${resp.status}`);
@@ -65,7 +75,46 @@ export async function askSophia(
     answer: string;
     sources: SophiaSource[];
     actions: SophiaAction[];
+    conversation_id?: string;
   };
+}
+
+/** One turn in a Sophia conversation. */
+export interface ConversationTurn {
+  id: string;
+  conversation_id: string;
+  question: string;
+  answer: string;
+  sources: SophiaSource[];
+  created_at: string;
+}
+
+/** A Sophia conversation summary (grouped turns). */
+export interface ConversationSummary {
+  conversation_id: string;
+  title: string;
+  turn_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+/** List Sophia conversations (newest first). */
+export async function getConversations(): Promise<ConversationSummary[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/ask/conversations`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Conversations failed: ${resp.status}`);
+  return ((await resp.json()) as { conversations: ConversationSummary[] }).conversations;
+}
+
+/** Fetch all turns of one conversation (oldest first). */
+export async function getConversation(conversationId: string): Promise<ConversationTurn[]> {
+  const resp = await fetch(
+    `${SOPHIA_BASE}/ask/conversations/${encodeURIComponent(conversationId)}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Conversation failed: ${resp.status}`);
+  return ((await resp.json()) as { turns: ConversationTurn[] }).turns;
 }
 
 /**
