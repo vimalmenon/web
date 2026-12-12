@@ -2,6 +2,8 @@
 
 import { createContext, useContext } from 'react';
 
+import { notImplemented } from '@utility';
+
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */
 /* ------------------------------------------------------------------ */
@@ -31,10 +33,7 @@ export interface IAuthContext {
 /*  Fallback context                                                  */
 /* ------------------------------------------------------------------ */
 
-const notImplemented = (): void => {
-  throw new Error('AuthContext not initialised');
-};
-
+// Intentional fallback defaults; AuthContext.component.tsx supplies real values via Provider.
 const fallbackContext: IAuthContext = {
   configured: false,
   idToken: null,
