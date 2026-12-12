@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Trash2 } from 'lucide-react';
 
 import { usePushNotifications } from '../hooks/usePushNotifications';
 import {
+  deleteNotificationHistory,
   formatDate,
   listNotificationHistory,
   sendCustomNotification,
@@ -42,6 +43,8 @@ export default function NotificationsPage() {
   const [history, setHistory] = useState<NotificationRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
@@ -55,6 +58,23 @@ export default function NotificationsPage() {
       setHistoryLoading(false);
     }
   }, []);
+
+  const handleDeleteHistory = async (id: string) => {
+    if (!window.confirm('Delete this notification from history?')) return;
+    const previous = history;
+    setDeletingId(id);
+    setDeleteError(null);
+    setHistory((current) => current.filter((n) => n.id !== id));
+    try {
+      await deleteNotificationHistory(id);
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete notification');
+      setHistory(previous);
+      await loadHistory();
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   useEffect(() => {
     void loadHistory();
@@ -272,6 +292,8 @@ export default function NotificationsPage() {
           </Button>
         </div>
 
+        {deleteError && <ErrorNote>{deleteError}</ErrorNote>}
+
         {historyLoading ? (
           <Skeleton rows={3} />
         ) : historyError ? (
@@ -282,18 +304,30 @@ export default function NotificationsPage() {
           <ul className="divide-y divide-border">
             {history.map((notification) => (
               <li key={notification.id} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <p className="break-words font-medium">{notification.title}</p>
-                  <p className="break-words whitespace-pre-wrap text-sm text-foreground">
-                    {notification.body}
-                  </p>
-                  <p className="mt-1 break-words text-xs text-muted">
-                    <span>{notification.sender}</span>
-                    <span aria-hidden="true"> · </span>
-                    <time>
-                      {notification.created_at ? formatDate(notification.created_at) : '—'}
-                    </time>
-                  </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-medium">{notification.title}</p>
+                    <p className="break-words whitespace-pre-wrap text-sm text-foreground">
+                      {notification.body}
+                    </p>
+                    <p className="mt-1 break-words text-xs text-muted">
+                      <span>{notification.sender}</span>
+                      <span aria-hidden="true"> · </span>
+                      <time>
+                        {notification.created_at ? formatDate(notification.created_at) : '—'}
+                      </time>
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => void handleDeleteHistory(notification.id)}
+                    disabled={deletingId === notification.id}
+                  >
+                    <Trash2 aria-hidden className="h-3.5 w-3.5" />
+                    {deletingId === notification.id ? 'Deleting…' : 'Delete'}
+                  </Button>
                 </div>
               </li>
             ))}
