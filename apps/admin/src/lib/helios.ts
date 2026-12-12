@@ -947,6 +947,49 @@ export async function queryLogs(params: {
   return (await resp.json()) as LogQueryResult;
 }
 
+export interface UserActivityEvent {
+  type: string;
+  outcome?: string | null;
+  user?: {
+    id?: string | null;
+    email?: string | null;
+    username?: string | null;
+  } | null;
+  session?: string | null;
+  page?: string | null;
+  referrer?: string | null;
+  element?: string | null;
+  message?: string | null;
+  stack?: string | null;
+  timestamp?: string | null;
+  ts?: number | null;
+}
+
+export interface ActivityQueryResult {
+  events: UserActivityEvent[];
+  query: string;
+  total: number;
+}
+
+export async function queryActivity(params: {
+  user?: string;
+  type?: string;
+  page?: string;
+  since_minutes?: number;
+  limit?: number;
+}): Promise<ActivityQueryResult> {
+  const qs = new URLSearchParams(
+    Object.entries(params)
+      .filter(([, value]) => value !== undefined && value !== '')
+      .map(([key, value]) => [key, String(value)])
+  );
+  const resp = await fetch(`${API_BASE}/api/v1/activity?${qs}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Activity query failed: ${resp.status}`);
+  return (await resp.json()) as ActivityQueryResult;
+}
+
 /** Per-service metric timeseries for the metrics dashboard. */
 export interface MetricSeries {
   key: string;
