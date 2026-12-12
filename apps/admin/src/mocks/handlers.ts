@@ -1,0 +1,48 @@
+import { http, HttpResponse } from 'msw';
+import { API_BASE } from '../lib/helios';
+import * as fixtures from './fixtures';
+
+export const handlers = [
+  http.get(`${API_BASE}/wiki/ai-team`, () => HttpResponse.json(fixtures.wikiAiTeam)),
+  http.get(`${API_BASE}/messages`, () => HttpResponse.json({ messages: fixtures.messages })),
+  http.get(`${API_BASE}/leads`, () => HttpResponse.json({ leads: fixtures.leads })),
+  http.get(`${API_BASE}/po/backlog`, () => HttpResponse.json({ items: fixtures.backlog })),
+  http.get(`${API_BASE}/po/roadmap`, () => HttpResponse.json(fixtures.roadmap)),
+  http.get(`${API_BASE}/po/readiness`, () => HttpResponse.json(fixtures.readiness)),
+  http.get(`${API_BASE}/po/traceability`, () => HttpResponse.json(fixtures.traceability)),
+  http.get(`${API_BASE}/po/specs`, () => HttpResponse.json(fixtures.storySpecs)),
+  http.get(`${API_BASE}/po/focus`, () => HttpResponse.json({ focus: fixtures.focus })),
+  http.get(`${API_BASE}/api/v1/code/analyses`, () =>
+    HttpResponse.json({ items: fixtures.codeAnalyses })
+  ),
+  http.get(`${API_BASE}/api/v1/code/suggest-stories`, () =>
+    HttpResponse.json({ items: fixtures.codeSuggestions })
+  ),
+  http.get(`${API_BASE}/api/v1/self-health`, () => HttpResponse.json(fixtures.selfHealth)),
+  http.get(`${API_BASE}/api/v1/services/status`, () => HttpResponse.json(fixtures.serviceStatus)),
+  http.get(`${API_BASE}/api/v1/services/:name/history`, ({ params }) =>
+    HttpResponse.json({
+      ...fixtures.serviceHistory,
+      name: String(params.name),
+    })
+  ),
+  http.get(`${API_BASE}/api/v1/cluster/nodes`, () => HttpResponse.json({ nodes: fixtures.nodes })),
+  http.get(`${API_BASE}/anomalies`, () => HttpResponse.json({ anomalies: fixtures.anomalies })),
+  http.get(`${API_BASE}/api/v1/alerts`, () => HttpResponse.json({ alerts: fixtures.alerts })),
+  http.get(`${API_BASE}/api/v1/alerts/routing`, () =>
+    HttpResponse.json({ tiers: fixtures.alertRouting })
+  ),
+  http.get(`${API_BASE}/api/v1/release-notes`, () =>
+    HttpResponse.json({ releases: fixtures.releaseNotes })
+  ),
+  http.get(`${API_BASE}/api/v1/digest/latest`, () => HttpResponse.json(fixtures.digest)),
+  http.get(`${API_BASE}/api/v1/oracle/focus`, () => HttpResponse.json(fixtures.oracleFocus)),
+  http.get(`${API_BASE}/api/v1/oracle/guidelines`, () =>
+    HttpResponse.json({ items: fixtures.guidelines })
+  ),
+  http.get(`${API_BASE}/push/history`, () => HttpResponse.json({ items: fixtures.notifications })),
+  http.get(`${API_BASE}/api/v1/screenshots`, () =>
+    HttpResponse.json({ items: fixtures.screenshots })
+  ),
+  http.get(`${API_BASE}/portfolio`, () => HttpResponse.json(fixtures.portfolio)),
+];
