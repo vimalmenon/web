@@ -22,6 +22,7 @@ import {
   type Tone,
 } from '../components/ui';
 import FocusManagement from '../components/FocusManagement';
+import OracleScopeEditor from '../components/OracleScopeEditor';
 import { createStory } from '../lib/helios';
 import {
   answerQuestion,
@@ -95,9 +96,9 @@ export default function OraclePage() {
   const [askingQuestion, setAskingQuestion] = useState(false);
   const [answeringId, setAnsweringId] = useState<string | null>(null);
   const [digesting, setDigesting] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'ask' | 'knowledge' | 'decisions'>(
-    'overview'
-  );
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'ask' | 'knowledge' | 'decisions' | 'scope'
+  >('overview');
 
   const refresh = async () => {
     setGuidelines(await listGuidelines());
@@ -374,6 +375,7 @@ export default function OraclePage() {
           { value: 'ask', label: 'Ask' },
           { value: 'knowledge', label: 'Knowledge' },
           { value: 'decisions', label: 'Decisions' },
+          { value: 'scope', label: 'Scope' },
         ]}
         value={activeTab}
         onValueChange={setActiveTab}
@@ -917,6 +919,7 @@ export default function OraclePage() {
             </Card>
           </>
         )}
+        {activeTab === 'scope' && <OracleScopeEditor />}
       </div>
     </div>
   );
