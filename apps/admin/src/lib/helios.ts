@@ -953,11 +953,23 @@ export interface MetricSeries {
   label: string;
   unit: string;
   values: { ts: number; value: number }[];
+  point_count: number;
+  last_ts: number | null;
+  state: 'fresh' | 'stale' | 'no_data';
+}
+
+export interface ServiceTelemetry {
+  state: 'fresh' | 'stale' | 'no_data';
+  stale_after_s: number;
+  last_sample_ts: number | null;
+  now_ts: number;
+  series: Record<string, 'fresh' | 'stale' | 'no_data'>;
 }
 
 export interface ServiceMetrics {
   name: string;
   metrics: MetricSeries[];
+  telemetry: ServiceTelemetry;
 }
 
 export async function getServiceMetrics(
