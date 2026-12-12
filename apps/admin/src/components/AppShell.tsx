@@ -39,7 +39,6 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
-  { text: 'Notifications', to: '/notifications', icon: BellRing },
   {
     text: 'Teams',
     icon: Building2,
@@ -234,6 +233,21 @@ function ProfileMenu() {
             >
               <Mail aria-hidden className="h-4 w-4" />
               Messages
+            </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                `flex min-h-11 items-center gap-3 rounded px-3 py-2 text-sm ${
+                  isActive
+                    ? 'bg-primary/10 font-semibold text-primary'
+                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
+                }`
+              }
+              onClick={() => setOpen(false)}
+              role="menuitem"
+              to="/notifications"
+            >
+              <BellRing aria-hidden className="h-4 w-4" />
+              Notifications
             </NavLink>
             <NavLink
               className={({ isActive }) =>
