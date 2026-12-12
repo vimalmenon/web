@@ -12,7 +12,6 @@ import {
   suggestImprovements,
   suggestNext,
   suggestStory,
-  suggestText,
 } from '../lib/helios';
 import type {
   CreatedStory,
@@ -32,7 +31,7 @@ import {
   PONav,
   Skeleton,
   StoryRow,
-  SuggestionTextarea,
+  Textarea,
   Tabs,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
@@ -344,10 +343,9 @@ export default function CreateStoryPage() {
           Linear.
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
-          <SuggestionTextarea
+          <Textarea
             value={ideaInput}
             onChange={setIdeaInput}
-            suggest={suggestText}
             placeholder="e.g. Add dark mode to the admin dashboard"
             aria-label="Story idea"
             className="px-3 py-2"
