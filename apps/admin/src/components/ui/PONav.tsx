@@ -14,8 +14,8 @@ export function PONav() {
     <TabLinks
       aria-label="Product owner pages"
       options={tabs}
-      grow
-      className="mb-4 flex-wrap sm:flex-nowrap"
+      gridMobile
+      className="mb-4 sm:w-fit"
     />
   );
 }
