@@ -14,6 +14,7 @@ import {
   Badge,
   Button,
   Card,
+  ClearableInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
@@ -436,12 +437,13 @@ export default function OraclePage() {
                   void submitFocus();
                 }}
               >
-                <input
+                <ClearableInput
                   value={focusMessage}
-                  onChange={(event) => setFocusMessage(event.target.value)}
+                  onChange={setFocusMessage}
                   placeholder='e.g. "focus on COM-608" or "defocus the PWA"'
                   aria-label="Focus instruction"
-                  className={inputClass}
+                  className="px-3 py-2"
+                  disabled={sendingFocus}
                 />
                 <Button
                   type="submit"
@@ -632,12 +634,13 @@ export default function OraclePage() {
               </div>
 
               <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={submitQuestion}>
-                <input
+                <ClearableInput
                   value={newQuestion}
-                  onChange={(event) => setNewQuestion(event.target.value)}
+                  onChange={setNewQuestion}
                   placeholder="Ask the product owner a question…"
                   aria-label="Ask the product owner"
-                  className={inputClass}
+                  className="px-3 py-2"
+                  disabled={askingQuestion}
                 />
                 <Button
                   type="submit"
@@ -713,12 +716,13 @@ export default function OraclePage() {
               </div>
 
               <form className="mt-4 space-y-3" onSubmit={(event) => void addGuideline(event)}>
-                <input
+                <ClearableInput
                   value={title}
-                  onChange={(event) => setTitle(event.target.value)}
+                  onChange={setTitle}
                   placeholder="Title"
                   aria-label="Guideline title"
-                  className={inputClass}
+                  className="px-3 py-2"
+                  disabled={savingGuideline}
                 />
                 <textarea
                   value={content}
@@ -729,12 +733,13 @@ export default function OraclePage() {
                   className={inputClass}
                 />
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input
+                  <ClearableInput
                     value={category}
-                    onChange={(event) => setCategory(event.target.value)}
+                    onChange={setCategory}
                     placeholder="Category"
                     aria-label="Guideline category"
-                    className={inputClass}
+                    className="px-3 py-2"
+                    disabled={savingGuideline}
                   />
                   <input
                     type="number"

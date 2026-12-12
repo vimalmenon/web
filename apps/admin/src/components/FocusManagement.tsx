@@ -98,8 +98,8 @@ export default function FocusManagement() {
         ) : focuses.length === 0 ? (
           <EmptyNote>No focus areas yet.</EmptyNote>
         ) : (
-          <div className="overflow-x-auto">
-            <div className="flex flex-wrap gap-2">
+          <div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {focuses.map((focusName) => (
                 <button
                   key={focusName}
@@ -107,7 +107,7 @@ export default function FocusManagement() {
                   aria-pressed={active === focusName}
                   disabled={activating !== null}
                   onClick={() => activate(focusName)}
-                  className={`inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-lg break-words px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${
+                  className={`inline-flex min-h-11 w-full items-center justify-start rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                     active === focusName
                       ? 'bg-primary text-primary-foreground hover:bg-primary-dark'
                       : 'border border-border bg-surface hover:bg-surface-muted'
