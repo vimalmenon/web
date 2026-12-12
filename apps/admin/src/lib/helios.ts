@@ -1031,6 +1031,22 @@ export async function listCodeAnalyses(): Promise<CodeAnalysis[]> {
   return ((await resp.json()) as { items: CodeAnalysis[] }).items;
 }
 
+export interface WikiArticle {
+  id: string;
+  title: string;
+  content: string;
+  tags: string[];
+}
+
+/** Fetch a single wiki article by id (admin-gated). */
+export async function getWikiArticle(id: string): Promise<WikiArticle> {
+  const resp = await fetch(`${API_BASE}/wiki/${encodeURIComponent(id)}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Wiki article fetch failed: ${resp.status}`);
+  return (await resp.json()) as WikiArticle;
+}
+
 /** Re-run Apollo's analysis for one story (admin-gated POST /api/v1/code/analyze). */
 export async function analyzeCode(identifier: string): Promise<CodeAnalysis> {
   const resp = await fetch(`${API_BASE}/api/v1/code/analyze`, {
