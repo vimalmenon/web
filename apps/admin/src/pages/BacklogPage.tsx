@@ -705,7 +705,7 @@ export default function BacklogPage() {
           Backlog
         </h3>
 
-        <div className="mb-3 flex flex-wrap items-center gap-3">
+        <div className="mb-3 grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
           <Tabs
             aria-label="Backlog status"
             options={[
@@ -720,6 +720,8 @@ export default function BacklogPage() {
               setBacklogFilter(value);
               setPage(0);
             }}
+            grow
+            className="w-full sm:w-fit"
           />
           <Tabs
             aria-label="Backlog priority"
@@ -729,8 +731,10 @@ export default function BacklogPage() {
               setPriorityFilter(value);
               setPage(0);
             }}
+            grow
+            className="w-full sm:w-fit"
           />
-          <span className="text-xs text-muted">
+          <span className="text-xs text-muted sm:mx-0">
             {filteredBacklog.length} of {backlog.length}
           </span>
           <Tabs
@@ -741,32 +745,35 @@ export default function BacklogPage() {
               setView(value);
               setPage(0);
             }}
-            className="ml-auto"
+            grow
+            className="w-full sm:ml-auto sm:w-fit"
           />
         </div>
 
         {filteredBacklog.length > 0 && (
-          <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted">
-            <span>
+          <div className="mb-3 flex flex-col gap-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-center sm:text-left">
               Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
               {filteredBacklog.length}
             </span>
             {pageCount > 1 && (
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <Button
                   variant="outline"
                   size="sm"
+                  className="w-full"
                   disabled={currentPage === 0}
                   onClick={() => setPage((value) => Math.max(0, value - 1))}
                 >
                   Previous
                 </Button>
-                <span>
+                <span className="whitespace-nowrap text-center">
                   Page {currentPage + 1} of {pageCount}
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
+                  className="w-full"
                   disabled={currentPage >= pageCount - 1}
                   onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
                 >
