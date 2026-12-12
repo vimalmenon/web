@@ -1018,6 +1018,18 @@ export interface SelfHealthDependency {
   error: string | null;
 }
 
+/** One self-health metric (uptime, error rate, latency) with thresholds + status. */
+export interface SelfHealthMetric {
+  key: string;
+  label: string;
+  unit: string;
+  value: number | null;
+  warn: number | null;
+  critical: number | null;
+  direction: string;
+  status: 'healthy' | 'warning' | 'critical';
+}
+
 /** Hestia's own process health + dependency reachability (admin-gated). */
 export interface SelfHealth {
   service: string;
@@ -1027,6 +1039,7 @@ export interface SelfHealth {
   memory_rss_mb: number;
   pid: number;
   dependencies: SelfHealthDependency[];
+  metrics: SelfHealthMetric[];
   checked_at: string;
 }
 

@@ -492,6 +492,34 @@ function SelfHealthBar() {
             </span>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
+            {health.metrics.map((metric) => {
+              const value =
+                metric.value === null
+                  ? '—'
+                  : metric.key === 'error_rate'
+                    ? `${(metric.value * 100).toFixed(1)}%`
+                    : metric.key === 'latency'
+                      ? formatLatency(metric.value)
+                      : metric.key === 'uptime'
+                        ? formatUptime(metric.value)
+                        : String(metric.value);
+
+              const tone =
+                metric.status === 'healthy'
+                  ? 'success'
+                  : metric.status === 'warning'
+                    ? 'warning'
+                    : 'danger';
+
+              return (
+                <Badge key={metric.key} tone={tone}>
+                  {metric.label}: {value}
+                  {metric.value !== null && metric.key !== 'error_rate' ? ` ${metric.unit}` : ''}
+                </Badge>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
             {health.dependencies.map((dependency) => (
               <span
                 key={dependency.name}
