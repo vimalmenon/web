@@ -38,7 +38,7 @@ import {
 } from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
 import { apiHeaders, freshness, generateDigest, getLatestDigest } from '../lib/helios';
-import type { Digest } from '../lib/helios';
+import type { Digest, SelfHealthMetric } from '../lib/helios';
 
 interface AppLink {
   name: string;
@@ -455,12 +455,29 @@ function formatLatency(ms: number | null): string {
   return `${(ms / 1000).toFixed(1)}s`;
 }
 
+type ServiceHealth = 'healthy' | 'warning' | 'critical';
+
+function deriveServiceHealth(metrics: SelfHealthMetric[]): ServiceHealth {
+  if (metrics.some((m) => m.status === 'critical')) return 'critical';
+  if (metrics.some((m) => m.status === 'warning')) return 'warning';
+  return 'healthy';
+}
+
+function serviceHealthTone(status: ServiceHealth): 'success' | 'warning' | 'danger' {
+  return status === 'healthy' ? 'success' : status === 'warning' ? 'warning' : 'danger';
+}
+
 function SelfHealthBar() {
   const { health, loading, error } = useSelfHealth();
   const fresh = health ? freshness(new Date(health.checked_at).getTime()) : null;
   const upCount = health?.dependencies.filter((d) => d.status === 'up').length ?? 0;
   const total = health?.dependencies.length ?? 0;
   const degradedCount = total - upCount;
+  const serviceHealth: ServiceHealth = health ? deriveServiceHealth(health.metrics) : 'healthy';
+  const depsHealthy = degradedCount === 0;
+  const failingDeps = health
+    ? health.dependencies.filter((d) => d.status !== 'up').map((d) => d.name)
+    : [];
 
   return (
     <section>
@@ -469,9 +486,14 @@ function SelfHealthBar() {
           <Activity aria-hidden className="h-4 w-4" />
           Self-Monitoring
         </h3>
-        <Badge tone={health?.status === 'healthy' ? 'success' : 'danger'}>
-          {health?.status === 'healthy' ? 'Healthy' : 'Degraded'}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={serviceHealthTone(serviceHealth)}>
+            Service {serviceHealth === 'healthy' ? 'healthy' : serviceHealth}
+          </Badge>
+          <Badge tone={depsHealthy ? 'success' : 'danger'}>
+            {depsHealthy ? 'Dependencies OK' : `Dependencies ${upCount}/${total}`}
+          </Badge>
+        </div>
       </div>
 
       {loading ? (
@@ -493,7 +515,7 @@ function SelfHealthBar() {
             <span>
               <span className="font-medium text-foreground">Dependencies:</span> {upCount}/{total}{' '}
               up
-              {degradedCount > 0 && <Badge tone="danger">{degradedCount} degraded</Badge>}
+              {failingDeps.length > 0 && <Badge tone="danger">{failingDeps.join(', ')} down</Badge>}
             </span>
             <span>
               <span className="font-medium text-foreground">Memory:</span> {health.memory_rss_mb} MB
@@ -531,7 +553,11 @@ function SelfHealthBar() {
             {health.dependencies.map((dependency) => (
               <span
                 key={dependency.name}
-                className="inline-flex items-center gap-1.5 break-words rounded-full border border-border px-2 py-1 text-xs text-muted"
+                className={`inline-flex items-center gap-1.5 break-words rounded-full border px-2 py-1 text-xs ${
+                  dependency.status === 'up'
+                    ? 'border-border text-muted'
+                    : 'border-danger/40 bg-danger/5 text-danger'
+                }`}
               >
                 <span
                   aria-hidden
@@ -545,7 +571,10 @@ function SelfHealthBar() {
                           : 'bg-muted'
                   }`}
                 />
-                {dependency.name} · {formatLatency(dependency.latency_ms)}
+                {dependency.name} ·{' '}
+                {dependency.status === 'up'
+                  ? formatLatency(dependency.latency_ms)
+                  : dependency.status}
               </span>
             ))}
           </div>
