@@ -24,7 +24,6 @@ import {
   Sparkles,
   Target,
   TrendingUp,
-  Workflow,
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -52,7 +51,6 @@ const nav: (NavLink | NavGroup)[] = [
       { text: 'UX Designer', to: '/screenshots', icon: PenTool },
       { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
       { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
-      { text: 'Workflow Steps', to: '/workflow-steps', icon: Workflow },
       { text: 'Marketing', to: '/leads', icon: Target },
     ],
   },

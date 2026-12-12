@@ -39,6 +39,7 @@ import {
   Skeleton,
 } from './ui';
 import PhaseStepper from './PhaseStepper';
+import WorkflowStepsPanel from './WorkflowStepsPanel';
 
 interface ContentPipelinePageProps {
   flow: ContentFlow;
@@ -241,6 +242,19 @@ export default function ContentPipelinePage({
           </Button>
         </div>
       </Card>
+
+      {flow === 'script' && (
+        <Card className="mt-6">
+          <details>
+            <summary className="cursor-pointer text-sm font-semibold">
+              Workflow steps — configure the actions for each script-generation step
+            </summary>
+            <div className="mt-4">
+              <WorkflowStepsPanel />
+            </div>
+          </details>
+        </Card>
+      )}
 
       <div className="mb-3 mt-6 flex flex-wrap items-center gap-3">
         <Select
