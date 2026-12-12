@@ -1,0 +1,309 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { analyzeCode, listCodeAnalyses } from '../lib/helios';
+import type { CodeAnalysis } from '../lib/helios';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Select,
+  Skeleton,
+} from '../components/ui';
+
+const backendStandards = [
+  'pytest with bare asyncio.run() + unittest.mock',
+  'Ruff / Black / isort',
+  'FastAPI response_model conventions',
+  'shared/ imported under two names (fallback import)',
+];
+
+const frontendStandards = [
+  'prettier + oxlint sort(exports)',
+  'shared ui/* components reused (never hand-rolled)',
+  'list endpoints unwrapped via { items: [...] }',
+];
+
+const riskOrder: Record<string, number> = { low: 0, medium: 1, high: 2 };
+
+function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
+  if (risk === 'low') return 'success';
+  if (risk === 'medium') return 'warning';
+  if (risk === 'high') return 'danger';
+  return 'neutral';
+}
+
+export default function CodeAnalystPage() {
+  const [analyses, setAnalyses] = useState<CodeAnalysis[] | null>(null);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [risk, setRisk] = useState('all');
+  const [inspected, setInspected] = useState('all');
+  const [sort, setSort] = useState('identifier');
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  const load = async () => {
+    setError(false);
+    try {
+      setAnalyses(await listCodeAnalyses());
+    } catch {
+      setError(true);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const filteredAnalyses = useMemo(() => {
+    const result = (analyses ?? []).filter((analysis) => {
+      const matchesRisk = risk === 'all' || analysis.risk === risk;
+      const matchesInspected =
+        inspected === 'all' ||
+        (inspected === 'inspected' && analysis.code_inspected) ||
+        (inspected === 'not-inspected' && !analysis.code_inspected);
+      return matchesRisk && matchesInspected;
+    });
+
+    return result.sort((a, b) => {
+      if (sort === 'risk') {
+        return (
+          (riskOrder[a.risk] ?? Number.MAX_SAFE_INTEGER) -
+            (riskOrder[b.risk] ?? Number.MAX_SAFE_INTEGER) ||
+          a.identifier.localeCompare(b.identifier)
+        );
+      }
+      if (sort === 'files') {
+        return (
+          b.affected_files.length - a.affected_files.length ||
+          a.identifier.localeCompare(b.identifier)
+        );
+      }
+      return a.identifier.localeCompare(b.identifier);
+    });
+  }, [analyses, inspected, risk, sort]);
+
+  const detectedStandards = useMemo(
+    () => [...new Set((analyses ?? []).flatMap((analysis) => analysis.standards ?? []))],
+    [analyses]
+  );
+
+  const rerun = async (identifier: string) => {
+    setBusy(identifier);
+    setError(false);
+    try {
+      await analyzeCode(identifier);
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const toggleExpanded = (identifier: string) => {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(identifier)) next.delete(identifier);
+      else next.add(identifier);
+      return next;
+    });
+  };
+
+  const inspectedCount = analyses?.filter((analysis) => analysis.code_inspected).length ?? 0;
+  const notInspectedCount = (analyses?.length ?? 0) - inspectedCount;
+
+  return (
+    <div>
+      <PageHeader
+        title="Code Analyst"
+        description="Apollo code-analysis findings and the standards it follows."
+        actions={
+          <Button onClick={() => void load()} variant="outline">
+            Refresh
+          </Button>
+        }
+      />
+
+      {analyses !== null && !error && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Card>
+              <p className="text-xs text-muted">Analysed</p>
+              <p className="mt-1 text-2xl font-bold">{analyses.length}</p>
+            </Card>
+            <Card>
+              <p className="text-xs text-muted">Inspected</p>
+              <p className="mt-1 text-2xl font-bold text-success">{inspectedCount}</p>
+            </Card>
+            <Card className={notInspectedCount > 0 ? 'border-warning/40' : ''}>
+              <p className="text-xs text-muted">Not inspected</p>
+              <p
+                className={`mt-1 text-2xl font-bold ${notInspectedCount > 0 ? 'text-warning' : ''}`}
+              >
+                {notInspectedCount}
+              </p>
+              {notInspectedCount > 0 && (
+                <p className="mt-1 text-xs text-warning">
+                  {notInspectedCount} not inspected — Apollo could not see code for these
+                </p>
+              )}
+            </Card>
+          </div>
+
+          <Card className="mt-4">
+            <h3 className="font-semibold">Code standards</h3>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div>
+                <h4 className="text-sm font-medium">Backend (Python)</h4>
+                <ul className="mt-2 space-y-1 text-sm text-muted">
+                  {backendStandards.map((standard) => (
+                    <li key={standard}>{standard}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-sm font-medium">Frontend (TSX)</h4>
+                <ul className="mt-2 space-y-1 text-sm text-muted">
+                  {frontendStandards.map((standard) => (
+                    <li key={standard}>{standard}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            {detectedStandards.length > 0 && (
+              <div className="mt-4">
+                <h4 className="text-sm font-medium">Detected in analyses</h4>
+                <div className="mt-2 flex flex-wrap items-center gap-1">
+                  {detectedStandards.map((standard) => (
+                    <Badge key={standard} tone="info">
+                      {standard}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Select
+              aria-label="Filter by risk"
+              value={risk}
+              onChange={setRisk}
+              options={[
+                { value: 'all', label: 'All risks' },
+                { value: 'low', label: 'Low risk' },
+                { value: 'medium', label: 'Medium risk' },
+                { value: 'high', label: 'High risk' },
+              ]}
+            />
+            <Select
+              aria-label="Filter by code inspection"
+              value={inspected}
+              onChange={setInspected}
+              options={[
+                { value: 'all', label: 'All inspection states' },
+                { value: 'inspected', label: 'Inspected' },
+                { value: 'not-inspected', label: 'Not inspected' },
+              ]}
+            />
+            <Select
+              aria-label="Sort analyses"
+              value={sort}
+              onChange={setSort}
+              options={[
+                { value: 'identifier', label: 'Sort: identifier' },
+                { value: 'risk', label: 'Sort: risk' },
+                { value: 'files', label: 'Sort: files' },
+              ]}
+            />
+          </div>
+
+          {analyses.length === 0 ? (
+            <div className="mt-4">
+              <EmptyNote>
+                No code analyses yet. Run an analysis to see Apollo&apos;s findings.
+              </EmptyNote>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-2">
+              {filteredAnalyses.map((analysis) => {
+                const isExpanded = expanded.has(analysis.identifier);
+
+                return (
+                  <Card key={analysis.identifier}>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={`https://linear.app/completeautomate/issue/${analysis.identifier}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-primary hover:underline"
+                          >
+                            {analysis.identifier}
+                          </a>
+                          <span className="break-words">{analysis.title}</span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-1">
+                          <Badge tone={riskTone(analysis.risk)}>{analysis.risk} risk</Badge>
+                          <Badge>effort {analysis.effort}</Badge>
+                          <Badge tone="info">{analysis.affected_files.length} files</Badge>
+                          <Badge tone={analysis.code_inspected ? 'success' : 'warning'}>
+                            {analysis.code_inspected ? 'inspected' : 'not inspected'}
+                          </Badge>
+                        </div>
+                      </div>
+                      <div className="flex w-full gap-2 sm:w-auto">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full sm:w-auto"
+                          disabled={busy === analysis.identifier}
+                          onClick={() => void rerun(analysis.identifier)}
+                        >
+                          {busy === analysis.identifier ? 'Analysing…' : 'Re-analyse'}
+                        </Button>
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${analysis.identifier}`}
+                          onClick={() => toggleExpanded(analysis.identifier)}
+                          className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted sm:min-h-0"
+                        >
+                          {isExpanded ? (
+                            <ChevronDown aria-hidden className="h-4 w-4" />
+                          ) : (
+                            <ChevronRight aria-hidden className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="mt-3 border-t border-border pt-3">
+                        <p className="text-sm">{analysis.notes}</p>
+                        <div className="mt-2 space-y-1">
+                          {analysis.affected_files.map((file) => (
+                            <p key={file} className="font-mono text-xs text-muted">
+                              {file}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {analyses === null && !error && <Skeleton />}
+      {error && <ErrorNote>Could not load code analyses. Use Refresh to retry.</ErrorNote>}
+    </div>
+  );
+}
