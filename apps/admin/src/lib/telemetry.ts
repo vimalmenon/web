@@ -49,6 +49,7 @@ let sessionId: string | null = null;
 let userContextPromise: Promise<ActivityUser | null> | null = null;
 let flushPromise: Promise<void> | null = null;
 let flushedOnUnload = false;
+let errorTrackingInitialized = false;
 
 function getSessionId(): string {
   if (sessionId) return sessionId;
@@ -151,6 +152,32 @@ export async function flushActivityEvents(options: { keepalive?: boolean } = {})
     flushPromise = null;
   });
   return flushPromise;
+}
+
+export function initErrorTracking(): void {
+  if (errorTrackingInitialized || typeof window === 'undefined') return;
+  errorTrackingInitialized = true;
+
+  window.addEventListener('error', (event: ErrorEvent) => {
+    void trackActivity('error', {
+      message: event.message || 'Unknown error',
+      stack: event.error?.stack ?? null,
+      page: window.location.pathname,
+    }).catch(() => undefined);
+  });
+
+  window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
+    const reason = event.reason;
+    const message =
+      reason instanceof Error ? reason.message : String(reason ?? 'Unhandled promise rejection');
+    const stack = reason instanceof Error ? (reason.stack ?? null) : null;
+
+    void trackActivity('error', {
+      message,
+      stack,
+      page: window.location.pathname,
+    }).catch(() => undefined);
+  });
 }
 
 if (typeof window !== 'undefined') {

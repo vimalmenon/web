@@ -10,7 +10,7 @@ vi.mock('./helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
 }));
 
-import { flushActivityEvents, trackActivity, trackEvent } from './telemetry';
+import { flushActivityEvents, initErrorTracking, trackActivity, trackEvent } from './telemetry';
 
 describe('activity telemetry', () => {
   beforeEach(async () => {
@@ -78,6 +78,57 @@ describe('activity telemetry', () => {
     expect(request.keepalive).toBe(true);
     const body = JSON.parse(String(request.body)) as { events: Array<Record<string, unknown>> };
     expect(body.events[body.events.length - 1]?.type).toBe('session_end');
+  });
+
+  it('emits an error event for a window error', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    initErrorTracking();
+    window.dispatchEvent(new ErrorEvent('error', { message: 'boom', error: new Error('boom') }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(request.body)) as { events: Array<Record<string, unknown>> };
+    expect(body.events[body.events.length - 1]?.type).toBe('error');
+    expect(body.events[body.events.length - 1]?.message).toBe('boom');
+    expect(body.events[body.events.length - 1]?.stack).toBeTruthy();
+  });
+
+  it('emits an error event for an unhandled rejection', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    initErrorTracking();
+    const event = new Event('unhandledrejection');
+    Object.defineProperties(event, {
+      promise: { value: Promise.resolve() },
+      reason: { value: new Error('rejected') },
+    });
+    window.dispatchEvent(event);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(request.body)) as { events: Array<Record<string, unknown>> };
+    expect(body.events[body.events.length - 1]?.type).toBe('error');
+    expect(body.events[body.events.length - 1]?.message).toBe('rejected');
+  });
+
+  it('initializes error tracking only once', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    initErrorTracking();
+    initErrorTracking();
+    window.dispatchEvent(new ErrorEvent('error', { message: 'once' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(request.body)) as { events: Array<Record<string, unknown>> };
+    expect(body.events.filter((event) => event.type === 'error')).toHaveLength(1);
   });
 
   it('keeps the legacy telemetry function working', async () => {
