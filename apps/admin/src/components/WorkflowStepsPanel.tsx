@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
 import {
   createWorkflowStep,
   deleteWorkflowStep,
@@ -13,7 +13,7 @@ import {
 const inputClass =
   'w-full rounded-card border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
 
-export default function WorkflowStepsPage() {
+export default function WorkflowStepsPanel() {
   const [steps, setSteps] = useState<WorkflowStep[] | null>(null);
   const [name, setName] = useState('');
   const [purpose, setPurpose] = useState('');
@@ -120,13 +120,11 @@ export default function WorkflowStepsPage() {
   };
 
   return (
-    <>
-      <PageHeader
-        title="Workflow Steps"
-        description="Configure the actions performed at each step of the YouTube script workflow."
-      />
-
+    <div className="space-y-4">
       {error && <ErrorNote>{error}</ErrorNote>}
+      <p className="text-sm text-muted">
+        Steps run in order and drive script generation. {steps ? steps.length : '…'} configured.
+      </p>
 
       <div className="mt-6 space-y-6">
         <Card as="section">
@@ -267,6 +265,6 @@ export default function WorkflowStepsPage() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

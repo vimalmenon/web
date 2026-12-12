@@ -33,7 +33,6 @@ import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import QAPage from './pages/QAPage';
 import CodeAnalystPage from './pages/CodeAnalystPage';
-import WorkflowStepsPage from './pages/WorkflowStepsPage';
 
 import AppShell from './components/AppShell';
 
@@ -96,7 +95,6 @@ function AuthenticatedApp() {
         <Route path="/oracle" element={<OraclePage />} />
         <Route path="/qa" element={<QAPage />} />
         <Route path="/code-analyst" element={<CodeAnalystPage />} />
-        <Route path="/workflow-steps" element={<WorkflowStepsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

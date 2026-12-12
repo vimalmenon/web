@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import WorkflowStepsPage from './WorkflowStepsPage';
+import WorkflowStepsPanel from './WorkflowStepsPanel';
 import {
   createWorkflowStep,
   deleteWorkflowStep,
@@ -30,7 +30,7 @@ const step = (overrides: Partial<WorkflowStep> = {}): WorkflowStep => ({
 
 const originalConfirm = window.confirm;
 
-describe('WorkflowStepsPage', () => {
+describe('WorkflowStepsPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.confirm = vi.fn().mockReturnValue(false);
@@ -53,7 +53,7 @@ describe('WorkflowStepsPage', () => {
     });
     vi.mocked(listWorkflowSteps).mockResolvedValue([firstStep, secondStep]);
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
 
     expect(listWorkflowSteps).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('Research')).toBeTruthy();
@@ -67,7 +67,7 @@ describe('WorkflowStepsPage', () => {
   it('shows empty state when there are no steps', async () => {
     vi.mocked(listWorkflowSteps).mockResolvedValue([]);
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
 
     expect(await screen.findByText(/No workflow steps have been configured yet/)).toBeTruthy();
   });
@@ -75,7 +75,7 @@ describe('WorkflowStepsPage', () => {
   it('shows an error when listing fails', async () => {
     vi.mocked(listWorkflowSteps).mockRejectedValue(new Error('boom'));
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
 
     expect(await screen.findByText(/boom/)).toBeTruthy();
   });
@@ -91,7 +91,7 @@ describe('WorkflowStepsPage', () => {
     vi.mocked(listWorkflowSteps).mockResolvedValueOnce([]).mockResolvedValueOnce([createdStep]);
     vi.mocked(createWorkflowStep).mockResolvedValue(createdStep);
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
     await screen.findByText(/No workflow steps have been configured yet/);
 
     fireEvent.change(screen.getByPlaceholderText('Step name'), {
@@ -124,7 +124,7 @@ describe('WorkflowStepsPage', () => {
     vi.mocked(listWorkflowSteps).mockResolvedValue([existingStep]);
     vi.mocked(updateWorkflowStep).mockResolvedValue(existingStep);
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
     await screen.findByText(existingStep.name);
     fireEvent.click(screen.getByText('Edit'));
 
@@ -151,7 +151,7 @@ describe('WorkflowStepsPage', () => {
     vi.mocked(deleteWorkflowStep).mockResolvedValue(undefined);
     window.confirm = vi.fn().mockReturnValue(true);
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
     await screen.findByText(existingStep.name);
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
@@ -166,7 +166,7 @@ describe('WorkflowStepsPage', () => {
     vi.mocked(listWorkflowSteps).mockResolvedValue([existingStep]);
     window.confirm = vi.fn().mockReturnValue(false);
 
-    render(<WorkflowStepsPage />);
+    render(<WorkflowStepsPanel />);
     await screen.findByText(existingStep.name);
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
