@@ -13,6 +13,7 @@ vi.mock('./helios', () => ({
 import {
   flushActivityEvents,
   initErrorTracking,
+  initInteractionTracking,
   initPageViewTracking,
   trackActivity,
   trackEvent,
@@ -176,6 +177,91 @@ describe('activity telemetry', () => {
         return requestBody.events.filter((event) => event.type === 'page_view');
       })
     ).toHaveLength(2);
+  });
+
+  it('tracks form submits with a form descriptor', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const form = document.createElement('form');
+    form.setAttribute('aria-label', 'Sign in');
+    document.body.appendChild(form);
+
+    initInteractionTracking();
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as {
+      events: Array<Record<string, unknown>>;
+    };
+    expect(body.events).toContainEqual(
+      expect.objectContaining({
+        type: 'interaction',
+        element: 'form:Sign in',
+        message: 'submit',
+        page: window.location.pathname,
+      })
+    );
+    form.remove();
+  });
+
+  it('tracks tab clicks before button clicks and skips disabled tabs', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const tab = document.createElement('button');
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-label', 'Overview');
+    document.body.appendChild(tab);
+    const disabledTab = document.createElement('button');
+    disabledTab.setAttribute('role', 'tab');
+    disabledTab.disabled = true;
+    document.body.appendChild(disabledTab);
+
+    initInteractionTracking();
+    tab.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    disabledTab.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as {
+      events: Array<Record<string, unknown>>;
+    };
+    expect(body.events).toHaveLength(1);
+    expect(body.events[0]).toMatchObject({
+      type: 'interaction',
+      element: 'tab:Overview',
+      message: 'tab_switch',
+    });
+    tab.remove();
+    disabledTab.remove();
+  });
+
+  it('tracks button clicks with descriptor precedence and initializes once', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const button = document.createElement('button');
+    button.setAttribute('aria-label', 'Save changes');
+    button.setAttribute('data-testid', 'save-button');
+    button.textContent = 'Save';
+    document.body.appendChild(button);
+
+    initInteractionTracking();
+    initInteractionTracking();
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushActivityEvents();
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as {
+      events: Array<Record<string, unknown>>;
+    };
+    expect(body.events).toHaveLength(1);
+    expect(body.events[0]).toMatchObject({
+      type: 'interaction',
+      element: 'button:Save changes',
+      message: 'click',
+      page: window.location.pathname,
+    });
+    button.remove();
   });
 
   it('keeps the legacy telemetry function working', async () => {
