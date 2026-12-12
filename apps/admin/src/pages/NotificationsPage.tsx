@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 
 import { usePushNotifications } from '../hooks/usePushNotifications';
 import {
@@ -254,7 +255,22 @@ export default function NotificationsPage() {
       </Card>
 
       <Card className="mt-4">
-        <h3 className="mb-3 font-semibold">Notification history</h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold">Notification history</h3>
+            {!historyLoading && !historyError && <Badge tone="neutral">{history.length}</Badge>}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+            onClick={() => void loadHistory()}
+            disabled={historyLoading}
+          >
+            <RefreshCw aria-hidden className="h-3.5 w-3.5" />
+            {historyLoading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        </div>
 
         {historyLoading ? (
           <Skeleton rows={3} />
@@ -263,18 +279,22 @@ export default function NotificationsPage() {
         ) : history.length === 0 ? (
           <EmptyNote>No notifications sent yet</EmptyNote>
         ) : (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-border">
             {history.map((notification) => (
-              <li
-                key={notification.id}
-                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
-              >
-                <p className="font-medium">{notification.title}</p>
-                <p className="break-words text-sm">{notification.body}</p>
-                <p className="mt-1 text-xs text-muted">
-                  {notification.sender} ·{' '}
-                  {notification.created_at ? formatDate(notification.created_at) : '—'}
-                </p>
+              <li key={notification.id} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <p className="break-words font-medium">{notification.title}</p>
+                  <p className="break-words whitespace-pre-wrap text-sm text-foreground">
+                    {notification.body}
+                  </p>
+                  <p className="mt-1 break-words text-xs text-muted">
+                    <span>{notification.sender}</span>
+                    <span aria-hidden="true"> · </span>
+                    <time>
+                      {notification.created_at ? formatDate(notification.created_at) : '—'}
+                    </time>
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
