@@ -1010,6 +1010,38 @@ export async function getActionLog(): Promise<ActionLogEntry[]> {
   return ((await resp.json()) as { actions: ActionLogEntry[] }).actions;
 }
 
+/** A stored Apollo code analysis for one story. */
+export interface CodeAnalysis {
+  identifier: string;
+  title: string;
+  affected_files: string[];
+  risk: string;
+  effort: string;
+  notes: string;
+  code_inspected: boolean;
+  standards: string[];
+}
+
+/** Read all stored Apollo code analyses (admin-gated /api/v1/code/analyses). */
+export async function listCodeAnalyses(): Promise<CodeAnalysis[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/analyses`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Code analyses failed: ${resp.status}`);
+  return ((await resp.json()) as { items: CodeAnalysis[] }).items;
+}
+
+/** Re-run Apollo's analysis for one story (admin-gated POST /api/v1/code/analyze). */
+export async function analyzeCode(identifier: string): Promise<CodeAnalysis> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/analyze`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ identifier }),
+  });
+  if (!resp.ok) throw new Error(`Code analysis failed: ${resp.status}`);
+  return (await resp.json()) as CodeAnalysis;
+}
+
 /** One dependency's reachability status, as reported by /api/v1/self-health. */
 export interface SelfHealthDependency {
   name: string;
