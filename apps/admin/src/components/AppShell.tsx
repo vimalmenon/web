@@ -64,6 +64,7 @@ function buildNav(teamName: string): (NavLink | NavGroup)[] {
         { text: 'Anomalies', to: '/anomalies', icon: Activity },
         { text: 'Release Notes', to: '/release-notes', icon: History },
         { text: 'Logs', to: '/logs', icon: ScrollText },
+        { text: 'Activity', to: '/activity', icon: Activity },
         { text: 'Metrics', to: '/metrics', icon: LineChart },
         { text: 'Alerts', to: '/alerts', icon: Bell },
       ],

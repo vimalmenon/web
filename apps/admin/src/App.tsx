@@ -27,6 +27,7 @@ import BlogWriterPage from './pages/BlogWriterPage';
 import AnomaliesPage from './pages/AnomaliesPage';
 import ReleaseNotesPage from './pages/ReleaseNotesPage';
 import LogExplorerPage from './pages/LogExplorerPage';
+import UserActivityPage from './pages/UserActivityPage';
 import MetricsDashboardPage from './pages/MetricsDashboardPage';
 import AlertsPage from './pages/AlertsPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
@@ -89,6 +90,7 @@ function AuthenticatedApp() {
         <Route path="/anomalies" element={<AnomaliesPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/logs" element={<LogExplorerPage />} />
+        <Route path="/activity" element={<UserActivityPage />} />
         <Route path="/metrics" element={<MetricsDashboardPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/screenshots" element={<ScreenshotsPage />} />
