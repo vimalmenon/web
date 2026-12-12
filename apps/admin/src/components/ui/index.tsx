@@ -171,7 +171,7 @@ export function ClearableInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         disabled={disabled}
-        className={`w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+        className={`min-h-11 w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
       />
       {value !== '' && !disabled && (
         <button

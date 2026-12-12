@@ -129,7 +129,12 @@ export default function FocusManagement() {
           aria-label="Focus area name"
           disabled={adding}
         />
-        <Button type="submit" variant="primary" disabled={adding} className="shrink-0">
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={adding}
+          className="w-full shrink-0 sm:w-auto"
+        >
           {adding ? 'Adding…' : 'Add'}
         </Button>
       </form>
