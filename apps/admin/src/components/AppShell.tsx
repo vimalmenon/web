@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { getCognitoEmail } from '../auth/cognito';
+import { AI_TEAM_NAME } from '../constants';
 import { useAuth } from '../context/AuthContext';
 import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
@@ -41,7 +42,7 @@ const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
   { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
   {
-    text: 'AI Team',
+    text: AI_TEAM_NAME,
     icon: Building2,
     children: [
       { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
