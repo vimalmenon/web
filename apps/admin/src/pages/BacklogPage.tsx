@@ -349,6 +349,7 @@ export default function BacklogPage() {
     if (backlogFilter === 'active' && done) return false;
     if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
     if (backlogFilter === 'inprogress' && item.state !== 'In Progress') return false;
+    if (backlogFilter === 'blocked' && item.state !== 'Blocked') return false;
     if (backlogFilter === 'done' && !done) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     return true;
@@ -751,6 +752,7 @@ export default function BacklogPage() {
                   { value: 'active', label: 'Active' },
                   { value: 'todo', label: 'Todo' },
                   { value: 'inprogress', label: 'In Progress' },
+                  { value: 'blocked', label: 'Blocked' },
                   { value: 'all', label: 'All' },
                   { value: 'done', label: 'Done' },
                 ]}
