@@ -705,54 +705,68 @@ export default function BacklogPage() {
           Backlog
         </h3>
 
-        <div className="mb-3 grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-          <Tabs
-            aria-label="Backlog status"
-            options={[
-              { value: 'active', label: 'Active' },
-              { value: 'todo', label: 'Todo' },
-              { value: 'inprogress', label: 'In Progress' },
-              { value: 'all', label: 'All' },
-              { value: 'done', label: 'Done' },
-            ]}
-            value={backlogFilter}
-            onValueChange={(value) => {
-              setBacklogFilter(value);
-              setPage(0);
-            }}
-            grow
-            className="w-full sm:w-fit"
-          />
-          <Tabs
-            aria-label="Backlog priority"
-            options={PRIORITY_FILTERS}
-            value={priorityFilter}
-            onValueChange={(value) => {
-              setPriorityFilter(value);
-              setPage(0);
-            }}
-            grow
-            className="w-full sm:w-fit"
-          />
-          <span className="text-xs text-muted sm:mx-0">
-            {filteredBacklog.length} of {backlog.length}
-          </span>
-          <Tabs
-            aria-label="Backlog view"
-            options={VIEW_OPTIONS}
-            value={view}
-            onValueChange={(value) => {
-              setView(value);
-              setPage(0);
-            }}
-            grow
-            className="w-full sm:ml-auto sm:w-fit"
-          />
+        <div className="mb-3 grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="grid gap-3 rounded-card border border-border bg-surface p-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Status
+              </p>
+              <Tabs
+                aria-label="Backlog status"
+                options={[
+                  { value: 'active', label: 'Active' },
+                  { value: 'todo', label: 'Todo' },
+                  { value: 'inprogress', label: 'In Progress' },
+                  { value: 'all', label: 'All' },
+                  { value: 'done', label: 'Done' },
+                ]}
+                value={backlogFilter}
+                onValueChange={(value) => {
+                  setBacklogFilter(value);
+                  setPage(0);
+                }}
+                grow
+                className="w-full"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Priority
+              </p>
+              <Tabs
+                aria-label="Backlog priority"
+                options={PRIORITY_FILTERS}
+                value={priorityFilter}
+                onValueChange={(value) => {
+                  setPriorityFilter(value);
+                  setPage(0);
+                }}
+                grow
+                className="w-full"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:flex-col lg:items-stretch">
+            <p className="text-center text-xs text-muted sm:flex-1 lg:text-right">
+              {filteredBacklog.length} of {backlog.length} stories
+            </p>
+            <Tabs
+              aria-label="Backlog view"
+              options={VIEW_OPTIONS}
+              value={view}
+              onValueChange={(value) => {
+                setView(value);
+                setPage(0);
+              }}
+              grow
+              className="w-full sm:w-fit lg:w-fit"
+            />
+          </div>
         </div>
 
         {filteredBacklog.length > 0 && (
-          <div className="mb-3 flex flex-col gap-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-center sm:text-left">
+          <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface px-3 py-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-center font-medium sm:text-left">
               Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
               {filteredBacklog.length}
             </span>
