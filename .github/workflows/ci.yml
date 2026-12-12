@@ -48,6 +48,8 @@ jobs:
         run: node scripts/accessibility-lint.mjs
       - name: Type-check admin
         run: npm run tsc -w @repo/admin
+      - name: Test admin
+        run: npm run test -w @repo/admin
       - name: Build admin
         run: npm run build -w @repo/admin
 

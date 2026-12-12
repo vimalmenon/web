@@ -233,3 +233,52 @@ export async function getKnowledge(): Promise<OracleKnowledge> {
   if (!resp.ok) throw new Error(`Failed to load Oracle knowledge: ${resp.status}`);
   return (await resp.json()) as OracleKnowledge;
 }
+
+export interface FocusAreas {
+  focuses: string[];
+  active: string | null;
+}
+
+export async function listFocusAreas(): Promise<FocusAreas> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load focus areas: ${resp.status}`);
+  return (await resp.json()) as FocusAreas;
+}
+
+export async function addFocusArea(name: string): Promise<FocusAreas> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ name }),
+  });
+  if (!resp.ok) {
+    try {
+      const data = (await resp.json()) as { detail?: unknown };
+      if (typeof data.detail === 'string') throw new Error(data.detail);
+    } catch (error) {
+      if (error instanceof Error) throw error;
+    }
+    throw new Error(`Failed to add focus area: ${resp.status}`);
+  }
+  return (await resp.json()) as FocusAreas;
+}
+
+export async function activateFocusArea(name: string): Promise<FocusAreas> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas/activate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ name }),
+  });
+  if (!resp.ok) {
+    try {
+      const data = (await resp.json()) as { detail?: unknown };
+      if (typeof data.detail === 'string') throw new Error(data.detail);
+    } catch (error) {
+      if (error instanceof Error) throw error;
+    }
+    throw new Error(`Failed to activate focus area: ${resp.status}`);
+  }
+  return (await resp.json()) as FocusAreas;
+}
