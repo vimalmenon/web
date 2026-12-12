@@ -4,6 +4,7 @@ import {
   acceptCodeSuggestion,
   analyzeCode,
   dismissCodeSuggestion,
+  getWikiArticle,
   listCodeAnalyses,
   listCodeSuggestions,
   suggestCodeStories,
@@ -51,6 +52,19 @@ const cdPractices = [
 
 const riskOrder: Record<string, number> = { low: 0, medium: 1, high: 2 };
 
+function parseCiCd(content: string): { ci: string[]; cd: string[] } {
+  const result = { ci: [], cd: [] } as { ci: string[]; cd: string[] };
+  let section: 'ci' | 'cd' | null = null;
+
+  for (const line of content.split('\n')) {
+    if (line.trim() === '## Continuous Integration') section = 'ci';
+    else if (line.trim() === '## Continuous Delivery') section = 'cd';
+    else if (section && line.startsWith('- ')) result[section].push(line.slice(2));
+  }
+
+  return result;
+}
+
 function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
   if (risk === 'low') return 'success';
   if (risk === 'medium') return 'warning';
@@ -60,6 +74,7 @@ function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
 
 export default function CodeAnalystPage() {
   const [analyses, setAnalyses] = useState<CodeAnalysis[] | null>(null);
+  const [ciCd, setCiCd] = useState<{ ci: string[]; cd: string[] } | null>(null);
   const [suggestions, setSuggestions] = useState<CodeSuggestion[]>([]);
   const [error, setError] = useState(false);
   const [suggestionsError, setSuggestionsError] = useState(false);
@@ -93,6 +108,9 @@ export default function CodeAnalystPage() {
   useEffect(() => {
     void load();
     void loadSuggestions();
+    getWikiArticle('ci-cd-practices')
+      .then((a) => setCiCd(parseCiCd(a.content)))
+      .catch(() => setCiCd(null));
   }, []);
 
   const filteredAnalyses = useMemo(() => {
@@ -277,7 +295,7 @@ export default function CodeAnalystPage() {
               <div>
                 <h4 className="text-sm font-medium">Continuous Integration</h4>
                 <ul className="mt-2 space-y-1 text-sm text-muted">
-                  {ciPractices.map((practice) => (
+                  {(ciCd?.ci ?? ciPractices).map((practice) => (
                     <li key={practice}>{practice}</li>
                   ))}
                 </ul>
@@ -285,7 +303,7 @@ export default function CodeAnalystPage() {
               <div>
                 <h4 className="text-sm font-medium">Continuous Delivery</h4>
                 <ul className="mt-2 space-y-1 text-sm text-muted">
-                  {cdPractices.map((practice) => (
+                  {(ciCd?.cd ?? cdPractices).map((practice) => (
                     <li key={practice}>{practice}</li>
                   ))}
                 </ul>
