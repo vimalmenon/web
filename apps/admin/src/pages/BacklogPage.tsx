@@ -47,7 +47,7 @@ const VIEW_OPTIONS = [
 ] as const;
 
 const INTAKE_STATES = ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'];
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 10;
 
 function DependencyBadges({
   identifier,
