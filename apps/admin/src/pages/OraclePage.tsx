@@ -10,7 +10,16 @@ import {
   Target,
   Trash2,
 } from 'lucide-react';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Tabs,
+  type Tone,
+} from '../components/ui';
 import FocusManagement from '../components/FocusManagement';
 import { createStory } from '../lib/helios';
 import {
@@ -85,6 +94,9 @@ export default function OraclePage() {
   const [askingQuestion, setAskingQuestion] = useState(false);
   const [answeringId, setAnsweringId] = useState<string | null>(null);
   const [digesting, setDigesting] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'ask' | 'knowledge' | 'decisions'>(
+    'overview'
+  );
 
   const refresh = async () => {
     setGuidelines(await listGuidelines());
@@ -354,516 +366,552 @@ export default function OraclePage() {
 
       {error && <ErrorNote>{error}</ErrorNote>}
 
-      <div className="mt-6 space-y-6">
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <Brain aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Focus</h3>
-          </div>
+      <Tabs
+        aria-label="Business Oracle sections"
+        options={[
+          { value: 'overview', label: 'Overview' },
+          { value: 'ask', label: 'Ask' },
+          { value: 'knowledge', label: 'Knowledge' },
+          { value: 'decisions', label: 'Decisions' },
+        ]}
+        value={activeTab}
+        onValueChange={setActiveTab}
+        grow
+        className="mt-6 w-full"
+      />
 
-          {focus && (
-            <>
-              <p className="mt-4 whitespace-pre-wrap break-words font-semibold">{focus.focus}</p>
+      <div className="mt-4 space-y-4">
+        {activeTab === 'overview' && (
+          <>
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Brain aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Focus</h3>
+              </div>
 
-              {focus.top_guidelines.length === 0 && focus.recent_decisions.length === 0 ? (
-                <div className="mt-4">
-                  <EmptyNote>No focus details yet.</EmptyNote>
-                </div>
-              ) : (
-                <div className="mt-4 space-y-2 text-sm text-muted">
-                  {focus.top_guidelines.map((guideline) => (
-                    <p key={guideline.id}>
-                      [{guideline.category}] {guideline.title}
-                    </p>
-                  ))}
-                  {focus.recent_decisions.map((item) => (
-                    <p key={item.id}>
-                      Q: {item.question} — Decision: {item.decision}
-                    </p>
-                  ))}
-                </div>
+              {focus && (
+                <>
+                  <p className="mt-4 whitespace-pre-wrap break-words font-semibold">
+                    {focus.focus}
+                  </p>
+
+                  {focus.top_guidelines.length === 0 && focus.recent_decisions.length === 0 ? (
+                    <div className="mt-4">
+                      <EmptyNote>No focus details yet.</EmptyNote>
+                    </div>
+                  ) : (
+                    <div className="mt-4 space-y-2 text-sm text-muted">
+                      {focus.top_guidelines.map((guideline) => (
+                        <p key={guideline.id}>
+                          [{guideline.category}] {guideline.title}
+                        </p>
+                      ))}
+                      {focus.recent_decisions.map((item) => (
+                        <p key={item.id}>
+                          Q: {item.question} — Decision: {item.decision}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </Card>
+            </Card>
 
-        <FocusManagement />
+            <FocusManagement />
 
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <Target aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Focus & Defocus</h3>
-          </div>
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Target aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Focus & Defocus</h3>
+              </div>
 
-          <p className="mt-2 text-sm text-muted">
-            Tell the Oracle which story or feature to focus on next, or which to deprioritize.
-          </p>
-
-          <form
-            className="mt-4 flex flex-col gap-3 sm:flex-row"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submitFocus();
-            }}
-          >
-            <input
-              value={focusMessage}
-              onChange={(event) => setFocusMessage(event.target.value)}
-              placeholder='e.g. "focus on COM-608" or "defocus the PWA"'
-              aria-label="Focus instruction"
-              className={inputClass}
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              className="shrink-0"
-              disabled={sendingFocus || !focusMessage.trim()}
-            >
-              {sendingFocus ? 'Updating…' : 'Set focus'}
-            </Button>
-          </form>
-
-          {focusResult && focusResult.action === 'clarify' && (
-            <div className="mt-5 space-y-3">
-              <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
-                <span className="font-semibold">The Oracle needs clarification:</span>{' '}
-                {focusResult.clarifying_question}
+              <p className="mt-2 text-sm text-muted">
+                Tell the Oracle which story or feature to focus on next, or which to deprioritize.
               </p>
+
               <form
-                className="space-y-3"
+                className="mt-4 flex flex-col gap-3 sm:flex-row"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void submitFocusClarification();
+                  void submitFocus();
                 }}
               >
-                <textarea
-                  value={focusClarification}
-                  onChange={(event) => setFocusClarification(event.target.value)}
-                  placeholder="Explain in simple text…"
-                  aria-label="Focus clarification"
-                  rows={3}
+                <input
+                  value={focusMessage}
+                  onChange={(event) => setFocusMessage(event.target.value)}
+                  placeholder='e.g. "focus on COM-608" or "defocus the PWA"'
+                  aria-label="Focus instruction"
                   className={inputClass}
                 />
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={sendingFocus || !focusClarification.trim()}
+                  className="shrink-0"
+                  disabled={sendingFocus || !focusMessage.trim()}
                 >
-                  {sendingFocus ? 'Updating…' : 'Answer'}
+                  {sendingFocus ? 'Updating…' : 'Set focus'}
                 </Button>
               </form>
-            </div>
-          )}
 
-          {focusResult && focusResult.action !== 'clarify' && (
-            <p className="mt-5 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-              {focusResult.action === 'focus'
-                ? `Focused on ${focusResult.target}`
-                : `Defocused ${focusResult.target}`}
-            </p>
-          )}
-
-          {focusedTargets.length === 0 && defocusedTargets.length === 0 && !focusResult ? (
-            <div className="mt-5">
-              <EmptyNote>No focus targets yet.</EmptyNote>
-            </div>
-          ) : (
-            <div className="mt-5 space-y-3 text-sm text-muted">
-              <div>
-                <p className="mb-2">Focused</p>
-                <div className="flex flex-wrap gap-2">
-                  {focusedTargets.map((target) => (
-                    <Badge key={target}>{target}</Badge>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2">Defocused</p>
-                <div className="flex flex-wrap gap-2">
-                  {defocusedTargets.map((target) => (
-                    <Badge key={target}>{target}</Badge>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </Card>
-
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <Sparkles aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Ask the Oracle</h3>
-          </div>
-
-          <form
-            className="mt-4 space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void ask();
-            }}
-          >
-            <textarea
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              placeholder="What business decision should the Oracle help with?"
-              aria-label="Oracle question"
-              rows={4}
-              className={inputClass}
-            />
-            <Button type="submit" variant="primary" disabled={loadingQuestion || !question.trim()}>
-              <Sparkles aria-hidden className="h-4 w-4" />
-              {loadingQuestion ? 'Thinking…' : 'Ask Oracle'}
-            </Button>
-          </form>
-
-          {decision && (
-            <div className="mt-5 border-t border-border pt-5">
-              {decision.clarifying_question ? (
-                <div className="space-y-3">
+              {focusResult && focusResult.action === 'clarify' && (
+                <div className="mt-5 space-y-3">
                   <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
                     <span className="font-semibold">The Oracle needs clarification:</span>{' '}
-                    {decision.clarifying_question}
+                    {focusResult.clarifying_question}
                   </p>
                   <form
                     className="space-y-3"
                     onSubmit={(event) => {
                       event.preventDefault();
-                      void submitClarification();
+                      void submitFocusClarification();
                     }}
                   >
                     <textarea
-                      value={clarification}
-                      onChange={(event) => setClarification(event.target.value)}
+                      value={focusClarification}
+                      onChange={(event) => setFocusClarification(event.target.value)}
                       placeholder="Explain in simple text…"
-                      aria-label="Clarification"
+                      aria-label="Focus clarification"
                       rows={3}
                       className={inputClass}
                     />
                     <Button
                       type="submit"
                       variant="primary"
-                      disabled={loadingQuestion || !clarification.trim()}
+                      disabled={sendingFocus || !focusClarification.trim()}
                     >
-                      <Sparkles aria-hidden className="h-4 w-4" />
-                      {loadingQuestion ? 'Thinking…' : 'Answer'}
+                      {sendingFocus ? 'Updating…' : 'Answer'}
                     </Button>
                   </form>
                 </div>
-              ) : (
-                <>
-                  <p className="text-sm font-semibold">{decision.decision}</p>
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
-                    {decision.rationale}
-                  </p>
-                </>
               )}
-              {decision.guidelines_used.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {decision.guidelines_used.map((id) => (
-                    <Badge key={id}>{id}</Badge>
+
+              {focusResult && focusResult.action !== 'clarify' && (
+                <p className="mt-5 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+                  {focusResult.action === 'focus'
+                    ? `Focused on ${focusResult.target}`
+                    : `Defocused ${focusResult.target}`}
+                </p>
+              )}
+
+              {focusedTargets.length === 0 && defocusedTargets.length === 0 && !focusResult ? (
+                <div className="mt-5">
+                  <EmptyNote>No focus targets yet.</EmptyNote>
+                </div>
+              ) : (
+                <div className="mt-5 space-y-3 text-sm text-muted">
+                  <div>
+                    <p className="mb-2">Focused</p>
+                    <div className="flex flex-wrap gap-2">
+                      {focusedTargets.map((target) => (
+                        <Badge key={target}>{target}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="mb-2">Defocused</p>
+                    <div className="flex flex-wrap gap-2">
+                      {defocusedTargets.map((target) => (
+                        <Badge key={target}>{target}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </>
+        )}
+
+        {activeTab === 'ask' && (
+          <>
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Sparkles aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Ask the Oracle</h3>
+              </div>
+
+              <form
+                className="mt-4 space-y-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void ask();
+                }}
+              >
+                <textarea
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  placeholder="What business decision should the Oracle help with?"
+                  aria-label="Oracle question"
+                  rows={4}
+                  className={inputClass}
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={loadingQuestion || !question.trim()}
+                >
+                  <Sparkles aria-hidden className="h-4 w-4" />
+                  {loadingQuestion ? 'Thinking…' : 'Ask Oracle'}
+                </Button>
+              </form>
+
+              {decision && (
+                <div className="mt-5 border-t border-border pt-5">
+                  {decision.clarifying_question ? (
+                    <div className="space-y-3">
+                      <p className="rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-sm text-accent">
+                        <span className="font-semibold">The Oracle needs clarification:</span>{' '}
+                        {decision.clarifying_question}
+                      </p>
+                      <form
+                        className="space-y-3"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void submitClarification();
+                        }}
+                      >
+                        <textarea
+                          value={clarification}
+                          onChange={(event) => setClarification(event.target.value)}
+                          placeholder="Explain in simple text…"
+                          aria-label="Clarification"
+                          rows={3}
+                          className={inputClass}
+                        />
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          disabled={loadingQuestion || !clarification.trim()}
+                        >
+                          <Sparkles aria-hidden className="h-4 w-4" />
+                          {loadingQuestion ? 'Thinking…' : 'Answer'}
+                        </Button>
+                      </form>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold">{decision.decision}</p>
+                      <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
+                        {decision.rationale}
+                      </p>
+                    </>
+                  )}
+                  {decision.guidelines_used.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {decision.guidelines_used.map((id) => (
+                        <Badge key={id}>{id}</Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </Card>
+          </>
+        )}
+
+        {activeTab === 'knowledge' && (
+          <>
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Inbox aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Product Owner Q&A</h3>
+              </div>
+
+              <div className="mt-4">
+                <Button variant="primary" onClick={() => void runDigest()} disabled={digesting}>
+                  <RefreshCw aria-hidden className="h-4 w-4" />
+                  {digesting ? 'Digesting…' : 'Digest knowledge'}
+                </Button>
+                {digest &&
+                  (digest.updated ? (
+                    <p className="mt-3 whitespace-pre-wrap break-words text-sm">{digest.summary}</p>
+                  ) : (
+                    <div className="mt-3">
+                      <EmptyNote>{digest.summary}</EmptyNote>
+                    </div>
+                  ))}
+              </div>
+
+              <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={submitQuestion}>
+                <input
+                  value={newQuestion}
+                  onChange={(event) => setNewQuestion(event.target.value)}
+                  placeholder="Ask the product owner a question…"
+                  aria-label="Ask the product owner"
+                  className={inputClass}
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="shrink-0"
+                  disabled={askingQuestion || !newQuestion.trim()}
+                >
+                  {askingQuestion ? 'Asking…' : 'Ask'}
+                </Button>
+              </form>
+
+              {pendingQuestions.length > 0 && (
+                <div className="mt-5 space-y-3">
+                  <p className="text-sm font-semibold">Pending questions</p>
+                  {pendingQuestions.map((question) => (
+                    <div key={question.id} className="rounded-lg border border-border p-3">
+                      <p className="text-sm">{question.question}</p>
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                        <textarea
+                          value={answerDrafts[question.id] ?? ''}
+                          onChange={(event) =>
+                            setAnswerDrafts((drafts) => ({
+                              ...drafts,
+                              [question.id]: event.target.value,
+                            }))
+                          }
+                          placeholder="Answer the question…"
+                          aria-label={`Answer: ${question.question}`}
+                          rows={2}
+                          className={inputClass}
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={
+                            answeringId === question.id || !(answerDrafts[question.id] ?? '').trim()
+                          }
+                          onClick={() => void submitAnswer(question.id)}
+                        >
+                          {answeringId === question.id ? 'Answering…' : 'Answer'}
+                        </Button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
-            </div>
-          )}
-        </Card>
 
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <Inbox aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Product Owner Q&A</h3>
-          </div>
-
-          <div className="mt-4">
-            <Button variant="primary" onClick={() => void runDigest()} disabled={digesting}>
-              <RefreshCw aria-hidden className="h-4 w-4" />
-              {digesting ? 'Digesting…' : 'Digest knowledge'}
-            </Button>
-            {digest &&
-              (digest.updated ? (
-                <p className="mt-3 whitespace-pre-wrap break-words text-sm">{digest.summary}</p>
-              ) : (
-                <div className="mt-3">
-                  <EmptyNote>{digest.summary}</EmptyNote>
-                </div>
-              ))}
-          </div>
-
-          <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={submitQuestion}>
-            <input
-              value={newQuestion}
-              onChange={(event) => setNewQuestion(event.target.value)}
-              placeholder="Ask the product owner a question…"
-              aria-label="Ask the product owner"
-              className={inputClass}
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              className="shrink-0"
-              disabled={askingQuestion || !newQuestion.trim()}
-            >
-              {askingQuestion ? 'Asking…' : 'Ask'}
-            </Button>
-          </form>
-
-          {pendingQuestions.length > 0 && (
-            <div className="mt-5 space-y-3">
-              <p className="text-sm font-semibold">Pending questions</p>
-              {pendingQuestions.map((question) => (
-                <div key={question.id} className="rounded-lg border border-border p-3">
-                  <p className="text-sm">{question.question}</p>
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                    <textarea
-                      value={answerDrafts[question.id] ?? ''}
-                      onChange={(event) =>
-                        setAnswerDrafts((drafts) => ({
-                          ...drafts,
-                          [question.id]: event.target.value,
-                        }))
-                      }
-                      placeholder="Answer the question…"
-                      aria-label={`Answer: ${question.question}`}
-                      rows={2}
-                      className={inputClass}
-                    />
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={
-                        answeringId === question.id || !(answerDrafts[question.id] ?? '').trim()
-                      }
-                      onClick={() => void submitAnswer(question.id)}
-                    >
-                      {answeringId === question.id ? 'Answering…' : 'Answer'}
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {answeredQuestions.length > 0 && (
-            <div className="mt-5 space-y-2 text-sm text-muted">
-              <p className="font-semibold text-foreground">Answered</p>
-              {answeredQuestions.map((question) => (
-                <p key={question.id}>
-                  Q: {question.question} — A: {question.answer}
-                </p>
-              ))}
-            </div>
-          )}
-
-          {knowledge && knowledge.content && (
-            <div className="mt-5 border-t border-border pt-4">
-              <p className="text-sm font-semibold">Knowledge</p>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted">
-                {knowledge.content}
-              </p>
-            </div>
-          )}
-        </Card>
-
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <Scale aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Guidelines</h3>
-          </div>
-
-          <form className="mt-4 space-y-3" onSubmit={(event) => void addGuideline(event)}>
-            <input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Title"
-              aria-label="Guideline title"
-              className={inputClass}
-            />
-            <textarea
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              placeholder="Guideline content"
-              aria-label="Guideline content"
-              rows={3}
-              className={inputClass}
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                placeholder="Category"
-                aria-label="Guideline category"
-                className={inputClass}
-              />
-              <input
-                type="number"
-                value={priority}
-                onChange={(event) => setPriority(event.target.value)}
-                placeholder="Priority"
-                aria-label="Guideline priority"
-                className={inputClass}
-              />
-            </div>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={savingGuideline || !title.trim() || !content.trim()}
-            >
-              {savingGuideline ? 'Saving…' : 'Add guideline'}
-            </Button>
-          </form>
-
-          <div className="mt-5 space-y-3">
-            {guidelines.length === 0 ? (
-              <EmptyNote>No guidelines yet.</EmptyNote>
-            ) : (
-              guidelines.map((guideline) => (
-                <div
-                  key={guideline.id}
-                  className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium">{guideline.title}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {guideline.category || 'Uncategorized'} · Priority {guideline.priority}
+              {answeredQuestions.length > 0 && (
+                <div className="mt-5 space-y-2 text-sm text-muted">
+                  <p className="font-semibold text-foreground">Answered</p>
+                  {answeredQuestions.map((question) => (
+                    <p key={question.id}>
+                      Q: {question.question} — A: {question.answer}
                     </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void removeGuideline(guideline.id)}
-                    aria-label={`Delete ${guideline.title}`}
-                    className="shrink-0 text-danger"
-                  >
-                    <Trash2 aria-hidden className="h-4 w-4" />
-                  </Button>
+                  ))}
                 </div>
-              ))
-            )}
-          </div>
-        </Card>
-
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <Lightbulb aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Self-improvement</h3>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button
-              variant="primary"
-              onClick={() => void suggestImprovements()}
-              disabled={proposingImprovements}
-            >
-              <Lightbulb aria-hidden className="h-4 w-4" />
-              {proposingImprovements ? 'Proposing…' : 'Propose improvements'}
-            </Button>
-            {suggestionNote && <span className="text-sm text-muted">{suggestionNote}</span>}
-          </div>
-
-          <div className="mt-5 space-y-3">
-            {proposals.length === 0 ? (
-              <EmptyNote>No proposals yet.</EmptyNote>
-            ) : (
-              <>
-                {pendingProposals.map((proposal) => (
-                  <div key={proposal.id} className="rounded-lg border border-border p-3">
-                    <p className="font-semibold">{proposal.title}</p>
-                    <p className="mt-1 text-sm text-muted">{proposal.content}</p>
-                    <p className="mt-2 text-xs text-muted">
-                      {proposal.category || 'Uncategorized'} · Priority {proposal.priority}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={processingProposal !== null}
-                        onClick={() => void reviewProposal(proposal.id, true)}
-                      >
-                        Approve
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={processingProposal !== null}
-                        onClick={() => void reviewProposal(proposal.id, false)}
-                      >
-                        Reject
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-
-                {processedProposals.length > 0 && (
-                  <div className="space-y-1 text-sm text-muted">
-                    {processedProposals.map((proposal) => (
-                      <p key={proposal.id}>
-                        {proposal.title} · {proposal.status}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </Card>
-
-        <Card as="section">
-          <div className="flex items-center gap-2">
-            <ListChecks aria-hidden className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold">Gap report</h3>
-          </div>
-
-          <div className="mt-4">
-            <Button
-              variant="primary"
-              onClick={() => void generateGapReport()}
-              disabled={generatingGapReport}
-            >
-              <ListChecks aria-hidden className="h-4 w-4" />
-              {generatingGapReport ? 'Generating…' : 'Generate report'}
-            </Button>
-          </div>
-
-          {gapReport && (
-            <div className="mt-5 space-y-3">
-              {gapReport.gaps.length === 0 ? (
-                <EmptyNote>No gaps identified</EmptyNote>
-              ) : (
-                gapReport.gaps.map((gap, index) => (
-                  <div
-                    key={`${gap.title}-${index}`}
-                    className="rounded-lg border border-border p-3"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold">{gap.title}</p>
-                      <Badge tone={severityTone[gap.severity.toLowerCase()] ?? 'neutral'}>
-                        {gap.severity}
-                      </Badge>
-                      <span className="text-xs text-muted">Priority {gap.priority}</span>
-                    </div>
-                    <p className="mt-1 text-sm text-muted">{gap.description}</p>
-                    <div className="mt-3">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={sharingGap !== null}
-                        onClick={() =>
-                          void shareGap(index, gap.title, gap.description, gap.priority)
-                        }
-                      >
-                        {sharingGap === index
-                          ? 'Sharing…'
-                          : sharedGap === index
-                            ? 'Shared ✓'
-                            : 'Share to PM'}
-                      </Button>
-                    </div>
-                  </div>
-                ))
               )}
-            </div>
-          )}
-        </Card>
+
+              {knowledge && knowledge.content && (
+                <div className="mt-5 border-t border-border pt-4">
+                  <p className="text-sm font-semibold">Knowledge</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted">
+                    {knowledge.content}
+                  </p>
+                </div>
+              )}
+            </Card>
+
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Scale aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Guidelines</h3>
+              </div>
+
+              <form className="mt-4 space-y-3" onSubmit={(event) => void addGuideline(event)}>
+                <input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder="Title"
+                  aria-label="Guideline title"
+                  className={inputClass}
+                />
+                <textarea
+                  value={content}
+                  onChange={(event) => setContent(event.target.value)}
+                  placeholder="Guideline content"
+                  aria-label="Guideline content"
+                  rows={3}
+                  className={inputClass}
+                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                    placeholder="Category"
+                    aria-label="Guideline category"
+                    className={inputClass}
+                  />
+                  <input
+                    type="number"
+                    value={priority}
+                    onChange={(event) => setPriority(event.target.value)}
+                    placeholder="Priority"
+                    aria-label="Guideline priority"
+                    className={inputClass}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={savingGuideline || !title.trim() || !content.trim()}
+                >
+                  {savingGuideline ? 'Saving…' : 'Add guideline'}
+                </Button>
+              </form>
+
+              <div className="mt-5 space-y-3">
+                {guidelines.length === 0 ? (
+                  <EmptyNote>No guidelines yet.</EmptyNote>
+                ) : (
+                  guidelines.map((guideline) => (
+                    <div
+                      key={guideline.id}
+                      className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium">{guideline.title}</p>
+                        <p className="mt-1 text-sm text-muted">
+                          {guideline.category || 'Uncategorized'} · Priority {guideline.priority}
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void removeGuideline(guideline.id)}
+                        aria-label={`Delete ${guideline.title}`}
+                        className="shrink-0 text-danger"
+                      >
+                        <Trash2 aria-hidden className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+          </>
+        )}
+
+        {activeTab === 'decisions' && (
+          <>
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Lightbulb aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Self-improvement</h3>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button
+                  variant="primary"
+                  onClick={() => void suggestImprovements()}
+                  disabled={proposingImprovements}
+                >
+                  <Lightbulb aria-hidden className="h-4 w-4" />
+                  {proposingImprovements ? 'Proposing…' : 'Propose improvements'}
+                </Button>
+                {suggestionNote && <span className="text-sm text-muted">{suggestionNote}</span>}
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {proposals.length === 0 ? (
+                  <EmptyNote>No proposals yet.</EmptyNote>
+                ) : (
+                  <>
+                    {pendingProposals.map((proposal) => (
+                      <div key={proposal.id} className="rounded-lg border border-border p-3">
+                        <p className="font-semibold">{proposal.title}</p>
+                        <p className="mt-1 text-sm text-muted">{proposal.content}</p>
+                        <p className="mt-2 text-xs text-muted">
+                          {proposal.category || 'Uncategorized'} · Priority {proposal.priority}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={processingProposal !== null}
+                            onClick={() => void reviewProposal(proposal.id, true)}
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={processingProposal !== null}
+                            onClick={() => void reviewProposal(proposal.id, false)}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+
+                    {processedProposals.length > 0 && (
+                      <div className="space-y-1 text-sm text-muted">
+                        {processedProposals.map((proposal) => (
+                          <p key={proposal.id}>
+                            {proposal.title} · {proposal.status}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </Card>
+
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <ListChecks aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Gap report</h3>
+              </div>
+
+              <div className="mt-4">
+                <Button
+                  variant="primary"
+                  onClick={() => void generateGapReport()}
+                  disabled={generatingGapReport}
+                >
+                  <ListChecks aria-hidden className="h-4 w-4" />
+                  {generatingGapReport ? 'Generating…' : 'Generate report'}
+                </Button>
+              </div>
+
+              {gapReport && (
+                <div className="mt-5 space-y-3">
+                  {gapReport.gaps.length === 0 ? (
+                    <EmptyNote>No gaps identified</EmptyNote>
+                  ) : (
+                    gapReport.gaps.map((gap, index) => (
+                      <div
+                        key={`${gap.title}-${index}`}
+                        className="rounded-lg border border-border p-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">{gap.title}</p>
+                          <Badge tone={severityTone[gap.severity.toLowerCase()] ?? 'neutral'}>
+                            {gap.severity}
+                          </Badge>
+                          <span className="text-xs text-muted">Priority {gap.priority}</span>
+                        </div>
+                        <p className="mt-1 text-sm text-muted">{gap.description}</p>
+                        <div className="mt-3">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={sharingGap !== null}
+                            onClick={() =>
+                              void shareGap(index, gap.title, gap.description, gap.priority)
+                            }
+                          >
+                            {sharingGap === index
+                              ? 'Sharing…'
+                              : sharedGap === index
+                                ? 'Shared ✓'
+                                : 'Share to PM'}
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </Card>
+          </>
+        )}
       </div>
     </div>
   );
