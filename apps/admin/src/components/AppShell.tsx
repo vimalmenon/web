@@ -38,13 +38,13 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 
 const nav: (NavLink | NavGroup)[] = [
   { text: 'Overview', to: '/', icon: Home },
-  { text: 'Pipeline', to: '/leads', icon: Target },
+  { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
   { text: 'Notifications', to: '/notifications', icon: BellRing },
   {
     text: 'Teams',
     icon: Building2,
     children: [
-      { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
+      { text: 'Marketing', to: '/leads', icon: Target },
       { text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
       { text: 'Oracle', to: '/oracle', icon: Sparkles },
       { text: 'UX Designer', to: '/screenshots', icon: PenTool },
