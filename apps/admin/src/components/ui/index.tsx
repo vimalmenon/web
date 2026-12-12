@@ -4,9 +4,9 @@ export { PONav } from './PONav';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';
 export type { StorySpecValues } from './StorySpecs';
-export { SuggestionTextarea } from './SuggestionTextarea';
 export { TabLinks, Tabs } from './Tabs';
 export type { TabLinkOption, TabOption } from './Tabs';
+export { Textarea } from './Textarea';
 
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
