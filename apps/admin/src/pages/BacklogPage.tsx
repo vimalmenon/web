@@ -447,7 +447,7 @@ export default function BacklogPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:col-span-2 lg:basis-full">
               Status actions
             </p>
-            <div className="flex items-center justify-between gap-2 sm:col-span-2 lg:justify-start">
+            <div className="flex items-center gap-2 sm:col-span-2 lg:justify-start">
               <label
                 htmlFor={`priority-${item.identifier}`}
                 className="text-xs font-medium text-muted"
@@ -496,7 +496,7 @@ export default function BacklogPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full"
+                className="w-full sm:col-span-1 sm:w-auto"
                 onClick={() => void onTransition(item.identifier, 'Ready')}
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
@@ -507,7 +507,7 @@ export default function BacklogPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full"
+                className="w-full sm:w-auto"
                 onClick={() => void onTransition(item.identifier, 'Pending')}
                 disabled={retiring === item.identifier || enhancing === item.identifier}
               >
@@ -536,7 +536,7 @@ export default function BacklogPage() {
             </Button>
           </div>
         )}
-        <div className="grid gap-2 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
+        <div className="grid gap-3 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:col-span-2">
             {!done ? 'Enhance and lifecycle' : 'Lifecycle'}
           </p>
