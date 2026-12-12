@@ -410,35 +410,43 @@ export default function BacklogPage() {
           item.created_at ||
           dates.get(item.identifier)?.started_at ||
           dates.get(item.identifier)?.completed_at) && (
-          <div className="flex flex-wrap gap-2 text-[11px] text-muted">
-            {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
-            {item.created_at && (
-              <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
-            )}
-            {dates.get(item.identifier)?.started_at && (
-              <MetaPill>
-                Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
-              </MetaPill>
-            )}
-            {dates.get(item.identifier)?.completed_at && (
-              <MetaPill>
-                Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
-              </MetaPill>
-            )}
-            {item.url && (
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full bg-primary/10 px-2 py-1 font-medium text-primary hover:bg-primary/15"
-              >
-                Open story
-              </a>
-            )}
+          <div className="rounded-card border border-border bg-surface p-3 sm:p-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Story details
+            </p>
+            <div className="grid gap-2 text-[11px] text-muted sm:grid-cols-2">
+              {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
+              {item.created_at && (
+                <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
+              )}
+              {dates.get(item.identifier)?.started_at && (
+                <MetaPill>
+                  Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
+                </MetaPill>
+              )}
+              {dates.get(item.identifier)?.completed_at && (
+                <MetaPill>
+                  Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
+                </MetaPill>
+              )}
+              {item.url && (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-primary/10 px-2 py-1 text-center font-medium text-primary hover:bg-primary/15"
+                >
+                  Open story
+                </a>
+              )}
+            </div>
           </div>
         )}
         {!done && (
           <div className="grid gap-2 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4 lg:flex lg:flex-wrap lg:items-center">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:col-span-2 lg:basis-full">
+              Status actions
+            </p>
             <div className="flex items-center justify-between gap-2 sm:col-span-2 lg:justify-start">
               <label
                 htmlFor={`priority-${item.identifier}`}
@@ -529,6 +537,9 @@ export default function BacklogPage() {
           </div>
         )}
         <div className="grid gap-2 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:col-span-2">
+            {!done ? 'Enhance and lifecycle' : 'Lifecycle'}
+          </p>
           {!done && (
             <>
               <ClearableInput
