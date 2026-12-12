@@ -46,6 +46,18 @@ const todoStory = (identifier: string): BacklogItem => ({
   labels: [],
 });
 
+const story = (identifier: string, state: string, title: string): BacklogItem => ({
+  identifier,
+  title,
+  state,
+  priority: 3,
+  assignee: null,
+  parent: null,
+  description: '',
+  url: '',
+  labels: [],
+});
+
 function makeCtx(
   overrides: {
     backlog?: BacklogItem[];
@@ -77,6 +89,14 @@ function makeCtx(
     refreshBacklog: vi.fn(),
     loadDependencies: vi.fn(),
   };
+}
+
+function renderPage() {
+  render(
+    <MemoryRouter>
+      <BacklogPage />
+    </MemoryRouter>
+  );
 }
 
 beforeAll(() => {
@@ -159,5 +179,182 @@ describe('BacklogPage todo flow', () => {
     );
 
     expect(screen.queryByRole('button', { name: /Pick this now/ })).toBeNull();
+  });
+});
+
+describe('BacklogPage filters', () => {
+  it('active filter hides Done and Canceled', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'active',
+      backlog: [
+        story('COM-ACTIVE', 'Todo', 'Todo one'),
+        story('COM-DONE', 'Done', 'Done one'),
+        story('COM-CANCELED', 'Canceled', 'Canceled one'),
+      ],
+    });
+
+    renderPage();
+
+    expect(screen.getByText(/Todo one/)).toBeTruthy();
+    expect(screen.queryByText(/Done one/)).toBeNull();
+    expect(screen.queryByText(/Canceled one/)).toBeNull();
+  });
+
+  it('done filter shows only Done/Canceled', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'done',
+      backlog: [
+        story('COM-TODO', 'Todo', 'Todo one'),
+        story('COM-DONE', 'Done', 'Done one'),
+        story('COM-CANCELED', 'Canceled', 'Canceled one'),
+      ],
+    });
+
+    renderPage();
+
+    expect(screen.getByText(/Done one/)).toBeTruthy();
+    expect(screen.getByText(/Canceled one/)).toBeTruthy();
+    expect(screen.queryByText(/Todo one/)).toBeNull();
+  });
+
+  it('inprogress filter shows only In Progress', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'inprogress',
+      backlog: [
+        story('COM-INPROG', 'In Progress', 'InProg one'),
+        story('COM-TODO', 'Todo', 'Todo one'),
+      ],
+    });
+
+    renderPage();
+
+    expect(screen.getByText(/InProg one/)).toBeTruthy();
+    expect(screen.queryByText(/Todo one/)).toBeNull();
+  });
+
+  it('all filter shows every state', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        story('COM-TODO', 'Todo', 'All Todo one'),
+        story('COM-BACKLOG', 'Backlog', 'All Backlog one'),
+        story('COM-DONE', 'Done', 'All Done one'),
+      ],
+    });
+
+    renderPage();
+
+    expect(screen.getByText(/All Todo one/)).toBeTruthy();
+    expect(screen.getByText(/All Backlog one/)).toBeTruthy();
+    expect(screen.getByText(/All Done one/)).toBeTruthy();
+  });
+});
+
+describe('BacklogPage action gating', () => {
+  it('Pick this now visible for Backlog, Todo, Pending, Ready', () => {
+    for (const [index, state] of ['Backlog', 'Todo', 'Pending', 'Ready'].entries()) {
+      const identifier = `COM-P${index}`;
+      ctx.current = makeCtx({
+        backlog: [story(identifier, state, 'Story one')],
+        expandedId: identifier,
+      });
+
+      renderPage();
+
+      expect(screen.getAllByRole('button', { name: /Pick this now/i }).length).toBeGreaterThan(0);
+      cleanup();
+    }
+  });
+
+  it('Pick this now hidden for Blocked', () => {
+    ctx.current = makeCtx({
+      backlog: [story('COM-B1', 'Blocked', 'Blocked story')],
+      expandedId: 'COM-B1',
+    });
+
+    renderPage();
+
+    expect(screen.queryAllByRole('button', { name: /Pick this now/i }).length).toBe(0);
+    expect(screen.getAllByRole('button', { name: /Unblock/i }).length).toBeGreaterThan(0);
+  });
+
+  it('Mark ready visible for Backlog/Todo/Pending but not Ready or In Progress', () => {
+    for (const [index, state] of ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress'].entries()) {
+      const identifier = `COM-R${index}`;
+      ctx.current = makeCtx({
+        backlog: [story(identifier, state, 'Story one')],
+        expandedId: identifier,
+      });
+
+      renderPage();
+
+      if (['Backlog', 'Todo', 'Pending'].includes(state)) {
+        expect(screen.getAllByRole('button', { name: /Mark ready/i }).length).toBeGreaterThan(0);
+      } else {
+        expect(screen.queryAllByRole('button', { name: /Mark ready/i }).length).toBe(0);
+      }
+
+      cleanup();
+    }
+  });
+
+  it('Mark pending visible only for Backlog and Todo', () => {
+    for (const [index, state] of ['Backlog', 'Todo', 'Pending', 'Ready'].entries()) {
+      const identifier = `COM-PD${index}`;
+      ctx.current = makeCtx({
+        backlog: [story(identifier, state, 'Story one')],
+        expandedId: identifier,
+      });
+
+      renderPage();
+
+      if (['Backlog', 'Todo'].includes(state)) {
+        expect(screen.getAllByRole('button', { name: /Mark pending/i }).length).toBeGreaterThan(0);
+      } else {
+        expect(screen.queryAllByRole('button', { name: /Mark pending/i }).length).toBe(0);
+      }
+
+      cleanup();
+    }
+  });
+
+  it('Block visible for In Progress and Ready', () => {
+    for (const [index, state] of ['In Progress', 'Ready', 'Todo'].entries()) {
+      const identifier = `COM-BK${index}`;
+      ctx.current = makeCtx({
+        backlog: [story(identifier, state, 'Story one')],
+        expandedId: identifier,
+      });
+
+      renderPage();
+
+      if (['In Progress', 'Ready'].includes(state)) {
+        expect(screen.getAllByRole('button', { name: 'Block' }).length).toBeGreaterThan(0);
+      } else {
+        expect(screen.queryAllByRole('button', { name: 'Block' }).length).toBe(0);
+      }
+
+      cleanup();
+    }
+  });
+
+  it('Unblock visible only for Blocked', () => {
+    for (const [index, state] of ['Blocked', 'Todo'].entries()) {
+      const identifier = `COM-U${index + 1}`;
+      ctx.current = makeCtx({
+        backlog: [story(identifier, state, state === 'Blocked' ? 'Blocked story' : 'Todo story')],
+        expandedId: identifier,
+      });
+
+      renderPage();
+
+      if (state === 'Blocked') {
+        expect(screen.getAllByRole('button', { name: /Unblock/i }).length).toBeGreaterThan(0);
+      } else {
+        expect(screen.queryAllByRole('button', { name: /Unblock/i }).length).toBe(0);
+      }
+
+      cleanup();
+    }
   });
 });
