@@ -45,6 +45,12 @@ function formatValue(value: number, unit: string): string {
   return `${value.toFixed(2)} ${unit}`;
 }
 
+function TelemetryBadge({ state }: { state: 'fresh' | 'stale' | 'no_data' }) {
+  if (state === 'no_data') return <Badge tone="danger">no data</Badge>;
+  if (state === 'stale') return <Badge tone="warning">stale</Badge>;
+  return <Badge tone="success">live</Badge>;
+}
+
 function Sparkline({ series }: { series: MetricSeries }) {
   const { values } = series;
   if (values.length < 2) {
@@ -149,33 +155,45 @@ export default function MetricsDashboardPage() {
       {error && <p className="mt-4 text-sm text-danger">Could not load metrics.</p>}
 
       {data && (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {data.metrics.map((series) => {
-            const last = series.values[series.values.length - 1];
-            const f = last ? freshness(last.ts * 1000) : null;
+        <>
+          {data.telemetry && (
+            <div className="mt-4 flex items-center gap-2 text-sm">
+              <TelemetryBadge state={data.telemetry.state} />
+              <span className="text-muted">
+                {data.telemetry.state === 'no_data'
+                  ? 'No telemetry received — collectors may be down.'
+                  : data.telemetry.state === 'stale'
+                    ? 'Telemetry is stale — latest sample is older than expected.'
+                    : 'Telemetry is live.'}
+              </span>
+            </div>
+          )}
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {data.metrics.map((series) => {
+              const last = series.values[series.values.length - 1];
+              const f = last ? freshness(last.ts * 1000) : null;
 
-            return (
-              <div key={series.key} className="rounded-card border border-border bg-surface p-4">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="text-sm font-semibold">{series.label}</h3>
-                  <span className="font-mono text-sm text-primary">{current(series)}</span>
+              return (
+                <div key={series.key} className="rounded-card border border-border bg-surface p-4">
+                  <div className="flex items-baseline justify-between">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-semibold">{series.label}</h3>
+                      <TelemetryBadge state={series.state ?? 'fresh'} />
+                    </div>
+                    <span className="font-mono text-sm text-primary">{current(series)}</span>
+                  </div>
+                  <div className="mt-3">
+                    <Sparkline series={series} />
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted">
+                    {series.point_count ?? series.values.length} points · {series.unit}
+                    {f && <> · updated {f.label}</>}
+                  </p>
                 </div>
-                <div className="mt-3">
-                  <Sparkline series={series} />
-                </div>
-                <p className="mt-1 text-[11px] text-muted">
-                  {series.values.length} points · {series.unit}
-                  {f && (
-                    <>
-                      {' · '}updated {f.label}
-                      {f.stale && <Badge tone="warning">stale</Badge>}
-                    </>
-                  )}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );
