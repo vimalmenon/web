@@ -1636,3 +1636,29 @@ export async function listDecompositionReports(): Promise<DecompositionReport[]>
   if (!resp.ok) throw new Error(`Decomposition report listing failed: ${resp.status}`);
   return ((await resp.json()) as { items: DecompositionReport[] }).items;
 }
+
+/** Create a story from a decomposition candidate. */
+export async function acceptDecompositionCandidate(
+  reportId: string,
+  candidateIndex: number
+): Promise<{
+  identifier: string | null;
+  url: string | null;
+  report_id: string;
+  candidate_index: number;
+}> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/code/decomposition/${encodeURIComponent(reportId)}/candidates/${candidateIndex}/accept`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Decomposition candidate accept failed: ${resp.status}`);
+  return (await resp.json()) as {
+    identifier: string | null;
+    url: string | null;
+    report_id: string;
+    candidate_index: number;
+  };
+}
