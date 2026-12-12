@@ -9,9 +9,9 @@ export const CHECK_SERVICE_INTERVAL = 10000; // 10 seconds
 export const ADMIN_EMAILS: string[] = ['vimal.webs@gmail.com'];
 
 /**
- * The AI team name shown as the nav group label. This is the interim
- * single-source constant for the nav; the canonical source of truth is the
- * `ai-team` wiki article (editable without a code change). TODO: read this
- * value from the wiki article at runtime instead of hardcoding the literal.
+ * Fallback AI team name for the nav group label. The canonical source of truth
+ * is the `ai-team` wiki article — AppShell reads the article title at runtime
+ * (see getWikiArticle('ai-team')) and uses this constant only as the fallback
+ * when the wiki is unavailable.
  */
 export const AI_TEAM_NAME = 'AI Team';
