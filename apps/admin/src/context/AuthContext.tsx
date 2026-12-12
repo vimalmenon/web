@@ -9,6 +9,7 @@ import {
   signOutFromCognito,
 } from '../auth/cognito';
 import { ADMIN_EMAILS } from '../constants';
+import { isMockMode } from '../lib/apiMode';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unconfigured' | 'error';
 
@@ -29,12 +30,19 @@ function getErrorMessage(error: unknown): string {
 
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [status, setStatus] = useState<AuthStatus>(
-    isCognitoConfigured ? 'loading' : 'unconfigured'
+    isMockMode() ? 'authenticated' : isCognitoConfigured ? 'loading' : 'unconfigured'
   );
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(isMockMode());
   const [error, setError] = useState<string | null>(null);
 
   const refreshSession = useCallback(async () => {
+    if (isMockMode()) {
+      setStatus('authenticated');
+      setIsAdmin(true);
+      setError(null);
+      return;
+    }
+
     if (!isCognitoConfigured) {
       setStatus('unconfigured');
       setIsAdmin(false);
