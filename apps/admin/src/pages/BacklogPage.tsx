@@ -716,8 +716,8 @@ export default function BacklogPage() {
           Backlog
         </h3>
 
-        <div className="mb-3 grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="grid gap-3 rounded-card border border-border bg-surface p-3 sm:grid-cols-2">
+        <div className="mb-3 rounded-card border border-border bg-surface p-3">
+          <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
             <div className="min-w-0">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                 Status
@@ -736,7 +736,7 @@ export default function BacklogPage() {
                   setBacklogFilter(value);
                   setPage(0);
                 }}
-                grow
+                gridMobile
                 className="w-full"
               />
             </div>
@@ -752,26 +752,26 @@ export default function BacklogPage() {
                   setPriorityFilter(value);
                   setPage(0);
                 }}
-                grow
+                gridMobile
                 className="w-full"
               />
             </div>
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:flex-col lg:items-stretch">
-            <p className="text-center text-xs text-muted sm:flex-1 lg:text-right">
-              {filteredBacklog.length} of {backlog.length} stories
-            </p>
-            <Tabs
-              aria-label="Backlog view"
-              options={VIEW_OPTIONS}
-              value={view}
-              onValueChange={(value) => {
-                setView(value);
-                setPage(0);
-              }}
-              grow
-              className="w-full sm:w-fit lg:w-fit"
-            />
+            <div className="flex flex-col gap-2 lg:items-stretch">
+              <p className="text-center text-xs font-medium text-muted lg:text-right">
+                {filteredBacklog.length} of {backlog.length}
+              </p>
+              <Tabs
+                aria-label="Backlog view"
+                options={VIEW_OPTIONS}
+                value={view}
+                onValueChange={(value) => {
+                  setView(value);
+                  setPage(0);
+                }}
+                grow
+                className="w-full lg:w-fit"
+              />
+            </div>
           </div>
         </div>
 
