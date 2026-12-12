@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { analyzeCode, listCodeAnalyses } from '../lib/helios';
-import type { CodeAnalysis } from '../lib/helios';
+import {
+  acceptCodeSuggestion,
+  analyzeCode,
+  dismissCodeSuggestion,
+  listCodeAnalyses,
+  listCodeSuggestions,
+  suggestCodeStories,
+} from '../lib/helios';
+import type { CodeAnalysis, CodeSuggestion } from '../lib/helios';
 import {
   Badge,
   Button,
@@ -37,8 +44,13 @@ function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
 
 export default function CodeAnalystPage() {
   const [analyses, setAnalyses] = useState<CodeAnalysis[] | null>(null);
+  const [suggestions, setSuggestions] = useState<CodeSuggestion[]>([]);
   const [error, setError] = useState(false);
+  const [suggestionsError, setSuggestionsError] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestionBusy, setSuggestionBusy] = useState<string | null>(null);
+  const [suggestionNote, setSuggestionNote] = useState<string | null>(null);
   const [risk, setRisk] = useState('all');
   const [inspected, setInspected] = useState('all');
   const [sort, setSort] = useState('identifier');
@@ -53,8 +65,18 @@ export default function CodeAnalystPage() {
     }
   };
 
+  const loadSuggestions = async () => {
+    setSuggestionsError(false);
+    try {
+      setSuggestions(await listCodeSuggestions());
+    } catch {
+      setSuggestionsError(true);
+    }
+  };
+
   useEffect(() => {
     void load();
+    void loadSuggestions();
   }, []);
 
   const filteredAnalyses = useMemo(() => {
@@ -100,6 +122,52 @@ export default function CodeAnalystPage() {
       setError(true);
     } finally {
       setBusy(null);
+    }
+  };
+
+  const runSuggestions = async () => {
+    if (suggesting) return;
+
+    setSuggesting(true);
+    setSuggestionsError(false);
+    setSuggestionNote(null);
+    try {
+      const next = await suggestCodeStories();
+      setSuggestions(next);
+      if (next.length === 0) setSuggestionNote('No new story suggestions found.');
+    } catch {
+      setSuggestionsError(true);
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  const acceptSuggestion = async (id: string) => {
+    setSuggestionBusy(id);
+    setSuggestionsError(false);
+    setSuggestionNote(null);
+    try {
+      const result = await acceptCodeSuggestion(id);
+      await loadSuggestions();
+      setSuggestionNote(`Created ${result.identifier}.`);
+    } catch {
+      setSuggestionsError(true);
+    } finally {
+      setSuggestionBusy(null);
+    }
+  };
+
+  const dismissSuggestion = async (id: string) => {
+    setSuggestionBusy(id);
+    setSuggestionsError(false);
+    setSuggestionNote(null);
+    try {
+      await dismissCodeSuggestion(id);
+      await loadSuggestions();
+    } catch {
+      setSuggestionsError(true);
+    } finally {
+      setSuggestionBusy(null);
     }
   };
 
@@ -185,6 +253,79 @@ export default function CodeAnalystPage() {
                 </div>
               </div>
             )}
+          </Card>
+
+          <Card className="mt-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="font-semibold">Suggested stories</h3>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Button
+                  className="w-full sm:w-auto"
+                  disabled={suggesting}
+                  onClick={() => void runSuggestions()}
+                >
+                  {suggesting ? 'Suggesting…' : 'Suggest stories'}
+                </Button>
+                <Button
+                  className="w-full sm:w-auto"
+                  variant="outline"
+                  disabled={suggestionBusy !== null}
+                  onClick={() => void loadSuggestions()}
+                >
+                  Refresh
+                </Button>
+              </div>
+            </div>
+
+            {suggestionNote && <p className="mt-3 text-sm text-muted">{suggestionNote}</p>}
+            {suggestionsError && (
+              <p className="mt-3 text-sm text-danger">Could not load story suggestions.</p>
+            )}
+
+            <div className="mt-4 space-y-3">
+              {suggestions.length === 0 && !suggesting ? (
+                <EmptyNote>No suggested stories yet.</EmptyNote>
+              ) : (
+                suggestions.map((suggestion) => (
+                  <div key={suggestion.id} className="rounded-lg border border-border p-3">
+                    <p className="break-words font-semibold">{suggestion.title}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1">
+                      <Badge tone={riskTone(suggestion.risk)}>{suggestion.risk} risk</Badge>
+                      <Badge>effort {suggestion.effort}</Badge>
+                      <Badge tone="info">{suggestion.affected_files.length} files</Badge>
+                    </div>
+                    <p className="mt-3 text-sm">{suggestion.rationale}</p>
+                    <div className="mt-2 space-y-1">
+                      {suggestion.affected_files.map((file) => (
+                        <p key={file} className="font-mono text-xs text-muted">
+                          {file}
+                        </p>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <Button
+                        className="w-full sm:w-auto"
+                        size="sm"
+                        variant="outline"
+                        disabled={suggestionBusy === suggestion.id}
+                        onClick={() => void acceptSuggestion(suggestion.id)}
+                      >
+                        Accept → create story
+                      </Button>
+                      <Button
+                        className="w-full sm:w-auto"
+                        size="sm"
+                        variant="outline"
+                        disabled={suggestionBusy === suggestion.id}
+                        onClick={() => void dismissSuggestion(suggestion.id)}
+                      >
+                        Dismiss
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </Card>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">

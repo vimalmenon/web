@@ -1042,6 +1042,78 @@ export async function analyzeCode(identifier: string): Promise<CodeAnalysis> {
   return (await resp.json()) as CodeAnalysis;
 }
 
+/** A story suggestion Apollo derives from real code analysis. */
+export interface CodeSuggestion {
+  id: string;
+  title: string;
+  description: string;
+  affected_files: string[];
+  risk: string;
+  effort: string;
+  rationale: string;
+  priority_suggestion: number;
+  status: string;
+  created_at: string;
+  created_identifier: string | null;
+}
+
+/** Ask Apollo to propose improvement stories (admin-gated POST /api/v1/code/suggest-stories). */
+export async function suggestCodeStories(
+  areas?: string[],
+  limit?: number
+): Promise<CodeSuggestion[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/suggest-stories`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ areas: areas ?? [], limit: limit ?? 5 }),
+  });
+  if (!resp.ok) throw new Error(`Code story suggestions failed: ${resp.status}`);
+  return ((await resp.json()) as { items: CodeSuggestion[] }).items;
+}
+
+/** Read pending Apollo story suggestions (admin-gated GET /api/v1/code/suggest-stories). */
+export async function listCodeSuggestions(): Promise<CodeSuggestion[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/suggest-stories`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Code story suggestions failed: ${resp.status}`);
+  return ((await resp.json()) as { items: CodeSuggestion[] }).items;
+}
+
+/** Accept an Apollo suggestion, creating a Linear story from it. */
+export async function acceptCodeSuggestion(
+  id: string
+): Promise<{ identifier: string; url: string | null; suggestion_id: string }> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/code/suggest-stories/${encodeURIComponent(id)}/accept`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Code story suggestion accept failed: ${resp.status}`);
+  return (await resp.json()) as {
+    identifier: string;
+    url: string | null;
+    suggestion_id: string;
+  };
+}
+
+/** Dismiss an Apollo suggestion without creating a story. */
+export async function dismissCodeSuggestion(
+  id: string
+): Promise<{ suggestion_id: string; status: string }> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/code/suggest-stories/${encodeURIComponent(id)}/dismiss`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Code story suggestion dismiss failed: ${resp.status}`);
+  return (await resp.json()) as { suggestion_id: string; status: string };
+}
+
 /** One dependency's reachability status, as reported by /api/v1/self-health. */
 export interface SelfHealthDependency {
   name: string;
