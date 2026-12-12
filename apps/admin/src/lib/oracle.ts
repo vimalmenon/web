@@ -282,3 +282,36 @@ export async function activateFocusArea(name: string): Promise<FocusAreas> {
   }
   return (await resp.json()) as FocusAreas;
 }
+
+/** The editable, versioned Oracle scope. */
+export interface OracleScope {
+  scope_text: string;
+  in_scope: string[];
+  out_of_scope: string[];
+  version: number;
+  updated_at: string | null;
+  updated_by: string;
+  history: Array<Record<string, unknown>>;
+}
+
+export async function getOracleScope(): Promise<OracleScope> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load Oracle scope: ${resp.status}`);
+  return (await resp.json()) as OracleScope;
+}
+
+export async function updateOracleScope(input: {
+  scope_text: string;
+  in_scope?: string[];
+  out_of_scope?: string[];
+}): Promise<OracleScope> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) throw new Error(`Failed to update Oracle scope: ${resp.status}`);
+  return (await resp.json()) as OracleScope;
+}
