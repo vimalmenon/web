@@ -32,6 +32,7 @@ import {
   IUseYouTubeHelper,
 } from './AdminContext';
 
+// Intentional fallback defaults; AdminContext.component.tsx overrides these with useState setters via Provider.
 export const AdminContextProvider = React.createContext<IAdminContext>({
   alert: null,
   channels: [],
