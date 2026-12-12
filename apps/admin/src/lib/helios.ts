@@ -1481,3 +1481,124 @@ export function getPageTitle(tab: ViewState['tab']): string {
   if (tab === 'messages' || tab === 'message-detail') return 'Inbox workspace';
   return 'Pipeline workspace';
 }
+
+export interface ServiceProposal {
+  id: string;
+  title: string;
+  target_service: string;
+  kind: string;
+  files: string[];
+  change_summary: string;
+  diff_sketch: string;
+  rationale: string;
+  risk: string;
+  effort: string;
+  test_plan: string;
+  status: string;
+  created_at: string;
+  created_identifier?: string | null;
+}
+
+export interface DecompositionCandidate {
+  name: string;
+  split_from: string;
+  why: string;
+  principle: string;
+  effort: string;
+  migration_sketch: string;
+  risk: string;
+}
+
+export interface DecompositionAntiPattern {
+  service: string;
+  issue: string;
+  recommendation: string;
+}
+
+export interface DecompositionReport {
+  id: string;
+  summary: string;
+  candidates: DecompositionCandidate[];
+  anti_patterns: DecompositionAntiPattern[];
+  status: string;
+  created_at: string;
+}
+
+/** Propose service changes for the requested service and focus. */
+export async function proposeServiceChanges(
+  service: string,
+  focus = ''
+): Promise<ServiceProposal[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/service-proposals`, {
+    method: 'POST',
+    headers: {
+      ...(await apiHeaders()),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ service, focus }),
+  });
+  if (!resp.ok) throw new Error(`Service proposal generation failed: ${resp.status}`);
+  return ((await resp.json()) as { items: ServiceProposal[] }).items;
+}
+
+/** List service change proposals. */
+export async function listServiceProposals(): Promise<ServiceProposal[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/service-proposals`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Service proposal listing failed: ${resp.status}`);
+  return ((await resp.json()) as { items: ServiceProposal[] }).items;
+}
+
+/** Accept a service change proposal. */
+export async function acceptServiceProposal(
+  id: string
+): Promise<{ identifier: string | null; url: string | null; proposal_id: string }> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/code/service-proposals/${encodeURIComponent(id)}/accept`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Service proposal accept failed: ${resp.status}`);
+  return (await resp.json()) as {
+    identifier: string | null;
+    url: string | null;
+    proposal_id: string;
+  };
+}
+
+/** Dismiss a service change proposal. */
+export async function dismissServiceProposal(
+  id: string
+): Promise<{ proposal_id: string; status: string }> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/code/service-proposals/${encodeURIComponent(id)}/dismiss`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Service proposal dismiss failed: ${resp.status}`);
+  return (await resp.json()) as { proposal_id: string; status: string };
+}
+
+/** Generate a decomposition report. */
+export async function generateDecomposition(): Promise<DecompositionReport> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/decomposition`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Decomposition generation failed: ${resp.status}`);
+  return (await resp.json()) as DecompositionReport;
+}
+
+/** List decomposition reports. */
+export async function listDecompositionReports(): Promise<DecompositionReport[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/decomposition`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Decomposition report listing failed: ${resp.status}`);
+  return ((await resp.json()) as { items: DecompositionReport[] }).items;
+}

@@ -20,6 +20,7 @@ import {
   Select,
   Skeleton,
 } from '../components/ui';
+import ServiceAdvisorPanel from '../components/ServiceAdvisorPanel';
 
 const backendStandards = [
   'pytest with bare asyncio.run() + unittest.mock',
@@ -383,6 +384,10 @@ export default function CodeAnalystPage() {
               )}
             </div>
           </Card>
+
+          <div className="mt-4">
+            <ServiceAdvisorPanel />
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Select
