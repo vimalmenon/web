@@ -2,8 +2,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
+import type { SelfHealth } from '../lib/helios';
 
-const healthMock = vi.hoisted(() => ({ current: null as any }));
+const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
 
 vi.mock('../hooks/useSelfHealth', () => ({
   useSelfHealth: () => ({
@@ -22,7 +23,7 @@ vi.mock('../lib/helios', () => ({
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
 }));
 
-const HEALTHY = {
+const HEALTHY: SelfHealth = {
   service: 'hestia',
   status: 'healthy',
   version: 'abc123',
@@ -59,7 +60,7 @@ const HEALTHY = {
   checked_at: new Date().toISOString(),
 };
 
-const DEP_DOWN_BUT_SERVICE_HEALTHY = {
+const DEP_DOWN_BUT_SERVICE_HEALTHY: SelfHealth = {
   ...HEALTHY,
   status: 'degraded',
   dependencies: [
