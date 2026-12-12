@@ -143,6 +143,16 @@ export function StorySpecs({
                 </label>
                 {copyButton}
               </div>
+              <div className="flex justify-end md:col-span-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAdditional(false)}
+                  className="w-full sm:w-auto"
+                >
+                  Hide optional details
+                </Button>
+              </div>
             </>
           )}
           <div className="flex justify-end md:col-span-2">
