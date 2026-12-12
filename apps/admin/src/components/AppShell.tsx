@@ -44,14 +44,14 @@ const nav: (NavLink | NavGroup)[] = [
     text: 'Teams',
     icon: Building2,
     children: [
-      { text: 'Marketing', to: '/leads', icon: Target },
-      { text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
       { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
       { text: 'Q&A', to: '/qa', icon: MessageCircle },
+      { text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
       { text: 'Oracle', to: '/oracle', icon: Sparkles },
       { text: 'UX Designer', to: '/screenshots', icon: PenTool },
-      { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
       { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
+      { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
+      { text: 'Marketing', to: '/leads', icon: Target },
     ],
   },
   {
