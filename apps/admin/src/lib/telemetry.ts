@@ -52,6 +52,7 @@ let flushPromise: Promise<void> | null = null;
 let flushedOnUnload = false;
 let errorTrackingInitialized = false;
 let pageViewTrackingInitialized = false;
+let interactionTrackingInitialized = false;
 let previousPath: string | null = null;
 
 function getSessionId(): string {
@@ -208,6 +209,95 @@ export function initPageViewTracking(): void {
     originalReplaceState(...args);
     emit();
   };
+}
+
+function getElementDescriptor(element: Element): string {
+  const attributes = ['aria-label', 'name', 'data-testid', 'id'];
+
+  for (const attribute of attributes) {
+    const value = element.getAttribute(attribute)?.trim();
+    if (value) return value;
+  }
+
+  const text = element.textContent?.trim();
+  return text ? text.slice(0, 60) : element.tagName.toLowerCase();
+}
+
+function getTabDescriptor(tab: Element): string {
+  const ariaLabel = tab.getAttribute('aria-label')?.trim();
+  if (ariaLabel) return ariaLabel;
+
+  const id = tab.getAttribute('id')?.trim();
+  if (id) return id;
+
+  const text = tab.textContent?.trim();
+  return text ? text.slice(0, 60) : tab.tagName.toLowerCase();
+}
+
+function isDisabled(element: Element): boolean {
+  return (
+    (element instanceof HTMLButtonElement && element.disabled) ||
+    (element instanceof HTMLInputElement && element.disabled) ||
+    element.getAttribute('aria-disabled') === 'true'
+  );
+}
+
+export function initInteractionTracking(): void {
+  if (interactionTrackingInitialized || typeof window === 'undefined') return;
+  interactionTrackingInitialized = true;
+
+  document.addEventListener(
+    'submit',
+    (event) => {
+      if (!(event.target instanceof HTMLFormElement)) return;
+
+      const form = event.target;
+      void trackActivity('interaction', {
+        element: `form:${getElementDescriptor(form)}`,
+        message: 'submit',
+        page: window.location.pathname,
+      }).catch(() => undefined);
+    },
+    true
+  );
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!(event.target instanceof Element)) return;
+
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) {
+        if (isDisabled(tab)) return;
+
+        void trackActivity('interaction', {
+          element: `tab:${getTabDescriptor(tab)}`,
+          message: 'tab_switch',
+          page: window.location.pathname,
+        }).catch(() => undefined);
+        return;
+      }
+
+      const control = event.target.closest('button, a[href], [role="button"]');
+      if (!control || isDisabled(control)) return;
+
+      if (
+        control instanceof HTMLInputElement ||
+        (control instanceof HTMLButtonElement &&
+          control.type === 'submit' &&
+          control.closest('form'))
+      ) {
+        return;
+      }
+
+      void trackActivity('interaction', {
+        element: `button:${getElementDescriptor(control)}`,
+        message: 'click',
+        page: window.location.pathname,
+      }).catch(() => undefined);
+    },
+    true
+  );
 }
 
 if (typeof window !== 'undefined') {
