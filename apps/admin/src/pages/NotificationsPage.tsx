@@ -182,6 +182,13 @@ export default function NotificationsPage() {
             <Badge tone={PERMISSION_TONE[permission]}>{permission}</Badge>
           </div>
 
+          {permission === 'unsupported' && (
+            <p className="text-sm text-muted">
+              Push notifications need the admin app installed to your Home Screen to work on this
+              device (iOS 16.4+).
+            </p>
+          )}
+
           <p className="text-sm text-muted">
             This device is {subscribed ? 'subscribed' : 'not subscribed'} to push notifications.
           </p>
