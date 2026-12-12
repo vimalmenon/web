@@ -5,6 +5,7 @@ import App from './App';
 import { configureCognito } from './auth/cognito';
 import { AuthProvider } from './context/AuthContext';
 import { isMockMode } from './lib/apiMode';
+import { initErrorTracking } from './lib/telemetry';
 import './index.css';
 import './sw';
 import '@fontsource/inter/300.css';
@@ -16,6 +17,8 @@ import '@fontsource/inter/700.css';
 configureCognito();
 
 async function bootstrap() {
+  initErrorTracking();
+
   if (isMockMode()) {
     const { worker } = await import('./mocks/browser');
     await worker.start({ onUnhandledRequest: 'bypass' });
