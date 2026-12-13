@@ -29,6 +29,7 @@ import {
   Tabs,
 } from '../components/ui';
 import type { StorySpecValues } from '../components/ui';
+import { computeDurations } from '../lib/formatDuration';
 import { DONE_STATES } from '../lib/po';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 
@@ -901,6 +902,8 @@ export default function BacklogPage() {
                                 priority={item.priority}
                                 labels={item.labels}
                                 createdAt={item.created_at}
+                                startedAt={item.started_at}
+                                completedAt={item.completed_at}
                               />
                             </button>
                             <DependencyBadges
@@ -925,10 +928,58 @@ export default function BacklogPage() {
             <div className="space-y-4">
               {groupedBacklog.map(([epic, stories]) => (
                 <section key={epic} className="rounded-card border border-border bg-surface p-3">
-                  <h4 className="mb-3 text-sm font-semibold text-foreground">
-                    <strong>{epic}</strong>{' '}
-                    <span className="font-normal text-muted">({stories.length})</span>
-                  </h4>
+                  <div className="mb-3 flex flex-col gap-2">
+                    <h4 className="text-sm font-semibold text-foreground">
+                      <strong className="break-words">{epic}</strong>{' '}
+                      <span className="font-normal text-muted">({stories.length})</span>
+                    </h4>
+                    {(() => {
+                      const epicItem = backlog.find((item) => item.identifier === epic);
+                      if (!epicItem) return null;
+                      const epicDurations = computeDurations(
+                        epicItem.created_at,
+                        epicItem.started_at,
+                        epicItem.completed_at
+                      );
+                      return (
+                        <div className="flex flex-wrap gap-x-3 gap-y-1">
+                          {epicItem.created_at && (
+                            <span className="text-[11px] text-muted">
+                              Created {new Date(epicItem.created_at).toLocaleString()}
+                            </span>
+                          )}
+                          {epicItem.started_at && (
+                            <span className="text-[11px] text-muted">
+                              Started {new Date(epicItem.started_at).toLocaleString()}
+                            </span>
+                          )}
+                          {epicItem.completed_at && (
+                            <span className="text-[11px] text-muted">
+                              Completed {new Date(epicItem.completed_at).toLocaleString()}
+                            </span>
+                          )}
+                          {epicDurations.total ? (
+                            <span className="flex flex-wrap gap-1">
+                              <Badge tone="neutral" className="text-sm">
+                                Total: {epicDurations.total}
+                              </Badge>
+                              {epicDurations.worked && (
+                                <Badge tone="info" className="text-sm">
+                                  Worked: {epicDurations.worked}
+                                </Badge>
+                              )}
+                            </span>
+                          ) : epicDurations.inProgress ? (
+                            <span className="text-sm text-muted">
+                              In progress: {epicDurations.inProgress}
+                            </span>
+                          ) : (
+                            <span className="text-sm text-muted">—</span>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
                   <ul className="space-y-1">
                     {stories.map((item) => {
                       const expanded = expandedId === item.identifier;
@@ -951,6 +1002,8 @@ export default function BacklogPage() {
                               priority={item.priority}
                               labels={item.labels}
                               createdAt={item.created_at}
+                              startedAt={item.started_at}
+                              completedAt={item.completed_at}
                             />
                             <span className="text-xs text-muted">
                               Assignee: {item.assignee ?? 'Unassigned'}
@@ -1010,6 +1063,8 @@ export default function BacklogPage() {
                       priority={item.priority}
                       labels={item.labels}
                       createdAt={item.created_at}
+                      startedAt={item.started_at}
+                      completedAt={item.completed_at}
                     />
                   </button>
                   <DependencyBadges
