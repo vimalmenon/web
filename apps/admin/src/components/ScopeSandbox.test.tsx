@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ScopeSandbox from './ScopeSandbox';
 import {
-  applyScopeSimulation,
+  approveScopeSimulation,
   getOracleScope,
+  rejectScopeSimulation,
   simulateScopeChange,
   type SimulationResult,
 } from '../lib/oracle';
@@ -11,7 +12,8 @@ import {
 vi.mock('../lib/oracle', () => ({
   getOracleScope: vi.fn(),
   simulateScopeChange: vi.fn(),
-  applyScopeSimulation: vi.fn(),
+  approveScopeSimulation: vi.fn(),
+  rejectScopeSimulation: vi.fn(),
 }));
 
 const scope = {
@@ -36,7 +38,7 @@ function stagedResult(): SimulationResult {
     proposed_out_of_scope: ['finance'],
     diff: {
       scope_text_changed: true,
-      scope_text_unified: '- old\\n+ new',
+      scope_text_unified: '- old\n+ new',
       features: { added: ['admin'], removed: ['payments'] },
       stories: [
         {
@@ -61,6 +63,13 @@ function stagedResult(): SimulationResult {
     applied_version: null,
     applied_at: null,
     audit_ref: null,
+    diff_hash: null,
+    approver: null,
+    approved_at: null,
+    rejected_by: null,
+    rejected_at: null,
+    rejection_reason: null,
+    audit: {},
   };
 }
 
@@ -94,7 +103,7 @@ describe('ScopeSandbox', () => {
     expect(screen.getByText(/no changes saved/i)).toBeTruthy();
   });
 
-  it('runs a simulation with staged values and renders the diff', async () => {
+  it('runs a simulation and renders the diff markers and feature names', async () => {
     vi.mocked(simulateScopeChange).mockResolvedValue(stagedResult());
     render(<ScopeSandbox />);
 
@@ -110,10 +119,13 @@ describe('ScopeSandbox', () => {
       in_scope: ['admin console'],
       out_of_scope: ['finance'],
     });
-    expect(screen.getByText('payments')).toBeTruthy();
+    expect(screen.getAllByText('Added').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Removed').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('admin').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('payments').length).toBeGreaterThan(0);
   });
 
-  it('renders validation errors and keeps Apply disabled', async () => {
+  it('renders validation errors and keeps Approve disabled', async () => {
     vi.mocked(simulateScopeChange).mockResolvedValue(invalidResult());
     render(<ScopeSandbox />);
 
@@ -123,24 +135,27 @@ describe('ScopeSandbox', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('blocked');
     expect(alert.textContent).toContain('payments');
-    expect(screen.getByRole('button', { name: 'Apply' }).getAttribute('disabled')).not.toBe(null);
+    expect(screen.getByRole('button', { name: 'Approve' }).getAttribute('disabled')).not.toBe(null);
   });
 
-  it('keeps Apply disabled before a successful simulation', async () => {
+  it('keeps Approve disabled before a successful simulation', async () => {
     render(<ScopeSandbox />);
 
     await screen.findByLabelText('Proposed scope description');
-    expect(screen.getByRole('button', { name: 'Apply' }).getAttribute('disabled')).not.toBe(null);
+    expect(screen.getByRole('button', { name: 'Approve' }).getAttribute('disabled')).not.toBe(null);
   });
 
-  it('applies a successful simulation after confirmation', async () => {
+  it('approves after confirmation', async () => {
     vi.mocked(simulateScopeChange).mockResolvedValue(stagedResult());
-    vi.mocked(applyScopeSimulation).mockResolvedValue({
+    vi.mocked(approveScopeSimulation).mockResolvedValue({
       ...stagedResult(),
       status: 'applied',
       applied_version: 4,
       applied_at: 't2',
       audit_ref: 'audit-1',
+      approver: 'vimal',
+      approved_at: 't3',
+      diff_hash: 'abc123',
     });
 
     render(<ScopeSandbox />);
@@ -149,13 +164,46 @@ describe('ScopeSandbox', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run simulation/i }));
 
     await screen.findByText('payments');
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    expect(screen.getByText('Apply this scope change?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(screen.getByText('Approve this scope change?')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
-    await waitFor(() => expect(applyScopeSimulation).toHaveBeenCalledWith('sim-1'));
-    expect(screen.getByText(/audit-1/)).toBeTruthy();
+    await waitFor(() => expect(approveScopeSimulation).toHaveBeenCalledWith('sim-1'));
+    expect(screen.getByText('Approved by vimal')).toBeTruthy();
+    expect(screen.getByText(/abc123/)).toBeTruthy();
     expect(screen.getAllByText('Applied').length).toBeGreaterThan(0);
+  });
+
+  it('rejects with a required reason', async () => {
+    vi.mocked(simulateScopeChange).mockResolvedValue(stagedResult());
+    vi.mocked(rejectScopeSimulation).mockResolvedValue({
+      ...stagedResult(),
+      status: 'rejected',
+      rejected_by: 'vimal',
+      rejected_at: 't4',
+      rejection_reason: 'duplicate',
+    });
+
+    render(<ScopeSandbox />);
+
+    await screen.findByLabelText('Proposed scope description');
+    fireEvent.click(screen.getByRole('button', { name: /Run simulation/i }));
+
+    await screen.findByText('payments');
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm reject' }));
+
+    expect(screen.getByText('A reason is required to reject the change.')).toBeTruthy();
+    expect(rejectScopeSimulation).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Rejection reason'), {
+      target: { value: 'duplicate' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm reject' }));
+
+    await waitFor(() => expect(rejectScopeSimulation).toHaveBeenCalledWith('sim-1', 'duplicate'));
+    expect(screen.getByText('duplicate')).toBeTruthy();
+    expect(screen.getByText('Rejected')).toBeTruthy();
   });
 });

@@ -398,6 +398,13 @@ export interface SimulationResult {
   applied_version: number | null;
   applied_at: string | null;
   audit_ref: string | null;
+  diff_hash: string | null;
+  approver: string | null;
+  approved_at: string | null;
+  rejected_by: string | null;
+  rejected_at: string | null;
+  rejection_reason: string | null;
+  audit: Record<string, unknown>;
 }
 
 export async function simulateScopeChange(input: {
@@ -433,5 +440,32 @@ export async function applyScopeSimulation(
     body: JSON.stringify({ updated_by: updatedBy }),
   });
   if (!resp.ok) throw new Error(`Failed to apply scope simulation: ${resp.status}`);
+  return (await resp.json()) as SimulationResult;
+}
+
+export async function approveScopeSimulation(
+  id: string,
+  approver = 'admin'
+): Promise<SimulationResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/simulate/${id}/approve`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ approver }),
+  });
+  if (!resp.ok) throw new Error(`Failed to approve scope simulation: ${resp.status}`);
+  return (await resp.json()) as SimulationResult;
+}
+
+export async function rejectScopeSimulation(
+  id: string,
+  reason = '',
+  approver = 'admin'
+): Promise<SimulationResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/simulate/${id}/reject`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ approver, reason }),
+  });
+  if (!resp.ok) throw new Error(`Failed to reject scope simulation: ${resp.status}`);
   return (await resp.json()) as SimulationResult;
 }
