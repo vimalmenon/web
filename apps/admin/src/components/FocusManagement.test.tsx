@@ -1,12 +1,20 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FocusManagement from './FocusManagement';
-import { activateFocusArea, addFocusArea, listFocusAreas } from '../lib/oracle';
+import {
+  activateFocusArea,
+  addFocusArea,
+  clearActiveFocus,
+  deleteFocusArea,
+  listFocusAreas,
+} from '../lib/oracle';
 
 vi.mock('../lib/oracle', () => ({
   listFocusAreas: vi.fn(),
   addFocusArea: vi.fn(),
   activateFocusArea: vi.fn(),
+  deleteFocusArea: vi.fn(),
+  clearActiveFocus: vi.fn(),
 }));
 
 describe('FocusManagement', () => {
@@ -108,6 +116,78 @@ describe('FocusManagement', () => {
       expect(screen.getByRole('button', { name: 'Feature A' }).getAttribute('aria-pressed')).toBe(
         'true'
       );
+    });
+  });
+
+  it('deletes a focus area and removes its row', async () => {
+    vi.mocked(deleteFocusArea).mockResolvedValue({
+      focuses: ['Feature A'],
+      active: 'Feature A',
+    });
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Feature A' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Feature B' }));
+
+    expect(deleteFocusArea).toHaveBeenCalledWith('Feature B');
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Feature B' })).toBeFalsy();
+    });
+  });
+
+  it('clears the active highlight when deleting the active focus', async () => {
+    vi.mocked(deleteFocusArea).mockResolvedValue({
+      focuses: ['Feature B'],
+      active: null,
+    });
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Feature A' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Feature A' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Feature B' }).getAttribute('aria-pressed')).toBe(
+        'false'
+      );
+    });
+  });
+
+  it('clears the active focus', async () => {
+    vi.mocked(clearActiveFocus).mockResolvedValue({
+      focuses: ['Feature A', 'Feature B'],
+      active: null,
+    });
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Clear active focus' });
+    fireEvent.click(screen.getByRole('button', { name: /clear active focus/i }));
+
+    expect(clearActiveFocus).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByRole('button')
+          .some((button) => button.getAttribute('aria-pressed') === 'true')
+      ).toBe(false);
+    });
+  });
+
+  it('warns about near-duplicate focus names without blocking add', async () => {
+    vi.mocked(addFocusArea).mockResolvedValue({
+      focuses: ['Feature A', 'Feature'],
+      active: 'Feature',
+    });
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Feature A' });
+    const input = screen.getByLabelText('Focus area name');
+    fireEvent.change(input, { target: { value: 'Feature' } });
+
+    expect(screen.getByText(/similar to 'Feature A'/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => {
+      expect(addFocusArea).toHaveBeenCalledWith('Feature');
     });
   });
 });

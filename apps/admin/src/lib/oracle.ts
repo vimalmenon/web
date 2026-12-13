@@ -283,6 +283,33 @@ export async function activateFocusArea(name: string): Promise<FocusAreas> {
   return (await resp.json()) as FocusAreas;
 }
 
+export async function deleteFocusArea(name: string): Promise<FocusAreas> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ name }),
+  });
+  if (!resp.ok) {
+    try {
+      const data = (await resp.json()) as { detail?: unknown };
+      if (typeof data.detail === 'string') throw new Error(data.detail);
+    } catch (error) {
+      if (error instanceof Error) throw error;
+    }
+    throw new Error(`Failed to delete focus area: ${resp.status}`);
+  }
+  return (await resp.json()) as FocusAreas;
+}
+
+export async function clearActiveFocus(): Promise<FocusAreas> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas/clear`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to clear active focus: ${resp.status}`);
+  return (await resp.json()) as FocusAreas;
+}
+
 /** The editable, versioned Oracle scope. */
 export interface OracleScope {
   scope_text: string;
