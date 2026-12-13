@@ -648,6 +648,7 @@ export default function BacklogPage() {
         <Button
           variant={intakeOpen ? 'ghost' : 'primary'}
           size="sm"
+          className="w-full sm:w-auto"
           onClick={() => setIntakeOpen((open) => !open)}
         >
           <Plus aria-hidden className="h-3.5 w-3.5" />

@@ -13,11 +13,8 @@ export function PONav() {
   ];
 
   return (
-    <TabLinks
-      aria-label="Product owner pages"
-      options={tabs}
-      gridMobile
-      className="mb-4 sm:w-fit"
-    />
+    <div className="sticky top-14 z-20 mb-4 bg-background">
+      <TabLinks aria-label="Product owner pages" options={tabs} />
+    </div>
   );
 }

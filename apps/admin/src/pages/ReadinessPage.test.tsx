@@ -87,6 +87,14 @@ describe('ReadinessPage', () => {
     ).toBeTruthy();
   });
 
+  it('shows the New story and Refresh buttons', () => {
+    vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
+    renderPage();
+
+    expect(screen.getByRole('button', { name: /New story/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Refresh/ })).toBeTruthy();
+  });
+
   it('shows an error and retries the readiness fetch', async () => {
     vi.mocked(getReadiness).mockRejectedValueOnce(new Error('backend unavailable'));
     renderPage();

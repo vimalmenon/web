@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
+import { Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  PONav,
+  Skeleton,
+} from '../components/ui';
 import { pctOf, toFeatureProgress } from '../lib/featureProgress';
 import { getStoryFeaturesRollup } from '../lib/helios';
 import type { StoryFeaturesRollup } from '../lib/helios';
@@ -12,6 +23,7 @@ function progressTone(pct: number): string {
 }
 
 export default function PoOverviewPage() {
+  const navigate = useNavigate();
   const [rollup, setRollup] = useState<StoryFeaturesRollup | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -67,7 +79,20 @@ export default function PoOverviewPage() {
   return (
     <div className="mx-auto w-full">
       <PONav />
-      <PageHeader title="Overview" description="What's shipped per product area." />
+      <PageHeader
+        title="Overview"
+        description="What's shipped per product area."
+        actions={
+          <Button
+            variant="primary"
+            className="w-full sm:w-auto"
+            onClick={() => navigate('/product-owner/create')}
+          >
+            <Plus aria-hidden className="h-4 w-4" />
+            New story
+          </Button>
+        }
+      />
 
       {loading ? (
         <Card className="mt-6">

@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Layers3, ListChecks, RefreshCw, Unlink } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Layers3,
+  ListChecks,
+  Plus,
+  RefreshCw,
+  Unlink,
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { getBurndown, getReadiness } from '../lib/helios';
 import type { Burndown, Readiness, ReadinessStory } from '../lib/helios';
 import {
@@ -24,6 +33,7 @@ const MISSING_SECTION_LABELS: Record<string, string> = {
 };
 
 export default function ReadinessPage() {
+  const navigate = useNavigate();
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [burndown, setBurndown] = useState<Burndown | null>(null);
   const [loading, setLoading] = useState(false);
@@ -61,18 +71,28 @@ export default function ReadinessPage() {
         title="Readiness"
         description="Backlog health — which stories are ready to be picked up, and what's blocking the rest."
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void refreshReadiness();
-              void refreshBurndown();
-            }}
-            disabled={loading}
-          >
-            <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Refreshing…' : 'Refresh'}
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="primary"
+              className="w-full sm:w-auto"
+              onClick={() => navigate('/product-owner/create')}
+            >
+              <Plus aria-hidden className="h-4 w-4" />
+              New story
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void refreshReadiness();
+                void refreshBurndown();
+              }}
+              disabled={loading}
+            >
+              <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              {loading ? 'Refreshing…' : 'Refresh'}
+            </Button>
+          </div>
         }
       />
 
