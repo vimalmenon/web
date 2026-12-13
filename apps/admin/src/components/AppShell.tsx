@@ -48,11 +48,11 @@ function buildNav(teamName: string): (NavLink | NavGroup)[] {
       icon: Building2,
       children: [
         { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
-        { text: 'Q&A', to: '/qa', icon: MessageCircle },
-        { text: 'Wiki', to: '/wiki', icon: BookOpen },
         { text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
         { text: 'Oracle', to: '/oracle', icon: Sparkles },
         { text: 'UX Designer', to: '/screenshots', icon: PenTool },
+        { text: 'Q&A', to: '/qa', icon: MessageCircle },
+        { text: 'Wiki', to: '/wiki', icon: BookOpen },
         { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
         { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
         { text: 'Marketing', to: '/leads', icon: Target },
