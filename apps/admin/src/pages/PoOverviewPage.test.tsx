@@ -98,6 +98,30 @@ describe('PoOverviewPage', () => {
 
     expect(await screen.findByText('No backlog items.')).toBeTruthy();
   });
+
+  it('shows the empty state when no features have stories', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue({
+      features: [
+        { feature: 'Product Owner', done: 0, total: 0 },
+        { feature: 'Oracle', done: 0, total: 0 },
+      ],
+      unclassified: { feature: 'unclassified', done: 0, total: 1 },
+      total_stories: 1,
+      done_stories: 0,
+      classified: 0,
+      unclassified_count: 1,
+    });
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('No features yet.')).toBeTruthy();
+    expect(screen.queryByRole('progressbar', { name: /Product Owner completion/ })).toBeNull();
+    expect(screen.getByText(/Unclassified/)).toBeTruthy();
+  });
 });
 
 describe('PoOverviewPage error state', () => {

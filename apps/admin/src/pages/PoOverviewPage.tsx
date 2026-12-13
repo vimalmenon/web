@@ -76,6 +76,10 @@ export default function PoOverviewPage() {
     </Card>
   );
 
+  const featureProgress = rollup
+    ? toFeatureProgress(rollup.features).filter((f) => f.total > 0)
+    : [];
+
   return (
     <div className="mx-auto w-full">
       <PONav />
@@ -104,9 +108,13 @@ export default function PoOverviewPage() {
         <EmptyNote>No backlog items.</EmptyNote>
       ) : rollup ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {toFeatureProgress(rollup.features).map(renderCard)}
-          </div>
+          {featureProgress.length > 0 ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {featureProgress.map(renderCard)}
+            </div>
+          ) : (
+            <EmptyNote>No features yet.</EmptyNote>
+          )}
           {rollup.unclassified.total > 0 && (
             <section className="mt-6">
               <h2 className="mb-3 text-sm font-semibold text-foreground">Unclassified</h2>
