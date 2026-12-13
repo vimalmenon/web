@@ -342,3 +342,96 @@ export async function updateOracleScope(input: {
   if (!resp.ok) throw new Error(`Failed to update Oracle scope: ${resp.status}`);
   return (await resp.json()) as OracleScope;
 }
+
+/** A feature diff in a simulated scope change. */
+export interface SimulationFeatureDiff {
+  added: string[];
+  removed: string[];
+}
+
+/** A story reclassified or orphaned by a simulated scope change. */
+export interface SimulationStoryEffect {
+  identifier: string;
+  title: string;
+  state: string;
+  feature: string;
+  effect: string;
+}
+
+/** A focus area defocused by a simulated scope change. */
+export interface SimulationFocusEffect {
+  name: string;
+  feature: string | null;
+  effect: string;
+}
+
+/** Before/after diff of a simulated scope change. */
+export interface SimulationDiff {
+  scope_text_changed: boolean;
+  scope_text_unified: string;
+  features: SimulationFeatureDiff;
+  stories: SimulationStoryEffect[];
+  orphaned_count: number;
+  reclassified_count: number;
+  focus_areas: SimulationFocusEffect[];
+}
+
+/** A structured validation error from a failed simulation. */
+export interface SimulationError {
+  feature: string;
+  conflicting_story_ids: string[];
+  message: string;
+}
+
+/** A staged, invalid, or applied scope-change simulation. */
+export interface SimulationResult {
+  id: string;
+  status: string;
+  requested_by: string;
+  requested_at: string | null;
+  base_version: number;
+  proposed_scope_text: string;
+  proposed_in_scope: string[];
+  proposed_out_of_scope: string[];
+  diff: SimulationDiff | null;
+  errors: SimulationError[];
+  applied_version: number | null;
+  applied_at: string | null;
+  audit_ref: string | null;
+}
+
+export async function simulateScopeChange(input: {
+  scope_text: string;
+  in_scope?: string[];
+  out_of_scope?: string[];
+  requested_by?: string;
+}): Promise<SimulationResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/simulate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) throw new Error(`Failed to simulate Oracle scope change: ${resp.status}`);
+  return (await resp.json()) as SimulationResult;
+}
+
+export async function getScopeSimulation(id: string): Promise<SimulationResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/simulate/${id}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load scope simulation: ${resp.status}`);
+  return (await resp.json()) as SimulationResult;
+}
+
+export async function applyScopeSimulation(
+  id: string,
+  updatedBy = 'admin'
+): Promise<SimulationResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/simulate/${id}/apply`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ updated_by: updatedBy }),
+  });
+  if (!resp.ok) throw new Error(`Failed to apply scope simulation: ${resp.status}`);
+  return (await resp.json()) as SimulationResult;
+}
