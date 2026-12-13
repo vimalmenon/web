@@ -51,9 +51,16 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
     blockedBy: new Map(),
     blocks: new Map(),
   });
-  const [dates, setDates] = useState<
-    Map<string, { started_at: string | null; completed_at: string | null }>
-  >(new Map());
+  const dates = useMemo(() => {
+    const map = new Map<string, { started_at: string | null; completed_at: string | null }>();
+    for (const item of backlog) {
+      map.set(item.identifier, {
+        started_at: item.started_at ?? null,
+        completed_at: item.completed_at ?? null,
+      });
+    }
+    return map;
+  }, [backlog]);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
   const [error, setError] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -79,16 +86,8 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
       const specs = await getAllStorySpecs();
       const blockedBy = new Map<string, string[]>();
       const blocks = new Map<string, string[]>();
-      const nextDates = new Map<
-        string,
-        { started_at: string | null; completed_at: string | null }
-      >();
       for (const spec of specs) {
         const deps = spec.blocked_by ?? [];
-        nextDates.set(spec.identifier, {
-          started_at: spec.started_at ?? null,
-          completed_at: spec.completed_at ?? null,
-        });
         if (deps.length === 0) continue;
         blockedBy.set(spec.identifier, deps);
         for (const blocker of deps) {
@@ -96,16 +95,15 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
         }
       }
       setDependencyMaps({ blockedBy, blocks });
-      setDates(nextDates);
     } catch {
       // Fail-soft: dependency flags simply don't render.
     }
   }, []);
 
   useEffect(() => {
-    if (backlog.length === 0) void refreshBacklog();
-    if (dates.size === 0) void loadDependencies();
-  }, [backlog.length, dates.size, loadDependencies, refreshBacklog]);
+    void refreshBacklog();
+    void loadDependencies();
+  }, [refreshBacklog, loadDependencies]);
 
   const value = useMemo(
     () => ({

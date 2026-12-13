@@ -167,6 +167,8 @@ export interface BacklogItem {
   url: string | null;
   description: string | null;
   created_at?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
   labels: string[];
 }
 
