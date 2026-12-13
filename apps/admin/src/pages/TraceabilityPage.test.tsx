@@ -119,4 +119,66 @@ describe('TraceabilityPage', () => {
         .parentElement?.previousElementSibling?.className.includes('text-success-dark')
     ).toBe(true);
   });
+
+  it('shows dependency sequencing chains in build order', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-200',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-217',
+              title: 'First',
+              priority: null,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-218',
+              title: 'Second',
+              priority: null,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-219',
+              title: 'Third',
+              priority: null,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+          ],
+        },
+      ],
+      orphans: [],
+      dependencies: [
+        { source: 'COM-218', target: 'COM-217', cross_epic: false },
+        { source: 'COM-219', target: 'COM-218', cross_epic: true },
+      ],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Dependency sequencing')).toBeTruthy();
+    expect(screen.getAllByText('→').length).toBe(2);
+    expect(screen.getByText(/COM-217 · First/)).toBeTruthy();
+    expect(screen.getByText(/COM-218 · Second/)).toBeTruthy();
+    expect(screen.getByText(/COM-219 · Third/)).toBeTruthy();
+  });
+
+  it('shows an empty state when there are no blocking dependencies', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [],
+      orphans: [],
+      dependencies: [],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect(await screen.findByText('No blocking dependencies defined.')).toBeTruthy();
+  });
 });
