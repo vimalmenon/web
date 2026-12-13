@@ -199,6 +199,20 @@ describe('BacklogPage delete flow', () => {
     expect(screen.getAllByRole('button', { name: /Delete/ }).length).toBeGreaterThan(0);
   });
 
+  it('keeps Delete available for completed stories without status actions', () => {
+    ctx.current = makeCtx({
+      backlog: [story('COM-1', 'Done', 'A completed story')],
+      expandedId: 'COM-1',
+      backlogFilter: 'done',
+    });
+
+    renderPage();
+
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mark done' })).toBeNull();
+    expect(screen.queryByLabelText('Priority')).toBeNull();
+  });
+
   it('confirming Delete calls deleteStory', async () => {
     const originalConfirm = window.confirm;
     window.confirm = vi.fn().mockReturnValue(true);

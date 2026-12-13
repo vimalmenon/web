@@ -405,166 +405,162 @@ export default function BacklogPage() {
           onChange={setSpecDraft}
           onSave={() => void onSaveSpecs(item.identifier)}
         />
-        <div className="divide-y divide-border rounded-card border border-border bg-surface">
+        <div className="space-y-3 rounded-card border border-border bg-surface p-3 sm:p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Story details &amp; actions
+          </p>
           {(item.parent ||
             item.url ||
             item.created_at ||
             dates.get(item.identifier)?.started_at ||
             dates.get(item.identifier)?.completed_at) && (
-            <div className="p-3 sm:p-4">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                Story details
-              </p>
-              <div className="grid gap-2 text-[11px] text-muted sm:grid-cols-2">
-                {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
-                {item.created_at && (
-                  <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
-                )}
-                {dates.get(item.identifier)?.started_at && (
-                  <MetaPill>
-                    Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
-                  </MetaPill>
-                )}
-                {dates.get(item.identifier)?.completed_at && (
-                  <MetaPill>
-                    Completed:{' '}
-                    {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
-                  </MetaPill>
-                )}
-                {item.url && (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full bg-primary/10 px-2 py-1 text-center font-medium text-primary hover:bg-primary/15"
+            <div className="flex flex-wrap gap-2 text-[11px] text-muted">
+              {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
+              {item.created_at && (
+                <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
+              )}
+              {dates.get(item.identifier)?.started_at && (
+                <MetaPill>
+                  Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
+                </MetaPill>
+              )}
+              {dates.get(item.identifier)?.completed_at && (
+                <MetaPill>
+                  Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
+                </MetaPill>
+              )}
+              {item.url && (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-primary/10 px-2 py-1 text-center font-medium text-primary hover:bg-primary/15"
+                >
+                  Open story
+                </a>
+              )}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {!done && (
+              <>
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  <label
+                    htmlFor={`priority-${item.identifier}`}
+                    className="text-xs font-medium text-muted"
                   >
-                    Open story
-                  </a>
+                    Priority
+                  </label>
+                  <select
+                    id={`priority-${item.identifier}`}
+                    value={item.priority ?? 0}
+                    onChange={(event) =>
+                      void onPriorityChange(item.identifier, Number(event.target.value))
+                    }
+                    disabled={updatingPriority === item.identifier}
+                    className="min-w-28 rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+                  >
+                    <option value={0}>None</option>
+                    <option value={1}>Urgent</option>
+                    <option value={2}>High</option>
+                    <option value={3}>Medium</option>
+                    <option value={4}>Low</option>
+                  </select>
+                </div>
+                {item.state !== 'In Progress' && item.state !== 'Blocked' && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => void onPickStory(item.identifier)}
+                    disabled={retiring === item.identifier}
+                  >
+                    {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+                  </Button>
                 )}
-              </div>
-            </div>
-          )}
-          {!done && (
-            <div className="grid gap-2 p-3 sm:grid-cols-2 sm:p-4 lg:flex lg:flex-wrap lg:items-center">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:col-span-2 lg:basis-full">
-                Status actions
-              </p>
-              <div className="flex items-center gap-2 sm:col-span-2 lg:justify-start">
-                <label
-                  htmlFor={`priority-${item.identifier}`}
-                  className="text-xs font-medium text-muted"
-                >
-                  Priority
-                </label>
-                <select
-                  id={`priority-${item.identifier}`}
-                  value={item.priority ?? 0}
-                  onChange={(event) =>
-                    void onPriorityChange(item.identifier, Number(event.target.value))
-                  }
-                  disabled={updatingPriority === item.identifier}
-                  className="min-w-28 rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
-                >
-                  <option value={0}>None</option>
-                  <option value={1}>Urgent</option>
-                  <option value={2}>High</option>
-                  <option value={3}>Medium</option>
-                  <option value={4}>Low</option>
-                </select>
-              </div>
-              {item.state !== 'In Progress' && item.state !== 'Blocked' && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={() => void onPickStory(item.identifier)}
-                  disabled={retiring === item.identifier}
-                >
-                  {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
-                </Button>
-              )}
-              {item.state === 'Blocked' && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={() =>
-                    void onTransition(
-                      item.identifier,
-                      preBlockState[item.identifier] ?? 'In Progress'
-                    )
-                  }
-                  disabled={retiring === item.identifier}
-                >
-                  {retiring === item.identifier ? '…' : 'Unblock'}
-                </Button>
-              )}
-              {item.state === 'Pending' && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={() => void onTransition(item.identifier, 'Todo')}
-                  disabled={retiring === item.identifier}
-                >
-                  {retiring === item.identifier ? '…' : 'Mark todo'}
-                </Button>
-              )}
-              {(item.state === 'Backlog' || item.state === 'Todo' || item.state === 'Pending') && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:col-span-1 sm:w-auto"
-                  onClick={() => void onTransition(item.identifier, 'Ready')}
-                  disabled={retiring === item.identifier}
-                >
-                  {retiring === item.identifier ? '…' : 'Mark ready'}
-                </Button>
-              )}
-              {(item.state === 'Backlog' || item.state === 'Todo') && (
+                {item.state === 'Blocked' && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() =>
+                      void onTransition(
+                        item.identifier,
+                        preBlockState[item.identifier] ?? 'In Progress'
+                      )
+                    }
+                    disabled={retiring === item.identifier}
+                  >
+                    {retiring === item.identifier ? '…' : 'Unblock'}
+                  </Button>
+                )}
+                {item.state === 'Pending' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => void onTransition(item.identifier, 'Todo')}
+                    disabled={retiring === item.identifier}
+                  >
+                    {retiring === item.identifier ? '…' : 'Mark todo'}
+                  </Button>
+                )}
+                {(item.state === 'Backlog' ||
+                  item.state === 'Todo' ||
+                  item.state === 'Pending') && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => void onTransition(item.identifier, 'Ready')}
+                    disabled={retiring === item.identifier}
+                  >
+                    {retiring === item.identifier ? '…' : 'Mark ready'}
+                  </Button>
+                )}
+                {(item.state === 'Backlog' || item.state === 'Todo') && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => void onTransition(item.identifier, 'Pending')}
+                    disabled={retiring === item.identifier}
+                  >
+                    {retiring === item.identifier ? '…' : 'Mark pending'}
+                  </Button>
+                )}
+                {(item.state === 'In Progress' || item.state === 'Ready') && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => {
+                      setPreBlockState((prev) => ({
+                        ...prev,
+                        [item.identifier]: item.state ?? 'In Progress',
+                      }));
+                      void onTransition(item.identifier, 'Blocked');
+                    }}
+                    disabled={retiring === item.identifier}
+                  >
+                    {retiring === item.identifier ? '…' : 'Block'}
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
                   className="w-full sm:w-auto"
-                  onClick={() => void onTransition(item.identifier, 'Pending')}
+                  onClick={() => void onCompleteStory(item.identifier)}
                   disabled={retiring === item.identifier}
                 >
-                  {retiring === item.identifier ? '…' : 'Mark pending'}
+                  {retiring === item.identifier ? 'Completing…' : 'Mark done'}
                 </Button>
-              )}
-              {(item.state === 'In Progress' || item.state === 'Ready') && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={() => {
-                    setPreBlockState((prev) => ({
-                      ...prev,
-                      [item.identifier]: item.state ?? 'In Progress',
-                    }));
-                    void onTransition(item.identifier, 'Blocked');
-                  }}
-                  disabled={retiring === item.identifier}
-                >
-                  {retiring === item.identifier ? '…' : 'Block'}
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full sm:w-auto"
-                onClick={() => void onCompleteStory(item.identifier)}
-                disabled={retiring === item.identifier}
-              >
-                {retiring === item.identifier ? 'Completing…' : 'Mark done'}
-              </Button>
-            </div>
-          )}
-          <div className="flex justify-end p-3 sm:p-4">
+              </>
+            )}
             <Button
               variant="ghost"
               size="sm"
-              className="w-full text-danger sm:w-auto"
+              className="w-full text-danger sm:ml-auto sm:w-auto"
               onClick={() => void onDeleteStory(item.identifier)}
               disabled={retiring === item.identifier}
             >
