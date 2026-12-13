@@ -758,30 +758,6 @@ export default function BacklogPage() {
         </h3>
 
         <div className="mb-3 rounded-card border border-border bg-surface p-3">
-          <div className="mb-4 sm:max-w-sm">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Search tickets
-            </p>
-            <div className="relative">
-              <Search
-                aria-hidden
-                className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted"
-              />
-              <ClearableInput
-                value={ticketSearch}
-                onChange={(value) => {
-                  setTicketSearch(value);
-                  setPage(0);
-                }}
-                aria-label="Search tickets"
-                placeholder="e.g. COM-855 or 855"
-                className="py-2 pl-9"
-              />
-            </div>
-            <p className="mt-1 text-xs text-muted">
-              Searches loaded stories within the selected status and priority.
-            </p>
-          </div>
           <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
             <div className="min-w-0">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
@@ -843,6 +819,30 @@ export default function BacklogPage() {
                 className="w-full lg:w-fit"
               />
             </div>
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Search tickets
+            </p>
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted"
+              />
+              <ClearableInput
+                value={ticketSearch}
+                onChange={(value) => {
+                  setTicketSearch(value);
+                  setPage(0);
+                }}
+                aria-label="Search tickets"
+                placeholder="e.g. COM-855 or 855"
+                className="py-2 pl-9"
+              />
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              Searches loaded stories within the selected status and priority.
+            </p>
           </div>
         </div>
 
