@@ -896,6 +896,7 @@ export default function BacklogPage() {
                               <StoryRow
                                 identifier={item.identifier}
                                 title={item.title}
+                                description={item.description}
                                 state={item.state}
                                 priority={item.priority}
                                 labels={item.labels}
@@ -945,6 +946,7 @@ export default function BacklogPage() {
                             <StoryRow
                               identifier={item.identifier}
                               title={item.title}
+                              description={item.description}
                               state={item.state}
                               priority={item.priority}
                               labels={item.labels}
@@ -1003,6 +1005,7 @@ export default function BacklogPage() {
                     <StoryRow
                       identifier={item.identifier}
                       title={item.title}
+                      description={item.description}
                       state={item.state}
                       priority={item.priority}
                       labels={item.labels}
