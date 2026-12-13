@@ -23,6 +23,7 @@ import {
 } from '../components/ui';
 import FocusManagement from '../components/FocusManagement';
 import OracleScopeEditor from '../components/OracleScopeEditor';
+import ScopeSandbox from '../components/ScopeSandbox';
 import { createStory } from '../lib/helios';
 import {
   answerQuestion,
@@ -919,7 +920,12 @@ export default function OraclePage() {
             </Card>
           </>
         )}
-        {activeTab === 'scope' && <OracleScopeEditor />}
+        {activeTab === 'scope' && (
+          <>
+            <OracleScopeEditor />
+            <ScopeSandbox />
+          </>
+        )}
       </div>
     </div>
   );
