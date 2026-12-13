@@ -13,8 +13,8 @@ export { Textarea } from './Textarea';
 const toneClasses = {
   neutral: 'border-border text-muted',
   primary: 'border-primary/40 bg-primary/5 text-primary',
-  info: 'border-accent/40 bg-accent/5 text-accent',
-  success: 'border-success/40 bg-success/5 text-success',
+  info: 'border-accent/40 bg-accent/5 text-info',
+  success: 'border-success/40 bg-success/5 text-success-dark',
   warning: 'border-warning/40 bg-warning/5 text-warning',
   danger: 'border-danger/40 bg-danger/5 text-danger',
 } as const;

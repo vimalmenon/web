@@ -277,7 +277,7 @@ function SummaryCard({
 }) {
   const tones = {
     neutral: 'bg-primary/10 text-primary',
-    success: 'bg-success/10 text-success',
+    success: 'bg-success/10 text-success-dark',
     warning: 'bg-warning/10 text-warning',
   };
 
