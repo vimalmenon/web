@@ -70,10 +70,11 @@ export default function RoadmapPage() {
 
   const refreshRoadmap = useCallback(async () => {
     setLoadingRoadmap(true);
+    setError(false);
     try {
       setRoadmap(await getRoadmap());
     } catch {
-      // Roadmap is non-critical; keep it silent on initial load.
+      setError(true);
     } finally {
       setLoadingRoadmap(false);
     }
@@ -172,7 +173,11 @@ export default function RoadmapPage() {
         }
       />
 
-      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+      {error && (
+        <ErrorNote onRetry={() => void refreshRoadmap()}>
+          Could not reach the product-owner backend.
+        </ErrorNote>
+      )}
 
       {loadingRoadmap && !roadmap ? (
         <Card className="mt-6">

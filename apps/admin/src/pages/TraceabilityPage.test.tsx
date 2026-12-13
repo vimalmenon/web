@@ -1,0 +1,84 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import TraceabilityPage from './TraceabilityPage';
+import { getTraceability } from '../lib/helios';
+import type { Traceability } from '../lib/helios';
+
+vi.mock('../lib/helios', () => ({
+  getTraceability: vi.fn(),
+}));
+
+vi.mock('../lib/po', () => ({
+  DONE_STATES: new Set(['Done', 'Canceled']),
+  STATE_TONE: {},
+  PRIORITY_TONE: {},
+  priorityLabel: () => '',
+}));
+
+vi.mock('../lib/storyFeatures', () => ({
+  useStoryFeatures: () => ({
+    features: {},
+    loading: false,
+    error: false,
+    featureFor: () => null,
+  }),
+}));
+
+beforeAll(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((q) => ({
+      matches: false,
+      media: q,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+});
+
+afterEach(cleanup);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+function renderPage() {
+  render(
+    <MemoryRouter>
+      <TraceabilityPage />
+    </MemoryRouter>
+  );
+}
+
+describe('TraceabilityPage', () => {
+  it('shows loading skeleton while the traceability fetch is pending', () => {
+    vi.mocked(getTraceability).mockReturnValue(new Promise(() => {}));
+    renderPage();
+
+    expect(screen.getByText('Loading')).toBeTruthy();
+  });
+
+  it('shows the empty traceability state', async () => {
+    vi.mocked(getTraceability).mockResolvedValue(null as unknown as Traceability);
+    renderPage();
+
+    expect(await screen.findByText('No traceability data is available.')).toBeTruthy();
+  });
+
+  it('shows an error and retries the traceability fetch', async () => {
+    vi.mocked(getTraceability).mockRejectedValueOnce(new Error('backend unavailable'));
+    renderPage();
+
+    expect(await screen.findByText('Could not reach the product-owner backend.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+
+    vi.mocked(getTraceability).mockResolvedValue(null as unknown as Traceability);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText('No traceability data is available.')).toBeTruthy();
+  });
+});

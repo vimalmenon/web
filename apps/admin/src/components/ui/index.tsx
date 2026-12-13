@@ -111,14 +111,25 @@ export function PageHeader({
 }
 
 /** One way to say "this did not load", used everywhere instead of a blank screen. */
-export function ErrorNote({ children }: { children: React.ReactNode }) {
+export function ErrorNote({
+  children,
+  onRetry,
+}: {
+  children: React.ReactNode;
+  onRetry?: () => void;
+}) {
   return (
-    <p
+    <div
       role="alert"
-      className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
+      className="flex flex-col gap-3 rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
     >
-      {children}
-    </p>
+      <p>{children}</p>
+      {onRetry && (
+        <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
+          Retry
+        </Button>
+      )}
+    </div>
   );
 }
 

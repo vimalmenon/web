@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
@@ -78,6 +78,33 @@ describe('PoOverviewPage', () => {
         <PoOverviewPage />
       </MemoryRouter>
     );
+
+    expect(await screen.findByText('No backlog items.')).toBeTruthy();
+  });
+});
+
+describe('PoOverviewPage error state', () => {
+  it('shows an error note with retry and re-fetches on retry', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockRejectedValueOnce(new Error('backend unavailable'));
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Could not load the rollup.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue({
+      features: [],
+      unclassified: { feature: 'unclassified', done: 0, total: 0 },
+      total_stories: 0,
+      done_stories: 0,
+      classified: 0,
+      unclassified_count: 0,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('No backlog items.')).toBeTruthy();
   });

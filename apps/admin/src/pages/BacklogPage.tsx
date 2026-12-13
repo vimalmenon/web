@@ -735,7 +735,11 @@ export default function BacklogPage() {
         )}
       </div>
 
-      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+      {error && (
+        <ErrorNote onRetry={() => void refreshBacklog()}>
+          Could not reach the product-owner backend.
+        </ErrorNote>
+      )}
 
       <section className="mt-6">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted">

@@ -63,6 +63,7 @@ function makeCtx(
   overrides: {
     backlog?: BacklogItem[];
     backlogFilter?: BacklogFilter;
+    error?: boolean;
     expandedId?: string | null;
     view?: 'list' | 'board' | 'grouped';
   } = {}
@@ -76,7 +77,7 @@ function makeCtx(
     },
     dates: new Map(),
     loadingBacklog: false,
-    error: false,
+    error: overrides.error ?? false,
     setError: vi.fn(),
     expandedId: overrides.expandedId ?? null,
     setExpandedId: vi.fn(),
@@ -502,5 +503,27 @@ describe('BacklogPage grouped epic header', () => {
 
     expect(screen.getAllByText(/Epic Five/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Total:/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('BacklogPage error state', () => {
+  it('shows an error note with retry and re-fetches on retry', async () => {
+    const refreshBacklog = vi.fn();
+    const context = makeCtx({ backlog: [], error: true });
+    context.refreshBacklog = refreshBacklog;
+    ctx.current = context;
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Could not reach the product-owner backend.')).toBeTruthy();
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(retry).toBeTruthy();
+
+    fireEvent.click(retry);
+    expect(refreshBacklog).toHaveBeenCalledTimes(1);
   });
 });
