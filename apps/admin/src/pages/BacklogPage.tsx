@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -51,6 +51,7 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
 const STATUS_FILTERS = [
   { value: 'active', label: 'Active' },
   { value: 'todo', label: 'Todo' },
+  { value: 'ready', label: 'Ready' },
   { value: 'inprogress', label: 'In Progress' },
   { value: 'blocked', label: 'Blocked' },
   { value: 'all', label: 'All' },
@@ -139,6 +140,7 @@ export default function BacklogPage() {
   const [suggestNextLoading, setSuggestNextLoading] = useState(true);
   const [suggestNextError, setSuggestNextError] = useState(false);
   const [suggestNextFocusMapped, setSuggestNextFocusMapped] = useState(true);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadSuggestNext = async (isCancelled: () => boolean = () => false) => {
     setSuggestNextLoading(true);
@@ -351,6 +353,7 @@ export default function BacklogPage() {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
     if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
+    if (backlogFilter === 'ready' && item.state !== 'Ready') return false;
     if (backlogFilter === 'inprogress' && item.state !== 'In Progress') return false;
     if (backlogFilter === 'blocked' && item.state !== 'Blocked') return false;
     if (backlogFilter === 'done' && !done) return false;
@@ -379,6 +382,10 @@ export default function BacklogPage() {
   const currentPage = pageCount === 0 ? 0 : Math.min(page, pageCount - 1);
   const pageStart = currentPage * PAGE_SIZE;
   const paginatedBacklog = filteredBacklog.slice(pageStart, pageStart + PAGE_SIZE);
+  const goToPage = (next: number) => {
+    if (detailsRef.current) detailsRef.current.open = false;
+    setPage(next);
+  };
 
   const groupedBacklog = Array.from(
     paginatedBacklog.reduce((groups, item) => {
@@ -789,7 +796,7 @@ export default function BacklogPage() {
         </h3>
 
         <div className="mb-3 rounded-card border border-border bg-surface p-3">
-          <details className="group">
+          <details ref={detailsRef} className="group">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
               <span className="font-semibold text-foreground">Filters</span>
               <span className="min-w-0 flex-1 text-xs text-muted">
@@ -820,7 +827,7 @@ export default function BacklogPage() {
                     setBacklogFilter(value);
                     setPage(0);
                   }}
-                  gridMobile
+                  scrollable
                   className="w-full"
                 />
               </div>
@@ -836,7 +843,7 @@ export default function BacklogPage() {
                     setPriorityFilter(value);
                     setPage(0);
                   }}
-                  gridMobile
+                  scrollable
                   className="w-full"
                 />
               </div>
@@ -882,7 +889,7 @@ export default function BacklogPage() {
         </div>
 
         {filteredBacklog.length > 0 && (
-          <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface px-3 py-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky bottom-0 z-10 mb-3 flex flex-col gap-2 rounded-card border-t border-border bg-white/95 px-3 py-2 pb-[env(safe-area-inset-bottom)] text-xs text-muted backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <span className="text-center font-medium sm:text-left">
               Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
               {filteredBacklog.length}
@@ -892,11 +899,11 @@ export default function BacklogPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="min-w-11 shrink-0"
+                  className="min-w-11 min-h-11 shrink-0"
                   aria-label="Previous page"
                   title="Previous page"
                   disabled={currentPage === 0}
-                  onClick={() => setPage((value) => Math.max(0, value - 1))}
+                  onClick={() => goToPage(Math.max(0, currentPage - 1))}
                 >
                   <ChevronLeft aria-hidden className="h-4 w-4" />
                 </Button>
@@ -906,11 +913,11 @@ export default function BacklogPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="min-w-11 shrink-0"
+                  className="min-w-11 min-h-11 shrink-0"
                   aria-label="Next page"
                   title="Next page"
                   disabled={currentPage >= pageCount - 1}
-                  onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
+                  onClick={() => goToPage(Math.min(pageCount - 1, currentPage + 1))}
                 >
                   <ChevronRight aria-hidden className="h-4 w-4" />
                 </Button>

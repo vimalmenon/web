@@ -272,6 +272,31 @@ describe('BacklogPage filters', () => {
     expect(details?.open).toBe(false);
   });
 
+  it('renders and selects the Ready status filter', () => {
+    const context = makeCtx({ backlogFilter: 'active' });
+    ctx.current = context;
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    expect(screen.getByRole('tab', { name: 'Ready' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Ready' }));
+
+    expect(context.setBacklogFilter).toHaveBeenCalledWith('ready');
+    expect(context.setPage).toHaveBeenCalledWith(0);
+  });
+
+  it('ready filter shows only Ready stories', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'ready',
+      backlog: [story('COM-READY', 'Ready', 'Ready story'), todoStory('COM-TODO')],
+    });
+
+    renderPage();
+
+    expect(screen.getByText(/Ready story/)).toBeTruthy();
+    expect(screen.queryByText(/A Todo story/)).toBeNull();
+  });
+
   it('active filter hides Done and Canceled', () => {
     ctx.current = makeCtx({
       backlogFilter: 'active',
@@ -384,9 +409,26 @@ describe('BacklogPage pagination', () => {
     expect((next as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(next);
-    const nextPage = context.setPage.mock.calls[0][0];
-    expect(typeof nextPage).toBe('function');
-    expect((nextPage as (page: number) => number)(0)).toBe(1);
+    expect(context.setPage).toHaveBeenCalledWith(1);
+  });
+
+  it('collapses filters when advancing pages', () => {
+    const context = makeCtx({
+      backlog: Array.from({ length: 12 }, (_, index) => todoStory(`COM-${index + 1}`)),
+    });
+    ctx.current = context;
+
+    renderPage();
+
+    const details = screen.getByText('Filters').closest('summary')?.closest('details');
+    expect(details).toBeTruthy();
+    fireEvent.click(screen.getByText('Filters'));
+    expect(details?.open).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+
+    expect(details?.open).toBe(false);
+    expect(context.setPage).toHaveBeenCalledWith(1);
   });
 });
 

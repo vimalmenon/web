@@ -32,6 +32,7 @@ export function Tabs<T extends string | number>({
   className = '',
   grow = false,
   gridMobile = false,
+  scrollable = false,
   'aria-label': ariaLabel,
 }: {
   options: readonly TabOption<T>[];
@@ -40,6 +41,7 @@ export function Tabs<T extends string | number>({
   className?: string;
   grow?: boolean;
   gridMobile?: boolean;
+  scrollable?: boolean;
   'aria-label': string;
 }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -89,7 +91,7 @@ export function Tabs<T extends string | number>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : containerClassName} ${
+      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
         grow && !gridMobile ? 'w-full' : ''
       } ${className}`}
     >
@@ -128,18 +130,20 @@ export function TabLinks({
   className = '',
   grow = false,
   gridMobile = false,
+  scrollable = false,
   'aria-label': ariaLabel,
 }: {
   options: readonly TabLinkOption[];
   className?: string;
   grow?: boolean;
   gridMobile?: boolean;
+  scrollable?: boolean;
   'aria-label': string;
 }) {
   return (
     <nav
       aria-label={ariaLabel}
-      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : containerClassName} ${
+      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
         grow && !gridMobile ? 'w-full' : ''
       } ${className}`}
     >
