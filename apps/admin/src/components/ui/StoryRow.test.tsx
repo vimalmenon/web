@@ -32,3 +32,58 @@ describe('StoryRow', () => {
     expect(screen.queryByText('Apollo review')).toBeNull();
   });
 });
+
+describe('StoryRow durations', () => {
+  afterEach(cleanup);
+
+  it('renders Total and Worked for a completed story', () => {
+    render(
+      <StoryRow
+        identifier="COM-1"
+        title="Done story"
+        createdAt="2026-01-01T00:00:00Z"
+        startedAt="2026-01-02T00:00:00Z"
+        completedAt="2026-01-03T00:00:00Z"
+      />
+    );
+
+    expect(screen.getByText(/Total:/)).toBeTruthy();
+    expect(screen.getByText(/Worked:/)).toBeTruthy();
+    expect(screen.queryByText(/In progress:/)).toBeNull();
+  });
+
+  it('renders In progress for a started story', () => {
+    render(
+      <StoryRow
+        identifier="COM-1"
+        title="Started story"
+        createdAt="2026-01-01T00:00:00Z"
+        startedAt="2026-01-10T00:00:00Z"
+      />
+    );
+
+    expect(screen.getByText(/In progress:/)).toBeTruthy();
+    expect(screen.queryByText(/Total:/)).toBeNull();
+  });
+
+  it('renders — for a story with no dates', () => {
+    render(<StoryRow identifier="COM-1" title="Undated story" />);
+
+    expect(screen.getByText('—')).toBeTruthy();
+  });
+
+  it('renders Started and Completed dates', () => {
+    render(
+      <StoryRow
+        identifier="COM-1"
+        title="Done story"
+        createdAt="2026-01-01T00:00:00Z"
+        startedAt="2026-01-02T00:00:00Z"
+        completedAt="2026-01-03T00:00:00Z"
+      />
+    );
+
+    expect(screen.getByText(/Started /)).toBeTruthy();
+    expect(screen.getByText(/Completed /)).toBeTruthy();
+  });
+});

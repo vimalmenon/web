@@ -64,6 +64,7 @@ function makeCtx(
     backlog?: BacklogItem[];
     backlogFilter?: BacklogFilter;
     expandedId?: string | null;
+    view?: 'list' | 'board' | 'grouped';
   } = {}
 ) {
   return {
@@ -83,7 +84,7 @@ function makeCtx(
     setBacklogFilter: vi.fn(),
     priorityFilter: 'all' as const,
     setPriorityFilter: vi.fn(),
-    view: 'list' as const,
+    view: overrides.view ?? 'list',
     setView: vi.fn(),
     page: 0,
     setPage: vi.fn(),
@@ -457,5 +458,49 @@ describe('BacklogPage COM-634 transitions', () => {
     renderPage();
 
     expect(screen.queryByRole('button', { name: 'Block' })).toBeNull();
+  });
+});
+
+describe('BacklogPage grouped epic header', () => {
+  it("shows the epic's own dates and total duration", () => {
+    const epicItem: BacklogItem = {
+      identifier: 'COM-126',
+      title: 'Epic Five',
+      state: 'Todo',
+      priority: 2,
+      assignee: null,
+      parent: null,
+      description: '',
+      url: '',
+      labels: [],
+      created_at: '2026-01-01T00:00:00Z',
+      started_at: '2026-01-02T00:00:00Z',
+      completed_at: '2026-01-03T00:00:00Z',
+    };
+    const child: BacklogItem = {
+      identifier: 'COM-127',
+      title: 'Child story',
+      state: 'Todo',
+      priority: 3,
+      assignee: null,
+      parent: 'COM-126',
+      description: '',
+      url: '',
+      labels: [],
+    };
+    ctx.current = makeCtx({
+      view: 'grouped',
+      backlogFilter: 'all',
+      backlog: [epicItem, child],
+    });
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText(/Epic Five/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Total:/).length).toBeGreaterThan(0);
   });
 });

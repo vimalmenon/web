@@ -5,6 +5,7 @@ import {
   STATE_TONE,
   STORY_LABELS,
 } from '../../lib/po';
+import { computeDurations } from '../../lib/formatDuration';
 import { Badge } from './index';
 
 function extractApolloReview(description: string | null | undefined): string | null {
@@ -26,6 +27,8 @@ export function StoryRow({
   labels = [],
   epic,
   createdAt,
+  startedAt,
+  completedAt,
   right,
 }: {
   identifier: string;
@@ -36,9 +39,12 @@ export function StoryRow({
   labels?: string[];
   epic?: string | null;
   createdAt?: string | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
   right?: React.ReactNode;
 }) {
   const apolloReview = extractApolloReview(description);
+  const durations = computeDurations(createdAt, startedAt, completedAt);
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -64,8 +70,40 @@ export function StoryRow({
           </p>
         )}
         {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
-        {createdAt && (
-          <p className="text-[11px] text-muted">Created {new Date(createdAt).toLocaleString()}</p>
+        {(createdAt || startedAt || completedAt) && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {createdAt && (
+              <span className="text-[11px] text-muted">
+                Created {new Date(createdAt).toLocaleString()}
+              </span>
+            )}
+            {startedAt && (
+              <span className="text-[11px] text-muted">
+                Started {new Date(startedAt).toLocaleString()}
+              </span>
+            )}
+            {completedAt && (
+              <span className="text-[11px] text-muted">
+                Completed {new Date(completedAt).toLocaleString()}
+              </span>
+            )}
+          </div>
+        )}
+        {durations.total ? (
+          <div className="mt-1 flex flex-wrap gap-1">
+            <Badge tone="neutral" className="text-sm">
+              Total: {durations.total}
+            </Badge>
+            {durations.worked && (
+              <Badge tone="info" className="text-sm">
+                Worked: {durations.worked}
+              </Badge>
+            )}
+          </div>
+        ) : durations.inProgress ? (
+          <p className="mt-1 text-sm text-muted">In progress: {durations.inProgress}</p>
+        ) : (
+          <p className="mt-1 text-sm text-muted">—</p>
         )}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-1 sm:justify-end">
