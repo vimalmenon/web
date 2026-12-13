@@ -357,6 +357,16 @@ export default function BacklogPage() {
     return true;
   });
 
+  if (backlogFilter === 'done') {
+    filteredBacklog.sort((a, b) => {
+      const aCompleted = Date.parse(a.completed_at ?? '');
+      const bCompleted = Date.parse(b.completed_at ?? '');
+      if (Number.isNaN(aCompleted)) return Number.isNaN(bCompleted) ? 0 : 1;
+      if (Number.isNaN(bCompleted)) return -1;
+      return bCompleted - aCompleted;
+    });
+  }
+
   const pageCount = Math.ceil(filteredBacklog.length / PAGE_SIZE);
   const currentPage = pageCount === 0 ? 0 : Math.min(page, pageCount - 1);
   const pageStart = currentPage * PAGE_SIZE;
