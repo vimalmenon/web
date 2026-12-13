@@ -65,6 +65,8 @@ function makeCtx(
     backlogFilter?: BacklogFilter;
     error?: boolean;
     expandedId?: string | null;
+    page?: number;
+    priorityFilter?: 'all' | number;
     view?: 'list' | 'board' | 'grouped';
   } = {}
 ) {
@@ -83,11 +85,11 @@ function makeCtx(
     setExpandedId: vi.fn(),
     backlogFilter: overrides.backlogFilter ?? 'active',
     setBacklogFilter: vi.fn(),
-    priorityFilter: 'all' as const,
+    priorityFilter: overrides.priorityFilter ?? 'all',
     setPriorityFilter: vi.fn(),
     view: overrides.view ?? 'list',
     setView: vi.fn(),
-    page: 0,
+    page: overrides.page ?? 0,
     setPage: vi.fn(),
     refreshBacklog: vi.fn(),
     loadDependencies: vi.fn(),
@@ -266,6 +268,66 @@ describe('BacklogPage filters', () => {
     expect(screen.getByText(/Blocked one/)).toBeTruthy();
     expect(screen.queryByText(/Todo one/)).toBeNull();
   });
+});
+
+describe('BacklogPage ticket search', () => {
+  it.each(['COM-855', ' com 855 ', '855'])('finds a ticket by %s across pages', (query) => {
+    const context = makeCtx({
+      backlog: [
+        ...Array.from({ length: 10 }, (_, i) => todoStory(`COM-${i}`)),
+        todoStory('COM-855'),
+      ],
+      page: 1,
+    });
+    ctx.current = context;
+    renderPage();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search tickets' }), {
+      target: { value: query },
+    });
+
+    expect(screen.getByText(/COM-855/)).toBeTruthy();
+    expect(screen.queryByText(/COM-0 —/)).toBeNull();
+    expect(context.setPage).toHaveBeenCalledWith(0);
+    expect(screen.getByText('Showing 1-1 of 1')).toBeTruthy();
+  });
+
+  it('respects status and priority filters and clears the search', () => {
+    ctx.current = makeCtx({
+      backlog: [
+        { ...story('COM-855', 'Todo', 'Matching story'), priority: 2 },
+        { ...story('COM-8550', 'Done', 'Done story'), priority: 2 },
+        { ...story('COM-8551', 'Todo', 'Low priority story'), priority: 3 },
+        { ...story('COM-123', 'Todo', 'Other story'), priority: 2 },
+      ],
+      priorityFilter: 2,
+    });
+    renderPage();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search tickets' }), {
+      target: { value: '855' },
+    });
+    expect(screen.getByText(/Matching story/)).toBeTruthy();
+    expect(screen.queryByText(/Done story|Low priority story|Other story/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Search tickets' }));
+    expect(screen.getByText(/Other story/)).toBeTruthy();
+    expect(screen.queryByText(/Done story|Low priority story/)).toBeNull();
+  });
+
+  it.each(['list', 'board', 'grouped'] as const)(
+    'shows a useful empty state for unmatched searches in %s view',
+    (view) => {
+      ctx.current = makeCtx({ backlog: [todoStory('COM-855')], view });
+      renderPage();
+      fireEvent.change(screen.getByRole('textbox', { name: 'Search tickets' }), {
+        target: { value: '999' },
+      });
+
+      expect(screen.getByText(/No matching tickets/)).toBeTruthy();
+      expect(screen.queryByText(/COM-855/)).toBeNull();
+    }
+  );
 });
 
 describe('BacklogPage action gating', () => {
