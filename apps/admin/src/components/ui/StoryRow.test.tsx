@@ -91,6 +91,14 @@ describe('StoryRow durations', () => {
 describe('StoryRow category', () => {
   afterEach(cleanup);
 
+  it('groups category and state with priority', () => {
+    render(<StoryRow identifier="COM-1" title="Done story" state="Done" priority={2} />);
+
+    const badges = screen.getByText('Uncategorised').parentElement;
+    expect(badges?.contains(screen.getByText('Done'))).toBe(true);
+    expect(badges?.contains(screen.getByText('High'))).toBe(true);
+  });
+
   it('renders the category label when category is provided', () => {
     render(<StoryRow identifier="COM-1" title="Oracle story" category="Oracle" />);
 
