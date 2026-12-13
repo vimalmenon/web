@@ -72,7 +72,7 @@ describe('StoryRow durations', () => {
     expect(screen.getByText('—')).toBeTruthy();
   });
 
-  it('renders Started and Completed dates', () => {
+  it('renders and emphasizes the available date values', () => {
     render(
       <StoryRow
         identifier="COM-1"
@@ -83,8 +83,11 @@ describe('StoryRow durations', () => {
       />
     );
 
-    expect(screen.getByText(/Started /)).toBeTruthy();
-    expect(screen.getByText(/Completed /)).toBeTruthy();
+    for (const date of ['2026-01-01', '2026-01-02', '2026-01-03']) {
+      expect(screen.getByText(new Date(`${date}T00:00:00Z`).toLocaleString()).tagName).toBe(
+        'STRONG'
+      );
+    }
   });
 });
 
