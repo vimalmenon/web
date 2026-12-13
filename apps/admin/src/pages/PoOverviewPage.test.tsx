@@ -2,28 +2,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
-import { getBacklog } from '../lib/helios';
-import type { BacklogItem } from '../lib/helios';
+import { getStoryFeaturesRollup } from '../lib/helios';
 
-vi.mock('../lib/helios', () => ({ getBacklog: vi.fn() }));
-
-vi.mock('../lib/po', () => ({
-  DONE_STATES: new Set(['Done', 'Canceled', 'Archived', 'Duplicate']),
-  STATE_TONE: {},
-  PRIORITY_TONE: {},
-}));
-
-const story = (title: string, state: string): BacklogItem => ({
-  identifier: title,
-  title,
-  state,
-  priority: null,
-  assignee: null,
-  parent: null,
-  url: null,
-  description: null,
-  labels: [],
-});
+vi.mock('../lib/helios', () => ({ getStoryFeaturesRollup: vi.fn() }));
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -42,10 +23,25 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  vi.mocked(getBacklog).mockResolvedValue([
-    story('Product Owner one', 'Done'),
-    story('Product Owner backlog', 'Todo'),
-  ]);
+  vi.mocked(getStoryFeaturesRollup).mockResolvedValue({
+    features: [
+      { feature: 'Product Owner', done: 1, total: 2 },
+      { feature: 'Oracle', done: 0, total: 0 },
+      { feature: 'Blog Writer', done: 0, total: 0 },
+      { feature: 'YouTube Script', done: 0, total: 0 },
+      { feature: 'Code Analyst', done: 0, total: 0 },
+      { feature: 'Wiki', done: 0, total: 0 },
+      { feature: 'Q&A', done: 0, total: 0 },
+      { feature: 'UX Designer', done: 0, total: 0 },
+      { feature: 'Marketing', done: 0, total: 0 },
+      { feature: 'Observability', done: 0, total: 0 },
+    ],
+    unclassified: { feature: 'unclassified', done: 0, total: 1 },
+    total_stories: 3,
+    done_stories: 1,
+    classified: 1,
+    unclassified_count: 1,
+  });
 });
 
 afterEach(cleanup);
@@ -60,15 +56,22 @@ describe('PoOverviewPage', () => {
 
     expect(await screen.findByText('1 of 2 complete')).toBeTruthy();
     expect(screen.getByText(/Product Owner/)).toBeTruthy();
-    expect(screen.getAllByText('YouTube Script Writer').length).toBeGreaterThan(0);
 
     const progressbar = screen.getByRole('progressbar', { name: /Product Owner completion/ });
     expect(progressbar).toBeTruthy();
     expect(progressbar.getAttribute('aria-valuenow')).toBe('50');
+    expect(screen.getByText(/Unclassified/)).toBeTruthy();
   });
 
   it('shows the empty state for an empty backlog', async () => {
-    vi.mocked(getBacklog).mockResolvedValue([]);
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue({
+      features: [],
+      unclassified: { feature: 'unclassified', done: 0, total: 0 },
+      total_stories: 0,
+      done_stories: 0,
+      classified: 0,
+      unclassified_count: 0,
+    });
 
     render(
       <MemoryRouter>

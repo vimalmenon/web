@@ -186,6 +186,30 @@ export async function getBacklog(): Promise<BacklogItem[]> {
   return ((await resp.json()) as { items: BacklogItem[] }).items;
 }
 
+export interface StoryFeatureRollupItem {
+  feature: string;
+  done: number;
+  total: number;
+}
+
+export interface StoryFeaturesRollup {
+  features: StoryFeatureRollupItem[];
+  unclassified: StoryFeatureRollupItem;
+  total_stories: number;
+  done_stories: number;
+  classified: number;
+  unclassified_count: number;
+}
+
+/** Read the per-feature done/total rollup from the backend classifier. */
+export async function getStoryFeaturesRollup(): Promise<StoryFeaturesRollup> {
+  const resp = await fetch(`${API_BASE}/api/v1/story-features/rollup`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Rollup request failed: ${resp.status}`);
+  return (await resp.json()) as StoryFeaturesRollup;
+}
+
 /** A story grouped under an epic in the product roadmap. */
 export interface RoadmapStory {
   identifier: string;
