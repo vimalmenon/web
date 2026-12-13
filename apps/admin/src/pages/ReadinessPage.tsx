@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
+  Ban,
+  Check,
   CheckCircle2,
   Layers3,
-  ListChecks,
+  Play,
   Plus,
   RefreshCw,
-  Unlink,
+  RotateCcw,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getBurndown, getReadiness } from '../lib/helios';
+import { completeStory, getBurndown, getReadiness, transitionStory } from '../lib/helios';
 import type { Burndown, Readiness, ReadinessStory } from '../lib/helios';
 import {
   Badge,
@@ -22,15 +25,6 @@ import {
   Skeleton,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
-import { useStoryFeatures } from '../lib/storyFeatures';
-
-const MISSING_SECTION_LABELS: Record<string, string> = {
-  context: 'Context',
-  acceptance_criteria: 'Acceptance Criteria',
-  test_plan: 'Test Plan',
-  definition_of_done: 'Definition of Done',
-  dependencies: 'Dependencies',
-};
 
 export default function ReadinessPage() {
   const navigate = useNavigate();
@@ -38,6 +32,7 @@ export default function ReadinessPage() {
   const [burndown, setBurndown] = useState<Burndown | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [movingId, setMovingId] = useState<string | null>(null);
 
   const refreshReadiness = useCallback(async () => {
     setLoading(true);
@@ -59,13 +54,43 @@ export default function ReadinessPage() {
     }
   }, []);
 
+  const onMove = useCallback(
+    async (identifier: string, state: string) => {
+      setMovingId(identifier);
+      try {
+        await transitionStory(identifier, state);
+        await Promise.all([refreshReadiness(), refreshBurndown()]);
+      } catch {
+        setError(true);
+      } finally {
+        setMovingId(null);
+      }
+    },
+    [refreshBurndown, refreshReadiness]
+  );
+
+  const onComplete = useCallback(
+    async (identifier: string) => {
+      setMovingId(identifier);
+      try {
+        await completeStory(identifier);
+        await Promise.all([refreshReadiness(), refreshBurndown()]);
+      } catch {
+        setError(true);
+      } finally {
+        setMovingId(null);
+      }
+    },
+    [refreshBurndown, refreshReadiness]
+  );
+
   useEffect(() => {
     void refreshReadiness();
     void refreshBurndown();
   }, [refreshBurndown, refreshReadiness]);
 
   return (
-    <div className="mx-auto w-full">
+    <div className="mx-auto w-full max-w-full">
       <PONav />
       <PageHeader
         title="Readiness"
@@ -137,14 +162,6 @@ export default function ReadinessPage() {
 
           <BurndownCard burndown={burndown} />
 
-          <div className="mt-5 flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <ListChecks aria-hidden className="h-4 w-4 text-muted" />
-              Stories
-            </h3>
-            <span className="text-xs text-muted">{readiness.stories.length}</span>
-          </div>
-
           {readiness.stories.length === 0 ? (
             <div className="mt-3">
               <EmptyNote>
@@ -153,10 +170,92 @@ export default function ReadinessPage() {
               </EmptyNote>
             </div>
           ) : (
-            <div className="mt-3 space-y-2">
-              {readiness.stories.map((story) => (
-                <ReadinessStoryCard key={story.identifier} story={story} />
-              ))}
+            <div className="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  name: 'Backlog',
+                  matches: (story: ReadinessStory) =>
+                    ['Backlog', 'Todo', 'Pending'].includes(story.state ?? ''),
+                  actions: (identifier: string): StoryAction[] => [
+                    {
+                      label: 'Mark ready',
+                      icon: ArrowRight,
+                      onClick: () => void onMove(identifier, 'Ready'),
+                    },
+                  ],
+                },
+                {
+                  name: 'Ready',
+                  matches: (story: ReadinessStory) => story.state === 'Ready',
+                  actions: (identifier: string): StoryAction[] => [
+                    {
+                      label: 'Start working',
+                      icon: Play,
+                      onClick: () => void onMove(identifier, 'In Progress'),
+                    },
+                    {
+                      label: 'Block',
+                      icon: Ban,
+                      onClick: () => void onMove(identifier, 'Blocked'),
+                    },
+                  ],
+                },
+                {
+                  name: 'In Progress',
+                  matches: (story: ReadinessStory) => story.state === 'In Progress',
+                  actions: (identifier: string): StoryAction[] => [
+                    {
+                      label: 'Block',
+                      icon: Ban,
+                      onClick: () => void onMove(identifier, 'Blocked'),
+                    },
+                    {
+                      label: 'Mark done',
+                      icon: Check,
+                      onClick: () => void onComplete(identifier),
+                    },
+                  ],
+                },
+                {
+                  name: 'Blocked',
+                  matches: (story: ReadinessStory) => story.state === 'Blocked',
+                  actions: (identifier: string): StoryAction[] => [
+                    {
+                      label: 'Unblock',
+                      icon: RotateCcw,
+                      onClick: () => void onMove(identifier, 'Ready'),
+                    },
+                  ],
+                },
+              ].map((column) => {
+                const stories = readiness.stories.filter(column.matches).sort(sortStories);
+
+                return (
+                  <section
+                    key={column.name}
+                    className="rounded-card border border-border bg-surface p-3"
+                  >
+                    <h4 className="mb-3 text-sm font-semibold text-foreground">
+                      {column.name} <span className="text-muted">({stories.length})</span>
+                    </h4>
+                    {stories.length === 0 ? (
+                      <p className="py-2 text-sm text-muted">Empty</p>
+                    ) : (
+                      <ul className="space-y-1">
+                        {stories.map((story) => (
+                          <li key={story.identifier}>
+                            <BoardCard
+                              story={story}
+                              actions={column.actions(story.identifier)}
+                              moving={movingId !== null}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                );
+              })}
             </div>
           )}
         </>
@@ -318,41 +417,32 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
   );
 }
 
-function ReadinessStoryCard({ story }: { story: ReadinessStory }) {
-  const { featureFor } = useStoryFeatures();
+type StoryAction = {
+  label: string;
+  icon: typeof ArrowRight;
+  onClick: () => void;
+};
 
+function BoardCard({
+  story,
+  actions,
+  moving,
+}: {
+  story: ReadinessStory;
+  actions: StoryAction[];
+  moving: boolean;
+}) {
   return (
-    <article className="rounded border border-border bg-surface p-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold text-muted">{story.identifier}</p>
-          <h4 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
-            {story.title}
-          </h4>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            <Badge tone={featureFor(story.identifier) ? 'primary' : 'neutral'} className="text-sm">
-              {featureFor(story.identifier) ?? 'Uncategorised'}
-            </Badge>
-          </div>
-          {story.parent ? (
-            <p className="mt-1 text-[11px] text-muted">Parent: {story.parent}</p>
-          ) : (
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-warning">
-              {!story.epic_linked && <Unlink aria-hidden className="h-3 w-3" />}
-              No epic
-            </p>
-          )}
-        </div>
+    <article className="rounded border border-border bg-surface-muted p-3">
+      <p className="text-[11px] font-semibold text-muted">{story.identifier}</p>
+      <h5 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
+        {story.title}
+      </h5>
 
-        <div className="flex flex-wrap gap-1 sm:shrink-0">
-          <Badge>{story.state ?? 'Unknown'}</Badge>
-          <Badge tone={PRIORITY_TONE[story.priority ?? 0] ?? 'neutral'}>
-            {priorityLabel(story.priority)}
-          </Badge>
-        </div>
-      </div>
-
-      <div className="mt-2 flex flex-wrap gap-1">
+      <div className="mt-2 flex flex-wrap items-center gap-1">
+        <Badge tone={PRIORITY_TONE[story.priority ?? 0] ?? 'neutral'}>
+          {priorityLabel(story.priority)}
+        </Badge>
         {story.ready ? (
           <Badge tone="success">Ready</Badge>
         ) : (
@@ -360,37 +450,27 @@ function ReadinessStoryCard({ story }: { story: ReadinessStory }) {
         )}
       </div>
 
-      {!story.ready && (
-        <div className="mt-2">
-          <p className="text-xs text-muted">Missing template sections:</p>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {story.missing_sections.map((section) => (
-              <span
-                key={section}
-                className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted"
-              >
-                {MISSING_SECTION_LABELS[section] ?? section}
-              </span>
-            ))}
-            {!story.epic_linked && (
-              <span className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted">
-                Epic linkage
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {story.url && (
-        <a
-          href={story.url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 inline-flex min-h-11 items-center text-xs text-primary hover:underline sm:min-h-0"
-        >
-          Open in Linear
-        </a>
-      )}
+      <div className="mt-2 flex flex-wrap gap-1">
+        {actions.map(({ label, icon: Icon, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            title={label}
+            onClick={onClick}
+            disabled={moving}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border text-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Icon aria-hidden className="h-4 w-4" />
+          </button>
+        ))}
+      </div>
     </article>
   );
+}
+
+function sortStories(a: ReadinessStory, b: ReadinessStory) {
+  const priorityA = a.priority && a.priority > 0 ? a.priority : 999;
+  const priorityB = b.priority && b.priority > 0 ? b.priority : 999;
+  return priorityA - priorityB || a.identifier.localeCompare(b.identifier);
 }
