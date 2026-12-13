@@ -55,7 +55,7 @@ export function StoryRow({
     <div className="@container w-full min-w-0">
       <div className="flex flex-wrap items-start gap-2">
         {left}
-        <p className="w-full min-w-0 break-words text-sm font-medium text-foreground @sm:w-auto @sm:flex-1">
+        <p className="w-full min-w-0 break-words text-sm font-semibold text-foreground @sm:w-auto @sm:flex-1">
           {identifier} — {title}
         </p>
         <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1 @sm:w-auto @sm:max-w-1/2">
@@ -96,20 +96,29 @@ export function StoryRow({
       )}
       {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
       {(createdAt || startedAt || completedAt) && (
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="mt-1 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-right">
           {createdAt && (
-            <span className="text-[11px] text-muted @sm:flex-auto">
-              Created {new Date(createdAt).toLocaleString()}
+            <span className="text-[11px] text-muted">
+              Created{' '}
+              <strong className="font-semibold text-foreground">
+                {new Date(createdAt).toLocaleString()}
+              </strong>
             </span>
           )}
           {startedAt && (
-            <span className="text-[11px] text-muted @sm:flex-auto">
-              Started {new Date(startedAt).toLocaleString()}
+            <span className="text-[11px] text-muted">
+              Started{' '}
+              <strong className="font-semibold text-foreground">
+                {new Date(startedAt).toLocaleString()}
+              </strong>
             </span>
           )}
           {completedAt && (
-            <span className="text-[11px] text-muted @sm:flex-auto">
-              Completed {new Date(completedAt).toLocaleString()}
+            <span className="text-[11px] text-muted">
+              Completed{' '}
+              <strong className="font-semibold text-foreground">
+                {new Date(completedAt).toLocaleString()}
+              </strong>
             </span>
           )}
         </div>
