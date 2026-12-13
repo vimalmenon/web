@@ -21,20 +21,8 @@ const BARE_FLEX_NOWRAP_RE = /(?<![\w:-])flex-nowrap/;
 // Best-effort only: this cannot measure layout; the Playwright scrollWidth gate is authoritative.
 const TRUNCATE_RE = /truncate/;
 
-// Temporary allowlist for known violations pending COM-875/COM-876; remove each entry as its fix lands.
-const ALLOWLIST = new Set([
-  "apps/admin/src/components/ui/DataTable.tsx:94",
-  "apps/admin/src/pages/PortfolioPage.tsx:23",
-  "apps/admin/src/pages/PortfolioPage.tsx:29",
-  "apps/admin/src/pages/BacklogPage.tsx:903",
-  "apps/admin/src/pages/LeadDetailPage.tsx:51",
-  "apps/admin/src/pages/LeadDetailPage.tsx:232",
-  "apps/admin/src/components/AppShell.tsx:145",
-  "apps/admin/src/components/AppShell.tsx:146",
-  "apps/admin/src/components/AppShell.tsx:243",
-  "apps/admin/src/components/AppShell.tsx:323",
-  "apps/admin/src/components/AppShell.tsx:324",
-]);
+// Empty: all known violations are fixed at source; keep this empty.
+const ALLOWLIST = new Set([]);
 
 const selfcheck = process.argv[2] === "--selfcheck";
 const targetDirectory = selfcheck

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "playwright/test";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
-const PO_ROUTES = [
+const ROUTES = [
   { name: "dashboard", path: "/" },
   { name: "overview", path: "/product-owner/overview" },
   { name: "create", path: "/product-owner/create" },
@@ -11,6 +11,8 @@ const PO_ROUTES = [
   { name: "focus", path: "/product-owner/focus" },
   { name: "roadmap", path: "/product-owner/roadmap" },
   { name: "traceability", path: "/product-owner/traceability" },
+  { name: "portfolio", path: "/portfolio" },
+  { name: "lead-detail", path: "/leads/lead-1" },
 ];
 
 const KNOWN_OFFENDERS = new Set<string>([]);
@@ -34,7 +36,7 @@ async function expectNoHorizontalScroll(page: Page, routeName: string) {
   ).toBeLessThanOrEqual(clientWidth);
 }
 
-for (const route of PO_ROUTES) {
+for (const route of ROUTES) {
   test(`${route.name} has no horizontal scroll`, async ({ page }) => {
     await page.goto(route.path);
     await page.waitForSelector("#root *", { timeout: 15000 });

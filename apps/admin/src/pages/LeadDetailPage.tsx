@@ -48,7 +48,7 @@ function LinkField({ label, href }: { label: string; href: string | null }) {
           rel="noreferrer"
           className="inline-flex max-w-full items-center gap-1 text-sm text-primary hover:underline"
         >
-          <span className="truncate">{href.replace(/^https?:\/\//, '').split('/')[0]}</span>
+          <span className="min-w-0 truncate">{href.replace(/^https?:\/\//, '').split('/')[0]}</span>
           <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
         </a>
       </dd>
@@ -229,7 +229,7 @@ export function LeadDetailPage() {
             <p className="text-[11px] uppercase tracking-wide text-muted">Recent News</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {recentNews.slice(0, 5).map((item) => (
-                <li key={item} className="truncate text-sm text-muted">
+                <li key={item} className="min-w-0 truncate text-sm text-muted">
                   {item}
                 </li>
               ))}

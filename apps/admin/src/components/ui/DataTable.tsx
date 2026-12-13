@@ -91,7 +91,7 @@ export default function DataTable<T>({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`whitespace-nowrap px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted ${col.className ?? ''}`}
+                  className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted ${col.className ?? ''}`}
                 >
                   {col.header}
                 </th>
