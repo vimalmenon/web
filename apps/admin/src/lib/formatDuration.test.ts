@@ -2,20 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { computeDurations, formatDuration } from './formatDuration';
 
 describe('formatDuration', () => {
-  it.each([null, undefined, NaN, 0, -1])('returns <1h for %s', (ms) => {
-    expect(formatDuration(ms)).toBe('<1h');
-  });
-
-  it('returns <1h for durations under an hour', () => {
-    expect(formatDuration(30 * 60 * 1000)).toBe('<1h');
-  });
-
-  it('formats hours and days', () => {
-    expect(formatDuration(3600 * 1000)).toBe('1h');
-    expect(formatDuration(12 * 3600 * 1000)).toBe('12h');
-    expect(formatDuration(24 * 3600 * 1000)).toBe('1d');
-    expect(formatDuration(3 * 24 * 3600 * 1000 + 4 * 3600 * 1000)).toBe('3d 4h');
-    expect(formatDuration(3 * 24 * 3600 * 1000)).toBe('3d');
+  it.each([
+    [null, '—'],
+    [undefined, '—'],
+    [NaN, '—'],
+    [0, '—'],
+    [-1, '—'],
+    [59_000, '<1m'],
+    [60_000, '1m'],
+    [3_540_000, '59m'],
+    [3_600_000, '1h'],
+    [5_400_000, '1h 30m'],
+    [86_340_000, '23h 59m'],
+    [86_400_000, '1d'],
+    [90_000_000, '1d 1h'],
+    [273_600_000, '3d 4h'],
+    [259_200_000, '3d'],
+    [275_400_000, '3d 4h'],
+  ])('formats %s as %s', (input, expected) => {
+    expect(formatDuration(input)).toBe(expected);
   });
 });
 

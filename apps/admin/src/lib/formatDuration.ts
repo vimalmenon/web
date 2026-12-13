@@ -1,3 +1,4 @@
+const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 3600 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -7,9 +8,20 @@ export interface StoryDurations {
   inProgress: string | null;
 }
 
+/**
+ * Formats durations using floored minute values rather than rounding them.
+ */
 export function formatDuration(ms: number | null | undefined): string {
-  if (ms == null || !Number.isFinite(ms) || ms <= 0 || ms < HOUR_MS) {
-    return '<1h';
+  if (ms == null || !Number.isFinite(ms) || ms <= 0) {
+    return '—';
+  }
+
+  if (ms < MINUTE_MS) {
+    return '<1m';
+  }
+
+  if (ms < HOUR_MS) {
+    return `${Math.floor(ms / MINUTE_MS)}m`;
   }
 
   const days = Math.floor(ms / DAY_MS);
@@ -19,7 +31,8 @@ export function formatDuration(ms: number | null | undefined): string {
     return `${days}d${hours > 0 ? ` ${hours}h` : ''}`;
   }
 
-  return `${hours}h`;
+  const minutes = Math.floor((ms % HOUR_MS) / MINUTE_MS);
+  return `${hours}h${minutes > 0 ? ` ${minutes}m` : ''}`;
 }
 
 export function computeDurations(
