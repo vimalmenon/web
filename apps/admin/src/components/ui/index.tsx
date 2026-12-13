@@ -36,7 +36,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 ${sizeClass} font-medium ${toneClasses[tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 ${sizeClass} font-medium ${toneClasses[tone]} ${className}`}
     >
       {children}
     </span>
@@ -51,6 +51,8 @@ export function Button({
   disabled,
   type = 'button',
   className = '',
+  'aria-label': ariaLabel,
+  title,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -59,6 +61,8 @@ export function Button({
   disabled?: boolean;
   type?: 'button' | 'submit';
   className?: string;
+  'aria-label'?: string;
+  title?: string;
 }) {
   const variants = {
     primary: 'bg-primary text-primary-foreground hover:bg-primary-dark',
@@ -71,6 +75,8 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
+      aria-label={ariaLabel}
+      title={title}
       className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
@@ -105,8 +111,8 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+      <div className="min-w-0">
+        <h2 className="break-words text-xl font-bold tracking-tight">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
       {actions}
