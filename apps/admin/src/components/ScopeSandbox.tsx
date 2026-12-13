@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
-  applyScopeSimulation,
+  approveScopeSimulation,
   getOracleScope,
+  rejectScopeSimulation,
   simulateScopeChange,
   type SimulationResult,
 } from '../lib/oracle';
@@ -29,8 +30,12 @@ export default function ScopeSandbox() {
   const [loadError, setLoadError] = useState('');
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [simulating, setSimulating] = useState(false);
-  const [applying, setApplying] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const [confirmingApprove, setConfirmingApprove] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
+  const [confirmingReject, setConfirmingReject] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -51,7 +56,10 @@ export default function ScopeSandbox() {
 
     setSimulating(true);
     setError('');
+    setRejectError('');
     setResult(null);
+    setConfirmingApprove(false);
+    setConfirmingReject(false);
 
     try {
       setResult(
@@ -68,24 +76,48 @@ export default function ScopeSandbox() {
     }
   };
 
-  const apply = async () => {
-    if (!result || result.status !== 'staged' || applying) return;
+  const approve = async () => {
+    if (!result || result.status !== 'staged' || approving) return;
 
-    setApplying(true);
+    setApproving(true);
     setError('');
 
     try {
-      setResult(await applyScopeSimulation(result.id));
-      setConfirming(false);
+      setResult(await approveScopeSimulation(result.id));
+      setConfirmingApprove(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to apply scope change.');
+      setError(err instanceof Error ? err.message : 'Failed to approve scope simulation.');
     } finally {
-      setApplying(false);
+      setApproving(false);
     }
   };
 
-  const diff = result?.status === 'staged' ? result.diff : null;
+  const reject = async () => {
+    if (!result || result.status !== 'staged' || rejecting) return;
+
+    if (rejectReason.trim() === '') {
+      setRejectError('A reason is required to reject the change.');
+      return;
+    }
+
+    setRejecting(true);
+    setRejectError('');
+    setError('');
+
+    try {
+      setResult(await rejectScopeSimulation(result.id, rejectReason.trim()));
+      setConfirmingReject(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reject scope simulation.');
+    } finally {
+      setRejecting(false);
+    }
+  };
+
+  const diff = result?.diff ?? null;
   const applied = result?.status === 'applied';
+  const rejected = result?.status === 'rejected';
+  const canRePreview = error.toLowerCase().includes('re-preview');
 
   return (
     <div className="space-y-4 break-words">
@@ -150,9 +182,22 @@ export default function ScopeSandbox() {
               </label>
             </div>
 
-            {error && <ErrorNote>{error}</ErrorNote>}
+            {error && (
+              <>
+                <ErrorNote>{error}</ErrorNote>
+                {canRePreview && (
+                  <Button
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    onClick={() => void simulate()}
+                  >
+                    Re-preview
+                  </Button>
+                )}
+              </>
+            )}
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Button
                 type="submit"
                 variant="primary"
@@ -165,10 +210,22 @@ export default function ScopeSandbox() {
               <Button
                 variant="primary"
                 className="w-full sm:w-auto"
-                disabled={result?.status !== 'staged' || applying || applied}
-                onClick={() => setConfirming(true)}
+                disabled={result?.status !== 'staged' || approving || rejecting}
+                onClick={() => setConfirmingApprove(true)}
               >
-                {applied ? 'Applied' : 'Apply'}
+                Approve
+              </Button>
+
+              <Button
+                variant="outline"
+                className="w-full border-danger text-danger hover:bg-danger/10 sm:w-auto"
+                disabled={result?.status !== 'staged' || approving || rejecting}
+                onClick={() => {
+                  setRejectError('');
+                  setConfirmingReject(true);
+                }}
+              >
+                Reject
               </Button>
             </div>
 
@@ -187,34 +244,88 @@ export default function ScopeSandbox() {
               </div>
             )}
 
-            {confirming && result?.status === 'staged' && (
-              <div className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface-muted/40 p-3 text-sm">
-                <span>Apply this scope change?</span>
+            {confirmingApprove && result?.status === 'staged' && (
+              <div className="flex flex-col gap-2 rounded-card border border-border bg-surface-muted/40 p-3 text-sm sm:flex-row sm:items-center">
+                <span>Approve this scope change?</span>
                 <Button
                   variant="primary"
                   size="sm"
-                  onClick={() => void apply()}
-                  disabled={applying}
+                  onClick={() => void approve()}
+                  disabled={approving}
+                  className="w-full sm:w-auto"
                 >
-                  {applying ? 'Applying…' : 'Confirm'}
+                  {approving ? 'Approving…' : 'Confirm'}
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setConfirming(false)}
-                  disabled={applying}
+                  onClick={() => setConfirmingApprove(false)}
+                  disabled={approving}
+                  className="w-full sm:w-auto"
                 >
                   Cancel
                 </Button>
               </div>
             )}
 
-            {applied && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge tone="success">Applied</Badge>
-                <span>Audit: {result.audit_ref ?? '—'}</span>
-                <span>Version: {result.applied_version ?? '—'}</span>
+            {confirmingReject && result?.status === 'staged' && (
+              <div className="space-y-3 rounded-card border border-border bg-surface-muted/40 p-3 text-sm">
+                <label className="block">
+                  <span className="font-medium">Rejection reason</span>
+                  <textarea
+                    rows={3}
+                    value={rejectReason}
+                    onChange={(event) => setRejectReason(event.target.value)}
+                    aria-label="Rejection reason"
+                    className={textareaClass}
+                  />
+                </label>
+                {rejectError && <ErrorNote>{rejectError}</ErrorNote>}
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void reject()}
+                    disabled={rejecting}
+                    className="w-full border-danger text-danger hover:bg-danger/10 sm:w-auto"
+                  >
+                    {rejecting ? 'Rejecting…' : 'Confirm reject'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setConfirmingReject(false)}
+                    disabled={rejecting}
+                    className="w-full sm:w-auto"
+                  >
+                    Cancel
+                  </Button>
+                </div>
               </div>
+            )}
+
+            {applied && (
+              <Card className="bg-surface-muted/40 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="success">Applied</Badge>
+                </div>
+                <div className="mt-2 space-y-1 text-muted">
+                  <p>Approved by {result.approver ?? '—'}</p>
+                  <p className="break-all">Diff hash {result.diff_hash ?? '—'}</p>
+                  <p>Version {result.applied_version ?? '—'}</p>
+                  <p className="break-all">Audit {result.audit_ref ?? '—'}</p>
+                </div>
+              </Card>
+            )}
+
+            {rejected && (
+              <Card className="bg-surface-muted/40 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="danger">Rejected</Badge>
+                  <span>{result.rejection_reason ?? '—'}</span>
+                </div>
+                <p className="mt-2 text-muted">Rejected by {result.rejected_by ?? '—'}</p>
+              </Card>
             )}
           </form>
         </Card>
@@ -229,16 +340,24 @@ export default function ScopeSandbox() {
                 <EmptyNote>No feature changes</EmptyNote>
               </div>
             ) : (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 space-y-2 text-sm">
                 {diff.features.added.map((feature) => (
-                  <Badge key={`added-${feature}`} tone="success">
-                    {feature}
-                  </Badge>
+                  <div key={`added-${feature}`} className="flex flex-wrap items-center gap-2">
+                    <span aria-hidden>+</span>
+                    <span>Added</span>
+                    <Badge tone="success" className="break-words">
+                      {feature}
+                    </Badge>
+                  </div>
                 ))}
                 {diff.features.removed.map((feature) => (
-                  <Badge key={`removed-${feature}`} tone="danger">
-                    {feature}
-                  </Badge>
+                  <div key={`removed-${feature}`} className="flex flex-wrap items-center gap-2">
+                    <span aria-hidden>−</span>
+                    <span>Removed</span>
+                    <Badge tone="danger" className="break-words">
+                      {feature}
+                    </Badge>
+                  </div>
                 ))}
               </div>
             )}
@@ -254,8 +373,8 @@ export default function ScopeSandbox() {
               <div className="mt-3 space-y-2">
                 {diff.stories.map((story) => (
                   <div key={story.identifier} className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-medium">{story.identifier}</span>
-                    <span>{story.title}</span>
+                    <span className="break-words font-medium">{story.identifier}</span>
+                    <span className="break-words">{story.title}</span>
                     <Badge tone={story.effect === 'orphaned' ? 'danger' : 'warning'}>
                       {story.effect}
                     </Badge>
@@ -278,8 +397,10 @@ export default function ScopeSandbox() {
               <div className="mt-3 space-y-2 text-sm">
                 {diff.focus_areas.map((area) => (
                   <div key={area.name} className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{area.name}</span>
-                    {area.feature && <span className="text-muted">({area.feature})</span>}
+                    <span className="break-words font-medium">{area.name}</span>
+                    {area.feature && (
+                      <span className="break-words text-muted">({area.feature})</span>
+                    )}
                     <span>{area.effect}</span>
                   </div>
                 ))}
