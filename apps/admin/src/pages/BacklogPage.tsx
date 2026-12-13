@@ -986,7 +986,7 @@ export default function BacklogPage() {
             No matching tickets. Check the number, status, and priority filters.
           </EmptyNote>
         ) : view === 'board' ? (
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
             {[
               {
                 name: 'Backlog',
