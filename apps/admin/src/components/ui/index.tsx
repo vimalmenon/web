@@ -24,15 +24,19 @@ export type Tone = keyof typeof toneClasses;
 export function Badge({
   children,
   tone = 'neutral',
+  size = 'sm',
   className = '',
 }: {
   children: React.ReactNode;
   tone?: Tone;
+  size?: 'sm' | 'md';
   className?: string;
 }) {
+  const sizeClass = size === 'md' ? 'text-sm' : 'text-[11px]';
+
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${toneClasses[tone]} ${className}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 ${sizeClass} font-medium ${toneClasses[tone]} ${className}`}
     >
       {children}
     </span>

@@ -119,7 +119,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   ctx.current = makeCtx({ backlog: [todoStory('COM-1')] });
-  vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [] });
+  vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
 });
 
 afterEach(cleanup);
@@ -688,7 +688,11 @@ describe('BacklogPage pickup queue', () => {
         story('COM-C', 'Todo', 'Title C'),
       ],
     });
-    vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: suggestions });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: suggestions,
+      focus_mapped: true,
+    });
 
     renderPage();
 
@@ -716,7 +720,11 @@ describe('BacklogPage pickup queue', () => {
     ctx.current = makeCtx({
       backlog: suggestions.map(({ identifier, title }) => story(identifier, 'Todo', title)),
     });
-    vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: suggestions });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: suggestions,
+      focus_mapped: true,
+    });
 
     renderPage();
 
@@ -748,7 +756,11 @@ describe('BacklogPage pickup queue', () => {
 
   it('shows EmptyNote when empty', async () => {
     ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
-    vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [],
+      focus_mapped: true,
+    });
 
     renderPage();
 
@@ -760,6 +772,7 @@ describe('BacklogPage pickup queue', () => {
     vi.mocked(suggestNext).mockResolvedValue({
       recommendation: '',
       backlog: [{ identifier: 'COM-A', title: 'Title A', priority: 1, epic: null }],
+      focus_mapped: true,
     });
 
     renderPage();
@@ -768,5 +781,19 @@ describe('BacklogPage pickup queue', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Pick this/ })[0]);
 
     expect(vi.mocked(pickStory)).toHaveBeenCalledWith('COM-A');
+  });
+
+  it('shows focus-not-mapped badge when focus_mapped is false', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-A', title: 'Title A', priority: 1, epic: null }],
+      focus_mapped: false,
+    });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/Focus not mapped/)).toBeTruthy());
+    expect(screen.getByText(/set a feature on the active focus/i)).toBeTruthy();
   });
 });

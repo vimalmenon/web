@@ -130,13 +130,17 @@ export default function BacklogPage() {
   const [suggestNextData, setSuggestNextData] = useState<NextSuggestion[]>([]);
   const [suggestNextLoading, setSuggestNextLoading] = useState(true);
   const [suggestNextError, setSuggestNextError] = useState(false);
+  const [suggestNextFocusMapped, setSuggestNextFocusMapped] = useState(true);
 
   const loadSuggestNext = async (isCancelled: () => boolean = () => false) => {
     setSuggestNextLoading(true);
     setSuggestNextError(false);
     try {
       const result = await suggestNext();
-      if (!isCancelled()) setSuggestNextData(result.backlog.slice(0, 5));
+      if (!isCancelled()) {
+        setSuggestNextData(result.backlog.slice(0, 5));
+        setSuggestNextFocusMapped(result.focus_mapped !== false);
+      }
     } catch {
       if (!isCancelled()) setSuggestNextError(true);
     } finally {
@@ -600,6 +604,17 @@ export default function BacklogPage() {
         <p className="mt-1 text-sm leading-relaxed text-muted">
           Computed from the focus-first pickup order — distinct from the manual Ready state.
         </p>
+        {!suggestNextFocusMapped && (
+          <div className="mt-3 flex flex-col gap-2">
+            <Badge tone="warning" size="md" className="self-start">
+              Focus not mapped
+            </Badge>
+            <p className="break-words text-sm text-muted">
+              The active focus didn&apos;t map to a canonical feature — set a feature on the active
+              focus.
+            </p>
+          </div>
+        )}
         <div className="mt-4">
           {suggestNextLoading ? (
             <Skeleton rows={3} />
