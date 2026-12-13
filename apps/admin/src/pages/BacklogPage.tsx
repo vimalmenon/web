@@ -900,7 +900,7 @@ export default function BacklogPage() {
                 >
                   <ChevronLeft aria-hidden className="h-4 w-4" />
                 </Button>
-                <span className="whitespace-nowrap text-center text-sm">
+                <span className="text-center text-sm">
                   {currentPage + 1} / {pageCount}
                 </span>
                 <Button

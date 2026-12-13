@@ -142,8 +142,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <span className="sr-only">Open navigation</span>
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold tracking-tight">{current.text}</h1>
-            <p className="truncate text-xs text-muted">Admin console</p>
+            <h1 className="min-w-0 truncate text-sm font-semibold tracking-tight">
+              {current.text}
+            </h1>
+            <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
           </div>
           <div className="ml-auto">
             <ProfileMenu />
@@ -240,7 +242,9 @@ function ProfileMenu() {
         >
           <div className="border-b border-border px-3 py-3">
             <p className="text-xs font-medium text-muted">Signed in as</p>
-            <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{displayEmail}</p>
+            <p className="min-w-0 mt-0.5 truncate text-sm font-semibold text-foreground">
+              {displayEmail}
+            </p>
           </div>
           <div className="p-1">
             <NavLink
@@ -320,8 +324,8 @@ function Brand({ mobile = false }: { mobile?: boolean }) {
         CA
       </span>
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-semibold">Complete Automate</p>
-        <p className="truncate text-[11px] text-muted">Admin console</p>
+        <p className="min-w-0 truncate text-sm font-semibold">Complete Automate</p>
+        <p className="min-w-0 truncate text-[11px] text-muted">Admin console</p>
       </div>
     </div>
   );

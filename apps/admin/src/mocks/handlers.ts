@@ -6,6 +6,12 @@ export const handlers = [
   http.get(`${API_BASE}/wiki/ai-team`, () => HttpResponse.json(fixtures.wikiAiTeam)),
   http.get(`${API_BASE}/messages`, () => HttpResponse.json({ messages: fixtures.messages })),
   http.get(`${API_BASE}/leads`, () => HttpResponse.json({ leads: fixtures.leads })),
+  http.get(`${API_BASE}/leads/:leadId`, ({ params }) => {
+    const lead = fixtures.leads.find((l) => l.id === params.leadId);
+    return lead
+      ? HttpResponse.json(lead)
+      : HttpResponse.json({ error: 'not found' }, { status: 404 });
+  }),
   http.get(`${API_BASE}/po/backlog`, () => HttpResponse.json({ items: fixtures.backlog })),
   http.get(`${API_BASE}/po/roadmap`, () => HttpResponse.json(fixtures.roadmap)),
   http.get(`${API_BASE}/po/readiness`, () => HttpResponse.json(fixtures.readiness)),

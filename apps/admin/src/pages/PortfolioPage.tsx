@@ -20,13 +20,13 @@ function formatPct(value: number): string {
 
 // Numeric cells are right-aligned and use tabular figures, so decimal points
 // stack in a straight column instead of drifting with proportional numerals.
-const numCell = 'text-right tabular-nums whitespace-nowrap';
+const numCell = 'text-right tabular-nums';
 
 const columns: Column<PortfolioHolding>[] = [
   {
     key: 'ticker',
     header: 'Ticker',
-    className: 'whitespace-nowrap font-semibold',
+    className: 'font-semibold',
   },
   { key: 'name', header: 'Company', className: 'whitespace-normal break-words' },
   {
