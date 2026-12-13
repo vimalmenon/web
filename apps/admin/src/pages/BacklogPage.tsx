@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ClipboardList, Plus, RefreshCw, Wand2 } from 'lucide-react';
+import { ClipboardList, Plus, RefreshCw, Search, Wand2 } from 'lucide-react';
 import {
   archiveStory,
   cancelStory,
@@ -100,6 +100,7 @@ export default function BacklogPage() {
     refreshBacklog,
     loadDependencies,
   } = useProductOwnerData();
+  const [ticketSearch, setTicketSearch] = useState('');
   const [enhanceInput, setEnhanceInput] = useState('');
   const [enhancing, setEnhancing] = useState<string | null>(null);
   const [retiring, setRetiring] = useState<string | null>(null);
@@ -373,6 +374,7 @@ export default function BacklogPage() {
     }
   };
 
+  const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
   const filteredBacklog = backlog.filter((item) => {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
@@ -381,6 +383,13 @@ export default function BacklogPage() {
     if (backlogFilter === 'blocked' && item.state !== 'Blocked') return false;
     if (backlogFilter === 'done' && !done) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
+    if (
+      !item.identifier
+        .toLowerCase()
+        .replace(/[\s-]+/g, '')
+        .includes(search)
+    )
+      return false;
     return true;
   });
 
@@ -835,6 +844,30 @@ export default function BacklogPage() {
         </h3>
 
         <div className="mb-3 rounded-card border border-border bg-surface p-3">
+          <div className="mb-4 sm:max-w-sm">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+              Search tickets
+            </p>
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted"
+              />
+              <ClearableInput
+                value={ticketSearch}
+                onChange={(value) => {
+                  setTicketSearch(value);
+                  setPage(0);
+                }}
+                aria-label="Search tickets"
+                placeholder="e.g. COM-855 or 855"
+                className="py-2 pl-9"
+              />
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              Searches loaded stories within the selected status and priority.
+            </p>
+          </div>
           <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
             <div className="min-w-0">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
@@ -876,8 +909,13 @@ export default function BacklogPage() {
               />
             </div>
             <div className="flex flex-col gap-2 lg:items-stretch">
-              <p className="text-center text-xs font-medium text-muted lg:text-right">
+              <p
+                aria-live="polite"
+                aria-atomic="true"
+                className="text-center text-xs font-medium text-muted lg:text-right"
+              >
                 {filteredBacklog.length} of {backlog.length}
+                <span className="sr-only"> tickets match</span>
               </p>
               <Tabs
                 aria-label="Backlog view"
@@ -930,6 +968,10 @@ export default function BacklogPage() {
 
         {loadingBacklog ? (
           <Skeleton rows={6} />
+        ) : search && filteredBacklog.length === 0 ? (
+          <EmptyNote>
+            No matching tickets. Check the number, status, and priority filters.
+          </EmptyNote>
         ) : view === 'board' ? (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {[
