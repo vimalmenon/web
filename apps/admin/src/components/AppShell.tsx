@@ -4,6 +4,7 @@ import {
   Activity,
   Bell,
   BellRing,
+  BookOpen,
   Building2,
   Code2,
   ChevronDown,
@@ -48,6 +49,7 @@ function buildNav(teamName: string): (NavLink | NavGroup)[] {
       children: [
         { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
         { text: 'Q&A', to: '/qa', icon: MessageCircle },
+        { text: 'Wiki', to: '/wiki', icon: BookOpen },
         { text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
         { text: 'Oracle', to: '/oracle', icon: Sparkles },
         { text: 'UX Designer', to: '/screenshots', icon: PenTool },

@@ -1185,6 +1185,46 @@ export async function getWikiArticle(id: string): Promise<WikiArticle> {
   return (await resp.json()) as WikiArticle;
 }
 
+export interface WikiArticleSummary {
+  id: string;
+  title: string;
+  tags: string[];
+  author: string;
+  updated_at: string;
+}
+
+/** List all wiki articles (admin-gated GET /wiki). */
+export async function listWikiArticles(): Promise<WikiArticleSummary[]> {
+  const resp = await fetch(`${API_BASE}/wiki`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Wiki articles fetch failed: ${resp.status}`);
+  return ((await resp.json()) as { articles: WikiArticleSummary[] }).articles;
+}
+
+/** Search wiki articles by query (admin-gated GET /wiki/search/{query}). */
+export async function searchWikiArticles(query: string): Promise<WikiArticleSummary[]> {
+  const resp = await fetch(`${API_BASE}/wiki/search/${encodeURIComponent(query)}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Wiki article search failed: ${resp.status}`);
+  return ((await resp.json()) as { articles: WikiArticleSummary[] }).articles;
+}
+
+/** Inline-edit a wiki article (admin-gated PUT /wiki/{id}). */
+export async function updateWikiArticle(
+  id: string,
+  update: { title?: string; content?: string; tags?: string[] }
+): Promise<WikiArticle> {
+  const resp = await fetch(`${API_BASE}/wiki/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: await apiHeaders(),
+    body: JSON.stringify(update),
+  });
+  if (!resp.ok) throw new Error(`Wiki article update failed: ${resp.status}`);
+  return (await resp.json()) as WikiArticle;
+}
+
 /** Re-run Apollo's analysis for one story (admin-gated POST /api/v1/code/analyze). */
 export async function analyzeCode(identifier: string): Promise<CodeAnalysis> {
   const resp = await fetch(`${API_BASE}/api/v1/code/analyze`, {
