@@ -106,7 +106,7 @@ beforeEach(() => {
       story('COM-B1', 'Blocked', 'Blocked board story'),
     ],
   });
-  vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [] });
+  vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
 });
 
 afterEach(cleanup);

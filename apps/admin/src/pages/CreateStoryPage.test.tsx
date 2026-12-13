@@ -37,11 +37,13 @@ vi.mock('../lib/storyFeatures', () => ({
 const emptySuggestion = {
   recommendation: '',
   backlog: [],
+  focus_mapped: true,
 };
 
 const successSuggestion = {
   recommendation: 'Build X',
   backlog: [],
+  focus_mapped: true,
 };
 
 beforeAll(() => {

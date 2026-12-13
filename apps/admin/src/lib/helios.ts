@@ -443,13 +443,18 @@ export async function suggestFocus(): Promise<FocusSuggestion> {
 export async function suggestNext(): Promise<{
   recommendation: string;
   backlog: NextSuggestion[];
+  focus_mapped: boolean;
 }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/suggest-next`, {
     method: 'POST',
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Suggest-next failed: ${resp.status}`);
-  return (await resp.json()) as { recommendation: string; backlog: NextSuggestion[] };
+  return (await resp.json()) as {
+    recommendation: string;
+    backlog: NextSuggestion[];
+    focus_mapped: boolean;
+  };
 }
 
 /** Ask the AI product owner to propose improvements (propose-only). */
