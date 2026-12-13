@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listCodeAnalyses, listCodeSuggestions, getWikiArticle } from '../lib/helios';
 import CodeAnalystPage from './CodeAnalystPage';
@@ -42,6 +42,7 @@ describe('CodeAnalystPage', () => {
   it('renders the CI/CD best practices card', async () => {
     render(<CodeAnalystPage />);
 
+    fireEvent.click(await screen.findByRole('tab', { name: 'Guidance' }));
     await screen.findByText('CI/CD best practices');
     expect(screen.getByText('Continuous Integration')).toBeTruthy();
     expect(screen.getByText('Continuous Delivery')).toBeTruthy();
@@ -54,10 +55,11 @@ describe('CodeAnalystPage', () => {
   it('renders the code standards and suggested stories sections', async () => {
     render(<CodeAnalystPage />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Code standards')).toBeTruthy();
-      expect(screen.getByText('Suggested stories')).toBeTruthy();
-    });
+    fireEvent.click(await screen.findByRole('tab', { name: 'Standards' }));
+    expect(await screen.findByText('Code standards')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Stories' }));
+    expect(await screen.findByText('Suggested stories')).toBeTruthy();
   });
 
   it('shows a compact preview of detected code standards', async () => {
@@ -84,6 +86,7 @@ describe('CodeAnalystPage', () => {
 
     render(<CodeAnalystPage />);
 
+    fireEvent.click(await screen.findByRole('tab', { name: 'Standards' }));
     await screen.findByText('Detected in analyses');
     const detectedSection = screen.getByText('Detected in analyses').closest('.border-t');
     expect(detectedSection).not.toBeNull();
