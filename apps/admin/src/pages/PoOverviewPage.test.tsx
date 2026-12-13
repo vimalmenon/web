@@ -1,5 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+
+function LocationProbe() {
+  return <div data-testid="location">{useLocation().pathname}</div>;
+}
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
 import { getStoryFeaturesRollup } from '../lib/helios';
@@ -61,6 +65,19 @@ describe('PoOverviewPage', () => {
     expect(progressbar).toBeTruthy();
     expect(progressbar.getAttribute('aria-valuenow')).toBe('50');
     expect(screen.getByText(/Unclassified/)).toBeTruthy();
+  });
+
+  it('navigates to create a new story', () => {
+    render(
+      <MemoryRouter initialEntries={['/product-owner/overview']}>
+        <PoOverviewPage />
+        <LocationProbe />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('button', { name: /New story/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New story/ }));
+    expect(screen.getByTestId('location').textContent).toBe('/product-owner/create');
   });
 
   it('shows the empty state for an empty backlog', async () => {
