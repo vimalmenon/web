@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Boxes, GitBranch, Layers3, Link2, Map } from 'lucide-react';
+import { AlertTriangle, Boxes, GitBranch, Layers3, Link2, Map as MapIcon } from 'lucide-react';
 import { getTraceability } from '../lib/helios';
 import type { Traceability, TraceabilityStory } from '../lib/helios';
+import { buildDependencyChains } from '../lib/traceabilityChains';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
@@ -30,6 +31,15 @@ export default function TraceabilityPage() {
   const stories = traceability
     ? [...traceability.epics.flatMap((epic) => epic.stories), ...traceability.orphans]
     : [];
+  const chains = traceability ? buildDependencyChains(traceability.dependencies) : [];
+  const titles = new Map<string, string | null>();
+  if (traceability) {
+    for (const epic of traceability.epics) {
+      titles.set(epic.identifier, epic.title);
+      for (const story of epic.stories) titles.set(story.identifier, story.title);
+    }
+    for (const story of traceability.orphans) titles.set(story.identifier, story.title);
+  }
 
   return (
     <div className="mx-auto w-full">
@@ -54,7 +64,7 @@ export default function TraceabilityPage() {
       ) : (
         <>
           <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-5">
-            <SummaryCard label="Epics" value={traceability.epics.length} icon={Map} />
+            <SummaryCard label="Epics" value={traceability.epics.length} icon={MapIcon} />
             <SummaryCard label="Stories" value={stories.length} icon={Layers3} />
             <SummaryCard
               label="Dependencies"
@@ -108,6 +118,43 @@ export default function TraceabilityPage() {
                     ) : (
                       <p className="mt-3 text-xs text-muted">No consuming epics.</p>
                     )}
+                  </Card>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="mt-6">
+            <div className="mb-3">
+              <h2 className="text-sm font-semibold text-foreground">Dependency sequencing</h2>
+              <p className="mt-0.5 text-xs text-muted">
+                Blocking order across stories, at a glance.
+              </p>
+            </div>
+
+            {chains.length === 0 ? (
+              <EmptyNote>No blocking dependencies defined.</EmptyNote>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {chains.map((chain) => (
+                  <Card key={chain.join('-')}>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {chain.map((identifier, index) => (
+                        <span key={identifier} className="contents">
+                          {index > 0 && (
+                            <span aria-hidden className="text-muted">
+                              →
+                            </span>
+                          )}
+                          <Badge tone="neutral">
+                            {identifier}
+                            {titles.get(identifier) && titles.get(identifier) !== identifier
+                              ? ` · ${titles.get(identifier)}`
+                              : ''}
+                          </Badge>
+                        </span>
+                      ))}
+                    </div>
                   </Card>
                 ))}
               </div>
@@ -187,7 +234,7 @@ function SummaryCard({
 }: {
   label: string;
   value: number;
-  icon: typeof Map;
+  icon: typeof MapIcon;
   tone?: 'primary' | 'info' | 'success' | 'warning';
 }) {
   const tones = {
