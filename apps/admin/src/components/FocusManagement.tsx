@@ -7,7 +7,7 @@ import {
   deleteFocusArea,
   listFocusAreas,
 } from '../lib/oracle';
-import { Button, Card, ClearableInput, EmptyNote, ErrorNote, Skeleton } from './ui';
+import { Badge, Button, Card, ClearableInput, EmptyNote, ErrorNote, Skeleton } from './ui';
 
 export default function FocusManagement() {
   const [focuses, setFocuses] = useState<string[]>([]);
@@ -17,6 +17,8 @@ export default function FocusManagement() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
 
@@ -60,6 +62,7 @@ export default function FocusManagement() {
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setConfirmingDelete(null);
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason));
@@ -77,6 +80,7 @@ export default function FocusManagement() {
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setConfirmingClear(false);
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason));
@@ -134,11 +138,12 @@ export default function FocusManagement() {
     <Card as="section">
       <div className="flex items-center gap-2">
         <SlidersHorizontal aria-hidden className="h-5 w-5 text-primary" />
-        <h3 className="text-lg font-semibold">Focus areas</h3>
+        <h3 className="text-lg font-semibold">Focus areas (categories)</h3>
       </div>
 
       <p className="mt-2 text-sm text-muted">
-        Choose which app or feature the Oracle should target next.
+        Create and manage focus areas (categories) to steer which app or feature the team targets
+        next.
       </p>
 
       {error && (
@@ -177,29 +182,74 @@ export default function FocusManagement() {
                   >
                     {focusName}
                   </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${focusName}`}
-                    disabled={deleting !== null}
-                    onClick={(event) => remove(event, focusName)}
-                    className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  <Badge
+                    tone={active === focusName ? 'success' : 'neutral'}
+                    className="mr-2 shrink-0"
                   >
-                    <Trash2 aria-hidden className="h-4 w-4" />
-                  </button>
+                    {active === focusName ? 'Active' : 'Inactive'}
+                  </Badge>
+                  {confirmingDelete === focusName ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Confirm delete ${focusName}`}
+                        disabled={deleting !== null}
+                        onClick={(event) => remove(event, focusName)}
+                        className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Cancel delete ${focusName}`}
+                        disabled={deleting !== null}
+                        onClick={() => setConfirmingDelete(null)}
+                        className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${focusName}`}
+                      disabled={deleting !== null}
+                      onClick={() => setConfirmingDelete(focusName)}
+                      className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Trash2 aria-hidden className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
 
             {active && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={clearing || deleting !== null || activating !== null}
-                onClick={clear}
-                className="mt-3 w-full sm:w-auto"
-              >
-                {clearing ? 'Clearing…' : 'Clear active focus'}
-              </Button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={clearing || deleting !== null || activating !== null}
+                  onClick={confirmingClear ? clear : () => setConfirmingClear(true)}
+                  className={confirmingClear ? 'text-danger' : 'w-full sm:w-auto'}
+                >
+                  {clearing
+                    ? 'Clearing…'
+                    : confirmingClear
+                      ? 'Confirm clear active focus?'
+                      : 'Clear active focus'}
+                </Button>
+                {confirmingClear && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={clearing}
+                    onClick={() => setConfirmingClear(false)}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         )}

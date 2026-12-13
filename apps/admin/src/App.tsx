@@ -23,6 +23,7 @@ import RoadmapPage from './pages/RoadmapPage';
 import TraceabilityPage from './pages/TraceabilityPage';
 import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
+import ProductOwnerFocusPage from './pages/ProductOwnerFocusPage';
 import ScriptWriterPage from './pages/ScriptWriterPage';
 import BlogWriterPage from './pages/BlogWriterPage';
 import AnomaliesPage from './pages/AnomaliesPage';
@@ -88,6 +89,7 @@ function AuthenticatedApp() {
         <Route path="/product-owner/traceability" element={<TraceabilityPage />} />
         <Route path="/product-owner/backlog" element={<BacklogPage />} />
         <Route path="/product-owner/readiness" element={<ReadinessPage />} />
+        <Route path="/product-owner/focus" element={<ProductOwnerFocusPage />} />
         <Route path="/youtube-script" element={<ScriptWriterPage />} />
         <Route path="/blog-writer" element={<BlogWriterPage />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />

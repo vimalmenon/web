@@ -40,6 +40,8 @@ describe('FocusManagement', () => {
 
     expect(activeButton.getAttribute('aria-pressed')).toBe('true');
     expect(inactiveButton.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getAllByText('Active').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Inactive').length).toBeGreaterThan(0);
   });
 
   it('activates a focus area and updates the pressed state', async () => {
@@ -129,6 +131,11 @@ describe('FocusManagement', () => {
     await screen.findByRole('button', { name: 'Feature A' });
     fireEvent.click(screen.getByRole('button', { name: 'Delete Feature B' }));
 
+    expect(deleteFocusArea).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Confirm delete Feature B' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete Feature B' }));
+
     expect(deleteFocusArea).toHaveBeenCalledWith('Feature B');
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: 'Feature B' })).toBeFalsy();
@@ -144,6 +151,7 @@ describe('FocusManagement', () => {
 
     await screen.findByRole('button', { name: 'Feature A' });
     fireEvent.click(screen.getByRole('button', { name: 'Delete Feature A' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete Feature A' }));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Feature B' }).getAttribute('aria-pressed')).toBe(
@@ -160,7 +168,12 @@ describe('FocusManagement', () => {
     render(<FocusManagement />);
 
     await screen.findByRole('button', { name: 'Clear active focus' });
-    fireEvent.click(screen.getByRole('button', { name: /clear active focus/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear active focus' }));
+
+    expect(clearActiveFocus).not.toHaveBeenCalled();
+    expect(screen.getByText('Confirm clear active focus?')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm clear active focus?' }));
 
     expect(clearActiveFocus).toHaveBeenCalled();
     await waitFor(() => {
