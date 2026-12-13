@@ -19,6 +19,7 @@ import {
   PageHeader,
   Select,
   Skeleton,
+  Tabs,
 } from '../components/ui';
 import ServiceAdvisorPanel from '../components/ServiceAdvisorPanel';
 
@@ -88,6 +89,9 @@ export default function CodeAnalystPage() {
   const [sort, setSort] = useState('identifier');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showAllDetectedStandards, setShowAllDetectedStandards] = useState(false);
+  const [activeTab, setActiveTab] = useState<'analyses' | 'standards' | 'stories' | 'guidance'>(
+    'analyses'
+  );
 
   const load = async () => {
     setError(false);
@@ -257,274 +261,299 @@ export default function CodeAnalystPage() {
             </Card>
           </div>
 
-          <Card className="mt-4">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="font-semibold">Code standards</h3>
-              <Badge tone="neutral">{detectedStandards.length} detected</Badge>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
-                <h4 className="text-sm font-medium">
-                  Backend <span className="text-muted">(Python)</span>
-                </h4>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
-                  {backendStandards.map((standard) => (
-                    <li key={standard}>{standard}</li>
-                  ))}
-                </ul>
+          <Tabs
+            className="mt-4"
+            options={[
+              { value: 'analyses', label: 'Analyses' },
+              { value: 'standards', label: 'Standards' },
+              { value: 'stories', label: 'Stories' },
+              { value: 'guidance', label: 'Guidance' },
+            ]}
+            value={activeTab}
+            onValueChange={setActiveTab}
+            aria-label="Code Analyst sections"
+            gridMobile
+          />
+
+          {activeTab === 'standards' && (
+            <Card className="mt-4">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-semibold">Code standards</h3>
+                <Badge tone="neutral">{detectedStandards.length} detected</Badge>
               </div>
-              <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
-                <h4 className="text-sm font-medium">
-                  Frontend <span className="text-muted">(TSX)</span>
-                </h4>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
-                  {frontendStandards.map((standard) => (
-                    <li key={standard}>{standard}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            {detectedStandards.length > 0 && (
-              <div className="mt-4 border-t border-border pt-4">
-                <div className="flex items-center justify-between gap-3">
-                  <h4 className="text-sm font-medium">Detected in analyses</h4>
-                  {detectedStandards.length > 6 && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setShowAllDetectedStandards((current) => !current)}
-                      aria-expanded={showAllDetectedStandards}
-                    >
-                      {showAllDetectedStandards
-                        ? 'Show less'
-                        : `Show all ${detectedStandards.length}`}
-                    </Button>
-                  )}
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                  <h4 className="text-sm font-medium">
+                    Backend <span className="text-muted">(Python)</span>
+                  </h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
+                    {backendStandards.map((standard) => (
+                      <li key={standard}>{standard}</li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-1">
-                  {(showAllDetectedStandards
-                    ? detectedStandards
-                    : detectedStandards.slice(0, 6)
-                  ).map((standard) => (
-                    <Badge key={standard} tone="info">
-                      {standard}
-                    </Badge>
-                  ))}
+                <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                  <h4 className="text-sm font-medium">
+                    Frontend <span className="text-muted">(TSX)</span>
+                  </h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
+                    {frontendStandards.map((standard) => (
+                      <li key={standard}>{standard}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            )}
-          </Card>
-
-          <Card className="mt-4">
-            <h3 className="font-semibold">CI/CD best practices</h3>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <div>
-                <h4 className="text-sm font-medium">Continuous Integration</h4>
-                <ul className="mt-2 space-y-1 text-sm text-muted">
-                  {(ciCd?.ci ?? ciPractices).map((practice) => (
-                    <li key={practice}>{practice}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h4 className="text-sm font-medium">Continuous Delivery</h4>
-                <ul className="mt-2 space-y-1 text-sm text-muted">
-                  {(ciCd?.cd ?? cdPractices).map((practice) => (
-                    <li key={practice}>{practice}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="mt-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <h3 className="font-semibold">Suggested stories</h3>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Button
-                  className="w-full sm:w-auto"
-                  disabled={suggesting}
-                  onClick={() => void runSuggestions()}
-                >
-                  {suggesting ? 'Suggesting…' : 'Suggest stories'}
-                </Button>
-                <Button
-                  className="w-full sm:w-auto"
-                  variant="outline"
-                  disabled={suggestionBusy !== null}
-                  onClick={() => void loadSuggestions()}
-                >
-                  Refresh
-                </Button>
-              </div>
-            </div>
-
-            {suggestionNote && <p className="mt-3 text-sm text-muted">{suggestionNote}</p>}
-            {suggestionsError && (
-              <p className="mt-3 text-sm text-danger">Could not load story suggestions.</p>
-            )}
-
-            <div className="mt-4 space-y-3">
-              {suggestions.length === 0 && !suggesting ? (
-                <EmptyNote>No suggested stories yet.</EmptyNote>
-              ) : (
-                suggestions.map((suggestion) => (
-                  <div key={suggestion.id} className="rounded-lg border border-border p-3">
-                    <p className="break-words font-semibold">{suggestion.title}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1">
-                      <Badge tone={riskTone(suggestion.risk)}>{suggestion.risk} risk</Badge>
-                      <Badge>effort {suggestion.effort}</Badge>
-                      <Badge tone="info">{suggestion.affected_files.length} files</Badge>
-                    </div>
-                    <p className="mt-3 text-sm">{suggestion.rationale}</p>
-                    <div className="mt-2 space-y-1">
-                      {suggestion.affected_files.map((file) => (
-                        <p key={file} className="font-mono text-xs text-muted">
-                          {file}
-                        </p>
-                      ))}
-                    </div>
-                    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+              {detectedStandards.length > 0 && (
+                <div className="mt-4 border-t border-border pt-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h4 className="text-sm font-medium">Detected in analyses</h4>
+                    {detectedStandards.length > 6 && (
                       <Button
-                        className="w-full sm:w-auto"
                         size="sm"
-                        variant="outline"
-                        disabled={suggestionBusy === suggestion.id}
-                        onClick={() => void acceptSuggestion(suggestion.id)}
+                        variant="ghost"
+                        onClick={() => setShowAllDetectedStandards((current) => !current)}
+                        aria-expanded={showAllDetectedStandards}
                       >
-                        Accept → create story
+                        {showAllDetectedStandards
+                          ? 'Show less'
+                          : `Show all ${detectedStandards.length}`}
                       </Button>
-                      <Button
-                        className="w-full sm:w-auto"
-                        size="sm"
-                        variant="outline"
-                        disabled={suggestionBusy === suggestion.id}
-                        onClick={() => void dismissSuggestion(suggestion.id)}
-                      >
-                        Dismiss
-                      </Button>
-                    </div>
+                    )}
                   </div>
-                ))
+                  <div className="mt-2 flex flex-wrap items-center gap-1">
+                    {(showAllDetectedStandards
+                      ? detectedStandards
+                      : detectedStandards.slice(0, 6)
+                    ).map((standard) => (
+                      <Badge key={standard} tone="info">
+                        {standard}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
               )}
-            </div>
-          </Card>
+            </Card>
+          )}
 
-          <div className="mt-4">
-            <ServiceAdvisorPanel />
-          </div>
+          {activeTab === 'guidance' && (
+            <>
+              <Card className="mt-4">
+                <h3 className="font-semibold">CI/CD best practices</h3>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <h4 className="text-sm font-medium">Continuous Integration</h4>
+                    <ul className="mt-2 space-y-1 text-sm text-muted">
+                      {(ciCd?.ci ?? ciPractices).map((practice) => (
+                        <li key={practice}>{practice}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium">Continuous Delivery</h4>
+                    <ul className="mt-2 space-y-1 text-sm text-muted">
+                      {(ciCd?.cd ?? cdPractices).map((practice) => (
+                        <li key={practice}>{practice}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </Card>
+              <div className="mt-4">
+                <ServiceAdvisorPanel />
+              </div>
+            </>
+          )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Select
-              aria-label="Filter by risk"
-              value={risk}
-              onChange={setRisk}
-              options={[
-                { value: 'all', label: 'All risks' },
-                { value: 'low', label: 'Low risk' },
-                { value: 'medium', label: 'Medium risk' },
-                { value: 'high', label: 'High risk' },
-              ]}
-            />
-            <Select
-              aria-label="Filter by code inspection"
-              value={inspected}
-              onChange={setInspected}
-              options={[
-                { value: 'all', label: 'All inspection states' },
-                { value: 'inspected', label: 'Inspected' },
-                { value: 'not-inspected', label: 'Not inspected' },
-              ]}
-            />
-            <Select
-              aria-label="Sort analyses"
-              value={sort}
-              onChange={setSort}
-              options={[
-                { value: 'identifier', label: 'Sort: identifier' },
-                { value: 'risk', label: 'Sort: risk' },
-                { value: 'files', label: 'Sort: files' },
-              ]}
-            />
-          </div>
+          {activeTab === 'stories' && (
+            <Card className="mt-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-semibold">Suggested stories</h3>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Button
+                    className="w-full sm:w-auto"
+                    disabled={suggesting}
+                    onClick={() => void runSuggestions()}
+                  >
+                    {suggesting ? 'Suggesting…' : 'Suggest stories'}
+                  </Button>
+                  <Button
+                    className="w-full sm:w-auto"
+                    variant="outline"
+                    disabled={suggestionBusy !== null}
+                    onClick={() => void loadSuggestions()}
+                  >
+                    Refresh
+                  </Button>
+                </div>
+              </div>
 
-          {analyses.length === 0 ? (
-            <div className="mt-4">
-              <EmptyNote>
-                No code analyses yet. Run an analysis to see Apollo&apos;s findings.
-              </EmptyNote>
-            </div>
-          ) : (
-            <div className="mt-4 space-y-2">
-              {filteredAnalyses.map((analysis) => {
-                const isExpanded = expanded.has(analysis.identifier);
+              {suggestionNote && <p className="mt-3 text-sm text-muted">{suggestionNote}</p>}
+              {suggestionsError && (
+                <p className="mt-3 text-sm text-danger">Could not load story suggestions.</p>
+              )}
 
-                return (
-                  <Card key={analysis.identifier}>
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <a
-                            href={`https://linear.app/completeautomate/issue/${analysis.identifier}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-semibold text-primary hover:underline"
-                          >
-                            {analysis.identifier}
-                          </a>
-                          <span className="break-words">{analysis.title}</span>
-                        </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-1">
-                          <Badge tone={riskTone(analysis.risk)}>{analysis.risk} risk</Badge>
-                          <Badge>effort {analysis.effort}</Badge>
-                          <Badge tone="info">{analysis.affected_files.length} files</Badge>
-                          <Badge tone={analysis.code_inspected ? 'success' : 'warning'}>
-                            {analysis.code_inspected ? 'inspected' : 'not inspected'}
-                          </Badge>
-                        </div>
+              <div className="mt-4 space-y-3">
+                {suggestions.length === 0 && !suggesting ? (
+                  <EmptyNote>No suggested stories yet.</EmptyNote>
+                ) : (
+                  suggestions.map((suggestion) => (
+                    <div key={suggestion.id} className="rounded-lg border border-border p-3">
+                      <p className="break-words font-semibold">{suggestion.title}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1">
+                        <Badge tone={riskTone(suggestion.risk)}>{suggestion.risk} risk</Badge>
+                        <Badge>effort {suggestion.effort}</Badge>
+                        <Badge tone="info">{suggestion.affected_files.length} files</Badge>
                       </div>
-                      <div className="flex w-full gap-2 sm:w-auto">
+                      <p className="mt-3 text-sm">{suggestion.rationale}</p>
+                      <div className="mt-2 space-y-1">
+                        {suggestion.affected_files.map((file) => (
+                          <p key={file} className="font-mono text-xs text-muted">
+                            {file}
+                          </p>
+                        ))}
+                      </div>
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                         <Button
+                          className="w-full sm:w-auto"
                           size="sm"
                           variant="outline"
-                          className="w-full sm:w-auto"
-                          disabled={busy === analysis.identifier}
-                          onClick={() => void rerun(analysis.identifier)}
+                          disabled={suggestionBusy === suggestion.id}
+                          onClick={() => void acceptSuggestion(suggestion.id)}
                         >
-                          {busy === analysis.identifier ? 'Analysing…' : 'Re-analyse'}
+                          Accept → create story
                         </Button>
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${analysis.identifier}`}
-                          onClick={() => toggleExpanded(analysis.identifier)}
-                          className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted sm:min-h-0"
+                        <Button
+                          className="w-full sm:w-auto"
+                          size="sm"
+                          variant="outline"
+                          disabled={suggestionBusy === suggestion.id}
+                          onClick={() => void dismissSuggestion(suggestion.id)}
                         >
-                          {isExpanded ? (
-                            <ChevronDown aria-hidden className="h-4 w-4" />
-                          ) : (
-                            <ChevronRight aria-hidden className="h-4 w-4" />
-                          )}
-                        </button>
+                          Dismiss
+                        </Button>
                       </div>
                     </div>
+                  ))
+                )}
+              </div>
+            </Card>
+          )}
 
-                    {isExpanded && (
-                      <div className="mt-3 border-t border-border pt-3">
-                        <p className="text-sm">{analysis.notes}</p>
-                        <div className="mt-2 space-y-1">
-                          {analysis.affected_files.map((file) => (
-                            <p key={file} className="font-mono text-xs text-muted">
-                              {file}
-                            </p>
-                          ))}
+          {activeTab === 'analyses' && (
+            <>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Select
+                  aria-label="Filter by risk"
+                  value={risk}
+                  onChange={setRisk}
+                  options={[
+                    { value: 'all', label: 'All risks' },
+                    { value: 'low', label: 'Low risk' },
+                    { value: 'medium', label: 'Medium risk' },
+                    { value: 'high', label: 'High risk' },
+                  ]}
+                />
+                <Select
+                  aria-label="Filter by code inspection"
+                  value={inspected}
+                  onChange={setInspected}
+                  options={[
+                    { value: 'all', label: 'All inspection states' },
+                    { value: 'inspected', label: 'Inspected' },
+                    { value: 'not-inspected', label: 'Not inspected' },
+                  ]}
+                />
+                <Select
+                  aria-label="Sort analyses"
+                  value={sort}
+                  onChange={setSort}
+                  options={[
+                    { value: 'identifier', label: 'Sort: identifier' },
+                    { value: 'risk', label: 'Sort: risk' },
+                    { value: 'files', label: 'Sort: files' },
+                  ]}
+                />
+              </div>
+
+              {analyses.length === 0 ? (
+                <div className="mt-4">
+                  <EmptyNote>
+                    No code analyses yet. Run an analysis to see Apollo&apos;s findings.
+                  </EmptyNote>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  {filteredAnalyses.map((analysis) => {
+                    const isExpanded = expanded.has(analysis.identifier);
+
+                    return (
+                      <Card key={analysis.identifier}>
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={`https://linear.app/completeautomate/issue/${analysis.identifier}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-semibold text-primary hover:underline"
+                              >
+                                {analysis.identifier}
+                              </a>
+                              <span className="break-words">{analysis.title}</span>
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-1">
+                              <Badge tone={riskTone(analysis.risk)}>{analysis.risk} risk</Badge>
+                              <Badge>effort {analysis.effort}</Badge>
+                              <Badge tone="info">{analysis.affected_files.length} files</Badge>
+                              <Badge tone={analysis.code_inspected ? 'success' : 'warning'}>
+                                {analysis.code_inspected ? 'inspected' : 'not inspected'}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="flex w-full gap-2 sm:w-auto">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="w-full sm:w-auto"
+                              disabled={busy === analysis.identifier}
+                              onClick={() => void rerun(analysis.identifier)}
+                            >
+                              {busy === analysis.identifier ? 'Analysing…' : 'Re-analyse'}
+                            </Button>
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${analysis.identifier}`}
+                              onClick={() => toggleExpanded(analysis.identifier)}
+                              className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted sm:min-h-0"
+                            >
+                              {isExpanded ? (
+                                <ChevronDown aria-hidden className="h-4 w-4" />
+                              ) : (
+                                <ChevronRight aria-hidden className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </Card>
-                );
-              })}
-            </div>
+
+                        {isExpanded && (
+                          <div className="mt-3 border-t border-border pt-3">
+                            <p className="text-sm">{analysis.notes}</p>
+                            <div className="mt-2 space-y-1">
+                              {analysis.affected_files.map((file) => (
+                                <p key={file} className="font-mono text-xs text-muted">
+                                  {file}
+                                </p>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </>
       )}
