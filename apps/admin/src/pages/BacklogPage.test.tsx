@@ -294,16 +294,27 @@ describe('BacklogPage filters', () => {
       backlogFilter: 'done',
       backlog: [
         story('COM-TODO', 'Todo', 'Todo one'),
-        story('COM-DONE', 'Done', 'Done one'),
-        story('COM-CANCELED', 'Canceled', 'Canceled one'),
+        {
+          ...story('COM-OLD', 'Done', 'Older completion'),
+          completed_at: '2026-01-01T00:00:00Z',
+        },
+        {
+          ...story('COM-NEW', 'Canceled', 'Newer completion'),
+          completed_at: '2026-02-01T00:00:00Z',
+        },
+        story('COM-NODATE', 'Done', 'No completion date'),
       ],
     });
 
     renderPage();
 
-    expect(screen.getByText(/Done one/)).toBeTruthy();
-    expect(screen.getByText(/Canceled one/)).toBeTruthy();
+    expect(screen.getByText(/Older completion/)).toBeTruthy();
+    expect(screen.getByText(/Newer completion/)).toBeTruthy();
+    expect(screen.getByText(/No completion date/)).toBeTruthy();
     expect(screen.queryByText(/Todo one/)).toBeNull();
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent?.match(/COM-[A-Z]+/)?.[0])
+    ).toEqual(['COM-NEW', 'COM-OLD', 'COM-NODATE']);
   });
 
   it('inprogress filter shows only In Progress', () => {
