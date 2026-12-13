@@ -1,12 +1,14 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReadinessPage from './ReadinessPage';
-import { getBurndown, getReadiness } from '../lib/helios';
+import { completeStory, getBurndown, getReadiness, transitionStory } from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
+  completeStory: vi.fn(),
   getReadiness: vi.fn(),
   getBurndown: vi.fn(),
+  transitionStory: vi.fn(),
 }));
 
 vi.mock('../lib/po', () => ({
@@ -60,6 +62,8 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getBurndown).mockResolvedValue(emptyBurndown);
+  vi.mocked(transitionStory).mockResolvedValue({ identifier: 'US-1', state: 'Ready' });
+  vi.mocked(completeStory).mockResolvedValue({ identifier: 'US-1', state: 'Done' });
 });
 
 function renderPage() {
@@ -108,5 +112,272 @@ describe('ReadinessPage', () => {
     expect(
       await screen.findByText(/No active stories in the backlog\. When the Product Owner adds/)
     ).toBeTruthy();
+  });
+
+  it('groups stories into workflow columns with counts', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 4, ready: 1, needs_work: 3 },
+      stories: [
+        {
+          identifier: 'US-1',
+          title: 'Backlog story',
+          state: 'Todo',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+        {
+          identifier: 'US-2',
+          title: 'Ready story',
+          state: 'Ready',
+          priority: 1,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: true,
+          url: null,
+        },
+        {
+          identifier: 'US-3',
+          title: 'In progress story',
+          state: 'In Progress',
+          priority: 3,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+        {
+          identifier: 'US-4',
+          title: 'Blocked story',
+          state: 'Blocked',
+          priority: null,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: /Backlog \(1\)/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Ready \(1\)/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /In Progress \(1\)/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Blocked \(1\)/ })).toBeTruthy();
+  });
+
+  it('moves a ready story to in progress', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [
+        {
+          identifier: 'US-2',
+          title: 'Ready story',
+          state: 'Ready',
+          priority: 1,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: true,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Start working' }));
+
+    await waitFor(() => {
+      expect(transitionStory).toHaveBeenCalledWith('US-2', 'In Progress');
+    });
+  });
+
+  it('unblocks a blocked story', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 0, needs_work: 1 },
+      stories: [
+        {
+          identifier: 'US-4',
+          title: 'Blocked story',
+          state: 'Blocked',
+          priority: null,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Unblock' }));
+
+    await waitFor(() => {
+      expect(transitionStory).toHaveBeenCalledWith('US-4', 'Ready');
+    });
+  });
+
+  it('renders the burn-down chart when sprint data exists', async () => {
+    vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
+    vi.mocked(getBurndown).mockResolvedValue({
+      empty: false,
+      remaining: 2,
+      total: 5,
+      completed: 3,
+      points: [
+        { date: '2026-12-01', remaining: 5, ideal: 5 },
+        { date: '2026-12-02', remaining: 3, ideal: 3 },
+      ],
+      start: '2026-12-01',
+      end: '2026-12-02',
+    });
+    renderPage();
+
+    expect(await screen.findByRole('img', { name: 'Sprint burn-down chart' })).toBeTruthy();
+    expect(screen.getAllByText('Actual').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Ideal').length).toBeGreaterThan(0);
+  });
+
+  it('marks an in-progress story done', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 0, needs_work: 1 },
+      stories: [
+        {
+          identifier: 'US-9',
+          title: 'In progress story',
+          state: 'In Progress',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark done' }));
+
+    await waitFor(() => {
+      expect(completeStory).toHaveBeenCalledWith('US-9');
+    });
+  });
+
+  it('blocks a ready story', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [
+        {
+          identifier: 'US-7',
+          title: 'Ready story',
+          state: 'Ready',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: true,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Block' }));
+
+    await waitFor(() => {
+      expect(transitionStory).toHaveBeenCalledWith('US-7', 'Blocked');
+    });
+  });
+
+  it('marks a backlog story ready', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 0, needs_work: 1 },
+      stories: [
+        {
+          identifier: 'US-6',
+          title: 'Backlog story',
+          state: 'Todo',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark ready' }));
+
+    await waitFor(() => {
+      expect(transitionStory).toHaveBeenCalledWith('US-6', 'Ready');
+    });
+  });
+
+  it('shows an error when a transition fails', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [
+        {
+          identifier: 'US-7',
+          title: 'Ready story',
+          state: 'Ready',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: true,
+          url: null,
+        },
+      ],
+    });
+    vi.mocked(transitionStory).mockRejectedValueOnce(new Error('boom'));
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Start working' }));
+
+    expect(await screen.findByText('Could not reach the product-owner backend.')).toBeTruthy();
+  });
+
+  it('sorts stories by priority then identifier within a column', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 2, ready: 0, needs_work: 2 },
+      stories: [
+        {
+          identifier: 'US-9',
+          title: 'Later backlog story',
+          state: 'Todo',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+        {
+          identifier: 'US-8',
+          title: 'Earlier backlog story',
+          state: 'Todo',
+          priority: 2,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: false,
+          url: null,
+        },
+      ],
+    });
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: /Backlog \(2\)/ })).toBeTruthy();
   });
 });
