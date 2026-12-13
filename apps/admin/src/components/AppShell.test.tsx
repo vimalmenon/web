@@ -60,6 +60,29 @@ describe('AppShell', () => {
     expect((await screen.findAllByText('Code Analyst')).length).toBeGreaterThan(0);
   });
 
+  it('lists AI Team links in the requested order', async () => {
+    render(
+      <MemoryRouter initialEntries={['/code-analyst']}>
+        <AppShell>
+          <div>child</div>
+        </AppShell>
+      </MemoryRouter>
+    );
+
+    const group = (await screen.findByRole('button', { name: 'AI Team' })).parentElement;
+    expect(Array.from(group?.querySelectorAll('a') ?? [], (link) => link.textContent)).toEqual([
+      'Code Analyst',
+      'Product Owner',
+      'Oracle',
+      'UX Designer',
+      'Q&A',
+      'Wiki',
+      'Blog Writer',
+      'YouTube Script',
+      'Marketing',
+    ]);
+  });
+
   it('toggles the team group open and closed', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
