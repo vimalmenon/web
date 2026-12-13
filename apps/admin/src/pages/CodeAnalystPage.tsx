@@ -87,6 +87,7 @@ export default function CodeAnalystPage() {
   const [inspected, setInspected] = useState('all');
   const [sort, setSort] = useState('identifier');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [showAllDetectedStandards, setShowAllDetectedStandards] = useState(false);
 
   const load = async () => {
     setError(false);
@@ -257,19 +258,26 @@ export default function CodeAnalystPage() {
           </div>
 
           <Card className="mt-4">
-            <h3 className="font-semibold">Code standards</h3>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <div>
-                <h4 className="text-sm font-medium">Backend (Python)</h4>
-                <ul className="mt-2 space-y-1 text-sm text-muted">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-semibold">Code standards</h3>
+              <Badge tone="neutral">{detectedStandards.length} detected</Badge>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                <h4 className="text-sm font-medium">
+                  Backend <span className="text-muted">(Python)</span>
+                </h4>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
                   {backendStandards.map((standard) => (
                     <li key={standard}>{standard}</li>
                   ))}
                 </ul>
               </div>
-              <div>
-                <h4 className="text-sm font-medium">Frontend (TSX)</h4>
-                <ul className="mt-2 space-y-1 text-sm text-muted">
+              <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                <h4 className="text-sm font-medium">
+                  Frontend <span className="text-muted">(TSX)</span>
+                </h4>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
                   {frontendStandards.map((standard) => (
                     <li key={standard}>{standard}</li>
                   ))}
@@ -277,10 +285,27 @@ export default function CodeAnalystPage() {
               </div>
             </div>
             {detectedStandards.length > 0 && (
-              <div className="mt-4">
-                <h4 className="text-sm font-medium">Detected in analyses</h4>
+              <div className="mt-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h4 className="text-sm font-medium">Detected in analyses</h4>
+                  {detectedStandards.length > 6 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setShowAllDetectedStandards((current) => !current)}
+                      aria-expanded={showAllDetectedStandards}
+                    >
+                      {showAllDetectedStandards
+                        ? 'Show less'
+                        : `Show all ${detectedStandards.length}`}
+                    </Button>
+                  )}
+                </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1">
-                  {detectedStandards.map((standard) => (
+                  {(showAllDetectedStandards
+                    ? detectedStandards
+                    : detectedStandards.slice(0, 6)
+                  ).map((standard) => (
                     <Badge key={standard} tone="info">
                       {standard}
                     </Badge>

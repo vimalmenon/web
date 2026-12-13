@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listCodeAnalyses, listCodeSuggestions, getWikiArticle } from '../lib/helios';
 import CodeAnalystPage from './CodeAnalystPage';
@@ -58,5 +58,40 @@ describe('CodeAnalystPage', () => {
       expect(screen.getByText('Code standards')).toBeTruthy();
       expect(screen.getByText('Suggested stories')).toBeTruthy();
     });
+  });
+
+  it('shows a compact preview of detected code standards', async () => {
+    vi.mocked(listCodeAnalyses).mockResolvedValue(
+      [
+        'standard one',
+        'standard two',
+        'standard three',
+        'standard four',
+        'standard five',
+        'standard six',
+        'standard seven',
+      ].map((standard) => ({
+        identifier: standard,
+        title: standard,
+        affected_files: [],
+        risk: 'low',
+        effort: 'low',
+        notes: '',
+        code_inspected: true,
+        standards: [standard],
+      }))
+    );
+
+    render(<CodeAnalystPage />);
+
+    await screen.findByText('Detected in analyses');
+    const detectedSection = screen.getByText('Detected in analyses').closest('.border-t');
+    expect(detectedSection).not.toBeNull();
+    const detected = within(detectedSection as HTMLElement);
+    expect(detected.getByText('standard one')).toBeTruthy();
+    expect(detected.queryByText('standard seven')).toBeNull();
+    fireEvent.click(detected.getByRole('button', { name: 'Show all 7' }));
+    expect(detected.getByText('standard seven')).toBeTruthy();
+    expect(detected.getByRole('button', { name: 'Show less' })).toBeTruthy();
   });
 });
