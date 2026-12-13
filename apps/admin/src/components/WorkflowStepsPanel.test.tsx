@@ -153,7 +153,7 @@ describe('WorkflowStepsPanel', () => {
 
     render(<WorkflowStepsPanel />);
     await screen.findByText(existingStep.name);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
 
     await waitFor(() => {
       expect(deleteWorkflowStep).toHaveBeenCalledWith(existingStep.id);
@@ -168,7 +168,7 @@ describe('WorkflowStepsPanel', () => {
 
     render(<WorkflowStepsPanel />);
     await screen.findByText(existingStep.name);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
 
     expect(deleteWorkflowStep).not.toHaveBeenCalled();
   });

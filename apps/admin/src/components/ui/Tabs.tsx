@@ -19,7 +19,7 @@ export interface TabLinkOption extends TabOptionBase {
 }
 
 const containerClassName =
-  'flex w-fit max-w-full gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1';
+  'flex w-full max-w-full gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1';
 const itemClassName =
   'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50';
 const inactiveClassName = 'text-muted hover:text-foreground';

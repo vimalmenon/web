@@ -69,7 +69,7 @@ describe('StoryRow durations', () => {
   it('renders — for a story with no dates', () => {
     render(<StoryRow identifier="COM-1" title="Undated story" />);
 
-    expect(screen.getByText('—')).toBeTruthy();
+    expect(screen.getByText('—', { selector: 'p.text-muted' })).toBeTruthy();
   });
 
   it('renders and emphasizes the available date values', () => {
@@ -118,5 +118,29 @@ describe('StoryRow category', () => {
     render(<StoryRow identifier="COM-1" title="Uncategorised story" category={null} />);
 
     expect(screen.getByText('Uncategorised')).toBeTruthy();
+  });
+});
+
+describe('StoryRow responsive classes', () => {
+  afterEach(cleanup);
+
+  it('applies responsive wrapping classes to the title and row', () => {
+    render(<StoryRow identifier="COM-1" title="T" />);
+
+    const identifier = screen.getByText('COM-1');
+    const title = identifier.parentElement;
+    const row = identifier.closest('div.flex');
+
+    expect(identifier.className).toContain('break-all');
+    expect(title?.className).toContain('min-w-0');
+    expect(title?.className).toContain('break-words');
+    expect(row?.className).toContain('flex-col');
+    expect(row?.className).toContain('@sm:flex-row');
+  });
+
+  it('keeps StoryRow badges from shrinking', () => {
+    render(<StoryRow identifier="COM-1" title="T" state="Done" priority={2} />);
+
+    expect(screen.getByText('Done').className).toContain('shrink-0');
   });
 });

@@ -23,7 +23,10 @@ describe('PONav', () => {
       expect(screen.getByRole('link', { name: new RegExp(name) })).toBeTruthy();
     }
 
-    expect(screen.getByRole('navigation', { name: 'Product owner pages' })).toBeTruthy();
+    const navigation = screen.getByRole('navigation', { name: 'Product owner pages' });
+    expect(navigation).toBeTruthy();
+    expect(navigation.className).toContain('w-full');
+    expect(navigation.className).not.toContain('w-fit');
     expect(screen.getByRole('link', { name: /Overview/ }).getAttribute('aria-current')).toBe(
       'page'
     );

@@ -365,6 +365,31 @@ describe('BacklogPage filters', () => {
   });
 });
 
+describe('BacklogPage pagination', () => {
+  it('renders and advances pagination controls', () => {
+    const context = makeCtx({
+      backlog: Array.from({ length: 12 }, (_, index) => todoStory(`COM-${index + 1}`)),
+    });
+    ctx.current = context;
+
+    renderPage();
+
+    const previous = screen.getByRole('button', { name: 'Previous page' });
+    const next = screen.getByRole('button', { name: 'Next page' });
+
+    expect(previous).toBeTruthy();
+    expect(next).toBeTruthy();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+    expect((previous as HTMLButtonElement).disabled).toBe(true);
+    expect((next as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(next);
+    const nextPage = context.setPage.mock.calls[0][0];
+    expect(typeof nextPage).toBe('function');
+    expect((nextPage as (page: number) => number)(0)).toBe(1);
+  });
+});
+
 describe('BacklogPage ticket search', () => {
   it.each(['COM-855', ' com 855 ', '855'])('finds a ticket by %s across pages', (query) => {
     const context = makeCtx({
@@ -660,6 +685,79 @@ describe('BacklogPage grouped epic header', () => {
 
     expect(screen.getAllByText(/Epic Five/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Total:/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('BacklogPage grouped and drag', () => {
+  it('toggles list and board stories when their rows are clicked', () => {
+    const listContext = makeCtx({
+      backlogFilter: 'all',
+      backlog: [story('COM-LIST', 'Todo', 'List story')],
+    });
+    ctx.current = listContext;
+
+    renderPage();
+
+    const listRow = screen.getByText(/List story/).closest('button');
+    expect(listRow).toBeTruthy();
+    fireEvent.click(listRow!);
+
+    expect(listContext.setExpandedId).toHaveBeenCalled();
+
+    cleanup();
+
+    const boardContext = makeCtx({
+      view: 'board',
+      backlogFilter: 'all',
+      backlog: [story('COM-BOARD', 'Todo', 'Board story')],
+    });
+    ctx.current = boardContext;
+
+    renderPage();
+
+    const boardRow = screen.getByText(/Board story/).closest('button');
+    expect(boardRow).toBeTruthy();
+    fireEvent.click(boardRow!);
+
+    expect(boardContext.setExpandedId).toHaveBeenCalled();
+  });
+
+  it('toggles a grouped story when its row is clicked', () => {
+    const context = makeCtx({
+      view: 'grouped',
+      backlogFilter: 'all',
+      backlog: [story('COM-GROUPED', 'Todo', 'Grouped story')],
+    });
+    ctx.current = context;
+
+    renderPage();
+
+    const row = screen.getByText(/Grouped story/).closest('button');
+    expect(row).toBeTruthy();
+    fireEvent.click(row!);
+
+    expect(context.setExpandedId).toHaveBeenCalled();
+  });
+
+  it('handles list view drag-and-drop events without removing the story', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        story('COM-DRAG-1', 'Todo', 'First draggable story'),
+        story('COM-DRAG-2', 'Todo', 'Second draggable story'),
+      ],
+    });
+
+    renderPage();
+
+    const item = screen.getByText(/First draggable story/).closest('li');
+    expect(item).toBeTruthy();
+    fireEvent.dragStart(item!, { dataTransfer: { effectAllowed: 'move' } });
+    fireEvent.dragOver(item!, { dataTransfer: { dropEffect: 'move' } });
+    fireEvent.drop(item!, { dataTransfer: { effectAllowed: 'move' } });
+    fireEvent.dragEnd(item!);
+
+    expect(screen.getByText(/First draggable story/)).toBeTruthy();
   });
 });
 

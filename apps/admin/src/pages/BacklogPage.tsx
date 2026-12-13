@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ClipboardList, Plus, RefreshCw, Search } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Plus,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
 import {
   completeStory,
   createStoryIntake,
@@ -880,27 +888,31 @@ export default function BacklogPage() {
               {filteredBacklog.length}
             </span>
             {pageCount > 1 && (
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div className="flex items-center justify-center gap-2 sm:justify-end">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full"
+                  className="min-w-11 shrink-0"
+                  aria-label="Previous page"
+                  title="Previous page"
                   disabled={currentPage === 0}
                   onClick={() => setPage((value) => Math.max(0, value - 1))}
                 >
-                  Previous
+                  <ChevronLeft aria-hidden className="h-4 w-4" />
                 </Button>
-                <span className="whitespace-nowrap text-center">
-                  Page {currentPage + 1} of {pageCount}
+                <span className="whitespace-nowrap text-center text-sm">
+                  {currentPage + 1} / {pageCount}
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full"
+                  className="min-w-11 shrink-0"
+                  aria-label="Next page"
+                  title="Next page"
                   disabled={currentPage >= pageCount - 1}
                   onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
                 >
-                  Next
+                  <ChevronRight aria-hidden className="h-4 w-4" />
                 </Button>
               </div>
             )}
