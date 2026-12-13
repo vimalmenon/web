@@ -50,7 +50,7 @@ export function StoryRow({
   const categoryLabel = category?.trim() || 'Uncategorised';
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-medium text-foreground">
           {identifier} — {title}
@@ -59,6 +59,11 @@ export function StoryRow({
           <Badge tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
             {categoryLabel}
           </Badge>
+          {state && (
+            <Badge tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
+              {state}
+            </Badge>
+          )}
         </div>
         {apolloReview && (
           <div className="mt-2 w-full max-w-full rounded border border-accent/30 bg-accent/5 p-2">
@@ -70,28 +75,21 @@ export function StoryRow({
             </p>
           </div>
         )}
-        {state && (
-          <p className="mt-1">
-            <Badge tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
-              {state}
-            </Badge>
-          </p>
-        )}
         {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
         {(createdAt || startedAt || completedAt) && (
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             {createdAt && (
-              <span className="text-[11px] text-muted">
+              <span className="text-[11px] text-muted sm:flex-auto">
                 Created {new Date(createdAt).toLocaleString()}
               </span>
             )}
             {startedAt && (
-              <span className="text-[11px] text-muted">
+              <span className="text-[11px] text-muted sm:flex-auto">
                 Started {new Date(startedAt).toLocaleString()}
               </span>
             )}
             {completedAt && (
-              <span className="text-[11px] text-muted">
+              <span className="text-[11px] text-muted sm:flex-auto">
                 Completed {new Date(completedAt).toLocaleString()}
               </span>
             )}
@@ -114,7 +112,7 @@ export function StoryRow({
           <p className="mt-1 text-sm text-muted">—</p>
         )}
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-1 sm:justify-end">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 sm:max-w-1/2 sm:justify-end">
         {priority !== null && priority !== undefined && (
           <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>{priorityLabel(priority)}</Badge>
         )}
