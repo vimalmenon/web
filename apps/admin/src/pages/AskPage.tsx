@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Send, Sparkles } from 'lucide-react';
+import { MessageCircle, Sparkles } from 'lucide-react';
+import ChatMessageInput from '../components/ChatMessageInput';
+import ConversationDisplay from '../components/ConversationDisplay';
 import {
   askSophia,
   askSophiaLogs,
@@ -10,7 +12,7 @@ import {
   runAction,
 } from '../lib/helios';
 import type { ActionLogEntry, ConversationSummary, SophiaAction, Thread } from '../lib/helios';
-import { Textarea, Tabs } from '../components/ui';
+import { Tabs } from '../components/ui';
 
 interface Source {
   id: string;
@@ -166,68 +168,30 @@ export default function AskPage() {
         className="mt-4"
       />
 
-      <form
-        className="mt-6 flex items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <Textarea
-          value={question}
-          onChange={setQuestion}
-          placeholder={
-            mode === 'architecture'
-              ? 'How do the services talk to each other?'
-              : 'Are there any errors in pythia?'
-          }
-          aria-label="Ask a question"
-          className="px-4 py-2.5"
-        />
-        <button
-          type="submit"
-          disabled={loading || !question.trim()}
-          className="flex shrink-0 items-center gap-2 rounded-card bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Send aria-hidden className="h-4 w-4" />
-          Ask
-        </button>
-      </form>
+      <ChatMessageInput
+        value={question}
+        onChange={setQuestion}
+        onSubmit={() => void submit()}
+        placeholder={
+          mode === 'architecture'
+            ? 'How do the services talk to each other?'
+            : 'Are there any errors in pythia?'
+        }
+        loading={loading}
+      />
 
-      {history.length > 0 && (
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
-              Conversation
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                setConversationId(undefined);
-                setHistory([]);
-                setQuestion('');
-                setAnswer('');
-                setSources([]);
-                setActions([]);
-                setActionResult('');
-              }}
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              Start new conversation
-            </button>
-          </div>
-          <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface">
-            {history.map((turn, i) => (
-              <li key={i} className="px-4 py-3">
-                <p className="text-sm font-medium text-foreground">{turn.question}</p>
-                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted">
-                  {turn.answer}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ConversationDisplay
+        turns={history}
+        onReset={() => {
+          setConversationId(undefined);
+          setHistory([]);
+          setQuestion('');
+          setAnswer('');
+          setSources([]);
+          setActions([]);
+          setActionResult('');
+        }}
+      />
 
       {loading && (
         <p className="mt-6 flex items-center gap-2 text-sm text-muted">
