@@ -192,8 +192,8 @@ function SummaryCard({
 }) {
   const tones = {
     primary: 'bg-primary/10 text-primary',
-    info: 'bg-accent/10 text-accent',
-    success: 'bg-success/10 text-success',
+    info: 'bg-accent/10 text-info',
+    success: 'bg-success/10 text-success-dark',
     warning: 'bg-warning/10 text-warning',
   };
 

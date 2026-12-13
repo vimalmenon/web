@@ -81,4 +81,42 @@ describe('TraceabilityPage', () => {
 
     expect(await screen.findByText('No traceability data is available.')).toBeTruthy();
   });
+
+  it('applies accessible tones to the summary cards', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-100',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-1',
+              title: 'Story',
+              priority: 2,
+              state: 'In Progress',
+              labels: [],
+              dependencies: [],
+            },
+          ],
+        },
+      ],
+      orphans: [],
+      dependencies: [{ source: 'COM-1', target: 'COM-2', cross_epic: true }],
+      shared_dependencies: [{ name: 'hestia', consumers: [], status: null }],
+    });
+    renderPage();
+
+    await screen.findByText('Dependencies');
+
+    expect(
+      screen
+        .getByText('Dependencies')
+        .parentElement?.previousElementSibling?.className.includes('text-info')
+    ).toBe(true);
+    expect(
+      screen
+        .getByText('Shared infra')
+        .parentElement?.previousElementSibling?.className.includes('text-success-dark')
+    ).toBe(true);
+  });
 });

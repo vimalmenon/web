@@ -86,4 +86,71 @@ describe('RoadmapPage', () => {
       await screen.findByText('No roadmap yet — click "Sync to wiki" to generate it.')
     ).toBeTruthy();
   });
+
+  it('applies accessible tones to the summary cards', async () => {
+    vi.mocked(getRoadmap).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-100',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-1',
+              title: 'Story',
+              priority: 2,
+              state: 'In Progress',
+              labels: [],
+              description: null,
+            },
+          ],
+        },
+      ],
+      orphans: [],
+    });
+    renderPage();
+
+    await screen.findByText('In progress', { selector: 'p' });
+
+    expect(
+      screen
+        .getByText('In progress', { selector: 'p' })
+        .parentElement?.previousElementSibling?.className.includes('text-info')
+    ).toBe(true);
+    expect(
+      screen
+        .getByText('Completed', { selector: 'p' })
+        .parentElement?.previousElementSibling?.className.includes('text-success-dark')
+    ).toBe(true);
+  });
+
+  it('renders the board and list views', async () => {
+    vi.mocked(getRoadmap).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-100',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-1',
+              title: 'Story',
+              priority: 2,
+              state: 'In Progress',
+              labels: [],
+              description: 'has details',
+            },
+          ],
+        },
+      ],
+      orphans: [],
+    });
+    renderPage();
+
+    await screen.findByText('In progress', { selector: 'p' });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Board' }));
+    expect((await screen.findAllByText('In Progress')).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'List' }));
+    expect((await screen.findAllByText(/Epic/)).length).toBeGreaterThan(0);
+  });
 });
