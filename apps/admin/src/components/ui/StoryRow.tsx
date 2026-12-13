@@ -50,12 +50,12 @@ export function StoryRow({
   const categoryLabel = category?.trim() || 'Uncategorised';
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 flex-1">
-        <p className="break-words text-sm font-medium text-foreground">
+    <div className="@container w-full min-w-0">
+      <div className="flex flex-wrap items-start gap-2">
+        <p className="w-full min-w-0 break-words text-sm font-medium text-foreground @sm:w-auto @sm:flex-1">
           {identifier} — {title}
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-1">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1 @sm:w-auto @sm:max-w-1/2">
           <Badge tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
             {categoryLabel}
           </Badge>
@@ -64,71 +64,69 @@ export function StoryRow({
               {state}
             </Badge>
           )}
-        </div>
-        {apolloReview && (
-          <div className="mt-2 w-full max-w-full rounded border border-accent/30 bg-accent/5 p-2">
-            <Badge tone="info" className="px-1.5 py-0 text-[10px]">
-              Apollo review
-            </Badge>
-            <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted">
-              {apolloReview}
-            </p>
-          </div>
-        )}
-        {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
-        {(createdAt || startedAt || completedAt) && (
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {createdAt && (
-              <span className="text-[11px] text-muted sm:flex-auto">
-                Created {new Date(createdAt).toLocaleString()}
-              </span>
-            )}
-            {startedAt && (
-              <span className="text-[11px] text-muted sm:flex-auto">
-                Started {new Date(startedAt).toLocaleString()}
-              </span>
-            )}
-            {completedAt && (
-              <span className="text-[11px] text-muted sm:flex-auto">
-                Completed {new Date(completedAt).toLocaleString()}
-              </span>
-            )}
-          </div>
-        )}
-        {durations.total ? (
-          <div className="mt-1 flex flex-wrap gap-1">
-            <Badge tone="neutral" className="text-sm">
-              Total: {durations.total}
-            </Badge>
-            {durations.worked && (
-              <Badge tone="info" className="text-sm">
-                Worked: {durations.worked}
+          {priority !== null && priority !== undefined && (
+            <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>{priorityLabel(priority)}</Badge>
+          )}
+          {labels
+            .filter((label) => STORY_LABELS.has(label))
+            .map((label) => (
+              <Badge
+                key={label}
+                tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
+                className="px-1.5 py-0 text-[10px]"
+              >
+                {label}
               </Badge>
-            )}
-          </div>
-        ) : durations.inProgress ? (
-          <p className="mt-1 text-sm text-muted">In progress: {durations.inProgress}</p>
-        ) : (
-          <p className="mt-1 text-sm text-muted">—</p>
-        )}
+            ))}
+          {right}
+        </div>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-1 sm:max-w-1/2 sm:justify-end">
-        {priority !== null && priority !== undefined && (
-          <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>{priorityLabel(priority)}</Badge>
-        )}
-        {labels
-          .filter((label) => STORY_LABELS.has(label))
-          .map((label) => (
-            <Badge
-              key={label}
-              tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
-              className="px-1.5 py-0 text-[10px]"
-            >
-              {label}
+      {apolloReview && (
+        <div className="mt-2 w-full max-w-full rounded border border-accent/30 bg-accent/5 p-2">
+          <Badge tone="info" className="px-1.5 py-0 text-[10px]">
+            Apollo review
+          </Badge>
+          <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted">
+            {apolloReview}
+          </p>
+        </div>
+      )}
+      {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
+      {(createdAt || startedAt || completedAt) && (
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {createdAt && (
+            <span className="text-[11px] text-muted @sm:flex-auto">
+              Created {new Date(createdAt).toLocaleString()}
+            </span>
+          )}
+          {startedAt && (
+            <span className="text-[11px] text-muted @sm:flex-auto">
+              Started {new Date(startedAt).toLocaleString()}
+            </span>
+          )}
+          {completedAt && (
+            <span className="text-[11px] text-muted @sm:flex-auto">
+              Completed {new Date(completedAt).toLocaleString()}
+            </span>
+          )}
+        </div>
+      )}
+      {durations.total ? (
+        <div className="mt-1 flex flex-wrap gap-1">
+          <Badge tone="neutral" className="text-sm">
+            Total: {durations.total}
+          </Badge>
+          {durations.worked && (
+            <Badge tone="info" className="text-sm">
+              Worked: {durations.worked}
             </Badge>
-          ))}
-        {right}
-      </div>
+          )}
+        </div>
+      ) : durations.inProgress ? (
+        <p className="mt-1 text-sm text-muted">In progress: {durations.inProgress}</p>
+      ) : (
+        <p className="mt-1 text-sm text-muted">—</p>
+      )}
     </div>
   );
 }
