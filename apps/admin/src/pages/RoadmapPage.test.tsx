@@ -1,0 +1,89 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import RoadmapPage from './RoadmapPage';
+import { getRoadmap } from '../lib/helios';
+import type { Roadmap } from '../lib/helios';
+
+vi.mock('../lib/helios', () => ({
+  getRoadmap: vi.fn(),
+  syncRoadmap: vi.fn(),
+}));
+
+vi.mock('../lib/po', () => ({
+  DONE_STATES: new Set(['Done', 'Canceled']),
+  STATE_TONE: {},
+  PRIORITY_TONE: {},
+  priorityLabel: () => '',
+}));
+
+vi.mock('../lib/storyFeatures', () => ({
+  useStoryFeatures: () => ({
+    features: {},
+    loading: false,
+    error: false,
+    featureFor: () => null,
+  }),
+}));
+
+beforeAll(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((q) => ({
+      matches: false,
+      media: q,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+});
+
+afterEach(cleanup);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+function renderPage() {
+  render(
+    <MemoryRouter>
+      <RoadmapPage />
+    </MemoryRouter>
+  );
+}
+
+describe('RoadmapPage', () => {
+  it('shows loading skeleton while the roadmap fetch is pending', () => {
+    vi.mocked(getRoadmap).mockReturnValue(new Promise(() => {}));
+    renderPage();
+
+    expect(screen.getByText('Loading')).toBeTruthy();
+  });
+
+  it('shows the empty state when no roadmap exists', async () => {
+    vi.mocked(getRoadmap).mockResolvedValue(null as unknown as Roadmap);
+    renderPage();
+
+    expect(
+      await screen.findByText('No roadmap yet — click "Sync to wiki" to generate it.')
+    ).toBeTruthy();
+  });
+
+  it('shows an error and retries the roadmap fetch', async () => {
+    vi.mocked(getRoadmap).mockRejectedValueOnce(new Error('backend unavailable'));
+    renderPage();
+
+    expect(await screen.findByText('Could not reach the product-owner backend.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+
+    vi.mocked(getRoadmap).mockResolvedValue(null as unknown as Roadmap);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(
+      await screen.findByText('No roadmap yet — click "Sync to wiki" to generate it.')
+    ).toBeTruthy();
+  });
+});

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
 import { pctOf, toFeatureProgress } from '../lib/featureProgress';
 import { getStoryFeaturesRollup } from '../lib/helios';
@@ -16,24 +16,21 @@ export default function PoOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-
-    getStoryFeaturesRollup()
-      .then((result) => {
-        if (active) setRollup(result);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      setRollup(await getStoryFeaturesRollup());
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const renderCard = ({
     feature,
@@ -77,7 +74,7 @@ export default function PoOverviewPage() {
           <Skeleton rows={6} />
         </Card>
       ) : error ? (
-        <ErrorNote>Could not load the rollup.</ErrorNote>
+        <ErrorNote onRetry={() => void refresh()}>Could not load the rollup.</ErrorNote>
       ) : rollup?.total_stories === 0 ? (
         <EmptyNote>No backlog items.</EmptyNote>
       ) : rollup ? (

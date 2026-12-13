@@ -26,6 +26,7 @@ import {
   Button,
   Card,
   ClearableInput,
+  EmptyNote,
   ErrorNote,
   PageHeader,
   PONav,
@@ -181,6 +182,13 @@ export default function CreateStoryPage() {
     if (tool === 'story') void onSuggestStory();
   };
 
+  const retryActiveTool = () => {
+    if (activeTool === 'next') void onSuggestNext();
+    else if (activeTool === 'improvements') void onSuggestImprovements();
+    else if (activeTool === 'digest') void onRunDigest();
+    else if (activeTool === 'story') void onSuggestStory();
+  };
+
   const onAddStory = async () => {
     if (!suggestedStory || !suggestedStory.title) return;
     setAddingStory(true);
@@ -257,7 +265,9 @@ export default function CreateStoryPage() {
         description="Create stories and ask the AI product owner what to build or improve next."
       />
 
-      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+      {error && (
+        <ErrorNote onRetry={retryActiveTool}>Could not reach the product-owner backend.</ErrorNote>
+      )}
 
       <Card className="mt-6">
         <div className="flex items-center justify-between">
@@ -410,7 +420,7 @@ export default function CreateStoryPage() {
               {recommendation}
             </p>
           ) : (
-            <p className="mt-2 text-sm text-muted">No next-story recommendation is available.</p>
+            <EmptyNote>No next-story recommendation is available.</EmptyNote>
           )}
           {picks.length > 0 && (
             <ul className="mt-4 space-y-2">
@@ -558,7 +568,7 @@ export default function CreateStoryPage() {
               })}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-muted">No improvement proposals are available.</p>
+            <EmptyNote>No improvement proposals are available.</EmptyNote>
           )}
         </Card>
       )}
@@ -609,7 +619,7 @@ export default function CreateStoryPage() {
               </div>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-muted">No digest has been generated yet.</p>
+            <EmptyNote>No digest has been generated yet.</EmptyNote>
           )}
         </Card>
       )}
@@ -688,7 +698,7 @@ export default function CreateStoryPage() {
               </div>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-muted">No story proposal is available.</p>
+            <EmptyNote>No story proposal is available.</EmptyNote>
           )}
         </Card>
       )}

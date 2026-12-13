@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Boxes, GitBranch, Layers3, Link2, Map } from 'lucide-react';
 import { getTraceability } from '../lib/helios';
 import type { Traceability, TraceabilityStory } from '../lib/helios';
@@ -11,24 +11,21 @@ export default function TraceabilityPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-
-    void getTraceability()
-      .then((data) => {
-        if (active) setTraceability(data);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      setTraceability(await getTraceability());
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const stories = traceability
     ? [...traceability.epics.flatMap((epic) => epic.stories), ...traceability.orphans]
@@ -47,7 +44,9 @@ export default function TraceabilityPage() {
           <Skeleton rows={8} />
         </Card>
       ) : error ? (
-        <ErrorNote>Could not reach the product-owner backend.</ErrorNote>
+        <ErrorNote onRetry={() => void refresh()}>
+          Could not reach the product-owner backend.
+        </ErrorNote>
       ) : !traceability ? (
         <div className="mt-6">
           <EmptyNote>No traceability data is available.</EmptyNote>

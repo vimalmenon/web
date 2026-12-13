@@ -76,7 +76,16 @@ export default function ReadinessPage() {
         }
       />
 
-      {error && <ErrorNote>Could not reach the product-owner backend.</ErrorNote>}
+      {error && (
+        <ErrorNote
+          onRetry={() => {
+            void refreshReadiness();
+            void refreshBurndown();
+          }}
+        >
+          Could not reach the product-owner backend.
+        </ErrorNote>
+      )}
 
       {loading && !readiness ? (
         <Card className="mt-6">
