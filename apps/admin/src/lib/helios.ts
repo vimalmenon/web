@@ -537,18 +537,6 @@ export async function createStoryIntake(
   return (await resp.json()) as { identifier: string; url: string | null };
 }
 
-/** Soft-archive a backlog story (moves it to Linear's Archived state). */
-export async function archiveStory(
-  identifier: string
-): Promise<{ identifier: string; state: string }> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/archive`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-  });
-  if (!resp.ok) throw new Error(`Archive failed: ${resp.status}`);
-  return (await resp.json()) as { identifier: string; state: string };
-}
-
 /** A story the AI product owner generated from free-form input. */
 export interface CreatedStory {
   identifier: string;
@@ -597,31 +585,6 @@ export async function decideNextStory(
   });
   if (!resp.ok) throw new Error(`Next-story decision failed: ${resp.status}`);
   return (await resp.json()) as { decision: string; title: string; identifier: string | null };
-}
-
-export async function enhanceStory(
-  identifier: string,
-  instruction: string
-): Promise<{ identifier: string; title: string; description: string }> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/story/enhance`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-    body: JSON.stringify({ identifier, instruction }),
-  });
-  if (!resp.ok) throw new Error(`Story enhance failed: ${resp.status}`);
-  return (await resp.json()) as { identifier: string; title: string; description: string };
-}
-
-/** Mark a backlog story as no longer required (moves it to Linear's Canceled state). */
-export async function cancelStory(
-  identifier: string
-): Promise<{ identifier: string; state: string }> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/cancel`, {
-    method: 'POST',
-    headers: await apiHeaders(),
-  });
-  if (!resp.ok) throw new Error(`Story cancellation failed: ${resp.status}`);
-  return (await resp.json()) as { identifier: string; state: string };
 }
 
 /** Hard-delete a backlog story from Linear. */

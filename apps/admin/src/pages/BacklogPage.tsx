@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ClipboardList, Plus, RefreshCw, Search, Wand2 } from 'lucide-react';
+import { ChevronDown, ClipboardList, Plus, RefreshCw, Search } from 'lucide-react';
 import {
-  archiveStory,
-  cancelStory,
   completeStory,
   createStoryIntake,
   deleteStory,
-  enhanceStory,
   getStorySpecs,
   pickStory,
   setStorySpecs,
@@ -110,8 +107,6 @@ export default function BacklogPage() {
     loadDependencies,
   } = useProductOwnerData();
   const [ticketSearch, setTicketSearch] = useState('');
-  const [enhanceInput, setEnhanceInput] = useState('');
-  const [enhancing, setEnhancing] = useState<string | null>(null);
   const [retiring, setRetiring] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
@@ -185,56 +180,12 @@ export default function BacklogPage() {
     };
   }, [expandedId]);
 
-  const onEnhance = async (identifier: string) => {
-    const instruction = enhanceInput.trim();
-    if (!instruction) return;
-    setEnhancing(identifier);
-    setError(false);
-    try {
-      await enhanceStory(identifier, instruction);
-      setEnhanceInput('');
-      setExpandedId(null);
-      await refreshBacklog();
-    } catch {
-      setError(true);
-    } finally {
-      setEnhancing(null);
-    }
-  };
-
-  const onCancelStory = async (identifier: string) => {
-    setRetiring(identifier);
-    setError(false);
-    try {
-      await cancelStory(identifier);
-      setExpandedId(null);
-      await refreshBacklog();
-    } catch {
-      setError(true);
-    } finally {
-      setRetiring(null);
-    }
-  };
-
   const onDeleteStory = async (identifier: string) => {
+    if (!window.confirm(`Delete ${identifier}? This permanently removes the story.`)) return;
     setRetiring(identifier);
     setError(false);
     try {
       await deleteStory(identifier);
-      setExpandedId(null);
-      await refreshBacklog();
-    } catch {
-      setError(true);
-    } finally {
-      setRetiring(null);
-    }
-  };
-
-  const onArchiveStory = async (identifier: string) => {
-    setRetiring(identifier);
-    setError(false);
-    try {
-      await archiveStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
     } catch {
@@ -525,7 +476,7 @@ export default function BacklogPage() {
                 size="sm"
                 className="w-full sm:w-auto"
                 onClick={() => void onPickStory(item.identifier)}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
+                disabled={retiring === item.identifier}
               >
                 {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
               </Button>
@@ -541,7 +492,7 @@ export default function BacklogPage() {
                     preBlockState[item.identifier] ?? 'In Progress'
                   )
                 }
-                disabled={retiring === item.identifier || enhancing === item.identifier}
+                disabled={retiring === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Unblock'}
               </Button>
@@ -552,7 +503,7 @@ export default function BacklogPage() {
                 size="sm"
                 className="w-full sm:w-auto"
                 onClick={() => void onTransition(item.identifier, 'Todo')}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
+                disabled={retiring === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Mark todo'}
               </Button>
@@ -563,7 +514,7 @@ export default function BacklogPage() {
                 size="sm"
                 className="w-full sm:col-span-1 sm:w-auto"
                 onClick={() => void onTransition(item.identifier, 'Ready')}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
+                disabled={retiring === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Mark ready'}
               </Button>
@@ -574,7 +525,7 @@ export default function BacklogPage() {
                 size="sm"
                 className="w-full sm:w-auto"
                 onClick={() => void onTransition(item.identifier, 'Pending')}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
+                disabled={retiring === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Mark pending'}
               </Button>
@@ -591,7 +542,7 @@ export default function BacklogPage() {
                   }));
                   void onTransition(item.identifier, 'Blocked');
                 }}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
+                disabled={retiring === item.identifier}
               >
                 {retiring === item.identifier ? '…' : 'Block'}
               </Button>
@@ -601,66 +552,19 @@ export default function BacklogPage() {
               size="sm"
               className="w-full sm:w-auto"
               onClick={() => void onCompleteStory(item.identifier)}
-              disabled={retiring === item.identifier || enhancing === item.identifier}
+              disabled={retiring === item.identifier}
             >
               {retiring === item.identifier ? 'Completing…' : 'Mark done'}
             </Button>
           </div>
         )}
-        <div className="grid gap-3 rounded-card border border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:col-span-2">
-            {!done ? 'Enhance and lifecycle' : 'Lifecycle'}
-          </p>
-          {!done && (
-            <>
-              <ClearableInput
-                value={enhanceInput}
-                onChange={setEnhanceInput}
-                placeholder="Enhance this story (e.g. add acceptance criteria)"
-                aria-label={`Enhancement instruction for ${item.identifier}`}
-                wrapperClassName="sm:col-span-2"
-                className="px-3 py-2"
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full sm:w-auto"
-                onClick={() => void onEnhance(item.identifier)}
-                disabled={
-                  enhancing === item.identifier ||
-                  retiring === item.identifier ||
-                  !enhanceInput.trim()
-                }
-              >
-                <Wand2 aria-hidden className="h-3.5 w-3.5" />
-                {enhancing === item.identifier ? '…' : 'Enhance'}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full sm:w-auto"
-                onClick={() => void onCancelStory(item.identifier)}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
-              >
-                {retiring === item.identifier ? 'Canceling…' : 'No longer required'}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full"
-                onClick={() => void onArchiveStory(item.identifier)}
-                disabled={retiring === item.identifier || enhancing === item.identifier}
-              >
-                {retiring === item.identifier ? 'Archiving…' : 'Archive'}
-              </Button>
-            </>
-          )}
+        <div className="flex justify-end rounded-card border border-border bg-surface p-3 sm:p-4">
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-danger sm:justify-self-end"
+            className="w-full text-danger sm:w-auto"
             onClick={() => void onDeleteStory(item.identifier)}
-            disabled={retiring === item.identifier || enhancing === item.identifier}
+            disabled={retiring === item.identifier}
           >
             {retiring === item.identifier ? 'Deleting…' : 'Delete'}
           </Button>

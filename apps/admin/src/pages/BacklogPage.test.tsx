@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import BacklogPage from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
 import type { BacklogItem, NextSuggestion } from '../lib/helios';
-import { pickStory, suggestNext, transitionStory } from '../lib/helios';
+import { deleteStory, pickStory, suggestNext, transitionStory } from '../lib/helios';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 
@@ -13,12 +13,9 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
 }));
 
 vi.mock('../lib/helios', () => ({
-  archiveStory: vi.fn(),
-  cancelStory: vi.fn(),
   completeStory: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
-  enhanceStory: vi.fn(),
   getStorySpecs: vi.fn().mockResolvedValue({}),
   pickStory: vi.fn(),
   setStorySpecs: vi.fn(),
@@ -186,6 +183,55 @@ describe('BacklogPage todo flow', () => {
     );
 
     expect(screen.queryByRole('button', { name: /Pick this now/ })).toBeNull();
+  });
+});
+
+describe('BacklogPage delete flow', () => {
+  it('Delete button visible for an expanded story', () => {
+    ctx.current = makeCtx({
+      backlog: [todoStory('COM-1')],
+      expandedId: 'COM-1',
+      backlogFilter: 'todo',
+    });
+
+    renderPage();
+
+    expect(screen.getAllByRole('button', { name: /Delete/ }).length).toBeGreaterThan(0);
+  });
+
+  it('confirming Delete calls deleteStory', async () => {
+    const originalConfirm = window.confirm;
+    window.confirm = vi.fn().mockReturnValue(true);
+    vi.mocked(deleteStory).mockClear();
+    vi.mocked(deleteStory).mockResolvedValue({ identifier: 'COM-1', deleted: true });
+    ctx.current = makeCtx({
+      backlog: [todoStory('COM-1')],
+      expandedId: 'COM-1',
+      backlogFilter: 'todo',
+    });
+
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
+
+    await waitFor(() => expect(vi.mocked(deleteStory)).toHaveBeenCalledWith('COM-1'));
+    window.confirm = originalConfirm;
+  });
+
+  it('cancelling Delete does not call deleteStory', () => {
+    const originalConfirm = window.confirm;
+    window.confirm = vi.fn().mockReturnValue(false);
+    vi.mocked(deleteStory).mockClear();
+    ctx.current = makeCtx({
+      backlog: [todoStory('COM-1')],
+      expandedId: 'COM-1',
+      backlogFilter: 'todo',
+    });
+
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
+
+    expect(vi.mocked(deleteStory)).not.toHaveBeenCalled();
+    window.confirm = originalConfirm;
   });
 });
 
