@@ -30,6 +30,7 @@ export function StoryRow({
   createdAt,
   startedAt,
   completedAt,
+  left,
   right,
 }: {
   identifier: string;
@@ -43,6 +44,7 @@ export function StoryRow({
   createdAt?: string | null;
   startedAt?: string | null;
   completedAt?: string | null;
+  left?: React.ReactNode;
   right?: React.ReactNode;
 }) {
   const apolloReview = extractApolloReview(description);
@@ -52,6 +54,7 @@ export function StoryRow({
   return (
     <div className="@container w-full min-w-0">
       <div className="flex flex-wrap items-start gap-2">
+        {left}
         <p className="w-full min-w-0 break-words text-sm font-medium text-foreground @sm:w-auto @sm:flex-1">
           {identifier} — {title}
         </p>

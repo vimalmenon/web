@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
-import type { BacklogItem } from '../lib/helios';
-import { transitionStory } from '../lib/helios';
+import type { BacklogItem, NextSuggestion } from '../lib/helios';
+import { pickStory, suggestNext, transitionStory } from '../lib/helios';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 
@@ -22,6 +22,7 @@ vi.mock('../lib/helios', () => ({
   getStorySpecs: vi.fn().mockResolvedValue({}),
   pickStory: vi.fn(),
   setStorySpecs: vi.fn(),
+  suggestNext: vi.fn(),
   transitionStory: vi.fn(),
   updatePriority: vi.fn(),
 }));
@@ -119,6 +120,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   ctx.current = makeCtx({ backlog: [todoStory('COM-1')] });
+  vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [] });
 });
 
 afterEach(cleanup);
@@ -525,5 +527,102 @@ describe('BacklogPage error state', () => {
 
     fireEvent.click(retry);
     expect(refreshBacklog).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('BacklogPage pickup queue', () => {
+  it('renders ranked rows in returned order', async () => {
+    const suggestions: NextSuggestion[] = [
+      { identifier: 'COM-A', title: 'Title A', priority: 1, epic: null },
+      { identifier: 'COM-B', title: 'Title B', priority: 2, epic: null },
+      { identifier: 'COM-C', title: 'Title C', priority: 3, epic: null },
+    ];
+    ctx.current = makeCtx({
+      backlog: [
+        story('COM-A', 'Todo', 'Title A'),
+        story('COM-B', 'Todo', 'Title B'),
+        story('COM-C', 'Todo', 'Title C'),
+      ],
+    });
+    vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: suggestions });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/#1 next/)).toBeTruthy());
+    expect(screen.getAllByText(/Title A/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Title B/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Title C/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/#2/)).toBeTruthy();
+    expect(screen.getByText(/#3/)).toBeTruthy();
+    expect(document.body.textContent!.indexOf('Title A')).toBeLessThan(
+      document.body.textContent!.indexOf('Title B')
+    );
+    expect(document.body.textContent!.indexOf('Title B')).toBeLessThan(
+      document.body.textContent!.indexOf('Title C')
+    );
+  });
+
+  it('caps at 5', async () => {
+    const suggestions = Array.from({ length: 6 }, (_, index) => ({
+      identifier: `COM-${index + 1}`,
+      title: `Title ${index + 1}`,
+      priority: index + 1,
+      epic: null,
+    }));
+    ctx.current = makeCtx({
+      backlog: suggestions.map(({ identifier, title }) => story(identifier, 'Todo', title)),
+    });
+    vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: suggestions });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/#5/)).toBeTruthy());
+    expect(screen.queryByText(/#6/)).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Pick this$/ }).length).toBe(5);
+  });
+
+  it('shows loading skeleton', () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockReturnValue(new Promise(() => {}));
+
+    renderPage();
+
+    expect(screen.getByText('Up next (pickup order)')).toBeTruthy();
+    expect(document.querySelector('[aria-busy="true"]')).toBeTruthy();
+  });
+
+  it('shows ErrorNote on failure', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockRejectedValue(new Error('boom'));
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/Could not load the pickup queue/)).toBeTruthy());
+    fireEvent.click(screen.getAllByRole('button', { name: /Retry/ })[0]);
+    await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows EmptyNote when empty', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [] });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/No stories queued for pickup yet/)).toBeTruthy());
+  });
+
+  it('Pick this invokes pickStory', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-A', title: 'Title A', priority: 1, epic: null }],
+    });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/Title A/)).toBeTruthy());
+    fireEvent.click(screen.getAllByRole('button', { name: /Pick this/ })[0]);
+
+    expect(vi.mocked(pickStory)).toHaveBeenCalledWith('COM-A');
   });
 });

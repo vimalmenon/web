@@ -10,10 +10,11 @@ import {
   getStorySpecs,
   pickStory,
   setStorySpecs,
+  suggestNext,
   transitionStory,
   updatePriority,
 } from '../lib/helios';
-import type { BacklogItem } from '../lib/helios';
+import type { BacklogItem, NextSuggestion } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import {
   Badge,
@@ -121,6 +122,30 @@ export default function BacklogPage() {
   const [intakeState, setIntakeState] = useState('Backlog');
   const [submittingIntake, setSubmittingIntake] = useState(false);
   const { featureFor } = useStoryFeatures();
+  const [suggestNextData, setSuggestNextData] = useState<NextSuggestion[]>([]);
+  const [suggestNextLoading, setSuggestNextLoading] = useState(true);
+  const [suggestNextError, setSuggestNextError] = useState(false);
+
+  const loadSuggestNext = async (isCancelled: () => boolean = () => false) => {
+    setSuggestNextLoading(true);
+    setSuggestNextError(false);
+    try {
+      const result = await suggestNext();
+      if (!isCancelled()) setSuggestNextData(result.backlog.slice(0, 5));
+    } catch {
+      if (!isCancelled()) setSuggestNextError(true);
+    } finally {
+      if (!isCancelled()) setSuggestNextLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadSuggestNext(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (expandedId === null) return;
@@ -216,6 +241,7 @@ export default function BacklogPage() {
       await pickStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
+      void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
@@ -644,6 +670,66 @@ export default function BacklogPage() {
         }
       />
 
+      <Card className="mt-6">
+        <Badge tone="primary">Pickup order — bot picks top-down</Badge>
+        <h3 className="mt-2 text-sm font-semibold">Up next (pickup order)</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          This is the order the bot will pick these up.
+        </p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          Computed from the focus-first pickup order — distinct from the manual Ready state.
+        </p>
+        <div className="mt-4">
+          {suggestNextLoading ? (
+            <Skeleton rows={3} />
+          ) : suggestNextError ? (
+            <ErrorNote onRetry={() => void loadSuggestNext()}>
+              Could not load the pickup queue.
+            </ErrorNote>
+          ) : suggestNextData.length === 0 ? (
+            <EmptyNote>No stories queued for pickup yet.</EmptyNote>
+          ) : (
+            <ul className="space-y-2">
+              {suggestNextData.map((item, index) => {
+                const backlogItem = backlog.find((b) => b.identifier === item.identifier);
+                return (
+                  <li
+                    key={item.identifier}
+                    className="rounded border border-border bg-surface-muted px-3 py-2"
+                  >
+                    <StoryRow
+                      identifier={item.identifier}
+                      title={item.title}
+                      priority={item.priority}
+                      state={backlogItem?.state}
+                      category={backlogItem ? featureFor(backlogItem.identifier) : undefined}
+                      epic={item.epic}
+                      left={
+                        <Badge tone={index === 0 ? 'primary' : 'neutral'}>
+                          #{index + 1}
+                          {index === 0 ? ' next' : ''}
+                        </Badge>
+                      }
+                      right={
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="w-full sm:w-auto"
+                          onClick={() => void onPickStory(item.identifier)}
+                          disabled={retiring === item.identifier}
+                        >
+                          {retiring === item.identifier ? 'Picking…' : 'Pick this'}
+                        </Button>
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </Card>
+
       <div className="mt-6">
         <Button
           variant={intakeOpen ? 'ghost' : 'primary'}
@@ -860,7 +946,7 @@ export default function BacklogPage() {
                 matches: (item: BacklogItem) => item.state === 'Todo',
               },
               {
-                name: 'Ready',
+                name: 'Ready (marked manually)',
                 matches: (item: BacklogItem) => item.state === 'Ready',
               },
               {
