@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ClipboardList, Plus, RefreshCw, Search, Wand2 } from 'lucide-react';
+import { ChevronDown, ClipboardList, Plus, RefreshCw, Search, Wand2 } from 'lucide-react';
 import {
   archiveStory,
   cancelStory,
@@ -41,6 +41,15 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 3, label: 'Medium' },
   { value: 4, label: 'Low' },
 ];
+
+const STATUS_FILTERS = [
+  { value: 'active', label: 'Active' },
+  { value: 'todo', label: 'Todo' },
+  { value: 'inprogress', label: 'In Progress' },
+  { value: 'blocked', label: 'Blocked' },
+  { value: 'all', label: 'All' },
+  { value: 'done', label: 'Done' },
+] as const;
 
 const VIEW_OPTIONS = [
   { value: 'list', label: 'List' },
@@ -758,68 +767,72 @@ export default function BacklogPage() {
         </h3>
 
         <div className="mb-3 rounded-card border border-border bg-surface p-3">
-          <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
-            <div className="min-w-0">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                Status
-              </p>
-              <Tabs
-                aria-label="Backlog status"
-                options={[
-                  { value: 'active', label: 'Active' },
-                  { value: 'todo', label: 'Todo' },
-                  { value: 'inprogress', label: 'In Progress' },
-                  { value: 'blocked', label: 'Blocked' },
-                  { value: 'all', label: 'All' },
-                  { value: 'done', label: 'Done' },
-                ]}
-                value={backlogFilter}
-                onValueChange={(value) => {
-                  setBacklogFilter(value);
-                  setPage(0);
-                }}
-                gridMobile
-                className="w-full"
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                Priority
-              </p>
-              <Tabs
-                aria-label="Backlog priority"
-                options={PRIORITY_FILTERS}
-                value={priorityFilter}
-                onValueChange={(value) => {
-                  setPriorityFilter(value);
-                  setPage(0);
-                }}
-                gridMobile
-                className="w-full"
-              />
-            </div>
-            <div className="flex flex-col gap-2 lg:items-stretch">
-              <p
-                aria-live="polite"
-                aria-atomic="true"
-                className="text-center text-xs font-medium text-muted lg:text-right"
-              >
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+              <span className="font-semibold text-foreground">Filters</span>
+              <span className="min-w-0 flex-1 text-xs text-muted">
+                Status: {STATUS_FILTERS.find((option) => option.value === backlogFilter)?.label}
+                {' · '}Priority:{' '}
+                {PRIORITY_FILTERS.find((option) => option.value === priorityFilter)?.label}
+                {' · '}View: {VIEW_OPTIONS.find((option) => option.value === view)?.label}
+              </span>
+              <span aria-live="polite" aria-atomic="true" className="shrink-0 text-xs text-muted">
                 {filteredBacklog.length} of {backlog.length}
                 <span className="sr-only"> tickets match</span>
-              </p>
-              <Tabs
-                aria-label="Backlog view"
-                options={VIEW_OPTIONS}
-                value={view}
-                onValueChange={(value) => {
-                  setView(value);
-                  setPage(0);
-                }}
-                grow
-                className="w-full lg:w-fit"
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
               />
+            </summary>
+            <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+              <div className="min-w-0">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Status
+                </p>
+                <Tabs
+                  aria-label="Backlog status"
+                  options={STATUS_FILTERS}
+                  value={backlogFilter}
+                  onValueChange={(value) => {
+                    setBacklogFilter(value);
+                    setPage(0);
+                  }}
+                  gridMobile
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Priority
+                </p>
+                <Tabs
+                  aria-label="Backlog priority"
+                  options={PRIORITY_FILTERS}
+                  value={priorityFilter}
+                  onValueChange={(value) => {
+                    setPriorityFilter(value);
+                    setPage(0);
+                  }}
+                  gridMobile
+                  className="w-full"
+                />
+              </div>
+              <div className="flex flex-col gap-2 lg:items-stretch">
+                <Tabs
+                  aria-label="Backlog view"
+                  options={VIEW_OPTIONS}
+                  value={view}
+                  onValueChange={(value) => {
+                    setView(value);
+                    setPage(0);
+                  }}
+                  grow
+                  className="w-full lg:w-fit"
+                />
+              </div>
             </div>
-          </div>
+          </details>
           <div className="mt-4">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
               Search tickets
