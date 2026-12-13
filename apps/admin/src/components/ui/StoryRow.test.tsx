@@ -87,3 +87,25 @@ describe('StoryRow durations', () => {
     expect(screen.getByText(/Completed /)).toBeTruthy();
   });
 });
+
+describe('StoryRow category', () => {
+  afterEach(cleanup);
+
+  it('renders the category label when category is provided', () => {
+    render(<StoryRow identifier="COM-1" title="Oracle story" category="Oracle" />);
+
+    expect(screen.getByText('Oracle')).toBeTruthy();
+  });
+
+  it('renders Uncategorised when category is omitted', () => {
+    render(<StoryRow identifier="COM-1" title="Uncategorised story" />);
+
+    expect(screen.getByText('Uncategorised')).toBeTruthy();
+  });
+
+  it('renders Uncategorised when category is null', () => {
+    render(<StoryRow identifier="COM-1" title="Uncategorised story" category={null} />);
+
+    expect(screen.getByText('Uncategorised')).toBeTruthy();
+  });
+});

@@ -4,6 +4,7 @@ import { getTraceability } from '../lib/helios';
 import type { Traceability, TraceabilityStory } from '../lib/helios';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { useStoryFeatures } from '../lib/storyFeatures';
 
 export default function TraceabilityPage() {
   const [traceability, setTraceability] = useState<Traceability | null>(null);
@@ -211,6 +212,8 @@ function SummaryCard({
 }
 
 function StoryRow({ story }: { story: TraceabilityStory }) {
+  const { featureFor } = useStoryFeatures();
+
   return (
     <Card as="article" className="p-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
@@ -219,6 +222,11 @@ function StoryRow({ story }: { story: TraceabilityStory }) {
           <h4 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
             {story.title}
           </h4>
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            <Badge tone={featureFor(story.identifier) ? 'primary' : 'neutral'} className="text-sm">
+              {featureFor(story.identifier) ?? 'Uncategorised'}
+            </Badge>
+          </div>
         </div>
         <div className="flex flex-wrap gap-1">
           {story.priority !== null && (

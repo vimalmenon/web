@@ -35,6 +35,7 @@ import {
   Tabs,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
+import { useStoryFeatures } from '../lib/storyFeatures';
 
 type PoTool = 'next' | 'improvements' | 'digest' | 'story';
 
@@ -69,6 +70,7 @@ export default function CreateStoryPage() {
   const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [error, setError] = useState(false);
+  const { featureFor } = useStoryFeatures();
 
   const refreshFocus = useCallback(async () => {
     try {
@@ -424,6 +426,7 @@ export default function CreateStoryPage() {
                       title={item.title}
                       priority={item.priority}
                       epic={item.epic}
+                      category={featureFor(item.identifier)}
                       right={
                         decision ? (
                           <Badge tone={decision.decision === 'pick' ? 'success' : 'warning'}>

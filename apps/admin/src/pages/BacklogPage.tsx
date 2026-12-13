@@ -14,6 +14,7 @@ import {
   updatePriority,
 } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
+import { useStoryFeatures } from '../lib/storyFeatures';
 import {
   Badge,
   Button,
@@ -119,6 +120,7 @@ export default function BacklogPage() {
   const [intakeEpic, setIntakeEpic] = useState('');
   const [intakeState, setIntakeState] = useState('Backlog');
   const [submittingIntake, setSubmittingIntake] = useState(false);
+  const { featureFor } = useStoryFeatures();
 
   useEffect(() => {
     if (expandedId === null) return;
@@ -904,6 +906,7 @@ export default function BacklogPage() {
                                 createdAt={item.created_at}
                                 startedAt={item.started_at}
                                 completedAt={item.completed_at}
+                                category={featureFor(item.identifier)}
                               />
                             </button>
                             <DependencyBadges
@@ -1004,6 +1007,7 @@ export default function BacklogPage() {
                               createdAt={item.created_at}
                               startedAt={item.started_at}
                               completedAt={item.completed_at}
+                              category={featureFor(item.identifier)}
                             />
                             <span className="text-xs text-muted">
                               Assignee: {item.assignee ?? 'Unassigned'}
@@ -1065,6 +1069,7 @@ export default function BacklogPage() {
                       createdAt={item.created_at}
                       startedAt={item.started_at}
                       completedAt={item.completed_at}
+                      category={featureFor(item.identifier)}
                     />
                   </button>
                   <DependencyBadges

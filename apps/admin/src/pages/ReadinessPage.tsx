@@ -13,6 +13,7 @@ import {
   Skeleton,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
+import { useStoryFeatures } from '../lib/storyFeatures';
 
 const MISSING_SECTION_LABELS: Record<string, string> = {
   context: 'Context',
@@ -289,6 +290,8 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
 }
 
 function ReadinessStoryCard({ story }: { story: ReadinessStory }) {
+  const { featureFor } = useStoryFeatures();
+
   return (
     <article className="rounded border border-border bg-surface p-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
@@ -297,6 +300,11 @@ function ReadinessStoryCard({ story }: { story: ReadinessStory }) {
           <h4 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
             {story.title}
           </h4>
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            <Badge tone={featureFor(story.identifier) ? 'primary' : 'neutral'} className="text-sm">
+              {featureFor(story.identifier) ?? 'Uncategorised'}
+            </Badge>
+          </div>
           {story.parent ? (
             <p className="mt-1 text-[11px] text-muted">Parent: {story.parent}</p>
           ) : (
