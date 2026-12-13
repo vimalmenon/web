@@ -190,6 +190,28 @@ describe('BacklogPage todo flow', () => {
 });
 
 describe('BacklogPage filters', () => {
+  it('folds filters by default while keeping the selection and search visible', () => {
+    const context = makeCtx({ backlogFilter: 'todo', priorityFilter: 2, view: 'board' });
+    ctx.current = context;
+    renderPage();
+
+    const summary = screen.getByText('Filters').closest('summary');
+    const details = summary?.closest('details');
+    expect(details?.open).toBe(false);
+    expect(summary?.textContent).toContain('Status: Todo');
+    expect(summary?.textContent).toContain('Priority: High');
+    expect(summary?.textContent).toContain('View: Board');
+    expect(screen.getByRole('textbox', { name: 'Search tickets' })).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Filters'));
+    expect(details?.open).toBe(true);
+    fireEvent.click(screen.getByRole('tab', { name: 'Done' }));
+    expect(context.setBacklogFilter).toHaveBeenCalledWith('done');
+    expect(context.setPage).toHaveBeenCalledWith(0);
+    fireEvent.click(screen.getByText('Filters'));
+    expect(details?.open).toBe(false);
+  });
+
   it('active filter hides Done and Canceled', () => {
     ctx.current = makeCtx({
       backlogFilter: 'active',
