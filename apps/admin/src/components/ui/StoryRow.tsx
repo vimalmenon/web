@@ -25,6 +25,7 @@ export function StoryRow({
   state,
   priority,
   labels = [],
+  category,
   epic,
   createdAt,
   startedAt,
@@ -37,6 +38,7 @@ export function StoryRow({
   state?: string | null;
   priority?: number | null;
   labels?: string[];
+  category?: string | null;
   epic?: string | null;
   createdAt?: string | null;
   startedAt?: string | null;
@@ -45,6 +47,7 @@ export function StoryRow({
 }) {
   const apolloReview = extractApolloReview(description);
   const durations = computeDurations(createdAt, startedAt, completedAt);
+  const categoryLabel = category?.trim() || 'Uncategorised';
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -52,6 +55,11 @@ export function StoryRow({
         <p className="break-words text-sm font-medium text-foreground">
           {identifier} — {title}
         </p>
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          <Badge tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
+            {categoryLabel}
+          </Badge>
+        </div>
         {apolloReview && (
           <div className="mt-2 w-full max-w-full rounded border border-accent/30 bg-accent/5 p-2">
             <Badge tone="info" className="px-1.5 py-0 text-[10px]">

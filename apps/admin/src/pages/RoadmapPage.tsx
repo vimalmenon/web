@@ -26,6 +26,7 @@ import {
   Tabs,
 } from '../components/ui';
 import { DONE_STATES, PRIORITY_TONE, priorityLabel } from '../lib/po';
+import { useStoryFeatures } from '../lib/storyFeatures';
 
 type RoadmapView = 'overview' | 'board' | 'list';
 type StateFilter = 'all' | 'active' | 'in-progress' | 'done';
@@ -513,6 +514,7 @@ function RoadmapList({ epics, orphans }: { epics: RoadmapEpic[]; orphans: Roadma
 }
 
 function RoadmapStoryCard({ story, epic }: { story: RoadmapStory; epic?: string }) {
+  const { featureFor } = useStoryFeatures();
   const [expanded, setExpanded] = useState(false);
   const hasDescription = Boolean(story.description?.trim());
 
@@ -524,6 +526,11 @@ function RoadmapStoryCard({ story, epic }: { story: RoadmapStory; epic?: string 
           <h4 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
             {story.title}
           </h4>
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            <Badge tone={featureFor(story.identifier) ? 'primary' : 'neutral'} className="text-sm">
+              {featureFor(story.identifier) ?? 'Uncategorised'}
+            </Badge>
+          </div>
           {epic && <p className="mt-1 text-[11px] text-muted">{epic}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
