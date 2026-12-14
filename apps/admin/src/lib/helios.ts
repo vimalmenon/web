@@ -170,6 +170,7 @@ export interface BacklogItem {
   started_at?: string | null;
   completed_at?: string | null;
   labels: string[];
+  sort_order?: number | null;
 }
 
 export interface NextSuggestion {
@@ -648,6 +649,20 @@ export async function updatePriority(
   });
   if (!resp.ok) throw new Error(`Priority update failed: ${resp.status}`);
   return (await resp.json()) as { identifier: string; priority: number | null };
+}
+
+/** Move a story to just before another story in the persisted order (end if null). */
+export async function reorderStory(
+  identifier: string,
+  beforeIdentifier: string | null
+): Promise<{ identifier: string; sort_order: number }> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/stories/reorder`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ identifier, before_identifier: beforeIdentifier }),
+  });
+  if (!resp.ok) throw new Error(`Story reorder failed: ${resp.status}`);
+  return (await resp.json()) as { identifier: string; sort_order: number };
 }
 
 /** Move a story to a non-terminal workflow state (Pending/Ready/Blocked/...). */
