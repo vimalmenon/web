@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 
+export { default as Breadcrumb } from './Breadcrumb';
 export { PONav } from './PONav';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';

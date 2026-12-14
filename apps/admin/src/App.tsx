@@ -18,6 +18,7 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
 import AgentsPage from './pages/AgentsPage';
+import Agents from './pages/Agents';
 import FeaturesPage from './pages/FeaturesPage';
 import CreateStoryPage from './pages/CreateStoryPage';
 import PoOverviewPage from './pages/PoOverviewPage';
@@ -85,7 +86,8 @@ function AuthenticatedApp() {
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/ask" element={<AskPage />} />
-        <Route path="/agents" element={<AgentsPage />} />
+        <Route path="/agents" element={<Agents />} />
+        <Route path="/agents/org-chart" element={<AgentsPage />} />
         <Route path="/product-owner" element={<Navigate to="/product-owner/overview" replace />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
         <Route path="/product-owner/create" element={<CreateStoryPage />} />

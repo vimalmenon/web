@@ -1,35 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import {
-  Activity,
-  Bell,
-  BellRing,
-  BookOpen,
-  Building2,
-  Code2,
-  ChevronDown,
-  Clapperboard,
-  ClipboardList,
-  FileText,
-  Gauge,
-  History,
-  Home,
-  LayoutGrid,
-  LineChart,
-  LogOut,
-  Mail,
-  Menu,
-  MessageCircle,
-  Network,
-  PenTool,
-  ScrollText,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Users,
-  X,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { BellRing, ChevronDown, LogOut, Mail, Menu, TrendingUp, X } from 'lucide-react';
+import { buildNav } from '../nav';
+import type { NavGroup, NavItem as NavItemType } from '../nav';
 import { getCognitoEmail } from '../auth/cognito';
 import { AI_TEAM_NAME } from '../constants';
 import { getWikiArticle } from '../lib/helios';
@@ -37,46 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
 import UpdatePromptBanner from './UpdatePromptBanner';
-
-type NavLink = { text: string; to: string; icon: LucideIcon };
-type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
-
-function buildNav(teamName: string): (NavLink | NavGroup)[] {
-  return [
-    { text: 'Overview', to: '/', icon: Home },
-    { text: teamName, to: '/agents', icon: Users },
-    { text: 'Features', to: '/features', icon: LayoutGrid },
-    { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
-    {
-      text: 'Agent tools',
-      icon: Building2,
-      children: [
-        { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
-        { text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
-        { text: 'Oracle', to: '/oracle', icon: Sparkles },
-        { text: 'UX Designer', to: '/screenshots', icon: PenTool },
-        { text: 'Q&A', to: '/qa', icon: MessageCircle },
-        { text: 'Wiki', to: '/wiki', icon: BookOpen },
-        { text: 'Blog Writer', to: '/blog-writer', icon: FileText },
-        { text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
-        { text: 'Marketing', to: '/leads', icon: Target },
-      ],
-    },
-    {
-      text: 'Observability',
-      icon: Gauge,
-      children: [
-        { text: 'Architecture', to: '/architecture', icon: Network },
-        { text: 'Anomalies', to: '/anomalies', icon: Activity },
-        { text: 'Release Notes', to: '/release-notes', icon: History },
-        { text: 'Logs', to: '/logs', icon: ScrollText },
-        { text: 'Activity', to: '/activity', icon: Activity },
-        { text: 'Metrics', to: '/metrics', icon: LineChart },
-        { text: 'Alerts', to: '/alerts', icon: Bell },
-      ],
-    },
-  ];
-}
+import { Breadcrumb } from './ui';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -99,7 +33,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navItems = useMemo(() => buildNav(teamName), [teamName]);
-  const leaves = navItems.flatMap((item) => ('children' in item ? item.children : [item]));
+  const leaves = navItems.flatMap((item) =>
+    'children' in item
+      ? item.to
+        ? [...item.children, { text: item.text, to: item.to, icon: item.icon }]
+        : item.children
+      : [item]
+  );
   const current =
     leaves.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
     leaves[0];
@@ -169,7 +109,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
 
-        <main className="mx-auto w-full max-w-[1700px] flex-1 px-4 py-6 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1700px] flex-1 px-4 py-6 sm:px-6">
+          <div className="mb-4">
+            <Breadcrumb items={navItems} />
+          </div>
+          {children}
+        </main>
       </div>
     </div>
   );
@@ -339,7 +284,7 @@ function NavList({
   navItems,
   onNavigate,
 }: {
-  navItems: (NavLink | NavGroup)[];
+  navItems: (NavItemType | NavGroup)[];
   onNavigate: () => void;
 }) {
   return (
@@ -355,7 +300,7 @@ function NavList({
   );
 }
 
-function NavItem({ item, onNavigate }: { item: NavLink; onNavigate: () => void }) {
+function NavItem({ item, onNavigate }: { item: NavItemType; onNavigate: () => void }) {
   const Icon = item.icon;
   return (
     <NavLink
@@ -381,32 +326,57 @@ function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () =
   const { pathname } = useLocation();
   const ParentIcon = entry.icon;
   const childActive = entry.children.some((c) => pathname.startsWith(c.to));
-  const [expanded, setExpanded] = useState(childActive);
+  const groupActive = entry.to !== undefined && pathname.startsWith(entry.to);
+  const active = childActive || groupActive;
+  const [expanded, setExpanded] = useState(active);
 
   useEffect(() => {
-    if (childActive) setExpanded(true);
-  }, [childActive]);
+    if (active) setExpanded(true);
+  }, [active]);
+
+  const labelClass = [
+    'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+    active
+      ? 'bg-primary/10 font-semibold text-primary'
+      : 'text-muted hover:bg-surface-muted hover:text-foreground',
+  ].join(' ');
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => setExpanded((v) => !v)}
-        aria-expanded={expanded}
-        className={[
-          'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-          childActive
-            ? 'bg-primary/10 font-semibold text-primary'
-            : 'text-muted hover:bg-surface-muted hover:text-foreground',
-        ].join(' ')}
-      >
-        <ParentIcon aria-hidden className="h-4 w-4 shrink-0" />
-        {entry.text}
-        <ChevronDown
-          aria-hidden
-          className={`ml-auto h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
-        />
-      </button>
+      {entry.to !== undefined ? (
+        <div className="flex items-center gap-1">
+          <NavLink to={entry.to} onClick={onNavigate} className={`${labelClass} flex-1`}>
+            <ParentIcon aria-hidden className="h-4 w-4 shrink-0" />
+            {entry.text}
+          </NavLink>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-label={`Toggle ${entry.text} section`}
+            className="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-foreground"
+          >
+            <ChevronDown
+              aria-hidden
+              className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className={`${labelClass} w-full`}
+        >
+          <ParentIcon aria-hidden className="h-4 w-4 shrink-0" />
+          {entry.text}
+          <ChevronDown
+            aria-hidden
+            className={`ml-auto h-4 w-4 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          />
+        </button>
+      )}
       {expanded && (
         <div className="mt-1 space-y-1 pl-3">
           {entry.children.map((child) => (
