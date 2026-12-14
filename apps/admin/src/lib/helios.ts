@@ -574,6 +574,31 @@ export async function createStoryIntake(
   return (await resp.json()) as { identifier: string; url: string | null };
 }
 
+/** A likely-duplicate story match surfaced while authoring a new story. */
+export interface DuplicateSuggestion {
+  identifier: string;
+  title: string;
+  state: string;
+  priority: number | null;
+  url: string | null;
+  score: number;
+}
+
+/** Check a draft title/description against the backlog for likely duplicates (non-blocking). */
+export async function checkDuplicateStories(
+  title: string,
+  description = ''
+): Promise<DuplicateSuggestion[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/duplicates`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ title, description }),
+  });
+  if (!resp.ok) throw new Error(`Duplicate check failed: ${resp.status}`);
+  const data = (await resp.json()) as { suggestions: DuplicateSuggestion[] };
+  return data.suggestions ?? [];
+}
+
 /** A story the AI product owner generated from free-form input. */
 export interface CreatedStory {
   identifier: string;

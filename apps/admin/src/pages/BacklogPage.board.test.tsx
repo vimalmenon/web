@@ -12,6 +12,7 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
 }));
 
 vi.mock('../lib/helios', () => ({
+  checkDuplicateStories: vi.fn(),
   completeStory: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
