@@ -309,6 +309,13 @@ export async function syncRoadmap(): Promise<Roadmap> {
   return (await resp.json()) as Roadmap;
 }
 
+export interface ReadinessChecklistItem {
+  key: string;
+  label: string;
+  passed: boolean;
+  reason: string;
+}
+
 export interface ReadinessStory {
   identifier: string;
   title: string;
@@ -319,6 +326,7 @@ export interface ReadinessStory {
   epic_linked: boolean;
   ready: boolean;
   url: string | null;
+  checklist?: ReadinessChecklistItem[];
 }
 
 export interface ReadinessSummary {

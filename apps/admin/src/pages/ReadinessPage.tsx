@@ -450,6 +450,30 @@ function BoardCard({
         )}
       </div>
 
+      {story.checklist?.length ? (
+        <div className="mt-2 space-y-1">
+          {story.checklist.map((item) => {
+            const Icon = item.passed ? CheckCircle2 : AlertTriangle;
+            return (
+              <div key={item.key} className="flex items-start gap-1.5 text-xs">
+                <Icon
+                  aria-hidden
+                  className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                    item.passed ? 'text-success' : 'text-warning'
+                  }`}
+                />
+                <div className="min-w-0 break-words">
+                  <p className="break-words text-foreground">{item.label}</p>
+                  {!item.passed && item.reason && (
+                    <p className="break-words text-muted">{item.reason}</p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
       <div className="mt-2 flex flex-wrap gap-1">
         {actions.map(({ label, icon: Icon, onClick }) => (
           <button
