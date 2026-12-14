@@ -1033,6 +1033,52 @@ describe('BacklogPage pickup queue', () => {
   });
 });
 
+describe('BacklogPage state-gating (COM-868)', () => {
+  it('Pick this now hidden for Done story', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'done',
+      backlog: [story('COM-DONE', 'Done', 'Done story')],
+      expandedId: 'COM-DONE',
+    });
+    renderPage();
+
+    expect(screen.queryByRole('button', { name: /Pick this now/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+  });
+
+  it('Mark todo shows the retiring in-flight label and calls Todo', async () => {
+    vi.mocked(transitionStory).mockClear();
+    vi.mocked(transitionStory).mockReturnValue(new Promise(() => {}));
+    ctx.current = makeCtx({
+      backlog: [story('COM-P', 'Pending', 'Pending story')],
+      expandedId: 'COM-P',
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /Mark todo/ }));
+    await Promise.resolve();
+
+    expect(transitionStory).toHaveBeenCalledWith('COM-P', 'Todo');
+    expect(screen.getAllByRole('button', { name: '…' }).length).toBeGreaterThan(0);
+  });
+
+  it('Pick this now shows the Picking… in-flight label', async () => {
+    vi.mocked(pickStory).mockClear();
+    vi.mocked(pickStory).mockReturnValue(new Promise(() => {}));
+    ctx.current = makeCtx({
+      backlogFilter: 'todo',
+      backlog: [todoStory('COM-1')],
+      expandedId: 'COM-1',
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pick this now/ }));
+    await Promise.resolve();
+
+    expect(screen.getByRole('button', { name: 'Picking…' })).toBeTruthy();
+  });
+});
+
 describe('moveItemBefore', () => {
   it('moves a middle item before the first item', () => {
     const items = [story('A', 'Todo', 'A'), story('B', 'Todo', 'B'), story('C', 'Todo', 'C')];
