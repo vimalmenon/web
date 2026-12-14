@@ -190,10 +190,8 @@ export default function FocusManagement() {
                 return (
                   <div
                     key={focusName}
-                    className={`flex min-w-0 flex-wrap items-center rounded-lg ${
-                      active === focusName
-                        ? 'bg-primary text-primary-foreground'
-                        : 'border border-border bg-surface'
+                    className={`flex min-w-0 flex-wrap items-center rounded-lg border bg-surface ${
+                      active === focusName ? 'border-primary' : 'border-border'
                     }`}
                   >
                     <button
@@ -201,17 +199,13 @@ export default function FocusManagement() {
                       aria-pressed={active === focusName}
                       disabled={activating !== null || deleting !== null}
                       onClick={() => activate(focusName)}
-                      className={`min-h-11 min-w-0 flex-1 whitespace-normal break-words px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                        active === focusName
-                          ? 'hover:bg-primary-dark'
-                          : 'rounded-lg hover:bg-surface-muted'
-                      }`}
+                      className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {focusName}
                     </button>
                     <Badge
                       tone={active === focusName ? 'success' : 'neutral'}
-                      className="mr-2 shrink-0"
+                      className="ml-3 mr-2 shrink-0"
                     >
                       {active === focusName ? 'Active' : 'Inactive'}
                     </Badge>
@@ -231,7 +225,7 @@ export default function FocusManagement() {
                           aria-label={`Confirm delete ${focusName}`}
                           disabled={deleting !== null}
                           onClick={(event) => remove(event, focusName)}
-                          className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="ml-auto mr-1 min-h-11 shrink-0 rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           Confirm
                         </button>
@@ -251,7 +245,7 @@ export default function FocusManagement() {
                         aria-label={`Delete ${focusName}`}
                         disabled={deleting !== null}
                         onClick={() => setConfirmingDelete(focusName)}
-                        className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        className="ml-auto mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Trash2 aria-hidden className="h-4 w-4" />
                       </button>
