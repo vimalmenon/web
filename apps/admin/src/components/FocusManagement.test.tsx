@@ -8,6 +8,7 @@ import {
   deleteFocusArea,
   listFocusAreas,
 } from '../lib/oracle';
+import { getFeatures } from '../lib/features';
 
 vi.mock('../lib/oracle', () => ({
   listFocusAreas: vi.fn(),
@@ -15,6 +16,10 @@ vi.mock('../lib/oracle', () => ({
   activateFocusArea: vi.fn(),
   deleteFocusArea: vi.fn(),
   clearActiveFocus: vi.fn(),
+}));
+
+vi.mock('../lib/features', () => ({
+  getFeatures: vi.fn(),
 }));
 
 describe('FocusManagement', () => {
@@ -27,7 +32,88 @@ describe('FocusManagement', () => {
     vi.mocked(listFocusAreas).mockResolvedValue({
       focuses: ['Feature A', 'Feature B'],
       active: 'Feature A',
+      features: {},
     });
+    vi.mocked(getFeatures).mockResolvedValue([
+      {
+        key: 'product-owner',
+        name: 'Product Owner',
+        description: '',
+        status: 'live',
+        owning_agent: 'Product Owner',
+        canonical_feature_key: 'Product Owner',
+        aliases: [],
+        docs_slug: null,
+        docs_title: null,
+        routes: [],
+        api_endpoints: [],
+        done: 0,
+        total: 0,
+        last_updated: null,
+        source: 'auto',
+      },
+      {
+        key: 'oracle',
+        name: 'Oracle',
+        description: '',
+        status: 'live',
+        owning_agent: 'Business Oracle',
+        canonical_feature_key: 'Oracle',
+        aliases: [],
+        docs_slug: null,
+        docs_title: null,
+        routes: [],
+        api_endpoints: [],
+        done: 0,
+        total: 0,
+        last_updated: null,
+        source: 'auto',
+      },
+    ]);
+  });
+
+  it('sends the selected canonical feature when adding a focus area', async () => {
+    vi.mocked(addFocusArea).mockResolvedValue({
+      focuses: ['Feature A', 'Feature B', 'Feature D'],
+      active: 'Feature A',
+      features: { 'Feature D': 'Product Owner' },
+    });
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Feature A' });
+    // wait for the feature picker options to load
+    const select = (await screen.findByLabelText('Focus feature (optional)')) as HTMLSelectElement;
+    await waitFor(() => {
+      expect(select.querySelectorAll('option').length).toBeGreaterThan(1);
+    });
+    fireEvent.change(screen.getByLabelText('Focus area name'), {
+      target: { value: 'Feature D' },
+    });
+    fireEvent.change(select, { target: { value: 'Product Owner' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => {
+      expect(addFocusArea).toHaveBeenCalledWith('Feature D', 'Product Owner');
+    });
+  });
+
+  it('shows a mapped feature badge for the active focus', async () => {
+    vi.mocked(listFocusAreas).mockResolvedValue({
+      focuses: ['Feature A', 'Feature B'],
+      active: 'Feature A',
+      features: { 'Feature A': 'Product Owner' },
+    });
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Feature A' });
+    expect(screen.getAllByText('Product Owner').length).toBeGreaterThan(0);
+  });
+
+  it('shows a warning badge when the active focus has no mapped feature', async () => {
+    render(<FocusManagement />);
+
+    await screen.findByRole('button', { name: 'Feature A' });
+    expect(screen.getByText('No feature mapped')).toBeTruthy();
   });
 
   it('renders the focus areas and marks the active one', async () => {
@@ -48,6 +134,7 @@ describe('FocusManagement', () => {
     vi.mocked(activateFocusArea).mockResolvedValue({
       focuses: ['Feature A', 'Feature B'],
       active: 'Feature B',
+      features: {},
     });
     render(<FocusManagement />);
 
@@ -92,6 +179,7 @@ describe('FocusManagement', () => {
     vi.mocked(addFocusArea).mockResolvedValue({
       focuses: ['Feature A', 'Feature B', 'Feature C'],
       active: 'Feature C',
+      features: {},
     });
     render(<FocusManagement />);
 
@@ -101,7 +189,7 @@ describe('FocusManagement', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     await waitFor(() => {
-      expect(addFocusArea).toHaveBeenCalledWith('Feature C');
+      expect(addFocusArea).toHaveBeenCalledWith('Feature C', null);
       expect((input as HTMLInputElement).value).toBe('');
     });
   });
@@ -125,6 +213,7 @@ describe('FocusManagement', () => {
     vi.mocked(deleteFocusArea).mockResolvedValue({
       focuses: ['Feature A'],
       active: 'Feature A',
+      features: {},
     });
     render(<FocusManagement />);
 
@@ -146,6 +235,7 @@ describe('FocusManagement', () => {
     vi.mocked(deleteFocusArea).mockResolvedValue({
       focuses: ['Feature B'],
       active: null,
+      features: {},
     });
     render(<FocusManagement />);
 
@@ -164,6 +254,7 @@ describe('FocusManagement', () => {
     vi.mocked(clearActiveFocus).mockResolvedValue({
       focuses: ['Feature A', 'Feature B'],
       active: null,
+      features: {},
     });
     render(<FocusManagement />);
 
@@ -189,6 +280,7 @@ describe('FocusManagement', () => {
     vi.mocked(addFocusArea).mockResolvedValue({
       focuses: ['Feature A', 'Feature'],
       active: 'Feature',
+      features: {},
     });
     render(<FocusManagement />);
 
@@ -200,7 +292,7 @@ describe('FocusManagement', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     await waitFor(() => {
-      expect(addFocusArea).toHaveBeenCalledWith('Feature');
+      expect(addFocusArea).toHaveBeenCalledWith('Feature', null);
     });
   });
 });

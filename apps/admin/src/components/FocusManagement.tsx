@@ -1,5 +1,6 @@
 import { SlidersHorizontal, Trash2 } from 'lucide-react';
 import { FormEvent, MouseEvent, useEffect, useState } from 'react';
+import { getFeatures } from '../lib/features';
 import {
   activateFocusArea,
   addFocusArea,
@@ -12,6 +13,8 @@ import { Badge, Button, Card, ClearableInput, EmptyNote, ErrorNote, Skeleton } f
 export default function FocusManagement() {
   const [focuses, setFocuses] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
+  const [features, setFeatures] = useState<Record<string, string | null>>({});
+  const [featureCatalog, setFeatureCatalog] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -20,6 +23,7 @@ export default function FocusManagement() {
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [name, setName] = useState('');
+  const [feature, setFeature] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -27,6 +31,7 @@ export default function FocusManagement() {
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setFeatures(result.features ?? {});
       })
       .catch(() => {
         setError('Could not load focus areas.');
@@ -34,6 +39,20 @@ export default function FocusManagement() {
       .finally(() => {
         setLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    void getFeatures()
+      .then((result) => {
+        setFeatureCatalog([
+          ...new Set(
+            result
+              .filter((entry) => entry.canonical_feature_key !== null)
+              .map((entry) => entry.name)
+          ),
+        ]);
+      })
+      .catch(() => {});
   }, []);
 
   const activate = (focusName: string) => {
@@ -44,6 +63,7 @@ export default function FocusManagement() {
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setFeatures(result.features ?? {});
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason));
@@ -62,6 +82,7 @@ export default function FocusManagement() {
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setFeatures(result.features ?? {});
         setConfirmingDelete(null);
       })
       .catch((reason: unknown) => {
@@ -80,6 +101,7 @@ export default function FocusManagement() {
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setFeatures(result.features ?? {});
         setConfirmingClear(false);
       })
       .catch((reason: unknown) => {
@@ -108,11 +130,13 @@ export default function FocusManagement() {
 
     setAdding(true);
 
-    void addFocusArea(trimmedName)
+    void addFocusArea(trimmedName, feature || null)
       .then((result) => {
         setFocuses(result.focuses);
         setActive(result.active);
+        setFeatures(result.features ?? {});
         setName('');
+        setFeature('');
       })
       .catch((reason: unknown) => {
         setError(reason instanceof Error ? reason.message : String(reason));
@@ -160,68 +184,81 @@ export default function FocusManagement() {
         ) : (
           <div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {focuses.map((focusName) => (
-                <div
-                  key={focusName}
-                  className={`flex min-w-0 items-center rounded-lg ${
-                    active === focusName
-                      ? 'bg-primary text-primary-foreground'
-                      : 'border border-border bg-surface'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={active === focusName}
-                    disabled={activating !== null || deleting !== null}
-                    onClick={() => activate(focusName)}
-                    className={`min-h-11 min-w-0 flex-1 whitespace-normal break-words px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              {focuses.map((focusName) => {
+                const mappedFeature = features[focusName];
+
+                return (
+                  <div
+                    key={focusName}
+                    className={`flex min-w-0 flex-wrap items-center rounded-lg ${
                       active === focusName
-                        ? 'hover:bg-primary-dark'
-                        : 'rounded-lg hover:bg-surface-muted'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border bg-surface'
                     }`}
                   >
-                    {focusName}
-                  </button>
-                  <Badge
-                    tone={active === focusName ? 'success' : 'neutral'}
-                    className="mr-2 shrink-0"
-                  >
-                    {active === focusName ? 'Active' : 'Inactive'}
-                  </Badge>
-                  {confirmingDelete === focusName ? (
-                    <>
-                      <button
-                        type="button"
-                        aria-label={`Confirm delete ${focusName}`}
-                        disabled={deleting !== null}
-                        onClick={(event) => remove(event, focusName)}
-                        className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Confirm
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Cancel delete ${focusName}`}
-                        disabled={deleting !== null}
-                        onClick={() => setConfirmingDelete(null)}
-                        className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
                     <button
                       type="button"
-                      aria-label={`Delete ${focusName}`}
-                      disabled={deleting !== null}
-                      onClick={() => setConfirmingDelete(focusName)}
-                      className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      aria-pressed={active === focusName}
+                      disabled={activating !== null || deleting !== null}
+                      onClick={() => activate(focusName)}
+                      className={`min-h-11 min-w-0 flex-1 whitespace-normal break-words px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                        active === focusName
+                          ? 'hover:bg-primary-dark'
+                          : 'rounded-lg hover:bg-surface-muted'
+                      }`}
                     >
-                      <Trash2 aria-hidden className="h-4 w-4" />
+                      {focusName}
                     </button>
-                  )}
-                </div>
-              ))}
+                    <Badge
+                      tone={active === focusName ? 'success' : 'neutral'}
+                      className="mr-2 shrink-0"
+                    >
+                      {active === focusName ? 'Active' : 'Inactive'}
+                    </Badge>
+                    {mappedFeature ? (
+                      <Badge className="mr-2 max-w-full break-words">{mappedFeature}</Badge>
+                    ) : (
+                      active === focusName && (
+                        <Badge tone="warning" className="mr-2">
+                          No feature mapped
+                        </Badge>
+                      )
+                    )}
+                    {confirmingDelete === focusName ? (
+                      <>
+                        <button
+                          type="button"
+                          aria-label={`Confirm delete ${focusName}`}
+                          disabled={deleting !== null}
+                          onClick={(event) => remove(event, focusName)}
+                          className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Cancel delete ${focusName}`}
+                          disabled={deleting !== null}
+                          onClick={() => setConfirmingDelete(null)}
+                          className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Delete ${focusName}`}
+                        disabled={deleting !== null}
+                        onClick={() => setConfirmingDelete(focusName)}
+                        className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Trash2 aria-hidden className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             {active && (
@@ -263,6 +300,20 @@ export default function FocusManagement() {
           aria-label="Focus area name"
           disabled={adding}
         />
+        <select
+          aria-label="Focus feature (optional)"
+          value={feature}
+          onChange={(event) => setFeature(event.target.value)}
+          disabled={adding}
+          className="min-h-11 w-full rounded border border-border bg-surface px-2 py-1.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto"
+        >
+          <option value="">No feature (auto-detect)</option>
+          {featureCatalog.map((featureName) => (
+            <option key={featureName} value={featureName}>
+              {featureName}
+            </option>
+          ))}
+        </select>
         <Button
           type="submit"
           variant="primary"

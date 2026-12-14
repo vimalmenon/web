@@ -19,6 +19,7 @@ beforeEach(() => {
   vi.mocked(listFocusAreas).mockResolvedValue({
     focuses: ['Feature A'],
     active: 'Feature A',
+    features: {},
   });
 });
 
@@ -35,7 +36,7 @@ describe('ProductOwnerFocusPage', () => {
   });
 
   it('renders the empty state', async () => {
-    vi.mocked(listFocusAreas).mockResolvedValue({ focuses: [], active: null });
+    vi.mocked(listFocusAreas).mockResolvedValue({ focuses: [], active: null, features: {} });
 
     render(
       <MemoryRouter>
