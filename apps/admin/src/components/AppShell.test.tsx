@@ -45,7 +45,7 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('AI Team')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'AI Team' })).toBeTruthy();
   });
 
   it('renders the Code Analyst page', async () => {

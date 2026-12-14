@@ -17,6 +17,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AskPage from './pages/AskPage';
+import AgentsPage from './pages/AgentsPage';
 import CreateStoryPage from './pages/CreateStoryPage';
 import PoOverviewPage from './pages/PoOverviewPage';
 import RoadmapPage from './pages/RoadmapPage';
@@ -82,6 +83,7 @@ function AuthenticatedApp() {
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="/ask" element={<AskPage />} />
+        <Route path="/agents" element={<AgentsPage />} />
         <Route path="/product-owner" element={<Navigate to="/product-owner/overview" replace />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
         <Route path="/product-owner/create" element={<CreateStoryPage />} />
