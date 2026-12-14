@@ -172,6 +172,44 @@ describe('ReadinessPage', () => {
     expect(screen.getByRole('heading', { name: /Blocked \(1\)/ })).toBeTruthy();
   });
 
+  it('renders readiness checklist labels and failed reasons', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [
+        {
+          identifier: 'US-2',
+          title: 'Ready story',
+          state: 'Ready',
+          priority: 1,
+          missing_sections: [],
+          parent: null,
+          epic_linked: true,
+          ready: true,
+          url: null,
+          checklist: [
+            {
+              key: 'clear_ac',
+              label: 'Clear acceptance criteria',
+              passed: true,
+              reason: 'Acceptance criteria are described.',
+            },
+            {
+              key: 'sized',
+              label: 'Sized',
+              passed: false,
+              reason: 'A positive priority is not assigned.',
+            },
+          ],
+        },
+      ],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Clear acceptance criteria')).toBeTruthy();
+    expect(screen.getByText('Sized')).toBeTruthy();
+    expect(screen.getByText('A positive priority is not assigned.')).toBeTruthy();
+  });
+
   it('moves a ready story to in progress', async () => {
     vi.mocked(getReadiness).mockResolvedValue({
       summary: { total: 1, ready: 1, needs_work: 0 },
