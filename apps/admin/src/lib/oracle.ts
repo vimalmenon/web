@@ -469,3 +469,29 @@ export async function rejectScopeSimulation(
   if (!resp.ok) throw new Error(`Failed to reject scope simulation: ${resp.status}`);
   return (await resp.json()) as SimulationResult;
 }
+
+export interface ScopeAuditDiff {
+  added: string[];
+  removed: string[];
+}
+
+export interface ScopeAuditEvent {
+  id: string;
+  actor: string;
+  reason: string;
+  from_version: number;
+  to_version: number;
+  changed_at: string | null;
+  scope_text_changed: boolean;
+  in_scope: ScopeAuditDiff;
+  out_of_scope: ScopeAuditDiff;
+}
+
+export async function getScopeAuditEvents(limit = 50): Promise<ScopeAuditEvent[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/audit?limit=${limit}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load scope audit events: ${resp.status}`);
+  const data = (await resp.json()) as { items: ScopeAuditEvent[] };
+  return data.items;
+}
