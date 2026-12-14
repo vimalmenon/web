@@ -200,6 +200,8 @@ export interface StoryFeaturesRollup {
   done_stories: number;
   classified: number;
   unclassified_count: number;
+  computed_at?: string;
+  stale_after_minutes?: number;
 }
 
 /** Read the per-feature done/total rollup from the backend classifier. */

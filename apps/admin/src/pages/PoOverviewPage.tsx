@@ -11,7 +11,7 @@ import {
   PONav,
   Skeleton,
 } from '../components/ui';
-import { pctOf, toFeatureProgress } from '../lib/featureProgress';
+import { isRollupStale, pctOf, toFeatureProgress } from '../lib/featureProgress';
 import { getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
 import type { StoryFeatureStory, StoryFeaturesRollup } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
@@ -28,11 +28,13 @@ function FeatureCard({
   done,
   total,
   pct,
+  disabled = false,
 }: {
   feature: string;
   done: number;
   total: number;
   pct: number;
+  disabled?: boolean;
 }) {
   const [stories, setStories] = useState<StoryFeatureStory[] | null>(null);
   const [loadingStories, setLoadingStories] = useState(false);
@@ -56,10 +58,17 @@ function FeatureCard({
       <details
         className="group"
         onToggle={(event) => {
+          if (disabled) {
+            event.currentTarget.open = false;
+            return;
+          }
           if (event.currentTarget.open) void loadStories();
         }}
       >
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden">
+        <summary
+          aria-disabled={disabled || undefined}
+          className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden"
+        >
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h3 className="break-words text-sm font-semibold text-foreground">{feature}</h3>
@@ -136,22 +145,46 @@ export default function PoOverviewPage() {
   const [rollup, setRollup] = useState<StoryFeaturesRollup | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [now, setNow] = useState(Date.now());
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(false);
+  const load = useCallback(async (isRefresh: boolean) => {
+    if (isRefresh) {
+      setRefreshing(true);
+      setRefreshFailed(false);
+    } else {
+      setLoading(true);
+      setError(false);
+    }
+
     try {
       setRollup(await getStoryFeaturesRollup());
     } catch {
-      setError(true);
+      if (isRefresh) {
+        setRefreshFailed(true);
+      } else {
+        setError(true);
+      }
     } finally {
-      setLoading(false);
+      if (isRefresh) {
+        setRefreshing(false);
+      } else {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load(false);
+  }, [load]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const stale = rollup ? isRollupStale(rollup.computed_at, rollup.stale_after_minutes, now) : false;
 
   const featureProgress = rollup
     ? toFeatureProgress(rollup.features).filter((f) => f.total > 0)
@@ -190,15 +223,47 @@ export default function PoOverviewPage() {
           <Skeleton rows={6} />
         </Card>
       ) : error ? (
-        <ErrorNote onRetry={() => void refresh()}>Could not load the rollup.</ErrorNote>
+        <ErrorNote onRetry={() => void load(false)}>Could not load the rollup.</ErrorNote>
       ) : rollup?.total_stories === 0 ? (
         <EmptyNote>No backlog items.</EmptyNote>
       ) : rollup ? (
         <>
+          {stale && (
+            <Card as="section" className="mb-6">
+              <div
+                role="status"
+                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p>This progress data is stale.</p>
+                  {rollup.computed_at && (
+                    <p className="mt-1 text-xs text-muted">
+                      Last refreshed {new Date(rollup.computed_at).toLocaleString()}
+                    </p>
+                  )}
+                  {refreshFailed && (
+                    <p role="alert" className="mt-1 text-sm text-danger">
+                      Refresh failed — showing the last known data.
+                    </p>
+                  )}
+                </div>
+                <Button
+                  variant="primary"
+                  className="w-full sm:w-auto"
+                  aria-label="Refresh rollup"
+                  disabled={refreshing}
+                  onClick={() => void load(true)}
+                >
+                  Refresh rollup
+                </Button>
+              </div>
+            </Card>
+          )}
+
           {featureProgress.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {featureProgress.map((f) => (
-                <FeatureCard key={f.feature} {...f} />
+                <FeatureCard key={f.feature} {...f} disabled={stale} />
               ))}
             </div>
           ) : (
@@ -212,6 +277,7 @@ export default function PoOverviewPage() {
                 done={rollup.unclassified.done}
                 total={rollup.unclassified.total}
                 pct={pctOf(rollup.unclassified.done, rollup.unclassified.total)}
+                disabled={stale}
               />
             </section>
           )}

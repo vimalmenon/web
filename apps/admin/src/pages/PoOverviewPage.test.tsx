@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 function LocationProbe() {
@@ -30,6 +30,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.mocked(getStoryFeatureStories).mockResolvedValue([
     { identifier: 'COM-101', title: 'PO backlog', state: 'Done', parent: 'COM-100' },
     { identifier: 'COM-102', title: 'PO picks', state: 'In Progress', parent: 'COM-100' },
@@ -184,5 +185,99 @@ describe('PoOverviewPage error state', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('No backlog items.')).toBeTruthy();
+  });
+});
+
+describe('PoOverviewPage rollup freshness guard', () => {
+  const staleRollup = {
+    features: [{ feature: 'Product Owner', done: 1, total: 2 }],
+    unclassified: { feature: 'unclassified', done: 0, total: 1 },
+    total_stories: 3,
+    done_stories: 1,
+    classified: 1,
+    unclassified_count: 1,
+    computed_at: new Date(Date.now() - 30 * 60_000).toISOString(),
+    stale_after_minutes: 15,
+  };
+
+  const freshRollup = {
+    features: [{ feature: 'Product Owner', done: 1, total: 2 }],
+    unclassified: { feature: 'unclassified', done: 0, total: 1 },
+    total_stories: 3,
+    done_stories: 1,
+    classified: 1,
+    unclassified_count: 1,
+    computed_at: new Date().toISOString(),
+    stale_after_minutes: 15,
+  };
+
+  it('disables drill-down controls for a stale rollup', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue(staleRollup);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('This progress data is stale.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Refresh rollup' })).toBeTruthy();
+
+    const summary = screen.getByText('Product Owner').closest('summary');
+    expect(summary).toBeTruthy();
+    expect(summary?.getAttribute('aria-disabled')).toBe('true');
+
+    fireEvent.click(screen.getByText('Product Owner'));
+    expect(getStoryFeatureStories).not.toHaveBeenCalled();
+  });
+
+  it('does not show stale text for a fresh rollup', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue(freshRollup);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('1 of 2 complete');
+    expect(screen.queryByText(/stale/i)).toBeNull();
+  });
+
+  it('removes the stale banner after a successful refresh', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue(staleRollup);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('This progress data is stale.')).toBeTruthy();
+
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue(freshRollup);
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh rollup' }));
+
+    await waitFor(() => {
+      expect(screen.queryByText(/stale/i)).toBeNull();
+    });
+  });
+
+  it('retains the stale banner and shows a failure message when refresh fails', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockResolvedValue(staleRollup);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('This progress data is stale.')).toBeTruthy();
+
+    vi.mocked(getStoryFeaturesRollup).mockRejectedValueOnce(new Error('refresh unavailable'));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh rollup' }));
+
+    expect(await screen.findByText('Refresh failed — showing the last known data.')).toBeTruthy();
+    expect(screen.getByText('This progress data is stale.')).toBeTruthy();
   });
 });
