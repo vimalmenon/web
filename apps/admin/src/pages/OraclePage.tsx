@@ -24,6 +24,7 @@ import {
 import FocusManagement from '../components/FocusManagement';
 import OracleScopeEditor from '../components/OracleScopeEditor';
 import ScopeSandbox from '../components/ScopeSandbox';
+import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import { createStory } from '../lib/helios';
 import {
   answerQuestion,
@@ -924,6 +925,7 @@ export default function OraclePage() {
           <>
             <OracleScopeEditor />
             <ScopeSandbox />
+            <ScopeChangeFeed />
           </>
         )}
       </div>
