@@ -1469,6 +1469,23 @@ export async function suggestScreenshot(id: string): Promise<DesignSuggestRespon
   return (await resp.json()) as DesignSuggestResponse;
 }
 
+export async function deleteScreenshot(id: string): Promise<void> {
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots/${id}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Screenshot deletion failed: ${resp.status}`);
+}
+
+export async function getScreenshotImage(id: string): Promise<string> {
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots/${id}/image`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Screenshot image failed: ${resp.status}`);
+  const blob = await resp.blob();
+  return URL.createObjectURL(blob);
+}
+
 /** Tone choices for the AI writers (script + blog). */
 export const TONE_OPTIONS = [
   'professional',

@@ -4,6 +4,8 @@ import {
   addScreenshot,
   createStory,
   createStoryFromInput,
+  deleteScreenshot,
+  getScreenshotImage,
   listScreenshots,
   suggestScreenshot,
 } from '../lib/helios';
@@ -55,6 +57,10 @@ export default function ScreenshotsPage() {
     Partial<Record<string, SuggestionAction>>
   >({});
   const [error, setError] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageError, setImageError] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   const refresh = useCallback(
     async (filters: { page?: string; viewport?: string; since?: string } = {}) => {
@@ -71,6 +77,46 @@ export default function ScreenshotsPage() {
   useEffect(() => {
     void refresh({ page: pageFilter, viewport: viewportFilter, since });
   }, [pageFilter, viewportFilter, since, refresh]);
+
+  const view = (item: ScreenshotRecord) => {
+    setViewing(item.id);
+    setImageError(false);
+  };
+
+  useEffect(() => {
+    if (!viewing) {
+      setImageUrl(null);
+      return;
+    }
+
+    setImageUrl(null);
+    let active = true;
+    void getScreenshotImage(viewing)
+      .then((url) => {
+        if (active) setImageUrl(url);
+      })
+      .catch(() => {
+        if (active) setImageError(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [viewing]);
+
+  const remove = async (id: string) => {
+    if (!window.confirm('Delete this screenshot?')) return;
+    setDeleting(id);
+    try {
+      await deleteScreenshot(id);
+      await refresh({ page: pageFilter, viewport: viewportFilter, since });
+    } catch {
+      await refresh({ page: pageFilter, viewport: viewportFilter, since });
+      setError(true);
+    } finally {
+      setDeleting(null);
+    }
+  };
 
   const onFile = (file: File) => {
     setFileName(file.name);
@@ -404,14 +450,27 @@ export default function ScreenshotsPage() {
                         )}
                       </p>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void suggest(item.id)}
-                      disabled={suggesting !== null}
-                    >
-                      {suggesting === item.id ? 'Reviewing…' : 'Review'}
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void suggest(item.id)}
+                        disabled={suggesting !== null}
+                      >
+                        {suggesting === item.id ? 'Reviewing…' : 'Review'}
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => void view(item)}>
+                        View
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void remove(item.id)}
+                        disabled={deleting !== null}
+                      >
+                        {deleting === item.id ? 'Deleting…' : 'Delete'}
+                      </Button>
+                    </div>
                   </div>
 
                   {item.source_url && (
@@ -549,6 +608,50 @@ export default function ScreenshotsPage() {
           </ul>
         )}
       </section>
+
+      {viewing && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => {
+            setViewing(null);
+            setImageUrl(null);
+            setImageError(false);
+          }}
+        >
+          <div
+            className="relative w-full max-w-3xl rounded-lg bg-surface p-4"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setViewing(null);
+                setImageUrl(null);
+                setImageError(false);
+              }}
+              aria-label="Close"
+            >
+              Close
+            </Button>
+            {imageError ? (
+              <p role="alert" className="p-4 text-sm text-muted">
+                Could not load screenshot.
+              </p>
+            ) : imageUrl ? (
+              <img
+                src={imageUrl}
+                alt="Screenshot"
+                className="max-h-[70vh] w-full rounded object-contain"
+              />
+            ) : (
+              <p className="p-4 text-sm text-muted">Loading…</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
