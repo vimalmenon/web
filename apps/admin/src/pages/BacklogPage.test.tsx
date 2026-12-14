@@ -4,7 +4,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import BacklogPage, { moveItemBefore } from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
 import type { BacklogItem, NextSuggestion } from '../lib/helios';
-import { deleteStory, pickStory, reorderStory, suggestNext, transitionStory } from '../lib/helios';
+import {
+  checkDuplicateStories,
+  deleteStory,
+  pickStory,
+  reorderStory,
+  suggestNext,
+  transitionStory,
+} from '../lib/helios';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 
@@ -13,6 +20,7 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
 }));
 
 vi.mock('../lib/helios', () => ({
+  checkDuplicateStories: vi.fn(),
   completeStory: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
@@ -1155,5 +1163,85 @@ describe('BacklogPage responsive classes', () => {
 
     const action = screen.getByRole('button', { name: /Pick this now/ });
     expect(action.className).toContain('sm:w-auto');
+  });
+});
+
+describe('BacklogPage duplicate suggestions', () => {
+  it('surfaces possible duplicates while typing a title', async () => {
+    vi.mocked(checkDuplicateStories).mockResolvedValue([
+      {
+        identifier: 'COM-1',
+        title: 'Add scope update API endpoints',
+        state: 'Backlog',
+        priority: 3,
+        url: 'https://linear.app/completeautomate/issue/COM-1',
+        score: 0.9,
+      },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /New story/ }));
+    fireEvent.change(screen.getByPlaceholderText('Story title'), {
+      target: { value: 'Add scope update API' },
+    });
+
+    await waitFor(() => {
+      expect(checkDuplicateStories).toHaveBeenCalledWith('Add scope update API', '');
+    });
+    await screen.findByRole('link', { name: 'COM-1' });
+    expect(screen.getByText(/Possible duplicates/)).toBeTruthy();
+  });
+
+  it('does not call the client for a short title', async () => {
+    vi.mocked(checkDuplicateStories).mockResolvedValue([]);
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /New story/ }));
+    fireEvent.change(screen.getByPlaceholderText('Story title'), {
+      target: { value: 'Fx' },
+    });
+
+    // allow the debounce window to elapse
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(checkDuplicateStories).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Possible duplicates/)).toBeNull();
+  });
+
+  it('dismisses the suggestions panel', async () => {
+    vi.mocked(checkDuplicateStories).mockResolvedValue([
+      {
+        identifier: 'COM-2',
+        title: 'Add dark mode toggle',
+        state: 'Todo',
+        priority: 3,
+        url: 'https://linear.app/completeautomate/issue/COM-2',
+        score: 0.6,
+      },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /New story/ }));
+    fireEvent.change(screen.getByPlaceholderText('Story title'), {
+      target: { value: 'Add dark mode' },
+    });
+
+    await screen.findByText('COM-2');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('COM-2')).toBeNull();
   });
 });

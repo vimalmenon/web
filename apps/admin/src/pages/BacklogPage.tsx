@@ -9,6 +9,7 @@ import {
   Search,
 } from 'lucide-react';
 import {
+  checkDuplicateStories,
   completeStory,
   createStoryIntake,
   deleteStory,
@@ -20,7 +21,7 @@ import {
   transitionStory,
   updatePriority,
 } from '../lib/helios';
-import type { BacklogItem, NextSuggestion } from '../lib/helios';
+import type { BacklogItem, DuplicateSuggestion, NextSuggestion } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import {
   Badge,
@@ -173,6 +174,9 @@ export default function BacklogPage() {
   const [intakeEpic, setIntakeEpic] = useState('');
   const [intakeState, setIntakeState] = useState('Backlog');
   const [submittingIntake, setSubmittingIntake] = useState(false);
+  const [duplicateSuggestions, setDuplicateSuggestions] = useState<DuplicateSuggestion[]>([]);
+  const [checkingDuplicates, setCheckingDuplicates] = useState(false);
+  const duplicateCheckId = useRef(0);
   const { featureFor } = useStoryFeatures();
   const [suggestNextData, setSuggestNextData] = useState<NextSuggestion[]>([]);
   const [suggestNextLoading, setSuggestNextLoading] = useState(true);
@@ -232,6 +236,28 @@ export default function BacklogPage() {
       cancelled = true;
     };
   }, [expandedId]);
+
+  useEffect(() => {
+    const title = intakeTitle.trim();
+    const id = ++duplicateCheckId.current;
+    if (title.length < 3) {
+      setDuplicateSuggestions([]);
+      setCheckingDuplicates(false);
+      return;
+    }
+    setCheckingDuplicates(true);
+    const timer = setTimeout(async () => {
+      try {
+        const suggestions = await checkDuplicateStories(title, intakeDescription.trim());
+        if (id === duplicateCheckId.current) setDuplicateSuggestions(suggestions);
+      } catch {
+        if (id === duplicateCheckId.current) setDuplicateSuggestions([]);
+      } finally {
+        if (id === duplicateCheckId.current) setCheckingDuplicates(false);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [intakeTitle, intakeDescription]);
 
   const onDeleteStory = async (identifier: string) => {
     if (!window.confirm(`Delete ${identifier}? This permanently removes the story.`)) return;
@@ -340,6 +366,7 @@ export default function BacklogPage() {
       });
       setIntakeTitle('');
       setIntakeDescription('');
+      setDuplicateSuggestions([]);
       setIntakePriority(3);
       setIntakeEpic('');
       setIntakeState('Backlog');
@@ -810,6 +837,62 @@ export default function BacklogPage() {
                 rows={3}
                 className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               />
+              {checkingDuplicates && (
+                <p className="text-xs text-muted" aria-live="polite">
+                  Checking for duplicates…
+                </p>
+              )}
+              {!checkingDuplicates && duplicateSuggestions.length > 0 && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded border border-warning/40 bg-surface-muted p-3"
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm font-medium text-foreground">
+                      Possible duplicates ({duplicateSuggestions.length})
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() => setDuplicateSuggestions([])}
+                    >
+                      Dismiss
+                    </Button>
+                  </div>
+                  <ul className="mt-2 space-y-2">
+                    {duplicateSuggestions.map((dup) => (
+                      <li
+                        key={dup.identifier}
+                        className="rounded border border-border bg-surface p-3"
+                      >
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0 break-words">
+                            <a
+                              href={dup.url ?? undefined}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+                            >
+                              {dup.identifier}
+                            </a>{' '}
+                            <span className="text-sm text-foreground">{dup.title}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                            {dup.state && <Badge tone="neutral">{dup.state}</Badge>}
+                            <Badge tone="warning">{Math.round(dup.score * 100)}% match</Badge>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-xs text-muted">
+                    Suggestions only — authoring is not blocked. Link to an existing story instead
+                    of creating a duplicate.
+                  </p>
+                </div>
+              )}
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Priority
