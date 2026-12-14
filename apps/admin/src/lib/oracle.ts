@@ -343,6 +343,16 @@ export async function updateOracleScope(input: {
   return (await resp.json()) as OracleScope;
 }
 
+export async function rollbackScope(version: number): Promise<OracleScope> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/rollback`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify({ version }),
+  });
+  if (!resp.ok) throw new Error(`Failed to rollback Oracle scope: ${resp.status}`);
+  return (await resp.json()) as OracleScope;
+}
+
 /** A feature diff in a simulated scope change. */
 export interface SimulationFeatureDiff {
   added: string[];

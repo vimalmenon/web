@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OracleScopeEditor from './OracleScopeEditor';
-import { getOracleScope, updateOracleScope } from '../lib/oracle';
+import { getOracleScope, rollbackScope, updateOracleScope } from '../lib/oracle';
 
 vi.mock('../lib/oracle', () => ({
   getOracleScope: vi.fn(),
+  rollbackScope: vi.fn(),
   updateOracleScope: vi.fn(),
 }));
 
@@ -26,6 +27,7 @@ beforeEach(() => {
     scope_text: 'New scope',
     version: 4,
   });
+  vi.mocked(rollbackScope).mockResolvedValue({ ...scope, scope_text: 'Reverted', version: 4 });
 });
 
 afterEach(cleanup);
@@ -75,6 +77,28 @@ describe('OracleScopeEditor', () => {
 
     await waitFor(() => expect(screen.getByText(/cannot be empty/i)).toBeTruthy());
     expect(vi.mocked(updateOracleScope)).not.toHaveBeenCalled();
+  });
+
+  it('reverts to a prior version on confirm', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<OracleScopeEditor />);
+
+    await waitFor(() => expect(getOracleScope).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Revert to v2/ }));
+
+    await waitFor(() => expect(rollbackScope).toHaveBeenCalledWith(2));
+    expect(confirmSpy).toHaveBeenCalled();
+    confirmSpy.mockRestore();
+  });
+
+  it('does not revert when confirm is cancelled', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<OracleScopeEditor />);
+
+    await waitFor(() => expect(getOracleScope).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Revert to v2/ }));
+
+    expect(rollbackScope).not.toHaveBeenCalled();
   });
 
   it('shows error when load fails', async () => {

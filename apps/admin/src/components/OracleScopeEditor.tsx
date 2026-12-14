@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getOracleScope, updateOracleScope, type OracleScope } from '../lib/oracle';
+import { getOracleScope, rollbackScope, updateOracleScope, type OracleScope } from '../lib/oracle';
 import { Badge, Button, Card, ErrorNote, Skeleton } from './ui';
 
 function parseList(raw: string): string[] {
@@ -21,6 +21,7 @@ export default function OracleScopeEditor() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [reverting, setReverting] = useState<number | null>(null);
 
   useEffect(() => {
     void getOracleScope()
@@ -34,6 +35,26 @@ export default function OracleScopeEditor() {
         setError(err instanceof Error ? err.message : 'Failed to load Oracle scope.');
       });
   }, []);
+
+  const revert = async (version: number) => {
+    if (reverting !== null) return;
+    if (!window.confirm(`Revert Oracle scope to v${version}? This creates a new version.`)) return;
+
+    setReverting(version);
+    setError('');
+
+    try {
+      const updated = await rollbackScope(version);
+      setScope(updated);
+      setText(updated.scope_text);
+      setInScope(updated.in_scope);
+      setOutOfScope(updated.out_of_scope);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to revert Oracle scope.');
+    } finally {
+      setReverting(null);
+    }
+  };
 
   const save = async () => {
     if (!text.trim()) {
@@ -178,8 +199,22 @@ export default function OracleScopeEditor() {
           <h3 className="text-lg font-semibold">History</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             {scope.history.map((entry, index) => (
-              <li key={`${String(entry.version)}-${index}`}>
-                v{String(entry.version)} — {String(entry.updated_by)} @ {String(entry.updated_at)}
+              <li
+                key={`${String(entry.version)}-${index}`}
+                className="flex items-center justify-between gap-3"
+              >
+                <span className="break-words">
+                  v{String(entry.version)} — {String(entry.updated_by)} @ {String(entry.updated_at)}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={reverting !== null}
+                  onClick={() => void revert(Number(entry.version))}
+                  aria-label={`Revert to v${String(entry.version)}`}
+                >
+                  {reverting === Number(entry.version) ? 'Reverting…' : 'Revert'}
+                </Button>
               </li>
             ))}
           </ul>
