@@ -6,9 +6,12 @@ function LocationProbe() {
 }
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
-import { getStoryFeaturesRollup } from '../lib/helios';
+import { getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
 
-vi.mock('../lib/helios', () => ({ getStoryFeaturesRollup: vi.fn() }));
+vi.mock('../lib/helios', () => ({
+  getStoryFeatureStories: vi.fn(),
+  getStoryFeaturesRollup: vi.fn(),
+}));
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -27,6 +30,10 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  vi.mocked(getStoryFeatureStories).mockResolvedValue([
+    { identifier: 'COM-101', title: 'PO backlog', state: 'Done', parent: 'COM-100' },
+    { identifier: 'COM-102', title: 'PO picks', state: 'In Progress', parent: 'COM-100' },
+  ]);
   vi.mocked(getStoryFeaturesRollup).mockResolvedValue({
     features: [
       { feature: 'Product Owner', done: 1, total: 2 },
@@ -121,6 +128,35 @@ describe('PoOverviewPage', () => {
     expect(await screen.findByText('No features yet.')).toBeTruthy();
     expect(screen.queryByRole('progressbar', { name: /Product Owner completion/ })).toBeNull();
     expect(screen.getByText(/Unclassified/)).toBeTruthy();
+  });
+
+  it('loads and renders stories when a feature is expanded', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByText('Product Owner'));
+
+    expect(await screen.findByText('COM-101')).toBeTruthy();
+    expect(getStoryFeatureStories).toHaveBeenCalledWith('Product Owner');
+    expect(screen.getByText('COM-102')).toBeTruthy();
+    expect(screen.getByText('Done')).toBeTruthy();
+    expect(screen.getByText('In Progress')).toBeTruthy();
+  });
+
+  it('reconciles expanded stories with the feature total', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByText('Product Owner'));
+
+    expect(await screen.findByText('COM-101')).toBeTruthy();
+    expect(screen.getAllByText(/^COM-1/).length).toBe(2);
   });
 });
 
