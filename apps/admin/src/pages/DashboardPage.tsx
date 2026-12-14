@@ -12,6 +12,7 @@ import {
   Globe,
   KeyRound,
   LayoutDashboard,
+  ListTodo,
   Lock,
   Mail,
   MemoryStick,
@@ -29,16 +30,18 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import {
   Badge,
+  Card,
   ClearableInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
   Skeleton,
+  StoryRow,
   Tabs,
 } from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
-import { apiHeaders, freshness, generateDigest, getLatestDigest } from '../lib/helios';
-import type { Digest, SelfHealthMetric } from '../lib/helios';
+import { apiHeaders, freshness, generateDigest, getBacklog, getLatestDigest } from '../lib/helios';
+import type { BacklogItem, Digest, SelfHealthMetric } from '../lib/helios';
 
 interface AppLink {
   name: string;
@@ -584,6 +587,83 @@ function SelfHealthBar() {
   );
 }
 
+function ActiveWorkCard() {
+  const [stories, setStories] = useState<BacklogItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const backlog = await getBacklog();
+      setStories(
+        backlog
+          .filter((item) => item.state === 'In Progress')
+          .sort(
+            (a, b) =>
+              (a.priority === null || a.priority === 0 ? 5 : a.priority) -
+                (b.priority === null || b.priority === 0 ? 5 : b.priority) ||
+              a.identifier.localeCompare(b.identifier)
+          )
+      );
+      setError(false);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  return (
+    <section>
+      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
+        <ListTodo aria-hidden className="h-4 w-4" />
+        Active Work
+      </h3>
+
+      {error ? (
+        <ErrorNote onRetry={() => void load()}>Could not load active work.</ErrorNote>
+      ) : loading ? (
+        <Skeleton rows={3} />
+      ) : stories.length === 0 ? (
+        <EmptyNote>Nothing in progress right now.</EmptyNote>
+      ) : (
+        <Card>
+          <ul className="space-y-2">
+            {stories.map((item) => (
+              <li key={item.identifier}>
+                <StoryRow
+                  identifier={item.identifier}
+                  title={item.title}
+                  state={item.state}
+                  priority={item.priority}
+                  epic={item.parent}
+                  right={
+                    item.url ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full bg-primary/10 px-2 py-1 text-center text-[11px] font-medium text-primary hover:bg-primary/15"
+                      >
+                        Open
+                      </a>
+                    ) : undefined
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const categories = [...new Set(apps.map((a) => a.category))];
   const [bookmarkSearch, setBookmarkSearch] = useState('');
@@ -605,6 +685,7 @@ export function DashboardPage() {
         <SelfHealthBar />
         <DailyDigestCard />
       </div>
+      <ActiveWorkCard />
       <NodeInfoBar />
 
       <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
