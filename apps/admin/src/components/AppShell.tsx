@@ -25,6 +25,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Users,
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -42,6 +43,7 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 function buildNav(teamName: string): (NavLink | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
+    { text: 'AI Team', to: '/agents', icon: Users },
     { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
     {
       text: teamName,
