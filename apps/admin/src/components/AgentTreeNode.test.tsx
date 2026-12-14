@@ -86,6 +86,7 @@ describe('AgentTreeNode', () => {
         .getByRole('button', { name: 'Hide details for Fixture Root' })
         .getAttribute('aria-expanded')
     ).toBe('true');
+    expect(screen.getByText('Role')).toBeTruthy();
     expect(screen.getByText('Responsibilities')).toBeTruthy();
     expect(screen.getByText('Capabilities')).toBeTruthy();
     expect(screen.getByText('Mapped services')).toBeTruthy();

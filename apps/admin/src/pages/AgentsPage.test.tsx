@@ -11,6 +11,8 @@ describe('AgentsPage', () => {
 
   it('renders the agent hierarchy', () => {
     expect(screen.getByRole('heading', { name: 'AI Team' })).toBeTruthy();
+    expect(screen.getByText('10 agents')).toBeTruthy();
+    expect(screen.getByText('5 services')).toBeTruthy();
     expect(screen.getByText('Ask Sophia')).toBeTruthy();
     expect(screen.getByText('Product Owner')).toBeTruthy();
     expect(screen.getByText('Code Analyst')).toBeTruthy();
@@ -24,8 +26,11 @@ describe('AgentsPage', () => {
     fireEvent.click(button);
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Role' })).toBeTruthy();
     expect(screen.getByText('Responsibilities')).toBeTruthy();
     expect(screen.getByText('Route requests to the right specialist')).toBeTruthy();
+    expect(screen.getByText('Capabilities')).toBeTruthy();
+    expect(screen.getByText('Mapped services')).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole('button', {

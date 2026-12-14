@@ -45,7 +45,7 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByRole('button', { name: 'AI Team' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Agent tools' })).toBeTruthy();
   });
 
   it('renders the Code Analyst page', async () => {
@@ -69,7 +69,7 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    const group = (await screen.findByRole('button', { name: 'AI Team' })).parentElement;
+    const group = (await screen.findByRole('button', { name: 'Agent tools' })).parentElement;
     expect(Array.from(group?.querySelectorAll('a') ?? [], (link) => link.textContent)).toEqual([
       'Code Analyst',
       'Product Owner',
@@ -93,7 +93,7 @@ describe('AppShell', () => {
     );
 
     const groupButton = await screen.findByRole('button', {
-      name: /AI Team/,
+      name: /Agent tools/,
     });
 
     expect(groupButton.getAttribute('aria-expanded')).toBe('false');
