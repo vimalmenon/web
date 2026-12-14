@@ -32,11 +32,11 @@ export default function AgentTreeNode({
             )}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0">
               <span className="break-words font-semibold">{agent.name}</span>
-              <Badge tone="primary">{agent.role}</Badge>
+              <p className="mt-1 break-words text-sm text-muted">{agent.role}</p>
             </div>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex min-w-0 flex-wrap gap-2">
               {agent.services.map((service) => (
                 <Badge key={service.name}>{service.greekName ?? service.name}</Badge>
               ))}
@@ -45,38 +45,50 @@ export default function AgentTreeNode({
         </div>
 
         {isExpanded && (
-          <div className="mt-3 border-t border-border pt-3">
-            <p className="text-sm">{agent.role}</p>
+          <div className="mt-3 min-w-0 border-t border-border pt-3">
+            <section>
+              <h3 className="text-sm font-semibold">Role</h3>
+              <p className="break-words text-sm text-muted">{agent.role}</p>
+            </section>
 
-            <section className="mt-3">
+            <section className="mt-3 min-w-0">
               <h3 className="text-sm font-semibold">Responsibilities</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted">
+              <ul className="mt-2 min-w-0 list-disc space-y-1 pl-4 text-sm text-muted">
                 {agent.responsibilities.map((responsibility) => (
-                  <li key={responsibility}>{responsibility}</li>
+                  <li key={responsibility} className="break-words">
+                    {responsibility}
+                  </li>
                 ))}
               </ul>
             </section>
 
-            <section className="mt-3">
+            <section className="mt-3 min-w-0">
               <h3 className="text-sm font-semibold">Capabilities</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted">
+              <ul className="mt-2 min-w-0 list-disc space-y-1 pl-4 text-sm text-muted">
                 {agent.capabilities.map((capability) => (
-                  <li key={capability}>{capability}</li>
+                  <li key={capability} className="break-words">
+                    {capability}
+                  </li>
                 ))}
               </ul>
             </section>
 
-            <section className="mt-3">
+            <section className="mt-3 min-w-0">
               <h3 className="text-sm font-semibold">Mapped services</h3>
-              <ul className="mt-2 space-y-2 text-sm text-muted">
+              <ul className="mt-2 min-w-0 space-y-2 text-sm text-muted">
                 {agent.services.map((service) => (
-                  <li key={service.name}>
-                    <p>
-                      <span className="font-medium text-foreground">{service.name}</span>
-                      <span> — {service.function}</span>
-                    </p>
+                  <li key={service.name} className="min-w-0">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <Badge>{service.greekName ?? service.name}</Badge>
+                      <span className="break-words font-medium text-foreground">
+                        {service.name}
+                      </span>
+                    </div>
+                    <p className="break-words">{service.function}</p>
                     {(service.greekName || service.mythRole) && (
-                      <p>{[service.greekName, service.mythRole].filter(Boolean).join(' · ')}</p>
+                      <p className="break-words">
+                        {[service.greekName, service.mythRole].filter(Boolean).join(' · ')}
+                      </p>
                     )}
                   </li>
                 ))}

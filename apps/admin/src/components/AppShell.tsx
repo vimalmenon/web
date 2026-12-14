@@ -43,10 +43,10 @@ type NavGroup = { text: string; icon: LucideIcon; children: NavLink[] };
 function buildNav(teamName: string): (NavLink | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
-    { text: 'AI Team', to: '/agents', icon: Users },
+    { text: teamName, to: '/agents', icon: Users },
     { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
     {
-      text: teamName,
+      text: 'Agent tools',
       icon: Building2,
       children: [
         { text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
