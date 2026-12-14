@@ -1,39 +1,109 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
-import { Badge, Button, Card, PageHeader } from '../components/ui';
-import { AGENTS } from '../lib/agents';
-import { AGENT_ROUTES } from '../nav';
+import AgentTreeNode from '../components/AgentTreeNode';
+import { Badge, Card, EmptyNote, PageHeader, Tabs } from '../components/ui';
+import { AGENTS, buildTree } from '../lib/agents';
+import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 
 export default function Agents() {
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<'directory' | 'org-chart'>(
+    searchParams.get('tab') === 'org-chart' ? 'org-chart' : 'directory'
+  );
   const agents = AGENTS.map((agent) => ({ ...agent, to: AGENT_ROUTES[agent.id] })).filter(
     (agent) => agent.to
   );
+  const tree = useMemo(() => buildTree(AGENTS), []);
+  const serviceCount = useMemo(
+    () => new Set(AGENTS.flatMap((agent) => agent.services.map((service) => service.name))).size,
+    []
+  );
+  const changeTab = (nextTab: 'directory' | 'org-chart') => {
+    setTab(nextTab);
+    setSearchParams(nextTab === 'org-chart' ? { tab: 'org-chart' } : {}, { replace: true });
+  };
+  const toggle = (id: string) => setExpandedId((cur) => (cur === id ? null : id));
 
   return (
     <>
       <PageHeader
         title="AI Team"
         description="The autonomous agents that design, build, document, and market the platform."
-        actions={<Button onClick={() => navigate('/agents/org-chart')}>Org chart</Button>}
       />
-      <div className="mb-4 flex items-center gap-2">
-        <Users aria-hidden className="h-5 w-5 text-primary" />
-        <Badge tone="primary">{agents.length} agents</Badge>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {agents.map((agent) => (
-          <Card key={agent.id} className="flex flex-col gap-2">
-            <h3 className="break-words font-semibold">{agent.name}</h3>
-            <p className="break-words text-sm text-muted">{agent.role}</p>
-            <Link
-              to={agent.to}
-              className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary"
-            >
-              Open tool
-            </Link>
-          </Card>
-        ))}
+      <Tabs<'directory' | 'org-chart'>
+        aria-label="AI Team views"
+        value={tab}
+        onValueChange={changeTab}
+        scrollable
+        options={[
+          { value: 'directory', label: 'Directory' },
+          { value: 'org-chart', label: 'Org chart' },
+        ]}
+      />
+      <div className="mt-4">
+        {tab === 'directory' ? (
+          <>
+            <div className="flex items-center gap-2">
+              <Users aria-hidden className="h-5 w-5 text-primary" />
+              <Badge tone="primary">{agents.length} agents</Badge>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {agents.map((agent) => (
+                <Card key={agent.id} className="flex flex-col gap-2">
+                  <h3 className="break-words font-semibold">{agent.name}</h3>
+                  <p className="break-words text-sm text-muted">{agent.role}</p>
+                  <Link
+                    to={agent.to}
+                    className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary"
+                  >
+                    Open tool
+                  </Link>
+                </Card>
+              ))}
+            </div>
+            <h2 className="mt-6 text-lg font-semibold">Tools</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {AGENT_TOOLS.map(({ id, text, to, icon: Icon }) => (
+                <Card key={id} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <Icon aria-hidden className="h-5 w-5 text-primary" />
+                    <h3 className="break-words font-semibold">{text}</h3>
+                  </div>
+                  <Link
+                    to={to}
+                    className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary"
+                  >
+                    Open tool
+                  </Link>
+                </Card>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <Card className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
+              <Badge tone="primary">{AGENTS.length} agents</Badge>
+              <span aria-hidden>·</span>
+              <Badge>{serviceCount} services</Badge>
+            </Card>
+            {tree.length === 0 ? (
+              <EmptyNote>No agents registered yet.</EmptyNote>
+            ) : (
+              <ul className="space-y-3">
+                {tree.map((node) => (
+                  <AgentTreeNode
+                    key={node.agent.id}
+                    node={node}
+                    expandedId={expandedId}
+                    onToggle={toggle}
+                  />
+                ))}
+              </ul>
+            )}
+          </>
+        )}
       </div>
     </>
   );
