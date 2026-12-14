@@ -63,44 +63,7 @@ describe('AppShell', () => {
     );
   });
 
-  it('renders the Code Analyst page', async () => {
-    render(
-      <MemoryRouter initialEntries={['/code-analyst']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
-
-    expect((await screen.findAllByText('Code Analyst')).length).toBeGreaterThan(0);
-  });
-
-  it('lists AI Team sub-items when the group is expanded', async () => {
-    render(
-      <MemoryRouter initialEntries={['/code-analyst']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
-
-    for (const text of [
-      'Org chart',
-      'Code Analyst',
-      'Product Owner',
-      'Oracle',
-      'UX Designer',
-      'Q&A',
-      'Wiki',
-      'Blog Writer',
-      'YouTube Script',
-      'Marketing',
-    ]) {
-      expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
-    }
-  });
-
-  it('toggles the team group open and closed', async () => {
+  it('renders AI Team as a single link without a section toggle', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppShell>
@@ -109,32 +72,20 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    const groupButton = await screen.findByRole('button', {
-      name: 'Toggle AI Team section',
-    });
-
-    expect(groupButton.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(groupButton);
-    expect(groupButton.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(groupButton);
-    expect(groupButton.getAttribute('aria-expanded')).toBe('false');
+    expect(await screen.findByRole('link', { name: 'AI Team' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Toggle AI Team section' })).toBeNull();
   });
 
-  it('marks the active child route and expands the AI Team group', async () => {
+  it('does not list AI Team tools as sidebar sub-items', async () => {
     render(
-      <MemoryRouter initialEntries={['/code-analyst']}>
+      <MemoryRouter initialEntries={['/agents']}>
         <AppShell>
           <div>child</div>
         </AppShell>
       </MemoryRouter>
     );
 
-    expect(
-      (await screen.findByRole('link', { name: 'Code Analyst' })).getAttribute('aria-current')
-    ).toBe('page');
-    expect(
-      screen.getByRole('button', { name: 'Toggle AI Team section' }).getAttribute('aria-expanded')
-    ).toBe('true');
+    expect(screen.queryByText('Code Analyst')).toBeNull();
   });
 
   it('opens and closes the mobile navigation', async () => {
