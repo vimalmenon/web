@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
+import { getBacklog } from '../lib/helios';
 import type { SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
@@ -20,6 +21,7 @@ vi.mock('../lib/helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
   freshness: vi.fn().mockReturnValue({ label: 'just now', stale: false }),
   generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
+  getBacklog: vi.fn(),
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
 }));
 
@@ -88,6 +90,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   healthMock.current = HEALTHY;
+  vi.mocked(getBacklog).mockResolvedValue([]);
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue({
@@ -147,5 +150,74 @@ describe('DashboardPage self-monitoring', () => {
     renderPage();
 
     await screen.findByText(/Service critical/);
+  });
+});
+
+describe('DashboardPage active work', () => {
+  const renderPage = () =>
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>
+    );
+
+  it('lists In Progress stories sorted by priority then identifier', async () => {
+    vi.mocked(getBacklog).mockResolvedValue([
+      {
+        identifier: 'COM-124',
+        title: 'High story',
+        state: 'In Progress',
+        priority: 2,
+        parent: null,
+        assignee: null,
+        url: 'https://linear.app/completeautomate/issue/COM-124/high-story',
+        description: null,
+        labels: [],
+      },
+      {
+        identifier: 'COM-123',
+        title: 'Urgent story',
+        state: 'In Progress',
+        priority: 1,
+        parent: null,
+        assignee: null,
+        url: 'https://linear.app/completeautomate/issue/COM-123/urgent-story',
+        description: null,
+        labels: [],
+      },
+      {
+        identifier: 'COM-125',
+        title: 'Backlog story',
+        state: 'Backlog',
+        priority: 4,
+        parent: null,
+        assignee: null,
+        url: 'https://linear.app/completeautomate/issue/COM-125/backlog-story',
+        description: null,
+        labels: [],
+      },
+    ]);
+
+    renderPage();
+
+    await screen.findByText(/Urgent story/);
+    expect(screen.getByText(/High story/)).toBeTruthy();
+    expect(screen.queryByText(/Backlog story/)).toBeNull();
+  });
+
+  it('shows empty state when nothing is in progress', async () => {
+    vi.mocked(getBacklog).mockResolvedValue([]);
+
+    renderPage();
+
+    expect(await screen.findByText('Nothing in progress right now.')).toBeTruthy();
+  });
+
+  it('shows error with retry on fetch failure', async () => {
+    vi.mocked(getBacklog).mockRejectedValueOnce(new Error('fetch failed'));
+
+    renderPage();
+
+    expect(await screen.findByText('Could not load active work.')).toBeTruthy();
   });
 });
