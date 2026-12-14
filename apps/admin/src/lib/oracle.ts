@@ -237,6 +237,7 @@ export async function getKnowledge(): Promise<OracleKnowledge> {
 export interface FocusAreas {
   focuses: string[];
   active: string | null;
+  features: Record<string, string | null>;
 }
 
 export async function listFocusAreas(): Promise<FocusAreas> {
@@ -247,11 +248,11 @@ export async function listFocusAreas(): Promise<FocusAreas> {
   return (await resp.json()) as FocusAreas;
 }
 
-export async function addFocusArea(name: string): Promise<FocusAreas> {
+export async function addFocusArea(name: string, feature?: string | null): Promise<FocusAreas> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(feature ? { name, feature } : { name }),
   });
   if (!resp.ok) {
     try {
@@ -265,11 +266,14 @@ export async function addFocusArea(name: string): Promise<FocusAreas> {
   return (await resp.json()) as FocusAreas;
 }
 
-export async function activateFocusArea(name: string): Promise<FocusAreas> {
+export async function activateFocusArea(
+  name: string,
+  feature?: string | null
+): Promise<FocusAreas> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas/activate`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(feature ? { name, feature } : { name }),
   });
   if (!resp.ok) {
     try {
