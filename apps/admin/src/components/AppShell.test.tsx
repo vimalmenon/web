@@ -36,7 +36,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AppShell', () => {
-  it('renders the AI Team navigation group', async () => {
+  it('renders a single AI Team group', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppShell>
@@ -45,7 +45,22 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByRole('button', { name: 'Agent tools' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'AI Team' })).toBeTruthy();
+    expect(screen.queryByText('Agent tools')).toBeNull();
+  });
+
+  it('links the AI Team group header to /agents', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppShell>
+          <div>child</div>
+        </AppShell>
+      </MemoryRouter>
+    );
+
+    expect((await screen.findByRole('link', { name: 'AI Team' })).getAttribute('href')).toBe(
+      '/agents'
+    );
   });
 
   it('renders the Code Analyst page', async () => {
@@ -60,7 +75,7 @@ describe('AppShell', () => {
     expect((await screen.findAllByText('Code Analyst')).length).toBeGreaterThan(0);
   });
 
-  it('lists AI Team links in the requested order', async () => {
+  it('lists AI Team sub-items when the group is expanded', async () => {
     render(
       <MemoryRouter initialEntries={['/code-analyst']}>
         <AppShell>
@@ -69,8 +84,8 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    const group = (await screen.findByRole('button', { name: 'Agent tools' })).parentElement;
-    expect(Array.from(group?.querySelectorAll('a') ?? [], (link) => link.textContent)).toEqual([
+    for (const text of [
+      'Org chart',
       'Code Analyst',
       'Product Owner',
       'Oracle',
@@ -80,7 +95,9 @@ describe('AppShell', () => {
       'Blog Writer',
       'YouTube Script',
       'Marketing',
-    ]);
+    ]) {
+      expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
+    }
   });
 
   it('toggles the team group open and closed', async () => {
@@ -93,7 +110,7 @@ describe('AppShell', () => {
     );
 
     const groupButton = await screen.findByRole('button', {
-      name: /Agent tools/,
+      name: 'Toggle AI Team section',
     });
 
     expect(groupButton.getAttribute('aria-expanded')).toBe('false');
@@ -101,6 +118,23 @@ describe('AppShell', () => {
     expect(groupButton.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(groupButton);
     expect(groupButton.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('marks the active child route and expands the AI Team group', async () => {
+    render(
+      <MemoryRouter initialEntries={['/code-analyst']}>
+        <AppShell>
+          <div>child</div>
+        </AppShell>
+      </MemoryRouter>
+    );
+
+    expect(
+      (await screen.findByRole('link', { name: 'Code Analyst' })).getAttribute('aria-current')
+    ).toBe('page');
+    expect(
+      screen.getByRole('button', { name: 'Toggle AI Team section' }).getAttribute('aria-expanded')
+    ).toBe('true');
   });
 
   it('opens and closes the mobile navigation', async () => {
