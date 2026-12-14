@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import BacklogPage from './BacklogPage';
+import BacklogPage, { moveItemBefore } from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
 import type { BacklogItem, NextSuggestion } from '../lib/helios';
-import { deleteStory, pickStory, suggestNext, transitionStory } from '../lib/helios';
+import { deleteStory, pickStory, reorderStory, suggestNext, transitionStory } from '../lib/helios';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 
@@ -18,6 +18,7 @@ vi.mock('../lib/helios', () => ({
   deleteStory: vi.fn(),
   getStorySpecs: vi.fn().mockResolvedValue({}),
   pickStory: vi.fn(),
+  reorderStory: vi.fn(),
   setStorySpecs: vi.fn(),
   suggestNext: vi.fn(),
   transitionStory: vi.fn(),
@@ -837,7 +838,7 @@ describe('BacklogPage grouped and drag', () => {
     expect(context.setExpandedId).toHaveBeenCalled();
   });
 
-  it('handles list view drag-and-drop events without removing the story', () => {
+  it('reorders stories with pointer events', async () => {
     ctx.current = makeCtx({
       backlogFilter: 'all',
       backlog: [
@@ -848,14 +849,41 @@ describe('BacklogPage grouped and drag', () => {
 
     renderPage();
 
-    const item = screen.getByText(/First draggable story/).closest('li');
-    expect(item).toBeTruthy();
-    fireEvent.dragStart(item!, { dataTransfer: { effectAllowed: 'move' } });
-    fireEvent.dragOver(item!, { dataTransfer: { dropEffect: 'move' } });
-    fireEvent.drop(item!, { dataTransfer: { effectAllowed: 'move' } });
-    fireEvent.dragEnd(item!);
+    const handle = screen.getByRole('button', { name: /Reorder First/ });
+    const target = screen.getByText(/Second draggable story/).closest('li');
+    expect(target).toBeTruthy();
 
-    expect(screen.getByText(/First draggable story/)).toBeTruthy();
+    fireEvent.pointerDown(handle);
+    Object.defineProperty(document, 'elementFromPoint', {
+      configurable: true,
+      value: () => target,
+    });
+    fireEvent.pointerMove(handle, { clientX: 0, clientY: 0 });
+    fireEvent.pointerUp(handle);
+    delete (document as unknown as { elementFromPoint?: unknown }).elementFromPoint;
+
+    await waitFor(() => {
+      expect(reorderStory).toHaveBeenCalledWith('COM-DRAG-1', 'COM-DRAG-2');
+    });
+  });
+
+  it('reorders stories with keyboard events', async () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        story('COM-DRAG-1', 'Todo', 'First draggable story'),
+        story('COM-DRAG-2', 'Todo', 'Second draggable story'),
+      ],
+    });
+
+    renderPage();
+
+    const handle = screen.getByRole('button', { name: /Reorder First/ });
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+
+    await waitFor(() => {
+      expect(reorderStory).toHaveBeenCalledWith('COM-DRAG-1', null);
+    });
   });
 });
 
@@ -1002,5 +1030,37 @@ describe('BacklogPage pickup queue', () => {
 
     await waitFor(() => expect(screen.getByText(/Focus not mapped/)).toBeTruthy());
     expect(screen.getByText(/set a feature on the active focus/i)).toBeTruthy();
+  });
+});
+
+describe('moveItemBefore', () => {
+  it('moves a middle item before the first item', () => {
+    const items = [story('A', 'Todo', 'A'), story('B', 'Todo', 'B'), story('C', 'Todo', 'C')];
+
+    expect(moveItemBefore(items, 'B', 'A').map((item) => item.identifier)).toEqual(['B', 'A', 'C']);
+  });
+
+  it('moves an item to the end when before identifier is null', () => {
+    const items = [story('A', 'Todo', 'A'), story('B', 'Todo', 'B'), story('C', 'Todo', 'C')];
+
+    expect(moveItemBefore(items, 'A', null).map((item) => item.identifier)).toEqual([
+      'B',
+      'C',
+      'A',
+    ]);
+  });
+
+  it('leaves items unchanged when source or target is missing or identical', () => {
+    const items = [story('A', 'Todo', 'A'), story('B', 'Todo', 'B')];
+
+    expect(moveItemBefore(items, 'A', 'A').map((item) => item.identifier)).toEqual(['A', 'B']);
+    expect(moveItemBefore(items, 'missing', 'A').map((item) => item.identifier)).toEqual([
+      'A',
+      'B',
+    ]);
+    expect(moveItemBefore(items, 'A', 'missing').map((item) => item.identifier)).toEqual([
+      'A',
+      'B',
+    ]);
   });
 });

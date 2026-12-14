@@ -14,6 +14,7 @@ import {
   deleteStory,
   getStorySpecs,
   pickStory,
+  reorderStory,
   setStorySpecs,
   suggestNext,
   transitionStory,
@@ -67,6 +68,28 @@ const VIEW_OPTIONS = [
 
 const INTAKE_STATES = ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'];
 const PAGE_SIZE = 10;
+
+/** Return a new array with `fromId` moved to just before `toId` (end when null). */
+export function moveItemBefore(
+  items: BacklogItem[],
+  fromId: string,
+  toId: string | null
+): BacklogItem[] {
+  if (fromId === toId) return [...items];
+
+  const fromIndex = items.findIndex((item) => item.identifier === fromId);
+  if (fromIndex === -1) return [...items];
+
+  const result = [...items];
+  const [item] = result.splice(fromIndex, 1);
+  const targetIndex =
+    toId === null ? result.length : result.findIndex((entry) => entry.identifier === toId);
+
+  if (targetIndex === -1) return [...items];
+
+  result.splice(targetIndex, 0, item);
+  return result;
+}
 
 function DependencyBadges({
   identifier,
@@ -133,6 +156,7 @@ export default function BacklogPage() {
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const [specDraft, setSpecDraft] = useState<StorySpecValues>({
     acceptance_criteria: '',
     test_notes: '',
@@ -328,36 +352,84 @@ export default function BacklogPage() {
   const handleDrop = async (targetIdentifier: string) => {
     if (draggingId === null || draggingId === targetIdentifier) {
       setDraggingId(null);
+      setOverId(null);
       return;
     }
 
-    const draggedIndex = backlog.findIndex((item) => item.identifier === draggingId);
-    const targetIndex = backlog.findIndex((item) => item.identifier === targetIdentifier);
-
-    if (draggedIndex === -1 || targetIndex === -1) {
-      setDraggingId(null);
-      return;
-    }
-
-    const targetItem = backlog[targetIndex];
-    const newPriority = targetItem.priority ?? 0;
-    const reordered = [...backlog];
-    const [draggedItem] = reordered.splice(draggedIndex, 1);
-
-    reordered.splice(targetIndex, 0, {
-      ...draggedItem,
-      priority: newPriority,
-    });
-    setBacklog(reordered);
+    setBacklog(moveItemBefore(backlog, draggingId, targetIdentifier));
 
     try {
       setError(false);
-      await updatePriority(draggingId, newPriority);
+      await reorderStory(draggingId, targetIdentifier);
       await refreshBacklog();
     } catch {
       setError(true);
     } finally {
       setDraggingId(null);
+      setOverId(null);
+    }
+  };
+
+  const onReorderPointerDown = (
+    event: React.PointerEvent<HTMLButtonElement>,
+    identifier: string
+  ) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDraggingId(identifier);
+    setOverId(null);
+  };
+
+  const onReorderPointerMove = (
+    event: React.PointerEvent<HTMLButtonElement>,
+    identifier: string
+  ) => {
+    if (draggingId !== identifier) return;
+    const storyId = document
+      .elementFromPoint?.(event.clientX, event.clientY)
+      ?.closest<HTMLElement>('[data-story-id]')?.dataset.storyId;
+    setOverId(storyId && storyId !== identifier ? storyId : null);
+  };
+
+  const onReorderPointerUp = async (identifier: string) => {
+    if (overId && overId !== identifier) {
+      await handleDrop(overId);
+    } else {
+      setDraggingId(null);
+      setOverId(null);
+    }
+  };
+
+  const onReorderPointerCancel = () => {
+    setDraggingId(null);
+    setOverId(null);
+  };
+
+  const onReorderKeyDown = async (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    identifier: string
+  ) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+
+    event.preventDefault();
+    const index = backlog.findIndex((item) => item.identifier === identifier);
+    if (index === -1) return;
+
+    const beforeIdentifier =
+      event.key === 'ArrowUp'
+        ? backlog[index - 1]?.identifier
+        : (backlog[index + 2]?.identifier ?? null);
+
+    if (event.key === 'ArrowUp' && beforeIdentifier === undefined) return;
+
+    setBacklog(moveItemBefore(backlog, identifier, beforeIdentifier ?? null));
+
+    try {
+      setError(false);
+      await reorderStory(identifier, beforeIdentifier ?? null);
+      await refreshBacklog();
+    } catch {
+      setError(true);
     }
   };
 
@@ -1156,40 +1228,45 @@ export default function BacklogPage() {
               return (
                 <li
                   key={item.identifier}
-                  draggable={!done}
-                  onDragStart={(event) => {
-                    if (done) return;
-                    setDraggingId(item.identifier);
-                    event.dataTransfer.effectAllowed = 'move';
-                  }}
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = 'move';
-                  }}
-                  onDrop={() => void handleDrop(item.identifier)}
-                  onDragEnd={() => setDraggingId(null)}
+                  data-story-id={item.identifier}
                   className={`rounded border border-border bg-surface px-3 py-2 ${
                     draggingId === item.identifier ? 'opacity-50' : ''
-                  }`}
+                  } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                    className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <StoryRow
-                      identifier={item.identifier}
-                      title={item.title}
-                      description={item.description}
-                      state={item.state}
-                      priority={item.priority}
-                      labels={item.labels}
-                      createdAt={item.created_at}
-                      startedAt={item.started_at}
-                      completedAt={item.completed_at}
-                      category={featureFor(item.identifier)}
-                    />
-                  </button>
+                  <div className="flex items-start gap-1">
+                    <button
+                      type="button"
+                      aria-label={`Reorder ${item.title}`}
+                      title="Drag to reorder"
+                      disabled={done}
+                      className="touch-none mr-1 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded border border-border bg-surface-muted text-muted active:cursor-grabbing"
+                      onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
+                      onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
+                      onPointerUp={() => void onReorderPointerUp(item.identifier)}
+                      onPointerCancel={onReorderPointerCancel}
+                      onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
+                    >
+                      <span aria-hidden="true">⠿</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                      className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <StoryRow
+                        identifier={item.identifier}
+                        title={item.title}
+                        description={item.description}
+                        state={item.state}
+                        priority={item.priority}
+                        labels={item.labels}
+                        createdAt={item.created_at}
+                        startedAt={item.started_at}
+                        completedAt={item.completed_at}
+                        category={featureFor(item.identifier)}
+                      />
+                    </button>
+                  </div>
                   <DependencyBadges
                     identifier={item.identifier}
                     blockedBy={dependencyMaps.blockedBy}
