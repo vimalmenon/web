@@ -7,6 +7,7 @@ import {
   type SimulationResult,
 } from '../lib/oracle';
 import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
+import ScopeDiffView, { type ScopeSnapshot } from './ScopeDiffView';
 
 function parseList(raw: string): string[] {
   return raw
@@ -26,6 +27,7 @@ export default function ScopeSandbox() {
   const [scopeText, setScopeText] = useState('');
   const [inScope, setInScope] = useState<string[]>([]);
   const [outOfScope, setOutOfScope] = useState<string[]>([]);
+  const [currentScope, setCurrentScope] = useState<ScopeSnapshot | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [result, setResult] = useState<SimulationResult | null>(null);
@@ -44,6 +46,11 @@ export default function ScopeSandbox() {
         setScopeText(scope.scope_text);
         setInScope(scope.in_scope);
         setOutOfScope(scope.out_of_scope);
+        setCurrentScope({
+          scope_text: scope.scope_text,
+          in_scope: scope.in_scope,
+          out_of_scope: scope.out_of_scope,
+        });
         setLoaded(true);
       })
       .catch((err) => {
@@ -329,6 +336,17 @@ export default function ScopeSandbox() {
             )}
           </form>
         </Card>
+      )}
+
+      {result && diff && currentScope && (
+        <ScopeDiffView
+          current={currentScope}
+          proposed={{
+            scope_text: result.proposed_scope_text,
+            in_scope: result.proposed_in_scope,
+            out_of_scope: result.proposed_out_of_scope,
+          }}
+        />
       )}
 
       {diff && (
