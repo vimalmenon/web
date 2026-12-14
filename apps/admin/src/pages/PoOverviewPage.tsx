@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   Badge,
@@ -164,14 +164,24 @@ export default function PoOverviewPage() {
         title="Overview"
         description="What's shipped per product area."
         actions={
-          <Button
-            variant="primary"
-            className="w-full sm:w-auto"
-            onClick={() => navigate('/product-owner/create')}
-          >
-            <Plus aria-hidden className="h-4 w-4" />
-            New story
-          </Button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button
+              variant="primary"
+              className="w-full sm:w-auto"
+              onClick={() => navigate('/product-owner/create')}
+            >
+              <Plus aria-hidden className="h-4 w-4" />
+              New story
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => navigate('/features')}
+            >
+              <LayoutGrid aria-hidden className="h-4 w-4" />
+              Feature catalog
+            </Button>
+          </div>
         }
       />
 

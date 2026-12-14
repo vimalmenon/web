@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Badge,
+  Card,
+  ClearableInput,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Select,
+  Skeleton,
+} from '../components/ui';
+import { FEATURE_STATUSES, getFeatures, statusTone } from '../lib/features';
+import type { FeatureCatalogEntry } from '../lib/features';
+
+export default function FeaturesPage() {
+  const [features, setFeatures] = useState<FeatureCatalogEntry[] | null>(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      setFeatures(await getFeatures());
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const filteredFeatures = useMemo(() => {
+    const normalizedQuery = query.toLowerCase();
+
+    return (features ?? []).filter((feature) => {
+      const matchesStatus = status === '' || feature.status === status;
+      const matchesQuery =
+        normalizedQuery === '' ||
+        [feature.name, feature.key, feature.description, feature.owning_agent].some((value) =>
+          value.toLowerCase().includes(normalizedQuery)
+        );
+
+      return matchesStatus && matchesQuery;
+    });
+  }, [features, query, status]);
+
+  return (
+    <div className="mx-auto w-full">
+      <PageHeader
+        title="Features"
+        description="Browse the feature catalog and its implementation progress."
+      />
+
+      {loading && !features ? (
+        <Card className="mt-6">
+          <Skeleton rows={6} />
+        </Card>
+      ) : error ? (
+        <ErrorNote onRetry={() => void refresh()}>Could not load the feature catalog.</ErrorNote>
+      ) : !features || features.length === 0 ? (
+        <EmptyNote>No features recorded yet.</EmptyNote>
+      ) : (
+        <>
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <ClearableInput
+              value={query}
+              onChange={setQuery}
+              placeholder="Search features"
+              aria-label="Search features"
+            />
+            <Select
+              value={status}
+              onChange={setStatus}
+              options={[{ value: '', label: 'All statuses' }, ...FEATURE_STATUSES]}
+              aria-label="Filter by status"
+              className="min-h-11 w-full sm:w-auto"
+            />
+          </div>
+
+          {filteredFeatures.length === 0 ? (
+            <EmptyNote>No features match the current filters.</EmptyNote>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredFeatures.map((feature) => {
+                const percentage =
+                  feature.total > 0
+                    ? Math.min(100, Math.max(0, (feature.done / feature.total) * 100))
+                    : 0;
+
+                return (
+                  <Card key={feature.key} className="min-w-0">
+                    <div className="flex min-w-0 items-start justify-between gap-2">
+                      <h3 className="min-w-0 break-words text-sm font-semibold text-foreground">
+                        {feature.name}
+                      </h3>
+                      <Badge tone={statusTone(feature.status)}>{feature.status}</Badge>
+                    </div>
+
+                    <p className="mt-2 break-words text-sm text-muted">{feature.description}</p>
+
+                    <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted">
+                      <span className="break-words">Owning agent: {feature.owning_agent}</span>
+                      {feature.docs_title && (
+                        <Link className="text-primary hover:underline" to="/wiki">
+                          Docs
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className="mt-3">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
+                        <span>
+                          {feature.done} of {feature.total} complete
+                        </span>
+                        <span>{Math.round(percentage)}%</span>
+                      </div>
+
+                      <div
+                        role="progressbar"
+                        aria-label={`${feature.name} completion`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={percentage}
+                        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted"
+                      >
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-medium text-muted">Routes</span>
+                      {feature.routes.map((route) => (
+                        <Link
+                          key={route}
+                          to={route}
+                          className="max-w-full break-words rounded-full border border-border px-2 py-0.5 text-xs text-primary hover:bg-surface-muted"
+                        >
+                          {route}
+                        </Link>
+                      ))}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
