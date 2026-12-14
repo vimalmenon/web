@@ -38,6 +38,7 @@ import {
 import type { StorySpecValues } from '../components/ui';
 import { computeDurations } from '../lib/formatDuration';
 import { DONE_STATES } from '../lib/po';
+import { needsAttention, storyGaps } from '../lib/storyGaps';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
@@ -85,6 +86,18 @@ function DependencyBadges({
         <Badge tone="warning">Blocked by {blocked.join(', ')}</Badge>
       )}
       {blocking && blocking.length > 0 && <Badge tone="info">Blocks {blocking.join(', ')}</Badge>}
+    </div>
+  );
+}
+
+function GapFlags({ item }: { item: BacklogItem }) {
+  const gaps = storyGaps(item);
+  if (!needsAttention(gaps)) return null;
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {gaps.missingPriority && <Badge tone="warning">Missing priority</Badge>}
+      {gaps.missingAcceptanceCriteria && <Badge tone="warning">Missing acceptance criteria</Badge>}
     </div>
   );
 }
@@ -1021,104 +1034,116 @@ export default function BacklogPage() {
           filteredBacklog.length === 0 ? (
             <EmptyNote>No backlog items.</EmptyNote>
           ) : (
-            <div className="space-y-4">
-              {groupedBacklog.map(([epic, stories]) => (
-                <section key={epic} className="rounded-card border border-border bg-surface p-3">
-                  <div className="mb-3 flex flex-col gap-2">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      <strong className="break-words">{epic}</strong>{' '}
-                      <span className="font-normal text-muted">({stories.length})</span>
-                    </h4>
-                    {(() => {
-                      const epicItem = backlog.find((item) => item.identifier === epic);
-                      if (!epicItem) return null;
-                      const epicDurations = computeDurations(
-                        epicItem.created_at,
-                        epicItem.started_at,
-                        epicItem.completed_at
-                      );
-                      return (
-                        <div className="flex flex-wrap gap-x-3 gap-y-1">
-                          {epicItem.created_at && (
-                            <span className="text-[11px] text-muted">
-                              Created {new Date(epicItem.created_at).toLocaleString()}
-                            </span>
-                          )}
-                          {epicItem.started_at && (
-                            <span className="text-[11px] text-muted">
-                              Started {new Date(epicItem.started_at).toLocaleString()}
-                            </span>
-                          )}
-                          {epicItem.completed_at && (
-                            <span className="text-[11px] text-muted">
-                              Completed {new Date(epicItem.completed_at).toLocaleString()}
-                            </span>
-                          )}
-                          {epicDurations.total ? (
-                            <span className="flex flex-wrap gap-1">
-                              <Badge tone="neutral" className="text-sm">
-                                Total: {epicDurations.total}
-                              </Badge>
-                              {epicDurations.worked && (
-                                <Badge tone="info" className="text-sm">
-                                  Worked: {epicDurations.worked}
+            <>
+              <p className="text-sm text-muted">
+                {
+                  backlog.filter(
+                    (item) => !DONE_STATES.has(item.state ?? '') && needsAttention(storyGaps(item))
+                  ).length
+                }{' '}
+                of {backlog.filter((item) => !DONE_STATES.has(item.state ?? '')).length} active
+                stories need attention (missing priority or acceptance criteria)
+              </p>
+              <div className="space-y-4">
+                {groupedBacklog.map(([epic, stories]) => (
+                  <section key={epic} className="rounded-card border border-border bg-surface p-3">
+                    <div className="mb-3 flex flex-col gap-2">
+                      <h4 className="text-sm font-semibold text-foreground">
+                        <strong className="break-words">{epic}</strong>{' '}
+                        <span className="font-normal text-muted">({stories.length})</span>
+                      </h4>
+                      {(() => {
+                        const epicItem = backlog.find((item) => item.identifier === epic);
+                        if (!epicItem) return null;
+                        const epicDurations = computeDurations(
+                          epicItem.created_at,
+                          epicItem.started_at,
+                          epicItem.completed_at
+                        );
+                        return (
+                          <div className="flex flex-wrap gap-x-3 gap-y-1">
+                            {epicItem.created_at && (
+                              <span className="text-[11px] text-muted">
+                                Created {new Date(epicItem.created_at).toLocaleString()}
+                              </span>
+                            )}
+                            {epicItem.started_at && (
+                              <span className="text-[11px] text-muted">
+                                Started {new Date(epicItem.started_at).toLocaleString()}
+                              </span>
+                            )}
+                            {epicItem.completed_at && (
+                              <span className="text-[11px] text-muted">
+                                Completed {new Date(epicItem.completed_at).toLocaleString()}
+                              </span>
+                            )}
+                            {epicDurations.total ? (
+                              <span className="flex flex-wrap gap-1">
+                                <Badge tone="neutral" className="text-sm">
+                                  Total: {epicDurations.total}
                                 </Badge>
-                              )}
-                            </span>
-                          ) : epicDurations.inProgress ? (
-                            <span className="text-sm text-muted">
-                              In progress: {epicDurations.inProgress}
-                            </span>
-                          ) : (
-                            <span className="text-sm text-muted">—</span>
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                  <ul className="space-y-1">
-                    {stories.map((item) => {
-                      const expanded = expandedId === item.identifier;
+                                {epicDurations.worked && (
+                                  <Badge tone="info" className="text-sm">
+                                    Worked: {epicDurations.worked}
+                                  </Badge>
+                                )}
+                              </span>
+                            ) : epicDurations.inProgress ? (
+                              <span className="text-sm text-muted">
+                                In progress: {epicDurations.inProgress}
+                              </span>
+                            ) : (
+                              <span className="text-sm text-muted">—</span>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                    <ul className="space-y-1">
+                      {stories.map((item) => {
+                        const expanded = expandedId === item.identifier;
 
-                      return (
-                        <li
-                          key={item.identifier}
-                          className="rounded border border-border bg-surface-muted px-3 py-2"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                            className="flex w-full flex-col gap-1 text-left"
+                        return (
+                          <li
+                            key={item.identifier}
+                            className="rounded border border-border bg-surface-muted px-3 py-2"
                           >
-                            <StoryRow
+                            <button
+                              type="button"
+                              onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                              className="flex w-full flex-col gap-1 text-left"
+                            >
+                              <StoryRow
+                                identifier={item.identifier}
+                                title={item.title}
+                                description={item.description}
+                                state={item.state}
+                                priority={item.priority}
+                                labels={item.labels}
+                                createdAt={item.created_at}
+                                startedAt={item.started_at}
+                                completedAt={item.completed_at}
+                                category={featureFor(item.identifier)}
+                              />
+                              <span className="text-xs text-muted">
+                                Assignee: {item.assignee ?? 'Unassigned'}
+                              </span>
+                            </button>
+                            <DependencyBadges
                               identifier={item.identifier}
-                              title={item.title}
-                              description={item.description}
-                              state={item.state}
-                              priority={item.priority}
-                              labels={item.labels}
-                              createdAt={item.created_at}
-                              startedAt={item.started_at}
-                              completedAt={item.completed_at}
-                              category={featureFor(item.identifier)}
+                              blockedBy={dependencyMaps.blockedBy}
+                              blocks={dependencyMaps.blocks}
                             />
-                            <span className="text-xs text-muted">
-                              Assignee: {item.assignee ?? 'Unassigned'}
-                            </span>
-                          </button>
-                          <DependencyBadges
-                            identifier={item.identifier}
-                            blockedBy={dependencyMaps.blockedBy}
-                            blocks={dependencyMaps.blocks}
-                          />
-                          {expanded && renderExpandedStory(item)}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              ))}
-            </div>
+                            <GapFlags item={item} />
+                            {expanded && renderExpandedStory(item)}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </>
           )
         ) : filteredBacklog.length === 0 ? (
           <EmptyNote>No backlog items.</EmptyNote>
@@ -1170,6 +1195,7 @@ export default function BacklogPage() {
                     blockedBy={dependencyMaps.blockedBy}
                     blocks={dependencyMaps.blocks}
                   />
+                  <GapFlags item={item} />
                   {expanded && renderExpandedStory(item)}
                 </li>
               );
