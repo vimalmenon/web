@@ -162,6 +162,7 @@ export default function BacklogPage() {
     test_notes: '',
     copilot_prompt: '',
     blocked_by: [],
+    test_evidence: [],
   });
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
@@ -217,6 +218,7 @@ export default function BacklogPage() {
           test_notes: storySpecs.test_notes,
           copilot_prompt: storySpecs.copilot_prompt,
           blocked_by: storySpecs.blocked_by ?? [],
+          test_evidence: storySpecs.test_evidence ?? [],
         });
       })
       .catch(() => {
@@ -313,6 +315,7 @@ export default function BacklogPage() {
         test_notes: savedSpecs.test_notes,
         copilot_prompt: savedSpecs.copilot_prompt,
         blocked_by: savedSpecs.blocked_by ?? [],
+        test_evidence: savedSpecs.test_evidence ?? [],
       });
       await loadDependencies();
     } catch {

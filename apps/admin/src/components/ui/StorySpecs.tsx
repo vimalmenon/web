@@ -7,6 +7,7 @@ export interface StorySpecValues {
   test_notes: string;
   copilot_prompt: string;
   blocked_by: string[];
+  test_evidence: string[];
 }
 
 export function StorySpecs({
@@ -28,7 +29,9 @@ export function StorySpecs({
 }) {
   const [copied, setCopied] = useState(false);
   const [showAdditional, setShowAdditional] = useState(
-    values.blocked_by.length > 0 || Boolean(values.copilot_prompt)
+    values.blocked_by.length > 0 ||
+      values.test_evidence.length > 0 ||
+      Boolean(values.copilot_prompt)
   );
 
   const copyPrompt = () => {
@@ -63,6 +66,9 @@ export function StorySpecs({
           {values.test_notes && <ReadOnlySpec label="Test notes" value={values.test_notes} />}
           {values.blocked_by.length > 0 && (
             <ReadOnlySpec label="Blocked by" value={values.blocked_by.join(', ')} />
+          )}
+          {values.test_evidence.length > 0 && (
+            <ReadOnlySpecLinks label="Test evidence" links={values.test_evidence} />
           )}
           {values.copilot_prompt ? (
             <div>
@@ -127,6 +133,25 @@ export function StorySpecs({
                   className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
                 />
               </label>
+              <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">
+                Test evidence
+                <textarea
+                  id={`test-evidence-${identifier}`}
+                  value={values.test_evidence.join(', ')}
+                  onChange={(event) =>
+                    onChange?.({
+                      ...values,
+                      test_evidence: event.target.value
+                        .split(/[,\n]/)
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  placeholder="Comma or newline-separated links to CI runs / artifacts / screenshots"
+                  rows={3}
+                  className="mt-1 min-h-20 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                ></textarea>
+              </label>
               <div className="min-w-0 md:col-span-2">
                 <label className="block text-xs font-medium text-muted">
                   Copilot prompt
@@ -180,5 +205,37 @@ function ReadOnlySpec({ label, value }: { label: string; value: string }) {
         {value || 'Not provided.'}
       </p>
     </div>
+  );
+}
+
+function ReadOnlySpecLinks({ label, links }: { label: string; links: string[] }) {
+  if (links.length === 0) return null;
+
+  return (
+    <div className="min-w-0 rounded border border-border bg-surface p-3">
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <ul className="mt-1 space-y-1 text-sm text-foreground">
+        {links.map((link) => (
+          <li key={link}>
+            <EvidenceLink link={link} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function EvidenceLink({ link }: { link: string }) {
+  return /^https?:\/\//i.test(link) ? (
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-primary underline break-all"
+    >
+      {link}
+    </a>
+  ) : (
+    <span className="break-words">{link}</span>
   );
 }
