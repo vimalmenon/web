@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   Badge,
@@ -12,14 +12,123 @@ import {
   Skeleton,
 } from '../components/ui';
 import { pctOf, toFeatureProgress } from '../lib/featureProgress';
-import { getStoryFeaturesRollup } from '../lib/helios';
-import type { StoryFeaturesRollup } from '../lib/helios';
+import { getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
+import type { StoryFeatureStory, StoryFeaturesRollup } from '../lib/helios';
+import { STATE_TONE } from '../lib/po';
 
 function progressTone(pct: number): string {
   if (pct === 100) return 'bg-success';
   if (pct >= 50) return 'bg-primary';
   if (pct > 0) return 'bg-warning';
   return 'bg-surface-muted';
+}
+
+function FeatureCard({
+  feature,
+  done,
+  total,
+  pct,
+}: {
+  feature: string;
+  done: number;
+  total: number;
+  pct: number;
+}) {
+  const [stories, setStories] = useState<StoryFeatureStory[] | null>(null);
+  const [loadingStories, setLoadingStories] = useState(false);
+  const [storiesError, setStoriesError] = useState(false);
+
+  const loadStories = async () => {
+    if (stories !== null || loadingStories) return;
+    setLoadingStories(true);
+    setStoriesError(false);
+    try {
+      setStories(await getStoryFeatureStories(feature));
+    } catch {
+      setStoriesError(true);
+    } finally {
+      setLoadingStories(false);
+    }
+  };
+
+  return (
+    <Card>
+      <details
+        className="group"
+        onToggle={(event) => {
+          if (event.currentTarget.open) void loadStories();
+        }}
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 className="break-words text-sm font-semibold text-foreground">{feature}</h3>
+              <Badge>{`${pct}%`}</Badge>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+              <span>
+                {done} of {total} complete
+              </span>
+              <span className="font-medium">{pct}%</span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-label={`${feature} completion`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted"
+            >
+              <div
+                className={`h-full rounded-full ${progressTone(pct)}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+          <ChevronDown
+            aria-hidden
+            className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+          />
+        </summary>
+
+        <div className="mt-3">
+          {loadingStories ? (
+            <Skeleton rows={3} />
+          ) : storiesError ? (
+            <ErrorNote onRetry={() => void loadStories()}>Could not load stories.</ErrorNote>
+          ) : stories && stories.length === 0 ? (
+            <EmptyNote>No stories.</EmptyNote>
+          ) : (
+            stories && (
+              <ul className="mt-3 space-y-1">
+                {stories.map((story) => (
+                  <li
+                    key={story.identifier}
+                    className="flex w-full flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <span className="break-all font-mono text-xs text-foreground">
+                        {story.identifier}
+                      </span>
+                      <span className="ml-2 break-words text-sm text-muted">{story.title}</span>
+                    </div>
+                    <Badge
+                      tone={STATE_TONE[story.state] ?? 'neutral'}
+                      className="px-1.5 py-0 text-[10px] shrink-0"
+                    >
+                      {story.state}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )
+          )}
+        </div>
+      </details>
+    </Card>
+  );
 }
 
 export default function PoOverviewPage() {
@@ -43,38 +152,6 @@ export default function PoOverviewPage() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-
-  const renderCard = ({
-    feature,
-    done,
-    total,
-    pct,
-  }: ReturnType<typeof toFeatureProgress>[number]) => (
-    <Card key={feature}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="break-words text-sm font-semibold text-foreground">{feature}</h3>
-        <Badge>{`${pct}%`}</Badge>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-        <span>
-          {done} of {total} complete
-        </span>
-        <span className="font-medium">{pct}%</span>
-      </div>
-
-      <div
-        role="progressbar"
-        aria-label={`${feature} completion`}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted"
-      >
-        <div className={`h-full rounded-full ${progressTone(pct)}`} style={{ width: `${pct}%` }} />
-      </div>
-    </Card>
-  );
 
   const featureProgress = rollup
     ? toFeatureProgress(rollup.features).filter((f) => f.total > 0)
@@ -110,7 +187,9 @@ export default function PoOverviewPage() {
         <>
           {featureProgress.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {featureProgress.map(renderCard)}
+              {featureProgress.map((f) => (
+                <FeatureCard key={f.feature} {...f} />
+              ))}
             </div>
           ) : (
             <EmptyNote>No features yet.</EmptyNote>
@@ -118,10 +197,12 @@ export default function PoOverviewPage() {
           {rollup.unclassified.total > 0 && (
             <section className="mt-6">
               <h2 className="mb-3 text-sm font-semibold text-foreground">Unclassified</h2>
-              {renderCard({
-                ...rollup.unclassified,
-                pct: pctOf(rollup.unclassified.done, rollup.unclassified.total),
-              })}
+              <FeatureCard
+                feature={rollup.unclassified.feature}
+                done={rollup.unclassified.done}
+                total={rollup.unclassified.total}
+                pct={pctOf(rollup.unclassified.done, rollup.unclassified.total)}
+              />
             </section>
           )}
         </>

@@ -211,6 +211,27 @@ export async function getStoryFeaturesRollup(): Promise<StoryFeaturesRollup> {
   return (await resp.json()) as StoryFeaturesRollup;
 }
 
+export interface StoryFeatureStory {
+  identifier: string;
+  title: string;
+  state: string;
+  parent: string | null;
+}
+
+export interface StoryFeatureStoriesResponse {
+  items: StoryFeatureStory[];
+}
+
+/** Read the contributing stories for one feature (drill-down). */
+export async function getStoryFeatureStories(feature: string): Promise<StoryFeatureStory[]> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/story-features/${encodeURIComponent(feature)}/stories`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Feature stories request failed: ${resp.status}`);
+  return ((await resp.json()) as StoryFeatureStoriesResponse).items;
+}
+
 /** A story grouped under an epic in the product roadmap. */
 export interface RoadmapStory {
   identifier: string;
