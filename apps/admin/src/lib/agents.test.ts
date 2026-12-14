@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { AGENTS, buildTree, type Agent } from './agents';
+
+describe('buildTree', () => {
+  it('builds the Sophia-rooted hierarchy', () => {
+    const [root] = buildTree(AGENTS);
+
+    expect(root.agent.id).toBe('sophia');
+    expect(root.children.map(({ agent }) => agent.id)).toEqual([
+      'product-owner',
+      'oracle',
+      'qa',
+      'wiki',
+    ]);
+  });
+
+  it('nests delegated agents under Product Owner', () => {
+    const root = buildTree(AGENTS)[0];
+    const productOwner = root.children.find(({ agent }) => agent.id === 'product-owner');
+
+    expect(productOwner?.children.map(({ agent }) => agent.id)).toEqual([
+      'code-analyst',
+      'ux-designer',
+      'blog-writer',
+      'youtube-script',
+      'marketing',
+    ]);
+  });
+
+  it('treats missing parents as roots', () => {
+    const agents: Agent[] = [
+      { ...AGENTS[0], id: 'root', reportsTo: null },
+      { ...AGENTS[1], id: 'orphan', reportsTo: 'missing' },
+    ];
+
+    expect(buildTree(agents).map(({ agent }) => agent.id)).toEqual(['root', 'orphan']);
+  });
+
+  it('detaches cycles without hanging', () => {
+    const agents: Agent[] = [
+      { ...AGENTS[0], id: 'a', reportsTo: 'b' },
+      { ...AGENTS[1], id: 'b', reportsTo: 'a' },
+    ];
+
+    expect(buildTree(agents).map(({ agent }) => agent.id)).toEqual(['a', 'b']);
+  });
+
+  it('returns an empty forest for empty input', () => {
+    expect(buildTree([])).toEqual([]);
+  });
+});
+
+describe('AGENTS', () => {
+  it('contains complete agent metadata', () => {
+    for (const agent of AGENTS) {
+      expect(agent.id).not.toBe('');
+      expect(agent.name).not.toBe('');
+      expect(agent.role).not.toBe('');
+      expect(agent.responsibilities.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('contains valid service references', () => {
+    for (const agent of AGENTS) {
+      for (const service of agent.services) {
+        expect(service.name).not.toBe('');
+        expect(service.function).not.toBe('');
+      }
+    }
+  });
+});
