@@ -1110,3 +1110,50 @@ describe('moveItemBefore', () => {
     ]);
   });
 });
+
+describe('BacklogPage responsive classes', () => {
+  it('uses responsive columns for the board view', () => {
+    ctx.current = makeCtx({
+      backlog: [story('COM-1', 'Todo', 'A Todo story')],
+      view: 'board',
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    expect(container.querySelector('[class*="lg:grid-cols-2"]')).toBeTruthy();
+  });
+
+  it('gives the filter summary a touch-friendly target', () => {
+    ctx.current = makeCtx({ view: 'board' });
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    const summary = screen.getByText('Filters').closest('summary');
+    expect(summary).toBeTruthy();
+    expect(summary?.getAttribute('class')).toContain('min-h-11');
+  });
+
+  it('makes expanded story actions full-width on mobile', () => {
+    ctx.current = makeCtx({
+      backlog: [story('COM-1', 'Todo', 'A Todo story')],
+      expandedId: 'COM-1',
+    });
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    const action = screen.getByRole('button', { name: /Pick this now/ });
+    expect(action.className).toContain('sm:w-auto');
+  });
+});
