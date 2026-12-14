@@ -271,6 +271,7 @@ export const storySpecs: StorySpecs[] = [
     copilot_prompt:
       'Implement a small MSW-backed demo mode without changing production API clients.',
     blocked_by: [],
+    test_evidence: [],
     started_at: '2026-12-10T08:00:00Z',
     completed_at: null,
   },
@@ -280,6 +281,7 @@ export const storySpecs: StorySpecs[] = [
     test_notes: 'Exercise rotation against staging and verify delivery retries.',
     copilot_prompt: 'Audit the webhook credential rotation path and add safe rollback handling.',
     blocked_by: ['staging provider approval'],
+    test_evidence: [],
     started_at: null,
     completed_at: null,
   },
@@ -290,6 +292,7 @@ export const storySpecs: StorySpecs[] = [
     copilot_prompt:
       'Polish the portfolio empty state while preserving the existing visual language.',
     blocked_by: [],
+    test_evidence: [],
     started_at: '2026-12-06T08:00:00Z',
     completed_at: '2026-12-08T08:00:00Z',
   },

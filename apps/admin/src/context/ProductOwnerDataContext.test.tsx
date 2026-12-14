@@ -95,6 +95,7 @@ describe('ProductOwnerDataProvider', () => {
         test_notes: '',
         copilot_prompt: '',
         blocked_by: ['COM-0'],
+        test_evidence: [],
         started_at: null,
         completed_at: null,
       },

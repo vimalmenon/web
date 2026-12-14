@@ -706,6 +706,7 @@ export interface StorySpecs {
   test_notes: string;
   copilot_prompt: string;
   blocked_by: string[];
+  test_evidence: string[];
   started_at: string | null;
   completed_at: string | null;
 }
@@ -733,6 +734,7 @@ export async function setStorySpecs(
     test_notes: string;
     copilot_prompt: string;
     blocked_by: string[];
+    test_evidence: string[];
   }
 ): Promise<StorySpecs> {
   const resp = await fetch(`${SOPHIA_BASE}/po/story/${encodeURIComponent(identifier)}/specs`, {
