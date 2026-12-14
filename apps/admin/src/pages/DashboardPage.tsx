@@ -5,7 +5,6 @@ import {
   BookOpen,
   Bookmark,
   Braces,
-  Calendar,
   Cloud,
   FileText,
   Flame,
@@ -181,14 +180,6 @@ const apps: AppLink[] = [
     icon: Shield,
     category: 'Infra',
     tags: ['SSO'],
-  },
-  {
-    name: 'Plan (Leantime)',
-    url: 'https://plan.completeautomate.com',
-    description: 'Project management & planning',
-    icon: Calendar,
-    category: 'Tools',
-    tags: ['PM'],
   },
   {
     name: 'Documents (Paperless)',
