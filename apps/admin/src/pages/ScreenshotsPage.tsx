@@ -641,11 +641,8 @@ export default function ScreenshotsPage() {
                 Could not load screenshot.
               </p>
             ) : imageUrl ? (
-              <img
-                src={imageUrl}
-                alt="Screenshot"
-                className="max-h-[70vh] w-full rounded object-contain"
-              />
+              // prettier-ignore
+              <img src={imageUrl} alt="Screenshot" className="max-h-[70vh] w-full rounded object-contain" />
             ) : (
               <p className="p-4 text-sm text-muted">Loading…</p>
             )}
