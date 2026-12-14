@@ -333,6 +333,29 @@ export async function syncRoadmap(): Promise<Roadmap> {
   return (await resp.json()) as Roadmap;
 }
 
+export interface CoverageGapItem {
+  identifier: string;
+  title: string;
+  state?: string | null;
+  priority?: number | null;
+  url?: string | null;
+  detail?: string | null;
+}
+
+export interface CoverageGapsSummary {
+  orphans: number;
+  empty_epics: number;
+  epics_missing_ac: number;
+  total: number;
+}
+
+export interface CoverageGaps {
+  orphans: CoverageGapItem[];
+  empty_epics: CoverageGapItem[];
+  epics_missing_ac: CoverageGapItem[];
+  summary: CoverageGapsSummary;
+}
+
 export interface ReadinessChecklistItem {
   key: string;
   label: string;
@@ -369,6 +392,13 @@ export async function getReadiness(): Promise<Readiness> {
   const resp = await fetch(`${SOPHIA_BASE}/po/readiness`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Readiness failed: ${resp.status}`);
   return (await resp.json()) as Readiness;
+}
+
+/** Read epic coverage gaps (orphans, empty epics, epics missing AC) from /po/coverage-gaps. */
+export async function getCoverageGaps(): Promise<CoverageGaps> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/coverage-gaps`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Coverage gaps failed: ${resp.status}`);
+  return (await resp.json()) as CoverageGaps;
 }
 
 export interface BurndownPoint {

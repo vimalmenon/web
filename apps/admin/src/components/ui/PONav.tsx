@@ -1,4 +1,13 @@
-import { ClipboardList, GitBranch, LayoutGrid, ListChecks, Map, Target, Wand2 } from 'lucide-react';
+import {
+  ClipboardList,
+  GitBranch,
+  LayoutGrid,
+  ListChecks,
+  Map,
+  ScanSearch,
+  Target,
+  Wand2,
+} from 'lucide-react';
 import { TabLinks } from './Tabs';
 
 export function PONav() {
@@ -7,6 +16,7 @@ export function PONav() {
     { label: 'Create Story', to: '/product-owner/create', icon: Wand2 },
     { label: 'Backlog', to: '/product-owner/backlog', icon: ClipboardList },
     { label: 'Readiness', to: '/product-owner/readiness', icon: ListChecks },
+    { label: 'Coverage', to: '/product-owner/coverage', icon: ScanSearch },
     { label: 'Focus', to: '/product-owner/focus', icon: Target },
     { label: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
     { label: 'Traceability', to: '/product-owner/traceability', icon: GitBranch },
