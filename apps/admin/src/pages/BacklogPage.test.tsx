@@ -285,6 +285,22 @@ describe('BacklogPage filters', () => {
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
+  it('selects priority and view filters', () => {
+    const context = makeCtx();
+    ctx.current = context;
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Urgent' }));
+    expect(context.setPriorityFilter).toHaveBeenCalledWith(1);
+    expect(context.setPage).toHaveBeenCalledWith(0);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Grooming' }));
+    expect(context.setView).toHaveBeenCalledWith('grouped');
+    expect(context.setPage).toHaveBeenCalledWith(0);
+  });
+
   it('ready filter shows only Ready stories', () => {
     ctx.current = makeCtx({
       backlogFilter: 'ready',
@@ -727,6 +743,46 @@ describe('BacklogPage grouped epic header', () => {
 
     expect(screen.getAllByText(/Epic Five/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Total:/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('BacklogPage grooming gaps', () => {
+  it('flags grouped stories and summarizes active attention gaps', () => {
+    ctx.current = makeCtx({
+      view: 'grouped',
+      backlogFilter: 'all',
+      backlog: [
+        {
+          ...story('COM-GAP', 'Todo', 'Story with gaps'),
+          priority: null,
+          description: 'Investigate and fix the flaky login test',
+        },
+        {
+          ...story('COM-CLEAN', 'Todo', 'Story without gaps'),
+          priority: 2,
+          description: '## 2. Acceptance Criteria: yes',
+        },
+      ],
+    });
+
+    renderPage();
+
+    expect(screen.getAllByText('Missing priority').length).toBe(1);
+    expect(screen.getAllByText('Missing acceptance criteria').length).toBe(1);
+    expect(screen.getByText(/1 of 2/)).toBeTruthy();
+  });
+
+  it('flags gaps in list view', () => {
+    ctx.current = makeCtx({
+      view: 'list',
+      backlogFilter: 'all',
+      backlog: [{ ...todoStory('COM-LIST-GAP'), priority: null, description: '' }],
+    });
+
+    renderPage();
+
+    expect(screen.getByText('Missing priority')).toBeTruthy();
+    expect(screen.getByText('Missing acceptance criteria')).toBeTruthy();
   });
 });
 
