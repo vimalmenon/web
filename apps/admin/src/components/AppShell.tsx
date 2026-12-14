@@ -14,6 +14,7 @@ import {
   Gauge,
   History,
   Home,
+  LayoutGrid,
   LineChart,
   LogOut,
   Mail,
@@ -44,6 +45,7 @@ function buildNav(teamName: string): (NavLink | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
     { text: teamName, to: '/agents', icon: Users },
+    { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
     {
       text: 'Agent tools',

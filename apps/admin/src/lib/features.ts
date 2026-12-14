@@ -1,0 +1,50 @@
+import { API_BASE, apiHeaders } from './helios';
+
+export type FeatureStatus = 'live' | 'beta' | 'planned' | 'deprecated';
+
+export interface FeatureCatalogEntry {
+  key: string;
+  name: string;
+  description: string;
+  status: string;
+  owning_agent: string;
+  canonical_feature_key: string | null;
+  aliases: string[];
+  docs_slug: string | null;
+  docs_title: string | null;
+  routes: string[];
+  api_endpoints: string[];
+  done: number;
+  total: number;
+  last_updated: string | null;
+  source: string;
+}
+
+export const FEATURE_STATUSES = ['live', 'beta', 'planned', 'deprecated'] as const;
+
+export function statusTone(status: string): 'success' | 'info' | 'warning' | 'neutral' {
+  switch (status) {
+    case 'live':
+      return 'success';
+    case 'beta':
+      return 'info';
+    case 'planned':
+      return 'warning';
+    default:
+      return 'neutral';
+  }
+}
+
+export async function getFeatures(): Promise<FeatureCatalogEntry[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/features`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Features request failed: ${resp.status}`);
+  return ((await resp.json()) as { items: FeatureCatalogEntry[] }).items;
+}
+
+export async function getFeature(key: string): Promise<FeatureCatalogEntry> {
+  const resp = await fetch(`${API_BASE}/api/v1/features/${encodeURIComponent(key)}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Feature fetch failed: ${resp.status}`);
+  return (await resp.json()) as FeatureCatalogEntry;
+}
