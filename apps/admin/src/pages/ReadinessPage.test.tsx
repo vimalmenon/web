@@ -419,3 +419,74 @@ describe('ReadinessPage', () => {
     expect(await screen.findByRole('heading', { name: /Backlog \(2\)/ })).toBeTruthy();
   });
 });
+
+describe('ReadinessPage responsive classes', () => {
+  const readyStory = {
+    identifier: 'US-2',
+    title: 'Ready story',
+    state: 'Ready',
+    priority: 1,
+    missing_sections: [],
+    parent: null,
+    epic_linked: true,
+    ready: true,
+    url: null,
+  };
+
+  it('uses responsive summary cards and workflow columns', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [readyStory],
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <ReadinessPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('button', { name: 'Start working' });
+
+    const summaryCards = container.querySelector('[class*="sm:grid-cols-3"]');
+    expect(summaryCards).toBeTruthy();
+    expect(summaryCards?.getAttribute('class')).toContain('grid-cols-1');
+
+    const columns = container.querySelector('[class*="lg:grid-cols-2"]');
+    expect(columns).toBeTruthy();
+    expect(columns?.getAttribute('class')).toContain('xl:grid-cols-4');
+  });
+
+  it('gives move controls touch-friendly dimensions', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [readyStory],
+    });
+
+    render(
+      <MemoryRouter>
+        <ReadinessPage />
+      </MemoryRouter>
+    );
+
+    const moveControl = await screen.findByRole('button', { name: 'Start working' });
+    expect(moveControl.className).toContain('min-h-11');
+    expect(moveControl.className).toContain('min-w-11');
+  });
+
+  it('keeps the root wrapper full-width', async () => {
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { total: 1, ready: 1, needs_work: 0 },
+      stories: [readyStory],
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <ReadinessPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('button', { name: 'Start working' });
+
+    expect(container.querySelector('[class*="max-w-full"]')).toBeTruthy();
+  });
+});
