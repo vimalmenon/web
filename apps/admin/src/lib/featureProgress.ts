@@ -16,3 +16,20 @@ export function toFeatureProgress(items: StoryFeatureRollupItem[]): FeatureProgr
     pct: pctOf(done, total),
   }));
 }
+
+export function isRollupStale(
+  computedAt: string | undefined,
+  staleAfterMinutes: number | undefined,
+  now: number = Date.now()
+): boolean {
+  if (
+    !computedAt ||
+    Number.isNaN(Date.parse(computedAt)) ||
+    !staleAfterMinutes ||
+    staleAfterMinutes <= 0
+  ) {
+    return false;
+  }
+
+  return now - Date.parse(computedAt) > staleAfterMinutes * 60_000;
+}
