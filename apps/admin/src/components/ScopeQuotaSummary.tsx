@@ -1,0 +1,78 @@
+import { Badge, Skeleton } from './ui';
+import type { ScopeAllocations, ScopeQuotaResponse } from '../lib/oracle';
+import { buildQuotaSummary, formatPct } from '../lib/scopeQuota';
+
+interface ScopeQuotaSummaryProps {
+  allocations: ScopeAllocations;
+  quota: ScopeQuotaResponse | null;
+  loading?: boolean;
+  labels?: Record<string, string>;
+}
+
+function storyCount(count: number): string {
+  return `${count} ${count === 1 ? 'story' : 'stories'}`;
+}
+
+export default function ScopeQuotaSummary({
+  allocations,
+  quota,
+  loading = false,
+  labels,
+}: ScopeQuotaSummaryProps) {
+  if (loading) {
+    return (
+      <section className="mt-5 min-w-0" aria-labelledby="allocation-quota-heading">
+        <h4 id="allocation-quota-heading" className="break-words text-sm font-semibold">
+          Allocation quota
+        </h4>
+        <div className="mt-3">
+          <Skeleton rows={2} />
+        </div>
+      </section>
+    );
+  }
+
+  if (quota === null) {
+    return (
+      <section className="mt-5 min-w-0" aria-labelledby="allocation-quota-heading">
+        <h4 id="allocation-quota-heading" className="break-words text-sm font-semibold">
+          Allocation quota
+        </h4>
+        <p className="mt-2 break-words text-sm text-muted">
+          Actual allocation share is unavailable right now.
+        </p>
+      </section>
+    );
+  }
+
+  const summary = buildQuotaSummary(allocations, quota, labels);
+  return (
+    <section className="mt-5 min-w-0" aria-labelledby="allocation-quota-heading">
+      <h4 id="allocation-quota-heading" className="break-words text-sm font-semibold">
+        Allocation quota (last {summary.windowDays} days)
+      </h4>
+      <ul className="mt-3 space-y-2">
+        {summary.lines.map((line) => (
+          <li key={line.name} className="flex flex-wrap items-center gap-2 break-words text-sm">
+            <span className="break-words font-medium">{line.label}</span>
+            <span className="break-words text-muted">
+              Target {formatPct(line.targetPct)} · Actual {formatPct(line.actualPct)} ·{' '}
+              {storyCount(line.actualCount)}
+            </span>
+            <Badge tone={line.status === 'on-target' ? 'success' : 'warning'}>
+              {line.statusLabel}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+      {summary.untaggedCount > 0 && (
+        <p className="mt-3 break-words text-sm text-muted">
+          Untagged {formatPct(summary.untaggedPct)} ({storyCount(summary.untaggedCount)})
+        </p>
+      )}
+      <p className="mt-2 break-words text-xs text-muted">
+        Based on {summary.totalStories} open stories in the last {summary.windowDays} days.
+      </p>
+    </section>
+  );
+}

@@ -5,6 +5,7 @@ import OraclePage from './OraclePage';
 import {
   activateProfile,
   cloneProfile,
+  getScopeQuota,
   getKnowledge,
   getOracleFocus,
   listGuidelines,
@@ -25,6 +26,7 @@ vi.mock('../lib/oracle', () => ({
   getGapReport: vi.fn(),
   getKnowledge: vi.fn(),
   getOracleFocus: vi.fn(),
+  getScopeQuota: vi.fn(),
   listGuidelines: vi.fn(),
   listProfiles: vi.fn(),
   listProposals: vi.fn(),
@@ -82,6 +84,40 @@ const listProfilesDefault = {
   allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
 };
 
+const quotaDefault = {
+  window_days: 30,
+  tolerance_pct: 10,
+  total_stories: 10,
+  profiles: [
+    {
+      name: 'admin',
+      target_pct: 20,
+      actual_pct: 31,
+      actual_count: 3,
+      delta_pct: 11,
+      on_target: false,
+    },
+    {
+      name: 'vimalmenon',
+      target_pct: 30,
+      actual_pct: 20,
+      actual_count: 2,
+      delta_pct: -10,
+      on_target: false,
+    },
+    {
+      name: 'completeautomate',
+      target_pct: 50,
+      actual_pct: 50,
+      actual_count: 5,
+      delta_pct: 0,
+      on_target: true,
+    },
+  ],
+  untagged_count: 1,
+  untagged_pct: 10,
+};
+
 afterEach(cleanup);
 
 beforeEach(() => {
@@ -98,6 +134,7 @@ beforeEach(() => {
   vi.mocked(listQuestions).mockResolvedValue([]);
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
   vi.mocked(listProfiles).mockResolvedValue(listProfilesDefault);
+  vi.mocked(getScopeQuota).mockResolvedValue(quotaDefault);
 });
 
 describe('OraclePage scope profile switcher', () => {
@@ -118,6 +155,37 @@ describe('OraclePage scope profile switcher', () => {
       screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
     ).not.toBe('true');
     expect(screen.getAllByText('Active').length).toBe(1);
+  });
+
+  it('renders allocation targets, actuals, and status flags', async () => {
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    expect(await screen.findByText('Allocation quota (last 30 days)')).toBeTruthy();
+    expect(screen.getByText('Target 20% · Actual 31% · 3 stories')).toBeTruthy();
+    expect(screen.getByText('Target 30% · Actual 20% · 2 stories')).toBeTruthy();
+    expect(screen.getByText('Target 50% · Actual 50% · 5 stories')).toBeTruthy();
+    expect(screen.getAllByText('Off target')).toHaveLength(1);
+    expect(screen.getAllByText('On target')).toHaveLength(2);
+    expect(screen.getByText('Untagged 10% (1 story)')).toBeTruthy();
+  });
+
+  it('keeps the profile switcher when quota loading fails', async () => {
+    vi.mocked(getScopeQuota).mockRejectedValue(new Error('quota unavailable'));
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
+    expect(screen.getByText('Actual allocation share is unavailable right now.')).toBeTruthy();
   });
 
   it('activating a different profile refreshes the active indicator', async () => {

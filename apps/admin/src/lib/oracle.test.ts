@@ -11,6 +11,7 @@ import {
   cloneProfile,
   createProfile,
   deleteFocusArea,
+  getScopeQuota,
   listProfiles,
   ScopePayloadError,
   updateAllocations,
@@ -167,6 +168,34 @@ describe('Oracle scope profile client', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(listProfiles()).rejects.toThrow('502');
+  });
+
+  it('getScopeQuota GETs the quota response', async () => {
+    const response = {
+      window_days: 30,
+      tolerance_pct: 10,
+      total_stories: 10,
+      profiles: [],
+      untagged_count: 0,
+      untagged_pct: 0,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getScopeQuota()).resolves.toEqual(response);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/quota'
+    );
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
+  });
+
+  it('getScopeQuota throws on a non-ok response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 502 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getScopeQuota()).rejects.toThrow('Failed to load allocation quota: 502');
   });
 
   it('activateProfile throws on a non-ok response', async () => {
