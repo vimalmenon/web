@@ -18,6 +18,7 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  Skeleton,
   Tabs,
   type Tone,
 } from '../components/ui';
@@ -27,6 +28,7 @@ import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import { createStory } from '../lib/helios';
 import {
+  activateProfile,
   answerQuestion,
   approveProposal,
   askQuestion,
@@ -37,6 +39,7 @@ import {
   getKnowledge,
   getOracleFocus,
   listGuidelines,
+  listProfiles,
   listProposals,
   listQuestions,
   proposeImprovements,
@@ -54,6 +57,7 @@ import type {
   OracleKnowledge,
   OracleQuestion,
   Proposal,
+  ScopeProfile,
 } from '../lib/oracle';
 
 const inputClass =
@@ -105,6 +109,45 @@ export default function OraclePage() {
   const refresh = async () => {
     setGuidelines(await listGuidelines());
   };
+
+  const [profiles, setProfiles] = useState<ScopeProfile[]>([]);
+  const [activeProfile, setActiveProfile] = useState('');
+  const [profilesLoading, setProfilesLoading] = useState(true);
+  const [profileError, setProfileError] = useState('');
+  const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
+
+  const loadProfiles = async () => {
+    setProfilesLoading(true);
+    setProfileError('');
+    try {
+      const data = await listProfiles();
+      setProfiles(data.items);
+      setActiveProfile(data.active_profile);
+    } catch {
+      setProfileError('Could not load scope profiles.');
+    } finally {
+      setProfilesLoading(false);
+    }
+  };
+
+  const switchProfile = async (name: string) => {
+    if (activatingProfile !== null) return;
+    setActivatingProfile(name);
+    setProfileError('');
+    try {
+      await activateProfile(name);
+      await loadProfiles();
+    } catch {
+      setProfileError('Could not activate the scope profile.');
+    } finally {
+      setActivatingProfile(null);
+    }
+  };
+
+  useEffect(() => {
+    void loadProfiles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     void Promise.all([
@@ -923,6 +966,71 @@ export default function OraclePage() {
         )}
         {activeTab === 'scope' && (
           <>
+            <Card as="section">
+              <div className="flex items-center gap-2">
+                <Scale aria-hidden className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Scope profiles</h3>
+              </div>
+              <p className="mt-2 text-sm text-muted">
+                Choose which scope profile is active for Oracle answers.
+              </p>
+              {profilesLoading ? (
+                <div className="mt-4">
+                  <Skeleton rows={3} />
+                </div>
+              ) : profileError && profiles.length === 0 ? (
+                <div className="mt-4">
+                  <ErrorNote>{profileError}</ErrorNote>
+                </div>
+              ) : profiles.length === 0 ? (
+                <div className="mt-4">
+                  <EmptyNote>No scope profiles yet.</EmptyNote>
+                </div>
+              ) : (
+                <>
+                  <div
+                    className="mt-4 flex flex-col gap-2"
+                    role="group"
+                    aria-label="Scope profiles"
+                  >
+                    {profiles.map((profile) => {
+                      const active = profile.name === activeProfile;
+                      const switching = activatingProfile === profile.name;
+                      return (
+                        <div
+                          key={profile.name}
+                          className={`flex min-w-0 flex-wrap items-center rounded-lg border bg-surface ${
+                            active ? 'border-primary' : 'border-border'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            aria-current={active ? 'true' : undefined}
+                            disabled={activatingProfile !== null}
+                            onClick={() => void switchProfile(profile.name)}
+                            className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {profile.label || profile.name}
+                          </button>
+                          {switching ? (
+                            <Badge className="ml-3 mr-2 shrink-0">Switching…</Badge>
+                          ) : active ? (
+                            <Badge tone="success" className="ml-3 mr-2 shrink-0">
+                              Active
+                            </Badge>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {profileError && (
+                    <div className="mt-3">
+                      <ErrorNote>{profileError}</ErrorNote>
+                    </div>
+                  )}
+                </>
+              )}
+            </Card>
             <OracleScopeEditor />
             <ScopeSandbox />
             <ScopeChangeFeed />
