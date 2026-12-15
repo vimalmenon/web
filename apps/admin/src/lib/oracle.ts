@@ -597,6 +597,24 @@ export interface ScopeProfileListResponse {
   allocations: ScopeAllocations;
 }
 
+export interface ScopeQuotaProfile {
+  name: string;
+  target_pct: number;
+  actual_pct: number;
+  actual_count: number;
+  delta_pct: number;
+  on_target: boolean;
+}
+
+export interface ScopeQuotaResponse {
+  window_days: number;
+  tolerance_pct: number;
+  total_stories: number;
+  profiles: ScopeQuotaProfile[];
+  untagged_count: number;
+  untagged_pct: number;
+}
+
 export interface ScopeProfileActivateResponse {
   active_profile: string;
   scope_version: number;
@@ -609,6 +627,15 @@ export async function listProfiles(): Promise<ScopeProfileListResponse> {
   });
   if (!resp.ok) throw new Error(`Failed to load scope profiles: ${resp.status}`);
   return (await resp.json()) as ScopeProfileListResponse;
+}
+
+export async function getScopeQuota(): Promise<ScopeQuotaResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles/quota`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load allocation quota: ${resp.status}`);
+  return (await resp.json()) as ScopeQuotaResponse;
 }
 
 export async function activateProfile(name: string): Promise<ScopeProfileActivateResponse> {

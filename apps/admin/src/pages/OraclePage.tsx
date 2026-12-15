@@ -30,6 +30,7 @@ import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
+import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
 import { createStory } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -43,6 +44,7 @@ import {
   getGapReport,
   getKnowledge,
   getOracleFocus,
+  getScopeQuota,
   listGuidelines,
   listProfiles,
   listProposals,
@@ -64,6 +66,7 @@ import type {
   Proposal,
   ScopeAllocations,
   ScopeProfile,
+  ScopeQuotaResponse,
 } from '../lib/oracle';
 
 const inputClass =
@@ -130,10 +133,17 @@ export default function OraclePage() {
     vimalmenon: 30,
     completeautomate: 50,
   });
+  const [quota, setQuota] = useState<ScopeQuotaResponse | null>(null);
+  const [quotaLoading, setQuotaLoading] = useState(true);
 
   const loadProfiles = async () => {
     setProfilesLoading(true);
     setProfileError('');
+    setQuotaLoading(true);
+    void getScopeQuota()
+      .then((data) => setQuota(data))
+      .catch(() => setQuota(null))
+      .finally(() => setQuotaLoading(false));
     try {
       const data = await listProfiles();
       setProfiles(data.items);
@@ -1068,6 +1078,12 @@ export default function OraclePage() {
                       );
                     })}
                   </div>
+                  <ScopeQuotaSummary
+                    allocations={allocations}
+                    quota={quota}
+                    loading={quotaLoading}
+                    labels={Object.fromEntries(profiles.map((p) => [p.name, p.label || p.name]))}
+                  />
                   <ScopeAllocationEditor
                     allocations={allocations}
                     isAdmin={isAdmin}
