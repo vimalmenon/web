@@ -23,6 +23,7 @@ import {
   type Tone,
 } from '../components/ui';
 import FocusManagement from '../components/FocusManagement';
+import OracleParametersSection from '../components/OracleParametersSection';
 import OracleScopeEditor from '../components/OracleScopeEditor';
 import ScopeProfileCloneDialog from '../components/ScopeProfileCloneDialog';
 import ScopeActivationApproval from '../components/ScopeActivationApproval';
@@ -1200,6 +1201,7 @@ export default function OraclePage() {
               />
             )}
             <OracleScopeEditor />
+            <OracleParametersSection />
             <ScopeSandbox />
             <ScopeChangeFeed />
           </>

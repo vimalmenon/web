@@ -865,3 +865,56 @@ export async function cloneProfile(
   }
   return (await resp.json()) as ScopeProfile;
 }
+
+export interface OracleParameter {
+  key: string;
+  label: string;
+  value: string;
+  description: string;
+  kind: string;
+  read_only: boolean;
+  updated_at: string | null;
+  updated_by: string;
+}
+
+export interface OracleParameterVersion {
+  version: number;
+  label: string;
+  value: string;
+  description: string;
+  kind: string;
+  updated_at: string | null;
+  updated_by: string;
+  is_current: boolean;
+}
+
+export const RISK_APPETITE_VALUES = ['conservative', 'balanced', 'aggressive'] as const;
+
+export async function getOracleParameters(): Promise<OracleParameter[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/parameters`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load Oracle parameters: ${resp.status}`);
+  const data = (await resp.json()) as { items: OracleParameter[] };
+  return data.items;
+}
+
+export async function updateOracleParameter(key: string, value: string): Promise<OracleParameter> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/parameters/${encodeURIComponent(key)}`, {
+    method: 'PUT',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ value }),
+  });
+  if (!resp.ok) throw new Error(`Failed to update Oracle parameter: ${resp.status}`);
+  return (await resp.json()) as OracleParameter;
+}
+
+export async function getOracleParameterVersions(key: string): Promise<OracleParameterVersion[]> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/parameters/${encodeURIComponent(key)}/versions`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Failed to load Oracle parameter history: ${resp.status}`);
+  const data = (await resp.json()) as { items: OracleParameterVersion[] };
+  return data.items;
+}
