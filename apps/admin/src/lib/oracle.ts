@@ -583,6 +583,10 @@ export interface ScopeProfile {
   out_of_scope: string[];
   created_at: string | null;
   updated_at: string | null;
+  last_applied_at?: string | null;
+  last_applied_by?: string | null;
+  oracle_query_count?: number;
+  po_pick_count?: number;
 }
 
 export interface ScopeProfileTimelineEvent {
