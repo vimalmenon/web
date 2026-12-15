@@ -909,6 +909,19 @@ export async function updateOracleParameter(key: string, value: string): Promise
   return (await resp.json()) as OracleParameter;
 }
 
+export async function rollbackParameter(key: string, version: number): Promise<OracleParameter> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/parameters/${encodeURIComponent(key)}/rollback`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+      body: JSON.stringify({ version }),
+    }
+  );
+  if (!resp.ok) throw new Error(`Failed to rollback Oracle parameter: ${resp.status}`);
+  return (await resp.json()) as OracleParameter;
+}
+
 export async function getOracleParameterVersions(key: string): Promise<OracleParameterVersion[]> {
   const resp = await fetch(
     `${API_BASE}/api/v1/oracle/parameters/${encodeURIComponent(key)}/versions`,
