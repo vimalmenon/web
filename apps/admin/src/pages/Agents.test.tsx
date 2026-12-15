@@ -1,8 +1,18 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENT_TOOLS } from '../nav/hubs';
+
+vi.mock('../lib/helios', async (importOriginal) => ({
+  ...(await importOriginal()),
+  listItems: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock('../lib/workflowSteps', async (importOriginal) => ({
+  ...(await importOriginal()),
+  listWorkflowSteps: vi.fn().mockResolvedValue([]),
+}));
 
 afterEach(cleanup);
 
@@ -50,6 +60,8 @@ describe('Agents', () => {
 
     expect(screen.getByRole('tab', { name: 'Directory' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Org chart' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Blog Writer' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'YouTube Script' })).toBeTruthy();
   });
 
   it('renders the directory and tool cards by default', () => {
@@ -80,6 +92,30 @@ describe('Agents', () => {
     expect(screen.queryByText('Tools')).toBeNull();
   });
 
+  it('switches to the blog writer view', () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Blog Writer' }));
+
+    expect(screen.getByText('New blog post — start as an idea')).toBeTruthy();
+  });
+
+  it('switches to the YouTube Script view', () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'YouTube Script' }));
+
+    expect(screen.getByText('New YouTube script — start as an idea')).toBeTruthy();
+  });
+
   it('redirects the old org chart route to the org chart tab', () => {
     render(
       <MemoryRouter initialEntries={['/agents/org-chart']}>
@@ -94,5 +130,34 @@ describe('Agents', () => {
     );
 
     expect(screen.getByText('5 services')).toBeTruthy();
+  });
+
+  it('redirects the old blog writer route to the blog writer tab', () => {
+    render(
+      <MemoryRouter initialEntries={['/blog-writer']}>
+        <Routes>
+          <Route path="/blog-writer" element={<Navigate to="/agents?tab=blog-writer" replace />} />
+          <Route path="/agents" element={<Agents />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('New blog post — start as an idea')).toBeTruthy();
+  });
+
+  it('redirects the old YouTube Script route to the YouTube Script tab', () => {
+    render(
+      <MemoryRouter initialEntries={['/youtube-script']}>
+        <Routes>
+          <Route
+            path="/youtube-script"
+            element={<Navigate to="/agents?tab=youtube-script" replace />}
+          />
+          <Route path="/agents" element={<Agents />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('New YouTube script — start as an idea')).toBeTruthy();
   });
 });

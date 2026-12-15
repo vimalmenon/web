@@ -1,17 +1,33 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
 import { Badge, Card, EmptyNote, PageHeader, Tabs } from '../components/ui';
 import { AGENTS, buildTree } from '../lib/agents';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
+import BlogWriterPage from './BlogWriterPage';
+import ScriptWriterPage from './ScriptWriterPage';
+
+type TabValue = 'directory' | 'org-chart' | 'blog-writer' | 'youtube-script';
+
+function parseTab(value: string | null): TabValue {
+  return value === 'directory' ||
+    value === 'org-chart' ||
+    value === 'blog-writer' ||
+    value === 'youtube-script'
+    ? value
+    : 'directory';
+}
 
 export default function Agents() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<'directory' | 'org-chart'>(
-    searchParams.get('tab') === 'org-chart' ? 'org-chart' : 'directory'
-  );
+  const [tab, setTab] = useState<TabValue>(() => parseTab(searchParams.get('tab')));
+
+  useEffect(() => {
+    setTab(parseTab(searchParams.get('tab')));
+  }, [searchParams]);
+
   const agents = AGENTS.map((agent) => ({ ...agent, to: AGENT_ROUTES[agent.id] })).filter(
     (agent) => agent.to
   );
@@ -20,9 +36,9 @@ export default function Agents() {
     () => new Set(AGENTS.flatMap((agent) => agent.services.map((service) => service.name))).size,
     []
   );
-  const changeTab = (nextTab: 'directory' | 'org-chart') => {
+  const changeTab = (nextTab: TabValue) => {
     setTab(nextTab);
-    setSearchParams(nextTab === 'org-chart' ? { tab: 'org-chart' } : {}, { replace: true });
+    setSearchParams(nextTab === 'directory' ? {} : { tab: nextTab }, { replace: true });
   };
   const toggle = (id: string) => setExpandedId((cur) => (cur === id ? null : id));
 
@@ -32,7 +48,7 @@ export default function Agents() {
         title="AI Team"
         description="The autonomous agents that design, build, document, and market the platform."
       />
-      <Tabs<'directory' | 'org-chart'>
+      <Tabs<TabValue>
         aria-label="AI Team views"
         value={tab}
         onValueChange={changeTab}
@@ -40,10 +56,16 @@ export default function Agents() {
         options={[
           { value: 'directory', label: 'Directory' },
           { value: 'org-chart', label: 'Org chart' },
+          { value: 'blog-writer', label: 'Blog Writer' },
+          { value: 'youtube-script', label: 'YouTube Script' },
         ]}
       />
       <div className="mt-4">
-        {tab === 'directory' ? (
+        {tab === 'blog-writer' ? (
+          <BlogWriterPage />
+        ) : tab === 'youtube-script' ? (
+          <ScriptWriterPage />
+        ) : tab === 'directory' ? (
           <>
             <div className="flex items-center gap-2">
               <Users aria-hidden className="h-5 w-5 text-primary" />
