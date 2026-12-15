@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
   Bell,
+  CalendarClock,
   Gauge,
   History,
   Home,
@@ -33,6 +34,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
         { text: 'Activity', to: '/activity', icon: Activity },
         { text: 'Metrics', to: '/metrics', icon: LineChart },
         { text: 'Alerts', to: '/alerts', icon: Bell },
+        { text: 'Schedules', to: '/schedules', icon: CalendarClock },
       ],
     },
   ];
