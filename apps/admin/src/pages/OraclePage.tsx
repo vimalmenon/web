@@ -78,6 +78,8 @@ import type {
 const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
 
+const STALE_DAYS = 30;
+
 const severityTone: Record<string, Tone> = {
   high: 'danger',
   medium: 'warning',
@@ -1115,6 +1117,13 @@ export default function OraclePage() {
                       const active = profile.name === activeProfile;
                       const switching = activatingProfile === profile.name;
                       const drifted = driftedProfiles.has(profile.name);
+                      const qCount = profile.oracle_query_count ?? 0;
+                      const pCount = profile.po_pick_count ?? 0;
+                      const neverUsed = !profile.last_applied_at && qCount === 0 && pCount === 0;
+                      const stale =
+                        !!profile.last_applied_at &&
+                        Date.now() - new Date(profile.last_applied_at).getTime() >
+                          STALE_DAYS * 24 * 60 * 60 * 1000;
                       return (
                         <div
                           key={profile.name}
@@ -1171,11 +1180,37 @@ export default function OraclePage() {
                               Active
                             </Badge>
                           ) : null}
+                          {stale ? (
+                            <Badge tone="warning" className="ml-3 mr-2 shrink-0">
+                              Stale
+                            </Badge>
+                          ) : null}
                           {drifted ? (
                             <Badge tone="warning" className="ml-3 mr-2 shrink-0">
                               Scope drift
                             </Badge>
                           ) : null}
+                          <div className="basis-full px-3 pb-2 text-xs text-muted">
+                            {neverUsed ? (
+                              <span>Never used</span>
+                            ) : (
+                              <>
+                                <span>
+                                  {qCount} Oracle queries · {pCount} PO picks
+                                </span>
+                                {profile.last_applied_at ? (
+                                  <span>
+                                    {' '}
+                                    · Applied{' '}
+                                    {new Date(profile.last_applied_at).toLocaleDateString()}
+                                    {profile.last_applied_by
+                                      ? ` by ${profile.last_applied_by}`
+                                      : ''}
+                                  </span>
+                                ) : null}
+                              </>
+                            )}
+                          </div>
                         </div>
                       );
                     })}

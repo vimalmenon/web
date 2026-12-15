@@ -575,4 +575,61 @@ describe('OraclePage scope profile switcher', () => {
     fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
     expect(screen.queryByText('Change history — Admin')).toBeNull();
   });
+
+  it('renders scope profile usage telemetry', async () => {
+    vi.mocked(listProfiles).mockResolvedValue({
+      items: [
+        {
+          name: 'admin',
+          label: 'Admin',
+          scope_text: '',
+          in_scope: [],
+          out_of_scope: [],
+          created_at: null,
+          updated_at: null,
+          oracle_query_count: 3,
+          po_pick_count: 1,
+          last_applied_at: '2026-12-15T10:00:00.000Z',
+          last_applied_by: 'vimal',
+        },
+        {
+          name: 'fresh',
+          label: 'Fresh',
+          scope_text: '',
+          in_scope: [],
+          out_of_scope: [],
+          created_at: null,
+          updated_at: null,
+        },
+        {
+          name: 'legacy',
+          label: 'Legacy',
+          scope_text: '',
+          in_scope: [],
+          out_of_scope: [],
+          created_at: null,
+          updated_at: null,
+          last_applied_at: '2020-01-01T00:00:00.000Z',
+          oracle_query_count: 1,
+          po_pick_count: 0,
+        },
+      ],
+      active_profile: 'admin',
+      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+    });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    expect(screen.getAllByText(/3 Oracle queries/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/PO picks/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/by vimal/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Never used/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Stale').length).toBeGreaterThan(0);
+  });
 });
