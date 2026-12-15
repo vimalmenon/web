@@ -171,6 +171,8 @@ export function ClearableInput({
   className = '',
   wrapperClassName = '',
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   onKeyDown,
   disabled,
 }: {
@@ -180,6 +182,8 @@ export function ClearableInput({
   className?: string;
   wrapperClassName?: string;
   'aria-label'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   disabled?: boolean;
 }) {
@@ -192,6 +196,8 @@ export function ClearableInput({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
         disabled={disabled}
         className={`min-h-11 w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
       />

@@ -35,6 +35,7 @@ import LogExplorerPage from './pages/LogExplorerPage';
 import UserActivityPage from './pages/UserActivityPage';
 import MetricsDashboardPage from './pages/MetricsDashboardPage';
 import AlertsPage from './pages/AlertsPage';
+import SchedulesPage from './pages/SchedulesPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import QAPage from './pages/QAPage';
@@ -105,6 +106,7 @@ function AuthenticatedApp() {
         <Route path="/activity" element={<UserActivityPage />} />
         <Route path="/metrics" element={<MetricsDashboardPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
+        <Route path="/schedules" element={<SchedulesPage />} />
         <Route path="/screenshots" element={<ScreenshotsPage />} />
         <Route path="/oracle" element={<OraclePage />} />
         <Route path="/qa" element={<QAPage />} />
