@@ -124,8 +124,13 @@ export const AGENT_TOOLS: readonly {
   { id: 'ux-designer', text: 'UX Designer', to: '/screenshots', icon: PenTool },
   { id: 'qa', text: 'Q&A', to: '/qa', icon: MessageCircle },
   { id: 'wiki', text: 'Wiki', to: '/wiki', icon: BookOpen },
-  { id: 'blog-writer', text: 'Blog Writer', to: '/blog-writer', icon: FileText },
-  { id: 'youtube-script', text: 'YouTube Script', to: '/youtube-script', icon: Clapperboard },
+  { id: 'blog-writer', text: 'Blog Writer', to: '/agents?tab=blog-writer', icon: FileText },
+  {
+    id: 'youtube-script',
+    text: 'YouTube Script',
+    to: '/agents?tab=youtube-script',
+    icon: Clapperboard,
+  },
   { id: 'marketing', text: 'Marketing', to: '/leads', icon: Target },
 ];
 

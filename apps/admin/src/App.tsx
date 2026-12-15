@@ -27,8 +27,6 @@ import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
 import CoverageGapsPage from './pages/CoverageGapsPage';
 import ProductOwnerFocusPage from './pages/ProductOwnerFocusPage';
-import ScriptWriterPage from './pages/ScriptWriterPage';
-import BlogWriterPage from './pages/BlogWriterPage';
 import AnomaliesPage from './pages/AnomaliesPage';
 import ReleaseNotesPage from './pages/ReleaseNotesPage';
 import LogExplorerPage from './pages/LogExplorerPage';
@@ -100,8 +98,11 @@ function AuthenticatedApp() {
         <Route path="/product-owner/readiness" element={<ReadinessPage />} />
         <Route path="/product-owner/coverage" element={<CoverageGapsPage />} />
         <Route path="/product-owner/focus" element={<ProductOwnerFocusPage />} />
-        <Route path="/youtube-script" element={<ScriptWriterPage />} />
-        <Route path="/blog-writer" element={<BlogWriterPage />} />
+        <Route
+          path="/youtube-script"
+          element={<Navigate to="/agents?tab=youtube-script" replace />}
+        />
+        <Route path="/blog-writer" element={<Navigate to="/agents?tab=blog-writer" replace />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/logs" element={<LogExplorerPage />} />
