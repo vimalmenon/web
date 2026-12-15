@@ -9,8 +9,12 @@ import {
   activateProfile,
   clearActiveFocus,
   cloneProfile,
+  createProfile,
   deleteFocusArea,
   listProfiles,
+  ScopePayloadError,
+  updateAllocations,
+  updateProfile,
 } from './oracle';
 
 describe('Oracle focus area actions', () => {
@@ -213,5 +217,152 @@ describe('Oracle scope profile client', () => {
     await expect(cloneProfile('admin', { name: 'admin-copy' })).rejects.toThrow(
       'profile admin-copy already exists'
     );
+  });
+});
+
+describe('Scope profile schema validation errors (COM-949)', () => {
+  const PROFILE = {
+    name: 'work',
+    label: 'Work',
+    scope_text: 'Work scope',
+    in_scope: ['platform'],
+    out_of_scope: ['finance'],
+    created_at: null,
+    updated_at: '2026-01-01T00:00:00Z',
+  };
+
+  const validationDetail = {
+    message: 'profile name must start with a lowercase letter or digit',
+    field: 'name',
+    schema_version: 1,
+    errors: [
+      {
+        field: 'name',
+        code: 'invalid_value',
+        message: 'profile name must start with a lowercase letter or digit',
+      },
+      {
+        field: 'out_of_scope',
+        code: 'cross_field',
+        message: "out_of_scope entry 'platform' also appears in in_scope",
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('createProfile POSTs the payload to the profiles collection', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(PROFILE), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await createProfile({ name: 'work', scope_text: 'Work scope' });
+
+    expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/api/v1/oracle/scope/profiles');
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(request.method).toBe('POST');
+    expect(JSON.parse(String(request.body))).toEqual({
+      name: 'work',
+      scope_text: 'Work scope',
+    });
+    expect(result).toEqual(PROFILE);
+  });
+
+  it('createProfile throws a ScopePayloadError carrying field errors on a 422', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ detail: validationDetail }), { status: 422 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const error = await createProfile({ name: 'Bad Name' }).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(ScopePayloadError);
+    const payloadError = error as ScopePayloadError;
+    expect(payloadError.message).toBe(validationDetail.message);
+    expect(payloadError.field).toBe('name');
+    expect(payloadError.schemaVersion).toBe(1);
+    expect(payloadError.errors).toEqual(validationDetail.errors);
+  });
+
+  it('updateProfile PUTs to the encoded profile name', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(PROFILE), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await updateProfile('work copy', { label: 'Work' });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/work%20copy'
+    );
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(request.method).toBe('PUT');
+    expect(JSON.parse(String(request.body))).toEqual({ label: 'Work' });
+    expect(result).toEqual(PROFILE);
+  });
+
+  it('updateAllocations surfaces structured field errors from a 422', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          detail: {
+            message: 'allocations must sum to exactly 100 (got 99)',
+            field: 'allocations',
+            schema_version: 1,
+            errors: [
+              {
+                field: 'allocations',
+                code: 'cross_field',
+                message: 'allocations must sum to exactly 100 (got 99)',
+              },
+            ],
+          },
+        }),
+        { status: 422 }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const error = await updateAllocations({
+      admin: 20,
+      vimalmenon: 30,
+      completeautomate: 49,
+    }).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(ScopePayloadError);
+    expect((error as ScopePayloadError).errors[0].field).toBe('allocations');
+    expect((error as ScopePayloadError).message).toBe(
+      'allocations must sum to exactly 100 (got 99)'
+    );
+  });
+
+  it('falls back to a generic message when the error body is not JSON', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('nope', { status: 502 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(createProfile({ name: 'work' })).rejects.toThrow(
+      'Failed to create scope profile: 502'
+    );
+  });
+
+  it('keeps a plain string detail from legacy 400 responses', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ detail: 'profile work already exists' }), { status: 400 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(createProfile({ name: 'work' })).rejects.toThrow('profile work already exists');
   });
 });

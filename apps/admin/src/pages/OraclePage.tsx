@@ -25,6 +25,7 @@ import {
 import FocusManagement from '../components/FocusManagement';
 import OracleScopeEditor from '../components/OracleScopeEditor';
 import ScopeProfileCloneDialog from '../components/ScopeProfileCloneDialog';
+import ScopeProfileEditor from '../components/ScopeProfileEditor';
 import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
@@ -120,6 +121,8 @@ export default function OraclePage() {
   const [profileError, setProfileError] = useState('');
   const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
   const [cloningProfile, setCloningProfile] = useState<ScopeProfile | null>(null);
+  const [editingProfile, setEditingProfile] = useState<ScopeProfile | null>(null);
+  const [creatingProfile, setCreatingProfile] = useState(false);
   const { isAdmin } = useAuth();
   const [allocations, setAllocations] = useState<ScopeAllocations>({
     admin: 20,
@@ -979,9 +982,18 @@ export default function OraclePage() {
         {activeTab === 'scope' && (
           <>
             <Card as="section">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Scale aria-hidden className="h-5 w-5 text-primary" />
                 <h3 className="text-lg font-semibold">Scope profiles</h3>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCreatingProfile(true)}
+                  disabled={activatingProfile !== null}
+                  className="ml-auto w-full sm:w-auto"
+                >
+                  New profile
+                </Button>
               </div>
               <p className="mt-2 text-sm text-muted">
                 Choose which scope profile is active for Oracle answers.
@@ -1024,16 +1036,26 @@ export default function OraclePage() {
                           >
                             {profile.label || profile.name}
                           </button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setCloningProfile(profile)}
-                            aria-label={`Clone ${profile.name}`}
-                            disabled={activatingProfile !== null}
-                            className="ml-auto mr-2 shrink-0"
-                          >
-                            Clone
-                          </Button>
+                          <div className="ml-auto mr-2 flex shrink-0 items-center gap-1">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setEditingProfile(profile)}
+                              aria-label={`Edit ${profile.name}`}
+                              disabled={activatingProfile !== null}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setCloningProfile(profile)}
+                              aria-label={`Clone ${profile.name}`}
+                              disabled={activatingProfile !== null}
+                            >
+                              Clone
+                            </Button>
+                          </div>
                           {switching ? (
                             <Badge className="ml-3 mr-2 shrink-0">Switching…</Badge>
                           ) : active ? (
@@ -1064,6 +1086,26 @@ export default function OraclePage() {
                 onClose={() => setCloningProfile(null)}
                 onCloned={async () => {
                   setCloningProfile(null);
+                  await loadProfiles();
+                }}
+              />
+            )}
+            {creatingProfile && (
+              <ScopeProfileEditor
+                profile={null}
+                onClose={() => setCreatingProfile(false)}
+                onSaved={async () => {
+                  setCreatingProfile(false);
+                  await loadProfiles();
+                }}
+              />
+            )}
+            {editingProfile && (
+              <ScopeProfileEditor
+                profile={editingProfile}
+                onClose={() => setEditingProfile(null)}
+                onSaved={async () => {
+                  setEditingProfile(null);
                   await loadProfiles();
                 }}
               />

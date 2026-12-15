@@ -1,5 +1,70 @@
 import { API_BASE, apiHeaders } from './helios';
 
+/** One field-level schema violation returned by the scope profile API (COM-949). */
+export interface ScopeProfileFieldError {
+  field: string;
+  code: string;
+  message: string;
+}
+
+export interface ScopeProfileValidationDetail {
+  message: string;
+  field?: string | null;
+  schema_version?: number;
+  errors?: ScopeProfileFieldError[];
+}
+
+/** Error carrying the backend's field-level validation detail to the UI. */
+export class ScopePayloadError extends Error {
+  readonly field: string | null;
+  readonly errors: ScopeProfileFieldError[];
+  readonly schemaVersion: number | null;
+
+  constructor(detail: ScopeProfileValidationDetail, fallback: string) {
+    super(detail.message || fallback);
+    this.name = 'ScopePayloadError';
+    this.field = detail.field ?? null;
+    this.errors = detail.errors ?? [];
+    this.schemaVersion = detail.schema_version ?? null;
+  }
+}
+
+async function parseScopeError(resp: Response, fallback: string): Promise<ScopePayloadError> {
+  try {
+    const data = (await resp.json()) as { detail?: unknown };
+    const detail = data?.detail;
+    if (typeof detail === 'string' && detail.trim()) {
+      return new ScopePayloadError({ message: detail }, fallback);
+    }
+    if (detail && typeof detail === 'object') {
+      const typed = detail as Partial<ScopeProfileValidationDetail>;
+      const errors = Array.isArray(typed.errors)
+        ? typed.errors.filter(
+            (entry): entry is ScopeProfileFieldError =>
+              !!entry &&
+              typeof entry === 'object' &&
+              typeof (entry as ScopeProfileFieldError).field === 'string' &&
+              typeof (entry as ScopeProfileFieldError).code === 'string' &&
+              typeof (entry as ScopeProfileFieldError).message === 'string'
+          )
+        : [];
+      return new ScopePayloadError(
+        {
+          message: typeof typed.message === 'string' && typed.message ? typed.message : fallback,
+          field: typeof typed.field === 'string' ? typed.field : null,
+          schema_version:
+            typeof typed.schema_version === 'number' ? typed.schema_version : undefined,
+          errors,
+        },
+        fallback
+      );
+    }
+  } catch {
+    // response had no JSON body — fall through to the generic message
+  }
+  return new ScopePayloadError({ message: fallback }, fallback);
+}
+
 export interface Guideline {
   id: string;
   title: string;
@@ -562,16 +627,52 @@ export async function updateAllocations(allocations: ScopeAllocations): Promise<
     body: JSON.stringify(allocations),
   });
   if (!resp.ok) {
-    const message = `Failed to update allocations: ${resp.status}`;
-    try {
-      const data = (await resp.json()) as { detail?: string };
-      throw new Error(data.detail || message);
-    } catch (error) {
-      if (error instanceof Error && error.message !== message) throw error;
-      throw new Error(message);
-    }
+    throw await parseScopeError(resp, `Failed to update allocations: ${resp.status}`);
   }
   return (await resp.json()) as ScopeAllocations;
+}
+
+export interface ScopeProfileCreateRequest {
+  name: string;
+  label?: string;
+  scope_text?: string;
+  in_scope?: string[];
+  out_of_scope?: string[];
+}
+
+export interface ScopeProfileUpdateRequest {
+  label?: string;
+  scope_text?: string;
+  in_scope?: string[];
+  out_of_scope?: string[];
+  expected_version?: number;
+}
+
+export async function createProfile(request: ScopeProfileCreateRequest): Promise<ScopeProfile> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(request),
+  });
+  if (!resp.ok) {
+    throw await parseScopeError(resp, `Failed to create scope profile: ${resp.status}`);
+  }
+  return (await resp.json()) as ScopeProfile;
+}
+
+export async function updateProfile(
+  name: string,
+  request: ScopeProfileUpdateRequest
+): Promise<ScopeProfile> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(name)}`, {
+    method: 'PUT',
+    headers: await apiHeaders(),
+    body: JSON.stringify(request),
+  });
+  if (!resp.ok) {
+    throw await parseScopeError(resp, `Failed to update scope profile: ${resp.status}`);
+  }
+  return (await resp.json()) as ScopeProfile;
 }
 
 export interface ScopeProfileCloneRequest {
@@ -592,16 +693,7 @@ export async function cloneProfile(
     }
   );
   if (!resp.ok) {
-    let message = `Failed to clone scope profile: ${resp.status}`;
-    try {
-      const data = (await resp.json()) as { detail?: { message?: string } };
-      if (data?.detail && typeof data.detail.message === 'string') {
-        message = data.detail.message;
-      }
-    } catch {
-      // keep the generic message
-    }
-    throw new Error(message);
+    throw await parseScopeError(resp, `Failed to clone scope profile: ${resp.status}`);
   }
   return (await resp.json()) as ScopeProfile;
 }

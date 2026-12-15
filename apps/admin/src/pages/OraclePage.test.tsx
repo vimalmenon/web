@@ -18,6 +18,7 @@ vi.mock('../lib/oracle', () => ({
   approveProposal: vi.fn(),
   askQuestion: vi.fn(),
   cloneProfile: vi.fn(),
+  createProfile: vi.fn(),
   deleteGuideline: vi.fn(),
   digestOracle: vi.fn(),
   focusOracle: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock('../lib/oracle', () => ({
   proposeImprovements: vi.fn(),
   queryOracle: vi.fn(),
   rejectProposal: vi.fn(),
+  updateProfile: vi.fn(),
   upsertGuideline: vi.fn(),
   activateProfile: vi.fn(),
 }));
@@ -231,5 +233,36 @@ describe('OraclePage scope profile switcher', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clone profile' }));
 
     await waitFor(() => expect(cloneProfile).toHaveBeenCalledWith('admin', { name: 'admin-copy' }));
+  });
+
+  it('opens the create editor from the New profile action', async () => {
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: 'New profile' }));
+
+    expect(screen.getByRole('dialog', { name: 'New scope profile' })).toBeTruthy();
+  });
+
+  it('opens the edit editor prefilled for a profile', async () => {
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit admin' }));
+
+    expect(screen.getByRole('dialog', { name: 'Edit Admin' })).toBeTruthy();
+    expect((screen.getByRole('textbox', { name: 'Profile label' }) as HTMLInputElement).value).toBe(
+      'Admin'
+    );
   });
 });
