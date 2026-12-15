@@ -1,9 +1,18 @@
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mail, RefreshCw } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
-import { formatTime } from '../lib/helios';
+import { formatTime, LEAD_SOURCES, sourceIcon } from '../lib/helios';
 import type { Lead } from '../lib/types';
-import { Badge, Button, PageHeader, RelatedLinks, type Tone } from '../components/ui';
+import {
+  Badge,
+  Button,
+  EmptyNote,
+  PageHeader,
+  RelatedLinks,
+  Select,
+  type Tone,
+} from '../components/ui';
 import DataTable, { type Column } from '../components/ui/DataTable';
 
 /** Score reads the same way the old outlined Chip did: hot, warm, cold. */
@@ -43,13 +52,50 @@ interface LeadRow {
 export function LeadsPage() {
   const navigate = useNavigate();
   const { leads, leadLoading, leadError, fetchLeads } = useHeliosData();
+  const [source, setSource] = useState('');
+
+  const rows: LeadRow[] = (leads ?? []).map((l: Lead) => ({
+    id: l.id,
+    source: l.source,
+    company: l.company || l.title,
+    score: l.score,
+    state: l.state,
+    urgency: l.urgency,
+    pain_point: l.pain_point,
+    seen_at: l.seen_at,
+  }));
+
+  const sourceOptions = useMemo(() => {
+    const knownSources = new Set<string>(LEAD_SOURCES);
+    const additionalSources = [
+      ...new Set(rows.map((row) => row.source).filter((value) => !knownSources.has(value))),
+    ].sort();
+
+    return [
+      { value: '', label: 'All sources' },
+      ...LEAD_SOURCES.map((value) => ({
+        value,
+        label: `${sourceIcon(value)} ${value}`,
+      })),
+      ...additionalSources.map((value) => ({
+        value,
+        label: `${sourceIcon(value)} ${value}`,
+      })),
+    ];
+  }, [rows]);
+
+  const filteredRows = source ? rows.filter((row) => row.source === source) : rows;
 
   const columns: Column<LeadRow>[] = [
     {
       key: 'source',
       header: 'Source',
       className: 'w-28',
-      render: (row) => <span className="text-muted">{row.source}</span>,
+      render: (row) => (
+        <span className="text-muted">
+          {sourceIcon(row.source)} {row.source}
+        </span>
+      ),
     },
     {
       key: 'company',
@@ -89,17 +135,6 @@ export function LeadsPage() {
     },
   ];
 
-  const rows: LeadRow[] = (leads ?? []).map((l: Lead) => ({
-    id: l.id,
-    source: l.source,
-    company: l.company || l.title,
-    score: l.score,
-    state: l.state,
-    urgency: l.urgency,
-    pain_point: l.pain_point,
-    seen_at: l.seen_at,
-  }));
-
   return (
     <div className="w-full">
       <PageHeader
@@ -114,17 +149,34 @@ export function LeadsPage() {
       />
       <RelatedLinks links={[{ to: '/messages', label: 'Messages', icon: Mail }]} />
 
-      <DataTable
-        columns={columns}
-        rows={rows}
-        rowKey={(row) => row.id}
-        loading={leadLoading}
-        error={leadError}
-        emptyLabel="No leads in the pipeline yet."
-        onRowClick={(row) => navigate(`/leads/${row.id}`)}
-        initialPageSize={20}
-        pageSizeOptions={[10, 20, 50]}
-      />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="flex min-w-0 flex-col gap-1 text-xs text-muted sm:min-w-40">
+          Source
+          <Select
+            aria-label="Source"
+            value={source}
+            onChange={setSource}
+            options={sourceOptions}
+            className="min-h-11 w-full sm:w-auto"
+          />
+        </label>
+      </div>
+
+      {source && filteredRows.length === 0 ? (
+        <EmptyNote>No {source} leads yet.</EmptyNote>
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={filteredRows}
+          rowKey={(row) => row.id}
+          loading={leadLoading}
+          error={leadError}
+          emptyLabel="No leads in the pipeline yet."
+          onRowClick={(row) => navigate(`/leads/${row.id}`)}
+          initialPageSize={20}
+          pageSizeOptions={[10, 20, 50]}
+        />
+      )}
     </div>
   );
 }

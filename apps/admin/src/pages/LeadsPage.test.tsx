@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LeadsPage } from './LeadsPage';
@@ -88,6 +88,32 @@ const LEADS: Lead[] = [
     enriched_at: null,
     history: [],
   },
+  {
+    id: 'lead-hn',
+    source: 'hackernews',
+    url: 'https://news.ycombinator.com/item?id=1',
+    title: 'HN opportunity',
+    company: 'HNCorp',
+    score: 7,
+    pain_point: 'Show HN launch',
+    fit_reason: 'Good fit',
+    angle: 'Dev tools',
+    urgency: 'medium',
+    state: 'discovery',
+    seen_at: '2026-12-12T10:00:00Z',
+    website: null,
+    linkedin: null,
+    contact_name: null,
+    contact_email: null,
+    recent_news: [],
+    tech_stack: [],
+    funding: null,
+    budget_min: null,
+    budget_max: null,
+    budget_confidence: null,
+    enriched_at: null,
+    history: [],
+  },
 ];
 
 const contextValue = (leads: Lead[], leadError: string | null) => ({
@@ -118,19 +144,15 @@ afterEach(() => {
 describe('LeadsPage', () => {
   it('renders leads and related links', () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
-
     render(
       <MemoryRouter>
         <LeadsPage />
       </MemoryRouter>
     );
-
     expect(screen.getByText('Pipeline')).toBeTruthy();
     expect(screen.getByText('Related')).toBeTruthy();
-
     const link = screen.getByRole('link', { name: 'Messages' });
     expect(link.getAttribute('href')).toBe('/messages');
-
     expect(screen.getByText('Alpha')).toBeTruthy();
     expect(screen.getByText('Beta')).toBeTruthy();
     expect(screen.getByText('Charlie')).toBeTruthy();
@@ -141,26 +163,45 @@ describe('LeadsPage', () => {
 
   it('renders the empty state', () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue([], null));
-
     render(
       <MemoryRouter>
         <LeadsPage />
       </MemoryRouter>
     );
-
     expect(screen.getByText('Pipeline')).toBeTruthy();
     expect(screen.getByText('No leads in the pipeline yet.')).toBeTruthy();
   });
 
   it('renders the error state', () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue([], 'fail'));
-
     render(
       <MemoryRouter>
         <LeadsPage />
       </MemoryRouter>
     );
-
     expect(screen.getByText('fail')).toBeTruthy();
+  });
+
+  it('filters to only hackernews leads when the HN source is selected', () => {
+    vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
+    render(
+      <MemoryRouter>
+        <LeadsPage />
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText('Source'), { target: { value: 'hackernews' } });
+    expect(screen.getByText('HNCorp')).toBeTruthy();
+    expect(screen.queryByText('Alpha')).toBeNull();
+  });
+
+  it('shows the empty note when the selected source has no leads', () => {
+    vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
+    render(
+      <MemoryRouter>
+        <LeadsPage />
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText('Source'), { target: { value: 'reddit' } });
+    expect(screen.getByText('No reddit leads yet.')).toBeTruthy();
   });
 });
