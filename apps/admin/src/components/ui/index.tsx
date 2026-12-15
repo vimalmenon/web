@@ -1,6 +1,8 @@
 import { X } from 'lucide-react';
 
 export { default as Breadcrumb } from './Breadcrumb';
+export { KpiStrip } from './KpiStrip';
+export type { KpiItem } from './KpiStrip';
 export { PONav } from './PONav';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';
