@@ -14,8 +14,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, Tabs } from '../components/ui';
-import { API_BASE, apiHeaders, freshness, getServiceHistory } from '../lib/helios';
-import type { ServiceHistory } from '../lib/helios';
+import { API_BASE, apiHeaders, freshness, getHealthProbes, getServiceHistory } from '../lib/helios';
+import type { HealthProbes, ServiceHistory } from '../lib/helios';
 
 interface ServiceInfo {
   name: string;
@@ -195,6 +195,7 @@ export default function ServicesOverviewPage() {
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [serviceHistory, setServiceHistory] = useState<ServiceHistory | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [probes, setProbes] = useState<HealthProbes | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -219,6 +220,24 @@ export default function ServicesOverviewPage() {
         setHealthMap(map);
       } catch {
         // leave dots grey on failure
+      }
+    };
+    void load();
+    const interval = setInterval(load, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const data = await getHealthProbes();
+        if (!cancelled) setProbes(data);
+      } catch {
+        /* leave null */
       }
     };
     void load();
@@ -359,6 +378,35 @@ export default function ServicesOverviewPage() {
           </li>
         ))}
       </ul>
+
+      <section className="mt-8">
+        <h3 className="text-lg font-bold">Synthetic Dependency Probes</h3>
+        <p className="mt-1 text-xs text-muted">
+          Hestia&apos;s scheduled dependency reachability probes (clio, pythia, athena, hermes,
+          prometheus, loki).
+        </p>
+        {probes && probes.probes.length > 0 ? (
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {probes.probes.map((p) => (
+              <li key={p.name} className="rounded-card border border-border bg-surface p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="break-words font-semibold">{p.name}</span>
+                  {p.failure_state === 'timeout' ? (
+                    <Badge tone="warning">{p.failure_state}</Badge>
+                  ) : p.failure_state ? (
+                    <Badge tone="danger">{p.failure_state}</Badge>
+                  ) : (
+                    <Badge tone="success">ok</Badge>
+                  )}
+                </div>
+                {p.error && <p className="mt-1 break-words text-xs text-danger">{p.error}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-xs text-muted">No probe data yet.</p>
+        )}
+      </section>
 
       {selectedService && (
         <div
