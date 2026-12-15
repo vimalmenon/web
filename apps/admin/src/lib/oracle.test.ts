@@ -11,6 +11,7 @@ import {
   cloneProfile,
   createProfile,
   deleteFocusArea,
+  getProfilesDrift,
   getScopeQuota,
   listProfiles,
   previewProfileActivation,
@@ -262,6 +263,36 @@ describe('Oracle scope profile client', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(listProfiles()).rejects.toThrow('502');
+  });
+
+  it('getProfilesDrift GETs the drift response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          profiles: [
+            {
+              name: 'admin',
+              label: 'Admin',
+              drifted: true,
+              dormant_features: [],
+              out_of_scope_stories: [],
+            },
+          ],
+          total_classified_stories: 0,
+          error: null,
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await getProfilesDrift();
+
+    expect(result.profiles.length).toBe(1);
+    expect(result.profiles[0].drifted).toBe(true);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/drift'
+    );
   });
 
   it('getScopeQuota GETs the quota response', async () => {

@@ -46,6 +46,7 @@ import {
   getGapReport,
   getKnowledge,
   getOracleFocus,
+  getProfilesDrift,
   getScopeQuota,
   listGuidelines,
   listProfiles,
@@ -124,6 +125,7 @@ export default function OraclePage() {
   };
 
   const [profiles, setProfiles] = useState<ScopeProfile[]>([]);
+  const [driftedProfiles, setDriftedProfiles] = useState<Set<string>>(new Set());
   const [activeProfile, setActiveProfile] = useState('');
   const [profilesLoading, setProfilesLoading] = useState(true);
   const [profileError, setProfileError] = useState('');
@@ -162,6 +164,17 @@ export default function OraclePage() {
       setProfileError('Could not load scope profiles.');
     } finally {
       setProfilesLoading(false);
+    }
+  };
+
+  const loadDrift = async () => {
+    try {
+      const result = await getProfilesDrift();
+      setDriftedProfiles(
+        new Set(result.profiles.filter((profile) => profile.drifted).map((profile) => profile.name))
+      );
+    } catch {
+      setDriftedProfiles(new Set());
     }
   };
 
@@ -235,6 +248,11 @@ export default function OraclePage() {
 
   useEffect(() => {
     void loadProfiles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    void loadDrift();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1094,6 +1112,7 @@ export default function OraclePage() {
                     {profiles.map((profile) => {
                       const active = profile.name === activeProfile;
                       const switching = activatingProfile === profile.name;
+                      const drifted = driftedProfiles.has(profile.name);
                       return (
                         <div
                           key={profile.name}
@@ -1135,6 +1154,11 @@ export default function OraclePage() {
                           ) : active ? (
                             <Badge tone="success" className="ml-3 mr-2 shrink-0">
                               Active
+                            </Badge>
+                          ) : null}
+                          {drifted ? (
+                            <Badge tone="warning" className="ml-3 mr-2 shrink-0">
+                              Scope drift
                             </Badge>
                           ) : null}
                         </div>

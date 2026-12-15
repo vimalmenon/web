@@ -585,6 +585,20 @@ export interface ScopeProfile {
   updated_at: string | null;
 }
 
+export interface ScopeProfileDrift {
+  name: string;
+  label: string;
+  drifted: boolean;
+  dormant_features: { feature: string }[];
+  out_of_scope_stories: { identifier: string; feature: string }[];
+}
+
+export interface ScopeProfileDriftResponse {
+  profiles: ScopeProfileDrift[];
+  total_classified_stories: number;
+  error: string | null;
+}
+
 export interface ScopeAllocations {
   admin: number;
   vimalmenon: number;
@@ -672,6 +686,14 @@ export async function listProfiles(): Promise<ScopeProfileListResponse> {
   });
   if (!resp.ok) throw new Error(`Failed to load scope profiles: ${resp.status}`);
   return (await resp.json()) as ScopeProfileListResponse;
+}
+
+export async function getProfilesDrift(): Promise<ScopeProfileDriftResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles/drift`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load scope profile drift: ${resp.status}`);
+  return (await resp.json()) as ScopeProfileDriftResponse;
 }
 
 export async function getScopeQuota(): Promise<ScopeQuotaResponse> {
