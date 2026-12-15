@@ -8,6 +8,7 @@ import {
   getScopeQuota,
   getKnowledge,
   getOracleFocus,
+  getProfilesDrift,
   listGuidelines,
   listProfiles,
   listProposals,
@@ -27,6 +28,7 @@ vi.mock('../lib/oracle', () => ({
   getGapReport: vi.fn(),
   getKnowledge: vi.fn(),
   getOracleFocus: vi.fn(),
+  getProfilesDrift: vi.fn(),
   getScopeQuota: vi.fn(),
   listGuidelines: vi.fn(),
   listProfiles: vi.fn(),
@@ -136,6 +138,11 @@ beforeEach(() => {
   vi.mocked(listQuestions).mockResolvedValue([]);
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
   vi.mocked(listProfiles).mockResolvedValue(listProfilesDefault);
+  vi.mocked(getProfilesDrift).mockResolvedValue({
+    profiles: [],
+    total_classified_stories: 0,
+    error: null,
+  });
   vi.mocked(getScopeQuota).mockResolvedValue(quotaDefault);
   vi.mocked(previewProfileActivation).mockImplementation(async (name: string) => ({
     profile: name,
@@ -184,6 +191,33 @@ describe('OraclePage scope profile switcher', () => {
       screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
     ).not.toBe('true');
     expect(screen.getAllByText('Active').length).toBe(1);
+  });
+
+  it('renders a scope drift badge for drifted profiles', async () => {
+    vi.mocked(getProfilesDrift).mockResolvedValue({
+      profiles: [
+        {
+          name: 'completeautomate',
+          label: 'Complete Automate',
+          drifted: true,
+          dormant_features: [],
+          out_of_scope_stories: [],
+        },
+      ],
+      total_classified_stories: 0,
+      error: null,
+    });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Scope drift').length).toBeGreaterThan(0);
+    });
   });
 
   it('renders allocation targets, actuals, and status flags', async () => {
