@@ -36,6 +36,7 @@ import UserActivityPage from './pages/UserActivityPage';
 import MetricsDashboardPage from './pages/MetricsDashboardPage';
 import AlertsPage from './pages/AlertsPage';
 import SchedulesPage from './pages/SchedulesPage';
+import ObservabilityHubPage from './pages/ObservabilityHubPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import QAPage from './pages/QAPage';
@@ -85,6 +86,7 @@ function AuthenticatedApp() {
         <Route path="/services" element={<Navigate to="/architecture" replace />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
+        <Route path="/observability" element={<ObservabilityHubPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/ask" element={<AskPage />} />
         <Route path="/agents" element={<Agents />} />

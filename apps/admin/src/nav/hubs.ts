@@ -1,14 +1,23 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Activity,
+  Bell,
   BookOpen,
+  CalendarClock,
   Clapperboard,
   ClipboardList,
   Code2,
   FileText,
+  Gauge,
+  History,
+  LineChart,
   MessageCircle,
+  Network,
   PenTool,
+  ScrollText,
   Sparkles,
   Target,
+  Users,
 } from 'lucide-react';
 
 export {
@@ -21,6 +30,85 @@ export {
   PenTool,
   Sparkles,
   Target,
+};
+
+export type ObservabilityRoute = {
+  id: string;
+  text: string;
+  to: string;
+  icon: LucideIcon;
+  description: string;
+};
+
+export const OBSERVABILITY_HUB: {
+  text: string;
+  to: string;
+  icon: LucideIcon;
+  description: string;
+  children: ObservabilityRoute[];
+} = {
+  text: 'Observability',
+  to: '/observability',
+  icon: Gauge,
+  description: 'Health, metrics, logs and alerts across the Complete Automate cluster.',
+  children: [
+    {
+      id: 'architecture',
+      text: 'Architecture',
+      to: '/architecture',
+      icon: Network,
+      description: 'Micro-army services and their health status.',
+    },
+    {
+      id: 'anomalies',
+      text: 'Anomalies',
+      to: '/anomalies',
+      icon: Activity,
+      description: 'Anomaly detection across logs, restarts and metrics.',
+    },
+    {
+      id: 'release-notes',
+      text: 'Release Notes',
+      to: '/release-notes',
+      icon: History,
+      description: 'Recently merged PRs across Complete Automate repos.',
+    },
+    {
+      id: 'logs',
+      text: 'Logs',
+      to: '/logs',
+      icon: ScrollText,
+      description: 'Query structured logs across every service.',
+    },
+    {
+      id: 'activity',
+      text: 'Activity',
+      to: '/activity',
+      icon: Users,
+      description: 'User and system activity events.',
+    },
+    {
+      id: 'metrics',
+      text: 'Metrics',
+      to: '/metrics',
+      icon: LineChart,
+      description: 'Per-service CPU, memory, network and restart metrics.',
+    },
+    {
+      id: 'alerts',
+      text: 'Alerts',
+      to: '/alerts',
+      icon: Bell,
+      description: 'Firing Prometheus alerts with ack, mute and snooze.',
+    },
+    {
+      id: 'schedules',
+      text: 'Schedules',
+      to: '/schedules',
+      icon: CalendarClock,
+      description: 'Scheduled jobs and runs across the cluster.',
+    },
+  ],
 };
 
 /** AI Team tool grouping and routes. */
