@@ -1622,6 +1622,16 @@ export function formatDate(iso: string): string {
   return `${month} ${day}, ${year} at ${hours}:${mins}`;
 }
 
+/** The lead sources the pythia collectors can emit, in display order. */
+export const LEAD_SOURCES = [
+  'reddit',
+  'hackernews',
+  'google_news',
+  'indeed',
+  'crunchbase',
+  'producthunt',
+] as const;
+
 export function sourceIcon(source: string): string {
   switch (source) {
     case 'reddit':
