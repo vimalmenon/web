@@ -33,10 +33,12 @@ import {
   ClearableInput,
   EmptyNote,
   ErrorNote,
+  KpiStrip,
   PageHeader,
   Skeleton,
   StoryRow,
   Tabs,
+  type KpiItem,
 } from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
 import { apiHeaders, freshness, generateDigest, getBacklog, getLatestDigest } from '../lib/helios';
@@ -469,8 +471,23 @@ function SelfHealthBar() {
   const degradedCount = total - upCount;
   const serviceHealth: ServiceHealth = health ? deriveServiceHealth(health.metrics) : 'healthy';
   const depsHealthy = degradedCount === 0;
-  const failingDeps = health
-    ? health.dependencies.filter((d) => d.status !== 'up').map((d) => d.name)
+  const kpis: KpiItem[] = health
+    ? [
+        {
+          label: 'Service',
+          value: serviceHealth.charAt(0).toUpperCase() + serviceHealth.slice(1),
+          tone: serviceHealthTone(serviceHealth),
+          to: '/metrics',
+        },
+        { label: 'Uptime', value: formatUptime(health.uptime_seconds), to: '/metrics' },
+        { label: 'Memory', value: `${health.memory_rss_mb} MB`, to: '/metrics' },
+        {
+          label: 'Dependencies',
+          value: `${upCount}/${total} up`,
+          tone: depsHealthy ? 'success' : 'danger',
+          to: '/metrics',
+        },
+      ]
     : [];
 
   return (
@@ -481,9 +498,7 @@ function SelfHealthBar() {
           Self-Monitoring
         </h3>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={serviceHealthTone(serviceHealth)}>
-            Service {serviceHealth === 'healthy' ? 'healthy' : serviceHealth}
-          </Badge>
+          <Badge tone={serviceHealthTone(serviceHealth)}>Service {serviceHealth}</Badge>
           <Badge tone={depsHealthy ? 'success' : 'danger'}>
             {depsHealthy ? 'Dependencies OK' : `Dependencies ${upCount}/${total}`}
           </Badge>
@@ -496,52 +511,11 @@ function SelfHealthBar() {
         <ErrorNote>Could not load self-monitoring health.</ErrorNote>
       ) : health ? (
         <div className="rounded-card border border-border bg-surface p-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <KpiStrip items={kpis} />
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <span className="font-mono">{health.version}</span>
             <span>· updated {fresh?.label}</span>
             {fresh?.stale && <Badge tone="warning">stale</Badge>}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 break-words text-xs text-muted">
-            <span>
-              <span className="font-medium text-foreground">Uptime:</span>{' '}
-              {formatUptime(health.uptime_seconds)}
-            </span>
-            <span>
-              <span className="font-medium text-foreground">Dependencies:</span> {upCount}/{total}{' '}
-              up
-              {failingDeps.length > 0 && <Badge tone="danger">{failingDeps.join(', ')} down</Badge>}
-            </span>
-            <span>
-              <span className="font-medium text-foreground">Memory:</span> {health.memory_rss_mb} MB
-            </span>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {health.metrics.map((metric) => {
-              const value =
-                metric.value === null
-                  ? '—'
-                  : metric.key === 'error_rate'
-                    ? `${(metric.value * 100).toFixed(1)}%`
-                    : metric.key === 'latency'
-                      ? formatLatency(metric.value)
-                      : metric.key === 'uptime'
-                        ? formatUptime(metric.value)
-                        : String(metric.value);
-
-              const tone =
-                metric.status === 'healthy'
-                  ? 'success'
-                  : metric.status === 'warning'
-                    ? 'warning'
-                    : 'danger';
-
-              return (
-                <Badge key={metric.key} tone={tone}>
-                  {metric.label}: {value}
-                  {metric.value !== null && metric.key !== 'error_rate' ? ` ${metric.unit}` : ''}
-                </Badge>
-              );
-            })}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {health.dependencies.map((dependency) => (

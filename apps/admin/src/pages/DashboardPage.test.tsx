@@ -121,6 +121,18 @@ describe('DashboardPage self-monitoring', () => {
     expect(screen.getByText(/Dependencies OK/)).toBeTruthy();
   });
 
+  it('deep-links each KPI to metrics', async () => {
+    healthMock.current = HEALTHY;
+    renderPage();
+
+    await screen.findByText(/Service healthy/);
+    const links = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href') === '/metrics');
+
+    expect(links.length).toBe(4);
+  });
+
   it('distinguishes failing dependency from service outage', async () => {
     healthMock.current = DEP_DOWN_BUT_SERVICE_HEALTHY;
     renderPage();
@@ -128,7 +140,7 @@ describe('DashboardPage self-monitoring', () => {
     await screen.findByText(/Service healthy/);
     expect(screen.getByText(/Dependencies 2\/3/)).toBeTruthy();
     expect(screen.getAllByText(/pythia/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/pythia down/)).toBeTruthy();
+    expect(screen.getByText(/pythia · down/)).toBeTruthy();
   });
 
   it('shows critical service health when a metric is critical', async () => {
