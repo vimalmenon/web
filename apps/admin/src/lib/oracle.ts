@@ -621,6 +621,51 @@ export interface ScopeProfileActivateResponse {
   profile: ScopeProfile;
 }
 
+export interface ScopeActivationSnapshot {
+  scope_text: string;
+  in_scope: string[];
+  out_of_scope: string[];
+}
+
+export interface ScopeActivationDiff {
+  changed: boolean;
+  scope_text_changed: boolean;
+  scope_text_unified: string;
+  in_scope_added: string[];
+  in_scope_removed: string[];
+  out_of_scope_added: string[];
+  out_of_scope_removed: string[];
+}
+
+export interface ScopeProfileActivationPreview {
+  profile: string;
+  label: string;
+  requires_confirmation: boolean;
+  already_active: boolean;
+  current_version: number;
+  current_scope: ScopeActivationSnapshot;
+  proposed_scope: ScopeActivationSnapshot;
+  diff: ScopeActivationDiff;
+  diff_hash: string;
+}
+
+export interface ScopeProfileActivateRequest {
+  confirm?: boolean;
+  diff_hash?: string;
+}
+
+export class ScopeActivationConfirmationError extends Error {
+  readonly preview: ScopeProfileActivationPreview | null;
+  readonly stale: boolean;
+
+  constructor(message: string, preview: ScopeProfileActivationPreview | null, stale: boolean) {
+    super(message);
+    this.name = 'ScopeActivationConfirmationError';
+    this.preview = preview;
+    this.stale = stale;
+  }
+}
+
 export async function listProfiles(): Promise<ScopeProfileListResponse> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles`, {
     headers: await apiHeaders(),
@@ -638,12 +683,53 @@ export async function getScopeQuota(): Promise<ScopeQuotaResponse> {
   return (await resp.json()) as ScopeQuotaResponse;
 }
 
-export async function activateProfile(name: string): Promise<ScopeProfileActivateResponse> {
+export async function previewProfileActivation(
+  name: string
+): Promise<ScopeProfileActivationPreview> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(name)}/activation-preview`,
+    { method: 'GET', headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Failed to load activation preview: ${resp.status}`);
+  return (await resp.json()) as ScopeProfileActivationPreview;
+}
+
+export async function activateProfile(
+  name: string,
+  request?: ScopeProfileActivateRequest
+): Promise<ScopeProfileActivateResponse> {
   const resp = await fetch(
     `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(name)}/activate`,
-    { method: 'POST', headers: await apiHeaders() }
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+      ...(request === undefined ? {} : { body: JSON.stringify(request) }),
+    }
   );
-  if (!resp.ok) throw new Error(`Failed to activate scope profile: ${resp.status}`);
+  if (!resp.ok) {
+    try {
+      const data = (await resp.json()) as {
+        detail?: {
+          message?: unknown;
+          stale?: unknown;
+          preview?: ScopeProfileActivationPreview;
+        };
+      };
+      const detail = data?.detail;
+      if (detail?.preview && typeof detail.preview === 'object') {
+        throw new ScopeActivationConfirmationError(
+          typeof detail.message === 'string'
+            ? detail.message
+            : 'Confirmation is required to activate this scope profile.',
+          detail.preview,
+          Boolean(detail.stale)
+        );
+      }
+    } catch (error) {
+      if (error instanceof ScopeActivationConfirmationError) throw error;
+    }
+    throw new Error(`Failed to activate scope profile: ${resp.status}`);
+  }
   return (await resp.json()) as ScopeProfileActivateResponse;
 }
 

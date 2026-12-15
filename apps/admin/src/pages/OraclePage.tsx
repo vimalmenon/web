@@ -25,6 +25,7 @@ import {
 import FocusManagement from '../components/FocusManagement';
 import OracleScopeEditor from '../components/OracleScopeEditor';
 import ScopeProfileCloneDialog from '../components/ScopeProfileCloneDialog';
+import ScopeActivationApproval from '../components/ScopeActivationApproval';
 import ScopeProfileEditor from '../components/ScopeProfileEditor';
 import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
@@ -50,6 +51,7 @@ import {
   listProposals,
   listQuestions,
   proposeImprovements,
+  previewProfileActivation,
   queryOracle,
   rejectProposal,
   upsertGuideline,
@@ -66,6 +68,7 @@ import type {
   Proposal,
   ScopeAllocations,
   ScopeProfile,
+  ScopeProfileActivationPreview,
   ScopeQuotaResponse,
 } from '../lib/oracle';
 
@@ -124,6 +127,11 @@ export default function OraclePage() {
   const [profilesLoading, setProfilesLoading] = useState(true);
   const [profileError, setProfileError] = useState('');
   const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
+  const [activationPreview, setActivationPreview] = useState<ScopeProfileActivationPreview | null>(
+    null
+  );
+  const [previewingProfile, setPreviewingProfile] = useState<string | null>(null);
+  const [activationError, setActivationError] = useState('');
   const [cloningProfile, setCloningProfile] = useState<ScopeProfile | null>(null);
   const [editingProfile, setEditingProfile] = useState<ScopeProfile | null>(null);
   const [creatingProfile, setCreatingProfile] = useState(false);
@@ -157,17 +165,71 @@ export default function OraclePage() {
   };
 
   const switchProfile = async (name: string) => {
-    if (activatingProfile !== null) return;
-    setActivatingProfile(name);
+    if (activatingProfile !== null || previewingProfile !== null) return;
     setProfileError('');
+    if (name === 'admin') {
+      setActivationPreview(null);
+      setActivationError('');
+      setActivatingProfile(name);
+      try {
+        await activateProfile(name);
+        await loadProfiles();
+      } catch {
+        setProfileError('Could not activate the scope profile.');
+      } finally {
+        setActivatingProfile(null);
+      }
+      return;
+    }
+
+    setPreviewingProfile(name);
+    setActivationError('');
     try {
-      await activateProfile(name);
-      await loadProfiles();
+      const preview = await previewProfileActivation(name);
+      if (preview.requires_confirmation) {
+        setActivationPreview(preview);
+      } else {
+        await activateProfile(name);
+        await loadProfiles();
+      }
     } catch {
-      setProfileError('Could not activate the scope profile.');
+      setProfileError('Could not load the scope change diff.');
+    } finally {
+      setPreviewingProfile(null);
+    }
+  };
+
+  const confirmActivation = async () => {
+    if (!activationPreview || activatingProfile !== null) return;
+    const pending = activationPreview;
+    setActivatingProfile(pending.profile);
+    setActivationError('');
+    try {
+      await activateProfile(pending.profile, { confirm: true, diff_hash: pending.diff_hash });
+      setActivationPreview(null);
+      await loadProfiles();
+    } catch (err) {
+      const stalePreview =
+        (err as { preview?: ScopeProfileActivationPreview | null } | null)?.preview ?? null;
+      if (stalePreview) {
+        setActivationPreview(stalePreview);
+        setActivationError(
+          err instanceof Error
+            ? err.message
+            : 'Scope or profile changed since preview; review the updated diff and confirm again.'
+        );
+      } else {
+        setActivationError('Could not activate the scope profile.');
+      }
     } finally {
       setActivatingProfile(null);
     }
+  };
+
+  const cancelActivation = () => {
+    if (activatingProfile !== null) return;
+    setActivationPreview(null);
+    setActivationError('');
   };
 
   useEffect(() => {
@@ -1000,7 +1062,7 @@ export default function OraclePage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setCreatingProfile(true)}
-                  disabled={activatingProfile !== null}
+                  disabled={activatingProfile !== null || previewingProfile !== null}
                   className="ml-auto w-full sm:w-auto"
                 >
                   New profile
@@ -1078,6 +1140,15 @@ export default function OraclePage() {
                       );
                     })}
                   </div>
+                  {activationPreview && (
+                    <ScopeActivationApproval
+                      preview={activationPreview}
+                      confirming={activatingProfile === activationPreview.profile}
+                      error={activationError}
+                      onConfirm={() => void confirmActivation()}
+                      onCancel={cancelActivation}
+                    />
+                  )}
                   <ScopeQuotaSummary
                     allocations={allocations}
                     quota={quota}

@@ -13,7 +13,9 @@ import {
   deleteFocusArea,
   getScopeQuota,
   listProfiles,
+  previewProfileActivation,
   ScopePayloadError,
+  ScopeActivationConfirmationError,
   updateAllocations,
   updateProfile,
 } from './oracle';
@@ -161,6 +163,98 @@ describe('Oracle scope profile client', () => {
     const request = fetchMock.mock.calls[0][1] as RequestInit;
     expect(request.method).toBe('POST');
     expect(result).toEqual(response);
+  });
+
+  it('previewProfileActivation GETs the encoded preview URL', async () => {
+    const response = {
+      profile: 'vimalmenon',
+      label: 'Vimal Menon',
+      requires_confirmation: true,
+      already_active: false,
+      current_version: 2,
+      current_scope: { scope_text: 'Current', in_scope: [], out_of_scope: [] },
+      proposed_scope: { scope_text: 'Proposed', in_scope: ['work'], out_of_scope: [] },
+      diff: {
+        changed: true,
+        scope_text_changed: true,
+        scope_text_unified: '-Current\n+Proposed',
+        in_scope_added: ['work'],
+        in_scope_removed: [],
+        out_of_scope_added: [],
+        out_of_scope_removed: [],
+      },
+      diff_hash: 'abc',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(previewProfileActivation('vimalmenon')).resolves.toEqual(response);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/vimalmenon/activation-preview'
+    );
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
+  });
+
+  it('previewProfileActivation throws on a non-ok response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 502 })));
+
+    await expect(previewProfileActivation('vimalmenon')).rejects.toThrow(
+      'Failed to load activation preview: 502'
+    );
+  });
+
+  it('activateProfile POSTs a confirmation request body', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await activateProfile('vimalmenon', { confirm: true, diff_hash: 'abc' });
+
+    expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body))).toEqual({
+      confirm: true,
+      diff_hash: 'abc',
+    });
+  });
+
+  it('activateProfile preserves confirmation details from a 409', async () => {
+    const preview = {
+      profile: 'vimalmenon',
+      label: 'Vimal Menon',
+      requires_confirmation: true,
+      already_active: false,
+      current_version: 2,
+      current_scope: { scope_text: 'Current', in_scope: [], out_of_scope: [] },
+      proposed_scope: { scope_text: 'Proposed', in_scope: [], out_of_scope: [] },
+      diff: {
+        changed: true,
+        scope_text_changed: true,
+        scope_text_unified: '',
+        in_scope_added: [],
+        in_scope_removed: [],
+        out_of_scope_added: [],
+        out_of_scope_removed: [],
+      },
+      diff_hash: 'abc',
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          detail: { message: 'Please confirm this change', stale: true, preview },
+        }),
+        { status: 409 }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const error = await activateProfile('vimalmenon').catch((value: unknown) => value);
+
+    expect(error).toBeInstanceOf(ScopeActivationConfirmationError);
+    expect(error).toMatchObject({
+      message: 'Please confirm this change',
+      stale: true,
+      preview,
+    });
   });
 
   it('listProfiles throws on a non-ok response', async () => {

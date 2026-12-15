@@ -12,6 +12,7 @@ import {
   listProfiles,
   listProposals,
   listQuestions,
+  previewProfileActivation,
 } from '../lib/oracle';
 
 vi.mock('../lib/oracle', () => ({
@@ -31,6 +32,7 @@ vi.mock('../lib/oracle', () => ({
   listProfiles: vi.fn(),
   listProposals: vi.fn(),
   listQuestions: vi.fn(),
+  previewProfileActivation: vi.fn(),
   proposeImprovements: vi.fn(),
   queryOracle: vi.fn(),
   rejectProposal: vi.fn(),
@@ -135,6 +137,33 @@ beforeEach(() => {
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
   vi.mocked(listProfiles).mockResolvedValue(listProfilesDefault);
   vi.mocked(getScopeQuota).mockResolvedValue(quotaDefault);
+  vi.mocked(previewProfileActivation).mockImplementation(async (name: string) => ({
+    profile: name,
+    label: PROFILES.find((profile) => profile.name === name)?.label ?? name,
+    requires_confirmation: name !== 'admin',
+    already_active: false,
+    current_version: 2,
+    current_scope: {
+      scope_text: 'Current scope',
+      in_scope: ['admin console'],
+      out_of_scope: ['finance'],
+    },
+    proposed_scope: {
+      scope_text: `${name} scope`,
+      in_scope: [`${name} work`],
+      out_of_scope: ['finance'],
+    },
+    diff: {
+      changed: true,
+      scope_text_changed: true,
+      scope_text_unified: `-Current scope\n+${name} scope`,
+      in_scope_added: [`${name} work`],
+      in_scope_removed: ['admin console'],
+      out_of_scope_added: [],
+      out_of_scope_removed: [],
+    },
+    diff_hash: `hash-${name}`,
+  }));
 });
 
 describe('OraclePage scope profile switcher', () => {
@@ -188,7 +217,7 @@ describe('OraclePage scope profile switcher', () => {
     expect(screen.getByText('Actual allocation share is unavailable right now.')).toBeTruthy();
   });
 
-  it('activating a different profile refreshes the active indicator', async () => {
+  it('requires confirmation before activating a different profile', async () => {
     vi.mocked(activateProfile).mockResolvedValue({
       active_profile: 'completeautomate',
       scope_version: 2,
@@ -210,7 +239,15 @@ describe('OraclePage scope profile switcher', () => {
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
 
-    expect(activateProfile).toHaveBeenCalledWith('completeautomate');
+    expect(previewProfileActivation).toHaveBeenCalledWith('completeautomate');
+    expect(activateProfile).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: 'Confirm activation' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm activation' }));
+
+    expect(activateProfile).toHaveBeenCalledWith('completeautomate', {
+      confirm: true,
+      diff_hash: 'hash-completeautomate',
+    });
     await waitFor(() => {
       expect(
         screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
@@ -236,11 +273,115 @@ describe('OraclePage scope profile switcher', () => {
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
 
+    expect(await screen.findByRole('button', { name: 'Confirm activation' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm activation' }));
     expect(await screen.findByText('Could not activate the scope profile.')).toBeTruthy();
+    expect(activateProfile).toHaveBeenCalledWith('vimalmenon', {
+      confirm: true,
+      diff_hash: 'hash-vimalmenon',
+    });
     expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe('true');
     expect(
       screen.getByRole('button', { name: /Vimal Menon/ }).getAttribute('aria-current')
     ).not.toBe('true');
+  });
+
+  it('activates admin immediately without loading a preview', async () => {
+    vi.mocked(listProfiles).mockResolvedValue({
+      ...listProfilesDefault,
+      active_profile: 'completeautomate',
+    });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: /Admin/ }));
+
+    await waitFor(() => expect(activateProfile).toHaveBeenCalledWith('admin'));
+    expect(previewProfileActivation).not.toHaveBeenCalled();
+  });
+
+  it('shows a preview fetch error without activating', async () => {
+    vi.mocked(previewProfileActivation).mockRejectedValue(new Error('preview unavailable'));
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
+
+    expect(await screen.findByText('Could not load the scope change diff.')).toBeTruthy();
+    expect(activateProfile).not.toHaveBeenCalled();
+  });
+
+  it('cancels a pending activation preview', async () => {
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
+    expect(await screen.findByRole('button', { name: 'Confirm activation' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Confirm activation' })).toBeNull()
+    );
+  });
+
+  it('updates the inline preview when confirmation is stale', async () => {
+    const preview = await vi.mocked(previewProfileActivation)('completeautomate');
+    vi.mocked(activateProfile).mockRejectedValue(
+      Object.assign(
+        new Error(
+          'scope or profile changed since preview; review the updated diff and confirm again'
+        ),
+        {
+          preview: {
+            ...preview,
+            diff_hash: 'hash-new',
+            proposed_scope: {
+              scope_text: 'updated scope',
+              in_scope: ['updated work'],
+              out_of_scope: ['finance'],
+            },
+            diff: { ...preview.diff, in_scope_added: ['updated work'] },
+          },
+          stale: true,
+        }
+      )
+    );
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm activation' }));
+
+    expect(
+      await screen.findByText(
+        'scope or profile changed since preview; review the updated diff and confirm again'
+      )
+    ).toBeTruthy();
+    expect(screen.getByText('updated scope')).toBeTruthy();
+    expect(screen.getByText('+1 in scope')).toBeTruthy();
   });
 
   it('empty state', async () => {
