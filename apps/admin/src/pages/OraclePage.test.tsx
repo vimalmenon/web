@@ -1,0 +1,191 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import OraclePage from './OraclePage';
+import {
+  activateProfile,
+  getKnowledge,
+  getOracleFocus,
+  listGuidelines,
+  listProfiles,
+  listProposals,
+  listQuestions,
+} from '../lib/oracle';
+
+vi.mock('../lib/oracle', () => ({
+  answerQuestion: vi.fn(),
+  approveProposal: vi.fn(),
+  askQuestion: vi.fn(),
+  deleteGuideline: vi.fn(),
+  digestOracle: vi.fn(),
+  focusOracle: vi.fn(),
+  getGapReport: vi.fn(),
+  getKnowledge: vi.fn(),
+  getOracleFocus: vi.fn(),
+  listGuidelines: vi.fn(),
+  listProfiles: vi.fn(),
+  listProposals: vi.fn(),
+  listQuestions: vi.fn(),
+  proposeImprovements: vi.fn(),
+  queryOracle: vi.fn(),
+  rejectProposal: vi.fn(),
+  upsertGuideline: vi.fn(),
+  activateProfile: vi.fn(),
+}));
+
+vi.mock('../lib/helios', () => ({ createStory: vi.fn() }));
+vi.mock('../components/FocusManagement', () => ({ default: () => null }));
+vi.mock('../components/OracleScopeEditor', () => ({ default: () => null }));
+vi.mock('../components/ScopeSandbox', () => ({ default: () => null }));
+vi.mock('../components/ScopeChangeFeed', () => ({ default: () => null }));
+
+const PROFILES = [
+  {
+    name: 'admin',
+    label: 'Admin',
+    scope_text: '',
+    in_scope: [],
+    out_of_scope: [],
+    created_at: null,
+    updated_at: null,
+  },
+  {
+    name: 'completeautomate',
+    label: 'Complete Automate',
+    scope_text: '',
+    in_scope: [],
+    out_of_scope: [],
+    created_at: null,
+    updated_at: null,
+  },
+  {
+    name: 'vimalmenon',
+    label: 'Vimal Menon',
+    scope_text: '',
+    in_scope: [],
+    out_of_scope: [],
+    created_at: null,
+    updated_at: null,
+  },
+];
+
+const listProfilesDefault = { items: PROFILES, active_profile: 'admin' };
+
+afterEach(cleanup);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(listGuidelines).mockResolvedValue([]);
+  vi.mocked(getOracleFocus).mockResolvedValue({
+    focus: 'Test focus',
+    top_guidelines: [],
+    recent_decisions: [],
+    focused: [],
+    defocused: [],
+  });
+  vi.mocked(listProposals).mockResolvedValue([]);
+  vi.mocked(listQuestions).mockResolvedValue([]);
+  vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
+  vi.mocked(listProfiles).mockResolvedValue(listProfilesDefault);
+});
+
+describe('OraclePage scope profile switcher', () => {
+  it('renders all three profiles with the active one marked', async () => {
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
+    expect(screen.getAllByText('Admin').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Complete Automate').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Vimal Menon').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe('true');
+    expect(
+      screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
+    ).not.toBe('true');
+    expect(screen.getAllByText('Active').length).toBe(1);
+  });
+
+  it('activating a different profile refreshes the active indicator', async () => {
+    vi.mocked(activateProfile).mockResolvedValue({
+      active_profile: 'completeautomate',
+      scope_version: 2,
+      profile: PROFILES[1],
+    });
+    vi.mocked(listProfiles).mockResolvedValue({
+      items: PROFILES,
+      active_profile: 'completeautomate',
+    });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
+
+    expect(activateProfile).toHaveBeenCalledWith('completeautomate');
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
+      ).toBe('true');
+    });
+    expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).not.toBe(
+      'true'
+    );
+  });
+
+  it('a failed activation shows an error and keeps the previous active profile', async () => {
+    vi.mocked(activateProfile).mockRejectedValue(
+      new Error('Failed to activate scope profile: 502')
+    );
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
+
+    expect(await screen.findByText('Could not activate the scope profile.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe('true');
+    expect(
+      screen.getByRole('button', { name: /Vimal Menon/ }).getAttribute('aria-current')
+    ).not.toBe('true');
+  });
+
+  it('empty state', async () => {
+    vi.mocked(listProfiles).mockResolvedValue({ items: [], active_profile: '' });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    expect(await screen.findByText('No scope profiles yet.')).toBeTruthy();
+  });
+
+  it('load error state', async () => {
+    vi.mocked(listProfiles).mockRejectedValue(new Error('Failed to load scope profiles: 502'));
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    expect(await screen.findByText('Could not load scope profiles.')).toBeTruthy();
+  });
+});

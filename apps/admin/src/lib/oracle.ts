@@ -509,3 +509,41 @@ export async function getScopeAuditEvents(limit = 50): Promise<ScopeAuditEvent[]
   const data = (await resp.json()) as { items: ScopeAuditEvent[] };
   return data.items;
 }
+
+export interface ScopeProfile {
+  name: string;
+  label: string;
+  scope_text: string;
+  in_scope: string[];
+  out_of_scope: string[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ScopeProfileListResponse {
+  items: ScopeProfile[];
+  active_profile: string;
+}
+
+export interface ScopeProfileActivateResponse {
+  active_profile: string;
+  scope_version: number;
+  profile: ScopeProfile;
+}
+
+export async function listProfiles(): Promise<ScopeProfileListResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load scope profiles: ${resp.status}`);
+  return (await resp.json()) as ScopeProfileListResponse;
+}
+
+export async function activateProfile(name: string): Promise<ScopeProfileActivateResponse> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(name)}/activate`,
+    { method: 'POST', headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Failed to activate scope profile: ${resp.status}`);
+  return (await resp.json()) as ScopeProfileActivateResponse;
+}
