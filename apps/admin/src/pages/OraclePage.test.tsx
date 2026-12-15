@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OraclePage from './OraclePage';
 import {
   activateProfile,
+  cloneProfile,
   getKnowledge,
   getOracleFocus,
   listGuidelines,
@@ -16,6 +17,7 @@ vi.mock('../lib/oracle', () => ({
   answerQuestion: vi.fn(),
   approveProposal: vi.fn(),
   askQuestion: vi.fn(),
+  cloneProfile: vi.fn(),
   deleteGuideline: vi.fn(),
   digestOracle: vi.fn(),
   focusOracle: vi.fn(),
@@ -187,5 +189,36 @@ describe('OraclePage scope profile switcher', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     expect(await screen.findByText('Could not load scope profiles.')).toBeTruthy();
+  });
+
+  it('clones a profile from the Clone action and refreshes the switcher', async () => {
+    vi.mocked(cloneProfile).mockResolvedValue({
+      name: 'admin-copy',
+      label: '',
+      scope_text: '',
+      in_scope: [],
+      out_of_scope: [],
+      created_at: null,
+      updated_at: null,
+    });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Clone admin' }));
+
+    expect(await screen.findByText(/Cloned from: Admin/)).toBeTruthy();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Profile name' }), {
+      target: { value: 'admin-copy' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Clone profile' }));
+
+    await waitFor(() => expect(cloneProfile).toHaveBeenCalledWith('admin', { name: 'admin-copy' }));
   });
 });
