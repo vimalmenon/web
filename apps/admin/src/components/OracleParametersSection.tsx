@@ -3,6 +3,7 @@ import { Badge, Button, Card, EmptyNote, ErrorNote, Select, Skeleton, Textarea }
 import {
   getOracleParameterVersions,
   getOracleParameters,
+  rollbackParameter,
   RISK_APPETITE_VALUES,
   updateOracleParameter,
   type OracleParameter,
@@ -20,6 +21,7 @@ export default function OracleParametersSection() {
   const [history, setHistory] = useState<OracleParameterVersion[] | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
+  const [rollingBack, setRollingBack] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -83,6 +85,30 @@ export default function OracleParametersSection() {
       );
     } finally {
       setHistoryLoading(false);
+    }
+  };
+
+  const rollback = async (parameter: OracleParameter, version: OracleParameterVersion) => {
+    if (rollingBack !== null) return;
+    if (
+      !window.confirm(
+        `Rollback ${parameter.key} to v${version.version}? This creates a new version.`
+      )
+    ) {
+      return;
+    }
+
+    const rollbackKey = `${parameter.key}:${version.version}`;
+    setRollingBack(rollbackKey);
+    setError('');
+    try {
+      await rollbackParameter(parameter.key, version.version);
+      await load();
+      setHistory(await getOracleParameterVersions(parameter.key));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to rollback Oracle parameter.');
+    } finally {
+      setRollingBack(null);
     }
   };
 
@@ -227,9 +253,24 @@ export default function OracleParametersSection() {
                             <Badge tone="neutral">v{version.version}</Badge>
                             <span className="break-words">{version.value}</span>
                           </span>
-                          <span className="text-xs text-muted">
-                            {version.updated_by} @ {version.updated_at}
-                            {version.is_current ? ' (current)' : ''}
+                          <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                            <span>
+                              {version.updated_by} @ {version.updated_at}
+                              {version.is_current ? ' (current)' : ''}
+                            </span>
+                            {!version.is_current && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                aria-label={`Rollback ${parameter.key} to v${version.version}`}
+                                disabled={rollingBack !== null}
+                                onClick={() => void rollback(parameter, version)}
+                              >
+                                {rollingBack === `${parameter.key}:${version.version}`
+                                  ? 'Rolling back…'
+                                  : 'Rollback'}
+                              </Button>
+                            )}
                           </span>
                         </li>
                       ))}

@@ -4,6 +4,7 @@ import OracleParametersSection from './OracleParametersSection';
 import {
   getOracleParameterVersions,
   getOracleParameters,
+  rollbackParameter,
   updateOracleParameter,
 } from '../lib/oracle';
 
@@ -11,6 +12,7 @@ vi.mock('../lib/oracle', () => ({
   getOracleParameters: vi.fn(),
   updateOracleParameter: vi.fn(),
   getOracleParameterVersions: vi.fn(),
+  rollbackParameter: vi.fn(),
   RISK_APPETITE_VALUES: ['conservative', 'balanced', 'aggressive'],
 }));
 
@@ -40,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getOracleParameters).mockResolvedValue([scopeParam, tunable]);
   vi.mocked(updateOracleParameter).mockResolvedValue({ ...tunable, value: 'aggressive' });
+  vi.mocked(rollbackParameter).mockResolvedValue({ ...tunable, value: 'balanced' });
   vi.mocked(getOracleParameterVersions).mockResolvedValue([
     {
       version: 1,
@@ -100,6 +103,21 @@ describe('OracleParametersSection', () => {
     await waitFor(() => expect(getOracleParameterVersions).toHaveBeenCalledWith('risk_appetite'));
     expect(screen.getByText(/\(current\)/)).toBeTruthy();
     expect(screen.getAllByText('balanced').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('rolls back a parameter to a prior version', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<OracleParametersSection />);
+
+    await waitFor(() => expect(getOracleParameters).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'History for risk_appetite' }));
+    await waitFor(() => expect(getOracleParameterVersions).toHaveBeenCalledWith('risk_appetite'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rollback risk_appetite to v1' }));
+
+    await waitFor(() => expect(rollbackParameter).toHaveBeenCalledWith('risk_appetite', 1));
+    expect(confirmSpy).toHaveBeenCalled();
+    confirmSpy.mockRestore();
   });
 
   it('shows an error when loading fails', async () => {
