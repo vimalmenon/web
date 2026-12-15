@@ -5,7 +5,13 @@ vi.mock('./helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
 }));
 
-import { activateProfile, clearActiveFocus, deleteFocusArea, listProfiles } from './oracle';
+import {
+  activateProfile,
+  clearActiveFocus,
+  cloneProfile,
+  deleteFocusArea,
+  listProfiles,
+} from './oracle';
 
 describe('Oracle focus area actions', () => {
   beforeEach(() => {
@@ -164,5 +170,48 @@ describe('Oracle scope profile client', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(activateProfile('completeautomate')).rejects.toThrow('502');
+  });
+
+  it('cloneProfile POSTs the new name and returns the cloned profile', async () => {
+    const response = {
+      name: 'admin-copy',
+      label: 'Admin',
+      scope_text: 'Admin scope',
+      in_scope: ['admin console'],
+      out_of_scope: ['finance'],
+      created_at: null,
+      updated_at: '2026-01-01T00:00:00Z',
+      source_profile_id: 'admin',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await cloneProfile('admin', { name: 'admin-copy' });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/admin/clone'
+    );
+    const request = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(request.method).toBe('POST');
+    expect(JSON.parse(String(request.body))).toEqual({ name: 'admin-copy' });
+    expect(result).toEqual(response);
+  });
+
+  it('cloneProfile surfaces the field-level detail on a 400', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          detail: { field: 'name', message: 'profile admin-copy already exists' },
+        }),
+        { status: 400 }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(cloneProfile('admin', { name: 'admin-copy' })).rejects.toThrow(
+      'profile admin-copy already exists'
+    );
   });
 });

@@ -24,6 +24,7 @@ import {
 } from '../components/ui';
 import FocusManagement from '../components/FocusManagement';
 import OracleScopeEditor from '../components/OracleScopeEditor';
+import ScopeProfileCloneDialog from '../components/ScopeProfileCloneDialog';
 import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import { createStory } from '../lib/helios';
@@ -115,6 +116,7 @@ export default function OraclePage() {
   const [profilesLoading, setProfilesLoading] = useState(true);
   const [profileError, setProfileError] = useState('');
   const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
+  const [cloningProfile, setCloningProfile] = useState<ScopeProfile | null>(null);
 
   const loadProfiles = async () => {
     setProfilesLoading(true);
@@ -1012,6 +1014,16 @@ export default function OraclePage() {
                           >
                             {profile.label || profile.name}
                           </button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCloningProfile(profile)}
+                            aria-label={`Clone ${profile.name}`}
+                            disabled={activatingProfile !== null}
+                            className="ml-auto mr-2 shrink-0"
+                          >
+                            Clone
+                          </Button>
                           {switching ? (
                             <Badge className="ml-3 mr-2 shrink-0">Switching…</Badge>
                           ) : active ? (
@@ -1031,6 +1043,16 @@ export default function OraclePage() {
                 </>
               )}
             </Card>
+            {cloningProfile && (
+              <ScopeProfileCloneDialog
+                source={cloningProfile}
+                onClose={() => setCloningProfile(null)}
+                onCloned={async () => {
+                  setCloningProfile(null);
+                  await loadProfiles();
+                }}
+              />
+            )}
             <OracleScopeEditor />
             <ScopeSandbox />
             <ScopeChangeFeed />

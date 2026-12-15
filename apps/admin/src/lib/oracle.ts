@@ -547,3 +547,35 @@ export async function activateProfile(name: string): Promise<ScopeProfileActivat
   if (!resp.ok) throw new Error(`Failed to activate scope profile: ${resp.status}`);
   return (await resp.json()) as ScopeProfileActivateResponse;
 }
+
+export interface ScopeProfileCloneRequest {
+  name: string;
+  label?: string;
+}
+
+export async function cloneProfile(
+  sourceName: string,
+  request: ScopeProfileCloneRequest
+): Promise<ScopeProfile> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(sourceName)}/clone`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+      body: JSON.stringify(request),
+    }
+  );
+  if (!resp.ok) {
+    let message = `Failed to clone scope profile: ${resp.status}`;
+    try {
+      const data = (await resp.json()) as { detail?: { message?: string } };
+      if (data?.detail && typeof data.detail.message === 'string') {
+        message = data.detail.message;
+      }
+    } catch {
+      // keep the generic message
+    }
+    throw new Error(message);
+  }
+  return (await resp.json()) as ScopeProfile;
+}
