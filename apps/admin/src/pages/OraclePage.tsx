@@ -32,6 +32,7 @@ import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
+import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
 import { createStory } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
@@ -137,6 +138,7 @@ export default function OraclePage() {
   const [activationError, setActivationError] = useState('');
   const [cloningProfile, setCloningProfile] = useState<ScopeProfile | null>(null);
   const [editingProfile, setEditingProfile] = useState<ScopeProfile | null>(null);
+  const [historyProfile, setHistoryProfile] = useState<ScopeProfile | null>(null);
   const [creatingProfile, setCreatingProfile] = useState(false);
   const { isAdmin } = useAuth();
   const [allocations, setAllocations] = useState<ScopeAllocations>({
@@ -1133,6 +1135,19 @@ export default function OraclePage() {
                             <Button
                               variant="outline"
                               size="sm"
+                              onClick={() =>
+                                setHistoryProfile(
+                                  historyProfile?.name === profile.name ? null : profile
+                                )
+                              }
+                              aria-label={`History ${profile.name}`}
+                              disabled={activatingProfile !== null || previewingProfile !== null}
+                            >
+                              History
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => setEditingProfile(profile)}
                               aria-label={`Edit ${profile.name}`}
                               disabled={activatingProfile !== null}
@@ -1172,6 +1187,12 @@ export default function OraclePage() {
                       error={activationError}
                       onConfirm={() => void confirmActivation()}
                       onCancel={cancelActivation}
+                    />
+                  )}
+                  {historyProfile && (
+                    <ScopeProfileTimeline
+                      profile={historyProfile}
+                      onClose={() => setHistoryProfile(null)}
                     />
                   )}
                   <ScopeQuotaSummary
@@ -1227,7 +1248,9 @@ export default function OraclePage() {
             <OracleScopeEditor />
             <OracleParametersSection />
             <ScopeSandbox />
-            <ScopeChangeFeed />
+            <div id="scope-audit-log" className="scroll-mt-4">
+              <ScopeChangeFeed />
+            </div>
           </>
         )}
       </div>
