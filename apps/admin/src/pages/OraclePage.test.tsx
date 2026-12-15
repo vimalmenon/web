@@ -40,6 +40,8 @@ vi.mock('../components/FocusManagement', () => ({ default: () => null }));
 vi.mock('../components/OracleScopeEditor', () => ({ default: () => null }));
 vi.mock('../components/ScopeSandbox', () => ({ default: () => null }));
 vi.mock('../components/ScopeChangeFeed', () => ({ default: () => null }));
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ isAdmin: true }) }));
+vi.mock('../components/ScopeAllocationEditor', () => ({ default: () => null }));
 
 const PROFILES = [
   {
@@ -71,7 +73,11 @@ const PROFILES = [
   },
 ];
 
-const listProfilesDefault = { items: PROFILES, active_profile: 'admin' };
+const listProfilesDefault = {
+  items: PROFILES,
+  active_profile: 'admin',
+  allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+};
 
 afterEach(cleanup);
 
@@ -120,6 +126,7 @@ describe('OraclePage scope profile switcher', () => {
     vi.mocked(listProfiles).mockResolvedValue({
       items: PROFILES,
       active_profile: 'completeautomate',
+      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
     });
 
     render(
@@ -166,7 +173,11 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('empty state', async () => {
-    vi.mocked(listProfiles).mockResolvedValue({ items: [], active_profile: '' });
+    vi.mocked(listProfiles).mockResolvedValue({
+      items: [],
+      active_profile: '',
+      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+    });
 
     render(
       <MemoryRouter>

@@ -27,7 +27,9 @@ import OracleScopeEditor from '../components/OracleScopeEditor';
 import ScopeProfileCloneDialog from '../components/ScopeProfileCloneDialog';
 import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
+import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import { createStory } from '../lib/helios';
+import { useAuth } from '../context/AuthContext';
 import {
   activateProfile,
   answerQuestion,
@@ -58,6 +60,7 @@ import type {
   OracleKnowledge,
   OracleQuestion,
   Proposal,
+  ScopeAllocations,
   ScopeProfile,
 } from '../lib/oracle';
 
@@ -117,6 +120,12 @@ export default function OraclePage() {
   const [profileError, setProfileError] = useState('');
   const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
   const [cloningProfile, setCloningProfile] = useState<ScopeProfile | null>(null);
+  const { isAdmin } = useAuth();
+  const [allocations, setAllocations] = useState<ScopeAllocations>({
+    admin: 20,
+    vimalmenon: 30,
+    completeautomate: 50,
+  });
 
   const loadProfiles = async () => {
     setProfilesLoading(true);
@@ -125,6 +134,7 @@ export default function OraclePage() {
       const data = await listProfiles();
       setProfiles(data.items);
       setActiveProfile(data.active_profile);
+      setAllocations(data.allocations);
     } catch {
       setProfileError('Could not load scope profiles.');
     } finally {
@@ -1035,6 +1045,11 @@ export default function OraclePage() {
                       );
                     })}
                   </div>
+                  <ScopeAllocationEditor
+                    allocations={allocations}
+                    isAdmin={isAdmin}
+                    onSaved={loadProfiles}
+                  />
                   {profileError && (
                     <div className="mt-3">
                       <ErrorNote>{profileError}</ErrorNote>
