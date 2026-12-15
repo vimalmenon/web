@@ -8,6 +8,7 @@ import { HeliosDataProvider } from './context/HeliosDataContext';
 import { ProductOwnerDataProvider } from './context/ProductOwnerDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
 import { trackEvent } from './lib/telemetry';
+import { buildRedirectRoutes } from './routes/redirects';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -81,15 +82,13 @@ function AuthenticatedApp() {
         <Route path="/messages/:messageId" element={<MessageDetailPage />} />
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/leads/:leadId" element={<LeadDetailPage />} />
-        <Route path="/services" element={<Navigate to="/architecture" replace />} />
+        {buildRedirectRoutes()}
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="/observability" element={<ObservabilityHubPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/ask" element={<AskPage />} />
         <Route path="/agents" element={<Agents />} />
-        <Route path="/agents/org-chart" element={<Navigate to="/agents?tab=org-chart" replace />} />
-        <Route path="/product-owner" element={<Navigate to="/product-owner/overview" replace />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
         <Route path="/product-owner/create" element={<CreateStoryPage />} />
         <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
@@ -98,11 +97,6 @@ function AuthenticatedApp() {
         <Route path="/product-owner/readiness" element={<ReadinessPage />} />
         <Route path="/product-owner/coverage" element={<CoverageGapsPage />} />
         <Route path="/product-owner/focus" element={<ProductOwnerFocusPage />} />
-        <Route
-          path="/youtube-script"
-          element={<Navigate to="/agents?tab=youtube-script" replace />}
-        />
-        <Route path="/blog-writer" element={<Navigate to="/agents?tab=blog-writer" replace />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/logs" element={<LogExplorerPage />} />
