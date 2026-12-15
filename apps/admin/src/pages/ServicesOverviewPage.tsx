@@ -10,10 +10,11 @@ import {
   Radio,
   Send,
   Sparkles,
+  TrendingUp,
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Badge, Tabs } from '../components/ui';
+import { Badge, RelatedLinks, Tabs } from '../components/ui';
 import { API_BASE, apiHeaders, freshness, getHealthProbes, getServiceHistory } from '../lib/helios';
 import type { HealthProbes, ServiceHistory } from '../lib/helios';
 
@@ -299,6 +300,7 @@ export default function ServicesOverviewPage() {
           &lt;name&gt;.microservices.svc.cluster.local:8000
         </code>
       </p>
+      <RelatedLinks links={[{ to: '/portfolio', label: 'Portfolio', icon: TrendingUp }]} />
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Tabs

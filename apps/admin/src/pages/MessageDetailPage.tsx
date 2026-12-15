@@ -1,9 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Trash2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Mail, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatDate, formatTime } from '../lib/helios';
 import type { Message } from '../lib/types';
-import { Badge, Button, Card, EmptyNote, Skeleton } from '../components/ui';
+import { Badge, Button, Card, EmptyNote, RelatedLinks, Skeleton } from '../components/ui';
 
 export function MessageDetailPage() {
   const navigate = useNavigate();
@@ -61,6 +61,12 @@ export function MessageDetailPage() {
         <ArrowLeft aria-hidden className="h-4 w-4" />
         Messages
       </Button>
+      <RelatedLinks
+        links={[
+          { to: '/messages', label: 'Messages', icon: Mail },
+          { to: '/leads', label: 'Leads', icon: Target },
+        ]}
+      />
 
       <Card as="article">
         <div className="flex flex-wrap items-start justify-between gap-3">

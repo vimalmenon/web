@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Trash2 } from 'lucide-react';
+import { Bell, RefreshCw, Trash2 } from 'lucide-react';
 
 import { usePushNotifications } from '../hooks/usePushNotifications';
 import {
@@ -18,6 +18,7 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  RelatedLinks,
   Skeleton,
   Tabs,
 } from '../components/ui';
@@ -126,9 +127,10 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto w-full">
       <PageHeader
-        title="Notifications"
+        title="Your notifications"
         description="Opt in to receive push notifications from the admin console on this device."
       />
+      <RelatedLinks links={[{ to: '/alerts', label: 'System alerts', icon: Bell }]} />
 
       {error && <ErrorNote>{error}</ErrorNote>}
 

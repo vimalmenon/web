@@ -7,6 +7,7 @@ import { getCognitoEmail } from '../auth/cognito';
 import { AI_TEAM_NAME } from '../constants';
 import { getWikiArticle } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
+import { AlertBadge } from './AlertBadge';
 import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
 import UpdatePromptBanner from './UpdatePromptBanner';
@@ -91,7 +92,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </h1>
             <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <AlertBadge />
             <ProfileMenu />
           </div>
         </header>

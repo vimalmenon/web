@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
+import { Mail, RefreshCw } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime } from '../lib/helios';
 import type { Lead } from '../lib/types';
-import { Badge, Button, PageHeader, type Tone } from '../components/ui';
+import { Badge, Button, PageHeader, RelatedLinks, type Tone } from '../components/ui';
 import DataTable, { type Column } from '../components/ui/DataTable';
 
 /** Score reads the same way the old outlined Chip did: hot, warm, cold. */
@@ -112,6 +112,7 @@ export function LeadsPage() {
           </Button>
         }
       />
+      <RelatedLinks links={[{ to: '/messages', label: 'Messages', icon: Mail }]} />
 
       <DataTable
         columns={columns}
