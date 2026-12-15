@@ -675,6 +675,61 @@ export async function updateProfile(
   return (await resp.json()) as ScopeProfile;
 }
 
+export interface AllocationProposal {
+  id: string;
+  status: string;
+  proposed: ScopeAllocations;
+  current: ScopeAllocations;
+  rationale: string;
+  signal_snapshot: Record<string, unknown>;
+  actor: string;
+  created_at: string;
+  updated_at: string | null;
+}
+
+export interface AllocationProposalListResponse {
+  items: AllocationProposal[];
+}
+
+export async function listAllocationProposals(): Promise<AllocationProposal[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles/allocations/proposals`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw await parseScopeError(resp, `Failed to load allocation proposals: ${resp.status}`);
+  }
+  const data = (await resp.json()) as AllocationProposalListResponse;
+  return data.items;
+}
+
+export async function applyAllocationProposal(id: string): Promise<AllocationProposal> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/profiles/allocations/proposals/${encodeURIComponent(id)}/apply`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) {
+    throw await parseScopeError(resp, `Failed to apply allocation proposal: ${resp.status}`);
+  }
+  return (await resp.json()) as AllocationProposal;
+}
+
+export async function rejectAllocationProposal(id: string): Promise<AllocationProposal> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/profiles/allocations/proposals/${encodeURIComponent(id)}/reject`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) {
+    throw await parseScopeError(resp, `Failed to reject allocation proposal: ${resp.status}`);
+  }
+  return (await resp.json()) as AllocationProposal;
+}
+
 export interface ScopeProfileCloneRequest {
   name: string;
   label?: string;

@@ -29,6 +29,7 @@ import ScopeProfileEditor from '../components/ScopeProfileEditor';
 import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
 import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
+import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import { createStory } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -1072,6 +1073,7 @@ export default function OraclePage() {
                     isAdmin={isAdmin}
                     onSaved={loadProfiles}
                   />
+                  <ScopeAllocationProposals isAdmin={isAdmin} onApplied={loadProfiles} />
                   {profileError && (
                     <div className="mt-3">
                       <ErrorNote>{profileError}</ErrorNote>
