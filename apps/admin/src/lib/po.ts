@@ -11,6 +11,30 @@ export function priorityLabel(p: number | null): string {
 
 export const DONE_STATES = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']);
 
+export const STORY_STATES = [
+  'Backlog',
+  'Todo',
+  'Pending',
+  'Ready',
+  'In Progress',
+  'Blocked',
+  'Done',
+  'Canceled',
+  'Duplicate',
+  'Archived',
+] as const;
+
+export type StoryState = (typeof STORY_STATES)[number];
+
+// Non-terminal states a story can be created into via the intake form.
+export const INTAKE_STATES: readonly StoryState[] = STORY_STATES.filter(
+  (state) => !DONE_STATES.has(state)
+);
+
+// Backlog status-filter keys: two special views ('all', 'active') plus a curated
+// set of state-derived keys whose labels track STORY_STATES above.
+export type BacklogFilter = 'all' | 'active' | 'todo' | 'ready' | 'inprogress' | 'blocked' | 'done';
+
 export const STORY_LABELS = new Set([
   'UI',
   'Infra',

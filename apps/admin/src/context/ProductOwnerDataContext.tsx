@@ -12,8 +12,10 @@ import {
 
 import { getAllStorySpecs, getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
+import type { BacklogFilter } from '../lib/po';
 
-export type BacklogFilter = 'all' | 'active' | 'todo' | 'ready' | 'inprogress' | 'blocked' | 'done';
+export type { BacklogFilter };
+
 export type BacklogView = 'list' | 'board' | 'grouped';
 
 type DependencyMaps = {
