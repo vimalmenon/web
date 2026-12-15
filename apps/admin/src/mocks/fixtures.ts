@@ -6,6 +6,7 @@ import type {
   CodeAnalysis,
   CodeSuggestion,
   Digest,
+  HealthProbes,
   NotificationRecord,
   Readiness,
   ReleaseNote,
@@ -845,3 +846,50 @@ export const nodes: {
   { name: 'worker-1', status: 'ready', cpu: 67, memory: 71 },
   { name: 'worker-2', status: 'degraded', cpu: 91, memory: 88 },
 ];
+
+export const healthProbes: HealthProbes = {
+  status: 'degraded',
+  checked_at: '2026-12-15T11:00:00Z',
+  probes: [
+    {
+      name: 'clio',
+      status: 'ok',
+      latency_ms: 12.3,
+      error: null,
+      failure_state: null,
+      checked_at: '2026-12-15T11:00:00Z',
+    },
+    {
+      name: 'pythia',
+      status: 'ok',
+      latency_ms: 48.1,
+      error: null,
+      failure_state: null,
+      checked_at: '2026-12-15T11:00:00Z',
+    },
+    {
+      name: 'athena',
+      status: 'ok',
+      latency_ms: 33.7,
+      error: null,
+      failure_state: null,
+      checked_at: '2026-12-15T11:00:00Z',
+    },
+    {
+      name: 'prometheus',
+      status: 'fail',
+      latency_ms: null,
+      error: 'timed out',
+      failure_state: 'timeout',
+      checked_at: '2026-12-15T11:00:00Z',
+    },
+    {
+      name: 'loki',
+      status: 'ok',
+      latency_ms: 21.9,
+      error: null,
+      failure_state: null,
+      checked_at: '2026-12-15T11:00:00Z',
+    },
+  ],
+};

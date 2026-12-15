@@ -35,6 +35,7 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/cluster/nodes`, () => HttpResponse.json({ nodes: fixtures.nodes })),
   http.get(`${API_BASE}/anomalies`, () => HttpResponse.json({ anomalies: fixtures.anomalies })),
   http.get(`${API_BASE}/api/v1/alerts`, () => HttpResponse.json({ alerts: fixtures.alerts })),
+  http.get(`${API_BASE}/api/v1/health-probes`, () => HttpResponse.json(fixtures.healthProbes)),
   http.get(`${API_BASE}/api/v1/alerts/routing`, () =>
     HttpResponse.json({ tiers: fixtures.alertRouting })
   ),
