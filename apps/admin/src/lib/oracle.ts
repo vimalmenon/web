@@ -585,6 +585,27 @@ export interface ScopeProfile {
   updated_at: string | null;
 }
 
+export interface ScopeProfileTimelineEvent {
+  id: string;
+  profile: string;
+  action: string;
+  kind: string;
+  actor: string;
+  timestamp: string | null;
+  summary: string;
+  reason: string;
+  from_version: number;
+  to_version: number;
+  scope_text_changed: boolean;
+  audit_ref: string | null;
+}
+
+export interface ScopeProfileTimelineResponse {
+  profile: string;
+  items: ScopeProfileTimelineEvent[];
+  audit_url: string;
+}
+
 export interface ScopeProfileDrift {
   name: string;
   label: string;
@@ -686,6 +707,21 @@ export async function listProfiles(): Promise<ScopeProfileListResponse> {
   });
   if (!resp.ok) throw new Error(`Failed to load scope profiles: ${resp.status}`);
   return (await resp.json()) as ScopeProfileListResponse;
+}
+
+export async function getProfileTimeline(
+  name: string,
+  limit = 50
+): Promise<ScopeProfileTimelineResponse> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(name)}/timeline?limit=${limit}`,
+    {
+      method: 'GET',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Failed to load profile history: ${resp.status}`);
+  return (await resp.json()) as ScopeProfileTimelineResponse;
 }
 
 export async function getProfilesDrift(): Promise<ScopeProfileDriftResponse> {

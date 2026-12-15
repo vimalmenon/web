@@ -12,6 +12,7 @@ import {
   createProfile,
   deleteFocusArea,
   getProfilesDrift,
+  getProfileTimeline,
   getScopeQuota,
   listProfiles,
   previewProfileActivation,
@@ -135,6 +136,32 @@ describe('Oracle scope profile client', () => {
 
     expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/api/v1/oracle/scope/profiles');
     expect(result).toEqual(response);
+  });
+
+  it('getProfileTimeline GETs the encoded timeline URL and returns the response', async () => {
+    const response = {
+      profile: 'work copy',
+      audit_url: '/api/v1/oracle/scope/audit',
+      items: [],
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getProfileTimeline('work copy', 25)).resolves.toEqual(response);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/work%20copy/timeline?limit=25'
+    );
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
+  });
+
+  it('getProfileTimeline throws on a non-ok response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 502 })));
+
+    await expect(getProfileTimeline('completeautomate', 25)).rejects.toThrow(
+      'Failed to load profile history: 502'
+    );
   });
 
   it('activateProfile POSTs the profile name and returns the activated profile', async () => {

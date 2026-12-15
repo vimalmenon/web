@@ -9,6 +9,7 @@ import {
   getKnowledge,
   getOracleFocus,
   getProfilesDrift,
+  getProfileTimeline,
   listGuidelines,
   listProfiles,
   listProposals,
@@ -29,6 +30,7 @@ vi.mock('../lib/oracle', () => ({
   getKnowledge: vi.fn(),
   getOracleFocus: vi.fn(),
   getProfilesDrift: vi.fn(),
+  getProfileTimeline: vi.fn(),
   getScopeQuota: vi.fn(),
   listGuidelines: vi.fn(),
   listProfiles: vi.fn(),
@@ -144,6 +146,40 @@ beforeEach(() => {
     error: null,
   });
   vi.mocked(getScopeQuota).mockResolvedValue(quotaDefault);
+  vi.mocked(getProfileTimeline).mockResolvedValue({
+    profile: 'admin',
+    audit_url: '/api/v1/oracle/scope/audit',
+    items: [
+      {
+        id: 'p1',
+        profile: 'admin',
+        action: 'edit',
+        kind: 'edit',
+        actor: 'owner',
+        timestamp: '2026-12-14T10:00:00Z',
+        summary: 'Profile scope edited',
+        reason: '',
+        from_version: 0,
+        to_version: 0,
+        scope_text_changed: false,
+        audit_ref: null,
+      },
+      {
+        id: 's1',
+        profile: 'admin',
+        action: 'activate',
+        kind: 'activation',
+        actor: 'activate:admin',
+        timestamp: '2026-12-15T10:00:00Z',
+        summary: 'Activated profile (scope v1 → v2)',
+        reason: '',
+        from_version: 1,
+        to_version: 2,
+        scope_text_changed: true,
+        audit_ref: 'audit-1',
+      },
+    ],
+  });
   vi.mocked(previewProfileActivation).mockImplementation(async (name: string) => ({
     profile: name,
     label: PROFILES.find((profile) => profile.name === name)?.label ?? name,
@@ -508,5 +544,35 @@ describe('OraclePage scope profile switcher', () => {
     expect((screen.getByRole('textbox', { name: 'Profile label' }) as HTMLInputElement).value).toBe(
       'Admin'
     );
+  });
+
+  it('opens and closes inline profile history', async () => {
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    await screen.findByRole('button', { name: /Admin/ });
+    fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
+
+    expect(await screen.findByText('Change history — Admin')).toBeTruthy();
+    expect(screen.getByText('Profile scope edited')).toBeTruthy();
+    expect(screen.getByText('Activated profile (scope v1 → v2)')).toBeTruthy();
+    expect(screen.getByText('activate:admin')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'View audit log' }).getAttribute('href')).toBe(
+      '#scope-audit-log'
+    );
+    expect(document.getElementById('scope-audit-log')).toBeTruthy();
+    expect(getProfileTimeline).toHaveBeenCalledWith('admin');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close history' }));
+    expect(screen.queryByText('Change history — Admin')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
+    expect(await screen.findByText('Change history — Admin')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
+    expect(screen.queryByText('Change history — Admin')).toBeNull();
   });
 });
