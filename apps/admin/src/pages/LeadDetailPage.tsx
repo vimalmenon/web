@@ -1,10 +1,18 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Mail, Target } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { LEAD_STATES, formatDate, formatTime } from '../lib/helios';
 import type { Lead } from '../lib/types';
-import { Badge, Button, Card, EmptyNote, Skeleton, type Tone } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  RelatedLinks,
+  Skeleton,
+  type Tone,
+} from '../components/ui';
 
 const stateTones: Record<string, Tone> = {
   discovery: 'info',
@@ -109,6 +117,12 @@ export function LeadDetailPage() {
   return (
     <div className="w-full">
       <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
+      <RelatedLinks
+        links={[
+          { to: '/leads', label: 'Leads', icon: Target },
+          { to: '/messages', label: 'Messages', icon: Mail },
+        ]}
+      />
 
       {/* Header */}
       <Card as="section" className="mb-3">

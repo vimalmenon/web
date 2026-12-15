@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { BellRing } from 'lucide-react';
 import { ackAlert, getAlerts, muteAlert, snoozeAlert } from '../lib/helios';
 import type { Alert } from '../lib/helios';
 import AlertRoutingSettings from '../components/AlertRoutingSettings';
+import { RelatedLinks } from '../components/ui';
 
 function severityClass(severity: Alert['severity']): string {
   switch (severity) {
@@ -54,10 +56,13 @@ export default function AlertsPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold tracking-tight">Alerts</h2>
+      <h2 className="text-2xl font-bold tracking-tight">System alerts</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted">
         Unified alert feed from Prometheus, with acknowledge, mute, and snooze.
       </p>
+      <RelatedLinks
+        links={[{ to: '/notifications', label: 'Your notifications', icon: BellRing }]}
+      />
 
       <div className="mt-4">
         <button

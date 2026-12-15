@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getHealthProbes, getServiceHistory } from '../lib/helios';
 import ServicesOverviewPage from './ServicesOverviewPage';
@@ -54,7 +55,11 @@ describe('ServicesOverviewPage synthetic dependency probes', () => {
       checked_at: '2026-12-15T10:00:00Z',
     });
 
-    render(<ServicesOverviewPage />);
+    render(
+      <MemoryRouter>
+        <ServicesOverviewPage />
+      </MemoryRouter>
+    );
     await screen.findByText('Synthetic Dependency Probes');
 
     expect(screen.getByText('timeout')).toBeTruthy();
@@ -71,7 +76,11 @@ describe('ServicesOverviewPage synthetic dependency probes', () => {
       checked_at: '',
     });
 
-    render(<ServicesOverviewPage />);
+    render(
+      <MemoryRouter>
+        <ServicesOverviewPage />
+      </MemoryRouter>
+    );
     await screen.findByText('No probe data yet.');
   });
 
@@ -110,7 +119,11 @@ describe('ServicesOverviewPage synthetic dependency probes', () => {
     });
     vi.mocked(getHealthProbes).mockResolvedValue({ probes: [], status: 'ok', checked_at: '' });
 
-    render(<ServicesOverviewPage />);
+    render(
+      <MemoryRouter>
+        <ServicesOverviewPage />
+      </MemoryRouter>
+    );
 
     await screen.findByText('Clio');
     expect(screen.getByText('Hestia')).toBeTruthy();
@@ -118,5 +131,24 @@ describe('ServicesOverviewPage synthetic dependency probes', () => {
     fireEvent.click(screen.getByText('Clio'));
     await screen.findByText('24h up / down');
     expect(screen.getByText('Restarts (24h)')).toBeTruthy();
+  });
+
+  it('renders the portfolio related link when probes fail', async () => {
+    vi.mocked(getHealthProbes).mockResolvedValue({
+      probes: [],
+      status: 'ok',
+      checked_at: '',
+    });
+
+    render(
+      <MemoryRouter>
+        <ServicesOverviewPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Portfolio');
+    const link = screen.getByRole('link', { name: 'Portfolio' });
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('/portfolio');
   });
 });

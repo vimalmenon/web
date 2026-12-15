@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { EyeOff, RefreshCw, Trash2 } from 'lucide-react';
+import { EyeOff, RefreshCw, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime, formatDate } from '../lib/helios';
 import type { Message } from '../lib/types';
-import { Button, PageHeader } from '../components/ui';
+import { Button, PageHeader, RelatedLinks } from '../components/ui';
 import DataTable, { type Column } from '../components/ui/DataTable';
 
 interface MessageRow {
@@ -122,6 +122,7 @@ export function MessagesPage() {
           </Button>
         }
       />
+      <RelatedLinks links={[{ to: '/leads', label: 'Leads', icon: Target }]} />
 
       <DataTable
         columns={columns}

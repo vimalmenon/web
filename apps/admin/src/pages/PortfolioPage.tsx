@@ -1,9 +1,9 @@
 import { usePortfolio } from '../hooks/usePortfolio';
 import type { PortfolioHolding } from '../hooks/usePortfolio';
-import { RefreshCw } from 'lucide-react';
+import { Network, RefreshCw } from 'lucide-react';
 import DataTable from '../components/ui/DataTable';
 import type { Column } from '../components/ui/DataTable';
-import { Button, Card, ErrorNote, PageHeader } from '../components/ui';
+import { Button, Card, ErrorNote, PageHeader, RelatedLinks } from '../components/ui';
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -132,6 +132,7 @@ export function PortfolioPage() {
   return (
     <div>
       <PageHeader title="Portfolio" />
+      <RelatedLinks links={[{ to: '/architecture', label: 'Architecture', icon: Network }]} />
 
       {error && (
         <div className="mb-4">

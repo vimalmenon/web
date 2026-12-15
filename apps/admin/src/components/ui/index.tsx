@@ -4,6 +4,8 @@ export { default as Breadcrumb } from './Breadcrumb';
 export { KpiStrip } from './KpiStrip';
 export type { KpiItem } from './KpiStrip';
 export { PONav } from './PONav';
+export { RelatedLinks } from './RelatedLinks';
+export type { RelatedLink } from './RelatedLinks';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';
 export type { StorySpecValues } from './StorySpecs';
