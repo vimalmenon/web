@@ -39,7 +39,7 @@ import {
 } from '../components/ui';
 import type { StorySpecValues } from '../components/ui';
 import { computeDurations } from '../lib/formatDuration';
-import { DONE_STATES } from '../lib/po';
+import { DONE_STATES, INTAKE_STATES } from '../lib/po';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 
@@ -67,7 +67,6 @@ const VIEW_OPTIONS = [
   { value: 'grouped', label: 'Grooming' },
 ] as const;
 
-const INTAKE_STATES = ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'];
 const PAGE_SIZE = 10;
 
 /** Return a new array with `fromId` moved to just before `toId` (end when null). */

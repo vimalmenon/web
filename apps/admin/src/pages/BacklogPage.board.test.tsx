@@ -26,6 +26,7 @@ vi.mock('../lib/helios', () => ({
 
 vi.mock('../lib/po', () => ({
   DONE_STATES: new Set(['Done', 'Canceled']),
+  INTAKE_STATES: ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'],
   STATE_TONE: {},
   PRIORITY_TONE: {},
   SECTION_LABEL_TONE: {},
