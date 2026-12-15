@@ -520,9 +520,16 @@ export interface ScopeProfile {
   updated_at: string | null;
 }
 
+export interface ScopeAllocations {
+  admin: number;
+  vimalmenon: number;
+  completeautomate: number;
+}
+
 export interface ScopeProfileListResponse {
   items: ScopeProfile[];
   active_profile: string;
+  allocations: ScopeAllocations;
 }
 
 export interface ScopeProfileActivateResponse {
@@ -546,6 +553,25 @@ export async function activateProfile(name: string): Promise<ScopeProfileActivat
   );
   if (!resp.ok) throw new Error(`Failed to activate scope profile: ${resp.status}`);
   return (await resp.json()) as ScopeProfileActivateResponse;
+}
+
+export async function updateAllocations(allocations: ScopeAllocations): Promise<ScopeAllocations> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles/allocations`, {
+    method: 'PUT',
+    headers: await apiHeaders(),
+    body: JSON.stringify(allocations),
+  });
+  if (!resp.ok) {
+    const message = `Failed to update allocations: ${resp.status}`;
+    try {
+      const data = (await resp.json()) as { detail?: string };
+      throw new Error(data.detail || message);
+    } catch (error) {
+      if (error instanceof Error && error.message !== message) throw error;
+      throw new Error(message);
+    }
+  }
+  return (await resp.json()) as ScopeAllocations;
 }
 
 export interface ScopeProfileCloneRequest {
