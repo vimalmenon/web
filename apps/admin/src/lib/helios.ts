@@ -1002,6 +1002,30 @@ export async function getServiceHistory(name: string): Promise<ServiceHistory> {
   return (await resp.json()) as ServiceHistory;
 }
 
+/** One synthetic dependency probe result, as reported by /api/v1/health-probes. */
+export interface HealthProbe {
+  name: string;
+  status: 'ok' | 'fail';
+  latency_ms: number | null;
+  error: string | null;
+  failure_state: 'invalid_config' | 'timeout' | 'error' | null;
+  checked_at: string;
+}
+
+export interface HealthProbes {
+  probes: HealthProbe[];
+  status: string;
+  checked_at: string;
+}
+
+export async function getHealthProbes(): Promise<HealthProbes> {
+  const resp = await fetch(`${API_BASE}/api/v1/health-probes`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Health probes failed: ${resp.status}`);
+  return (await resp.json()) as HealthProbes;
+}
+
 /** Aggregated release notes (recent merged PRs) across Complete Automate repos. */
 export interface ReleaseNote {
   repo: string;
