@@ -21,8 +21,9 @@ import {
   transitionStory,
   updatePriority,
 } from '../lib/helios';
-import type { BacklogItem, DuplicateSuggestion, NextSuggestion } from '../lib/helios';
+import type { BacklogItem, DuplicateSuggestion } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
+import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
 import {
   Badge,
   Button,
@@ -192,45 +193,15 @@ export default function BacklogPage() {
   const [checkingDuplicates, setCheckingDuplicates] = useState(false);
   const duplicateCheckId = useRef(0);
   const { featureFor } = useStoryFeatures();
-  const [suggestNextData, setSuggestNextData] = useState<NextSuggestion[]>([]);
-  const [pickupOrder, setPickupOrder] = useState<string[]>([]);
-  const suggestNextRequestId = useRef(0);
-  const [suggestNextLoading, setSuggestNextLoading] = useState(true);
-  const [suggestNextError, setSuggestNextError] = useState(false);
-  const [suggestNextFocusMapped, setSuggestNextFocusMapped] = useState(true);
+  const pickup = useAutoRefresh(async () => suggestNext(), {
+    intervalMs: DEFAULT_REFRESH_INTERVAL_MS,
+  });
+  const suggestNextData = pickup.data?.backlog.slice(0, 5) ?? [];
+  const pickupOrder = pickup.data?.backlog.map((item) => item.identifier) ?? [];
+  const suggestNextFocusMapped = pickup.data?.focus_mapped !== false;
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
-  const loadSuggestNext = async (isCancelled: () => boolean = () => false) => {
-    const requestId = ++suggestNextRequestId.current;
-    if (!isCancelled() && requestId === suggestNextRequestId.current) {
-      setSuggestNextLoading(true);
-      setSuggestNextError(false);
-    }
-    try {
-      const result = await suggestNext();
-      if (!isCancelled() && requestId === suggestNextRequestId.current) {
-        setSuggestNextData(result.backlog.slice(0, 5));
-        setPickupOrder(result.backlog.map((item) => item.identifier));
-        setSuggestNextFocusMapped(result.focus_mapped !== false);
-      }
-    } catch {
-      if (!isCancelled() && requestId === suggestNextRequestId.current) {
-        setSuggestNextError(true);
-      }
-    } finally {
-      if (!isCancelled() && requestId === suggestNextRequestId.current) {
-        setSuggestNextLoading(false);
-      }
-    }
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    void loadSuggestNext(() => cancelled);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const loadSuggestNext = () => pickup.refresh();
 
   useEffect(() => {
     if (expandedId === null) return;
@@ -777,7 +748,8 @@ export default function BacklogPage() {
               void refreshBacklog();
               void loadSuggestNext();
             }}
-            disabled={loadingBacklog}
+            disabled={loadingBacklog || pickup.refreshing}
+            aria-busy={pickup.refreshing}
           >
             <RefreshCw aria-hidden className="h-3.5 w-3.5" />
             Refresh
@@ -806,53 +778,62 @@ export default function BacklogPage() {
           </div>
         )}
         <div className="mt-4">
-          {suggestNextLoading ? (
+          {pickup.loading && pickup.data === null ? (
             <Skeleton rows={3} />
-          ) : suggestNextError ? (
+          ) : pickup.error && pickup.data === null ? (
             <ErrorNote onRetry={() => void loadSuggestNext()}>
               Could not load the pickup queue.
             </ErrorNote>
-          ) : suggestNextData.length === 0 ? (
-            <EmptyNote>No stories queued for pickup yet.</EmptyNote>
           ) : (
-            <ul className="space-y-2">
-              {suggestNextData.map((item, index) => {
-                const backlogItem = backlog.find((b) => b.identifier === item.identifier);
-                return (
-                  <li
-                    key={item.identifier}
-                    className="rounded border border-border bg-surface-muted px-3 py-2"
-                  >
-                    <StoryRow
-                      identifier={item.identifier}
-                      title={item.title}
-                      priority={item.priority}
-                      state={backlogItem?.state}
-                      category={backlogItem ? featureFor(backlogItem.identifier) : undefined}
-                      epic={item.epic}
-                      agent={item.agent}
-                      left={
-                        <Badge tone={index === 0 ? 'primary' : 'neutral'}>
-                          #{index + 1}
-                          {index === 0 ? ' next' : ''}
-                        </Badge>
-                      }
-                      right={
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          className="w-full sm:w-auto"
-                          onClick={() => void onPickStory(item.identifier)}
-                          disabled={retiring === item.identifier}
-                        >
-                          {retiring === item.identifier ? 'Picking…' : 'Pick this'}
-                        </Button>
-                      }
-                    />
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              {pickup.error && pickup.data !== null && (
+                <p role="status" className="mb-2 text-sm text-muted">
+                  Could not refresh — showing last known data.
+                </p>
+              )}
+              {suggestNextData.length === 0 ? (
+                <EmptyNote>No stories queued for pickup yet.</EmptyNote>
+              ) : (
+                <ul className="space-y-2">
+                  {suggestNextData.map((item, index) => {
+                    const backlogItem = backlog.find((b) => b.identifier === item.identifier);
+                    return (
+                      <li
+                        key={item.identifier}
+                        className="rounded border border-border bg-surface-muted px-3 py-2"
+                      >
+                        <StoryRow
+                          identifier={item.identifier}
+                          title={item.title}
+                          priority={item.priority}
+                          state={backlogItem?.state}
+                          category={backlogItem ? featureFor(backlogItem.identifier) : undefined}
+                          epic={item.epic}
+                          agent={item.agent}
+                          left={
+                            <Badge tone={index === 0 ? 'primary' : 'neutral'}>
+                              #{index + 1}
+                              {index === 0 ? ' next' : ''}
+                            </Badge>
+                          }
+                          right={
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              className="w-full sm:w-auto"
+                              onClick={() => void onPickStory(item.identifier)}
+                              disabled={retiring === item.identifier}
+                            >
+                              {retiring === item.identifier ? 'Picking…' : 'Pick this'}
+                            </Button>
+                          }
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
           )}
         </div>
       </Card>
