@@ -1,8 +1,14 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReadinessPage from './ReadinessPage';
-import { completeStory, getBurndown, getReadiness, transitionStory } from '../lib/helios';
+import {
+  completeStory,
+  getBurndown,
+  getReadiness,
+  transitionStory,
+  type ReadinessStory,
+} from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
   completeStory: vi.fn(),
@@ -72,6 +78,35 @@ function renderPage() {
       <ReadinessPage />
     </MemoryRouter>
   );
+}
+
+function story(identifier: string, state: ReadinessStory['state'], ready = false): ReadinessStory {
+  return {
+    identifier,
+    state,
+    title: `Story ${identifier}`,
+    priority: 3,
+    missing_sections: [],
+    parent: null,
+    epic_linked: true,
+    ready,
+    url: null,
+  };
+}
+
+function renderWorkflow(stories: ReadinessStory[]) {
+  const ready = stories.filter((item) => item.ready).length;
+  vi.mocked(getReadiness).mockResolvedValue({
+    summary: { total: stories.length, ready, needs_work: stories.length - ready },
+    stories,
+  });
+  renderPage();
+}
+
+function withinColumn(heading: HTMLElement) {
+  const section = heading.closest('section');
+  if (!section) throw new Error(`Missing section for ${heading.textContent}`);
+  return within(section);
 }
 
 describe('ReadinessPage', () => {
@@ -170,6 +205,80 @@ describe('ReadinessPage', () => {
     expect(screen.getByRole('heading', { name: /Ready \(1\)/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /In Progress \(1\)/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Blocked \(1\)/ })).toBeTruthy();
+  });
+
+  it('treats Backlog, Todo, and Pending stories as readiness candidates and excludes other states', async () => {
+    const candidates = [
+      story('US-BACKLOG', 'Backlog'),
+      story('US-TODO', 'Todo'),
+      story('US-PENDING', 'Pending'),
+    ];
+    const workflow = [
+      { heading: 'Ready (1)', item: story('US-READY', 'Ready', true) },
+      { heading: 'In Progress (1)', item: story('US-PROGRESS', 'In Progress') },
+      { heading: 'Blocked (1)', item: story('US-BLOCKED', 'Blocked') },
+    ];
+    const excluded = [
+      story('US-DONE', 'Done'),
+      story('US-CANCELED', 'Canceled'),
+      story('US-ARCHIVED', 'Archived'),
+      story('US-DUPLICATE', 'Duplicate'),
+      story('US-UNKNOWN', 'Mystery'),
+    ];
+    renderWorkflow([...candidates, ...workflow.map(({ item }) => item), ...excluded]);
+
+    const backlog = withinColumn(await screen.findByRole('heading', { name: /Backlog \(3\)/ }));
+    for (const { identifier } of candidates) {
+      expect(backlog.getByText(identifier)).toBeTruthy();
+    }
+    for (const { heading, item } of workflow) {
+      expect(backlog.queryByText(item.identifier)).toBeNull();
+      const column = withinColumn(screen.getByRole('heading', { name: heading }));
+      expect(column.getByText(item.identifier)).toBeTruthy();
+    }
+    for (const { identifier } of excluded) {
+      expect(backlog.queryByText(identifier)).toBeNull();
+      expect(screen.queryByText(identifier)).toBeNull();
+    }
+  });
+
+  it('does not treat null, undefined, or empty state as readiness candidates (?? "" fallback)', async () => {
+    const excluded = [
+      story('US-NULL', null),
+      story('US-UNDEF', undefined as unknown as string),
+      story('US-EMPTY', ''),
+    ];
+    renderWorkflow([story('US-TODO', 'Todo'), ...excluded]);
+
+    const backlog = withinColumn(await screen.findByRole('heading', { name: /Backlog \(1\)/ }));
+    expect(backlog.getAllByRole('listitem')).toHaveLength(1);
+    expect(backlog.getByText('US-TODO')).toBeTruthy();
+    for (const { identifier } of excluded) {
+      expect(screen.queryByText(identifier)).toBeNull();
+    }
+    for (const name of ['Ready (0)', 'In Progress (0)', 'Blocked (0)']) {
+      expect(screen.getByRole('heading', { name })).toBeTruthy();
+    }
+  });
+
+  it('renders explicit empty workflow columns when only excluded states are present', async () => {
+    const excluded = [
+      story('US-DONE', 'Done'),
+      story('US-CANCELED', 'Canceled'),
+      story('US-UNKNOWN', 'Mystery'),
+      story('US-NULL', null),
+      story('US-EMPTY', ''),
+    ];
+    renderWorkflow(excluded);
+
+    expect(await screen.findByRole('heading', { name: /Backlog \(0\)/ })).toBeTruthy();
+    for (const name of ['Ready (0)', 'In Progress (0)', 'Blocked (0)']) {
+      expect(screen.getByRole('heading', { name })).toBeTruthy();
+    }
+    expect(screen.getAllByText('Empty')).toHaveLength(4);
+    for (const { identifier } of excluded) {
+      expect(screen.queryByText(identifier)).toBeNull();
+    }
   });
 
   it('renders readiness checklist labels and failed reasons', async () => {

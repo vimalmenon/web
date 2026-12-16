@@ -9,6 +9,19 @@ const ctx = vi.hoisted(() => ({ current: null as unknown }));
 
 vi.mock('../context/ProductOwnerDataContext', () => ({
   useProductOwnerData: () => ctx.current,
+  matchesBacklogFilter: (
+    item: Pick<BacklogItem, 'state'>,
+    filter: import('../context/ProductOwnerDataContext').BacklogFilter
+  ) => {
+    const done = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']).has(item.state ?? '');
+    if (filter === 'active') return !done;
+    if (filter === 'todo') return item.state === 'Todo';
+    if (filter === 'ready') return item.state === 'Ready';
+    if (filter === 'inprogress') return item.state === 'In Progress';
+    if (filter === 'blocked') return item.state === 'Blocked';
+    if (filter === 'done') return done;
+    return true;
+  },
 }));
 
 vi.mock('../lib/helios', () => ({

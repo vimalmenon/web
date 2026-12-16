@@ -1,16 +1,110 @@
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProductOwnerDataProvider, useProductOwnerData } from './ProductOwnerDataContext';
+import {
+  filterBacklog,
+  matchesBacklogFilter,
+  ProductOwnerDataProvider,
+  useProductOwnerData,
+  type BacklogFilter,
+} from './ProductOwnerDataContext';
 
 vi.mock('../lib/helios', () => ({
   getBacklog: vi.fn(),
   getAllStorySpecs: vi.fn(),
 }));
 
-import { getBacklog, getAllStorySpecs } from '../lib/helios';
+import { getBacklog, getAllStorySpecs, type BacklogItem } from '../lib/helios';
 
 const mockedGetBacklog = vi.mocked(getBacklog);
 const mockedGetAllStorySpecs = vi.mocked(getAllStorySpecs);
+
+function backlogItem(identifier: string, state: BacklogItem['state']): BacklogItem {
+  return {
+    identifier,
+    title: `Story ${identifier}`,
+    state,
+    priority: 3,
+    assignee: null,
+    parent: null,
+    url: null,
+    description: '',
+    labels: [],
+  };
+}
+
+const mixed = [
+  backlogItem('COM-BACKLOG', 'Backlog'),
+  backlogItem('COM-TODO', 'Todo'),
+  backlogItem('COM-PENDING', 'Pending'),
+  backlogItem('COM-READY', 'Ready'),
+  backlogItem('COM-INPROGRESS', 'In Progress'),
+  backlogItem('COM-BLOCKED', 'Blocked'),
+  backlogItem('COM-DONE', 'Done'),
+  backlogItem('COM-CANCELED', 'Canceled'),
+  backlogItem('COM-ARCHIVED', 'Archived'),
+  backlogItem('COM-DUPLICATE', 'Duplicate'),
+  backlogItem('COM-UNKNOWN', 'Mystery'),
+  backlogItem('COM-EMPTY', ''),
+  backlogItem('COM-NULL', null),
+  backlogItem('COM-UNDEF', undefined as unknown as string),
+];
+
+const EXPECTED: Record<BacklogFilter, string[]> = {
+  all: [
+    'COM-BACKLOG',
+    'COM-TODO',
+    'COM-PENDING',
+    'COM-READY',
+    'COM-INPROGRESS',
+    'COM-BLOCKED',
+    'COM-DONE',
+    'COM-CANCELED',
+    'COM-ARCHIVED',
+    'COM-DUPLICATE',
+    'COM-UNKNOWN',
+    'COM-EMPTY',
+    'COM-NULL',
+    'COM-UNDEF',
+  ],
+  active: [
+    'COM-BACKLOG',
+    'COM-TODO',
+    'COM-PENDING',
+    'COM-READY',
+    'COM-INPROGRESS',
+    'COM-BLOCKED',
+    'COM-UNKNOWN',
+    'COM-EMPTY',
+    'COM-NULL',
+    'COM-UNDEF',
+  ],
+  todo: ['COM-TODO'],
+  ready: ['COM-READY'],
+  inprogress: ['COM-INPROGRESS'],
+  blocked: ['COM-BLOCKED'],
+  done: ['COM-DONE', 'COM-CANCELED', 'COM-ARCHIVED', 'COM-DUPLICATE'],
+};
+const filters = Object.keys(EXPECTED) as BacklogFilter[];
+
+function FilterConsumer() {
+  const { backlog, backlogFilter, setBacklogFilter } = useProductOwnerData();
+
+  return (
+    <>
+      <output data-testid="filter">{backlogFilter}</output>
+      {filters.map((filter) => (
+        <button key={filter} type="button" onClick={() => setBacklogFilter(filter)}>
+          filter-{filter}
+        </button>
+      ))}
+      <ul>
+        {filterBacklog(backlog, backlogFilter).map((item) => (
+          <li key={item.identifier}>{item.identifier}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 function Consumer() {
   const { dates, dependencyMaps } = useProductOwnerData();
@@ -32,7 +126,41 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+it('returns the exact subset for every BacklogFilter', () => {
+  for (const filter of filters) {
+    expect(filterBacklog(mixed, filter).map((item) => item.identifier)).toEqual(EXPECTED[filter]);
+    for (const item of mixed) {
+      expect(matchesBacklogFilter(item, filter), `${item.identifier} for ${filter}`).toBe(
+        EXPECTED[filter].includes(item.identifier)
+      );
+    }
+  }
+});
+
 describe('ProductOwnerDataProvider', () => {
+  it('defaults to active and applies every backlog filter when selected', async () => {
+    mockedGetBacklog.mockResolvedValue(mixed);
+    mockedGetAllStorySpecs.mockResolvedValue([]);
+
+    render(
+      <ProductOwnerDataProvider>
+        <FilterConsumer />
+      </ProductOwnerDataProvider>
+    );
+
+    const list = within(screen.getByRole('list'));
+    const identifiers = () => list.queryAllByRole('listitem').map((item) => item.textContent);
+    const filterOutput = screen.getByTestId('filter');
+    await waitFor(() => expect(identifiers()).toEqual(EXPECTED.active));
+    expect(filterOutput.textContent).toBe('active');
+
+    for (const filter of filters) {
+      fireEvent.click(screen.getByRole('button', { name: `filter-${filter}` }));
+      expect(filterOutput.textContent).toBe(filter);
+      expect(identifiers()).toEqual(EXPECTED[filter]);
+    }
+  });
+
   it('derives dates from backlog items, not specs', async () => {
     mockedGetBacklog.mockResolvedValue([
       {
