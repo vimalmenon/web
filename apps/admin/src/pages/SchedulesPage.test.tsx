@@ -1,17 +1,24 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SchedulesPage from './SchedulesPage';
-import { listSchedules, runSchedule, setScheduleEnabled, updateSchedule } from '../lib/horaeClient';
+import {
+  listSchedules,
+  previewSchedule,
+  runSchedule,
+  setScheduleEnabled,
+  updateSchedule,
+} from '../lib/horaeClient';
 import type { CronJob } from '../lib/horaeClient';
 
 vi.mock('../lib/horaeClient', () => ({
   listSchedules: vi.fn(),
+  previewSchedule: vi.fn(),
   updateSchedule: vi.fn(),
   setScheduleEnabled: vi.fn(),
   runSchedule: vi.fn(),
-  TARGET_OPTIONS: [],
-  TIMEZONE_OPTIONS: [],
-  REPORTING_MEDIUM_OPTIONS: [],
+  TARGET_OPTIONS: [{ value: 'classify_story_features', label: 'Classify story features' }],
+  TIMEZONE_OPTIONS: ['Asia/Hong_Kong', 'UTC'],
+  REPORTING_MEDIUM_OPTIONS: [{ value: 'none', label: 'None' }],
 }));
 
 const job: CronJob = {
@@ -51,6 +58,18 @@ beforeEach(() => {
   });
   vi.mocked(setScheduleEnabled).mockResolvedValue(job);
   vi.mocked(updateSchedule).mockResolvedValue(job);
+  vi.mocked(previewSchedule).mockResolvedValue({
+    cron_expr: '0 2 * * *',
+    timezone: 'UTC',
+    description: 'Every day at 02:00',
+    next_runs: [
+      '2026-12-17T02:00:00+00:00',
+      '2026-12-18T02:00:00+00:00',
+      '2026-12-19T02:00:00+00:00',
+      '2026-12-20T02:00:00+00:00',
+      '2026-12-21T02:00:00+00:00',
+    ],
+  });
 });
 
 afterEach(cleanup);
@@ -132,6 +151,7 @@ describe('SchedulesPage', () => {
     fireEvent.change(screen.getByLabelText('Cron expression'), {
       target: { value: '0 2 * * *' },
     });
+    expect(await screen.findByText('Every day at 02:00')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(updateSchedule).toHaveBeenCalledWith(
@@ -150,7 +170,118 @@ describe('SchedulesPage', () => {
     });
 
     expect(screen.getByText('Use exactly five non-empty cron fields.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+    expect(previewSchedule).not.toHaveBeenCalled();
     expect(updateSchedule).not.toHaveBeenCalled();
+  });
+
+  it('renders the description and five next runs in the job timezone', async () => {
+    render(<SchedulesPage />);
+    await screen.findByText('story-classifier');
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    expect(await screen.findByText('Every day at 02:00')).toBeTruthy();
+    expect(previewSchedule).toHaveBeenCalledWith({ cron_expr: '0 * * * *', timezone: 'UTC' });
+    expect(screen.getAllByRole('listitem')).toHaveLength(2 + 5);
+    expect(screen.getAllByRole('listitem')[0].querySelector('time')).toBeTruthy();
+    expect(screen.getByText('Next 5 runs in UTC:')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', false);
+  });
+
+  it('shows preview errors for never-fire expressions and blocks save', async () => {
+    vi.mocked(previewSchedule).mockRejectedValueOnce(new Error('cron expression never fires'));
+    render(<SchedulesPage />);
+    await screen.findByText('story-classifier');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    fireEvent.change(screen.getByLabelText('Cron expression'), {
+      target: { value: '0 0 31 2 *' },
+    });
+
+    expect((await screen.findByRole('alert')).textContent).toContain('cron expression never fires');
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+    expect(updateSchedule).not.toHaveBeenCalled();
+  });
+
+  it('shows loading while preview is pending', async () => {
+    let resolvePreview: ((value: Awaited<ReturnType<typeof previewSchedule>>) => void) | undefined;
+    vi.mocked(previewSchedule).mockReturnValue(
+      new Promise((resolve) => {
+        resolvePreview = resolve;
+      })
+    );
+    render(<SchedulesPage />);
+    await screen.findByText('story-classifier');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    fireEvent.change(screen.getByLabelText('Cron expression'), {
+      target: { value: '0 2 * * *' },
+    });
+
+    expect((await screen.findByRole('status')).textContent).toContain('Checking schedule…');
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+    resolvePreview?.({
+      cron_expr: '0 2 * * *',
+      timezone: 'UTC',
+      description: 'Every day at 02:00',
+      next_runs: [
+        '2026-12-17T02:00:00+00:00',
+        '2026-12-18T02:00:00+00:00',
+        '2026-12-19T02:00:00+00:00',
+        '2026-12-20T02:00:00+00:00',
+        '2026-12-21T02:00:00+00:00',
+      ],
+    });
+    expect(await screen.findByText('Every day at 02:00')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', false);
+  });
+
+  it('re-previews when timezone changes', async () => {
+    vi.mocked(previewSchedule).mockImplementation(async (input) => ({
+      cron_expr: input.cron_expr,
+      timezone: input.timezone,
+      description: 'Every hour',
+      next_runs: [
+        '2026-12-17T00:00:00+00:00',
+        '2026-12-17T01:00:00+00:00',
+        '2026-12-17T02:00:00+00:00',
+        '2026-12-17T03:00:00+00:00',
+        '2026-12-17T04:00:00+00:00',
+      ],
+    }));
+    render(<SchedulesPage />);
+    await screen.findByText('story-classifier');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    await screen.findByText('Every hour');
+    fireEvent.change(screen.getByLabelText('Timezone'), {
+      target: { value: 'Asia/Hong_Kong' },
+    });
+
+    await waitFor(() =>
+      expect(previewSchedule).toHaveBeenCalledWith({
+        cron_expr: '0 * * * *',
+        timezone: 'Asia/Hong_Kong',
+      })
+    );
+    expect(await screen.findByText('Next 5 runs in Asia/Hong_Kong:')).toBeTruthy();
+    expect(screen.getAllByRole('listitem')[2].textContent).toContain('09:00');
+  });
+
+  it('surfaces inline save errors and keeps the form open', async () => {
+    vi.mocked(updateSchedule).mockRejectedValueOnce(new Error('cron expression never fires'));
+    render(<SchedulesPage />);
+    await screen.findByText('story-classifier');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    await screen.findByText('Every day at 02:00');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('cron expression never fires');
+    expect(screen.getByLabelText('Cron expression')).toBeTruthy();
+  });
+
+  it('keeps preview text responsive', async () => {
+    render(<SchedulesPage />);
+    await screen.findByText('story-classifier');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    const description = await screen.findByText('Every day at 02:00');
+    expect(description.className).not.toMatch(/text-\[(?:10|11)px\]/);
   });
 });

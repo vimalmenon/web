@@ -1,5 +1,7 @@
 import { API_BASE, apiHeaders } from './helios';
 
+export { API_BASE };
+
 export interface CronJob {
   name: string;
   cron_expr: string;
@@ -36,6 +38,23 @@ export interface DispatchResult {
   error: string | null;
 }
 
+export interface SchedulePreview {
+  cron_expr: string;
+  timezone: string;
+  description: string;
+  next_runs: string[];
+}
+
+export class ScheduleValidationError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ScheduleValidationError';
+    this.status = status;
+  }
+}
+
 export const TARGET_OPTIONS = [
   { value: 'classify_story_features', label: 'Classify story features' },
   { value: 'sync_oracle_po_report', label: 'Sync Oracle PO report' },
@@ -56,7 +75,23 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     ...init,
     headers: await apiHeaders(init?.body ? { 'Content-Type': 'application/json' } : undefined),
   });
-  if (!response.ok) throw new Error(`Schedules request failed: ${response.status}`);
+  if (!response.ok) {
+    let detailMessage = '';
+    try {
+      const body = (await response.json()) as {
+        detail?: string | { message?: string; detail?: string };
+      };
+      const detail = body.detail;
+      detailMessage =
+        typeof detail === 'string' ? detail : (detail?.message ?? detail?.detail ?? '');
+    } catch {
+      detailMessage = '';
+    }
+    throw new ScheduleValidationError(
+      detailMessage || `Schedules request failed: ${response.status}`,
+      response.status
+    );
+  }
   return response;
 }
 
@@ -68,6 +103,23 @@ export async function listSchedules(): Promise<CronJob[]> {
 export async function getSchedule(name: string): Promise<CronJob> {
   const response = await request(`/${encodeURIComponent(name)}`);
   return (await response.json()) as CronJob;
+}
+
+export async function previewSchedule(input: {
+  cron_expr: string;
+  timezone: string;
+}): Promise<SchedulePreview> {
+  const response = await request('/preview', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  const data = (await response.json()) as Partial<SchedulePreview>;
+  return {
+    cron_expr: data.cron_expr ?? input.cron_expr,
+    timezone: data.timezone ?? input.timezone,
+    description: data.description ?? '',
+    next_runs: data.next_runs ?? [],
+  };
 }
 
 export async function updateSchedule(name: string, fields: ScheduleUpdate): Promise<CronJob> {
