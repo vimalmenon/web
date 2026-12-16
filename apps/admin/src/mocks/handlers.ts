@@ -13,6 +13,15 @@ export const handlers = [
       : HttpResponse.json({ error: 'not found' }, { status: 404 });
   }),
   http.get(`${API_BASE}/po/backlog`, () => HttpResponse.json({ items: fixtures.backlog })),
+  http.get(`${API_BASE}/po/capture-status`, () =>
+    HttpResponse.json({ items: fixtures.captureStatus })
+  ),
+  http.get(`${API_BASE}/po/ux-suggestions`, () =>
+    HttpResponse.json({ items: fixtures.uxSuggestions })
+  ),
+  http.post(`${API_BASE}/po/ux-suggestions/:id/create-story`, ({ params }) =>
+    HttpResponse.json({ identifier: 'COM-900', url: null, suggestion_id: String(params.id) })
+  ),
   http.get(`${API_BASE}/po/roadmap`, () => HttpResponse.json(fixtures.roadmap)),
   http.get(`${API_BASE}/po/readiness`, () => HttpResponse.json(fixtures.readiness)),
   http.get(`${API_BASE}/po/traceability`, () => HttpResponse.json(fixtures.traceability)),

@@ -6,11 +6,20 @@ function LocationProbe() {
 }
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
-import { getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
+import {
+  createStoryFromUxSuggestion,
+  getCaptureStatus,
+  getStoryFeatureStories,
+  getStoryFeaturesRollup,
+  getUxSuggestions,
+} from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
+  createStoryFromUxSuggestion: vi.fn(),
+  getCaptureStatus: vi.fn(),
   getStoryFeatureStories: vi.fn(),
   getStoryFeaturesRollup: vi.fn(),
+  getUxSuggestions: vi.fn(),
 }));
 
 beforeAll(() => {
@@ -31,6 +40,13 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getCaptureStatus).mockResolvedValue([]);
+  vi.mocked(getUxSuggestions).mockResolvedValue([]);
+  vi.mocked(createStoryFromUxSuggestion).mockImplementation(async (id) => ({
+    identifier: 'COM-900',
+    url: null,
+    suggestion_id: id,
+  }));
   vi.mocked(getStoryFeatureStories).mockResolvedValue([
     { identifier: 'COM-101', title: 'PO backlog', state: 'Done', parent: 'COM-100' },
     { identifier: 'COM-102', title: 'PO picks', state: 'In Progress', parent: 'COM-100' },
