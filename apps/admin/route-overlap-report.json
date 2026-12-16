@@ -18,7 +18,66 @@
       "sharedKpiStrip": [],
       "sharedDataSources": [
         "helios.getAllStorySpecs",
-        "helios.getBacklog"
+        "helios.getBacklog",
+        "helios.getStorySpecs",
+        "storyFeatures.useStoryFeatures"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/",
+        "/product-owner/create"
+      ],
+      "classifications": {
+        "/": "keep",
+        "/product-owner/create": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "storyFeatures.useStoryFeatures"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/",
+        "/product-owner/roadmap"
+      ],
+      "classifications": {
+        "/": "keep",
+        "/product-owner/roadmap": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "storyFeatures.useStoryFeatures"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/",
+        "/product-owner/traceability"
+      ],
+      "classifications": {
+        "/": "keep",
+        "/product-owner/traceability": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "storyFeatures.useStoryFeatures"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
