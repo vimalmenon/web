@@ -91,6 +91,21 @@ export function moveItemBefore(
   return result;
 }
 
+/**
+ * Stable-partition `stories` into the suggest-next pickup order: stories whose
+ * identifier appears in `pickupOrder` are ordered first (by that order), and any
+ * remaining (non-pickup, e.g. Blocked/unpickable) stories are appended AFTER the
+ * ordered set in their original fetched order. Never drops a story; O(n) via a Map.
+ */
+export function orderByPickup(stories: BacklogItem[], pickupOrder: string[]): BacklogItem[] {
+  if (pickupOrder.length === 0) return [...stories];
+  const index = new Map(pickupOrder.map((identifier, position) => [identifier, position]));
+  const picked = stories.filter((item) => index.has(item.identifier));
+  const rest = stories.filter((item) => !index.has(item.identifier));
+  picked.sort((a, b) => (index.get(a.identifier) ?? 0) - (index.get(b.identifier) ?? 0));
+  return [...picked, ...rest];
+}
+
 function DependencyBadges({
   identifier,
   blockedBy,
@@ -178,24 +193,34 @@ export default function BacklogPage() {
   const duplicateCheckId = useRef(0);
   const { featureFor } = useStoryFeatures();
   const [suggestNextData, setSuggestNextData] = useState<NextSuggestion[]>([]);
+  const [pickupOrder, setPickupOrder] = useState<string[]>([]);
+  const suggestNextRequestId = useRef(0);
   const [suggestNextLoading, setSuggestNextLoading] = useState(true);
   const [suggestNextError, setSuggestNextError] = useState(false);
   const [suggestNextFocusMapped, setSuggestNextFocusMapped] = useState(true);
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadSuggestNext = async (isCancelled: () => boolean = () => false) => {
-    setSuggestNextLoading(true);
-    setSuggestNextError(false);
+    const requestId = ++suggestNextRequestId.current;
+    if (!isCancelled() && requestId === suggestNextRequestId.current) {
+      setSuggestNextLoading(true);
+      setSuggestNextError(false);
+    }
     try {
       const result = await suggestNext();
-      if (!isCancelled()) {
+      if (!isCancelled() && requestId === suggestNextRequestId.current) {
         setSuggestNextData(result.backlog.slice(0, 5));
+        setPickupOrder(result.backlog.map((item) => item.identifier));
         setSuggestNextFocusMapped(result.focus_mapped !== false);
       }
     } catch {
-      if (!isCancelled()) setSuggestNextError(true);
+      if (!isCancelled() && requestId === suggestNextRequestId.current) {
+        setSuggestNextError(true);
+      }
     } finally {
-      if (!isCancelled()) setSuggestNextLoading(false);
+      if (!isCancelled() && requestId === suggestNextRequestId.current) {
+        setSuggestNextLoading(false);
+      }
     }
   };
 
@@ -266,6 +291,7 @@ export default function BacklogPage() {
       await deleteStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
+      void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
@@ -295,6 +321,7 @@ export default function BacklogPage() {
       await transitionStory(identifier, state);
       setExpandedId(null);
       await refreshBacklog();
+      void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
@@ -309,6 +336,7 @@ export default function BacklogPage() {
       await completeStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
+      void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
@@ -463,7 +491,7 @@ export default function BacklogPage() {
   };
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
-  const filteredBacklog = backlog.filter((item) => {
+  let filteredBacklog = backlog.filter((item) => {
     const done = DONE_STATES.has(item.state ?? '');
     if (backlogFilter === 'active' && done) return false;
     if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
@@ -490,6 +518,10 @@ export default function BacklogPage() {
       if (Number.isNaN(bCompleted)) return -1;
       return bCompleted - aCompleted;
     });
+  }
+
+  if (backlogFilter === 'active') {
+    filteredBacklog = orderByPickup(filteredBacklog, pickupOrder);
   }
 
   const pageCount = Math.ceil(filteredBacklog.length / PAGE_SIZE);
@@ -725,7 +757,10 @@ export default function BacklogPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void refreshBacklog()}
+            onClick={() => {
+              void refreshBacklog();
+              void loadSuggestNext();
+            }}
             disabled={loadingBacklog}
           >
             <RefreshCw aria-hidden className="h-3.5 w-3.5" />
@@ -997,6 +1032,7 @@ export default function BacklogPage() {
                   onValueChange={(value) => {
                     setBacklogFilter(value);
                     setPage(0);
+                    if (value === 'active') void loadSuggestNext();
                   }}
                   scrollable
                   className="w-full"
