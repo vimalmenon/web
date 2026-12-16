@@ -135,7 +135,7 @@ export default function UserActivityPage() {
           variant="primary"
           onClick={() => void search()}
           disabled={loading}
-          className="w-full sm:w-auto"
+          className="h-11 w-full sm:w-auto"
         >
           {loading ? 'Loading…' : 'Search'}
         </Button>

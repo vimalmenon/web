@@ -117,7 +117,7 @@ export default function MetricsDashboardPage() {
           <select
             value={service}
             onChange={(e) => setService(e.target.value)}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
           >
             {SERVICES.map((s) => (
               <option key={s} value={s}>
@@ -134,7 +134,7 @@ export default function MetricsDashboardPage() {
             onChange={(e) => {
               setRangeIdx(Number(e.target.value));
             }}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
           >
             {TIME_RANGES.map((t, i) => (
               <option key={t.range} value={i}>
@@ -148,7 +148,7 @@ export default function MetricsDashboardPage() {
           type="button"
           onClick={() => void load()}
           disabled={loading}
-          className="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
           {loading ? 'Loading…' : 'Load metrics'}
         </button>

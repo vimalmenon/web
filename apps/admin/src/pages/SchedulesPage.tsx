@@ -303,6 +303,7 @@ export default function SchedulesPage() {
                           onChange={(timezone) => setForm({ ...form, timezone })}
                           options={TIMEZONE_OPTIONS}
                           aria-label="Timezone"
+                          className="h-11"
                         />
                       </label>
 
@@ -313,6 +314,7 @@ export default function SchedulesPage() {
                           onChange={(target) => setForm({ ...form, target })}
                           options={TARGET_OPTIONS}
                           aria-label="Target"
+                          className="h-11"
                         />
                       </label>
 
@@ -331,6 +333,7 @@ export default function SchedulesPage() {
                           }
                           options={REPORTING_MEDIUM_OPTIONS}
                           aria-label="Reporting medium"
+                          className="h-11"
                         />
                       </label>
 
@@ -397,7 +400,7 @@ export default function SchedulesPage() {
                       <Button
                         type="submit"
                         variant="primary"
-                        className="w-full sm:w-auto"
+                        className="h-11 w-full sm:w-auto"
                         disabled={
                           rowBusy ||
                           !isValidCron(form.cron_expr) ||
@@ -409,7 +412,7 @@ export default function SchedulesPage() {
                         Save
                       </Button>
                       <Button
-                        className="w-full sm:w-auto"
+                        className="h-11 w-full sm:w-auto"
                         disabled={rowBusy}
                         onClick={() => {
                           setEditing(null);

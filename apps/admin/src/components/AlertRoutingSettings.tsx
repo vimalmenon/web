@@ -154,7 +154,7 @@ export default function AlertRoutingSettings() {
                       value={current.escalate_to}
                       onChange={(event) => setField(tier, 'escalate_to', event.target.value)}
                       aria-label={`${tier} escalate to`}
-                      className="rounded border border-border bg-surface px-2 py-1.5 text-foreground focus:border-primary focus:outline-none"
+                      className="h-11 rounded border border-border bg-surface px-2 py-1.5 text-foreground focus:border-primary focus:outline-none"
                     >
                       <option value="primary">Primary</option>
                       <option value="secondary">Secondary</option>
@@ -181,6 +181,7 @@ export default function AlertRoutingSettings() {
                     size="sm"
                     onClick={() => void save(tier)}
                     disabled={saving === tier}
+                    className="h-11"
                   >
                     Save {tier}
                   </Button>
