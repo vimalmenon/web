@@ -28,7 +28,7 @@ describe('PONav', () => {
     expect(navigation).toBeTruthy();
     expect(navigation.className).toContain('w-full');
     expect(navigation.className).toContain('overflow-x-auto');
-    expect(navigation.className).not.toContain('bg-surface');
+    expect(navigation.className).toContain('bg-surface');
     expect(screen.getByRole('link', { name: /Overview/ }).getAttribute('aria-current')).toBe(
       'page'
     );

@@ -24,12 +24,7 @@ export function PONav() {
 
   return (
     <div className="sticky top-14 z-20 mb-4 bg-background">
-      <TabLinks
-        aria-label="Product owner pages"
-        options={tabs}
-        scrollable
-        className="max-w-full sm:gap-0"
-      />
+      <TabLinks aria-label="Product owner pages" options={tabs} />
     </div>
   );
 }
