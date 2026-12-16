@@ -524,6 +524,10 @@ export default function BacklogPage() {
 
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
+    const isDeletable = item.deletable === true;
+    const retireExplanationId = `retire-help-${item.identifier}`;
+    const retireSubject = item.state ? `${item.state} story` : 'This story';
+    const retireExplanation = `${retireSubject} cannot be retired. Only Backlog, Todo, or Ready leaf stories with a parent can be retired.`;
 
     return (
       <div className="mt-3 space-y-3 border-t border-border pt-3">
@@ -700,15 +704,27 @@ export default function BacklogPage() {
                 </Button>
               </>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full text-danger sm:ml-auto sm:w-auto"
-              onClick={() => void onDeleteStory(item.identifier)}
-              disabled={retiring === item.identifier}
-            >
-              {retiring === item.identifier ? 'Deleting…' : 'Delete'}
-            </Button>
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:ml-auto sm:w-auto sm:items-end">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-danger sm:w-auto"
+                onClick={() => void onDeleteStory(item.identifier)}
+                disabled={retiring === item.identifier || !isDeletable}
+                aria-describedby={!isDeletable ? retireExplanationId : undefined}
+                title={!isDeletable ? retireExplanation : undefined}
+              >
+                {retiring === item.identifier ? 'Deleting…' : 'Delete'}
+              </Button>
+              {!isDeletable && (
+                <p
+                  id={retireExplanationId}
+                  className="min-w-0 w-full break-words text-sm leading-relaxed text-muted sm:max-w-xs sm:text-right"
+                >
+                  {retireExplanation}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
