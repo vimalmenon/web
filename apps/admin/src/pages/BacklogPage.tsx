@@ -71,6 +71,7 @@ const VIEW_OPTIONS = [
 ] as const;
 
 const PAGE_SIZE = 10;
+const TOP_N = 20;
 
 /** Return a new array with `fromId` moved to just before `toId` (end when null). */
 export function moveItemBefore(
@@ -250,6 +251,12 @@ export default function BacklogPage() {
   });
   const pickupOrder = pickup.data?.backlog.map((item) => item.identifier) ?? [];
   const suggestNextFocusMapped = pickup.data?.focus_mapped !== false;
+  const pickupSnapshotCount = pickup.data?.backlog.length ?? 0;
+  const totalAvailable =
+    typeof pickup.data?.total_available === 'number'
+      ? pickup.data.total_available
+      : Number(pickup.data?.total_available ?? 0);
+  const pickupTruncated = pickup.data?.backlog_truncated === true;
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadSuggestNext = () => pickup.refresh();
@@ -992,6 +999,24 @@ export default function BacklogPage() {
             </p>
           </div>
         )}
+        {backlogFilter === 'active' && totalAvailable > 0 && (
+          <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3">
+            <p className="break-words text-sm text-muted">
+              Showing top {Math.min(TOP_N, totalAvailable)} of {totalAvailable} prioritised stories.
+            </p>
+            {pickupTruncated && (
+              <>
+                <Badge tone="warning" size="md" className="self-start">
+                  Truncated
+                </Badge>
+                <span className="break-words text-xs text-muted">
+                  The pickup snapshot ranks {pickupSnapshotCount} stories; the remaining{' '}
+                  {totalAvailable - pickupSnapshotCount} follow in priority order.
+                </span>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="mb-3 rounded-card border border-border bg-surface p-3">
           <details ref={detailsRef} className="group">
@@ -1396,7 +1421,7 @@ export default function BacklogPage() {
                         category={featureFor(item.identifier)}
                         agent={item.finished_by_agent ?? item.picked_by_agent}
                         left={
-                          activeRank === null ? undefined : (
+                          activeRank === null || activeRank > TOP_N ? undefined : (
                             <Badge tone={activeRank === 1 ? 'primary' : 'neutral'}>
                               #{activeRank}
                               {activeRank === 1 ? ' next' : ''}

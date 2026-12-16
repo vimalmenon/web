@@ -1120,6 +1120,70 @@ describe('BacklogPage pickup queue', () => {
     await waitFor(() => expect(screen.getByText(/Focus not mapped/)).toBeTruthy());
     expect(screen.getByText(/set a feature on the active focus/i)).toBeTruthy();
   });
+
+  it('shows the top 20 caption and badge for a truncated pickup snapshot', async () => {
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: Array.from({ length: 20 }, (_, index) => ({
+        identifier: `COM-${index + 1}`,
+        title: `Title ${index + 1}`,
+        priority: 3,
+        epic: null,
+      })),
+      focus_mapped: true,
+      total_available: 22,
+      backlog_truncated: true,
+    });
+
+    renderPage();
+
+    expect(await screen.findByText('Showing top 20 of 22 prioritised stories.')).toBeTruthy();
+    expect(screen.getByText('Truncated')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'The pickup snapshot ranks 20 stories; the remaining 2 follow in priority order.'
+      )
+    ).toBeTruthy();
+  });
+
+  it('shows the caption without a Truncated badge when the snapshot is complete', async () => {
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-1', title: 'A Todo story', priority: 3, epic: null }],
+      focus_mapped: true,
+      total_available: 1,
+      backlog_truncated: false,
+    });
+
+    renderPage();
+
+    expect(await screen.findByText('Showing top 1 of 1 prioritised stories.')).toBeTruthy();
+    expect(screen.queryAllByText('Truncated').length).toBe(0);
+  });
+
+  it('does not render a rank badge past the top 20', async () => {
+    const stories = Array.from({ length: 21 }, (_, index) =>
+      story(`COM-${index + 1}`, 'Todo', `Title ${index + 1}`)
+    );
+    ctx.current = makeCtx({ backlog: stories, page: 2 });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: stories.map(({ identifier, title }) => ({
+        identifier,
+        title,
+        priority: 3,
+        epic: null,
+      })),
+      focus_mapped: true,
+      total_available: 21,
+      backlog_truncated: false,
+    });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/Title 21/)).toBeTruthy());
+    expect(screen.queryAllByText('#21').length).toBe(0);
+  });
 });
 
 describe('BacklogPage state-gating (COM-868)', () => {
