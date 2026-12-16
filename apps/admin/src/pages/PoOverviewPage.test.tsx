@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 function LocationProbe() {
@@ -9,14 +9,17 @@ import PoOverviewPage from './PoOverviewPage';
 import {
   createStoryFromUxSuggestion,
   getCaptureStatus,
+  getRecentActivity,
   getStoryFeatureStories,
   getStoryFeaturesRollup,
   getUxSuggestions,
+  type RecentActivityItem,
 } from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
   createStoryFromUxSuggestion: vi.fn(),
   getCaptureStatus: vi.fn(),
+  getRecentActivity: vi.fn(),
   getStoryFeatureStories: vi.fn(),
   getStoryFeaturesRollup: vi.fn(),
   getUxSuggestions: vi.fn(),
@@ -41,6 +44,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getCaptureStatus).mockResolvedValue([]);
+  vi.mocked(getRecentActivity).mockResolvedValue([]);
   vi.mocked(getUxSuggestions).mockResolvedValue([]);
   vi.mocked(createStoryFromUxSuggestion).mockImplementation(async (id) => ({
     identifier: 'COM-900',
@@ -174,6 +178,110 @@ describe('PoOverviewPage', () => {
 
     expect(await screen.findByText('COM-101')).toBeTruthy();
     expect(screen.getAllByText(/^COM-1/).length).toBe(2);
+  });
+});
+
+describe('PoOverviewPage recent activity', () => {
+  const finishedStory = {
+    identifier: 'COM-978',
+    title: 'Record pickup timestamps',
+    state: 'Done',
+    priority: 3,
+    picked_at: new Date(Date.now() - 3_900_000).toISOString(),
+    finished_at: new Date(Date.now() - 120_000).toISOString(),
+    picked_by_agent: 'macbook',
+    finished_by_agent: 'macbook',
+    agent: 'macbook',
+    event: 'finished',
+  } satisfies RecentActivityItem;
+
+  it('shows picked and finished stories with relative times and full timestamps', async () => {
+    const pickedTitle =
+      'Make it easier to review long Product Owner story titles on a narrow mobile screen';
+    vi.mocked(getRecentActivity).mockResolvedValue([
+      finishedStory,
+      {
+        identifier: 'COM-979',
+        title: pickedTitle,
+        picked_at: new Date().toISOString(),
+        finished_at: null,
+        agent: 'homelab',
+        event: 'picked',
+      },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Recently picked / finished' })).toBeTruthy();
+    const finished = within(await screen.findByRole('group', { name: /^COM-978/ }));
+    expect(finished.getByText('COM-978')).toBeTruthy();
+    expect(finished.getByText(finishedStory.title)).toBeTruthy();
+    expect(finished.getByText('macbook')).toBeTruthy();
+    expect(finished.getByText('Finished', { exact: true })).toBeTruthy();
+    for (const iso of [finishedStory.picked_at, finishedStory.finished_at]) {
+      const time = finished.getByTitle(iso);
+      expect(time.tagName).toBe('TIME');
+      expect(time.getAttribute('datetime')).toBe(iso);
+      expect(time.textContent).toMatch(/^(just now|\d+[mhd] ago)$/);
+    }
+
+    const picked = within(screen.getByRole('group', { name: /^COM-979/ }));
+    expect(picked.getByText(pickedTitle)).toBeTruthy();
+    expect(picked.getByText('homelab')).toBeTruthy();
+    expect(picked.getByText('Picked', { exact: true })).toBeTruthy();
+    expect(picked.getByText('Finished: —')).toBeTruthy();
+    expect(screen.getByText('2 recent')).toBeTruthy();
+  });
+
+  it('shows an empty state when no stories have been picked or finished', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('No stories picked or finished yet.')).toBeTruthy();
+  });
+
+  it('retries recent activity without fetching the rollup again', async () => {
+    vi.mocked(getRecentActivity)
+      .mockRejectedValueOnce(new Error('recent activity unavailable'))
+      .mockResolvedValueOnce([finishedStory]);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    const activity = within(screen.getByRole('region', { name: 'Recently picked / finished' }));
+    expect(await activity.findByText('Could not load recent activity.')).toBeTruthy();
+    expect(screen.getByText('1 of 2 complete')).toBeTruthy();
+    fireEvent.click(activity.getByRole('button', { name: 'Retry' }));
+
+    expect(await activity.findByText('COM-978')).toBeTruthy();
+    expect(getRecentActivity).toHaveBeenCalledTimes(2);
+    expect(getStoryFeaturesRollup).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows recent activity even when the rollup fails', async () => {
+    vi.mocked(getStoryFeaturesRollup).mockRejectedValueOnce(new Error('rollup unavailable'));
+    vi.mocked(getRecentActivity).mockResolvedValue([finishedStory]);
+
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Could not load the rollup.')).toBeTruthy();
+    const activity = within(screen.getByRole('region', { name: 'Recently picked / finished' }));
+    expect(activity.getByRole('heading')).toBeTruthy();
+    expect(await activity.findByText('COM-978')).toBeTruthy();
   });
 });
 

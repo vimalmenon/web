@@ -13,6 +13,9 @@ export const handlers = [
       : HttpResponse.json({ error: 'not found' }, { status: 404 });
   }),
   http.get(`${API_BASE}/po/backlog`, () => HttpResponse.json({ items: fixtures.backlog })),
+  http.get(`${API_BASE}/po/recent-activity`, () =>
+    HttpResponse.json({ items: fixtures.recentActivity, computed_at: new Date().toISOString() })
+  ),
   http.get(`${API_BASE}/po/capture-status`, () =>
     HttpResponse.json({ items: fixtures.captureStatus })
   ),

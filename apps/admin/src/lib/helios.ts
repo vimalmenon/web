@@ -204,6 +204,20 @@ export interface InProgressResponse {
   stale?: boolean;
 }
 
+export interface RecentActivityItem {
+  identifier: string;
+  title: string;
+  state?: string | null;
+  priority?: number | null;
+  picked_at: string | null;
+  finished_at: string | null;
+  picked_by_agent?: AgentType | null;
+  finished_by_agent?: AgentType | null;
+  agent?: AgentType | null;
+  event?: string | null;
+  url?: string | null;
+}
+
 export interface CaptureSourceStatus {
   source: string;
   last_run: string | null;
@@ -237,6 +251,16 @@ export async function getInProgress(): Promise<InProgressResponse> {
   });
   if (!resp.ok) throw new Error(`In-progress request failed: ${resp.status}`);
   return (await resp.json()) as InProgressResponse;
+}
+
+export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[]> {
+  const resp = await fetch(
+    `${SOPHIA_BASE}/po/recent-activity?limit=${encodeURIComponent(String(limit))}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Recent activity failed: ${resp.status}`);
+  const data = (await resp.json()) as { items?: RecentActivityItem[] };
+  return data.items ?? [];
 }
 
 /** Read the Linear COM backlog via Sophia's /po/backlog (admin-gated). */

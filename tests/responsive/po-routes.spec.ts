@@ -42,6 +42,22 @@ for (const route of ROUTES) {
   test(`${route.name} has no horizontal scroll`, async ({ page }) => {
     await page.goto(route.path);
     await page.waitForSelector("#root *", { timeout: 15000 });
+    if (route.name === "overview") {
+      const activity = page.getByRole("region", {
+        name: "Recently picked / finished",
+      });
+      await expect(activity.getByRole("heading")).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(
+        activity.getByRole("group", {
+          name: /COM-978.*Record pickup timestamps/,
+        }),
+      ).toBeVisible({ timeout: 15000 });
+      await expect(
+        activity.getByRole("group", { name: /COM-979/ }),
+      ).toBeVisible();
+    }
     await page.waitForTimeout(750);
     await expectNoHorizontalScroll(page, route.name);
   });
@@ -51,7 +67,13 @@ test("active work rows expand without overflow", async ({ page }) => {
   await page.context().route("**/po/in-progress", (route) =>
     route.fulfill({
       json: {
-        items: [{ identifier: "COM-101", title: "Active story", state: "In Progress" }],
+        items: [
+          {
+            identifier: "COM-101",
+            title: "Active story",
+            state: "In Progress",
+          },
+        ],
       },
     }),
   );
@@ -67,9 +89,11 @@ test("active work rows expand without overflow", async ({ page }) => {
       },
     }),
   );
-  await page.context().route("**/api/v1/story-features", (route) =>
-    route.fulfill({ json: { mapping: {} } }),
-  );
+  await page
+    .context()
+    .route("**/api/v1/story-features", (route) =>
+      route.fulfill({ json: { mapping: {} } }),
+    );
 
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
@@ -79,9 +103,13 @@ test("active work rows expand without overflow", async ({ page }) => {
     await story.click();
     await expect(story).toHaveAttribute("aria-expanded", "true");
     await expect(
-      page.getByText("Provide deterministic local data for stakeholder walkthroughs."),
+      page.getByText(
+        "Provide deterministic local data for stakeholder walkthroughs.",
+      ),
     ).toBeVisible();
-    await expect(page.getByText("Acceptance criteria", { exact: true }).last()).toBeVisible();
+    await expect(
+      page.getByText("Acceptance criteria", { exact: true }).last(),
+    ).toBeVisible();
     await expectNoHorizontalScroll(page, `expanded active work at ${width}px`);
     await page.getByRole("link", { name: "View backlog", exact: true }).click();
     await expect(page).toHaveURL(/\/product-owner\/backlog$/);
@@ -150,7 +178,9 @@ test("product owner navigation matches the tool tabs", async ({ page }) => {
   for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
     await page.goto("/product-owner/create");
-    const navigation = page.getByRole("navigation", { name: "Product owner pages" });
+    const navigation = page.getByRole("navigation", {
+      name: "Product owner pages",
+    });
     const tools = page.getByRole("tablist", { name: "Product owner tools" });
     const activeLink = navigation.getByRole("link", { name: "Create Story" });
     const activeTab = tools.getByRole("tab", { name: "Next story" });
@@ -178,7 +208,9 @@ test("product owner navigation matches the tool tabs", async ({ page }) => {
     }
     const proposedStory = tools.getByRole("tab", { name: "Proposed story" });
     const labelLines = await proposedStory.evaluate((element) => {
-      const label = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);
+      const label = Array.from(element.childNodes).find(
+        (node) => node.nodeType === Node.TEXT_NODE,
+      );
       if (!label) throw new Error("Proposed story label not found");
       const range = document.createRange();
       range.selectNodeContents(label);
@@ -186,7 +218,9 @@ test("product owner navigation matches the tool tabs", async ({ page }) => {
     });
     expect(labelLines).toBe(1);
     expect(
-      await proposedStory.evaluate((element) => element.scrollWidth <= element.clientWidth),
+      await proposedStory.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
     ).toBe(true);
     await expectNoHorizontalScroll(page, `product owner tabs at ${width}px`);
   }

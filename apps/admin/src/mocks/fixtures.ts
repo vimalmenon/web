@@ -11,6 +11,7 @@ import type {
   HealthProbes,
   NotificationRecord,
   Readiness,
+  RecentActivityItem,
   ReleaseNote,
   Roadmap,
   ScreenshotRecord,
@@ -32,6 +33,30 @@ import type { Lead, Message } from '../lib/types';
 import type { PortfolioData } from '../hooks/usePortfolio';
 
 const timestamp = '2026-12-12T08:00:00Z';
+
+export const recentActivity: RecentActivityItem[] = [
+  {
+    identifier: 'COM-978',
+    title: 'Record pickup timestamps',
+    state: 'Done',
+    priority: 3,
+    picked_at: '2026-12-16T11:40:00Z',
+    finished_at: '2026-12-16T11:55:00Z',
+    picked_by_agent: 'macbook',
+    finished_by_agent: 'macbook',
+    agent: 'macbook',
+    event: 'finished',
+  },
+  {
+    identifier: 'COM-979',
+    title: 'Make it easier to review long Product Owner story titles on a narrow mobile screen',
+    state: 'In Progress',
+    picked_at: '2026-12-16T12:15:00Z',
+    finished_at: null,
+    picked_by_agent: 'homelab',
+    event: 'picked',
+  },
+];
 
 export const captureStatus: CaptureSourceStatus[] = [
   {
