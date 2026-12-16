@@ -513,7 +513,9 @@ export default function BacklogPage() {
   };
 
   const hasActiveFilters =
-    ticketSearch.trim() !== '' || priorityFilter !== 'all' || backlogFilter !== 'active';
+    ticketSearch.trim() !== '' ||
+    priorityFilter !== 'all' ||
+    (backlogFilter !== 'active' && backlogFilter !== 'all');
   const emptyState = (
     <BacklogEmptyState
       hasActiveFilters={hasActiveFilters}

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, { moveItemBefore, orderByPickup } from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
@@ -1580,5 +1580,27 @@ describe('BacklogPage empty states', () => {
     expect(screen.getByText('No unstarted stories')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Run grooming pass' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open story generator' })).toBeTruthy();
+  });
+
+  it('navigates to readiness and story creation from the empty backlog', () => {
+    ctx.current = makeCtx({ backlog: [] });
+    const router = (
+      <MemoryRouter initialEntries={['/product-owner/backlog']}>
+        <Routes>
+          <Route path="/product-owner/backlog" element={<BacklogPage />} />
+          <Route path="/product-owner/readiness" element={<div>Readiness page</div>} />
+          <Route path="/product-owner/create" element={<div>Create page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const { unmount } = render(router);
+    fireEvent.click(screen.getByRole('button', { name: 'Run grooming pass' }));
+    expect(screen.getByText('Readiness page')).toBeTruthy();
+    unmount();
+
+    render(router);
+    fireEvent.click(screen.getByRole('button', { name: 'Open story generator' }));
+    expect(screen.getByText('Create page')).toBeTruthy();
   });
 });
