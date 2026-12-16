@@ -38,16 +38,6 @@ vi.mock('../lib/helios', () => ({
   updatePriority: vi.fn(),
 }));
 
-vi.mock('../lib/po', () => ({
-  DONE_STATES: new Set(['Done', 'Canceled']),
-  INTAKE_STATES: ['Backlog', 'Todo', 'Pending', 'Grooming', 'Ready', 'In Progress', 'Blocked'],
-  STATE_TONE: {},
-  PRIORITY_TONE: {},
-  SECTION_LABEL_TONE: {},
-  STORY_LABELS: new Set(),
-  priorityLabel: () => '',
-}));
-
 const story = (identifier: string, state: string, title: string): BacklogItem => ({
   identifier,
   title,
@@ -136,7 +126,9 @@ describe('BacklogPage board view', () => {
     );
 
     expect(screen.getAllByText(/^Grooming/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Ready \(marked manually\)/).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText('Ready (marked manually)').classList.contains('text-success-dark')
+    ).toBe(true);
     expect(screen.getAllByText(/In Progress/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Blocked/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Done/).length).toBeGreaterThan(0);

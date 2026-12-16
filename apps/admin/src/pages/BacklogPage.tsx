@@ -38,9 +38,9 @@ import {
   StorySpecs,
   Tabs,
 } from '../components/ui';
-import type { StorySpecValues } from '../components/ui';
+import type { StorySpecValues, Tone } from '../components/ui';
 import { computeDurations } from '../lib/formatDuration';
-import { DONE_STATES, INTAKE_STATES } from '../lib/po';
+import { DONE_STATES, INTAKE_STATES, STATE_TONE } from '../lib/po';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import { matchesBacklogFilter, useProductOwnerData } from '../context/ProductOwnerDataContext';
 
@@ -1065,40 +1065,50 @@ export default function BacklogPage() {
           </EmptyNote>
         ) : view === 'board' ? (
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
-            {[
-              {
-                name: 'Backlog',
-                matches: (item: BacklogItem) => item.state === 'Backlog',
-              },
-              {
-                name: 'Pending',
-                matches: (item: BacklogItem) => item.state === 'Pending',
-              },
-              {
-                name: 'Todo',
-                matches: (item: BacklogItem) => item.state === 'Todo',
-              },
-              {
-                name: 'Grooming',
-                matches: (item: BacklogItem) => item.state === 'Grooming',
-              },
-              {
-                name: 'Ready (marked manually)',
-                matches: (item: BacklogItem) => item.state === 'Ready',
-              },
-              {
-                name: 'In Progress',
-                matches: (item: BacklogItem) => item.state === 'In Progress',
-              },
-              {
-                name: 'Blocked',
-                matches: (item: BacklogItem) => item.state === 'Blocked',
-              },
-              {
-                name: 'Done',
-                matches: (item: BacklogItem) => DONE_STATES.has(item.state ?? ''),
-              },
-            ].map((column) => {
+            {(
+              [
+                {
+                  name: 'Backlog',
+                  tone: STATE_TONE.Backlog,
+                  matches: (item: BacklogItem) => item.state === 'Backlog',
+                },
+                {
+                  name: 'Pending',
+                  tone: STATE_TONE.Pending,
+                  matches: (item: BacklogItem) => item.state === 'Pending',
+                },
+                {
+                  name: 'Todo',
+                  tone: STATE_TONE.Todo,
+                  matches: (item: BacklogItem) => item.state === 'Todo',
+                },
+                {
+                  name: 'Grooming',
+                  tone: STATE_TONE.Grooming,
+                  matches: (item: BacklogItem) => item.state === 'Grooming',
+                },
+                {
+                  name: 'Ready (marked manually)',
+                  tone: STATE_TONE.Ready,
+                  matches: (item: BacklogItem) => item.state === 'Ready',
+                },
+                {
+                  name: 'In Progress',
+                  tone: STATE_TONE['In Progress'],
+                  matches: (item: BacklogItem) => item.state === 'In Progress',
+                },
+                {
+                  name: 'Blocked',
+                  tone: STATE_TONE.Blocked,
+                  matches: (item: BacklogItem) => item.state === 'Blocked',
+                },
+                {
+                  name: 'Done',
+                  tone: STATE_TONE.Done,
+                  matches: (item: BacklogItem) => DONE_STATES.has(item.state ?? ''),
+                },
+              ] satisfies { name: string; tone: Tone; matches: (item: BacklogItem) => boolean }[]
+            ).map((column) => {
               const stories = paginatedBacklog.filter(column.matches);
               return (
                 <section
@@ -1106,7 +1116,8 @@ export default function BacklogPage() {
                   className="rounded-card border border-border bg-surface p-3"
                 >
                   <h4 className="mb-3 text-sm font-semibold text-foreground">
-                    {column.name} <span className="text-muted">({stories.length})</span>
+                    <Badge tone={column.tone}>{column.name}</Badge>{' '}
+                    <span className="text-muted">({stories.length})</span>
                   </h4>
                   {stories.length === 0 ? (
                     <p className="py-2 text-sm text-muted">Empty</p>
