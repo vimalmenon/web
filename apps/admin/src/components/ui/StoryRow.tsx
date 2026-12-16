@@ -30,6 +30,7 @@ export function StoryRow({
   category,
   epic,
   createdAt,
+  createdBy,
   startedAt,
   completedAt,
   left,
@@ -45,6 +46,7 @@ export function StoryRow({
   category?: string | null;
   epic?: string | null;
   createdAt?: string | null;
+  createdBy?: string | null;
   startedAt?: string | null;
   completedAt?: string | null;
   left?: React.ReactNode;
@@ -78,6 +80,11 @@ export function StoryRow({
           {agent && (
             <Badge tone={AGENT_TONE[agent] ?? 'neutral'} className="text-sm">
               {agent}
+            </Badge>
+          )}
+          {createdBy && (
+            <Badge tone="neutral" className="max-w-full wrap-anywhere text-sm">
+              Created by {createdBy}
             </Badge>
           )}
           {labels

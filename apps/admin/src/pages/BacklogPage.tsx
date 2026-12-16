@@ -628,38 +628,33 @@ export default function BacklogPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Story details &amp; actions
           </p>
-          {(item.parent ||
-            item.url ||
-            item.created_at ||
-            dates.get(item.identifier)?.started_at ||
-            dates.get(item.identifier)?.completed_at) && (
-            <div className="flex flex-wrap gap-2 text-[11px] text-muted">
-              {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
-              {item.created_at && (
-                <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
-              )}
-              {dates.get(item.identifier)?.started_at && (
-                <MetaPill>
-                  Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
-                </MetaPill>
-              )}
-              {dates.get(item.identifier)?.completed_at && (
-                <MetaPill>
-                  Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
-                </MetaPill>
-              )}
-              {item.url && (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full bg-primary/10 px-2 py-1 text-center font-medium text-primary hover:bg-primary/15"
-                >
-                  Open story
-                </a>
-              )}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2 wrap-anywhere text-[11px] text-muted">
+            {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
+            <MetaPill>Created by: {item.created_by?.trim() || 'Unknown'}</MetaPill>
+            {item.created_at && (
+              <MetaPill>Created: {new Date(item.created_at).toLocaleString()}</MetaPill>
+            )}
+            {dates.get(item.identifier)?.started_at && (
+              <MetaPill>
+                Started: {new Date(dates.get(item.identifier)!.started_at!).toLocaleString()}
+              </MetaPill>
+            )}
+            {dates.get(item.identifier)?.completed_at && (
+              <MetaPill>
+                Completed: {new Date(dates.get(item.identifier)!.completed_at!).toLocaleString()}
+              </MetaPill>
+            )}
+            {item.url && (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-primary/10 px-2 py-1 text-center font-medium text-primary hover:bg-primary/15"
+              >
+                Open story
+              </a>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {!done && (
               <>
@@ -1234,6 +1229,7 @@ export default function BacklogPage() {
                                 priority={item.priority}
                                 labels={item.labels}
                                 createdAt={item.created_at}
+                                createdBy={item.created_by?.trim() || 'Unknown'}
                                 startedAt={item.started_at}
                                 completedAt={item.completed_at}
                                 category={featureFor(item.identifier)}
@@ -1346,6 +1342,7 @@ export default function BacklogPage() {
                                 priority={item.priority}
                                 labels={item.labels}
                                 createdAt={item.created_at}
+                                createdBy={item.created_by?.trim() || 'Unknown'}
                                 startedAt={item.started_at}
                                 completedAt={item.completed_at}
                                 category={featureFor(item.identifier)}
@@ -1416,6 +1413,7 @@ export default function BacklogPage() {
                         priority={item.priority}
                         labels={item.labels}
                         createdAt={item.created_at}
+                        createdBy={item.created_by?.trim() || 'Unknown'}
                         startedAt={item.started_at}
                         completedAt={item.completed_at}
                         category={featureFor(item.identifier)}

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, { moveItemBefore, orderByPickup } from './BacklogPage';
@@ -139,7 +139,7 @@ function makeCtx(
 }
 
 function renderPage() {
-  render(
+  return render(
     <MemoryRouter>
       <BacklogPage />
     </MemoryRouter>
@@ -170,6 +170,60 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   setVisibility('visible');
+});
+
+describe('BacklogPage created by', () => {
+  it('shows the creator in the list and after expanding the story', async () => {
+    const context = makeCtx({
+      backlogFilter: 'all',
+      backlog: [{ ...story('COM-1', 'Todo', 'Created by story'), created_by: 'elara' }],
+    });
+    context.setExpandedId.mockImplementation((id) => {
+      ctx.current = { ...context, expandedId: id };
+    });
+    ctx.current = context;
+    const { rerender } = renderPage();
+
+    expect(screen.getByText('Created by elara')).toBeTruthy();
+    expect(screen.queryByText('Created by: elara')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /COM-1.*Created by story/ }));
+    rerender(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Created by: elara')).toBeTruthy();
+  });
+
+  it('shows the creator inside the board column card', () => {
+    ctx.current = makeCtx({
+      view: 'board',
+      backlogFilter: 'all',
+      backlog: [{ ...story('COM-1', 'Todo', 'Board story'), created_by: 'maria' }],
+    });
+    renderPage();
+
+    const card = screen.getByRole('button', { name: /Board story/ });
+    expect(card.closest('section')?.querySelector('h4')?.textContent).toContain('Todo');
+    expect(within(card).getByText('Created by maria')).toBeTruthy();
+  });
+
+  it.each([null, '', '   '])(
+    'shows Unknown in the grouped row and details for creator %j',
+    async (created_by) => {
+      ctx.current = makeCtx({
+        view: 'grouped',
+        backlogFilter: 'all',
+        backlog: [{ ...story('COM-1', 'Todo', 'Grouped story'), created_by }],
+        expandedId: 'COM-1',
+      });
+      renderPage();
+
+      expect(screen.getByText('Created by Unknown')).toBeTruthy();
+      expect(await screen.findByText('Created by: Unknown')).toBeTruthy();
+    }
+  );
 });
 
 describe('BacklogPage todo flow', () => {
