@@ -1,6 +1,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listCodeAnalyses, listCodeSuggestions, getWikiArticle } from '../lib/helios';
+import {
+  listCodeAnalyses,
+  listCodeMarkers,
+  listCodeSuggestions,
+  getWikiArticle,
+} from '../lib/helios';
 import CodeAnalystPage from './CodeAnalystPage';
 
 vi.mock('../lib/helios', () => ({
@@ -9,6 +14,7 @@ vi.mock('../lib/helios', () => ({
   dismissCodeSuggestion: vi.fn(),
   getWikiArticle: vi.fn(),
   listCodeAnalyses: vi.fn(),
+  listCodeMarkers: vi.fn(),
   listCodeSuggestions: vi.fn(),
   suggestCodeStories: vi.fn(),
 }));
@@ -16,6 +22,7 @@ vi.mock('../lib/helios', () => ({
 describe('CodeAnalystPage', () => {
   beforeEach(() => {
     vi.mocked(listCodeAnalyses).mockResolvedValue([]);
+    vi.mocked(listCodeMarkers).mockResolvedValue({ items: [], suppressions: [], count: 0 });
     vi.mocked(listCodeSuggestions).mockResolvedValue([]);
     vi.mocked(getWikiArticle).mockResolvedValue({
       id: 'ci-cd-practices',
@@ -96,5 +103,28 @@ describe('CodeAnalystPage', () => {
     fireEvent.click(detected.getByRole('button', { name: 'Show all 7' }));
     expect(detected.getByText('standard seven')).toBeTruthy();
     expect(detected.getByRole('button', { name: 'Show less' })).toBeTruthy();
+  });
+
+  it('renders code markers on the Standards tab', async () => {
+    vi.mocked(listCodeMarkers).mockResolvedValue({
+      items: [
+        {
+          repo: 'micro-army',
+          file: 'services/hestia/src/x.py',
+          line: 12,
+          marker: 'TODO',
+          text: '# TODO: finish this',
+        },
+      ],
+      suppressions: [],
+      count: 1,
+    });
+
+    render(<CodeAnalystPage />);
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Standards' }));
+    expect(await screen.findByText('Code markers & suppressions')).toBeTruthy();
+    expect(screen.getByText('micro-army')).toBeTruthy();
+    expect(screen.getByText('TODO')).toBeTruthy();
   });
 });

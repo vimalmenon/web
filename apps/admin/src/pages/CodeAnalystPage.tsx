@@ -21,6 +21,7 @@ import {
   Skeleton,
   Tabs,
 } from '../components/ui';
+import CodeMarkersSection from '../components/CodeMarkersSection';
 import ServiceAdvisorPanel from '../components/ServiceAdvisorPanel';
 
 const backendStandards = [
@@ -276,63 +277,68 @@ export default function CodeAnalystPage() {
           />
 
           {activeTab === 'standards' && (
-            <Card className="mt-4">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="font-semibold">Code standards</h3>
-                <Badge tone="neutral">{detectedStandards.length} detected</Badge>
-              </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
-                  <h4 className="text-sm font-medium">
-                    Backend <span className="text-muted">(Python)</span>
-                  </h4>
-                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
-                    {backendStandards.map((standard) => (
-                      <li key={standard}>{standard}</li>
-                    ))}
-                  </ul>
+            <>
+              <Card className="mt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-semibold">Code standards</h3>
+                  <Badge tone="neutral">{detectedStandards.length} detected</Badge>
                 </div>
-                <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
-                  <h4 className="text-sm font-medium">
-                    Frontend <span className="text-muted">(TSX)</span>
-                  </h4>
-                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
-                    {frontendStandards.map((standard) => (
-                      <li key={standard}>{standard}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              {detectedStandards.length > 0 && (
-                <div className="mt-4 border-t border-border pt-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h4 className="text-sm font-medium">Detected in analyses</h4>
-                    {detectedStandards.length > 6 && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setShowAllDetectedStandards((current) => !current)}
-                        aria-expanded={showAllDetectedStandards}
-                      >
-                        {showAllDetectedStandards
-                          ? 'Show less'
-                          : `Show all ${detectedStandards.length}`}
-                      </Button>
-                    )}
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                    <h4 className="text-sm font-medium">
+                      Backend <span className="text-muted">(Python)</span>
+                    </h4>
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
+                      {backendStandards.map((standard) => (
+                        <li key={standard}>{standard}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-1">
-                    {(showAllDetectedStandards
-                      ? detectedStandards
-                      : detectedStandards.slice(0, 6)
-                    ).map((standard) => (
-                      <Badge key={standard} tone="info">
-                        {standard}
-                      </Badge>
-                    ))}
+                  <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                    <h4 className="text-sm font-medium">
+                      Frontend <span className="text-muted">(TSX)</span>
+                    </h4>
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-muted">
+                      {frontendStandards.map((standard) => (
+                        <li key={standard}>{standard}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
-              )}
-            </Card>
+                {detectedStandards.length > 0 && (
+                  <div className="mt-4 border-t border-border pt-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <h4 className="text-sm font-medium">Detected in analyses</h4>
+                      {detectedStandards.length > 6 && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setShowAllDetectedStandards((current) => !current)}
+                          aria-expanded={showAllDetectedStandards}
+                        >
+                          {showAllDetectedStandards
+                            ? 'Show less'
+                            : `Show all ${detectedStandards.length}`}
+                        </Button>
+                      )}
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-1">
+                      {(showAllDetectedStandards
+                        ? detectedStandards
+                        : detectedStandards.slice(0, 6)
+                      ).map((standard) => (
+                        <Badge key={standard} tone="info">
+                          {standard}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Card>
+              <div className="mt-4">
+                <CodeMarkersSection />
+              </div>
+            </>
           )}
 
           {activeTab === 'guidance' && (

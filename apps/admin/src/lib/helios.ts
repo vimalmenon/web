@@ -1296,6 +1296,33 @@ export async function listCodeAnalyses(): Promise<CodeAnalysis[]> {
   return ((await resp.json()) as { items: CodeAnalysis[] }).items;
 }
 
+export interface CodeMarkerFinding {
+  repo: string;
+  file: string;
+  line: number;
+  marker: string;
+  text: string;
+}
+
+export interface CodeMarkerScan {
+  items: CodeMarkerFinding[];
+  suppressions: CodeMarkerFinding[];
+  count: number;
+}
+
+export async function listCodeMarkers(): Promise<CodeMarkerScan> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/markers`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Code markers scan failed: ${resp.status}`);
+  const data = (await resp.json()) as Partial<CodeMarkerScan>;
+  return {
+    items: data.items ?? [],
+    suppressions: data.suppressions ?? [],
+    count: data.count ?? data.items?.length ?? 0,
+  };
+}
+
 export interface WikiArticle {
   id: string;
   title: string;
