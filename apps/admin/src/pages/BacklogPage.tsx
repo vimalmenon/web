@@ -779,6 +779,7 @@ export default function BacklogPage() {
                       state={backlogItem?.state}
                       category={backlogItem ? featureFor(backlogItem.identifier) : undefined}
                       epic={item.epic}
+                      agent={item.agent}
                       left={
                         <Badge tone={index === 0 ? 'primary' : 'neutral'}>
                           #{index + 1}
@@ -1170,6 +1171,7 @@ export default function BacklogPage() {
                                 startedAt={item.started_at}
                                 completedAt={item.completed_at}
                                 category={featureFor(item.identifier)}
+                                agent={item.finished_by_agent ?? item.picked_by_agent}
                               />
                             </button>
                             <DependencyBadges
@@ -1281,6 +1283,7 @@ export default function BacklogPage() {
                                 startedAt={item.started_at}
                                 completedAt={item.completed_at}
                                 category={featureFor(item.identifier)}
+                                agent={item.finished_by_agent ?? item.picked_by_agent}
                               />
                               <span className="text-xs text-muted">
                                 Assignee: {item.assignee ?? 'Unassigned'}
@@ -1349,6 +1352,7 @@ export default function BacklogPage() {
                         startedAt={item.started_at}
                         completedAt={item.completed_at}
                         category={featureFor(item.identifier)}
+                        agent={item.finished_by_agent ?? item.picked_by_agent}
                       />
                     </button>
                   </div>

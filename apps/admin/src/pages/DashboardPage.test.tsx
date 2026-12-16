@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
-import { getBacklog } from '../lib/helios';
+import { getBacklog, suggestNext } from '../lib/helios';
 import type { SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
@@ -23,6 +23,7 @@ vi.mock('../lib/helios', () => ({
   generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
   getBacklog: vi.fn(),
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
+  suggestNext: vi.fn().mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true }),
 }));
 
 const HEALTHY: SelfHealth = {
@@ -231,5 +232,50 @@ describe('DashboardPage active work', () => {
     renderPage();
 
     expect(await screen.findByText('Could not load active work.')).toBeTruthy();
+  });
+});
+
+describe('DashboardPage next stories', () => {
+  const renderPage = () =>
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>
+    );
+
+  it('renders the top backlog stories', async () => {
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      focus_mapped: true,
+      backlog: [
+        { identifier: 'COM-1', title: 'Next one', priority: 2, epic: null },
+        { identifier: 'COM-2', title: 'Next two', priority: 3, epic: null },
+      ],
+    });
+
+    renderPage();
+
+    await screen.findByText(/Next one/);
+    expect(screen.getByText('Next Stories')).toBeTruthy();
+  });
+
+  it('shows empty state when there are no upcoming stories', async () => {
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      focus_mapped: true,
+      backlog: [],
+    });
+
+    renderPage();
+
+    expect(await screen.findByText('No upcoming stories in the backlog.')).toBeTruthy();
+  });
+
+  it('shows error when next stories fail to load', async () => {
+    vi.mocked(suggestNext).mockRejectedValueOnce(new Error('boom'));
+
+    renderPage();
+
+    expect(await screen.findByText('Could not load next stories.')).toBeTruthy();
   });
 });

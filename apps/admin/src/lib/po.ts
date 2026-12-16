@@ -66,3 +66,11 @@ export const STATE_TONE: Record<string, StateTone> = {
   Duplicate: 'neutral',
   Archived: 'neutral',
 };
+
+export type AgentType = 'homelab' | 'macbook' | 'other';
+
+export const AGENT_TONE: Record<AgentType, 'info' | 'primary' | 'neutral'> = {
+  homelab: 'info',
+  macbook: 'primary',
+  other: 'neutral',
+};

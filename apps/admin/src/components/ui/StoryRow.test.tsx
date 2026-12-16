@@ -144,3 +144,31 @@ describe('StoryRow responsive classes', () => {
     expect(screen.getByText('Done').className).toContain('shrink-0');
   });
 });
+
+describe('StoryRow agent', () => {
+  afterEach(cleanup);
+
+  it('renders homelab when agent is homelab', () => {
+    render(<StoryRow identifier="COM-1" title="T" agent="homelab" />);
+
+    expect(screen.getByText('homelab')).toBeTruthy();
+  });
+
+  it('renders macbook when agent is macbook', () => {
+    render(<StoryRow identifier="COM-1" title="T" agent="macbook" />);
+
+    expect(screen.getByText('macbook')).toBeTruthy();
+  });
+
+  it('renders other when agent is other', () => {
+    render(<StoryRow identifier="COM-1" title="T" agent="other" />);
+
+    expect(screen.getByText('other')).toBeTruthy();
+  });
+
+  it('omits the agent badge when agent is not passed', () => {
+    render(<StoryRow identifier="COM-1" title="T" />);
+
+    expect(screen.queryByText('homelab')).toBeNull();
+  });
+});
