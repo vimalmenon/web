@@ -2188,3 +2188,80 @@ export async function acceptDecompositionCandidate(
     candidate_index: number;
   };
 }
+
+/** One month's lead count from the Hestia business analytics endpoint. */
+export interface MonthlyLeadCount {
+  month: string;
+  count: number;
+}
+
+/** Typed Hestia business analytics response (COM-1048 GET /api/v1/analytics). */
+export interface AnalyticsSummary {
+  leads_per_month: MonthlyLeadCount[];
+  response_time_ms: number | null;
+  lead_response_time_hours: number | null;
+  portfolio_value: number | null;
+  portfolio_currency: string;
+  generated_at: string;
+  degraded: string[];
+}
+
+/** Alias matching the backend Pydantic model name. */
+export type AnalyticsResponse = AnalyticsSummary;
+
+/** Unwrap either a direct list or a `{ items: [...] }` list envelope. */
+function unwrapAnalyticsList<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    Array.isArray((value as { items?: unknown }).items)
+  ) {
+    return (value as { items: T[] }).items;
+  }
+  return [];
+}
+
+function optionalNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Fetch the Hestia business analytics aggregation (admin-gated
+ * GET /api/v1/analytics). Unwraps list responses/envelopes for leads_per_month
+ * and normalises missing optional fields to null/empty defaults.
+ */
+export async function getAnalytics(): Promise<AnalyticsSummary> {
+  const resp = await fetch(`${API_BASE}/api/v1/analytics`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Analytics request failed: ${resp.status}`);
+  const data = (await resp.json()) as {
+    leads_per_month?: unknown;
+    items?: unknown;
+    response_time_ms?: unknown;
+    lead_response_time_hours?: unknown;
+    portfolio_value?: unknown;
+    portfolio_currency?: unknown;
+    generated_at?: unknown;
+    degraded?: unknown;
+  };
+  return {
+    leads_per_month: unwrapAnalyticsList<MonthlyLeadCount>(data.leads_per_month ?? data.items),
+    response_time_ms: optionalNumber(data.response_time_ms),
+    lead_response_time_hours: optionalNumber(data.lead_response_time_hours),
+    portfolio_value: optionalNumber(data.portfolio_value),
+    portfolio_currency:
+      typeof data.portfolio_currency === 'string' && data.portfolio_currency
+        ? data.portfolio_currency
+        : 'EUR',
+    generated_at: typeof data.generated_at === 'string' ? data.generated_at : '',
+    degraded: Array.isArray(data.degraded)
+      ? data.degraded.filter((item): item is string => typeof item === 'string')
+      : [],
+  };
+}
+
+/** Alias for imperative call sites. */
+export const fetchAnalytics = getAnalytics;
