@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
-import { getInProgress, suggestNext } from '../lib/helios';
+import { getInProgress } from '../lib/helios';
 import type { InProgressResponse, SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
@@ -39,7 +39,6 @@ vi.mock('../lib/helios', () => ({
   generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
   getInProgress: vi.fn(),
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
-  suggestNext: vi.fn().mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true }),
 }));
 
 const HEALTHY: SelfHealth = {
@@ -432,7 +431,7 @@ describe('DashboardPage active work', () => {
   });
 });
 
-describe('DashboardPage next stories', () => {
+describe('DashboardPage view backlog link', () => {
   const renderPage = () =>
     render(
       <MemoryRouter>
@@ -440,79 +439,11 @@ describe('DashboardPage next stories', () => {
       </MemoryRouter>
     );
 
-  it('renders the top backlog stories', async () => {
-    vi.mocked(suggestNext).mockResolvedValue({
-      recommendation: '',
-      focus_mapped: true,
-      backlog: [
-        { identifier: 'COM-1', title: 'Next one', priority: 2, epic: null },
-        { identifier: 'COM-2', title: 'Next two', priority: 3, epic: null },
-      ],
-    });
-
+  it('renders a View backlog link to /backlog', () => {
     renderPage();
 
-    await screen.findByText(/Next one/);
-    expect(screen.getByText('Next Stories')).toBeTruthy();
-  });
-
-  it('shows empty state when there are no upcoming stories', async () => {
-    vi.mocked(suggestNext).mockResolvedValue({
-      recommendation: '',
-      focus_mapped: true,
-      backlog: [],
-    });
-
-    renderPage();
-
-    expect(await screen.findByText('No upcoming stories in the backlog.')).toBeTruthy();
-  });
-
-  it('shows error when next stories fail to load', async () => {
-    vi.mocked(suggestNext).mockRejectedValueOnce(new Error('boom'));
-
-    renderPage();
-
-    expect(await screen.findByText('Could not load next stories.')).toBeTruthy();
-  });
-
-  it('refreshes next stories via poll and manual Refresh Next Stories button', async () => {
-    vi.useFakeTimers();
-    vi.mocked(suggestNext)
-      .mockReset()
-      .mockResolvedValueOnce({
-        recommendation: '',
-        focus_mapped: true,
-        backlog: [{ identifier: 'COM-1', title: 'Next one', priority: 2, epic: null }],
-      })
-      .mockResolvedValueOnce({
-        recommendation: '',
-        focus_mapped: true,
-        backlog: [{ identifier: 'COM-2', title: 'Next two', priority: 3, epic: null }],
-      })
-      .mockResolvedValueOnce({
-        recommendation: '',
-        focus_mapped: true,
-        backlog: [{ identifier: 'COM-3', title: 'Next three', priority: 1, epic: null }],
-      });
-
-    try {
-      renderPage();
-      await flushUpdates();
-      expect(screen.getByText('Next one')).toBeTruthy();
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(60_000);
-      });
-      expect(screen.getByText('Next two')).toBeTruthy();
-      expect(screen.queryByText('Next one')).toBeNull();
-
-      fireEvent.click(screen.getByRole('button', { name: 'Refresh Next Stories' }));
-      await flushUpdates();
-      expect(screen.getByText('Next three')).toBeTruthy();
-      expect(screen.queryByText('Next two')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+    const link = screen.getByRole('link', { name: 'View backlog' });
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('/backlog');
   });
 });
