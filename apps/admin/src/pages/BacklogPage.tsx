@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import {
   checkDuplicateStories,
   completeStory,
@@ -146,7 +147,57 @@ function MetaPill({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-surface-muted px-2 py-1">{children}</span>;
 }
 
+function BacklogEmptyState({
+  hasActiveFilters,
+  onClearFilters,
+  onRunGrooming,
+  onOpenGenerator,
+}: {
+  hasActiveFilters: boolean;
+  onClearFilters: () => void;
+  onRunGrooming: () => void;
+  onOpenGenerator: () => void;
+}) {
+  const actionClassName = 'min-h-11 w-full justify-center sm:min-h-11 sm:w-auto';
+
+  return (
+    <section aria-live="polite" className="w-full max-w-full text-center">
+      {hasActiveFilters ? (
+        <EmptyNote
+          actions={
+            <Button variant="outline" className={actionClassName} onClick={onClearFilters}>
+              Clear filters
+            </Button>
+          }
+        >
+          No stories match the current filter.
+        </EmptyNote>
+      ) : (
+        <EmptyNote
+          actions={
+            <>
+              <Button variant="primary" className={actionClassName} onClick={onRunGrooming}>
+                Run grooming pass
+              </Button>
+              <Button variant="outline" className={actionClassName} onClick={onOpenGenerator}>
+                Open story generator
+              </Button>
+            </>
+          }
+        >
+          <h3 className="text-base sm:text-lg font-semibold">No unstarted stories</h3>
+          <p className="text-sm leading-relaxed text-muted">
+            There are no active stories in the backlog yet. Run the grooming pass to break down
+            work, or open the story generator to create one.
+          </p>
+        </EmptyNote>
+      )}
+    </section>
+  );
+}
+
 export default function BacklogPage() {
+  const navigate = useNavigate();
   const {
     backlog,
     setBacklog,
@@ -460,6 +511,21 @@ export default function BacklogPage() {
       setError(true);
     }
   };
+
+  const hasActiveFilters =
+    ticketSearch.trim() !== '' || priorityFilter !== 'all' || backlogFilter !== 'active';
+  const emptyState = (
+    <BacklogEmptyState
+      hasActiveFilters={hasActiveFilters}
+      onClearFilters={() => {
+        setTicketSearch('');
+        setPriorityFilter('all');
+        setBacklogFilter('active');
+      }}
+      onRunGrooming={() => navigate('/product-owner/readiness')}
+      onOpenGenerator={() => navigate('/product-owner/create')}
+    />
+  );
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
   let filteredBacklog = backlog.filter((item) => {
@@ -1060,9 +1126,7 @@ export default function BacklogPage() {
         {loadingBacklog ? (
           <Skeleton rows={6} />
         ) : search && filteredBacklog.length === 0 ? (
-          <EmptyNote>
-            No matching tickets. Check the number, status, and priority filters.
-          </EmptyNote>
+          emptyState
         ) : view === 'board' ? (
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
             {(
@@ -1166,7 +1230,7 @@ export default function BacklogPage() {
           </div>
         ) : view === 'grouped' ? (
           filteredBacklog.length === 0 ? (
-            <EmptyNote>No backlog items.</EmptyNote>
+            emptyState
           ) : (
             <>
               <p className="text-sm text-muted">
@@ -1281,7 +1345,7 @@ export default function BacklogPage() {
             </>
           )
         ) : filteredBacklog.length === 0 ? (
-          <EmptyNote>No backlog items.</EmptyNote>
+          emptyState
         ) : (
           <ul className="space-y-1">
             {paginatedBacklog.map((item, index) => {
