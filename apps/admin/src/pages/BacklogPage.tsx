@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -14,6 +14,7 @@ import {
   completeStory,
   createStoryIntake,
   deleteStory,
+  getMainStories,
   getStorySpecs,
   pickStory,
   reorderStory,
@@ -22,7 +23,12 @@ import {
   transitionStory,
   updatePriority,
 } from '../lib/helios';
-import type { BacklogItem, DuplicateSuggestion } from '../lib/helios';
+import type {
+  BacklogItem,
+  DuplicateSuggestion,
+  MainStoryChild,
+  MainStoryGroup,
+} from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
 import {
@@ -40,7 +46,6 @@ import {
   Tabs,
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
-import { computeDurations } from '../lib/formatDuration';
 import { DONE_STATES, INTAKE_STATES, STATE_TONE } from '../lib/po';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import { matchesBacklogFilter, useProductOwnerData } from '../context/ProductOwnerDataContext';
@@ -67,7 +72,7 @@ const STATUS_FILTERS = [
 const VIEW_OPTIONS = [
   { value: 'list', label: 'List' },
   { value: 'board', label: 'Board' },
-  { value: 'grouped', label: 'By epic' },
+  { value: 'grouped', label: 'By main story' },
 ] as const;
 
 const PAGE_SIZE = 10;
@@ -217,9 +222,11 @@ export default function BacklogPage() {
     setView,
     page,
     setPage,
-    refreshBacklog,
+    refreshBacklog: refreshBacklogItems,
     loadDependencies,
   } = useProductOwnerData();
+  const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
+  const mainStoriesRequestId = useRef(0);
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
@@ -260,6 +267,27 @@ export default function BacklogPage() {
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadSuggestNext = () => pickup.refresh();
+
+  const loadMainStories = useCallback(async () => {
+    const requestId = ++mainStoriesRequestId.current;
+    let groups: MainStoryGroup[];
+    try {
+      groups = await getMainStories();
+    } catch {
+      groups = [];
+    }
+    if (requestId === mainStoriesRequestId.current) setMainStories(groups);
+  }, []);
+
+  useEffect(() => {
+    void loadMainStories();
+  }, [loadMainStories]);
+
+  const refreshBacklog = () => {
+    const request = refreshBacklogItems();
+    void loadMainStories();
+    return request;
+  };
 
   useEffect(() => {
     if (expandedId === null) return;
@@ -537,7 +565,7 @@ export default function BacklogPage() {
   );
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
-  let filteredBacklog = backlog.filter((item) => {
+  const matchesFilters = (item: MainStoryChild) => {
     if (!matchesBacklogFilter(item, backlogFilter)) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     if (
@@ -548,7 +576,8 @@ export default function BacklogPage() {
     )
       return false;
     return true;
-  });
+  };
+  let filteredBacklog = backlog.filter(matchesFilters);
 
   if (backlogFilter === 'done') {
     filteredBacklog.sort((a, b) => {
@@ -573,19 +602,22 @@ export default function BacklogPage() {
     setPage(next);
   };
 
-  const groupedBacklog = Array.from(
-    paginatedBacklog.reduce((groups, item) => {
-      const epic = item.parent ?? 'No epic';
-      const stories = groups.get(epic) ?? [];
-      stories.push(item);
-      groups.set(epic, stories);
-      return groups;
-    }, new Map<string, BacklogItem[]>())
-  ).sort(([firstEpic], [secondEpic]) => {
-    if (firstEpic === 'No epic') return 1;
-    if (secondEpic === 'No epic') return -1;
-    return firstEpic.localeCompare(secondEpic);
-  });
+  const backlogById = new Map(backlog.map((item) => [item.identifier, item]));
+  const groupedStoryIds = new Set(
+    mainStories.flatMap((group) => [
+      group.identifier,
+      ...group.children.map((child) => child.identifier),
+    ])
+  );
+  const visibleMainStories = hasActiveFilters
+    ? mainStories.filter((group) => {
+        const parent = backlogById.get(group.identifier);
+        return (parent && matchesFilters(parent)) || group.children.some(matchesFilters);
+      })
+    : mainStories;
+  const standaloneStories = (hasActiveFilters ? filteredBacklog : backlog).filter(
+    (item) => item.parent === null && !groupedStoryIds.has(item.identifier)
+  );
 
   const epicIds = new Set(
     backlog.map((item) => item.parent).filter((p): p is string => Boolean(p))
@@ -795,6 +827,60 @@ export default function BacklogPage() {
           </div>
         </div>
       </div>
+    );
+  };
+
+  const renderGroupedStory = (story: MainStoryChild, item?: BacklogItem) => {
+    const expanded = expandedId === story.identifier;
+    const done = DONE_STATES.has(story.state ?? '');
+    const row = (
+      <StoryRow
+        identifier={story.identifier}
+        title={story.title}
+        description={item?.description}
+        state={story.state}
+        priority={story.priority}
+        labels={item?.labels}
+        createdAt={item?.created_at}
+        createdBy={item?.created_by?.trim() || 'Unknown'}
+        startedAt={item?.started_at}
+        completedAt={item?.completed_at}
+        category={featureFor(story.identifier)}
+        agent={item?.finished_by_agent ?? item?.picked_by_agent}
+      />
+    );
+
+    return (
+      <li
+        key={story.identifier}
+        className={`min-w-0 rounded border border-border bg-surface-muted px-3 py-2 ${
+          done ? 'border-dashed' : ''
+        }`}
+      >
+        {item ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setExpandedId(expanded ? null : story.identifier)}
+              className="flex w-full min-w-0 flex-col gap-1 text-left"
+            >
+              {row}
+              <span className="min-w-0 break-words text-xs text-muted">
+                Assignee: {item.assignee ?? 'Unassigned'}
+              </span>
+            </button>
+            <DependencyBadges
+              identifier={story.identifier}
+              blockedBy={dependencyMaps.blockedBy}
+              blocks={dependencyMaps.blocks}
+            />
+            <GapFlags item={item} />
+            {expanded && renderExpandedStory(item)}
+          </>
+        ) : (
+          row
+        )}
+      </li>
     );
   };
 
@@ -1107,7 +1193,7 @@ export default function BacklogPage() {
           </div>
         </div>
 
-        {filteredBacklog.length > 0 && (
+        {view !== 'grouped' && filteredBacklog.length > 0 && (
           <div className="sticky bottom-0 z-10 mb-3 flex flex-col gap-2 rounded-card border-t border-border bg-white/95 px-3 py-2 pb-[env(safe-area-inset-bottom)] text-xs text-muted backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <span className="text-center font-medium sm:text-left">
               Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
@@ -1147,7 +1233,7 @@ export default function BacklogPage() {
 
         {loadingBacklog ? (
           <Skeleton rows={6} />
-        ) : search && filteredBacklog.length === 0 ? (
+        ) : view !== 'grouped' && search && filteredBacklog.length === 0 ? (
           emptyState
         ) : view === 'board' ? (
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -1252,7 +1338,7 @@ export default function BacklogPage() {
             })}
           </div>
         ) : view === 'grouped' ? (
-          filteredBacklog.length === 0 ? (
+          visibleMainStories.length === 0 && standaloneStories.length === 0 ? (
             emptyState
           ) : (
             <>
@@ -1266,105 +1352,37 @@ export default function BacklogPage() {
                 stories need attention (missing priority or acceptance criteria)
               </p>
               <div className="space-y-4">
-                {groupedBacklog.map(([epic, stories]) => (
-                  <section key={epic} className="rounded-card border border-border bg-surface p-3">
-                    <div className="mb-3 flex flex-col gap-2">
-                      <h4 className="text-sm font-semibold text-foreground">
-                        <strong className="break-words">{epic}</strong>{' '}
-                        <span className="font-normal text-muted">({stories.length})</span>
+                {visibleMainStories.map((group) => (
+                  <section
+                    key={group.identifier}
+                    className="rounded-card border border-border bg-surface p-3"
+                  >
+                    <header className="mb-3 flex flex-col gap-2">
+                      <h4 className="break-words text-sm text-foreground">
+                        <strong className="break-words">{group.identifier}</strong> {group.title}
                       </h4>
-                      {(() => {
-                        const epicItem = backlog.find((item) => item.identifier === epic);
-                        if (!epicItem) return null;
-                        const epicDurations = computeDurations(
-                          epicItem.created_at,
-                          epicItem.started_at,
-                          epicItem.completed_at
-                        );
-                        return (
-                          <div className="flex flex-wrap gap-x-3 gap-y-1">
-                            {epicItem.created_at && (
-                              <span className="text-[11px] text-muted">
-                                Created {new Date(epicItem.created_at).toLocaleString()}
-                              </span>
-                            )}
-                            {epicItem.started_at && (
-                              <span className="text-[11px] text-muted">
-                                Started {new Date(epicItem.started_at).toLocaleString()}
-                              </span>
-                            )}
-                            {epicItem.completed_at && (
-                              <span className="text-[11px] text-muted">
-                                Completed {new Date(epicItem.completed_at).toLocaleString()}
-                              </span>
-                            )}
-                            {epicDurations.total ? (
-                              <span className="flex flex-wrap gap-1">
-                                <Badge tone="neutral" className="text-sm">
-                                  Total: {epicDurations.total}
-                                </Badge>
-                                {epicDurations.worked && (
-                                  <Badge tone="info" className="text-sm">
-                                    Worked: {epicDurations.worked}
-                                  </Badge>
-                                )}
-                              </span>
-                            ) : epicDurations.inProgress ? (
-                              <span className="text-sm text-muted">
-                                In progress: {epicDurations.inProgress}
-                              </span>
-                            ) : (
-                              <span className="text-sm text-muted">—</span>
-                            )}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                    <ul className="space-y-1">
-                      {stories.map((item) => {
-                        const expanded = expandedId === item.identifier;
-
-                        return (
-                          <li
-                            key={item.identifier}
-                            className="rounded border border-border bg-surface-muted px-3 py-2"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                              className="flex w-full flex-col gap-1 text-left"
-                            >
-                              <StoryRow
-                                identifier={item.identifier}
-                                title={item.title}
-                                description={item.description}
-                                state={item.state}
-                                priority={item.priority}
-                                labels={item.labels}
-                                createdAt={item.created_at}
-                                createdBy={item.created_by?.trim() || 'Unknown'}
-                                startedAt={item.started_at}
-                                completedAt={item.completed_at}
-                                category={featureFor(item.identifier)}
-                                agent={item.finished_by_agent ?? item.picked_by_agent}
-                              />
-                              <span className="text-xs text-muted">
-                                Assignee: {item.assignee ?? 'Unassigned'}
-                              </span>
-                            </button>
-                            <DependencyBadges
-                              identifier={item.identifier}
-                              blockedBy={dependencyMaps.blockedBy}
-                              blocks={dependencyMaps.blocks}
-                            />
-                            <GapFlags item={item} />
-                            {expanded && renderExpandedStory(item)}
-                          </li>
-                        );
-                      })}
+                      <div className="flex flex-wrap gap-1">
+                        {group.started && <Badge tone="info">Started</Badge>}
+                        <Badge tone="primary">
+                          {group.done_children}/{group.total_children} done
+                        </Badge>
+                      </div>
+                    </header>
+                    <ul className="space-y-1 pl-3">
+                      {group.children.map((child) =>
+                        renderGroupedStory(child, backlogById.get(child.identifier))
+                      )}
                     </ul>
                   </section>
                 ))}
+                {standaloneStories.length > 0 && (
+                  <section className="rounded-card border border-border bg-surface p-3">
+                    <h4 className="mb-3 text-sm font-semibold text-foreground">Standalone</h4>
+                    <ul className="space-y-1">
+                      {standaloneStories.map((item) => renderGroupedStory(item, item))}
+                    </ul>
+                  </section>
+                )}
               </div>
             </>
           )

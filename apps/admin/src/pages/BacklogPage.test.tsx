@@ -7,6 +7,7 @@ import type { BacklogItem, NextSuggestion } from '../lib/helios';
 import {
   checkDuplicateStories,
   deleteStory,
+  getMainStories,
   pickStory,
   reorderStory,
   suggestNext,
@@ -50,6 +51,7 @@ vi.mock('../lib/helios', () => ({
   completeStory: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
+  getMainStories: vi.fn(),
   getStorySpecs: vi.fn().mockResolvedValue({}),
   pickStory: vi.fn(),
   reorderStory: vi.fn(),
@@ -163,6 +165,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   ctx.current = makeCtx({ backlog: [todoStory('COM-1')] });
+  vi.mocked(getMainStories).mockResolvedValue([]);
   vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
 });
 
@@ -406,7 +409,7 @@ describe('BacklogPage filters', () => {
     expect(context.setPriorityFilter).toHaveBeenCalledWith(1);
     expect(context.setPage).toHaveBeenCalledWith(0);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'By epic' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'By main story' }));
     expect(context.setView).toHaveBeenCalledWith('grouped');
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
@@ -880,37 +883,30 @@ describe('BacklogPage COM-634 transitions', () => {
   });
 });
 
-describe('BacklogPage grouped epic header', () => {
-  it("shows the epic's own dates and total duration", () => {
-    const epicItem: BacklogItem = {
-      identifier: 'COM-126',
-      title: 'Epic Five',
-      state: 'Todo',
-      priority: 2,
-      assignee: null,
-      parent: null,
-      description: '',
-      url: '',
-      labels: [],
-      created_at: '2026-01-01T00:00:00Z',
-      started_at: '2026-01-02T00:00:00Z',
-      completed_at: '2026-01-03T00:00:00Z',
-    };
-    const child: BacklogItem = {
-      identifier: 'COM-127',
-      title: 'Child story',
-      state: 'Todo',
-      priority: 3,
-      assignee: null,
-      parent: 'COM-126',
-      description: '',
-      url: '',
-      labels: [],
-    };
+describe('BacklogPage main story grouping', () => {
+  it('shows progress and nests both active and completed children under their main story', async () => {
+    vi.mocked(getMainStories).mockResolvedValue([
+      {
+        identifier: 'MAIN-A',
+        title: 'Main A',
+        started: true,
+        total_children: 2,
+        done_children: 1,
+        children: [
+          { identifier: 'A-1', title: 'Child One', state: 'Done', priority: 1 },
+          { identifier: 'A-2', title: 'Child Two', state: 'In Progress', priority: 2 },
+        ],
+      },
+    ]);
     ctx.current = makeCtx({
       view: 'grouped',
       backlogFilter: 'all',
-      backlog: [epicItem, child],
+      backlog: [
+        story('MAIN-A', 'In Progress', 'Main A'),
+        { ...story('A-1', 'Done', 'Child One'), parent: 'MAIN-A', priority: 1 },
+        { ...story('A-2', 'In Progress', 'Child Two'), parent: 'MAIN-A', priority: 2 },
+        story('COM-SOLO', 'Todo', 'Standalone story'),
+      ],
     });
 
     render(
@@ -919,8 +915,19 @@ describe('BacklogPage grouped epic header', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByText(/Epic Five/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Total:/).length).toBeGreaterThan(0);
+    const heading = await screen.findByRole('heading', { name: /Main A/ });
+    const section = heading.closest('section')!;
+    expect(screen.getAllByText(/Main A/).length).toBe(1);
+    expect(within(section).getByText('Started')).toBeTruthy();
+    expect(within(section).getByText('1/2 done')).toBeTruthy();
+
+    const children = within(section).getByRole('list');
+    expect(within(children).getAllByText(/Child One/).length).toBeGreaterThan(0);
+    expect(within(children).getAllByText(/Child Two/).length).toBeGreaterThan(0);
+
+    const standalone = screen.getByRole('heading', { name: 'Standalone' }).closest('section')!;
+    expect(within(standalone).getByText(/Standalone story/)).toBeTruthy();
+    expect(within(standalone).queryByText(/Main A|Child One|Child Two/)).toBeNull();
   });
 });
 
