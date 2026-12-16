@@ -572,6 +572,10 @@ function ActiveWorkCard() {
   const previousStoryIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
+    void refreshBacklog();
+  }, [refreshBacklog]);
+
+  useEffect(() => {
     if (!data) return;
     const ids = new Set(data.items.map((item) => item.identifier));
     const previousIds = previousStoryIds.current;

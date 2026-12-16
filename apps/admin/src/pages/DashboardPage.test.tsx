@@ -287,11 +287,25 @@ describe('DashboardPage active work', () => {
 
     renderPage();
     await screen.findByText('First story');
-    expect(backlogMock.refreshBacklog).not.toHaveBeenCalled();
+    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Refresh Active Work' }));
     await screen.findByText('New story');
-    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(1);
+    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes backlog dates when returning to the dashboard', async () => {
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [{ identifier: 'COM-123', title: 'First story' }],
+    });
+
+    const page = renderPage();
+    await screen.findByText('First story');
+    page.unmount();
+    renderPage();
+    await screen.findByText('First story');
+
+    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(2);
   });
 
   it('reports backlog date failures and allows retrying', async () => {
@@ -303,7 +317,7 @@ describe('DashboardPage active work', () => {
     renderPage();
     expect(await screen.findByText(/Backlog data may be out of date/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(1);
+    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(2);
   });
 
   it('shows empty state when nothing is in progress', async () => {

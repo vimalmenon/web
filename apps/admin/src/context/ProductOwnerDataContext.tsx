@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type ReactNode,
@@ -88,17 +89,25 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
   const [view, setView] = useState<BacklogView>('list');
   const [page, setPage] = useState(0);
+  const backlogRequest = useRef<Promise<void> | null>(null);
 
-  const refreshBacklog = useCallback(async () => {
-    setLoadingBacklog(true);
-    setError(false);
-    try {
-      setBacklog(await getBacklog());
-    } catch {
-      setError(true);
-    } finally {
-      setLoadingBacklog(false);
-    }
+  const refreshBacklog = useCallback(() => {
+    const request = (backlogRequest.current ?? Promise.resolve()).then(async () => {
+      setLoadingBacklog(true);
+      setError(false);
+      try {
+        setBacklog(await getBacklog());
+      } catch {
+        setError(true);
+      } finally {
+        setLoadingBacklog(false);
+      }
+    });
+    backlogRequest.current = request;
+    void request.finally(() => {
+      if (backlogRequest.current === request) backlogRequest.current = null;
+    });
+    return request;
   }, []);
 
   const loadDependencies = useCallback(async () => {
@@ -121,7 +130,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
   }, []);
 
   useEffect(() => {
-    void refreshBacklog();
+    if (!backlogRequest.current) void refreshBacklog();
     void loadDependencies();
   }, [refreshBacklog, loadDependencies]);
 

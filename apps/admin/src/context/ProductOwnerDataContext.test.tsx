@@ -1,4 +1,4 @@
-import { render, screen, waitFor, cleanup, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, waitFor, cleanup, fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   filterBacklog,
@@ -138,6 +138,34 @@ it('returns the exact subset for every BacklogFilter', () => {
 });
 
 describe('ProductOwnerDataProvider', () => {
+  it('queues a refresh requested while a backlog request is in flight', async () => {
+    let resolveBacklog: (items: BacklogItem[]) => void = () => undefined;
+    mockedGetBacklog.mockReset().mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveBacklog = resolve;
+      })
+    );
+    mockedGetBacklog.mockResolvedValue([]);
+    mockedGetAllStorySpecs.mockResolvedValue([]);
+
+    function RefreshConsumer() {
+      const { refreshBacklog } = useProductOwnerData();
+      return <button onClick={() => void refreshBacklog()}>Refresh backlog</button>;
+    }
+
+    render(
+      <ProductOwnerDataProvider>
+        <RefreshConsumer />
+      </ProductOwnerDataProvider>
+    );
+    await waitFor(() => expect(mockedGetBacklog).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh backlog' }));
+    expect(mockedGetBacklog).toHaveBeenCalledTimes(1);
+
+    await act(async () => resolveBacklog([]));
+    await waitFor(() => expect(mockedGetBacklog).toHaveBeenCalledTimes(2));
+  });
+
   it('defaults to active and applies every backlog filter when selected', async () => {
     mockedGetBacklog.mockResolvedValue(mixed);
     mockedGetAllStorySpecs.mockResolvedValue([]);
