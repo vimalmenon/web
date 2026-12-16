@@ -157,11 +157,28 @@ export function ErrorNote({
   );
 }
 
-export function EmptyNote({ children }: { children: React.ReactNode }) {
+export function EmptyNote({
+  children,
+  actions,
+}: {
+  children: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  const Tag = actions === undefined ? 'p' : 'div';
+
   return (
-    <p className="rounded-card border border-dashed border-border bg-surface p-8 text-center text-sm text-muted">
+    <Tag
+      className={`rounded-card border border-dashed border-border bg-surface text-center text-sm text-muted ${
+        actions === undefined ? 'p-8' : 'p-4 sm:p-8'
+      }`}
+    >
       {children}
-    </p>
+      {actions !== undefined && (
+        <span className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
+          {actions}
+        </span>
+      )}
+    </Tag>
   );
 }
 
