@@ -49,7 +49,7 @@ import {
   apiHeaders,
   freshness,
   generateDigest,
-  getBacklog,
+  getInProgress,
   getLatestDigest,
   suggestNext,
 } from '../lib/helios';
@@ -646,20 +646,11 @@ function NextStoriesCard() {
 
 function ActiveWorkCard() {
   const { data, loading, refreshing, error, refresh } = useAutoRefresh(
-    async () => {
-      const backlog = await getBacklog();
-      return backlog
-        .filter((item) => item.state === 'In Progress')
-        .sort(
-          (a, b) =>
-            (a.priority === null || a.priority === 0 ? 5 : a.priority) -
-              (b.priority === null || b.priority === 0 ? 5 : b.priority) ||
-            a.identifier.localeCompare(b.identifier)
-        );
-    },
+    async () => getInProgress(),
     { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
   );
-  const stories = data ?? [];
+  const stories = data?.items ?? [];
+  const stale = data?.stale ?? false;
 
   return (
     <section>
@@ -667,6 +658,11 @@ function ActiveWorkCard() {
         <h3 className="flex min-w-0 items-center gap-2 break-words text-base font-semibold text-primary">
           <ListTodo aria-hidden className="h-4 w-4 shrink-0" />
           Active Work
+          {stale && !loading && !error && stories.length > 0 && (
+            <Badge tone="warning" aria-label="Active work data is stale">
+              stale
+            </Badge>
+          )}
         </h3>
         <Button
           variant="outline"
@@ -716,7 +712,7 @@ function ActiveWorkCard() {
                     state={item.state}
                     priority={item.priority}
                     epic={item.parent}
-                    agent={item.finished_by_agent ?? item.picked_by_agent}
+                    agent={item.agent}
                     right={
                       item.url ? (
                         <a
