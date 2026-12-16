@@ -196,7 +196,6 @@ export default function BacklogPage() {
   const pickup = useAutoRefresh(async () => suggestNext(), {
     intervalMs: DEFAULT_REFRESH_INTERVAL_MS,
   });
-  const suggestNextData = pickup.data?.backlog.slice(0, 5) ?? [];
   const pickupOrder = pickup.data?.backlog.map((item) => item.identifier) ?? [];
   const suggestNextFocusMapped = pickup.data?.focus_mapped !== false;
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -757,87 +756,6 @@ export default function BacklogPage() {
         }
       />
 
-      <Card className="mt-6">
-        <Badge tone="primary">Pickup order — bot picks top-down</Badge>
-        <h3 className="mt-2 text-sm font-semibold">Up next (pickup order)</h3>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          This is the order the bot will pick these up.
-        </p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          Computed from the focus-first pickup order — distinct from the manual Ready state.
-        </p>
-        {!suggestNextFocusMapped && (
-          <div className="mt-3 flex flex-col gap-2">
-            <Badge tone="warning" size="md" className="self-start">
-              Focus not mapped
-            </Badge>
-            <p className="break-words text-sm text-muted">
-              The active focus didn&apos;t map to a canonical feature — set a feature on the active
-              focus.
-            </p>
-          </div>
-        )}
-        <div className="mt-4">
-          {pickup.loading && pickup.data === null ? (
-            <Skeleton rows={3} />
-          ) : pickup.error && pickup.data === null ? (
-            <ErrorNote onRetry={() => void loadSuggestNext()}>
-              Could not load the pickup queue.
-            </ErrorNote>
-          ) : (
-            <>
-              {pickup.error && pickup.data !== null && (
-                <p role="status" className="mb-2 text-sm text-muted">
-                  Could not refresh — showing last known data.
-                </p>
-              )}
-              {suggestNextData.length === 0 ? (
-                <EmptyNote>No stories queued for pickup yet.</EmptyNote>
-              ) : (
-                <ul className="space-y-2">
-                  {suggestNextData.map((item, index) => {
-                    const backlogItem = backlog.find((b) => b.identifier === item.identifier);
-                    return (
-                      <li
-                        key={item.identifier}
-                        className="rounded border border-border bg-surface-muted px-3 py-2"
-                      >
-                        <StoryRow
-                          identifier={item.identifier}
-                          title={item.title}
-                          priority={item.priority}
-                          state={backlogItem?.state}
-                          category={backlogItem ? featureFor(backlogItem.identifier) : undefined}
-                          epic={item.epic}
-                          agent={item.agent}
-                          left={
-                            <Badge tone={index === 0 ? 'primary' : 'neutral'}>
-                              #{index + 1}
-                              {index === 0 ? ' next' : ''}
-                            </Badge>
-                          }
-                          right={
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              className="w-full sm:w-auto"
-                              onClick={() => void onPickStory(item.identifier)}
-                              disabled={retiring === item.identifier}
-                            >
-                              {retiring === item.identifier ? 'Picking…' : 'Pick this'}
-                            </Button>
-                          }
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </>
-          )}
-        </div>
-      </Card>
-
       <div className="mt-6">
         <Button
           variant={intakeOpen ? 'ghost' : 'primary'}
@@ -997,6 +915,20 @@ export default function BacklogPage() {
           <ClipboardList aria-hidden className="h-4 w-4" />
           Backlog
         </h3>
+        {backlogFilter === 'active' && !suggestNextFocusMapped && (
+          <div
+            role="alert"
+            className="mb-3 flex flex-col gap-2 rounded-card border border-warning/40 bg-surface p-3"
+          >
+            <Badge tone="warning" size="md" className="self-start">
+              Focus not mapped
+            </Badge>
+            <p className="break-words text-sm text-muted">
+              The active focus didn&apos;t map to a canonical feature — set a feature on the active
+              focus so the pickup order is reliable.
+            </p>
+          </div>
+        )}
 
         <div className="mb-3 rounded-card border border-border bg-surface p-3">
           <details ref={detailsRef} className="group">
@@ -1342,9 +1274,10 @@ export default function BacklogPage() {
           <EmptyNote>No backlog items.</EmptyNote>
         ) : (
           <ul className="space-y-1">
-            {paginatedBacklog.map((item) => {
+            {paginatedBacklog.map((item, index) => {
               const expanded = expandedId === item.identifier;
               const done = DONE_STATES.has(item.state ?? '');
+              const activeRank = backlogFilter === 'active' ? pageStart + index + 1 : null;
 
               return (
                 <li
@@ -1386,9 +1319,30 @@ export default function BacklogPage() {
                         completedAt={item.completed_at}
                         category={featureFor(item.identifier)}
                         agent={item.finished_by_agent ?? item.picked_by_agent}
+                        left={
+                          activeRank === null ? undefined : (
+                            <Badge tone={activeRank === 1 ? 'primary' : 'neutral'}>
+                              #{activeRank}
+                              {activeRank === 1 ? ' next' : ''}
+                            </Badge>
+                          )
+                        }
                       />
                     </button>
                   </div>
+                  {activeRank !== null && (
+                    <div className="mt-2 flex justify-end">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                        onClick={() => void onPickStory(item.identifier)}
+                        disabled={retiring === item.identifier}
+                      >
+                        {retiring === item.identifier ? 'Picking…' : 'Pick this'}
+                      </Button>
+                    </div>
+                  )}
                   <DependencyBadges
                     identifier={item.identifier}
                     blockedBy={dependencyMaps.blockedBy}
