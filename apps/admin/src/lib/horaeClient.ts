@@ -60,6 +60,12 @@ export const TARGET_OPTIONS = [
   { value: 'sync_oracle_po_report', label: 'Sync Oracle PO report' },
   { value: 'scope_drift_report', label: 'Scope drift report' },
   { value: 'backlog_cleanup_report', label: 'Backlog cleanup report' },
+  { value: 'grooming_pass', label: 'Grooming pass' },
+  { value: 'oracle_parameter_review', label: 'Oracle parameter review' },
+  { value: 'suggest_next_refresh', label: 'Suggest-next refresh' },
+  { value: 'ux_story_generator', label: 'UX story generator' },
+  { value: 'mnemosyne_backup', label: 'Mnemosyne backup' },
+  { value: 'mnemosyne_restore_check', label: 'Mnemosyne restore check' },
 ] as const;
 
 export const TIMEZONE_OPTIONS = ['Asia/Hong_Kong', 'UTC'] as const;

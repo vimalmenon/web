@@ -6,6 +6,7 @@ import {
   runSchedule,
   ScheduleValidationError,
   setScheduleEnabled,
+  TARGET_OPTIONS,
   updateSchedule,
 } from './horaeClient';
 import type { CronJob } from './horaeClient';
@@ -47,6 +48,21 @@ beforeEach(() => {
 });
 
 describe('horaeClient', () => {
+  it('lists each schedule target once with its display label', () => {
+    expect(TARGET_OPTIONS).toEqual([
+      { value: 'classify_story_features', label: 'Classify story features' },
+      { value: 'sync_oracle_po_report', label: 'Sync Oracle PO report' },
+      { value: 'scope_drift_report', label: 'Scope drift report' },
+      { value: 'backlog_cleanup_report', label: 'Backlog cleanup report' },
+      { value: 'grooming_pass', label: 'Grooming pass' },
+      { value: 'oracle_parameter_review', label: 'Oracle parameter review' },
+      { value: 'suggest_next_refresh', label: 'Suggest-next refresh' },
+      { value: 'ux_story_generator', label: 'UX story generator' },
+      { value: 'mnemosyne_backup', label: 'Mnemosyne backup' },
+      { value: 'mnemosyne_restore_check', label: 'Mnemosyne restore check' },
+    ]);
+  });
+
   it('listSchedules unwraps items', async () => {
     vi.mocked(fetch).mockResolvedValue(response({ items: [job] }));
 
