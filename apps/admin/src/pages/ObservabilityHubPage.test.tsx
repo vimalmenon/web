@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -82,5 +82,71 @@ describe('ObservabilityHubPage', () => {
     expect(await screen.findByText('Alerts unavailable')).toBeTruthy();
     expect(await screen.findByText('Probes unavailable')).toBeTruthy();
     expect(screen.getAllByRole('link').length).toBe(8);
+  });
+
+  it('shows loading skeletons while health fetches are pending', () => {
+    vi.mocked(getAlerts).mockReturnValue(new Promise(() => {}));
+    vi.mocked(getHealthProbes).mockReturnValue(new Promise(() => {}));
+
+    render(
+      <MemoryRouter>
+        <ObservabilityHubPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText('Loading')).toHaveLength(2);
+  });
+
+  it('shows empty states when health data is empty', async () => {
+    vi.mocked(getAlerts).mockResolvedValue([]);
+    vi.mocked(getHealthProbes).mockResolvedValue({ probes: [], status: 'ok', checked_at: '' });
+
+    render(
+      <MemoryRouter>
+        <ObservabilityHubPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('No firing alerts')).toBeTruthy();
+    expect(await screen.findByText('No health probes reported')).toBeTruthy();
+  });
+
+  it('retries failed health fetches', async () => {
+    vi.mocked(getAlerts)
+      .mockRejectedValueOnce(new Error('alerts unavailable'))
+      .mockResolvedValueOnce([]);
+    vi.mocked(getHealthProbes)
+      .mockRejectedValueOnce(new Error('probes unavailable'))
+      .mockResolvedValueOnce({
+        probes: [
+          {
+            name: 'api',
+            status: 'ok',
+            latency_ms: 10,
+            error: null,
+            failure_state: null,
+            checked_at: '',
+          },
+        ],
+        status: 'ok',
+        checked_at: '',
+      });
+
+    render(
+      <MemoryRouter>
+        <ObservabilityHubPage />
+      </MemoryRouter>
+    );
+
+    expect((await screen.findAllByRole('alert'))[0].textContent).toContain('Alerts unavailable');
+    expect(screen.getAllByRole('alert')[1].textContent).toContain('Probes unavailable');
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry' })[0]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByText('No firing alerts')).toBeTruthy();
+      expect(screen.getByText('1 ok · 0 failing')).toBeTruthy();
+    });
   });
 });

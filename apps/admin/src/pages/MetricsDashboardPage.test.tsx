@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MetricsDashboardPage from './MetricsDashboardPage';
 import { getServiceMetrics } from '../lib/helios';
@@ -104,6 +104,49 @@ describe('MetricsDashboardPage telemetry', () => {
     await loadWith(makeMetrics('fresh', { cpu: 'fresh' }));
 
     expect(getServiceMetrics).toHaveBeenCalledWith('hestia', '1h', '1m');
+  });
+
+  it('shows the initial empty state before loading', () => {
+    render(<MetricsDashboardPage />);
+
+    expect(screen.getByText('Select a service and time range, then load metrics.')).toBeTruthy();
+    expect(getServiceMetrics).not.toHaveBeenCalled();
+  });
+
+  it('shows loading state while metrics are pending', () => {
+    vi.mocked(getServiceMetrics).mockReturnValue(new Promise(() => {}));
+    render(<MetricsDashboardPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Load metrics/i }));
+
+    expect(screen.getByText('Loading')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Loading…' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('retries a failed metrics load', async () => {
+    vi.mocked(getServiceMetrics)
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce(makeMetrics('fresh', { cpu: 'fresh' }));
+    render(<MetricsDashboardPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Load metrics/i }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Could not load metrics.');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Telemetry is live.')).toBeTruthy();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+  });
+
+  it('shows an empty state when no metrics are returned', async () => {
+    vi.mocked(getServiceMetrics).mockResolvedValue(makeMetrics('fresh', {}));
+    render(<MetricsDashboardPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Load metrics/i }));
+
+    expect(
+      await screen.findByText('No metrics available for this service and range.')
+    ).toBeTruthy();
+    expect(screen.queryByText('CPU')).toBeNull();
   });
 });
 describe('MetricsDashboardPage coverage', () => {
