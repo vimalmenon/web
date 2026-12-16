@@ -186,6 +186,32 @@ export interface NextSuggestion {
   agent?: AgentType | null;
 }
 
+export interface InProgressItem {
+  identifier: string;
+  title: string;
+  state?: string | null;
+  priority?: number | null;
+  parent?: string | null;
+  url?: string | null;
+  agent?: AgentType | null;
+  started_at?: string | null;
+}
+
+export interface InProgressResponse {
+  items: InProgressItem[];
+  computed_at?: string | null;
+  stale?: boolean;
+}
+
+/** Read the persisted In-Progress story snapshot (no Linear/LLM recompute). */
+export async function getInProgress(): Promise<InProgressResponse> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/in-progress`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`In-progress request failed: ${resp.status}`);
+  return (await resp.json()) as InProgressResponse;
+}
+
 /** Read the Linear COM backlog via Sophia's /po/backlog (admin-gated). */
 export async function getBacklog(): Promise<BacklogItem[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
@@ -512,6 +538,8 @@ export async function suggestNext(): Promise<{
   recommendation: string;
   backlog: NextSuggestion[];
   focus_mapped: boolean;
+  computed_at?: string | null;
+  stale?: boolean;
 }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/suggest-next`, {
     method: 'POST',
@@ -522,6 +550,8 @@ export async function suggestNext(): Promise<{
     recommendation: string;
     backlog: NextSuggestion[];
     focus_mapped: boolean;
+    computed_at?: string | null;
+    stale?: boolean;
   };
 }
 
