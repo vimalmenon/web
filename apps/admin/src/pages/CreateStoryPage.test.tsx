@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import CreateStoryPage from './CreateStoryPage';
-import { getFocus, suggestNext } from '../lib/helios';
+import { createStory, getFocus, suggestNext, suggestStory } from '../lib/helios';
+import { lintStoryDraft } from '../lib/storyLinter';
+import type { StoryLintResult } from '../lib/storyLinter';
 
 vi.mock('../lib/helios', () => ({
   createStory: vi.fn(),
@@ -16,6 +18,11 @@ vi.mock('../lib/helios', () => ({
   suggestImprovements: vi.fn(),
   suggestNext: vi.fn(),
   suggestStory: vi.fn(),
+}));
+
+vi.mock('../lib/storyLinter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/storyLinter')>()),
+  lintStoryDraft: vi.fn(),
 }));
 
 vi.mock('../lib/po', () => ({
@@ -66,7 +73,64 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getFocus).mockResolvedValue(null);
+  vi.mocked(lintStoryDraft).mockReturnValue(conformantResult);
 });
+
+const conformantResult: StoryLintResult = {
+  sections: [
+    'Context',
+    'Acceptance Criteria',
+    'Test Plan',
+    'Definition of Done',
+    'Dependencies',
+  ].map((section) => ({
+    section: section as StoryLintResult['sections'][number]['section'],
+    status: 'pass',
+    present: true,
+    content: 'Content',
+    issues: [],
+  })),
+  issues: [],
+  issueCount: 0,
+  conformant: true,
+  guidanceUrl: '/wiki?article=pm-story-template',
+  acceptanceCriteriaText: '',
+  vagueMatches: [],
+};
+
+const missingTestPlanResult: StoryLintResult = {
+  ...conformantResult,
+  sections: conformantResult.sections.map((section) =>
+    section.section === 'Test Plan'
+      ? {
+          ...section,
+          status: 'fail',
+          present: false,
+          content: '',
+          issues: [
+            {
+              code: 'missing-section',
+              section: 'Test Plan',
+              message: 'Missing required section: Test Plan',
+              hint: 'Add a "## 3. Test Plan" heading with content to the story draft.',
+              guidanceUrl: '/wiki?article=pm-story-template',
+            },
+          ],
+        }
+      : section
+  ),
+  issues: [
+    {
+      code: 'missing-section',
+      section: 'Test Plan',
+      message: 'Missing required section: Test Plan',
+      hint: 'Add a "## 3. Test Plan" heading with content to the story draft.',
+      guidanceUrl: '/wiki?article=pm-story-template',
+    },
+  ],
+  issueCount: 1,
+  conformant: false,
+};
 
 function renderPage() {
   render(
@@ -102,5 +166,120 @@ describe('CreateStoryPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('Build X')).toBeTruthy();
+  });
+
+  it('lets the proposed story be edited, linted, and added to the board', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(suggestStory).mockResolvedValue({
+      title: 'Add audit log',
+      description:
+        '## 1. Context\nWhy\n## 2. Acceptance Criteria\nReturns 200\n## 3. Test Plan\nUnit tests\n## 4. Definition of Done\nTests green\n## 5. Dependencies\nNone',
+      priority: 2,
+    });
+    vi.mocked(createStory).mockResolvedValue({
+      identifier: 'COM-777',
+      url: null,
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('tab', { name: /Proposed story/ }));
+    const description = await screen.findByRole('textbox', {
+      name: 'Story draft (template sections)',
+    });
+    expect(description).toHaveProperty('value', expect.stringContaining('## 3. Test Plan'));
+    expect(screen.getByText('Story conformance')).toBeTruthy();
+    expect(screen.getByText('0 issues')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
+    await waitFor(() =>
+      expect(createStory).toHaveBeenCalledWith(
+        'Add audit log',
+        expect.stringContaining('## 1. Context'),
+        2,
+        ''
+      )
+    );
+    expect(await screen.findByText('COM-777')).toBeTruthy();
+  });
+
+  it('does not block submission when the linter reports missing sections', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(suggestStory).mockResolvedValue({
+      title: 'Add audit log',
+      description: 'Draft',
+      priority: 2,
+    });
+    vi.mocked(createStory).mockResolvedValue({
+      identifier: 'COM-777',
+      url: null,
+    });
+    vi.mocked(lintStoryDraft).mockReturnValue(missingTestPlanResult);
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('tab', { name: /Proposed story/ }));
+    expect(await screen.findByText('Missing required section: Test Plan')).toBeTruthy();
+    const addButton = screen.getByRole('button', { name: 'Add to board' });
+    expect(addButton).toHaveProperty('disabled', false);
+    fireEvent.click(addButton);
+    await waitFor(() => expect(createStory).toHaveBeenCalled());
+    expect(await screen.findByText('COM-777')).toBeTruthy();
+  });
+
+  it('fails soft when the linter is unavailable and still submits', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(suggestStory).mockResolvedValue({
+      title: 'Add audit log',
+      description: 'Draft',
+      priority: 2,
+    });
+    vi.mocked(createStory).mockResolvedValue({
+      identifier: 'COM-777',
+      url: null,
+    });
+    vi.mocked(lintStoryDraft).mockImplementation(() => {
+      throw new Error('unavailable');
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('tab', { name: /Proposed story/ }));
+    expect(
+      await screen.findByText('Story linter is unavailable — you can still submit this draft.')
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
+    await waitFor(() => expect(createStory).toHaveBeenCalled());
+    expect(await screen.findByText('COM-777')).toBeTruthy();
+  });
+
+  it('passes edited description and criteria to linting and submission', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(suggestStory).mockResolvedValue({
+      title: 'Add audit log',
+      description: 'Draft',
+      priority: 2,
+    });
+    vi.mocked(createStory).mockResolvedValue({
+      identifier: 'COM-777',
+      url: null,
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('tab', { name: /Proposed story/ }));
+    const description = await screen.findByRole('textbox', {
+      name: 'Story draft (template sections)',
+    });
+    const criteria = screen.getByRole('textbox', { name: 'Acceptance criteria (optional)' });
+    fireEvent.change(description, { target: { value: 'Edited draft' } });
+    fireEvent.change(criteria, { target: { value: 'Returns 201' } });
+    await waitFor(() =>
+      expect(lintStoryDraft).toHaveBeenLastCalledWith({
+        title: 'Add audit log',
+        description: 'Edited draft',
+        acceptanceCriteria: 'Returns 201',
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
+    await waitFor(() =>
+      expect(createStory).toHaveBeenCalledWith('Add audit log', 'Edited draft', 2, 'Returns 201')
+    );
   });
 });

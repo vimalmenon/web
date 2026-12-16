@@ -37,6 +37,7 @@ import {
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
+import StoryLinterPanel from '../components/StoryLinterPanel';
 
 type PoTool = 'next' | 'improvements' | 'digest' | 'story';
 
@@ -69,6 +70,7 @@ export default function CreateStoryPage() {
   const [loadingStory, setLoadingStory] = useState(false);
   const [addingStory, setAddingStory] = useState(false);
   const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
+  const [draftDescription, setDraftDescription] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [error, setError] = useState(false);
   const { featureFor } = useStoryFeatures();
@@ -166,7 +168,9 @@ export default function CreateStoryPage() {
     setSuggestedStory(null);
     setAddedStory(null);
     try {
-      setSuggestedStory(await suggestStory());
+      const result = await suggestStory();
+      setSuggestedStory(result);
+      setDraftDescription(result.description ?? '');
     } catch {
       setError(true);
     } finally {
@@ -196,12 +200,13 @@ export default function CreateStoryPage() {
     try {
       const created = await createStory(
         suggestedStory.title,
-        suggestedStory.description,
+        draftDescription,
         suggestedStory.priority ?? undefined,
         acceptanceCriteria.trim()
       );
       setAddedStory({ identifier: created.identifier, title: suggestedStory.title });
       setSuggestedStory(null);
+      setDraftDescription('');
       setAcceptanceCriteria('');
     } catch {
       setError(true);
@@ -657,11 +662,22 @@ export default function CreateStoryPage() {
                   </Badge>
                 )}
               </div>
-              {suggestedStory.description && (
-                <p className="mt-1 whitespace-pre-wrap break-words text-xs text-muted">
-                  {suggestedStory.description}
-                </p>
-              )}
+              <label
+                htmlFor="story-draft-description"
+                className="mt-3 block text-xs font-medium text-muted"
+              >
+                Story draft (template sections)
+                <textarea
+                  id="story-draft-description"
+                  value={draftDescription}
+                  onChange={(event) => setDraftDescription(event.target.value)}
+                  rows={10}
+                  placeholder={
+                    '## 1. Context\n...\n## 2. Acceptance Criteria\n...\n## 3. Test Plan\n...\n## 4. Definition of Done\n...\n## 5. Dependencies\n...'
+                  }
+                  className="mt-1 w-full min-w-0 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                />
+              </label>
               <label
                 htmlFor="acceptance-criteria"
                 className="mt-3 block text-xs font-medium text-muted"
@@ -675,6 +691,14 @@ export default function CreateStoryPage() {
                 placeholder="What must be true for this story to be complete?"
                 rows={3}
                 className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
+              <StoryLinterPanel
+                className="mt-4"
+                draft={{
+                  title: suggestedStory.title,
+                  description: draftDescription,
+                  acceptanceCriteria,
+                }}
               />
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <Button
