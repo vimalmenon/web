@@ -399,7 +399,7 @@ export default function CreateStoryPage() {
         onValueChange={onToolChange}
         grow
         gridMobile
-        className="mt-6 gap-1 rounded-card border border-border bg-surface p-1 sm:w-fit"
+        className="mt-6 gap-1 rounded-card border border-border bg-surface p-1 [&>*]:whitespace-nowrap sm:w-fit"
       />
 
       {activeTool === 'next' && (
