@@ -12,6 +12,7 @@ import {
 } from '../components/ui';
 import {
   listSchedules,
+  previewSchedule,
   REPORTING_MEDIUM_OPTIONS,
   runSchedule,
   setScheduleEnabled,
@@ -19,10 +20,29 @@ import {
   TIMEZONE_OPTIONS,
   updateSchedule,
 } from '../lib/horaeClient';
-import type { CronJob, ScheduleUpdate } from '../lib/horaeClient';
+import type { CronJob, SchedulePreview, ScheduleUpdate } from '../lib/horaeClient';
 
-const isValidCron = (value: string): boolean =>
+const hasFiveCronFields = (value: string): boolean =>
   value.trim().split(/\s+/).length === 5 && value.trim().split(/\s+/).every(Boolean);
+
+const isValidCron = (value: string): boolean => hasFiveCronFields(value);
+
+function formatRunTime(run: string, timezone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(run));
+  } catch {
+    return run;
+  }
+}
 
 function statusTone(status: string | null): 'success' | 'warning' | 'neutral' {
   if (status === 'success') return 'success';
@@ -49,6 +69,10 @@ export default function SchedulesPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<ScheduleUpdate | null>(null);
+  const [preview, setPreview] = useState<SchedulePreview | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const load = async () => {
     setError(false);
@@ -82,19 +106,68 @@ export default function SchedulesPage() {
   const startEditing = (job: CronJob) => {
     setEditing(job.name);
     setForm(initialForm(job));
+    setPreview(null);
+    setPreviewError(null);
+    setPreviewLoading(false);
+    setSaveError(null);
   };
 
+  useEffect(() => {
+    if (!editing || !form) return;
+
+    setSaveError(null);
+    setPreview(null);
+    setPreviewError(null);
+    if (!hasFiveCronFields(form.cron_expr)) {
+      setPreviewLoading(false);
+      return;
+    }
+
+    setPreviewLoading(true);
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      void previewSchedule({
+        cron_expr: form.cron_expr.trim(),
+        timezone: form.timezone,
+      })
+        .then((data) => {
+          if (!active) return;
+          setPreview(data);
+          setPreviewError(null);
+          setPreviewLoading(false);
+        })
+        .catch((err: unknown) => {
+          if (!active) return;
+          setPreview(null);
+          setPreviewError(
+            err instanceof Error ? err.message : 'Could not validate this cron expression.'
+          );
+          setPreviewLoading(false);
+        });
+    }, 250);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [editing, form?.cron_expr, form?.timezone]);
+
   const save = async (name: string) => {
-    if (!form || !isValidCron(form.cron_expr)) return;
+    if (!form || !isValidCron(form.cron_expr) || previewLoading || !preview || previewError) return;
     setBusy(name);
     setError(false);
+    setSaveError(null);
     try {
       await updateSchedule(name, form);
       setEditing(null);
       setForm(null);
+      setPreview(null);
+      setPreviewError(null);
+      setPreviewLoading(false);
+      setSaveError(null);
       await load();
-    } catch {
-      setError(true);
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save schedule.');
     } finally {
       setBusy(null);
     }
@@ -125,7 +198,9 @@ export default function SchedulesPage() {
       ) : schedules ? (
         <ul className="mt-6 space-y-3">
           {schedules.map((job) => {
-            const cronInvalid = form ? !isValidCron(form.cron_expr) : false;
+            const cronInvalid = form
+              ? !isValidCron(form.cron_expr) || Boolean(previewError)
+              : false;
             const rowBusy = busy === job.name;
 
             return (
@@ -206,14 +281,18 @@ export default function SchedulesPage() {
                           value={form.cron_expr}
                           onChange={(cron_expr) => setForm({ ...form, cron_expr })}
                           aria-label="Cron expression"
-                          aria-describedby={`${job.name}-cron-error`}
+                          aria-describedby={`${job.name}-cron-error${
+                            previewError ? ` ${job.name}-cron-preview-error` : ''
+                          }`}
                           aria-invalid={cronInvalid}
                         />
                         <span
                           id={`${job.name}-cron-error`}
-                          className={cronInvalid ? 'text-danger' : 'sr-only'}
+                          className={!isValidCron(form.cron_expr) ? 'text-danger' : 'sr-only'}
                         >
-                          {cronInvalid ? 'Use exactly five non-empty cron fields.' : ''}
+                          {!isValidCron(form.cron_expr)
+                            ? 'Use exactly five non-empty cron fields.'
+                            : ''}
                         </span>
                       </label>
 
@@ -267,12 +346,65 @@ export default function SchedulesPage() {
                       )}
                     </div>
 
+                    <div className="mt-4 min-w-0 sm:col-span-2 lg:col-span-3" aria-live="polite">
+                      <h4 className="text-sm font-semibold">Schedule preview</h4>
+                      {!isValidCron(form.cron_expr) ? (
+                        <p className="mt-1 text-sm text-muted">
+                          Enter a valid five-field cron expression to preview run times.
+                        </p>
+                      ) : previewLoading ? (
+                        <p role="status" className="mt-1 text-sm text-muted">
+                          Checking schedule…
+                        </p>
+                      ) : previewError ? (
+                        <div id={`${job.name}-cron-preview-error`} className="mt-2">
+                          <ErrorNote>{previewError}</ErrorNote>
+                        </div>
+                      ) : preview ? (
+                        <div className="mt-2 min-w-0">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <p className="break-words text-sm font-medium text-foreground">
+                              {preview.description}
+                            </p>
+                            <Badge size="md">5 upcoming runs</Badge>
+                          </div>
+                          <p className="mt-1 break-words text-xs text-muted">
+                            Next 5 runs in {preview.timezone}:
+                          </p>
+                          <ol className="mt-2 space-y-1 text-sm text-foreground">
+                            {preview.next_runs.map((run) => (
+                              <li key={run} className="flex min-w-0 flex-wrap items-center gap-2">
+                                <time dateTime={run} className="break-words">
+                                  {formatRunTime(run, preview.timezone)}
+                                </time>
+                                <span className="break-words font-mono text-xs text-muted">
+                                  {run}
+                                </span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {saveError && (
+                      <div className="mt-4 min-w-0">
+                        <ErrorNote>{saveError}</ErrorNote>
+                      </div>
+                    )}
+
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Button
                         type="submit"
                         variant="primary"
                         className="w-full sm:w-auto"
-                        disabled={rowBusy || cronInvalid}
+                        disabled={
+                          rowBusy ||
+                          !isValidCron(form.cron_expr) ||
+                          previewLoading ||
+                          !preview ||
+                          Boolean(previewError)
+                        }
                       >
                         Save
                       </Button>
@@ -282,6 +414,10 @@ export default function SchedulesPage() {
                         onClick={() => {
                           setEditing(null);
                           setForm(null);
+                          setPreview(null);
+                          setPreviewError(null);
+                          setPreviewLoading(false);
+                          setSaveError(null);
                         }}
                       >
                         Cancel
