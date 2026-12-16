@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import BacklogPage, { moveItemBefore } from './BacklogPage';
+import BacklogPage, { moveItemBefore, orderByPickup } from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
 import type { BacklogItem, NextSuggestion } from '../lib/helios';
 import {
@@ -1120,6 +1120,52 @@ describe('moveItemBefore', () => {
   });
 });
 
+describe('orderByPickup', () => {
+  it('orders the pickup subset by pickup order and appends non-pickup stories in fetched order', () => {
+    const stories = [
+      story('A', 'Todo', 'A'),
+      story('B', 'Todo', 'B'),
+      story('C', 'Todo', 'C'),
+      story('D', 'Todo', 'D'),
+    ];
+
+    expect(orderByPickup(stories, ['C', 'A', 'B']).map((item) => item.identifier)).toEqual([
+      'C',
+      'A',
+      'B',
+      'D',
+    ]);
+  });
+
+  it('returns stories unchanged when the pickup list is empty', () => {
+    const stories = [story('A', 'Todo', 'A'), story('B', 'Todo', 'B')];
+
+    expect(orderByPickup(stories, []).map((item) => item.identifier)).toEqual(['A', 'B']);
+  });
+
+  it('keeps all stories when none are in the pickup list', () => {
+    const stories = [story('A', 'Todo', 'A'), story('B', 'Todo', 'B'), story('C', 'Todo', 'C')];
+
+    expect(orderByPickup(stories, ['X', 'Y']).map((item) => item.identifier)).toEqual([
+      'A',
+      'B',
+      'C',
+    ]);
+  });
+
+  it('never drops a story (count invariance)', () => {
+    const stories = [
+      story('A', 'Todo', 'A'),
+      story('B', 'Todo', 'B'),
+      story('C', 'Todo', 'C'),
+      story('D', 'Todo', 'D'),
+      story('E', 'Todo', 'E'),
+    ];
+
+    expect(orderByPickup(stories, ['D', 'B'])).toHaveLength(5);
+  });
+});
+
 describe('BacklogPage responsive classes', () => {
   it('uses responsive columns for the board view', () => {
     ctx.current = makeCtx({
@@ -1164,6 +1210,72 @@ describe('BacklogPage responsive classes', () => {
 
     const action = screen.getByRole('button', { name: /Pick this now/ });
     expect(action.className).toContain('sm:w-auto');
+  });
+});
+
+describe('BacklogPage active pickup ordering', () => {
+  it('orders the active list by pickup order, appending non-pickup stories in fetched order', async () => {
+    vi.mocked(suggestNext).mockClear();
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [
+        { identifier: 'COM-C', title: 'Title C', priority: 1, epic: null },
+        { identifier: 'COM-A', title: 'Title A', priority: 2, epic: null },
+      ],
+      focus_mapped: true,
+    });
+    ctx.current = makeCtx({
+      backlog: [
+        story('COM-A', 'Todo', 'Title A'),
+        story('COM-B', 'Todo', 'Title B'),
+        story('COM-C', 'Todo', 'Title C'),
+        story('COM-X', 'Blocked', 'Title X'),
+      ],
+    });
+
+    renderPage();
+
+    await waitFor(() => {
+      const ids = Array.from(document.querySelectorAll('[data-story-id]')).map((el) =>
+        el.getAttribute('data-story-id')
+      );
+      expect(ids).toEqual(['COM-C', 'COM-A', 'COM-B', 'COM-X']);
+    });
+  });
+
+  it('falls back to raw backlog order when suggest-next fails', async () => {
+    vi.mocked(suggestNext).mockClear();
+    vi.mocked(suggestNext).mockRejectedValue(new Error('boom'));
+    ctx.current = makeCtx({
+      backlog: [story('COM-A', 'Todo', 'Title A'), story('COM-B', 'Todo', 'Title B')],
+    });
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Title A')).toBeTruthy();
+      expect(screen.getByText('Title B')).toBeTruthy();
+    });
+    expect(
+      Array.from(document.querySelectorAll('[data-story-id]')).map((el) =>
+        el.getAttribute('data-story-id')
+      )
+    ).toEqual(['COM-A', 'COM-B']);
+  });
+
+  it('re-fetches the pickup order on manual Refresh', async () => {
+    vi.mocked(suggestNext).mockClear();
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [],
+      focus_mapped: true,
+    });
+
+    renderPage();
+
+    await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: /Refresh/ }));
+    await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(2));
   });
 });
 
