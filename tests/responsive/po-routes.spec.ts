@@ -87,7 +87,9 @@ test("product owner navigation matches the tool tabs", async ({ page }) => {
         };
       });
 
-    expect(await styles(navigation)).toEqual(await styles(tools));
+    const navigationStyles = await styles(navigation);
+    expect(navigationStyles.background).toBe("rgb(255, 255, 255)");
+    expect(navigationStyles).toEqual(await styles(tools));
     expect(await styles(activeLink)).toEqual(await styles(activeTab));
     await expectNoHorizontalScroll(page, `product owner tabs at ${width}px`);
   }
