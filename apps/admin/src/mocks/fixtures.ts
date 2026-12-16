@@ -3,6 +3,7 @@ import type {
   AlertRoutingTier,
   Anomaly,
   BacklogItem,
+  CaptureSourceStatus,
   CodeAnalysis,
   CodeSuggestion,
   Digest,
@@ -17,6 +18,7 @@ import type {
   ServiceHistory,
   StorySpecs,
   Traceability,
+  UxSuggestion,
   WikiArticle,
 } from '../lib/helios';
 import type {
@@ -30,6 +32,46 @@ import type { Lead, Message } from '../lib/types';
 import type { PortfolioData } from '../hooks/usePortfolio';
 
 const timestamp = '2026-12-12T08:00:00Z';
+
+export const captureStatus: CaptureSourceStatus[] = [
+  {
+    source: 'Admin dashboard usability and accessibility review',
+    last_run: timestamp,
+    last_success: timestamp,
+    items_captured: 12,
+    failures: 0,
+    status: 'ok',
+  },
+  {
+    source: 'Product Owner workflow feedback and incident follow-up',
+    last_run: timestamp,
+    last_success: '2026-12-11T08:00:00Z',
+    items_captured: 0,
+    failures: 2,
+    status: 'failed',
+  },
+];
+
+export const uxSuggestions: UxSuggestion[] = [
+  {
+    id: 'ux-1',
+    title: 'Improve keyboard focus visibility on the mobile Product Owner workflow',
+    description: 'Make the focused action easy to identify when reviewing suggestions by keyboard.',
+    priority: 2,
+    source: captureStatus[0].source,
+    created_at: timestamp,
+    status: 'pending',
+  },
+  {
+    id: 'ux-2',
+    title: 'Explain how to recover when a scheduled feedback capture fails',
+    description: 'Give admins enough context to tell a temporary failure from a missing setup.',
+    priority: 3,
+    source: captureStatus[1].source,
+    created_at: timestamp,
+    status: 'pending',
+  },
+];
 
 export const backlog: BacklogItem[] = [
   {

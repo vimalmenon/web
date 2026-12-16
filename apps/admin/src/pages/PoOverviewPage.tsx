@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import CaptureStatusPanel from '../components/CaptureStatusPanel';
 import {
   Badge,
   Button,
@@ -283,6 +284,7 @@ export default function PoOverviewPage() {
           )}
         </>
       ) : null}
+      <CaptureStatusPanel />
     </div>
   );
 }

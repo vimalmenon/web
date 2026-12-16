@@ -204,6 +204,32 @@ export interface InProgressResponse {
   stale?: boolean;
 }
 
+export interface CaptureSourceStatus {
+  source: string;
+  last_run: string | null;
+  last_success: string | null;
+  items_captured: number;
+  failures: number;
+  status: string;
+}
+
+export interface UxSuggestion {
+  id: string;
+  title: string;
+  description: string;
+  priority: number;
+  source: string;
+  created_at: string;
+  status: string;
+  created_identifier?: string | null;
+}
+
+export interface UxSuggestionCreateResult {
+  identifier: string;
+  url: string | null;
+  suggestion_id: string;
+}
+
 /** Read the persisted In-Progress story snapshot (no Linear/LLM recompute). */
 export async function getInProgress(): Promise<InProgressResponse> {
   const resp = await fetch(`${SOPHIA_BASE}/po/in-progress`, {
@@ -218,6 +244,44 @@ export async function getBacklog(): Promise<BacklogItem[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
   return ((await resp.json()) as { items: BacklogItem[] }).items;
+}
+
+export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/capture-status`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Capture status failed: ${resp.status}`);
+  const data = (await resp.json()) as { items?: CaptureSourceStatus[] };
+  return data.items ?? [];
+}
+
+export async function getUxSuggestions(limit = 5): Promise<UxSuggestion[]> {
+  const resp = await fetch(
+    `${SOPHIA_BASE}/po/ux-suggestions?limit=${encodeURIComponent(String(limit))}`,
+    {
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`UX suggestions failed: ${resp.status}`);
+  const data = (await resp.json()) as { items?: UxSuggestion[] };
+  return data.items ?? [];
+}
+
+export async function createStoryFromUxSuggestion(id: string): Promise<UxSuggestionCreateResult> {
+  const resp = await fetch(
+    `${SOPHIA_BASE}/po/ux-suggestions/${encodeURIComponent(id)}/create-story`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) {
+    const body: unknown = await resp.json().catch(() => null);
+    const detail =
+      body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
+        ? body.detail
+        : null;
+    throw new Error(detail || `Create story failed: ${resp.status}`);
+  }
+  return (await resp.json()) as UxSuggestionCreateResult;
 }
 
 export interface StoryFeatureRollupItem {

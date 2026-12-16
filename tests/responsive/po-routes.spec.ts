@@ -46,3 +46,21 @@ for (const route of ROUTES) {
     await expectNoHorizontalScroll(page, route.name);
   });
 }
+
+test("product-owner overview capture panel has no overflow and an accessible create button target at 375px", async ({
+  page,
+}) => {
+  await page.goto("/product-owner/overview");
+  await expect(
+    page.getByRole("heading", { name: "Capture & suggestions" }),
+  ).toBeVisible({ timeout: 15000 });
+  const create = page
+    .getByRole("button", { name: /Create story from suggestion:/ })
+    .first();
+  await expect(create).toBeVisible({ timeout: 15000 });
+  await expectNoHorizontalScroll(page, "overview capture panel");
+
+  const target = await create.boundingBox();
+  expect(target?.width).toBeGreaterThanOrEqual(44);
+  expect(target?.height).toBeGreaterThanOrEqual(44);
+});
