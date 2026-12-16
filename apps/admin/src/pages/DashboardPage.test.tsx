@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
-import { getInProgress } from '../lib/helios';
+import { getInProgress, getStorySpecs } from '../lib/helios';
 import type { BacklogItem, InProgressResponse, SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
 const backlogMock = vi.hoisted(() => ({
-  backlog: [] as Pick<BacklogItem, 'identifier' | 'created_at' | 'started_at'>[],
+  backlog: [] as (Pick<BacklogItem, 'identifier'> & Partial<BacklogItem>)[],
   error: false,
   refreshBacklog: vi.fn().mockResolvedValue(undefined),
 }));
@@ -42,12 +42,17 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
   useProductOwnerData: () => backlogMock,
 }));
 
+vi.mock('../lib/storyFeatures', () => ({
+  useStoryFeatures: () => ({ featureFor: () => 'Product Owner' }),
+}));
+
 vi.mock('../lib/helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
   freshness: vi.fn().mockReturnValue({ label: 'just now', stale: false }),
   generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
   getInProgress: vi.fn(),
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
+  getStorySpecs: vi.fn(),
 }));
 
 const HEALTHY: SelfHealth = {
@@ -119,6 +124,7 @@ beforeEach(() => {
   backlogMock.error = false;
   backlogMock.refreshBacklog.mockClear();
   vi.mocked(getInProgress).mockResolvedValue({ items: [], computed_at: null, stale: false });
+  vi.mocked(getStorySpecs).mockReset();
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue({
@@ -272,6 +278,65 @@ describe('DashboardPage active work', () => {
       within(second).getByText(new Date('2026-02-02T00:00:00Z').toLocaleString())
     ).toBeTruthy();
     expect(within(undated).queryByText(/Created|Started/)).toBeNull();
+  });
+
+  it('expands a story with read-only backlog details and specs', async () => {
+    backlogMock.backlog = [
+      { identifier: 'COM-123', description: 'Story description', labels: ['Backend'] },
+    ];
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [{ identifier: 'COM-123', title: 'Active story', state: 'In Progress' }],
+    });
+    vi.mocked(getStorySpecs).mockResolvedValue({
+      identifier: 'COM-123',
+      acceptance_criteria: 'Acceptance details',
+      test_notes: 'Test details',
+      copilot_prompt: '',
+      blocked_by: [],
+      test_evidence: [],
+      started_at: null,
+      completed_at: null,
+    });
+
+    renderPage();
+    const story = await screen.findByRole('button', { name: /COM-123.*Active story/ });
+    expect(story.getAttribute('aria-expanded')).toBe('false');
+    expect(within(story).getByText('Product Owner')).toBeTruthy();
+    expect(within(story).getByText('Backend')).toBeTruthy();
+    fireEvent.click(story);
+    expect(story.getAttribute('aria-expanded')).toBe('true');
+    expect(await screen.findByText('Acceptance details')).toBeTruthy();
+    expect(screen.getByText('Story description')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save specs' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'View in backlog' }).getAttribute('href')).toBe(
+      '/product-owner/backlog'
+    );
+    fireEvent.click(story);
+    expect(story.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('Story description')).toBeNull();
+  });
+
+  it('reports missing backlog details and retries failed specs', async () => {
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [{ identifier: 'COM-123', title: 'Active story' }],
+    });
+    vi.mocked(getStorySpecs).mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce({
+      identifier: 'COM-123',
+      acceptance_criteria: 'Recovered specs',
+      test_notes: '',
+      copilot_prompt: '',
+      blocked_by: [],
+      test_evidence: [],
+      started_at: null,
+      completed_at: null,
+    });
+
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /COM-123.*Active story/ }));
+    expect(screen.getByText('Story details are unavailable in the backlog data.')).toBeTruthy();
+    expect(await screen.findByText('Could not load story specs.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Recovered specs')).toBeTruthy();
   });
 
   it('refreshes backlog dates when a new story appears in the snapshot', async () => {
@@ -534,11 +599,11 @@ describe('DashboardPage view backlog link', () => {
       </MemoryRouter>
     );
 
-  it('renders a View backlog link to /backlog', () => {
+  it('renders a View backlog link to the product owner backlog', () => {
     renderPage();
 
     const link = screen.getByRole('link', { name: 'View backlog' });
     expect(link).toBeTruthy();
-    expect(link.getAttribute('href')).toBe('/backlog');
+    expect(link.getAttribute('href')).toBe('/product-owner/backlog');
   });
 });
