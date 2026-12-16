@@ -12,8 +12,8 @@ vi.mock('../lib/helios', () => ({
 vi.mock('../lib/po', () => ({
   DONE_STATES: new Set(['Done', 'Canceled']),
   STATE_TONE: {},
-  PRIORITY_TONE: {},
-  priorityLabel: () => '',
+  PRIORITY_TONE: { 1: 'danger', 2: 'warning', 3: 'info', 4: 'neutral' },
+  priorityLabel: (priority: number) => `Priority ${priority}`,
 }));
 
 vi.mock('../lib/storyFeatures', () => ({
@@ -180,5 +180,200 @@ describe('TraceabilityPage', () => {
     renderPage();
 
     expect(await screen.findByText('No blocking dependencies defined.')).toBeTruthy();
+  });
+
+  it('shows sequencing, blocking, and priority indicators', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-200',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-217',
+              title: 'First',
+              priority: 3,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-218',
+              title: 'Second',
+              priority: 3,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+          ],
+        },
+      ],
+      orphans: [],
+      dependencies: [{ source: 'COM-218', target: 'COM-217', cross_epic: false }],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Step 1')).toBeTruthy();
+    expect(screen.getByText('Step 2')).toBeTruthy();
+    expect(screen.getAllByText('→')).toHaveLength(1);
+    expect(screen.getByText('Blocked by COM-217')).toBeTruthy();
+    expect(screen.getByText('Blocks COM-218')).toBeTruthy();
+    expect(screen.getAllByText('Priority 3').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Priority conflict')).toBeNull();
+  });
+
+  it('highlights priority conflicts at a glance', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-200',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-A',
+              title: 'Urgent story',
+              priority: 1,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-B',
+              title: 'Medium story',
+              priority: 3,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+          ],
+        },
+      ],
+      orphans: [],
+      dependencies: [{ source: 'COM-A', target: 'COM-B', cross_epic: false }],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect((await screen.findByRole('status')).textContent).toMatch(/1 priority conflict/);
+    expect(screen.getAllByText('Priority conflict').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/COM-A \(Priority 1\) is blocked by COM-B \(Priority 3\)/)
+    ).toBeTruthy();
+    expect(screen.getByText('Dependency chain 1').parentElement?.parentElement?.className).toMatch(
+      /border-danger|bg-danger/
+    );
+    expect(screen.getByText('Step 1')).toBeTruthy();
+    expect(screen.getByText('Step 2')).toBeTruthy();
+  });
+
+  it('does not report higher-priority, equal, or unknown blockers as conflicts', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-200',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-A',
+              title: 'Medium story',
+              priority: 3,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-B',
+              title: 'Urgent blocker',
+              priority: 1,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-C',
+              title: 'Unknown story',
+              priority: null,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-D',
+              title: 'Low blocker',
+              priority: 4,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-E',
+              title: 'Equal story',
+              priority: 2,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-F',
+              title: 'Equal blocker',
+              priority: 2,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+          ],
+        },
+      ],
+      orphans: [],
+      dependencies: [
+        { source: 'COM-A', target: 'COM-B', cross_epic: false },
+        { source: 'COM-C', target: 'COM-D', cross_epic: false },
+        { source: 'COM-E', target: 'COM-F', cross_epic: false },
+      ],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Dependency sequencing')).toBeTruthy();
+    expect(screen.queryByText('Priority conflict')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('shows blocking and conflict indicators on story rows', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        {
+          identifier: 'COM-200',
+          title: 'Epic',
+          stories: [
+            {
+              identifier: 'COM-A',
+              title: 'Urgent story',
+              priority: 1,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+            {
+              identifier: 'COM-B',
+              title: 'Medium story',
+              priority: 3,
+              state: null,
+              labels: [],
+              dependencies: [],
+            },
+          ],
+        },
+      ],
+      orphans: [],
+      dependencies: [{ source: 'COM-A', target: 'COM-B', cross_epic: false }],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Blocked by 1')).toBeTruthy();
+    expect(screen.getByText('Blocks 1')).toBeTruthy();
+    expect(screen.getAllByText('Priority conflict').length).toBeGreaterThan(0);
   });
 });
