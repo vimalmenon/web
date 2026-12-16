@@ -47,6 +47,47 @@ for (const route of ROUTES) {
   });
 }
 
+test("active work rows expand without overflow", async ({ page }) => {
+  await page.context().route("**/po/in-progress", (route) =>
+    route.fulfill({
+      json: {
+        items: [{ identifier: "COM-101", title: "Active story", state: "In Progress" }],
+      },
+    }),
+  );
+  await page.context().route("**/po/story/COM-101/specs", (route) =>
+    route.fulfill({
+      json: {
+        identifier: "COM-101",
+        acceptance_criteria: "Acceptance criteria",
+        test_notes: "",
+        copilot_prompt: "",
+        blocked_by: [],
+        test_evidence: [],
+      },
+    }),
+  );
+  await page.context().route("**/api/v1/story-features", (route) =>
+    route.fulfill({ json: { mapping: {} } }),
+  );
+
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/");
+    const story = page.getByRole("button", { name: /COM-101.*Active story/ });
+    await expect(story).toHaveAttribute("aria-expanded", "false");
+    await story.click();
+    await expect(story).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.getByText("Provide deterministic local data for stakeholder walkthroughs."),
+    ).toBeVisible();
+    await expect(page.getByText("Acceptance criteria", { exact: true }).last()).toBeVisible();
+    await expectNoHorizontalScroll(page, `expanded active work at ${width}px`);
+    await page.getByRole("link", { name: "View backlog", exact: true }).click();
+    await expect(page).toHaveURL(/\/product-owner\/backlog$/);
+  }
+});
+
 test("product-owner overview capture panel has no overflow and an accessible create button target at 375px", async ({
   page,
 }) => {

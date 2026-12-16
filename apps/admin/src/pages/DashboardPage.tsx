@@ -6,6 +6,7 @@ import {
   BookOpen,
   Bookmark,
   Braces,
+  ChevronDown,
   Cloud,
   FileText,
   Flame,
@@ -31,7 +32,6 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import {
   Badge,
-  Card,
   Button,
   ClearableInput,
   EmptyNote,
@@ -40,6 +40,7 @@ import {
   PageHeader,
   Skeleton,
   StoryRow,
+  StorySpecs,
   Tabs,
   type KpiItem,
 } from '../components/ui';
@@ -52,8 +53,15 @@ import {
   generateDigest,
   getInProgress,
   getLatestDigest,
+  getStorySpecs,
 } from '../lib/helios';
-import type { Digest, SelfHealthMetric } from '../lib/helios';
+import type {
+  BacklogItem,
+  Digest,
+  SelfHealthMetric,
+  StorySpecs as StorySpecsData,
+} from '../lib/helios';
+import { useStoryFeatures } from '../lib/storyFeatures';
 
 interface AppLink {
   name: string;
@@ -563,8 +571,79 @@ function SelfHealthBar() {
   );
 }
 
+function ActiveWorkDetails({
+  identifier,
+  item,
+  loadingBacklog,
+}: {
+  identifier: string;
+  item?: BacklogItem;
+  loadingBacklog: boolean;
+}) {
+  const [specs, setSpecs] = useState<StorySpecsData | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSpecs(null);
+    setError(false);
+    void getStorySpecs(identifier)
+      .then((result) => {
+        if (!cancelled) setSpecs(result);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [identifier, attempt]);
+
+  return (
+    <div className="mt-3 space-y-3 border-t border-border pt-3">
+      <div className="rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4">
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+          Description
+        </p>
+        {item ? (
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+            {item.description || 'No description.'}
+          </p>
+        ) : loadingBacklog ? (
+          <p className="text-sm text-muted">Loading story details…</p>
+        ) : (
+          <p className="text-sm text-muted">Story details are unavailable in the backlog data.</p>
+        )}
+      </div>
+      {error ? (
+        <ErrorNote onRetry={() => setAttempt((value) => value + 1)}>
+          Could not load story specs.
+        </ErrorNote>
+      ) : specs ? (
+        <StorySpecs
+          identifier={identifier}
+          values={{
+            ...specs,
+            blocked_by: specs.blocked_by ?? [],
+            test_evidence: specs.test_evidence ?? [],
+          }}
+          readOnly
+        />
+      ) : (
+        <Skeleton rows={2} />
+      )}
+      <Link to="/product-owner/backlog" className="text-sm font-medium text-primary underline">
+        View in backlog
+      </Link>
+    </div>
+  );
+}
+
 function ActiveWorkCard() {
-  const { backlog, error: backlogError, refreshBacklog } = useProductOwnerData();
+  const { backlog, error: backlogError, loadingBacklog, refreshBacklog } = useProductOwnerData();
+  const { featureFor, error: featureError } = useStoryFeatures();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const { data, loading, refreshing, error, refresh } = useAutoRefresh(
     async () => getInProgress(),
     { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
@@ -603,7 +682,7 @@ function ActiveWorkCard() {
         </h3>
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/backlog"
+            to="/product-owner/backlog"
             className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
           >
             View backlog
@@ -649,39 +728,67 @@ function ActiveWorkCard() {
           )}
           {backlogError && (
             <ErrorNote onRetry={() => void refreshBacklog()}>
-              Backlog data may be out of date. Some dates may be unavailable.
+              Backlog data may be out of date. Some story details may be unavailable.
             </ErrorNote>
           )}
-          <Card>
-            <ul className="space-y-2">
-              {stories.map((item) => (
-                <li key={item.identifier}>
-                  <StoryRow
-                    identifier={item.identifier}
-                    title={item.title}
-                    state={item.state}
-                    priority={item.priority}
-                    epic={item.parent}
-                    agent={item.agent}
-                    createdAt={item.created_at ?? backlogById.get(item.identifier)?.created_at}
-                    startedAt={item.started_at ?? backlogById.get(item.identifier)?.started_at}
-                    right={
-                      item.url ? (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full bg-primary/10 px-2 py-1 text-center text-[11px] font-medium text-primary hover:bg-primary/15"
-                        >
-                          Open
-                        </a>
-                      ) : undefined
-                    }
-                  />
+          {featureError && <ErrorNote>Could not load story categories.</ErrorNote>}
+          <ul className="space-y-1">
+            {stories.map((item) => {
+              const backlogItem = backlogById.get(item.identifier);
+              const expanded = expandedId === item.identifier;
+              const url = item.url ?? backlogItem?.url;
+              return (
+                <li
+                  key={item.identifier}
+                  className="rounded border border-border bg-surface px-3 py-2"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                    className="flex w-full items-start gap-2 text-left"
+                  >
+                    <StoryRow
+                      identifier={item.identifier}
+                      title={item.title}
+                      description={backlogItem?.description}
+                      state={item.state}
+                      priority={item.priority}
+                      epic={item.parent}
+                      agent={item.agent}
+                      labels={backlogItem?.labels}
+                      category={featureFor(item.identifier)}
+                      createdAt={item.created_at ?? backlogItem?.created_at}
+                      startedAt={item.started_at ?? backlogItem?.started_at}
+                    />
+                    <ChevronDown
+                      aria-hidden
+                      className={`mt-1 h-4 w-4 shrink-0 text-muted ${expanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {url && (
+                    <div className="mt-2 flex justify-end">
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full bg-primary/10 px-2 py-1 text-center text-[11px] font-medium text-primary hover:bg-primary/15"
+                      >
+                        Open
+                      </a>
+                    </div>
+                  )}
+                  {expanded && (
+                    <ActiveWorkDetails
+                      identifier={item.identifier}
+                      item={backlogItem}
+                      loadingBacklog={loadingBacklog}
+                    />
+                  )}
                 </li>
-              ))}
-            </ul>
-          </Card>
+              );
+            })}
+          </ul>
         </>
       )}
     </section>
