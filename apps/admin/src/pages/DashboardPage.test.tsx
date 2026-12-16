@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
-import { getBacklog, suggestNext } from '../lib/helios';
-import type { SelfHealth } from '../lib/helios';
+import { getInProgress, suggestNext } from '../lib/helios';
+import type { InProgressResponse, SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
 let visibilityState: DocumentVisibilityState = 'visible';
@@ -37,7 +37,7 @@ vi.mock('../lib/helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
   freshness: vi.fn().mockReturnValue({ label: 'just now', stale: false }),
   generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
-  getBacklog: vi.fn(),
+  getInProgress: vi.fn(),
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
   suggestNext: vi.fn().mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true }),
 }));
@@ -107,7 +107,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   healthMock.current = HEALTHY;
-  vi.mocked(getBacklog).mockResolvedValue([]);
+  vi.mocked(getInProgress).mockResolvedValue({ items: [], computed_at: null, stale: false });
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue({
@@ -192,52 +192,42 @@ describe('DashboardPage active work', () => {
       </MemoryRouter>
     );
 
-  it('lists In Progress stories sorted by priority then identifier', async () => {
-    vi.mocked(getBacklog).mockResolvedValue([
-      {
-        identifier: 'COM-124',
-        title: 'High story',
-        state: 'In Progress',
-        priority: 2,
-        parent: null,
-        assignee: null,
-        url: 'https://linear.app/completeautomate/issue/COM-124/high-story',
-        description: null,
-        labels: [],
-      },
-      {
-        identifier: 'COM-123',
-        title: 'Urgent story',
-        state: 'In Progress',
-        priority: 1,
-        parent: null,
-        assignee: null,
-        url: 'https://linear.app/completeautomate/issue/COM-123/urgent-story',
-        description: null,
-        labels: [],
-      },
-      {
-        identifier: 'COM-125',
-        title: 'Backlog story',
-        state: 'Backlog',
-        priority: 4,
-        parent: null,
-        assignee: null,
-        url: 'https://linear.app/completeautomate/issue/COM-125/backlog-story',
-        description: null,
-        labels: [],
-      },
-    ]);
+  it('lists In Progress stories from the snapshot', async () => {
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [
+        {
+          identifier: 'COM-123',
+          title: 'Urgent story',
+          state: 'In Progress',
+          priority: 1,
+          parent: null,
+          url: 'https://linear.app/completeautomate/issue/COM-123/urgent-story',
+          agent: null,
+          started_at: null,
+        },
+        {
+          identifier: 'COM-124',
+          title: 'High story',
+          state: 'In Progress',
+          priority: 2,
+          parent: null,
+          url: null,
+          agent: 'homelab',
+          started_at: null,
+        },
+      ],
+      computed_at: new Date().toISOString(),
+      stale: false,
+    });
 
     renderPage();
 
     await screen.findByText(/Urgent story/);
     expect(screen.getByText(/High story/)).toBeTruthy();
-    expect(screen.queryByText(/Backlog story/)).toBeNull();
   });
 
   it('shows empty state when nothing is in progress', async () => {
-    vi.mocked(getBacklog).mockResolvedValue([]);
+    vi.mocked(getInProgress).mockResolvedValue({ items: [], computed_at: null, stale: true });
 
     renderPage();
 
@@ -245,7 +235,7 @@ describe('DashboardPage active work', () => {
   });
 
   it('shows error with retry on fetch failure', async () => {
-    vi.mocked(getBacklog).mockRejectedValueOnce(new Error('fetch failed'));
+    vi.mocked(getInProgress).mockRejectedValueOnce(new Error('fetch failed'));
 
     renderPage();
 
@@ -253,8 +243,8 @@ describe('DashboardPage active work', () => {
   });
 
   it('refreshes active work from the card button without a loading flash', async () => {
-    let resolveRefresh: (value: never[]) => void = () => undefined;
-    const pendingRefresh = new Promise<never[]>((resolve) => {
+    let resolveRefresh: (value: InProgressResponse) => void = () => undefined;
+    const pendingRefresh = new Promise<InProgressResponse>((resolve) => {
       resolveRefresh = resolve;
     });
     const activeStory = {
@@ -263,14 +253,17 @@ describe('DashboardPage active work', () => {
       state: 'In Progress',
       priority: 2,
       parent: null,
-      assignee: null,
-      url: '',
-      description: null,
-      labels: [],
+      url: null,
+      agent: null,
+      started_at: null,
     };
-    vi.mocked(getBacklog)
+    vi.mocked(getInProgress)
       .mockReset()
-      .mockResolvedValueOnce([activeStory])
+      .mockResolvedValueOnce({
+        items: [activeStory],
+        computed_at: new Date().toISOString(),
+        stale: false,
+      })
       .mockReturnValueOnce(pendingRefresh);
 
     renderPage();
@@ -282,7 +275,7 @@ describe('DashboardPage active work', () => {
     expect(screen.getByText('Active story')).toBeTruthy();
     expect(screen.queryByText('Loading')).toBeNull();
 
-    resolveRefresh([]);
+    resolveRefresh({ items: [], computed_at: new Date().toISOString(), stale: false });
     await waitFor(() => expect(screen.getByText('Nothing in progress right now.')).toBeTruthy());
     expect((refresh as HTMLButtonElement).disabled).toBe(false);
   });
@@ -295,16 +288,23 @@ describe('DashboardPage active work', () => {
       state: 'In Progress',
       priority: 2,
       parent: null,
-      assignee: null,
-      url: '',
-      description: null,
-      labels: [],
+      url: null,
+      agent: null,
+      started_at: null,
     };
     const completedStory = { ...activeStory, identifier: 'COM-969', title: 'Completed story' };
-    vi.mocked(getBacklog)
+    vi.mocked(getInProgress)
       .mockReset()
-      .mockResolvedValueOnce([activeStory, completedStory])
-      .mockResolvedValueOnce([activeStory]);
+      .mockResolvedValueOnce({
+        items: [activeStory, completedStory],
+        computed_at: new Date().toISOString(),
+        stale: false,
+      })
+      .mockResolvedValueOnce({
+        items: [activeStory],
+        computed_at: new Date().toISOString(),
+        stale: false,
+      });
 
     try {
       renderPage();
@@ -317,7 +317,7 @@ describe('DashboardPage active work', () => {
 
       expect(screen.queryByText('Completed story')).toBeNull();
       expect(screen.getByText('Active story')).toBeTruthy();
-      expect(getBacklog).toHaveBeenCalledTimes(2);
+      expect(getInProgress).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }
@@ -331,16 +331,23 @@ describe('DashboardPage active work', () => {
       state: 'In Progress',
       priority: 2,
       parent: null,
-      assignee: null,
-      url: '',
-      description: null,
-      labels: [],
+      url: null,
+      agent: null,
+      started_at: null,
     };
     const completedStory = { ...activeStory, identifier: 'COM-969', title: 'Completed story' };
-    vi.mocked(getBacklog)
+    vi.mocked(getInProgress)
       .mockReset()
-      .mockResolvedValueOnce([activeStory, completedStory])
-      .mockResolvedValueOnce([activeStory]);
+      .mockResolvedValueOnce({
+        items: [activeStory, completedStory],
+        computed_at: new Date().toISOString(),
+        stale: false,
+      })
+      .mockResolvedValueOnce({
+        items: [activeStory],
+        computed_at: new Date().toISOString(),
+        stale: false,
+      });
 
     try {
       renderPage();
@@ -354,7 +361,7 @@ describe('DashboardPage active work', () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(120_000);
       });
-      expect(getBacklog).toHaveBeenCalledTimes(1);
+      expect(getInProgress).toHaveBeenCalledTimes(1);
       expect(screen.getByText('Completed story')).toBeTruthy();
 
       act(() => {
@@ -362,7 +369,7 @@ describe('DashboardPage active work', () => {
         document.dispatchEvent(new Event('visibilitychange'));
       });
       await flushUpdates();
-      expect(getBacklog).toHaveBeenCalledTimes(2);
+      expect(getInProgress).toHaveBeenCalledTimes(2);
       expect(screen.queryByText('Completed story')).toBeNull();
     } finally {
       vi.useRealTimers();
@@ -376,14 +383,17 @@ describe('DashboardPage active work', () => {
       state: 'In Progress',
       priority: 2,
       parent: null,
-      assignee: null,
-      url: '',
-      description: null,
-      labels: [],
+      url: null,
+      agent: null,
+      started_at: null,
     };
-    vi.mocked(getBacklog)
+    vi.mocked(getInProgress)
       .mockReset()
-      .mockResolvedValueOnce([activeStory])
+      .mockResolvedValueOnce({
+        items: [activeStory],
+        computed_at: new Date().toISOString(),
+        stale: false,
+      })
       .mockRejectedValueOnce(new Error('refresh failed'));
 
     renderPage();
@@ -395,6 +405,30 @@ describe('DashboardPage active work', () => {
       expect(screen.getByText('Could not refresh — showing last known data.')).toBeTruthy();
     });
     expect(screen.queryByText('Loading')).toBeNull();
+  });
+
+  it('shows a stale badge when the snapshot is stale', async () => {
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [
+        {
+          identifier: 'COM-123',
+          title: 'Urgent story',
+          state: 'In Progress',
+          priority: 1,
+          parent: null,
+          url: null,
+          agent: null,
+          started_at: null,
+        },
+      ],
+      computed_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+      stale: true,
+    });
+
+    renderPage();
+
+    await screen.findByText(/Urgent story/);
+    expect(screen.getByText('stale')).toBeTruthy();
   });
 });
 
