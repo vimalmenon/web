@@ -20,6 +20,8 @@ const expectedRedirects = {
   '/youtube-script': '/agents?tab=youtube-script',
   '/product-owner': '/product-owner/overview',
   '/workflow-steps': '/agents?tab=youtube-script',
+  '/ask': '/sophia-qa?section=sophia',
+  '/qa': '/sophia-qa?section=qa',
 };
 
 describe('redirect table', () => {
@@ -122,6 +124,15 @@ describe('redirect routes', () => {
               </>
             }
           />
+          <Route
+            path="/sophia-qa"
+            element={
+              <>
+                <LocationProbe />
+                <span>sophia-qa page</span>
+              </>
+            }
+          />
         </Routes>
       </MemoryRouter>
     );
@@ -135,7 +146,9 @@ describe('redirect routes', () => {
           ? 'agents hub'
           : targetPath === '/architecture'
             ? 'architecture'
-            : 'product-owner overview'
+            : targetPath === '/product-owner/overview'
+              ? 'product-owner overview'
+              : 'sophia-qa page'
       )
     ).toBeTruthy();
   });

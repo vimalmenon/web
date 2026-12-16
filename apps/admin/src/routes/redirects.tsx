@@ -4,6 +4,12 @@ import { Navigate, Route } from 'react-router-dom';
 export type RouteRedirect = { from: string; to: string; description: string };
 
 export const ROUTE_REDIRECTS: readonly RouteRedirect[] = [
+  {
+    from: '/ask',
+    to: '/sophia-qa?section=sophia',
+    description: 'Ask Sophia merged into the Sophia & QA page',
+  },
+  { from: '/qa', to: '/sophia-qa?section=qa', description: 'Q&A merged into the Sophia & QA page' },
   { from: '/services', to: '/architecture', description: 'Services merged into Architecture' },
   {
     from: '/agents/org-chart',

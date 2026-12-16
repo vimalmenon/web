@@ -17,7 +17,7 @@ import { MessagesPage } from './pages/MessagesPage';
 import NotificationsPage from './pages/NotificationsPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
-import AskPage from './pages/AskPage';
+import SophiaQAPage from './pages/SophiaQAPage';
 import Agents from './pages/Agents';
 import FeaturesPage from './pages/FeaturesPage';
 import CreateStoryPage from './pages/CreateStoryPage';
@@ -38,7 +38,6 @@ import SchedulesPage from './pages/SchedulesPage';
 import ObservabilityHubPage from './pages/ObservabilityHubPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
-import QAPage from './pages/QAPage';
 import CodeAnalystPage from './pages/CodeAnalystPage';
 import WikiPage from './pages/WikiPage';
 
@@ -87,7 +86,7 @@ function AuthenticatedApp() {
         <Route path="/architecture" element={<ServicesOverviewPage />} />
         <Route path="/observability" element={<ObservabilityHubPage />} />
         <Route path="/features" element={<FeaturesPage />} />
-        <Route path="/ask" element={<AskPage />} />
+        <Route path="/sophia-qa" element={<SophiaQAPage />} />
         <Route path="/agents" element={<Agents />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
         <Route path="/product-owner/create" element={<CreateStoryPage />} />
@@ -106,7 +105,6 @@ function AuthenticatedApp() {
         <Route path="/schedules" element={<SchedulesPage />} />
         <Route path="/screenshots" element={<ScreenshotsPage />} />
         <Route path="/oracle" element={<OraclePage />} />
-        <Route path="/qa" element={<QAPage />} />
         <Route path="/code-analyst" element={<CodeAnalystPage />} />
         <Route path="/wiki" element={<WikiPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />

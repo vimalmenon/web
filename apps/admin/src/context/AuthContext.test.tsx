@@ -10,6 +10,7 @@ vi.mock('aws-amplify/utils', () => ({
 vi.mock('../auth/cognito', () => ({
   getCognitoUser: vi.fn(),
   getCognitoEmail: vi.fn(),
+  getCognitoGroups: vi.fn().mockResolvedValue([]),
   isCognitoConfigured: true,
   signInWithGoogle: vi.fn(),
   signOutFromCognito: vi.fn(),
@@ -23,17 +24,30 @@ vi.mock('../lib/apiMode', () => ({
   isMockMode: () => false,
 }));
 
-import { getCognitoEmail, getCognitoUser, signInWithGoogle } from '../auth/cognito';
+import {
+  getCognitoEmail,
+  getCognitoGroups,
+  getCognitoUser,
+  signInWithGoogle,
+} from '../auth/cognito';
 import { trackActivity } from '../lib/telemetry';
 
 function AuthConsumer() {
-  const { signOut, signInWithGoogle: startGoogleSignIn, status, isAdmin, error } = useAuth();
+  const {
+    signOut,
+    signInWithGoogle: startGoogleSignIn,
+    status,
+    isAdmin,
+    groups,
+    error,
+  } = useAuth();
 
   return (
     <>
       <span>ready</span>
       <span>{status}</span>
       <span>{String(isAdmin)}</span>
+      <span>{groups.join(',')}</span>
       {error && <span>{error}</span>}
       <button type="button" onClick={() => void signOut()}>
         Sign out
@@ -156,6 +170,7 @@ describe('AuthProvider activity events', () => {
   it('authenticates an admin user during refreshSession', async () => {
     vi.mocked(getCognitoUser).mockResolvedValue({ userId: 'u1', username: 'vimal' });
     vi.mocked(getCognitoEmail).mockResolvedValue('vimal.webs@gmail.com');
+    vi.mocked(getCognitoGroups).mockResolvedValue(['QA']);
 
     render(
       <AuthProvider>
@@ -165,6 +180,7 @@ describe('AuthProvider activity events', () => {
 
     expect(await screen.findByText('authenticated')).toBeTruthy();
     expect(await screen.findByText('true')).toBeTruthy();
+    expect(await screen.findByText('QA')).toBeTruthy();
   });
 
   it('starts Google sign-in successfully', async () => {

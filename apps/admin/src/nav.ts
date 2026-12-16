@@ -9,7 +9,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
     { text: 'Features', to: '/features', icon: LayoutGrid },
-    { text: 'Ask Sophia', to: '/ask', icon: MessageCircle },
+    { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },
     {
       text: OBSERVABILITY_HUB.text,

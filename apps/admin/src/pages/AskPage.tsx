@@ -12,7 +12,7 @@ import {
   runAction,
 } from '../lib/helios';
 import type { ActionLogEntry, ConversationSummary, SophiaAction, Thread } from '../lib/helios';
-import { Tabs } from '../components/ui';
+import { ErrorNote, Tabs } from '../components/ui';
 
 interface Source {
   id: string;
@@ -37,34 +37,45 @@ export default function AskPage() {
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
 
-  const loadThreads = async (search?: string) => {
+  const loadThreads = async (search?: string): Promise<boolean> => {
     try {
       setThreads(await getThreads(search?.trim() || undefined));
+      return true;
     } catch {
       // leave the list as-is on failure
+      return false;
     }
   };
 
-  const loadAudit = async () => {
+  const loadAudit = async (): Promise<boolean> => {
     try {
       setAudit(await getActionLog());
+      return true;
     } catch {
       // leave as-is on failure
+      return false;
     }
   };
 
-  const loadConversations = async () => {
+  const loadConversations = async (): Promise<boolean> => {
     try {
       setConversations(await getConversations());
+      return true;
     } catch {
       // leave as-is on failure
+      return false;
     }
+  };
+
+  const [initialLoadError, setInitialLoadError] = useState(false);
+
+  const reloadInitialData = async () => {
+    const results = await Promise.all([loadThreads(), loadAudit(), loadConversations()]);
+    setInitialLoadError(results.some((success) => !success));
   };
 
   useEffect(() => {
-    void loadThreads();
-    void loadAudit();
-    void loadConversations();
+    void reloadInitialData();
   }, []);
 
   const viewThread = (t: Thread) => {
@@ -155,6 +166,14 @@ export default function AskPage() {
           ? 'Ask about the Complete Automate architecture and get a grounded, cited answer.'
           : 'Ask about cluster logs and errors — grounded in Loki.'}
       </p>
+
+      {initialLoadError && (
+        <div className="mt-4">
+          <ErrorNote onRetry={() => void reloadInitialData()}>
+            Could not load Sophia history.
+          </ErrorNote>
+        </div>
+      )}
 
       <Tabs
         aria-label="Ask Sophia data source"

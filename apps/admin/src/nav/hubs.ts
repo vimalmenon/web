@@ -122,7 +122,7 @@ export const AGENT_TOOLS: readonly {
   { id: 'product-owner', text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
   { id: 'oracle', text: 'Oracle', to: '/oracle', icon: Sparkles },
   { id: 'ux-designer', text: 'UX Designer', to: '/screenshots', icon: PenTool },
-  { id: 'qa', text: 'Q&A', to: '/qa', icon: MessageCircle },
+  { id: 'qa', text: 'Q&A', to: '/sophia-qa?section=qa', icon: MessageCircle },
   { id: 'wiki', text: 'Wiki', to: '/wiki', icon: BookOpen },
   { id: 'blog-writer', text: 'Blog Writer', to: '/agents?tab=blog-writer', icon: FileText },
   {
@@ -139,5 +139,5 @@ export const AGENT_ROUTES: Record<string, string> = AGENT_TOOLS.reduce<Record<st
     routes[agent.id] = agent.to;
     return routes;
   },
-  { sophia: '/ask' }
+  { sophia: '/sophia-qa?section=sophia' }
 );

@@ -57,6 +57,20 @@ export async function getCognitoEmail(): Promise<string | null> {
   }
 }
 
+export async function getCognitoGroups(): Promise<string[]> {
+  try {
+    const session = await fetchAuthSession();
+    const payload = session.tokens?.idToken?.payload as Record<string, unknown> | undefined;
+    const groups = payload?.['cognito:groups'];
+    if (Array.isArray(groups))
+      return groups.filter((group): group is string => typeof group === 'string');
+    if (typeof groups === 'string') return groups.split(/[,\s]+/).filter(Boolean);
+    return [];
+  } catch {
+    return [];
+  }
+}
+
 export async function signInWithGoogle(): Promise<void> {
   await signInWithRedirect({ provider: 'Google' });
 }

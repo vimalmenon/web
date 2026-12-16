@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   getCognitoUser,
   getCognitoEmail,
+  getCognitoGroups,
   isCognitoConfigured,
   signInWithGoogle as startGoogleSignIn,
   signOutFromCognito,
@@ -17,6 +18,7 @@ type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unconfigure
 interface AuthContextValue {
   status: AuthStatus;
   isAdmin: boolean;
+  groups: string[];
   error: string | null;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -34,12 +36,14 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     isMockMode() ? 'authenticated' : isCognitoConfigured ? 'loading' : 'unconfigured'
   );
   const [isAdmin, setIsAdmin] = useState(isMockMode());
+  const [groups, setGroups] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const refreshSession = useCallback(async () => {
     if (isMockMode()) {
       setStatus('authenticated');
       setIsAdmin(true);
+      setGroups([]);
       setError(null);
       return;
     }
@@ -47,6 +51,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     if (!isCognitoConfigured) {
       setStatus('unconfigured');
       setIsAdmin(false);
+      setGroups([]);
       return;
     }
 
@@ -57,14 +62,17 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       const user = await getCognitoUser();
       if (user) {
         const email = await getCognitoEmail();
+        setGroups(await getCognitoGroups());
         setIsAdmin(!!email && ADMIN_EMAILS.includes(email.toLowerCase()));
         setStatus('authenticated');
       } else {
         setIsAdmin(false);
+        setGroups([]);
         setStatus('unauthenticated');
       }
     } catch (cause) {
       setStatus('error');
+      setGroups([]);
       setError(getErrorMessage(cause));
     }
   }, []);
@@ -81,6 +89,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       } else if (payload.event === 'signedOut') {
         setStatus('unauthenticated');
         setIsAdmin(false);
+        setGroups([]);
         setError(null);
       } else if (payload.event === 'signInWithRedirect_failure') {
         setStatus('unauthenticated');
@@ -112,14 +121,15 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       await signOutFromCognito();
       setStatus('unauthenticated');
       setIsAdmin(false);
+      setGroups([]);
     } catch (cause) {
       setError(getErrorMessage(cause));
     }
   }, []);
 
   const value = useMemo(
-    () => ({ status, isAdmin, error, signInWithGoogle, signOut, retry: refreshSession }),
-    [status, isAdmin, error, signInWithGoogle, signOut, refreshSession]
+    () => ({ status, isAdmin, groups, error, signInWithGoogle, signOut, retry: refreshSession }),
+    [status, isAdmin, groups, error, signInWithGoogle, signOut, refreshSession]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
