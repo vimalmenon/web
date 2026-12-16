@@ -4,6 +4,26 @@
   "overlapCandidates": [
     {
       "routes": [
+        "/",
+        "/product-owner/backlog"
+      ],
+      "classifications": {
+        "/": "keep",
+        "/product-owner/backlog": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "helios.getAllStorySpecs",
+        "helios.getBacklog"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/alerts",
         "/observability"
       ],
