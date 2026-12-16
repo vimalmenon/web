@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -45,6 +45,7 @@ import {
 } from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
 import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
+import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import {
   apiHeaders,
   freshness,
@@ -563,12 +564,26 @@ function SelfHealthBar() {
 }
 
 function ActiveWorkCard() {
+  const { backlog, error: backlogError, refreshBacklog } = useProductOwnerData();
   const { data, loading, refreshing, error, refresh } = useAutoRefresh(
     async () => getInProgress(),
     { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
   );
+  const previousStoryIds = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    if (!data) return;
+    const ids = new Set(data.items.map((item) => item.identifier));
+    const previousIds = previousStoryIds.current;
+    if (previousIds && [...ids].some((id) => !previousIds.has(id))) {
+      void refreshBacklog();
+    }
+    previousStoryIds.current = ids;
+  }, [data, refreshBacklog]);
+
   const stories = data?.items ?? [];
   const stale = data?.stale ?? false;
+  const backlogById = new Map(backlog.map((item) => [item.identifier, item]));
 
   return (
     <section>
@@ -628,6 +643,11 @@ function ActiveWorkCard() {
               Could not refresh — showing last known data.
             </p>
           )}
+          {backlogError && (
+            <ErrorNote onRetry={() => void refreshBacklog()}>
+              Backlog data may be out of date. Some dates may be unavailable.
+            </ErrorNote>
+          )}
           <Card>
             <ul className="space-y-2">
               {stories.map((item) => (
@@ -639,6 +659,8 @@ function ActiveWorkCard() {
                     priority={item.priority}
                     epic={item.parent}
                     agent={item.agent}
+                    createdAt={item.created_at ?? backlogById.get(item.identifier)?.created_at}
+                    startedAt={item.started_at ?? backlogById.get(item.identifier)?.started_at}
                     right={
                       item.url ? (
                         <a

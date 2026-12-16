@@ -194,6 +194,7 @@ export interface InProgressItem {
   parent?: string | null;
   url?: string | null;
   agent?: AgentType | null;
+  created_at?: string | null;
   started_at?: string | null;
 }
 

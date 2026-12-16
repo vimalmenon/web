@@ -1,11 +1,16 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
 import { getInProgress } from '../lib/helios';
-import type { InProgressResponse, SelfHealth } from '../lib/helios';
+import type { BacklogItem, InProgressResponse, SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
+const backlogMock = vi.hoisted(() => ({
+  backlog: [] as Pick<BacklogItem, 'identifier' | 'created_at' | 'started_at'>[],
+  error: false,
+  refreshBacklog: vi.fn().mockResolvedValue(undefined),
+}));
 let visibilityState: DocumentVisibilityState = 'visible';
 
 const setVisibility = (state: DocumentVisibilityState) => {
@@ -31,6 +36,10 @@ vi.mock('../hooks/useSelfHealth', () => ({
     lastUpdated: Date.now(),
     refresh: vi.fn(),
   }),
+}));
+
+vi.mock('../context/ProductOwnerDataContext', () => ({
+  useProductOwnerData: () => backlogMock,
 }));
 
 vi.mock('../lib/helios', () => ({
@@ -106,6 +115,9 @@ beforeAll(() => {
 
 beforeEach(() => {
   healthMock.current = HEALTHY;
+  backlogMock.backlog = [];
+  backlogMock.error = false;
+  backlogMock.refreshBacklog.mockClear();
   vi.mocked(getInProgress).mockResolvedValue({ items: [], computed_at: null, stale: false });
   vi.stubGlobal(
     'fetch',
@@ -223,6 +235,75 @@ describe('DashboardPage active work', () => {
 
     await screen.findByText(/Urgent story/);
     expect(screen.getByText(/High story/)).toBeTruthy();
+  });
+
+  it('shows matching backlog dates and prefers the snapshot start date', async () => {
+    backlogMock.backlog = [
+      {
+        identifier: 'COM-123',
+        created_at: '2026-01-01T00:00:00Z',
+        started_at: '2026-01-02T00:00:00Z',
+      },
+      {
+        identifier: 'COM-124',
+        created_at: '2026-02-01T00:00:00Z',
+        started_at: '2026-02-02T00:00:00Z',
+      },
+    ];
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [
+        { identifier: 'COM-123', title: 'First story', started_at: '2026-01-03T00:00:00Z' },
+        { identifier: 'COM-124', title: 'Second story', started_at: null },
+        { identifier: 'COM-125', title: 'Undated story' },
+      ],
+    });
+
+    renderPage();
+
+    const first = (await screen.findByText('First story')).closest('li')!;
+    const second = screen.getByText('Second story').closest('li')!;
+    const undated = screen.getByText('Undated story').closest('li')!;
+    expect(within(first).getByText(new Date('2026-01-01T00:00:00Z').toLocaleString())).toBeTruthy();
+    expect(within(first).getByText(new Date('2026-01-03T00:00:00Z').toLocaleString())).toBeTruthy();
+    expect(
+      within(second).getByText(new Date('2026-02-01T00:00:00Z').toLocaleString())
+    ).toBeTruthy();
+    expect(
+      within(second).getByText(new Date('2026-02-02T00:00:00Z').toLocaleString())
+    ).toBeTruthy();
+    expect(within(undated).queryByText(/Created|Started/)).toBeNull();
+  });
+
+  it('refreshes backlog dates when a new story appears in the snapshot', async () => {
+    vi.mocked(getInProgress)
+      .mockReset()
+      .mockResolvedValueOnce({ items: [{ identifier: 'COM-123', title: 'First story' }] })
+      .mockResolvedValueOnce({
+        items: [
+          { identifier: 'COM-123', title: 'First story' },
+          { identifier: 'COM-124', title: 'New story' },
+        ],
+      });
+
+    renderPage();
+    await screen.findByText('First story');
+    expect(backlogMock.refreshBacklog).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh Active Work' }));
+    await screen.findByText('New story');
+    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports backlog date failures and allows retrying', async () => {
+    backlogMock.error = true;
+    vi.mocked(getInProgress).mockResolvedValue({
+      items: [{ identifier: 'COM-123', title: 'First story' }],
+    });
+
+    renderPage();
+    expect(await screen.findByText(/Backlog data may be out of date/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(backlogMock.refreshBacklog).toHaveBeenCalledTimes(1);
   });
 
   it('shows empty state when nothing is in progress', async () => {
