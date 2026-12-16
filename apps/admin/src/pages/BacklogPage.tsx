@@ -42,7 +42,7 @@ import type { StorySpecValues } from '../components/ui';
 import { computeDurations } from '../lib/formatDuration';
 import { DONE_STATES, INTAKE_STATES } from '../lib/po';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
-import { useProductOwnerData } from '../context/ProductOwnerDataContext';
+import { matchesBacklogFilter, useProductOwnerData } from '../context/ProductOwnerDataContext';
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -462,13 +462,7 @@ export default function BacklogPage() {
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
   let filteredBacklog = backlog.filter((item) => {
-    const done = DONE_STATES.has(item.state ?? '');
-    if (backlogFilter === 'active' && done) return false;
-    if (backlogFilter === 'todo' && item.state !== 'Todo') return false;
-    if (backlogFilter === 'ready' && item.state !== 'Ready') return false;
-    if (backlogFilter === 'inprogress' && item.state !== 'In Progress') return false;
-    if (backlogFilter === 'blocked' && item.state !== 'Blocked') return false;
-    if (backlogFilter === 'done' && !done) return false;
+    if (!matchesBacklogFilter(item, backlogFilter)) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     if (
       !item.identifier
