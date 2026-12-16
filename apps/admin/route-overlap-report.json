@@ -39,6 +39,8 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
+        "helios.getAllStorySpecs",
+        "helios.getBacklog",
         "storyFeatures.useStoryFeatures"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
@@ -272,6 +274,8 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
+        "helios.getAllStorySpecs",
+        "helios.getBacklog",
         "helios.suggestNext",
         "storyFeatures.useStoryFeatures"
       ],
