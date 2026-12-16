@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { Badge, Card, PageHeader, Skeleton } from '../components/ui';
+import { Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 import { getAlerts, getHealthProbes } from '../lib/helios';
 import { OBSERVABILITY_HUB } from '../nav/hubs';
 
@@ -10,9 +10,14 @@ export default function ObservabilityHubPage() {
   const [alertsUnavailable, setAlertsUnavailable] = useState(false);
   const [probeCounts, setProbeCounts] = useState<{ ok: number; fail: number } | null>(null);
   const [probesUnavailable, setProbesUnavailable] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setAlertsUnavailable(false);
+    setAlertCount(null);
+    setProbesUnavailable(false);
+    setProbeCounts(null);
 
     const loadAlerts = async () => {
       try {
@@ -43,7 +48,7 @@ export default function ObservabilityHubPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   return (
     <>
@@ -66,13 +71,15 @@ export default function ObservabilityHubPage() {
             </div>
             <div className="mt-3 text-sm text-muted">
               {alertsUnavailable ? (
-                'Alerts unavailable'
+                <ErrorNote onRetry={() => setReloadKey((key) => key + 1)}>
+                  Alerts unavailable
+                </ErrorNote>
               ) : alertCount === null ? (
                 <Skeleton rows={1} />
               ) : alertCount > 0 ? (
                 `${alertCount} firing alerts`
               ) : (
-                'No firing alerts'
+                <EmptyNote>No firing alerts</EmptyNote>
               )}
             </div>
           </Card>
@@ -88,9 +95,13 @@ export default function ObservabilityHubPage() {
             </div>
             <div className="mt-3 text-sm text-muted">
               {probesUnavailable ? (
-                'Probes unavailable'
+                <ErrorNote onRetry={() => setReloadKey((key) => key + 1)}>
+                  Probes unavailable
+                </ErrorNote>
               ) : probeCounts === null ? (
                 <Skeleton rows={1} />
+              ) : probeCounts.ok + probeCounts.fail === 0 ? (
+                <EmptyNote>No health probes reported</EmptyNote>
               ) : (
                 `${probeCounts.ok} ok · ${probeCounts.fail} failing`
               )}

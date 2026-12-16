@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge } from '../components/ui';
+import { Badge, EmptyNote, ErrorNote, Skeleton } from '../components/ui';
 import { freshness, getServiceMetrics } from '../lib/helios';
 import type { MetricSeries, ServiceMetrics } from '../lib/helios';
 
@@ -82,8 +82,10 @@ export default function MetricsDashboardPage() {
   const [data, setData] = useState<ServiceMetrics | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [attempted, setAttempted] = useState(false);
 
   const load = async (idx: number = rangeIdx) => {
+    setAttempted(true);
     setLoading(true);
     setError(false);
     try {
@@ -152,7 +154,19 @@ export default function MetricsDashboardPage() {
         </button>
       </div>
 
-      {error && <p className="mt-4 text-sm text-danger">Could not load metrics.</p>}
+      {loading ? (
+        <div className="mt-4">
+          <Skeleton rows={3} />
+        </div>
+      ) : error ? (
+        <div className="mt-4">
+          <ErrorNote onRetry={() => void load()}>Could not load metrics.</ErrorNote>
+        </div>
+      ) : !attempted && !data ? (
+        <div className="mt-4">
+          <EmptyNote>Select a service and time range, then load metrics.</EmptyNote>
+        </div>
+      ) : null}
 
       {data && (
         <>
@@ -168,31 +182,40 @@ export default function MetricsDashboardPage() {
               </span>
             </div>
           )}
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {data.metrics.map((series) => {
-              const last = series.values[series.values.length - 1];
-              const f = last ? freshness(last.ts * 1000) : null;
+          {data.metrics.length === 0 ? (
+            <div className="mt-4">
+              <EmptyNote>No metrics available for this service and range.</EmptyNote>
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {data.metrics.map((series) => {
+                const last = series.values[series.values.length - 1];
+                const f = last ? freshness(last.ts * 1000) : null;
 
-              return (
-                <div key={series.key} className="rounded-card border border-border bg-surface p-4">
-                  <div className="flex items-baseline justify-between">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold">{series.label}</h3>
-                      <TelemetryBadge state={series.state ?? 'fresh'} />
+                return (
+                  <div
+                    key={series.key}
+                    className="rounded-card border border-border bg-surface p-4"
+                  >
+                    <div className="flex items-baseline justify-between">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-semibold">{series.label}</h3>
+                        <TelemetryBadge state={series.state ?? 'fresh'} />
+                      </div>
+                      <span className="font-mono text-sm text-primary">{current(series)}</span>
                     </div>
-                    <span className="font-mono text-sm text-primary">{current(series)}</span>
+                    <div className="mt-3">
+                      <Sparkline series={series} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">
+                      {series.point_count ?? series.values.length} points · {series.unit}
+                      {f && <> · updated {f.label}</>}
+                    </p>
                   </div>
-                  <div className="mt-3">
-                    <Sparkline series={series} />
-                  </div>
-                  <p className="mt-1 text-[11px] text-muted">
-                    {series.point_count ?? series.values.length} points · {series.unit}
-                    {f && <> · updated {f.label}</>}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
     </div>

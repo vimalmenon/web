@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EmptyNote, ErrorNote, Skeleton } from '../components/ui';
 import { askSophiaLogs, queryLogs } from '../lib/helios';
 import type { LogEntry } from '../lib/helios';
 
@@ -36,10 +37,13 @@ export default function LogExplorerPage() {
   const [queriedAt, setQueriedAt] = useState<Date | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [aiError, setAiError] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
 
   const runSearch = async (sinceMinutes: number = since) => {
+    setHasSearched(true);
     setSearching(true);
     setError(false);
     setAiAnswer(null);
@@ -64,11 +68,13 @@ export default function LogExplorerPage() {
     if (!text) return;
     setAiLoading(true);
     setAiAnswer(null);
+    setAiError(false);
     try {
       const res = await askSophiaLogs(text);
       setAiAnswer(res.answer);
+      setAiError(false);
     } catch {
-      setAiAnswer('Sophia could not answer that right now.');
+      setAiError(true);
     } finally {
       setAiLoading(false);
     }
@@ -154,16 +160,34 @@ export default function LogExplorerPage() {
         </button>
       </div>
 
-      {error && <p className="mt-4 text-sm text-danger">Could not query logs.</p>}
+      {searching ? (
+        <div className="mt-4">
+          <Skeleton rows={3} />
+        </div>
+      ) : error ? (
+        <div className="mt-4">
+          <ErrorNote onRetry={() => void runSearch()}>Could not query logs.</ErrorNote>
+        </div>
+      ) : !hasSearched ? (
+        <div className="mt-4">
+          <EmptyNote>Run a search or tail the latest logs to see results.</EmptyNote>
+        </div>
+      ) : null}
 
-      {aiAnswer !== null && (
+      {aiError ? (
+        <div className="mt-4">
+          <ErrorNote onRetry={() => void askSophia()}>
+            Sophia could not answer that right now.
+          </ErrorNote>
+        </div>
+      ) : aiAnswer !== null ? (
         <div className="mt-4 rounded-card border border-border bg-surface p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Sophia&apos;s read
           </p>
           <p className="mt-1 text-sm leading-relaxed">{aiAnswer}</p>
         </div>
-      )}
+      ) : null}
 
       {entries !== null && (
         <div className="mt-4">
@@ -177,7 +201,9 @@ export default function LogExplorerPage() {
             )}
           </p>
           {entries.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">No matching log lines.</p>
+            <div className="mt-2">
+              <EmptyNote>No matching log lines.</EmptyNote>
+            </div>
           ) : (
             <ul className="mt-2 divide-y divide-border rounded-card border border-border bg-surface font-mono text-xs">
               {entries.map((entry, i) => (
