@@ -50,6 +50,7 @@ vi.mock('../components/FocusManagement', () => ({ default: () => null }));
 vi.mock('../components/OracleScopeEditor', () => ({ default: () => null }));
 vi.mock('../components/ScopeSandbox', () => ({ default: () => null }));
 vi.mock('../components/ScopeChangeFeed', () => ({ default: () => null }));
+vi.mock('../components/ScopeChangeRequestsPanel', () => ({ default: () => null }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ isAdmin: true }) }));
 vi.mock('../components/ScopeAllocationEditor', () => ({ default: () => null }));
 vi.mock('../components/ScopeAllocationProposals', () => ({ default: () => null }));

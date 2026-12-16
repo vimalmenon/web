@@ -19,7 +19,13 @@ import type {
   Traceability,
   WikiArticle,
 } from '../lib/helios';
-import type { Guideline, OracleDecision, OracleFocus } from '../lib/oracle';
+import type {
+  Guideline,
+  OracleDecision,
+  OracleFocus,
+  ScopeChangeRequestRecord,
+  ScopeDecisionRecord,
+} from '../lib/oracle';
 import type { Lead, Message } from '../lib/types';
 import type { PortfolioData } from '../hooks/usePortfolio';
 
@@ -646,6 +652,82 @@ export const oracleFocus: OracleFocus = {
   focused: ['reversible changes', 'typed boundaries'],
   defocused: ['unbounded automation'],
 };
+
+export const scopeChangeRequests: ScopeChangeRequestRecord[] = [
+  {
+    id: 'scope-request-draft',
+    status: 'Draft',
+    requested_by: 'owner@example.com',
+    requested_at: timestamp,
+    note: 'Clarify the admin scope.',
+    base_version: 3,
+    proposed_scope_text: 'Admin workflow orchestration and observability.',
+    proposed_in_scope: ['workflow orchestration'],
+    proposed_out_of_scope: ['billing'],
+    reviewer: null,
+    reviewed_at: null,
+    review_note: null,
+    applied_version: null,
+  },
+  {
+    id: 'scope-request-submitted',
+    status: 'Submitted',
+    requested_by: 'owner@example.com',
+    requested_at: timestamp,
+    note: 'Add incident review support.',
+    base_version: 3,
+    proposed_scope_text: 'Incident review support.',
+    proposed_in_scope: ['incident review'],
+    proposed_out_of_scope: [],
+    reviewer: null,
+    reviewed_at: null,
+    review_note: null,
+    applied_version: null,
+  },
+  {
+    id: 'scope-request-review',
+    status: 'Under Review',
+    requested_by: 'owner@example.com',
+    requested_at: timestamp,
+    note: 'Review operational boundaries.',
+    base_version: 3,
+    proposed_scope_text: 'Operational boundary review.',
+    proposed_in_scope: ['operations'],
+    proposed_out_of_scope: [],
+    reviewer: 'reviewer@example.com',
+    reviewed_at: timestamp,
+    review_note: null,
+    applied_version: null,
+  },
+  {
+    id: 'scope-request-approved',
+    status: 'Approved',
+    requested_by: 'owner@example.com',
+    requested_at: timestamp,
+    note: 'Approved scope update.',
+    base_version: 3,
+    proposed_scope_text: 'Approved scope update.',
+    proposed_in_scope: ['approved work'],
+    proposed_out_of_scope: [],
+    reviewer: 'reviewer@example.com',
+    reviewed_at: timestamp,
+    review_note: 'Looks good.',
+    applied_version: 4,
+  },
+];
+
+export const scopeChangeDecisions: ScopeDecisionRecord[] = [
+  {
+    id: 'scope-decision-submitted',
+    request_id: 'scope-request-submitted',
+    reviewer: 'owner@example.com',
+    timestamp,
+    decision: 'Submitted',
+    rationale: 'Ready for review.',
+    from_status: 'Draft',
+    to_status: 'Submitted',
+  },
+];
 
 export const guidelines: Guideline[] = [
   oracleGuideline,

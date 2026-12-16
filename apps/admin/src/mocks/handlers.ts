@@ -47,6 +47,26 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/oracle/guidelines`, () =>
     HttpResponse.json({ items: fixtures.guidelines })
   ),
+  http.get(`${API_BASE}/api/v1/oracle/scope/change-requests`, () =>
+    HttpResponse.json({ items: fixtures.scopeChangeRequests })
+  ),
+  http.get(`${API_BASE}/api/v1/oracle/scope/change-requests/:id`, ({ params }) => {
+    const request = fixtures.scopeChangeRequests.find((item) => item.id === params.id);
+    return request
+      ? HttpResponse.json(request)
+      : HttpResponse.json({ error: 'not found' }, { status: 404 });
+  }),
+  http.get(`${API_BASE}/api/v1/oracle/scope/change-requests/:id/decisions`, ({ params }) =>
+    HttpResponse.json({
+      request_id: String(params.id),
+      items: fixtures.scopeChangeDecisions.filter((item) => item.request_id === params.id),
+    })
+  ),
+  http.post(`${API_BASE}/api/v1/oracle/scope/change-requests/:id/transition`, ({ params }) => {
+    const current = fixtures.scopeChangeRequests.find((item) => item.id === params.id);
+    if (!current) return HttpResponse.json({ error: 'not found' }, { status: 404 });
+    return HttpResponse.json({ request: current, decision: null, applied: true, error: null });
+  }),
   http.get(`${API_BASE}/push/history`, () => HttpResponse.json({ items: fixtures.notifications })),
   http.get(`${API_BASE}/api/v1/screenshots`, () =>
     HttpResponse.json({ items: fixtures.screenshots })
