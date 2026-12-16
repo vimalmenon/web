@@ -16,6 +16,7 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
     const done = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']).has(item.state ?? '');
     if (filter === 'active') return !done;
     if (filter === 'todo') return item.state === 'Todo';
+    if (filter === 'grooming') return item.state === 'Grooming';
     if (filter === 'ready') return item.state === 'Ready';
     if (filter === 'inprogress') return item.state === 'In Progress';
     if (filter === 'blocked') return item.state === 'Blocked';
@@ -39,7 +40,7 @@ vi.mock('../lib/helios', () => ({
 
 vi.mock('../lib/po', () => ({
   DONE_STATES: new Set(['Done', 'Canceled']),
-  INTAKE_STATES: ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'],
+  INTAKE_STATES: ['Backlog', 'Todo', 'Pending', 'Grooming', 'Ready', 'In Progress', 'Blocked'],
   STATE_TONE: {},
   PRIORITY_TONE: {},
   SECTION_LABEL_TONE: {},
@@ -134,6 +135,7 @@ describe('BacklogPage board view', () => {
       </MemoryRouter>
     );
 
+    expect(screen.getAllByText(/^Grooming/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Ready \(marked manually\)/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/In Progress/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Blocked/).length).toBeGreaterThan(0);

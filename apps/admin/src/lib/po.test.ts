@@ -6,6 +6,7 @@ const DOCUMENTED_STATES = [
   'Backlog',
   'Todo',
   'Pending',
+  'Grooming',
   'Ready',
   'In Progress',
   'Blocked',
@@ -17,7 +18,7 @@ const DOCUMENTED_STATES = [
 
 describe('STORY_STATES', () => {
   it('is non-empty and has no duplicates', () => {
-    expect(STORY_STATES.length).toBe(10);
+    expect(STORY_STATES.length).toBe(11);
     expect(new Set(STORY_STATES).size).toBe(STORY_STATES.length);
   });
 
@@ -41,11 +42,12 @@ describe('DONE_STATES', () => {
 });
 
 describe('INTAKE_STATES', () => {
-  it('derives the six non-terminal states from STORY_STATES in order', () => {
+  it('derives the seven non-terminal states from STORY_STATES in order', () => {
     expect(INTAKE_STATES).toEqual([
       'Backlog',
       'Todo',
       'Pending',
+      'Grooming',
       'Ready',
       'In Progress',
       'Blocked',

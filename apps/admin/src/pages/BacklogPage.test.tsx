@@ -351,7 +351,7 @@ describe('BacklogPage filters', () => {
     expect(context.setPriorityFilter).toHaveBeenCalledWith(1);
     expect(context.setPage).toHaveBeenCalledWith(0);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Grooming' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'By epic' }));
     expect(context.setView).toHaveBeenCalledWith('grouped');
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
