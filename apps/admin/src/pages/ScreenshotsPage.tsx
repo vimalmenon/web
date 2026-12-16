@@ -11,7 +11,16 @@ import {
 } from '../lib/helios';
 import type { DesignSuggestResponse, ScreenshotRecord } from '../lib/helios';
 import { focusOracle } from '../lib/oracle';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  Input,
+  PageHeader,
+  type Tone,
+} from '../components/ui';
 import DesignWikiSection from '../components/DesignWikiSection';
 
 const WEBSITES = [
@@ -267,12 +276,12 @@ export default function ScreenshotsPage() {
             <label className="text-xs font-medium text-muted" htmlFor="scene">
               Scene
             </label>
-            <input
+            <Input
               id="scene"
               value={scene}
               onChange={(e) => setScene(e.target.value)}
               placeholder="e.g. Dashboard overview, Login page, Settings"
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+              className="mt-1 w-full"
             />
           </div>
           <div>
@@ -296,12 +305,12 @@ export default function ScreenshotsPage() {
             <label className="text-xs font-medium text-muted" htmlFor="viewport">
               Viewport
             </label>
-            <input
+            <Input
               id="viewport"
               value={viewport}
               onChange={(e) => setViewport(e.target.value)}
               placeholder="desktop / mobile / tablet / 390x844"
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+              className="mt-1 w-full"
             />
             <div className="mt-1 flex flex-wrap gap-1">
               {VIEWPORTS.map((preset) => (
@@ -350,12 +359,12 @@ export default function ScreenshotsPage() {
             <label className="text-xs font-medium text-muted" htmlFor="url">
               …or URL
             </label>
-            <input
+            <Input
               id="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://…"
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+              className="mt-1 w-full"
             />
           </div>
         </div>
@@ -401,19 +410,17 @@ export default function ScreenshotsPage() {
               </option>
             ))}
           </select>
-          <input
+          <Input
             aria-label="Filter by page"
             value={pageFilter}
             onChange={(e) => setPageFilter(e.target.value)}
             placeholder="Page"
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
           />
-          <input
+          <Input
             aria-label="Filter screenshots since"
             type="date"
             value={since}
             onChange={(e) => setSince(e.target.value)}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
           />
         </div>
 

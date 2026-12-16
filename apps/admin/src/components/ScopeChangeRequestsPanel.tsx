@@ -8,7 +8,7 @@ import {
   type ScopeChangeRequestRecord,
   type ScopeDecisionRecord,
 } from '../lib/oracle';
-import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton, type Tone } from './ui';
+import { Badge, Button, Card, EmptyNote, ErrorNote, Input, Skeleton, type Tone } from './ui';
 import ScopeDecisionTimeline from './ScopeDecisionTimeline';
 
 const transitions: Record<
@@ -219,12 +219,12 @@ export default function ScopeChangeRequestsPanel() {
                 <label htmlFor="scope-change-reviewer" className="block text-sm font-medium">
                   Reviewer
                 </label>
-                <input
+                <Input
                   id="scope-change-reviewer"
                   value={reviewer}
                   onChange={(event) => setReviewer(event.target.value)}
                   placeholder="reviewer@example.com"
-                  className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none"
+                  className="w-full min-w-0"
                 />
                 <label htmlFor="scope-change-rationale" className="block text-sm font-medium">
                   Decision rationale

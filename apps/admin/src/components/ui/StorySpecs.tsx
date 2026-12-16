@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button } from './index';
+import { Button, Input } from './index';
 
 export interface StorySpecValues {
   acceptance_criteria: string;
@@ -116,7 +116,7 @@ export function StorySpecs({
             <>
               <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">
                 Blocked by
-                <input
+                <Input
                   type="text"
                   id={`blocked-by-${identifier}`}
                   value={values.blocked_by.join(', ')}
@@ -130,7 +130,7 @@ export function StorySpecs({
                     })
                   }
                   placeholder="Comma-separated story IDs, e.g. COM-188, COM-186"
-                  className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+                  className="mt-1 w-full"
                 />
               </label>
               <label className="block min-w-0 text-xs font-medium text-muted md:col-span-2">

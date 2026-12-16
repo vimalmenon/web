@@ -194,7 +194,22 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-/** A text input with a built-in ✕ button that clears the value. Reusable across forms. */
+/** Standard text-entry control shared by admin forms. */
+export function Input({
+  className = '',
+  type = 'text',
+  ...props
+}: React.ComponentPropsWithoutRef<'input'>) {
+  return (
+    <input
+      {...props}
+      type={type}
+      className={`min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+    />
+  );
+}
+
+/** A text input with a built-in ✕ button that clears the value. */
 export function ClearableInput({
   value,
   onChange,
@@ -220,7 +235,7 @@ export function ClearableInput({
 }) {
   return (
     <div className={`relative min-w-0 flex-1 ${wrapperClassName}`}>
-      <input
+      <Input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -230,7 +245,7 @@ export function ClearableInput({
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
         disabled={disabled}
-        className={`min-h-11 w-full rounded-card border border-border bg-surface pr-8 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+        className={`w-full pr-8 ${className}`}
       />
       {value !== '' && !disabled && (
         <button
