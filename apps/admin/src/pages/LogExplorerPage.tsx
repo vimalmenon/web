@@ -93,7 +93,7 @@ export default function LogExplorerPage() {
           <select
             value={service}
             onChange={(e) => setService(e.target.value)}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
           >
             <option value="">All services</option>
             {LOG_SERVICES.map((s) => (
@@ -113,7 +113,7 @@ export default function LogExplorerPage() {
               if (e.key === 'Enter') void runSearch();
             }}
             placeholder="error, timeout, checkout…"
-            className="w-64"
+            className="h-11 w-64"
           />
         </label>
 
@@ -122,7 +122,7 @@ export default function LogExplorerPage() {
           <select
             value={since}
             onChange={(e) => setSince(Number(e.target.value))}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
           >
             {TIME_RANGES.map((t) => (
               <option key={t.minutes} value={t.minutes}>
@@ -136,7 +136,7 @@ export default function LogExplorerPage() {
           type="button"
           onClick={() => void runSearch()}
           disabled={searching}
-          className="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
           {searching ? 'Searching…' : 'Search'}
         </button>
@@ -145,7 +145,7 @@ export default function LogExplorerPage() {
           type="button"
           onClick={() => void runSearch(15)}
           disabled={searching}
-          className="rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
         >
           Tail latest
         </button>
@@ -154,7 +154,7 @@ export default function LogExplorerPage() {
           type="button"
           onClick={() => void askSophia()}
           disabled={!text || aiLoading}
-          className="rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-muted disabled:opacity-50"
         >
           {aiLoading ? 'Asking…' : 'Ask Sophia'}
         </button>
