@@ -66,7 +66,7 @@ test("product-owner overview capture panel has no overflow and an accessible cre
 });
 
 test("product owner navigation matches the tool tabs", async ({ page }) => {
-  for (const width of [375, 1440]) {
+  for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
     await page.goto("/product-owner/create");
     const navigation = page.getByRole("navigation", { name: "Product owner pages" });
@@ -91,6 +91,22 @@ test("product owner navigation matches the tool tabs", async ({ page }) => {
     expect(navigationStyles.background).toBe("rgb(255, 255, 255)");
     expect(navigationStyles).toEqual(await styles(tools));
     expect(await styles(activeLink)).toEqual(await styles(activeTab));
+    const linkHeight = (await activeLink.boundingBox())?.height;
+    for (const tab of await tools.getByRole("tab").all()) {
+      expect((await tab.boundingBox())?.height).toBe(linkHeight);
+    }
+    const proposedStory = tools.getByRole("tab", { name: "Proposed story" });
+    const labelLines = await proposedStory.evaluate((element) => {
+      const label = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);
+      if (!label) throw new Error("Proposed story label not found");
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return range.getClientRects().length;
+    });
+    expect(labelLines).toBe(1);
+    expect(
+      await proposedStory.evaluate((element) => element.scrollWidth <= element.clientWidth),
+    ).toBe(true);
     await expectNoHorizontalScroll(page, `product owner tabs at ${width}px`);
   }
 });
