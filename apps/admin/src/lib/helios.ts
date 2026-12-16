@@ -179,6 +179,22 @@ export interface BacklogItem {
   finished_by_agent?: AgentType | null;
 }
 
+export interface MainStoryChild {
+  identifier: string;
+  title: string;
+  state: string | null;
+  priority: number | null;
+}
+
+export interface MainStoryGroup {
+  identifier: string;
+  title: string;
+  children: MainStoryChild[];
+  started: boolean;
+  total_children: number;
+  done_children: number;
+}
+
 export interface NextSuggestion {
   identifier: string;
   title: string;
@@ -269,6 +285,13 @@ export async function getBacklog(): Promise<BacklogItem[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
   return ((await resp.json()) as { items: BacklogItem[] }).items;
+}
+
+export async function getMainStories(): Promise<MainStoryGroup[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
+  const data = (await resp.json()) as { main_stories?: MainStoryGroup[] };
+  return data.main_stories ?? [];
 }
 
 export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
