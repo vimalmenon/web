@@ -11,11 +11,24 @@ import {
   PageHeader,
   PONav,
   Skeleton,
+  StoryRow,
 } from '../components/ui';
 import { isRollupStale, pctOf, toFeatureProgress } from '../lib/featureProgress';
-import { getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
-import type { StoryFeatureStory, StoryFeaturesRollup } from '../lib/helios';
+import { getRecentActivity, getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
+import type { RecentActivityItem, StoryFeatureStory, StoryFeaturesRollup } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
+
+function relativeAge(iso: string | null): string {
+  if (!iso) return '—';
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return iso;
+
+  const minutes = Math.floor(Math.max(0, Date.now() - parsed) / 60_000);
+  if (minutes === 0) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
+  return `${Math.floor(minutes / 1440)}d ago`;
+}
 
 function progressTone(pct: number): string {
   if (pct === 100) return 'bg-success';
@@ -149,6 +162,9 @@ export default function PoOverviewPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [recent, setRecent] = useState<
+    { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: RecentActivityItem[] }
+  >({ status: 'loading' });
 
   const load = useCallback(async (isRefresh: boolean) => {
     if (isRefresh) {
@@ -179,6 +195,20 @@ export default function PoOverviewPage() {
   useEffect(() => {
     void load(false);
   }, [load]);
+
+  const loadRecent = useCallback(async () => {
+    setRecent({ status: 'loading' });
+    try {
+      const items = await getRecentActivity();
+      setRecent({ status: 'ready', items });
+    } catch {
+      setRecent({ status: 'error' });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRecent();
+  }, [loadRecent]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -284,6 +314,84 @@ export default function PoOverviewPage() {
           )}
         </>
       ) : null}
+      <section className="mt-6" aria-labelledby="recent-activity-heading">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="recent-activity-heading" className="text-lg font-semibold sm:text-xl">
+            Recently picked / finished
+          </h2>
+          {recent.status === 'ready' && <Badge size="md">{recent.items.length} recent</Badge>}
+        </div>
+        {recent.status === 'loading' ? (
+          <Card className="mt-3">
+            <Skeleton rows={4} />
+          </Card>
+        ) : recent.status === 'error' ? (
+          <div className="mt-3">
+            <ErrorNote onRetry={() => void loadRecent()}>Could not load recent activity.</ErrorNote>
+          </div>
+        ) : recent.items.length === 0 ? (
+          <div className="mt-3">
+            <EmptyNote>No stories picked or finished yet.</EmptyNote>
+          </div>
+        ) : (
+          <Card className="mt-3">
+            <ul className="space-y-3">
+              {recent.items.slice(0, 10).map((item) => {
+                const agent = item.agent ?? item.finished_by_agent ?? item.picked_by_agent;
+                const pickedAge = relativeAge(item.picked_at);
+                const finishedAge = relativeAge(item.finished_at);
+                return (
+                  <li
+                    key={item.identifier}
+                    className="min-w-0 border-b border-border pb-3 last:border-b-0 last:pb-0"
+                  >
+                    <div
+                      role="group"
+                      aria-label={`${item.identifier} — ${item.title}. Picked ${pickedAge}. Finished ${finishedAge}. Agent ${agent ?? 'unknown'}.`}
+                      className="min-w-0"
+                    >
+                      <StoryRow
+                        identifier={item.identifier}
+                        title={item.title}
+                        state={item.state}
+                        priority={item.priority}
+                        agent={agent}
+                        right={
+                          <Badge tone={item.finished_at ? 'success' : 'info'} size="md">
+                            {item.finished_at ? 'Finished' : 'Picked'}
+                          </Badge>
+                        }
+                      />
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                        <span className="min-w-0 break-words">
+                          Picked:{' '}
+                          {item.picked_at ? (
+                            <time dateTime={item.picked_at} title={item.picked_at}>
+                              {pickedAge}
+                            </time>
+                          ) : (
+                            pickedAge
+                          )}
+                        </span>
+                        <span className="min-w-0 break-words">
+                          Finished:{' '}
+                          {item.finished_at ? (
+                            <time dateTime={item.finished_at} title={item.finished_at}>
+                              {finishedAge}
+                            </time>
+                          ) : (
+                            finishedAge
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        )}
+      </section>
       <CaptureStatusPanel />
     </div>
   );
