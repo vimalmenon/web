@@ -12,6 +12,7 @@ import {
 import type { DesignSuggestResponse, ScreenshotRecord } from '../lib/helios';
 import { focusOracle } from '../lib/oracle';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, type Tone } from '../components/ui';
+import DesignWikiSection from '../components/DesignWikiSection';
 
 const WEBSITES = [
   { value: 'admin', label: 'Admin' },
@@ -370,6 +371,8 @@ export default function ScreenshotsPage() {
           </Button>
         </div>
       </Card>
+
+      <DesignWikiSection />
 
       <section className="mt-8">
         <div className="mb-2 flex items-center justify-between gap-2">

@@ -1587,6 +1587,84 @@ export async function listScreenshots(
   return ((await resp.json()) as { items: ScreenshotRecord[] }).items;
 }
 
+export interface DesignReviewVersion {
+  version: number;
+  decision: string;
+  rationale: string;
+  author: string;
+  created_at: string;
+}
+
+export interface DesignReview {
+  id: string;
+  title: string;
+  target: string;
+  status: string;
+  decision: string;
+  rationale: string;
+  author: string;
+  version: number;
+  versions: DesignReviewVersion[];
+  created_at: string;
+  updated_at: string;
+}
+
+export async function listDesignReviews(): Promise<DesignReview[]> {
+  const resp = await fetch(`${API_BASE}/design-reviews`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Design reviews fetch failed: ${resp.status}`);
+  const data = (await resp.json()) as { items?: DesignReview[] };
+  return data.items ?? [];
+}
+
+export async function getDesignReviewHistory(id: string): Promise<DesignReviewVersion[]> {
+  const resp = await fetch(`${API_BASE}/design-reviews/${encodeURIComponent(id)}/history`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Design review history failed: ${resp.status}`);
+  const data = (await resp.json()) as { versions?: DesignReviewVersion[] };
+  return data.versions ?? [];
+}
+
+export interface DesignerReviewResult {
+  screenshot_id: string;
+  action: string;
+  review_id: string;
+  version: number;
+  suggestion_count: number;
+  error: string;
+}
+
+export interface DesignerReviewRunResponse {
+  reviewed: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  failed: number;
+  results: DesignerReviewResult[];
+  errors: string[];
+}
+
+export async function runDesignerReview(
+  input: { limit?: number; force?: boolean; screenshot_ids?: string[] } = {}
+): Promise<DesignerReviewRunResponse> {
+  const resp = await fetch(`${API_BASE}/designer/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) throw new Error(`Designer review run failed: ${resp.status}`);
+  const data = (await resp.json()) as Partial<DesignerReviewRunResponse>;
+  return {
+    reviewed: data.reviewed ?? 0,
+    created: data.created ?? 0,
+    updated: data.updated ?? 0,
+    skipped: data.skipped ?? 0,
+    failed: data.failed ?? 0,
+    results: data.results ?? [],
+    errors: data.errors ?? [],
+  };
+}
+
 export interface DesignSuggestion {
   title: string;
   description: string;
