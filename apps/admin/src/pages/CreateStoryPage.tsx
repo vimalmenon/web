@@ -37,6 +37,7 @@ import {
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
+import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import StoryLinterPanel from '../components/StoryLinterPanel';
 
 type PoTool = 'next' | 'improvements' | 'digest' | 'story';
@@ -74,6 +75,7 @@ export default function CreateStoryPage() {
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [error, setError] = useState(false);
   const { featureFor } = useStoryFeatures();
+  const { backlog, loadingBacklog, error: backlogError, refreshBacklog } = useProductOwnerData();
 
   const refreshFocus = useCallback(async () => {
     try {
@@ -135,7 +137,7 @@ export default function CreateStoryPage() {
   };
 
   const onSuggestNext = async () => {
-    await refreshNext();
+    await Promise.all([refreshNext(), refreshBacklog()]);
   };
 
   const onSuggestImprovements = async () => {
@@ -427,50 +429,74 @@ export default function CreateStoryPage() {
           ) : (
             <EmptyNote>No next-story recommendation is available.</EmptyNote>
           )}
+          {backlogError && picks.length > 0 && (
+            <ErrorNote onRetry={() => void refreshBacklog()}>
+              Backlog data may be out of date. Some story details may be unavailable.
+            </ErrorNote>
+          )}
           {picks.length > 0 && (
             <ul className="mt-4 space-y-2">
-              {picks.map((item) => {
+              {picks.map((item, index) => {
                 const decision = nextDecisions[item.identifier];
+                const backlogItem = backlog.find((story) => story.identifier === item.identifier);
                 return (
                   <li
                     key={item.identifier}
-                    className="rounded border border-border bg-surface-muted px-3 py-2"
+                    className="rounded border border-border bg-surface px-3 py-2"
                   >
                     <StoryRow
                       identifier={item.identifier}
                       title={item.title}
-                      priority={item.priority}
+                      description={backlogItem?.description}
+                      state={backlogItem?.state}
+                      priority={backlogItem ? backlogItem.priority : item.priority}
+                      labels={backlogItem?.labels}
+                      createdAt={backlogItem?.created_at}
+                      startedAt={backlogItem?.started_at}
+                      completedAt={backlogItem?.completed_at}
+                      agent={
+                        backlogItem?.finished_by_agent ?? backlogItem?.picked_by_agent ?? item.agent
+                      }
                       epic={item.epic}
                       category={featureFor(item.identifier)}
-                      right={
-                        decision ? (
-                          <Badge tone={decision.decision === 'pick' ? 'success' : 'warning'}>
-                            {decision.decision === 'pick' ? '✓ Picked' : '⏸ Later'}
-                          </Badge>
-                        ) : (
-                          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              className="w-full sm:w-auto"
-                              onClick={() => void onNextDecide(item, 'pick')}
-                              disabled={nextDeciding === item.identifier}
-                            >
-                              {nextDeciding === item.identifier ? '…' : 'Pick this now'}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="w-full sm:w-auto"
-                              onClick={() => void onNextDecide(item, 'later')}
-                              disabled={nextDeciding === item.identifier}
-                            >
-                              For later
-                            </Button>
-                          </div>
-                        )
+                      left={
+                        <Badge tone={index === 0 ? 'primary' : 'neutral'}>
+                          #{index + 1}
+                          {index === 0 ? ' next' : ''}
+                        </Badge>
                       }
                     />
+                    {!backlogItem && !loadingBacklog && !backlogError && (
+                      <p className="mt-1 text-sm text-muted">Backlog details unavailable.</p>
+                    )}
+                    <div className="mt-2 flex flex-col justify-end gap-2 sm:flex-row">
+                      {decision ? (
+                        <Badge tone={decision.decision === 'pick' ? 'success' : 'warning'}>
+                          {decision.decision === 'pick' ? '✓ Picked' : '⏸ Later'}
+                        </Badge>
+                      ) : (
+                        <>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            onClick={() => void onNextDecide(item, 'pick')}
+                            disabled={nextDeciding === item.identifier}
+                          >
+                            {nextDeciding === item.identifier ? '…' : 'Pick this now'}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            onClick={() => void onNextDecide(item, 'later')}
+                            disabled={nextDeciding === item.identifier}
+                          >
+                            For later
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </li>
                 );
               })}

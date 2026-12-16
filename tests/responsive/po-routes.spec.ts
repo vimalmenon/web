@@ -88,6 +88,46 @@ test("active work rows expand without overflow", async ({ page }) => {
   }
 });
 
+test("next story matches the backlog row at mobile and desktop widths", async ({
+  page,
+}) => {
+  await page.context().route("**/po/suggest-next", (route) =>
+    route.fulfill({
+      json: {
+        recommendation: "Next story",
+        backlog: [
+          {
+            identifier: "COM-101",
+            title: "Active story",
+            priority: 1,
+            epic: null,
+          },
+        ],
+        focus_mapped: true,
+      },
+    }),
+  );
+
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/product-owner/create");
+    const row = page.getByRole("listitem").filter({ hasText: "COM-101" });
+    await expect(row.getByText("#1 next")).toBeVisible();
+    await expect(row.getByText("In Progress", { exact: true })).toBeVisible();
+    await expect(row.getByText(/Created/)).toBeVisible();
+    await expect(
+      row.getByRole("button", { name: "Pick this now" }),
+    ).toBeVisible();
+    await expect(row.getByRole("button", { name: "For later" })).toBeVisible();
+    expect(
+      await row.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      ),
+    ).toBe("rgb(255, 255, 255)");
+    await expectNoHorizontalScroll(page, `next story at ${width}px`);
+  }
+});
+
 test("product-owner overview capture panel has no overflow and an accessible create button target at 375px", async ({
   page,
 }) => {

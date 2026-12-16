@@ -1,8 +1,17 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import CreateStoryPage from './CreateStoryPage';
-import { createStory, getFocus, suggestNext, suggestStory } from '../lib/helios';
+import {
+  createStory,
+  decideNextStory,
+  getAllStorySpecs,
+  getBacklog,
+  getFocus,
+  suggestNext,
+  suggestStory,
+} from '../lib/helios';
+import { ProductOwnerDataProvider } from '../context/ProductOwnerDataContext';
 import { lintStoryDraft } from '../lib/storyLinter';
 import type { StoryLintResult } from '../lib/storyLinter';
 
@@ -11,6 +20,8 @@ vi.mock('../lib/helios', () => ({
   createStoryFromInput: vi.fn(),
   decide: vi.fn(),
   decideNextStory: vi.fn(),
+  getAllStorySpecs: vi.fn(),
+  getBacklog: vi.fn(),
   getFocus: vi.fn(),
   getPoDigest: vi.fn(),
   setFocus: vi.fn(),
@@ -23,13 +34,6 @@ vi.mock('../lib/helios', () => ({
 vi.mock('../lib/storyLinter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/storyLinter')>()),
   lintStoryDraft: vi.fn(),
-}));
-
-vi.mock('../lib/po', () => ({
-  DONE_STATES: new Set(['Done', 'Canceled']),
-  STATE_TONE: {},
-  PRIORITY_TONE: {},
-  priorityLabel: () => '',
 }));
 
 vi.mock('../lib/storyFeatures', () => ({
@@ -73,6 +77,8 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getFocus).mockResolvedValue(null);
+  vi.mocked(getBacklog).mockResolvedValue([]);
+  vi.mocked(getAllStorySpecs).mockResolvedValue([]);
   vi.mocked(lintStoryDraft).mockReturnValue(conformantResult);
 });
 
@@ -135,12 +141,75 @@ const missingTestPlanResult: StoryLintResult = {
 function renderPage() {
   render(
     <MemoryRouter>
-      <CreateStoryPage />
+      <ProductOwnerDataProvider>
+        <CreateStoryPage />
+      </ProductOwnerDataProvider>
     </MemoryRouter>
   );
 }
 
 describe('CreateStoryPage', () => {
+  it('shows backlog details in ranked suggestions and preserves the decision actions', async () => {
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: 'Build X',
+      backlog: [
+        { identifier: 'COM-1', title: 'First story', priority: 3, epic: null },
+        { identifier: 'COM-2', title: 'Second story', priority: 2, epic: null },
+      ],
+      focus_mapped: true,
+    });
+    vi.mocked(getBacklog).mockResolvedValue([
+      {
+        identifier: 'COM-1',
+        title: 'First story',
+        state: 'Backlog',
+        priority: 3,
+        assignee: null,
+        parent: null,
+        url: null,
+        description: null,
+        created_at: '2026-12-10T09:43:20Z',
+        labels: ['Backend'],
+      },
+    ]);
+    vi.mocked(decideNextStory).mockResolvedValue({
+      decision: 'later',
+      title: 'First story',
+      identifier: null,
+    });
+    renderPage();
+
+    const first = (await screen.findByText('#1 next')).closest('li');
+    if (!first) throw new Error('Suggestion row not found');
+    const row = within(first);
+    expect(await row.findByText('Backlog')).toBeTruthy();
+    expect(row.getByText('Backend')).toBeTruthy();
+    expect(row.getByText(/Created/)).toBeTruthy();
+    expect(row.getByRole('button', { name: 'Pick this now' })).toBeTruthy();
+    fireEvent.click(row.getByRole('button', { name: 'For later' }));
+    await waitFor(() =>
+      expect(decideNextStory).toHaveBeenCalledWith('COM-1', 'First story', 'later')
+    );
+    expect(await row.findByText('⏸ Later')).toBeTruthy();
+    expect(screen.getByText('#2')).toBeTruthy();
+    expect(screen.getByText('Backlog details unavailable.')).toBeTruthy();
+  });
+
+  it('shows a retry when backlog details fail to load', async () => {
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: 'Build X',
+      backlog: [{ identifier: 'COM-1', title: 'First story', priority: 3, epic: null }],
+      focus_mapped: true,
+    });
+    vi.mocked(getBacklog).mockRejectedValueOnce(new Error('backend unavailable'));
+    renderPage();
+
+    expect(await screen.findByText(/Backlog data may be out of date/)).toBeTruthy();
+    vi.mocked(getBacklog).mockResolvedValue([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Backlog details unavailable.')).toBeTruthy();
+  });
+
   it('shows loading skeleton while the next-story suggestion is pending', () => {
     vi.mocked(suggestNext).mockReturnValue(new Promise(() => {}));
     renderPage();
