@@ -215,12 +215,12 @@ export default function TraceabilityPage() {
                                 →
                               </span>
                             )}
-                            <Badge tone="neutral" size="md" className="break-words">
+                            <span className="block min-w-0 max-w-full break-words whitespace-normal rounded-full border border-border bg-surface px-2 py-0.5 text-sm font-medium text-muted">
                               {identifier}
                               {titles.get(identifier) && titles.get(identifier) !== identifier
                                 ? ` · ${titles.get(identifier)}`
                                 : ''}
-                            </Badge>
+                            </span>
                             <Badge tone="primary" size="md">
                               Step {index + 1}
                             </Badge>
@@ -446,16 +446,18 @@ function StoryRow({
           <p className="mb-1.5 text-[11px] font-semibold text-muted">Depends on</p>
           <div className="flex flex-wrap gap-1.5">
             {story.dependencies.map((dependency) => (
-              <Badge
+              <span
                 key={`${story.identifier}-${dependency.identifier}`}
-                tone={dependency.cross_epic ? 'warning' : 'neutral'}
+                className={`block min-w-0 max-w-full break-words whitespace-normal rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                  dependency.cross_epic
+                    ? 'border-warning/40 bg-warning/5 text-warning'
+                    : 'border-border text-muted'
+                }`}
               >
-                <span className="break-words">
-                  {dependency.identifier}
-                  {dependency.title ? ` · ${dependency.title}` : ''}
-                </span>
+                {dependency.identifier}
+                {dependency.title ? ` · ${dependency.title}` : ''}
                 {dependency.cross_epic && <span className="ml-1">cross-epic</span>}
-              </Badge>
+              </span>
             ))}
           </div>
         </div>
