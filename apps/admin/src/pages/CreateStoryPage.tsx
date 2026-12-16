@@ -30,12 +30,18 @@ import {
   ErrorNote,
   PageHeader,
   PONav,
+  ReadinessIndicator,
   Skeleton,
   StoryRow,
   Textarea,
   Tabs,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
+import {
+  derivePrerequisiteState,
+  prerequisiteReason,
+  usePrerequisiteReadiness,
+} from '../lib/prerequisiteReadiness';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import StoryLinterPanel from '../components/StoryLinterPanel';
@@ -76,6 +82,7 @@ export default function CreateStoryPage() {
   const [error, setError] = useState(false);
   const { featureFor } = useStoryFeatures();
   const { backlog, loadingBacklog, error: backlogError, refreshBacklog } = useProductOwnerData();
+  const { map: readinessMap } = usePrerequisiteReadiness();
 
   const refreshFocus = useCallback(async () => {
     try {
@@ -439,6 +446,7 @@ export default function CreateStoryPage() {
               {picks.map((item, index) => {
                 const decision = nextDecisions[item.identifier];
                 const backlogItem = backlog.find((story) => story.identifier === item.identifier);
+                const readiness = readinessMap.get(item.identifier);
                 return (
                   <li
                     key={item.identifier}
@@ -465,6 +473,10 @@ export default function CreateStoryPage() {
                           {index === 0 ? ' next' : ''}
                         </Badge>
                       }
+                    />
+                    <ReadinessIndicator
+                      state={derivePrerequisiteState(readiness)}
+                      reason={prerequisiteReason(readiness)}
                     />
                     {!backlogItem && !loadingBacklog && !backlogError && (
                       <p className="mt-1 text-sm text-muted">Backlog details unavailable.</p>

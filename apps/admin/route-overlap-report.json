@@ -41,6 +41,7 @@
       "sharedDataSources": [
         "helios.getAllStorySpecs",
         "helios.getBacklog",
+        "prerequisiteReadiness.usePrerequisiteReadiness",
         "storyFeatures.useStoryFeatures"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"

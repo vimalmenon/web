@@ -38,6 +38,7 @@ import {
   ErrorNote,
   KpiStrip,
   PageHeader,
+  ReadinessIndicator,
   Skeleton,
   StoryRow,
   StorySpecs,
@@ -55,6 +56,11 @@ import {
   getLatestDigest,
   getStorySpecs,
 } from '../lib/helios';
+import {
+  derivePrerequisiteState,
+  prerequisiteReason,
+  usePrerequisiteReadiness,
+} from '../lib/prerequisiteReadiness';
 import type {
   BacklogItem,
   Digest,
@@ -649,6 +655,7 @@ function ActiveWorkCard() {
     { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
   );
   const previousStoryIds = useRef<Set<string> | null>(null);
+  const { map: readinessMap } = usePrerequisiteReadiness();
 
   useEffect(() => {
     void refreshBacklog();
@@ -737,6 +744,7 @@ function ActiveWorkCard() {
               const backlogItem = backlogById.get(item.identifier);
               const expanded = expandedId === item.identifier;
               const url = item.url ?? backlogItem?.url;
+              const readiness = readinessMap.get(item.identifier);
               return (
                 <li
                   key={item.identifier}
@@ -766,6 +774,10 @@ function ActiveWorkCard() {
                       className={`mt-1 h-4 w-4 shrink-0 text-muted ${expanded ? 'rotate-180' : ''}`}
                     />
                   </button>
+                  <ReadinessIndicator
+                    state={derivePrerequisiteState(readiness)}
+                    reason={prerequisiteReason(readiness)}
+                  />
                   {url && (
                     <div className="mt-2 flex justify-end">
                       <a
