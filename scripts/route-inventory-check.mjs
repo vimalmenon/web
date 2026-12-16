@@ -1,0 +1,267 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+export const REPO_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+export const DEFAULTS = {
+  appPath: path.join(REPO_ROOT, "apps/admin/src/App.tsx"),
+  redirectsPath: path.join(REPO_ROOT, "apps/admin/src/routes/redirects.tsx"),
+  inventoryPath: path.join(REPO_ROOT, "apps/admin/route-inventory.json"),
+};
+export const CLASSIFICATIONS = ["keep", "merge", "redirect", "retire"];
+export const TARGET_REQUIRED = new Set(["merge", "redirect"]);
+
+function normalizePath(value) {
+  const withLeadingSlash = `/${value.trim().replace(/^\/+/, "")}`;
+  return withLeadingSlash === "/" ? "/" : withLeadingSlash.replace(/\/+$/, "");
+}
+
+// Parses the admin router's App.tsx <Route> declarations directly and scans no other files.
+export function parseRouteSource(source) {
+  const routes = new Set();
+  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(["'])(.*?)\1[^>]*>/gs;
+
+  for (const match of source.matchAll(routePattern)) {
+    const route = match[2].trim();
+    if (route && route !== "*") routes.add(normalizePath(route));
+  }
+
+  return [...routes].sort();
+}
+
+export function parseRedirectSource(source) {
+  const redirects = [];
+  const entryPattern =
+    /{\s*[\s\S]*?\bfrom\s*:\s*(["'])(.*?)\1[\s\S]*?\bto\s*:\s*(["'])(.*?)\3[\s\S]*?}/g;
+
+  for (const match of source.matchAll(entryPattern)) {
+    redirects.push({ from: normalizePath(match[2]), to: match[4].trim() });
+  }
+
+  return redirects.sort((left, right) => left.from.localeCompare(right.from));
+}
+
+export function parseManifestText(text) {
+  let manifest;
+  try {
+    manifest = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`invalid manifest JSON: ${error.message}`);
+  }
+
+  if (
+    !manifest ||
+    typeof manifest !== "object" ||
+    !Array.isArray(manifest.routes)
+  ) {
+    throw new Error("invalid manifest: expected an object with a routes array");
+  }
+
+  return manifest;
+}
+
+export function validateInventory({ liveRoutes, redirects, manifest }) {
+  const knownRoutes = [
+    ...new Set([
+      ...liveRoutes.filter((route) => route !== "*"),
+      ...redirects.map(({ from }) => from),
+    ]),
+  ].sort();
+  const redirectMap = Object.fromEntries(
+    redirects.map(({ from, to }) => [from, to]),
+  );
+  const redirectPaths = new Set(redirects.map(({ from }) => from));
+  const findings = [];
+  const manifestPaths = new Set();
+
+  for (const entry of manifest.routes) {
+    const rawPath = entry && typeof entry === "object" ? entry.path : undefined;
+    if (typeof rawPath !== "string" || rawPath.trim() === "") {
+      findings.push({
+        path: "(manifest)",
+        field: "path",
+        reason: "manifest entry missing path",
+      });
+      continue;
+    }
+
+    const routePath = normalizePath(rawPath);
+    if (manifestPaths.has(routePath)) {
+      findings.push({
+        path: routePath,
+        field: "path",
+        reason: "duplicate manifest entry",
+      });
+    }
+    manifestPaths.add(routePath);
+
+    if (!knownRoutes.includes(routePath)) {
+      findings.push({
+        path: routePath,
+        field: "path",
+        reason: "stale entry (removed route)",
+      });
+    }
+
+    if (typeof entry.navGroup !== "string" || entry.navGroup.trim() === "") {
+      findings.push({
+        path: routePath,
+        field: "navGroup",
+        reason: "missing nav-group",
+      });
+    }
+
+    const classification = entry.classification;
+    if (typeof classification !== "string" || classification.trim() === "") {
+      findings.push({
+        path: routePath,
+        field: "classification",
+        reason: "missing classification",
+      });
+      continue;
+    }
+
+    if (!CLASSIFICATIONS.includes(classification)) {
+      findings.push({
+        path: routePath,
+        field: "classification",
+        reason: `invalid classification "${classification}"`,
+      });
+      continue;
+    }
+
+    if (
+      TARGET_REQUIRED.has(classification) &&
+      (typeof entry.target !== "string" || entry.target.trim() === "")
+    ) {
+      findings.push({
+        path: routePath,
+        field: "target",
+        reason: `missing target for ${classification}`,
+      });
+    }
+
+    if (
+      redirectPaths.has(routePath) &&
+      classification === "redirect" &&
+      typeof entry.target === "string" &&
+      entry.target.trim() !== "" &&
+      entry.target !== redirectMap[routePath]
+    ) {
+      findings.push({
+        path: routePath,
+        field: "target",
+        reason: `redirect target mismatch (expected ${redirectMap[routePath]})`,
+      });
+    }
+  }
+
+  for (const routePath of knownRoutes) {
+    if (!manifestPaths.has(routePath)) {
+      findings.push({
+        path: routePath,
+        field: "manifestEntry",
+        reason: "missing manifest entry",
+      });
+    }
+  }
+
+  const seen = new Set();
+  return findings
+    .sort(
+      (left, right) =>
+        left.path.localeCompare(right.path) ||
+        left.reason.localeCompare(right.reason),
+    )
+    .filter((finding) => {
+      const key = `${finding.path}\u0000${finding.field}\u0000${finding.reason}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+export function formatFindings(findings) {
+  return findings
+    .map(({ path: routePath, reason }) => `${routePath}: ${reason}`)
+    .join("\n");
+}
+
+function resolveInput(input, fallback) {
+  if (input === undefined) return fallback;
+  return path.isAbsolute(input) ? input : path.resolve(process.cwd(), input);
+}
+
+export function runCheck({ appPath, redirectsPath, inventoryPath } = {}) {
+  const paths = {
+    appPath: resolveInput(appPath, DEFAULTS.appPath),
+    redirectsPath: resolveInput(redirectsPath, DEFAULTS.redirectsPath),
+    inventoryPath: resolveInput(inventoryPath, DEFAULTS.inventoryPath),
+  };
+
+  try {
+    const liveRoutes = parseRouteSource(fs.readFileSync(paths.appPath, "utf8"));
+    const redirects = parseRedirectSource(
+      fs.readFileSync(paths.redirectsPath, "utf8"),
+    );
+    const manifest = parseManifestText(
+      fs.readFileSync(paths.inventoryPath, "utf8"),
+    );
+    const findings = validateInventory({ liveRoutes, redirects, manifest });
+    const routeCount = new Set([
+      ...liveRoutes,
+      ...redirects.map(({ from }) => from),
+    ]).size;
+    const output =
+      findings.length === 0
+        ? `Route inventory check passed: ${routeCount} routes classified (${liveRoutes.length} live, ${redirects.length} redirect).`
+        : `${formatFindings(findings)}\nRoute inventory check failed: ${findings.length} finding(s).`;
+
+    return {
+      ok: findings.length === 0,
+      findings,
+      routeCount,
+      liveCount: liveRoutes.length,
+      redirectCount: redirects.length,
+      output,
+      exitCode: findings.length === 0 ? 0 : 1,
+    };
+  } catch (error) {
+    const finding = {
+      path: path.basename(paths.inventoryPath),
+      field: "manifest",
+      reason: error instanceof Error ? error.message : String(error),
+    };
+    return {
+      ok: false,
+      findings: [finding],
+      routeCount: 0,
+      liveCount: 0,
+      redirectCount: 0,
+      output: `${formatFindings([finding])}\nRoute inventory check failed: 1 finding(s).`,
+      exitCode: 1,
+    };
+  }
+}
+
+export function main(argv = process.argv.slice(2)) {
+  const options = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    const match = argument.match(/^--(app|redirects|inventory)(?:=(.*))?$/);
+    if (!match) continue;
+    const key = `${match[1]}Path`;
+    options[key] = match[2] ?? argv[++index];
+  }
+
+  const result = runCheck(options);
+  console.log(result.output);
+  return result.exitCode;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = main();
+}
