@@ -40,6 +40,9 @@ npm run build        # builds both public apps
 - Run `npm run build` and make sure both apps still build.
 - Run the CI workflow locally if you can.
 - Describe what changed and why in the PR body.
+- For admin UI PRs, fill in `## UI component reuse` from the
+  [PR template](.github/PULL_REQUEST_TEMPLATE.md) and follow the
+  [UI component reuse checklist](apps/admin/docs/ui-component-reuse-checklist.md).
 
 ## License
 
