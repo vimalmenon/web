@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Link, MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OBSERVABILITY_HUB } from '../nav/hubs';
 import AppShell from './AppShell';
 
 const signOutMock = vi.hoisted(() => vi.fn());
@@ -11,6 +12,11 @@ vi.mock('../context/AuthContext', () => ({
 
 vi.mock('../auth/cognito', () => ({
   getCognitoEmail: vi.fn().mockResolvedValue(''),
+}));
+
+vi.mock('../lib/helios', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getWikiArticle: vi.fn().mockResolvedValue({ title: '' }),
 }));
 
 beforeAll(() => {
@@ -34,6 +40,17 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+function renderShell(path: string, child = <div>child</div>) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppShell>{child}</AppShell>
+    </MemoryRouter>
+  );
+  return within(screen.getByRole('navigation', { name: 'Sections' }));
+}
+
+const observabilityToggle = 'Toggle Observability section';
 
 describe('AppShell', () => {
   it('renders a single AI Team group', async () => {
@@ -86,6 +103,70 @@ describe('AppShell', () => {
     );
 
     expect(screen.queryByText('Code Analyst')).toBeNull();
+  });
+
+  it.each(['/agents', '/agents?tab=blog-writer'])(
+    'marks AI Team current on %s and keeps Observability collapsed',
+    (path) => {
+      const sidebar = renderShell(path);
+
+      expect(sidebar.getByRole('link', { name: 'AI Team' }).getAttribute('aria-current')).toBe(
+        'page'
+      );
+      expect(
+        sidebar.getByRole('button', { name: observabilityToggle }).getAttribute('aria-expanded')
+      ).toBe('false');
+      expect(sidebar.queryByRole('link', { name: 'Logs' })).toBeNull();
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI Team');
+    }
+  );
+
+  it('marks the Observability parent current and shows its inactive children', () => {
+    const sidebar = renderShell('/observability');
+
+    expect(sidebar.getByRole('link', { name: 'Observability' }).getAttribute('aria-current')).toBe(
+      'page'
+    );
+    expect(
+      sidebar.getByRole('button', { name: observabilityToggle }).getAttribute('aria-expanded')
+    ).toBe('true');
+    for (const { text, to } of OBSERVABILITY_HUB.children) {
+      const link = sidebar.getByRole('link', { name: text });
+      expect(link.getAttribute('href')).toBe(to);
+      expect(link.hasAttribute('aria-current')).toBe(false);
+    }
+  });
+
+  it.each(OBSERVABILITY_HUB.children)(
+    'expands Observability and marks only $text current on $to',
+    async ({ text, to }) => {
+      const sidebar = renderShell(to);
+      const toggle = sidebar.getByRole('button', { name: observabilityToggle });
+      await waitFor(() => expect(toggle.getAttribute('aria-expanded')).toBe('true'));
+
+      const current = sidebar.getByRole('link', { name: text });
+      expect(current.getAttribute('href')).toBe(to);
+      expect(sidebar.getAllByRole('link', { current: 'page' })).toEqual([current]);
+      for (const link of sidebar.getAllByRole('link')) {
+        if (link !== current) expect(link.hasAttribute('aria-current')).toBe(false);
+      }
+
+      const parent = sidebar.getByRole('link', { name: 'Observability' });
+      expect(parent.classList.contains('bg-primary/10')).toBe(true);
+      expect(parent.classList.contains('font-semibold')).toBe(true);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(text);
+    }
+  );
+
+  it('expands Observability when navigating from Overview to Logs', async () => {
+    const sidebar = renderShell('/', <Link to="/logs">Go to Logs</Link>);
+    const toggle = sidebar.getByRole('button', { name: observabilityToggle });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Go to Logs' }));
+
+    await waitFor(() => expect(toggle.getAttribute('aria-expanded')).toBe('true'));
+    expect(sidebar.getByRole('link', { name: 'Logs', current: 'page' })).toBeTruthy();
   });
 
   it('opens and closes the mobile navigation', async () => {

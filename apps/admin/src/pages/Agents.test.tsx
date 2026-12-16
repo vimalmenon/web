@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
-import { AGENT_TOOLS } from '../nav/hubs';
+import { AGENTS } from '../lib/agents';
+import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -78,6 +79,45 @@ describe('Agents', () => {
     }
   });
 
+  it('links every agent and tool card to its route', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const links = screen.getAllByRole('link', { name: 'Open tool' });
+    for (const link of links) expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/);
+    expect(
+      links.map((link) => [
+        link.parentElement?.querySelector('h3')?.textContent,
+        link.getAttribute('href'),
+      ])
+    ).toEqual([
+      ...AGENTS.map(({ name, id }) => [name, AGENT_ROUTES[id]]),
+      ...AGENT_TOOLS.map(({ text, to }) => [text, to]),
+    ]);
+  });
+
+  it.each([
+    ['/agents', 'Directory'],
+    ['/agents?tab=org-chart', 'Org chart'],
+    ['/agents?tab=blog-writer', 'Blog Writer'],
+    ['/agents?tab=youtube-script', 'YouTube Script'],
+  ])('selects only the requested tab on %s', (path, selected) => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const tabs = within(screen.getByRole('tablist', { name: 'AI Team views' }));
+    const current = tabs.getByRole('tab', { name: selected });
+    for (const tab of tabs.getAllByRole('tab')) {
+      expect(tab.getAttribute('aria-selected')).toBe(tab === current ? 'true' : 'false');
+    }
+  });
+
   it('switches to the org chart view', () => {
     render(
       <MemoryRouter>
@@ -87,6 +127,13 @@ describe('Agents', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Org chart' }));
 
+    const tabs = within(screen.getByRole('tablist', { name: 'AI Team views' }));
+    expect(tabs.getAllByRole('tab', { selected: true })).toEqual([
+      tabs.getByRole('tab', { name: 'Org chart' }),
+    ]);
+    expect(tabs.getByRole('tab', { name: 'Directory' }).getAttribute('aria-selected')).toBe(
+      'false'
+    );
     expect(screen.getByText('5 services')).toBeTruthy();
     expect(screen.getByText('Ask Sophia')).toBeTruthy();
     expect(screen.queryByText('Tools')).toBeNull();

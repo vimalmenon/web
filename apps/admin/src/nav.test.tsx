@@ -1,0 +1,191 @@
+// @ts-expect-error The admin app does not include Node typings; these are test-only imports.
+import fs from 'node:fs';
+// @ts-expect-error The admin app does not include Node typings; these are test-only imports.
+import path from 'node:path';
+// @ts-expect-error The admin app does not include Node typings; these are test-only imports.
+import { fileURLToPath } from 'node:url';
+import { expect, it } from 'vitest';
+// @ts-expect-error The checked script is an intentionally dependency-free JavaScript module.
+import { parseRouteSource } from '../../../scripts/route-inventory-check.mjs';
+import { AGENTS } from './lib/agents';
+import { buildNav } from './nav';
+import { AGENT_ROUTES, AGENT_TOOLS, OBSERVABILITY_HUB } from './nav/hubs';
+import { ROUTE_REDIRECTS, ROUTE_REDIRECT_TABLE } from './routes/redirects';
+
+type InventoryRoute = { path: string; navGroup: string } & (
+  { classification: 'redirect'; target: string } | { classification: 'keep' | 'merge' | 'retire' }
+);
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const liveRoutes = new Set<string>(
+  parseRouteSource(fs.readFileSync(path.join(repoRoot, 'apps/admin/src/App.tsx'), 'utf8'))
+);
+const { routes }: { routes: InventoryRoute[] } = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, 'apps/admin/route-inventory.json'), 'utf8')
+);
+
+const nav = buildNav('AI Team');
+const hubChildren = OBSERVABILITY_HUB.children;
+
+function stripQuery(to: string) {
+  return to.split('?')[0];
+}
+
+function keepPaths(navGroup: string) {
+  return new Set(
+    routes
+      .filter((route) => route.navGroup === navGroup && route.classification === 'keep')
+      .map((route) => route.path)
+  );
+}
+
+it('buildNav groups AI Team and Observability correctly', () => {
+  expect(nav.map(({ text, to }) => [text, to])).toEqual([
+    ['Overview', '/'],
+    ['Features', '/features'],
+    ['Sophia & QA', '/sophia-qa'],
+    ['AI Team', '/agents'],
+    ['Observability', '/observability'],
+  ]);
+  expect(nav[3]).not.toHaveProperty('children');
+
+  const observability = nav[4];
+  const children =
+    'children' in observability
+      ? observability.children.map(({ text, to }) => [text, to])
+      : undefined;
+  expect(children).toEqual([
+    ['Architecture', '/architecture'],
+    ['Anomalies', '/anomalies'],
+    ['Release Notes', '/release-notes'],
+    ['Logs', '/logs'],
+    ['Activity', '/activity'],
+    ['Metrics', '/metrics'],
+    ['Alerts', '/alerts'],
+    ['Schedules', '/schedules'],
+  ]);
+  expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
+
+  const customNav = buildNav('Agent Ops');
+  expect(customNav[3]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[4]).toEqual(observability);
+});
+
+it('AI Team hub exposes every agent and role feature at a live route', () => {
+  expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
+    ['code-analyst', 'Code Analyst', '/code-analyst'],
+    ['product-owner', 'Product Owner', '/product-owner/create'],
+    ['oracle', 'Oracle', '/oracle'],
+    ['ux-designer', 'UX Designer', '/screenshots'],
+    ['qa', 'Q&A', '/sophia-qa?section=qa'],
+    ['wiki', 'Wiki', '/wiki'],
+    ['blog-writer', 'Blog Writer', '/agents?tab=blog-writer'],
+    ['youtube-script', 'YouTube Script', '/agents?tab=youtube-script'],
+    ['marketing', 'Marketing', '/leads'],
+  ]);
+  expect(AGENT_ROUTES).toEqual({
+    ...Object.fromEntries(AGENT_TOOLS.map(({ id, to }) => [id, to])),
+    sophia: '/sophia-qa?section=sophia',
+  });
+  for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
+
+  const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
+  const reachable = [nav[3].to, ...toolPaths.map(stripQuery)];
+  for (const to of reachable) expect(liveRoutes).toContain(to);
+
+  const aiTeamPaths = keepPaths('AI Team');
+  expect(aiTeamPaths).toEqual(
+    new Set(['/agents', '/code-analyst', '/oracle', '/screenshots', '/sophia-qa', '/wiki'])
+  );
+  for (const to of aiTeamPaths) {
+    expect(reachable).toContain(to);
+    expect(ROUTE_REDIRECT_TABLE).not.toHaveProperty(to);
+  }
+});
+
+it('Observability hub exposes every ops and monitoring route', () => {
+  const childPaths = hubChildren.map(({ to }) => to);
+  expect(OBSERVABILITY_HUB.to).toBe('/observability');
+  const reachable = new Set([OBSERVABILITY_HUB.to, ...childPaths]);
+  expect(reachable).toEqual(keepPaths('Observability'));
+  for (const to of reachable) expect(liveRoutes).toContain(to);
+
+  const redirects = routes
+    .filter((route) => route.classification === 'redirect')
+    .filter((route) => route.navGroup === 'Observability');
+  expect(redirects.map(({ path, target }) => [path, target])).toEqual([
+    ['/services', '/architecture'],
+  ]);
+  for (const { target } of redirects) expect(childPaths).toContain(stripQuery(target));
+  expect(new Set(hubChildren.map(({ id }) => id)).size).toBe(hubChildren.length);
+  for (const { text, description } of hubChildren) {
+    expect(text.trim()).not.toBe('');
+    expect(description.trim()).not.toBe('');
+  }
+});
+
+it('all Epic 5 navigation routes are reachable', () => {
+  const groups = ['AI Team', 'Observability', 'Product Owner', 'Workspace', 'Overview'];
+  const epicRoutes = routes.filter(({ navGroup }) => groups.includes(navGroup));
+  const redirects = epicRoutes.filter((route) => route.classification === 'redirect');
+  expect(new Set(redirects.map(({ path }) => path))).toEqual(
+    new Set([
+      '/agents/org-chart',
+      '/blog-writer',
+      '/youtube-script',
+      '/workflow-steps',
+      '/ask',
+      '/qa',
+      '/services',
+      '/product-owner',
+    ])
+  );
+  expect(new Set(redirects.map(({ path }) => path))).toEqual(
+    new Set(ROUTE_REDIRECTS.map(({ from }) => from))
+  );
+  for (const { path, target } of redirects) {
+    expect(ROUTE_REDIRECT_TABLE[path], path).toBe(target);
+    expect(liveRoutes).toContain(stripQuery(target));
+  }
+  for (const { path, classification } of epicRoutes) {
+    if (classification === 'keep') expect(liveRoutes).toContain(path);
+  }
+
+  expect(keepPaths('Product Owner')).toEqual(
+    new Set([
+      '/product-owner/overview',
+      '/product-owner/create',
+      '/product-owner/backlog',
+      '/product-owner/readiness',
+      '/product-owner/coverage',
+      '/product-owner/focus',
+      '/product-owner/roadmap',
+      '/product-owner/traceability',
+    ])
+  );
+  expect(keepPaths('Workspace')).toEqual(
+    new Set([
+      '/leads',
+      '/leads/:leadId',
+      '/messages',
+      '/messages/:messageId',
+      '/notifications',
+      '/portfolio',
+    ])
+  );
+  expect(keepPaths('Overview')).toEqual(new Set(['/', '/features']));
+});
+
+it('sidebar groups do not link retired redirect sources', () => {
+  const targets = [
+    ...nav.flatMap((item) =>
+      'children' in item ? [item.to, ...item.children.map(({ to }) => to)] : [item.to]
+    ),
+    ...AGENT_TOOLS.map(({ to }) => to),
+    ...Object.values(AGENT_ROUTES),
+    ...hubChildren.map(({ to }) => to),
+  ];
+  for (const to of targets) {
+    if (to !== undefined) expect(ROUTE_REDIRECT_TABLE).not.toHaveProperty(stripQuery(to));
+  }
+});
