@@ -59,6 +59,7 @@ export function Button({
   'aria-label': ariaLabel,
   'aria-busy': ariaBusy,
   'aria-describedby': ariaDescribedBy,
+  'aria-pressed': ariaPressed,
   title,
 }: {
   children: React.ReactNode;
@@ -71,6 +72,7 @@ export function Button({
   'aria-label'?: string;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
+  'aria-pressed'?: boolean;
   title?: string;
 }) {
   const variants = {
@@ -87,6 +89,7 @@ export function Button({
       aria-label={ariaLabel}
       aria-busy={ariaBusy}
       aria-describedby={ariaDescribedBy}
+      aria-pressed={ariaPressed}
       title={title}
       className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${variants[variant]} ${sizes[size]} ${className}`}
     >
