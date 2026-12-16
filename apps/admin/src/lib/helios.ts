@@ -173,6 +173,7 @@ export interface BacklogItem {
   completed_at?: string | null;
   labels: string[];
   sort_order?: number | null;
+  deletable?: boolean;
   picked_by_agent?: AgentType | null;
   finished_by_agent?: AgentType | null;
 }

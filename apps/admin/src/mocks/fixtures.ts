@@ -36,6 +36,7 @@ export const backlog: BacklogItem[] = [
     description: 'Provide deterministic local data for stakeholder walkthroughs.',
     created_at: '2026-12-01T08:00:00Z',
     labels: ['admin', 'developer-experience'],
+    deletable: false,
   },
   {
     identifier: 'COM-102',
@@ -48,6 +49,7 @@ export const backlog: BacklogItem[] = [
     description: 'Show recent uptime and restart history for each service.',
     created_at: '2026-12-02T08:00:00Z',
     labels: ['observability'],
+    deletable: true,
   },
   {
     identifier: 'COM-103',
@@ -60,6 +62,7 @@ export const backlog: BacklogItem[] = [
     description: null,
     created_at: '2026-12-03T08:00:00Z',
     labels: ['operations', 'docs'],
+    deletable: false,
   },
   {
     identifier: 'COM-104',
@@ -72,6 +75,7 @@ export const backlog: BacklogItem[] = [
     description: 'Waiting for the staging provider to approve the new callback URL.',
     created_at: '2026-12-04T08:00:00Z',
     labels: ['security', 'integrations'],
+    deletable: false,
   },
   {
     identifier: 'COM-105',
@@ -84,6 +88,7 @@ export const backlog: BacklogItem[] = [
     description: 'Clarify the difference between unavailable market data and an empty account.',
     created_at: '2026-12-05T08:00:00Z',
     labels: ['frontend', 'portfolio'],
+    deletable: false,
   },
   {
     identifier: 'COM-106',
@@ -96,6 +101,7 @@ export const backlog: BacklogItem[] = [
     description: 'Confirm that low-priority notifications remain informational only.',
     created_at: '2026-12-06T08:00:00Z',
     labels: [],
+    deletable: true,
   },
   {
     identifier: 'COM-107',
@@ -107,6 +113,7 @@ export const backlog: BacklogItem[] = [
     url: 'https://linear.app/complete-automate/issue/COM-107',
     description: 'Use one normalized feed for merged changes across repositories.',
     labels: ['release-management'],
+    deletable: true,
   },
   {
     identifier: 'COM-108',
@@ -119,6 +126,7 @@ export const backlog: BacklogItem[] = [
     description: 'Capture follow-up work discovered during the platform review.',
     created_at: null,
     labels: ['architecture'],
+    deletable: false,
   },
 ];
 

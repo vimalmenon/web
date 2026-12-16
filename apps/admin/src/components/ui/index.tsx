@@ -57,6 +57,7 @@ export function Button({
   type = 'button',
   className = '',
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   title,
 }: {
   children: React.ReactNode;
@@ -67,6 +68,7 @@ export function Button({
   type?: 'button' | 'submit';
   className?: string;
   'aria-label'?: string;
+  'aria-describedby'?: string;
   title?: string;
 }) {
   const variants = {
@@ -81,6 +83,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       title={title}
       className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${variants[variant]} ${sizes[size]} ${className}`}
     >

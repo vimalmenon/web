@@ -53,9 +53,15 @@ const todoStory = (identifier: string): BacklogItem => ({
   description: '',
   url: '',
   labels: [],
+  deletable: true,
 });
 
-const story = (identifier: string, state: string, title: string): BacklogItem => ({
+const story = (
+  identifier: string,
+  state: string,
+  title: string,
+  deletable = false
+): BacklogItem => ({
   identifier,
   title,
   state,
@@ -65,6 +71,7 @@ const story = (identifier: string, state: string, title: string): BacklogItem =>
   description: '',
   url: '',
   labels: [],
+  deletable,
 });
 
 function makeCtx(
@@ -209,7 +216,7 @@ describe('BacklogPage delete flow', () => {
     expect(screen.getAllByRole('button', { name: /Delete/ }).length).toBeGreaterThan(0);
   });
 
-  it('keeps Delete available for completed stories without status actions', () => {
+  it('disables Delete with an explanation for completed stories without status actions', () => {
     ctx.current = makeCtx({
       backlog: [story('COM-1', 'Done', 'A completed story')],
       expandedId: 'COM-1',
@@ -218,7 +225,15 @@ describe('BacklogPage delete flow', () => {
 
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    const button = screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement;
+    expect(button).toBeTruthy();
+    expect(button.disabled).toBe(true);
+    const describedBy = button.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    const explanation = describedBy ? document.getElementById(describedBy) : null;
+    expect(explanation?.textContent).toMatch(/Done story cannot be retired/);
+    expect(explanation?.textContent).toMatch(/leaf stories with a parent/);
+    expect(button.getAttribute('title')).toBe(explanation?.textContent);
     expect(screen.queryByRole('button', { name: 'Mark done' })).toBeNull();
     expect(screen.queryByLabelText('Priority')).toBeNull();
   });
@@ -414,6 +429,74 @@ describe('BacklogPage filters', () => {
     expect(screen.getByText(/Blocked one/)).toBeTruthy();
     expect(screen.queryByText(/Todo one/)).toBeNull();
   });
+});
+
+describe('BacklogPage retire guard (COM-961)', () => {
+  it.each(['In Progress', 'Blocked', 'Done', 'Canceled', 'Archived'])(
+    'disables Delete with an accessible explanation for %s stories',
+    (state) => {
+      ctx.current = makeCtx({
+        backlog: [{ ...story('COM-X', state, `${state} story`), deletable: false }],
+        expandedId: 'COM-X',
+        backlogFilter: 'all',
+      });
+
+      renderPage();
+
+      const button = screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+      const describedBy = button.getAttribute('aria-describedby');
+      expect(describedBy).toBeTruthy();
+      const explanation = describedBy ? document.getElementById(describedBy) : null;
+      expect(explanation?.textContent).toMatch(new RegExp(`${state} story cannot be retired`));
+      expect(explanation?.textContent).toMatch(
+        /Only Backlog, Todo, or Ready leaf stories with a parent can be retired/
+      );
+      expect(button.getAttribute('title')).toBe(explanation?.textContent);
+    }
+  );
+
+  it('disables Delete for a parentless or non-leaf story reported by the API', () => {
+    vi.mocked(deleteStory).mockClear();
+    ctx.current = makeCtx({
+      backlog: [{ ...story('COM-X', 'Todo', 'Leaf only story'), deletable: false }],
+      expandedId: 'COM-X',
+      backlogFilter: 'todo',
+    });
+
+    renderPage();
+    const button = screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement;
+
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText(/cannot be retired/)).toBeTruthy();
+    expect(screen.getByText(/leaf stories with a parent/)).toBeTruthy();
+    fireEvent.click(button);
+    expect(vi.mocked(deleteStory)).not.toHaveBeenCalled();
+  });
+
+  it.each(['Backlog', 'Todo', 'Ready'])(
+    'keeps Delete enabled for a deletable %s leaf story with a parent',
+    (state) => {
+      ctx.current = makeCtx({
+        backlog: [
+          {
+            ...story('COM-D', state, 'Retirable story'),
+            parent: 'COM-100',
+            deletable: true,
+          },
+        ],
+        expandedId: 'COM-D',
+        backlogFilter: 'all',
+      });
+
+      renderPage();
+
+      const button = screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement;
+      expect(button.disabled).toBe(false);
+      expect(button.getAttribute('aria-describedby')).toBeNull();
+      expect(document.getElementById('retire-help-COM-D')).toBeNull();
+    }
+  );
 });
 
 describe('BacklogPage pagination', () => {
@@ -1052,7 +1135,9 @@ describe('BacklogPage state-gating (COM-868)', () => {
     renderPage();
 
     expect(screen.queryByRole('button', { name: /Pick this now/i })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    const button = screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement;
+    expect(button).toBeTruthy();
+    expect(button.disabled).toBe(true);
   });
 
   it('Mark todo shows the retiring in-flight label and calls Todo', async () => {
