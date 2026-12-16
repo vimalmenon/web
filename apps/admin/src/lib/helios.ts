@@ -157,6 +157,8 @@ export async function getThreads(query?: string): Promise<Thread[]> {
   return ((await resp.json()) as { threads: Thread[] }).threads;
 }
 
+export type AgentType = 'homelab' | 'macbook' | 'other';
+
 export interface BacklogItem {
   identifier: string;
   title: string;
@@ -171,6 +173,8 @@ export interface BacklogItem {
   completed_at?: string | null;
   labels: string[];
   sort_order?: number | null;
+  picked_by_agent?: AgentType | null;
+  finished_by_agent?: AgentType | null;
 }
 
 export interface NextSuggestion {
@@ -178,6 +182,7 @@ export interface NextSuggestion {
   title: string;
   priority: number | null;
   epic: string | null;
+  agent?: AgentType | null;
 }
 
 /** Read the Linear COM backlog via Sophia's /po/backlog (admin-gated). */

@@ -1,9 +1,11 @@
 import {
+  AGENT_TONE,
   PRIORITY_TONE,
   priorityLabel,
   SECTION_LABEL_TONE,
   STATE_TONE,
   STORY_LABELS,
+  type AgentType,
 } from '../../lib/po';
 import { computeDurations } from '../../lib/formatDuration';
 import { Badge } from './index';
@@ -32,6 +34,7 @@ export function StoryRow({
   completedAt,
   left,
   right,
+  agent,
 }: {
   identifier: string;
   title: string;
@@ -46,6 +49,7 @@ export function StoryRow({
   completedAt?: string | null;
   left?: React.ReactNode;
   right?: React.ReactNode;
+  agent?: AgentType | null;
 }) {
   const apolloReview = extractApolloReview(description);
   const durations = computeDurations(createdAt, startedAt, completedAt);
@@ -70,6 +74,11 @@ export function StoryRow({
           )}
           {priority !== null && priority !== undefined && (
             <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>{priorityLabel(priority)}</Badge>
+          )}
+          {agent && (
+            <Badge tone={AGENT_TONE[agent] ?? 'neutral'} className="text-sm">
+              {agent}
+            </Badge>
           )}
           {labels
             .filter((label) => STORY_LABELS.has(label))

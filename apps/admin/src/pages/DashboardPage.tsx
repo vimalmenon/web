@@ -14,6 +14,7 @@ import {
   ListTodo,
   Lock,
   Mail,
+  Sparkles,
   MemoryStick,
   Monitor,
   MousePointerClick,
@@ -41,8 +42,15 @@ import {
   type KpiItem,
 } from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
-import { apiHeaders, freshness, generateDigest, getBacklog, getLatestDigest } from '../lib/helios';
-import type { BacklogItem, Digest, SelfHealthMetric } from '../lib/helios';
+import {
+  apiHeaders,
+  freshness,
+  generateDigest,
+  getBacklog,
+  getLatestDigest,
+  suggestNext,
+} from '../lib/helios';
+import type { BacklogItem, Digest, NextSuggestion, SelfHealthMetric } from '../lib/helios';
 
 interface AppLink {
   name: string;
@@ -552,6 +560,70 @@ function SelfHealthBar() {
   );
 }
 
+function NextStoriesCard() {
+  const [stories, setStories] = useState<NextSuggestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const result = await suggestNext();
+      setStories(result.backlog.slice(0, 5));
+      setError(false);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  return (
+    <section>
+      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
+        <Sparkles aria-hidden className="h-4 w-4" />
+        Next Stories
+      </h3>
+
+      {error ? (
+        <ErrorNote onRetry={() => void load()}>Could not load next stories.</ErrorNote>
+      ) : loading ? (
+        <Skeleton rows={3} />
+      ) : stories.length === 0 ? (
+        <EmptyNote>No upcoming stories in the backlog.</EmptyNote>
+      ) : (
+        <Card>
+          <ul className="space-y-2">
+            {stories.map((item) => (
+              <li key={item.identifier}>
+                <StoryRow
+                  identifier={item.identifier}
+                  title={item.title}
+                  priority={item.priority}
+                  epic={item.epic}
+                  agent={item.agent}
+                />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex justify-end">
+            <a
+              href="/backlog"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
+            >
+              View backlog
+            </a>
+          </div>
+        </Card>
+      )}
+    </section>
+  );
+}
+
 function ActiveWorkCard() {
   const [stories, setStories] = useState<BacklogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -607,6 +679,7 @@ function ActiveWorkCard() {
                   state={item.state}
                   priority={item.priority}
                   epic={item.parent}
+                  agent={item.finished_by_agent ?? item.picked_by_agent}
                   right={
                     item.url ? (
                       <a
@@ -650,7 +723,10 @@ export function DashboardPage() {
         <SelfHealthBar />
         <DailyDigestCard />
       </div>
-      <ActiveWorkCard />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ActiveWorkCard />
+        <NextStoriesCard />
+      </div>
       <NodeInfoBar />
 
       <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
