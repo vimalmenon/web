@@ -5,8 +5,11 @@ import {
   createStory,
   createStoryFromInput,
   deleteScreenshot,
+  getDesignReviewHistory,
   getScreenshotImage,
+  listDesignReviews,
   listScreenshots,
+  runDesignerReview,
   suggestScreenshot,
 } from '../lib/helios';
 import ScreenshotsPage from './ScreenshotsPage';
@@ -16,8 +19,11 @@ vi.mock('../lib/helios', () => ({
   createStory: vi.fn(),
   createStoryFromInput: vi.fn(),
   deleteScreenshot: vi.fn(),
+  getDesignReviewHistory: vi.fn(),
   getScreenshotImage: vi.fn(),
+  listDesignReviews: vi.fn(),
   listScreenshots: vi.fn(),
+  runDesignerReview: vi.fn(),
   suggestScreenshot: vi.fn(),
 }));
 
@@ -58,6 +64,17 @@ beforeEach(() => {
   vi.mocked(listScreenshots).mockResolvedValue([screenshot]);
   vi.mocked(getScreenshotImage).mockResolvedValue('blob:fake-image');
   vi.mocked(deleteScreenshot).mockResolvedValue();
+  vi.mocked(listDesignReviews).mockResolvedValue([]);
+  vi.mocked(getDesignReviewHistory).mockResolvedValue([]);
+  vi.mocked(runDesignerReview).mockResolvedValue({
+    reviewed: 0,
+    created: 0,
+    updated: 0,
+    skipped: 0,
+    failed: 0,
+    results: [],
+    errors: [],
+  });
 });
 
 afterEach(() => {
@@ -70,6 +87,17 @@ describe('ScreenshotsPage', () => {
     render(<ScreenshotsPage />);
 
     expect(await screen.findByText('Login')).toBeTruthy();
+  });
+
+  it('renders the Designer agent and design wiki section', async () => {
+    render(<ScreenshotsPage />);
+
+    expect(await screen.findByRole('heading', { name: 'Designer agent' })).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No design reviews yet. Run the Designer agent to review the screenshot library.'
+      )
+    ).toBeTruthy();
   });
 
   it('views a screenshot in the modal', async () => {

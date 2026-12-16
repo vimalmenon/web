@@ -12,6 +12,7 @@ const ROUTES = [
   { name: "focus", path: "/product-owner/focus" },
   { name: "roadmap", path: "/product-owner/roadmap" },
   { name: "traceability", path: "/product-owner/traceability" },
+  { name: "screenshots", path: "/screenshots" },
   { name: "portfolio", path: "/portfolio" },
   { name: "lead-detail", path: "/leads/lead-1" },
 ];

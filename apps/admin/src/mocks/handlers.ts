@@ -51,5 +51,25 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/screenshots`, () =>
     HttpResponse.json({ items: fixtures.screenshots })
   ),
+  http.get(`${API_BASE}/design-reviews`, () =>
+    HttpResponse.json({ items: fixtures.designReviews })
+  ),
+  http.get(`${API_BASE}/design-reviews/:id/history`, ({ params }) => {
+    const review = fixtures.designReviews.find((r) => r.id === params.id);
+    return review
+      ? HttpResponse.json({ id: review.id, versions: review.versions })
+      : HttpResponse.json({ error: 'not found' }, { status: 404 });
+  }),
+  http.post(`${API_BASE}/designer/review`, () =>
+    HttpResponse.json({
+      reviewed: 1,
+      created: 0,
+      updated: 1,
+      skipped: 1,
+      failed: 0,
+      results: [],
+      errors: [],
+    })
+  ),
   http.get(`${API_BASE}/portfolio`, () => HttpResponse.json(fixtures.portfolio)),
 ];

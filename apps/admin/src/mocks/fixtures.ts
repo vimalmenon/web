@@ -6,6 +6,7 @@ import type {
   CodeAnalysis,
   CodeSuggestion,
   Digest,
+  DesignReview,
   HealthProbes,
   NotificationRecord,
   Readiness,
@@ -701,6 +702,39 @@ export const screenshots: ScreenshotRecord[] = [
     viewport: '1280x800',
     scope: 'admin',
     created_at: '2026-12-10T08:00:00Z',
+  },
+];
+
+export const designReviews: DesignReview[] = [
+  {
+    id: 'review-1',
+    title: 'Design review: Admin dashboard',
+    target: 'screenshot:screenshot-1',
+    status: 'proposed',
+    decision: 'Apply 2 UI/UX improvements',
+    rationale:
+      'Suggestions:\n[high] Use Badge — Replace ad-hoc status pills with the shared Badge component.\nComponent: Badge · Standard: design-standards\nWarnings:\nReview is based on the latest captured admin dashboard screenshot.',
+    author: 'Designer',
+    version: 2,
+    versions: [
+      {
+        version: 1,
+        decision: 'Apply 1 UI/UX improvement',
+        rationale: 'Initial review rationale.',
+        author: 'Designer',
+        created_at: '2026-12-11T08:00:00Z',
+      },
+      {
+        version: 2,
+        decision: 'Apply 2 UI/UX improvements',
+        rationale:
+          'Suggestions:\n[high] Use Badge — Replace ad-hoc status pills with the shared Badge component.\nComponent: Badge · Standard: design-standards\nWarnings:\nReview is based on the latest captured admin dashboard screenshot.',
+        author: 'Designer',
+        created_at: '2026-12-12T08:00:00Z',
+      },
+    ],
+    created_at: '2026-12-11T08:00:00Z',
+    updated_at: '2026-12-12T08:00:00Z',
   },
 ];
 
