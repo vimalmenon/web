@@ -11,7 +11,7 @@
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["helios.getBacklog", "helios.suggestNext"],
+      "sharedDataSources": ["helios.suggestNext"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
