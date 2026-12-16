@@ -34,6 +34,7 @@ import {
   ClearableInput,
   EmptyNote,
   ErrorNote,
+  Input,
   PageHeader,
   Select,
   Skeleton,
@@ -411,12 +412,12 @@ function ContentCard({
       {item.phase === 'outline' && (
         <div className="mt-3">
           <label className="text-xs font-semibold uppercase tracking-wide text-muted">Length</label>
-          <input
+          <Input
             type="text"
             value={length}
             onChange={(e) => setLength(e.target.value)}
             placeholder={defaultLength}
-            className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+            className="mt-1 w-full"
           />
           <p className="mt-1 text-xs text-muted">
             Set the target length before advancing to draft (leave empty for the default).

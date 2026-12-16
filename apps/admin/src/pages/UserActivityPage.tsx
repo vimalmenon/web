@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Select } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  Input,
+  PageHeader,
+  Select,
+} from '../components/ui';
 import { queryActivity } from '../lib/helios';
 import type { UserActivityEvent } from '../lib/helios';
 
@@ -82,11 +91,11 @@ export default function UserActivityPage() {
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted sm:min-w-40">
           User
-          <input
+          <Input
             aria-label="User"
             value={user}
             onChange={(e) => setUser(e.target.value)}
-            className="min-h-11 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="w-full"
           />
         </label>
 
@@ -103,11 +112,11 @@ export default function UserActivityPage() {
 
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted sm:min-w-40">
           Page
-          <input
+          <Input
             aria-label="Page"
             value={page}
             onChange={(e) => setPage(e.target.value)}
-            className="min-h-11 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="w-full"
           />
         </label>
 

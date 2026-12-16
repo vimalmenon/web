@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Button, Card, EmptyNote, ErrorNote, Select, Skeleton, Textarea } from './ui';
+import { Badge, Button, Card, EmptyNote, ErrorNote, Input, Select, Skeleton, Textarea } from './ui';
 import {
   getOracleParameterVersions,
   getOracleParameters,
@@ -177,12 +177,12 @@ export default function OracleParametersSection() {
                       className="mt-1"
                     />
                   ) : (
-                    <input
+                    <Input
                       type="text"
                       value={draftValue}
                       onChange={(event) => setDraftValue(event.target.value)}
                       aria-label={`Edit ${parameter.key}`}
-                      className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                      className="mt-1 w-full"
                     />
                   )
                 ) : (

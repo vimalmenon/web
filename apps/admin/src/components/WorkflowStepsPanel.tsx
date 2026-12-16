@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 
-import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
+import { Badge, Button, Card, EmptyNote, ErrorNote, Input, Skeleton } from './ui';
 import {
   createWorkflowStep,
   deleteWorkflowStep,
@@ -9,9 +9,6 @@ import {
   updateWorkflowStep,
   type WorkflowStep,
 } from '../lib/workflowSteps';
-
-const inputClass =
-  'w-full rounded-card border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
 
 export default function WorkflowStepsPanel() {
   const [steps, setSteps] = useState<WorkflowStep[] | null>(null);
@@ -136,44 +133,44 @@ export default function WorkflowStepsPanel() {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
                 <span className="mb-1 block font-medium">Name</span>
-                <input
+                <Input
                   required
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   placeholder="Step name"
-                  className={inputClass}
+                  className="w-full"
                 />
               </label>
 
               <label className="block text-sm">
                 <span className="mb-1 block font-medium">Purpose</span>
-                <input
+                <Input
                   value={purpose}
                   onChange={(event) => setPurpose(event.target.value)}
                   placeholder="What this step does"
-                  className={inputClass}
+                  className="w-full"
                 />
               </label>
 
               <label className="block text-sm">
                 <span className="mb-1 block font-medium">Outputs</span>
-                <input
+                <Input
                   value={outputs}
                   onChange={(event) => setOutputs(event.target.value)}
                   placeholder="Comma-separated outputs"
-                  className={inputClass}
+                  className="w-full"
                 />
               </label>
 
               <label className="block text-sm">
                 <span className="mb-1 block font-medium">Order</span>
-                <input
+                <Input
                   required
                   type="number"
                   step="1"
                   value={order}
                   onChange={(event) => setOrder(event.target.value)}
-                  className={inputClass}
+                  className="w-full"
                 />
               </label>
             </div>

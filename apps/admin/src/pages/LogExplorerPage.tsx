@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EmptyNote, ErrorNote, Skeleton } from '../components/ui';
+import { EmptyNote, ErrorNote, Input, Skeleton } from '../components/ui';
 import { askSophiaLogs, queryLogs } from '../lib/helios';
 import type { LogEntry } from '../lib/helios';
 
@@ -106,14 +106,14 @@ export default function LogExplorerPage() {
 
         <label className="flex flex-col gap-1 text-xs text-muted">
           Search
-          <input
+          <Input
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void runSearch();
             }}
             placeholder="error, timeout, checkout…"
-            className="w-64 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="w-64"
           />
         </label>
 

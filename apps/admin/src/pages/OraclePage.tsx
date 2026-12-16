@@ -17,6 +17,7 @@ import {
   ClearableInput,
   EmptyNote,
   ErrorNote,
+  Input,
   PageHeader,
   Skeleton,
   Tabs,
@@ -900,13 +901,13 @@ export default function OraclePage() {
                     className="px-3 py-2"
                     disabled={savingGuideline}
                   />
-                  <input
+                  <Input
                     type="number"
                     value={priority}
                     onChange={(event) => setPriority(event.target.value)}
                     placeholder="Priority"
                     aria-label="Guideline priority"
-                    className={inputClass}
+                    className="w-full"
                   />
                 </div>
                 <Button

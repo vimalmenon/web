@@ -12,7 +12,7 @@ import {
   runAction,
 } from '../lib/helios';
 import type { ActionLogEntry, ConversationSummary, SophiaAction, Thread } from '../lib/helios';
-import { ErrorNote, Tabs } from '../components/ui';
+import { ErrorNote, Input, Tabs } from '../components/ui';
 
 interface Source {
   id: string;
@@ -343,14 +343,14 @@ export default function AskPage() {
           History
         </h3>
         <div className="mt-3 flex gap-2">
-          <input
+          <Input
             value={historySearch}
             onChange={(e) => setHistorySearch(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void loadThreads(historySearch);
             }}
             placeholder="Search past questions…"
-            className="flex-1 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+            className="min-w-0 flex-1"
           />
           <button
             type="button"

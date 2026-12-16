@@ -1,8 +1,21 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClearableInput, Select } from './index';
+import { ClearableInput, Input, Select } from './index';
 
 afterEach(cleanup);
+
+describe('Input', () => {
+  it('forwards native input props and events', () => {
+    const onChange = vi.fn();
+    render(<Input type="number" value="5" min={1} onChange={onChange} aria-label="Priority" />);
+
+    const input = screen.getByLabelText('Priority') as HTMLInputElement;
+    expect(input.type).toBe('number');
+    expect(input.value).toBe('5');
+    fireEvent.change(input, { target: { value: '6' } });
+    expect(onChange).toHaveBeenCalled();
+  });
+});
 
 describe('ClearableInput', () => {
   it('renders the value and clear button', () => {

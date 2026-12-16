@@ -5,7 +5,7 @@ import {
   updateAlertRouting,
   type AlertRoutingTier,
 } from '../lib/helios';
-import { Badge, Button, Card, ErrorNote, Skeleton } from './ui';
+import { Badge, Button, Card, ErrorNote, Input, Skeleton } from './ui';
 
 const TIER_ORDER: AlertRoutingTier['tier'][] = ['critical', 'warning', 'info'];
 
@@ -137,7 +137,7 @@ export default function AlertRoutingSettings() {
                 <div className="flex flex-wrap gap-4">
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="text-muted">Ack SLA (minutes)</span>
-                    <input
+                    <Input
                       type="number"
                       min={0}
                       value={current.ack_minutes}
@@ -145,7 +145,6 @@ export default function AlertRoutingSettings() {
                         setField(tier, 'ack_minutes', Number(event.target.value))
                       }
                       aria-label={`${tier} ack minutes`}
-                      className="rounded border border-border bg-surface px-2 py-1.5 text-foreground focus:border-primary focus:outline-none"
                     />
                   </label>
 

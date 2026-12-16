@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Button, ErrorNote } from '../components/ui';
+import { Badge, Button, ErrorNote, Input } from '../components/ui';
 import { updateAllocations, type ScopeAllocations } from '../lib/oracle';
 
 interface ScopeAllocationEditorProps {
@@ -78,7 +78,7 @@ export default function ScopeAllocationEditor({
           <label key={key} className="min-w-0 text-sm font-medium">
             <span className="break-words">{label}</span>
             {isAdmin ? (
-              <input
+              <Input
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -89,7 +89,7 @@ export default function ScopeAllocationEditor({
                   setValues((current) => ({ ...current, [key]: event.target.value }));
                   setSaved(false);
                 }}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                className="mt-1 w-full"
               />
             ) : (
               <span className="mt-1 block break-words text-sm text-muted">
