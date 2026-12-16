@@ -34,3 +34,17 @@ conflict with the mock worker in development.
 [UI state spec checklist](docs/ui-state-spec-checklist.md) covers empty,
 loading, and error capture and parent-story fold-in for COM-228..COM-234 across
 Health, Logs, and Metrics.
+
+## UI component reuse
+
+Every new-UI story and admin UI PR must follow the
+[UI component reuse checklist](docs/ui-component-reuse-checklist.md). Check the
+[shared `ui/*` barrel](src/components/ui/index.tsx) before proposing a new
+component, prefer extending an existing one, and document why reuse is infeasible
+in both the story and PR when a new component is needed.
+
+The checklist lists the governed stories for traceability, backlog grooming,
+product dashboards, epic progress, dependency mapping, and self-health. CI checks
+PRs touching admin `.tsx` files (excluding tests/specs) with
+[`scripts/ui-reuse-check.mjs`](../../scripts/ui-reuse-check.mjs); the
+[PR template](../../.github/PULL_REQUEST_TEMPLATE.md) supplies the required section.
