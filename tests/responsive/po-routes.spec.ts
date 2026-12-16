@@ -64,3 +64,31 @@ test("product-owner overview capture panel has no overflow and an accessible cre
   expect(target?.width).toBeGreaterThanOrEqual(44);
   expect(target?.height).toBeGreaterThanOrEqual(44);
 });
+
+test("product owner navigation matches the tool tabs", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/product-owner/create");
+    const navigation = page.getByRole("navigation", { name: "Product owner pages" });
+    const tools = page.getByRole("tablist", { name: "Product owner tools" });
+    const activeLink = navigation.getByRole("link", { name: "Create Story" });
+    const activeTab = tools.getByRole("tab", { name: "Next story" });
+
+    await expect(activeLink).toHaveAttribute("aria-current", "page");
+    const styles = async (locator: typeof navigation) =>
+      locator.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          background: style.backgroundColor,
+          border: style.borderWidth,
+          color: style.color,
+          minHeight: style.minHeight,
+          padding: style.padding,
+        };
+      });
+
+    expect(await styles(navigation)).toEqual(await styles(tools));
+    expect(await styles(activeLink)).toEqual(await styles(activeTab));
+    await expectNoHorizontalScroll(page, `product owner tabs at ${width}px`);
+  }
+});
