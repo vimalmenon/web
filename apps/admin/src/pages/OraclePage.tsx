@@ -30,6 +30,7 @@ import ScopeActivationApproval from '../components/ScopeActivationApproval';
 import ScopeProfileEditor from '../components/ScopeProfileEditor';
 import ScopeSandbox from '../components/ScopeSandbox';
 import ScopeChangeFeed from '../components/ScopeChangeFeed';
+import ScopeChangeRequestsPanel from '../components/ScopeChangeRequestsPanel';
 import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
@@ -1283,6 +1284,7 @@ export default function OraclePage() {
             <OracleScopeEditor />
             <OracleParametersSection />
             <ScopeSandbox />
+            <ScopeChangeRequestsPanel />
             <div id="scope-audit-log" className="scroll-mt-4">
               <ScopeChangeFeed />
             </div>

@@ -1,5 +1,7 @@
 import { API_BASE, apiHeaders } from './helios';
 
+export { API_BASE } from './helios';
+
 /** One field-level schema violation returned by the scope profile API (COM-949). */
 export interface ScopeProfileFieldError {
   field: string;
@@ -573,6 +575,129 @@ export async function getScopeAuditEvents(limit = 50): Promise<ScopeAuditEvent[]
   if (!resp.ok) throw new Error(`Failed to load scope audit events: ${resp.status}`);
   const data = (await resp.json()) as { items: ScopeAuditEvent[] };
   return data.items;
+}
+
+export type ScopeChangeStatus =
+  'Draft' | 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Withdrawn';
+
+export interface ScopeChangeRequestRecord {
+  id: string;
+  status: ScopeChangeStatus | string;
+  requested_by: string;
+  requested_at: string | null;
+  note: string;
+  base_version: number;
+  proposed_scope_text: string;
+  proposed_in_scope: string[];
+  proposed_out_of_scope: string[];
+  reviewer: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  applied_version: number | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ScopeDecisionRecord {
+  id: string;
+  request_id: string;
+  reviewer: string;
+  timestamp: string;
+  decision: string;
+  rationale: string;
+  from_status?: string;
+  to_status?: string;
+}
+
+export interface ScopeChangeTransitionResponse {
+  request: ScopeChangeRequestRecord;
+  decision: ScopeDecisionRecord | null;
+  applied: boolean;
+  error: string | null;
+}
+
+export class ScopeTransitionError extends Error {
+  status: number;
+  allowedTransitions: string[];
+
+  constructor(message: string, status: number, allowedTransitions: string[] = []) {
+    super(message);
+    this.name = 'ScopeTransitionError';
+    this.status = status;
+    this.allowedTransitions = allowedTransitions;
+  }
+}
+
+export async function listScopeChangeRequests(): Promise<ScopeChangeRequestRecord[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/change-requests`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Scope change requests fetch failed: ${resp.status}`);
+  const data = (await resp.json()) as { items?: ScopeChangeRequestRecord[] };
+  return data.items ?? [];
+}
+
+export async function getScopeChangeRequest(id: string): Promise<ScopeChangeRequestRecord> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/${encodeURIComponent(id)}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Scope change request fetch failed: ${resp.status}`);
+  return (await resp.json()) as ScopeChangeRequestRecord;
+}
+
+export async function getScopeChangeDecisions(id: string): Promise<ScopeDecisionRecord[]> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/${encodeURIComponent(id)}/decisions`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Scope change decisions fetch failed: ${resp.status}`);
+  const data = (await resp.json()) as { items?: ScopeDecisionRecord[] };
+  return data.items ?? [];
+}
+
+export async function transitionScopeChangeRequest(
+  id: string,
+  input: { to_status: string; reviewer?: string; rationale?: string }
+): Promise<ScopeChangeTransitionResponse> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/${encodeURIComponent(id)}/transition`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+      body: JSON.stringify(input),
+    }
+  );
+  if (!resp.ok) {
+    let detail: unknown;
+    try {
+      detail = (await resp.json()).detail;
+    } catch {
+      detail = null;
+    }
+    const objectDetail =
+      detail && typeof detail === 'object' ? (detail as Record<string, unknown>) : null;
+    const allowedTransitions =
+      objectDetail && Array.isArray(objectDetail.allowed_transitions)
+        ? objectDetail.allowed_transitions.filter(
+            (value): value is string => typeof value === 'string'
+          )
+        : [];
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : objectDetail && typeof objectDetail.message === 'string'
+          ? objectDetail.message
+          : `Scope change transition failed: ${resp.status}`;
+    throw new ScopeTransitionError(message, resp.status, allowedTransitions);
+  }
+  const data = (await resp.json()) as Partial<ScopeChangeTransitionResponse>;
+  return {
+    request: data.request as ScopeChangeRequestRecord,
+    decision: data.decision ?? null,
+    applied: data.applied !== false,
+    error: data.error ?? null,
+  };
 }
 
 export interface ScopeProfile {
