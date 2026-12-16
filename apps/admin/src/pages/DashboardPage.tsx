@@ -22,6 +22,7 @@ import {
   Newspaper,
   PlayCircle,
   Presentation,
+  RefreshCw,
   Router,
   Server,
   Shield,
@@ -31,6 +32,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Badge,
   Card,
+  Button,
   ClearableInput,
   EmptyNote,
   ErrorNote,
@@ -42,6 +44,7 @@ import {
   type KpiItem,
 } from '../components/ui';
 import { useSelfHealth } from '../hooks/useSelfHealth';
+import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
 import {
   apiHeaders,
   freshness,
@@ -50,7 +53,7 @@ import {
   getLatestDigest,
   suggestNext,
 } from '../lib/helios';
-import type { BacklogItem, Digest, NextSuggestion, SelfHealthMetric } from '../lib/helios';
+import type { Digest, SelfHealthMetric } from '../lib/helios';
 
 interface AppLink {
   name: string;
@@ -561,142 +564,177 @@ function SelfHealthBar() {
 }
 
 function NextStoriesCard() {
-  const [stories, setStories] = useState<NextSuggestion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      const result = await suggestNext();
-      setStories(result.backlog.slice(0, 5));
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void load();
-  }, []);
+  const { data, loading, refreshing, error, refresh } = useAutoRefresh(
+    async () => (await suggestNext()).backlog.slice(0, 5),
+    { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
+  );
+  const stories = data ?? [];
 
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
-        <Sparkles aria-hidden className="h-4 w-4" />
-        Next Stories
-      </h3>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex min-w-0 items-center gap-2 break-words text-base font-semibold text-primary">
+          <Sparkles aria-hidden className="h-4 w-4 shrink-0" />
+          Next Stories
+        </h3>
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-h-11 min-w-11 shrink-0"
+          aria-label="Refresh Next Stories"
+          title="Refresh Next Stories"
+          onClick={() => void refresh()}
+          disabled={refreshing}
+          aria-busy={refreshing}
+        >
+          <RefreshCw
+            aria-hidden
+            className={refreshing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'}
+          />
+          <span>Refresh</span>
+        </Button>
+      </div>
 
-      {error ? (
-        <ErrorNote onRetry={() => void load()}>Could not load next stories.</ErrorNote>
-      ) : loading ? (
+      {loading && data === null ? (
         <Skeleton rows={3} />
+      ) : error && data === null ? (
+        <ErrorNote onRetry={() => void refresh()}>Could not load next stories.</ErrorNote>
       ) : stories.length === 0 ? (
-        <EmptyNote>No upcoming stories in the backlog.</EmptyNote>
+        <>
+          {error && data !== null && (
+            <p role="status" className="mb-2 text-sm text-muted">
+              Could not refresh — showing last known data.
+            </p>
+          )}
+          <EmptyNote>No upcoming stories in the backlog.</EmptyNote>
+        </>
       ) : (
-        <Card>
-          <ul className="space-y-2">
-            {stories.map((item) => (
-              <li key={item.identifier}>
-                <StoryRow
-                  identifier={item.identifier}
-                  title={item.title}
-                  priority={item.priority}
-                  epic={item.epic}
-                  agent={item.agent}
-                />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex justify-end">
-            <a
-              href="/backlog"
-              className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
-            >
-              View backlog
-            </a>
-          </div>
-        </Card>
+        <>
+          {error && data !== null && (
+            <p role="status" className="mb-2 text-sm text-muted">
+              Could not refresh — showing last known data.
+            </p>
+          )}
+          <Card>
+            <ul className="space-y-2">
+              {stories.map((item) => (
+                <li key={item.identifier}>
+                  <StoryRow
+                    identifier={item.identifier}
+                    title={item.title}
+                    priority={item.priority}
+                    epic={item.epic}
+                    agent={item.agent}
+                  />
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex justify-end">
+              <a
+                href="/backlog"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
+              >
+                View backlog
+              </a>
+            </div>
+          </Card>
+        </>
       )}
     </section>
   );
 }
 
 function ActiveWorkCard() {
-  const [stories, setStories] = useState<BacklogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  const load = async () => {
-    setLoading(true);
-    try {
+  const { data, loading, refreshing, error, refresh } = useAutoRefresh(
+    async () => {
       const backlog = await getBacklog();
-      setStories(
-        backlog
-          .filter((item) => item.state === 'In Progress')
-          .sort(
-            (a, b) =>
-              (a.priority === null || a.priority === 0 ? 5 : a.priority) -
-                (b.priority === null || b.priority === 0 ? 5 : b.priority) ||
-              a.identifier.localeCompare(b.identifier)
-          )
-      );
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void load();
-  }, []);
+      return backlog
+        .filter((item) => item.state === 'In Progress')
+        .sort(
+          (a, b) =>
+            (a.priority === null || a.priority === 0 ? 5 : a.priority) -
+              (b.priority === null || b.priority === 0 ? 5 : b.priority) ||
+            a.identifier.localeCompare(b.identifier)
+        );
+    },
+    { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
+  );
+  const stories = data ?? [];
 
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
-        <ListTodo aria-hidden className="h-4 w-4" />
-        Active Work
-      </h3>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex min-w-0 items-center gap-2 break-words text-base font-semibold text-primary">
+          <ListTodo aria-hidden className="h-4 w-4 shrink-0" />
+          Active Work
+        </h3>
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-h-11 min-w-11 shrink-0"
+          aria-label="Refresh Active Work"
+          title="Refresh Active Work"
+          onClick={() => void refresh()}
+          disabled={refreshing}
+          aria-busy={refreshing}
+        >
+          <RefreshCw
+            aria-hidden
+            className={refreshing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'}
+          />
+          <span>Refresh</span>
+        </Button>
+      </div>
 
-      {error ? (
-        <ErrorNote onRetry={() => void load()}>Could not load active work.</ErrorNote>
-      ) : loading ? (
+      {loading && data === null ? (
         <Skeleton rows={3} />
+      ) : error && data === null ? (
+        <ErrorNote onRetry={() => void refresh()}>Could not load active work.</ErrorNote>
       ) : stories.length === 0 ? (
-        <EmptyNote>Nothing in progress right now.</EmptyNote>
+        <>
+          {error && data !== null && (
+            <p role="status" className="mb-2 text-sm text-muted">
+              Could not refresh — showing last known data.
+            </p>
+          )}
+          <EmptyNote>Nothing in progress right now.</EmptyNote>
+        </>
       ) : (
-        <Card>
-          <ul className="space-y-2">
-            {stories.map((item) => (
-              <li key={item.identifier}>
-                <StoryRow
-                  identifier={item.identifier}
-                  title={item.title}
-                  state={item.state}
-                  priority={item.priority}
-                  epic={item.parent}
-                  agent={item.finished_by_agent ?? item.picked_by_agent}
-                  right={
-                    item.url ? (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-full bg-primary/10 px-2 py-1 text-center text-[11px] font-medium text-primary hover:bg-primary/15"
-                      >
-                        Open
-                      </a>
-                    ) : undefined
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <>
+          {error && data !== null && (
+            <p role="status" className="mb-2 text-sm text-muted">
+              Could not refresh — showing last known data.
+            </p>
+          )}
+          <Card>
+            <ul className="space-y-2">
+              {stories.map((item) => (
+                <li key={item.identifier}>
+                  <StoryRow
+                    identifier={item.identifier}
+                    title={item.title}
+                    state={item.state}
+                    priority={item.priority}
+                    epic={item.parent}
+                    agent={item.finished_by_agent ?? item.picked_by_agent}
+                    right={
+                      item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full bg-primary/10 px-2 py-1 text-center text-[11px] font-medium text-primary hover:bg-primary/15"
+                        >
+                          Open
+                        </a>
+                      ) : undefined
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
       )}
     </section>
   );

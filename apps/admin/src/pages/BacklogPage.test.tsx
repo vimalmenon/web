@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, { moveItemBefore, orderByPickup } from './BacklogPage';
@@ -14,6 +14,22 @@ import {
 } from '../lib/helios';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
+let visibilityState: DocumentVisibilityState = 'visible';
+
+const setVisibility = (state: DocumentVisibilityState) => {
+  visibilityState = state;
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => visibilityState,
+  });
+};
+
+const flushUpdates = async () => {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+};
 
 vi.mock('../context/ProductOwnerDataContext', () => ({
   useProductOwnerData: () => ctx.current,
@@ -139,7 +155,11 @@ beforeEach(() => {
   vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  setVisibility('visible');
+});
 
 describe('BacklogPage todo flow', () => {
   it('todo filter shows only Todo stories', () => {
@@ -1361,6 +1381,111 @@ describe('BacklogPage active pickup ordering', () => {
     await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: /Refresh/ }));
     await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(2));
+  });
+
+  it('keeps the pickup list visible when a refresh fails', async () => {
+    vi.mocked(suggestNext).mockReset();
+    vi.mocked(suggestNext)
+      .mockResolvedValueOnce({
+        recommendation: '',
+        backlog: [{ identifier: 'COM-A', title: 'Title A', priority: 1, epic: null }],
+        focus_mapped: true,
+      })
+      .mockRejectedValueOnce(new Error('boom'));
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('Title A').length).toBeGreaterThan(0));
+    await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: /Refresh/ }));
+    await waitFor(() =>
+      expect(screen.getByText('Could not refresh — showing last known data.')).toBeTruthy()
+    );
+    expect(screen.getAllByText('Title A').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Loading')).toBeNull();
+  });
+
+  it('removes a picked/completed story from Up next after the poll interval', async () => {
+    vi.useFakeTimers();
+    ctx.current = makeCtx({
+      backlog: [story('COM-A', 'Todo', 'Title A'), story('COM-B', 'Todo', 'Title B')],
+    });
+    vi.mocked(suggestNext)
+      .mockReset()
+      .mockResolvedValueOnce({
+        recommendation: '',
+        backlog: [
+          { identifier: 'COM-A', title: 'Title A', priority: 1, epic: null },
+          { identifier: 'COM-B', title: 'Title B', priority: 2, epic: null },
+        ],
+        focus_mapped: true,
+      })
+      .mockResolvedValueOnce({
+        recommendation: '',
+        backlog: [{ identifier: 'COM-B', title: 'Title B', priority: 2, epic: null }],
+        focus_mapped: true,
+      });
+
+    try {
+      renderPage();
+      await flushUpdates();
+      expect(screen.getByText('#1 next')).toBeTruthy();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+
+      expect(screen.getByText('#1 next').closest('li')?.textContent).toContain('Title B');
+      expect(suggestNext).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('re-fetches Up next when the tab becomes visible and pauses while hidden', async () => {
+    vi.useFakeTimers();
+    ctx.current = makeCtx({
+      backlog: [story('COM-A', 'Todo', 'Title A'), story('COM-B', 'Todo', 'Title B')],
+    });
+    vi.mocked(suggestNext)
+      .mockReset()
+      .mockResolvedValueOnce({
+        recommendation: '',
+        backlog: [{ identifier: 'COM-A', title: 'Title A', priority: 1, epic: null }],
+        focus_mapped: true,
+      })
+      .mockResolvedValueOnce({
+        recommendation: '',
+        backlog: [{ identifier: 'COM-B', title: 'Title B', priority: 2, epic: null }],
+        focus_mapped: true,
+      });
+
+    try {
+      renderPage();
+      await flushUpdates();
+      expect(screen.getByText('#1 next')).toBeTruthy();
+
+      act(() => {
+        setVisibility('hidden');
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120_000);
+      });
+      expect(suggestNext).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('#1 next').closest('li')?.textContent).toContain('Title A');
+
+      act(() => {
+        setVisibility('visible');
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await flushUpdates();
+      expect(suggestNext).toHaveBeenCalledTimes(2);
+      expect(screen.getByText('#1 next').closest('li')?.textContent).toContain('Title B');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

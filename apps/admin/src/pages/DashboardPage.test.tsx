@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
@@ -6,6 +6,22 @@ import { getBacklog, suggestNext } from '../lib/helios';
 import type { SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
+let visibilityState: DocumentVisibilityState = 'visible';
+
+const setVisibility = (state: DocumentVisibilityState) => {
+  visibilityState = state;
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => visibilityState,
+  });
+};
+
+const flushUpdates = async () => {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+};
 
 vi.mock('../hooks/useSelfHealth', () => ({
   useSelfHealth: () => ({
@@ -104,6 +120,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
+  setVisibility('visible');
 });
 
 describe('DashboardPage self-monitoring', () => {
@@ -233,6 +251,151 @@ describe('DashboardPage active work', () => {
 
     expect(await screen.findByText('Could not load active work.')).toBeTruthy();
   });
+
+  it('refreshes active work from the card button without a loading flash', async () => {
+    let resolveRefresh: (value: never[]) => void = () => undefined;
+    const pendingRefresh = new Promise<never[]>((resolve) => {
+      resolveRefresh = resolve;
+    });
+    const activeStory = {
+      identifier: 'COM-961',
+      title: 'Active story',
+      state: 'In Progress',
+      priority: 2,
+      parent: null,
+      assignee: null,
+      url: '',
+      description: null,
+      labels: [],
+    };
+    vi.mocked(getBacklog)
+      .mockReset()
+      .mockResolvedValueOnce([activeStory])
+      .mockReturnValueOnce(pendingRefresh);
+
+    renderPage();
+    await screen.findByText('Active story');
+
+    const refresh = screen.getByRole('button', { name: 'Refresh Active Work' });
+    fireEvent.click(refresh);
+    expect((refresh as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Active story')).toBeTruthy();
+    expect(screen.queryByText('Loading')).toBeNull();
+
+    resolveRefresh([]);
+    await waitFor(() => expect(screen.getByText('Nothing in progress right now.')).toBeTruthy());
+    expect((refresh as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('removes a completed story after the poll interval elapses', async () => {
+    vi.useFakeTimers();
+    const activeStory = {
+      identifier: 'COM-961',
+      title: 'Active story',
+      state: 'In Progress',
+      priority: 2,
+      parent: null,
+      assignee: null,
+      url: '',
+      description: null,
+      labels: [],
+    };
+    const completedStory = { ...activeStory, identifier: 'COM-969', title: 'Completed story' };
+    vi.mocked(getBacklog)
+      .mockReset()
+      .mockResolvedValueOnce([activeStory, completedStory])
+      .mockResolvedValueOnce([activeStory]);
+
+    try {
+      renderPage();
+      await flushUpdates();
+      expect(screen.getByText('Completed story')).toBeTruthy();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+
+      expect(screen.queryByText('Completed story')).toBeNull();
+      expect(screen.getByText('Active story')).toBeTruthy();
+      expect(getBacklog).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('re-fetches and removes a completed story when the tab becomes visible', async () => {
+    vi.useFakeTimers();
+    const activeStory = {
+      identifier: 'COM-961',
+      title: 'Active story',
+      state: 'In Progress',
+      priority: 2,
+      parent: null,
+      assignee: null,
+      url: '',
+      description: null,
+      labels: [],
+    };
+    const completedStory = { ...activeStory, identifier: 'COM-969', title: 'Completed story' };
+    vi.mocked(getBacklog)
+      .mockReset()
+      .mockResolvedValueOnce([activeStory, completedStory])
+      .mockResolvedValueOnce([activeStory]);
+
+    try {
+      renderPage();
+      await flushUpdates();
+      expect(screen.getByText('Completed story')).toBeTruthy();
+
+      act(() => {
+        setVisibility('hidden');
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120_000);
+      });
+      expect(getBacklog).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Completed story')).toBeTruthy();
+
+      act(() => {
+        setVisibility('visible');
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await flushUpdates();
+      expect(getBacklog).toHaveBeenCalledTimes(2);
+      expect(screen.queryByText('Completed story')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the last good Active Work list on refresh failure with a non-blocking note', async () => {
+    const activeStory = {
+      identifier: 'COM-961',
+      title: 'Active story',
+      state: 'In Progress',
+      priority: 2,
+      parent: null,
+      assignee: null,
+      url: '',
+      description: null,
+      labels: [],
+    };
+    vi.mocked(getBacklog)
+      .mockReset()
+      .mockResolvedValueOnce([activeStory])
+      .mockRejectedValueOnce(new Error('refresh failed'));
+
+    renderPage();
+    await screen.findByText('Active story');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh Active Work' }));
+    await waitFor(() => {
+      expect(screen.getByText('Active story')).toBeTruthy();
+      expect(screen.getByText('Could not refresh — showing last known data.')).toBeTruthy();
+    });
+    expect(screen.queryByText('Loading')).toBeNull();
+  });
 });
 
 describe('DashboardPage next stories', () => {
@@ -277,5 +440,45 @@ describe('DashboardPage next stories', () => {
     renderPage();
 
     expect(await screen.findByText('Could not load next stories.')).toBeTruthy();
+  });
+
+  it('refreshes next stories via poll and manual Refresh Next Stories button', async () => {
+    vi.useFakeTimers();
+    vi.mocked(suggestNext)
+      .mockReset()
+      .mockResolvedValueOnce({
+        recommendation: '',
+        focus_mapped: true,
+        backlog: [{ identifier: 'COM-1', title: 'Next one', priority: 2, epic: null }],
+      })
+      .mockResolvedValueOnce({
+        recommendation: '',
+        focus_mapped: true,
+        backlog: [{ identifier: 'COM-2', title: 'Next two', priority: 3, epic: null }],
+      })
+      .mockResolvedValueOnce({
+        recommendation: '',
+        focus_mapped: true,
+        backlog: [{ identifier: 'COM-3', title: 'Next three', priority: 1, epic: null }],
+      });
+
+    try {
+      renderPage();
+      await flushUpdates();
+      expect(screen.getByText('Next one')).toBeTruthy();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(screen.getByText('Next two')).toBeTruthy();
+      expect(screen.queryByText('Next one')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Refresh Next Stories' }));
+      await flushUpdates();
+      expect(screen.getByText('Next three')).toBeTruthy();
+      expect(screen.queryByText('Next two')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
