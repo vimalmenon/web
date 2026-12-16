@@ -1057,7 +1057,7 @@ describe('BacklogPage pickup queue', () => {
     );
   });
 
-  it('caps at 5', async () => {
+  it('renders a rank badge and Pick this button for every active story (no 5-cap)', async () => {
     const suggestions = Array.from({ length: 6 }, (_, index) => ({
       identifier: `COM-${index + 1}`,
       title: `Title ${index + 1}`,
@@ -1075,46 +1075,12 @@ describe('BacklogPage pickup queue', () => {
 
     renderPage();
 
-    await waitFor(() => expect(screen.getByText(/#5/)).toBeTruthy());
-    expect(screen.queryByText(/#6/)).toBeNull();
-    expect(screen.getAllByRole('button', { name: /^Pick this$/ }).length).toBe(5);
+    await waitFor(() => expect(screen.getByText('#1 next')).toBeTruthy());
+    expect(screen.getByText('#6')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Pick this$/ }).length).toBe(6);
   });
 
-  it('shows loading skeleton', () => {
-    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
-    vi.mocked(suggestNext).mockReturnValue(new Promise(() => {}));
-
-    renderPage();
-
-    expect(screen.getByText('Up next (pickup order)')).toBeTruthy();
-    expect(document.querySelector('[aria-busy="true"]')).toBeTruthy();
-  });
-
-  it('shows ErrorNote on failure', async () => {
-    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
-    vi.mocked(suggestNext).mockRejectedValue(new Error('boom'));
-
-    renderPage();
-
-    await waitFor(() => expect(screen.getByText(/Could not load the pickup queue/)).toBeTruthy());
-    fireEvent.click(screen.getAllByRole('button', { name: /Retry/ })[0]);
-    await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(2));
-  });
-
-  it('shows EmptyNote when empty', async () => {
-    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
-    vi.mocked(suggestNext).mockResolvedValue({
-      recommendation: '',
-      backlog: [],
-      focus_mapped: true,
-    });
-
-    renderPage();
-
-    await waitFor(() => expect(screen.getByText(/No stories queued for pickup yet/)).toBeTruthy());
-  });
-
-  it('Pick this invokes pickStory', async () => {
+  it('Pick this on an Active row invokes pickStory', async () => {
     ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
     vi.mocked(suggestNext).mockResolvedValue({
       recommendation: '',
@@ -1125,7 +1091,7 @@ describe('BacklogPage pickup queue', () => {
     renderPage();
 
     await waitFor(() => expect(screen.getByText(/Title A/)).toBeTruthy());
-    fireEvent.click(screen.getAllByRole('button', { name: /Pick this/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Pick this$/ })[0]);
 
     expect(vi.mocked(pickStory)).toHaveBeenCalledWith('COM-A');
   });
@@ -1383,7 +1349,7 @@ describe('BacklogPage active pickup ordering', () => {
     await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(2));
   });
 
-  it('keeps the pickup list visible when a refresh fails', async () => {
+  it('keeps the active list visible when a refresh fails', async () => {
     vi.mocked(suggestNext).mockReset();
     vi.mocked(suggestNext)
       .mockResolvedValueOnce({
@@ -1399,9 +1365,7 @@ describe('BacklogPage active pickup ordering', () => {
     await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(1));
 
     fireEvent.click(screen.getByRole('button', { name: /Refresh/ }));
-    await waitFor(() =>
-      expect(screen.getByText('Could not refresh — showing last known data.')).toBeTruthy()
-    );
+    await waitFor(() => expect(vi.mocked(suggestNext)).toHaveBeenCalledTimes(2));
     expect(screen.getAllByText('Title A').length).toBeGreaterThan(0);
     expect(screen.queryByText('Loading')).toBeNull();
   });

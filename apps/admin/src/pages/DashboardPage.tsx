@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
@@ -14,7 +15,6 @@ import {
   ListTodo,
   Lock,
   Mail,
-  Sparkles,
   MemoryStick,
   Monitor,
   MousePointerClick,
@@ -51,7 +51,6 @@ import {
   generateDigest,
   getInProgress,
   getLatestDigest,
-  suggestNext,
 } from '../lib/helios';
 import type { Digest, SelfHealthMetric } from '../lib/helios';
 
@@ -563,87 +562,6 @@ function SelfHealthBar() {
   );
 }
 
-function NextStoriesCard() {
-  const { data, loading, refreshing, error, refresh } = useAutoRefresh(
-    async () => (await suggestNext()).backlog.slice(0, 5),
-    { intervalMs: DEFAULT_REFRESH_INTERVAL_MS }
-  );
-  const stories = data ?? [];
-
-  return (
-    <section>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex min-w-0 items-center gap-2 break-words text-base font-semibold text-primary">
-          <Sparkles aria-hidden className="h-4 w-4 shrink-0" />
-          Next Stories
-        </h3>
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-11 min-w-11 shrink-0"
-          aria-label="Refresh Next Stories"
-          title="Refresh Next Stories"
-          onClick={() => void refresh()}
-          disabled={refreshing}
-          aria-busy={refreshing}
-        >
-          <RefreshCw
-            aria-hidden
-            className={refreshing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'}
-          />
-          <span>Refresh</span>
-        </Button>
-      </div>
-
-      {loading && data === null ? (
-        <Skeleton rows={3} />
-      ) : error && data === null ? (
-        <ErrorNote onRetry={() => void refresh()}>Could not load next stories.</ErrorNote>
-      ) : stories.length === 0 ? (
-        <>
-          {error && data !== null && (
-            <p role="status" className="mb-2 text-sm text-muted">
-              Could not refresh — showing last known data.
-            </p>
-          )}
-          <EmptyNote>No upcoming stories in the backlog.</EmptyNote>
-        </>
-      ) : (
-        <>
-          {error && data !== null && (
-            <p role="status" className="mb-2 text-sm text-muted">
-              Could not refresh — showing last known data.
-            </p>
-          )}
-          <Card>
-            <ul className="space-y-2">
-              {stories.map((item) => (
-                <li key={item.identifier}>
-                  <StoryRow
-                    identifier={item.identifier}
-                    title={item.title}
-                    priority={item.priority}
-                    epic={item.epic}
-                    agent={item.agent}
-                  />
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 flex justify-end">
-              <a
-                href="/backlog"
-                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
-              >
-                View backlog
-              </a>
-            </div>
-          </Card>
-        </>
-      )}
-    </section>
-  );
-}
-
 function ActiveWorkCard() {
   const { data, loading, refreshing, error, refresh } = useAutoRefresh(
     async () => getInProgress(),
@@ -664,22 +582,30 @@ function ActiveWorkCard() {
             </Badge>
           )}
         </h3>
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-11 min-w-11 shrink-0"
-          aria-label="Refresh Active Work"
-          title="Refresh Active Work"
-          onClick={() => void refresh()}
-          disabled={refreshing}
-          aria-busy={refreshing}
-        >
-          <RefreshCw
-            aria-hidden
-            className={refreshing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'}
-          />
-          <span>Refresh</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/backlog"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
+          >
+            View backlog
+          </Link>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-11 min-w-11 shrink-0"
+            aria-label="Refresh Active Work"
+            title="Refresh Active Work"
+            onClick={() => void refresh()}
+            disabled={refreshing}
+            aria-busy={refreshing}
+          >
+            <RefreshCw
+              aria-hidden
+              className={refreshing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'}
+            />
+            <span>Refresh</span>
+          </Button>
+        </div>
       </div>
 
       {loading && data === null ? (
@@ -757,10 +683,7 @@ export function DashboardPage() {
         <SelfHealthBar />
         <DailyDigestCard />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ActiveWorkCard />
-        <NextStoriesCard />
-      </div>
+      <ActiveWorkCard />
       <NodeInfoBar />
 
       <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
