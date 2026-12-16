@@ -23,6 +23,7 @@ export function matchesBacklogFilter(
   const done = DONE_STATES.has(item.state ?? '');
   if (filter === 'active') return !done;
   if (filter === 'todo') return item.state === 'Todo';
+  if (filter === 'grooming') return item.state === 'Grooming';
   if (filter === 'ready') return item.state === 'Ready';
   if (filter === 'inprogress') return item.state === 'In Progress';
   if (filter === 'blocked') return item.state === 'Blocked';

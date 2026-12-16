@@ -15,6 +15,7 @@ export const STORY_STATES = [
   'Backlog',
   'Todo',
   'Pending',
+  'Grooming',
   'Ready',
   'In Progress',
   'Blocked',
@@ -33,7 +34,8 @@ export const INTAKE_STATES: readonly StoryState[] = STORY_STATES.filter(
 
 // Backlog status-filter keys: two special views ('all', 'active') plus a curated
 // set of state-derived keys whose labels track STORY_STATES above.
-export type BacklogFilter = 'all' | 'active' | 'todo' | 'ready' | 'inprogress' | 'blocked' | 'done';
+export type BacklogFilter =
+  'all' | 'active' | 'todo' | 'grooming' | 'ready' | 'inprogress' | 'blocked' | 'done';
 
 export const STORY_LABELS = new Set([
   'UI',
@@ -58,6 +60,7 @@ export const STATE_TONE: Record<string, StateTone> = {
   Backlog: 'neutral',
   Pending: 'warning',
   Todo: 'neutral',
+  Grooming: 'info',
   Ready: 'success',
   'In Progress': 'info',
   Blocked: 'danger',

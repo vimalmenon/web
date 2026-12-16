@@ -55,6 +55,7 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
 const STATUS_FILTERS = [
   { value: 'active', label: 'Active' },
   { value: 'todo', label: 'Todo' },
+  { value: 'grooming', label: 'Grooming' },
   { value: 'ready', label: 'Ready' },
   { value: 'inprogress', label: 'In Progress' },
   { value: 'blocked', label: 'Blocked' },
@@ -65,7 +66,7 @@ const STATUS_FILTERS = [
 const VIEW_OPTIONS = [
   { value: 'list', label: 'List' },
   { value: 'board', label: 'Board' },
-  { value: 'grouped', label: 'Grooming' },
+  { value: 'grouped', label: 'By epic' },
 ] as const;
 
 const PAGE_SIZE = 10;
@@ -1076,6 +1077,10 @@ export default function BacklogPage() {
               {
                 name: 'Todo',
                 matches: (item: BacklogItem) => item.state === 'Todo',
+              },
+              {
+                name: 'Grooming',
+                matches: (item: BacklogItem) => item.state === 'Grooming',
               },
               {
                 name: 'Ready (marked manually)',
