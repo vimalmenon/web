@@ -3,6 +3,7 @@ import { AlertTriangle, Boxes, GitBranch, Layers3, Link2, Map as MapIcon } from 
 import { getTraceability } from '../lib/helios';
 import type { Traceability, TraceabilityStory } from '../lib/helios';
 import { analyzeDependencyMap } from '../lib/traceabilityChains';
+import EpicInfrastructureMap from '../components/EpicInfrastructureMap';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
@@ -107,43 +108,10 @@ export default function TraceabilityPage() {
             />
           </div>
 
-          <section className="mt-6">
-            <div className="mb-3">
-              <h2 className="text-sm font-semibold text-foreground">
-                Shared infrastructure dependencies
-              </h2>
-              <p className="mt-0.5 text-xs text-muted">The COM-172 dependency map.</p>
-            </div>
-
-            {traceability.shared_dependencies.length === 0 ? (
-              <EmptyNote>No shared infrastructure dependencies.</EmptyNote>
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2">
-                {traceability.shared_dependencies.map((dependency) => (
-                  <Card key={dependency.name}>
-                    <h3 className="break-words text-sm font-semibold text-foreground">
-                      {dependency.name}
-                    </h3>
-                    {dependency.status && (
-                      <p className="mt-1 break-words text-xs text-muted">{dependency.status}</p>
-                    )}
-                    {dependency.consumers.length > 0 ? (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {dependency.consumers.map((consumer) => (
-                          <Badge key={consumer.identifier} tone="info">
-                            {consumer.identifier}
-                            {consumer.title ? ` · ${consumer.title}` : ''}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="mt-3 text-xs text-muted">No consuming epics.</p>
-                    )}
-                  </Card>
-                ))}
-              </div>
-            )}
-          </section>
+          <EpicInfrastructureMap
+            epics={traceability.epics}
+            sharedDependencies={traceability.shared_dependencies}
+          />
 
           <section className="mt-6">
             <div className="mb-3">

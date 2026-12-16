@@ -376,4 +376,47 @@ describe('TraceabilityPage', () => {
     expect(screen.getByText('Blocks 1')).toBeTruthy();
     expect(screen.getAllByText('Priority conflict').length).toBeGreaterThan(0);
   });
+
+  it('renders and filters the epic-to-infrastructure dependency map', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [
+        { identifier: 'COM-90', title: 'Admin observability', stories: [] },
+        { identifier: 'COM-91', title: 'Billing', stories: [] },
+      ],
+      orphans: [],
+      dependencies: [],
+      shared_dependencies: [
+        {
+          name: 'Audit event schema',
+          status: 'active',
+          consumers: [
+            { identifier: 'COM-90', title: 'Admin observability' },
+            { identifier: 'COM-91', title: 'Billing' },
+          ],
+        },
+        {
+          name: 'Postgres',
+          status: 'healthy',
+          consumers: [{ identifier: 'COM-90', title: 'Admin observability' }],
+        },
+        {
+          name: 'Redis',
+          status: 'active',
+          consumers: [{ identifier: 'COM-91', title: 'Billing' }],
+        },
+      ],
+    });
+    renderPage();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Epic-to-infrastructure dependency map' })
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /COM-90/ }));
+
+    expect(screen.getAllByText('Linked to COM-90')).toHaveLength(2);
+    expect(screen.getAllByText('Postgres').length).toBeGreaterThan(0);
+    expect(screen.getByText('Cross-system impact')).toBeTruthy();
+    expect(screen.getByText(/Committing work on COM-90/)).toBeTruthy();
+    expect(screen.queryByText('Redis')).toBeNull();
+  });
 });
