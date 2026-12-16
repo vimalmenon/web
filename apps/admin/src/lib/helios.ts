@@ -627,6 +627,8 @@ export async function suggestNext(): Promise<{
   recommendation: string;
   backlog: NextSuggestion[];
   focus_mapped: boolean;
+  backlog_truncated?: boolean;
+  total_available?: number;
   computed_at?: string | null;
   stale?: boolean;
 }> {
@@ -639,6 +641,8 @@ export async function suggestNext(): Promise<{
     recommendation: string;
     backlog: NextSuggestion[];
     focus_mapped: boolean;
+    backlog_truncated?: boolean;
+    total_available?: number;
     computed_at?: string | null;
     stale?: boolean;
   };

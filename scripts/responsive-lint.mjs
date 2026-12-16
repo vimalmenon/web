@@ -19,7 +19,7 @@ const BARE_WHITESPACE_NOWRAP_RE = /(?<![\w:-])whitespace-nowrap/;
 // Best-effort only: this cannot measure layout; the Playwright scrollWidth gate is authoritative.
 const BARE_FLEX_NOWRAP_RE = /(?<![\w:-])flex-nowrap/;
 // Best-effort only: this cannot measure layout; the Playwright scrollWidth gate is authoritative.
-const TRUNCATE_RE = /truncate/;
+const TRUNCATE_RE = /\btruncate\b/;
 
 // Empty: all known violations are fixed at source; keep this empty.
 const ALLOWLIST = new Set([]);
