@@ -121,6 +121,24 @@ describe('StoryRow category', () => {
   });
 });
 
+describe('StoryRow creator', () => {
+  afterEach(cleanup);
+
+  it('groups the creator badge with state and priority', () => {
+    render(<StoryRow identifier="COM-1" title="T" state="Todo" priority={2} createdBy="elara" />);
+
+    const badges = screen.getByText('Created by elara').parentElement;
+    expect(badges?.contains(screen.getByText('Todo'))).toBe(true);
+    expect(badges?.contains(screen.getByText('High'))).toBe(true);
+  });
+
+  it.each([{}, { createdBy: null }, { createdBy: '' }])('omits an empty creator (%j)', (props) => {
+    render(<StoryRow identifier="COM-1" title="T" {...props} />);
+
+    expect(screen.queryByText(/Created by/)).toBeNull();
+  });
+});
+
 describe('StoryRow responsive classes', () => {
   afterEach(cleanup);
 
