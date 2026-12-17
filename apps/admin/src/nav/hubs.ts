@@ -2,7 +2,6 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
   Bell,
-  BookOpen,
   Boxes,
   CalendarClock,
   Clapperboard,
@@ -22,17 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 
-export {
-  BookOpen,
-  Clapperboard,
-  ClipboardList,
-  Code2,
-  FileText,
-  MessageCircle,
-  PenTool,
-  Sparkles,
-  Target,
-};
+export { Clapperboard, ClipboardList, Code2, FileText, MessageCircle, PenTool, Sparkles, Target };
 
 export type ObservabilityRoute = {
   id: string;
@@ -143,7 +132,6 @@ export const AGENT_TOOLS: readonly {
   { id: 'oracle', text: 'Oracle', to: '/oracle', icon: Sparkles },
   { id: 'ux-designer', text: 'UX Designer', to: '/screenshots', icon: PenTool },
   { id: 'qa', text: 'Q&A', to: '/sophia-qa?section=qa', icon: MessageCircle },
-  { id: 'wiki', text: 'Wiki', to: '/wiki', icon: BookOpen },
   { id: 'blog-writer', text: 'Blog Writer', to: '/agents?tab=blog-writer', icon: FileText },
   {
     id: 'youtube-script',

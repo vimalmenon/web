@@ -86,7 +86,6 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
     ['oracle', 'Oracle', '/oracle'],
     ['ux-designer', 'UX Designer', '/screenshots'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],
-    ['wiki', 'Wiki', '/wiki'],
     ['blog-writer', 'Blog Writer', '/agents?tab=blog-writer'],
     ['youtube-script', 'YouTube Script', '/agents?tab=youtube-script'],
     ['marketing', 'Marketing', '/leads'],
@@ -103,7 +102,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
 
   const aiTeamPaths = keepPaths('AI Team');
   expect(aiTeamPaths).toEqual(
-    new Set(['/agents', '/code-analyst', '/oracle', '/screenshots', '/sophia-qa', '/wiki'])
+    new Set(['/agents', '/code-analyst', '/oracle', '/screenshots', '/sophia-qa'])
   );
   for (const to of aiTeamPaths) {
     expect(reachable).toContain(to);
@@ -192,7 +191,7 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/portfolio',
     ])
   );
-  expect(keepPaths('Overview')).toEqual(new Set(['/', '/features']));
+  expect(keepPaths('Overview')).toEqual(new Set(['/', '/features', '/wiki']));
 });
 
 it('sidebar groups do not link retired redirect sources', () => {

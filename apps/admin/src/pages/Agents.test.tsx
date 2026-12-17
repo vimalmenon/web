@@ -26,7 +26,7 @@ describe('Agents', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'AI Team' })).toBeTruthy();
-    expect(screen.getByText('11 agents')).toBeTruthy();
+    expect(screen.getByText('10 agents')).toBeTruthy();
   });
 
   it('lists every agent by name', () => {
@@ -44,7 +44,6 @@ describe('Agents', () => {
       'Oracle',
       'UX Designer',
       'Q&A',
-      'Wiki',
       'Blog Writer',
       'YouTube Script',
       'Marketing',

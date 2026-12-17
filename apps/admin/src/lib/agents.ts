@@ -153,15 +153,6 @@ export const AGENTS: readonly Agent[] = [
     services: [athena],
     reportsTo: 'sophia',
   },
-  {
-    id: 'wiki',
-    name: 'Wiki',
-    role: 'Knowledge base maintenance',
-    responsibilities: ['Organize team knowledge', 'Maintain useful reference articles'],
-    capabilities: ['Summarize durable knowledge', 'Improve discoverability of information'],
-    services: [athena],
-    reportsTo: 'sophia',
-  },
 ];
 
 export function buildTree(agents: readonly Agent[]): TreeNode[] {
