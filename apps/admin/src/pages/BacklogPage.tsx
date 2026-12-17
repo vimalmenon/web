@@ -316,7 +316,7 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={`why-next-${rank}`}
+        aria-controls={open ? `why-next-${rank}` : undefined}
         onClick={() => setOpen((previous) => !previous)}
         className="flex min-h-11 min-w-11 items-center gap-1 rounded text-sm text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
