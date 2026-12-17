@@ -962,7 +962,19 @@ export async function transitionStory(
     headers: await apiHeaders(),
     body: JSON.stringify({ state }),
   });
-  if (!resp.ok) throw new Error(`Story transition failed: ${resp.status}`);
+  if (!resp.ok) {
+    let body: unknown;
+    try {
+      body = await resp.json();
+    } catch {
+      body = null;
+    }
+    const detail =
+      body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
+        ? body.detail
+        : null;
+    throw new Error(detail?.trim() ? detail : `Story transition failed: ${resp.status}`);
+  }
   return (await resp.json()) as { identifier: string; state: string };
 }
 
