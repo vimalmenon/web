@@ -295,3 +295,15 @@ export function Select({
     </select>
   );
 }
+
+// TODO(responsive, COM-2144): Bring these inline controls up to the 44px touch-target
+// minimum (audit 2026-12-18):
+// - Button (including ErrorNote's Retry): `sm:min-h-0` overrides `min-h-11` at sm and
+//   above; `py-1` (sm size) and `py-1.5` (md size) leave typical text-only buttons
+//   under 44px on desktop/tablet-landscape.
+// - ClearableInput clear (✕) button: `p-1` plus a `h-3.5 w-3.5` icon gives an
+//   approximately 22px target, with no `min-h-11`.
+// - Select: `py-1.5 text-sm` with no `min-h-11` leaves it under 44px.
+// node scripts/responsive-lint.mjs passes with 0 violations — fixed-width, grid, and
+// whitespace classes are clean; these findings are touch-target-only (that script does
+// not check touch targets) and are flagged for a follow-up fix.
