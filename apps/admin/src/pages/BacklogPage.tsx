@@ -367,6 +367,7 @@ export default function BacklogPage() {
   const [qaSnapshot, setQaSnapshot] = useState<{
     identifier: string;
     token?: string | null;
+    description?: string | null;
   } | null>(null);
   const [qaFeedback, setQaFeedback] = useState<{
     verdict: QAReviewInput['verdict'];
@@ -492,7 +493,11 @@ export default function BacklogPage() {
       .then((storySpecs) => {
         if (cancelled) return;
         setSpecDraft(toSpecDraft(storySpecs));
-        setQaSnapshot({ identifier: storySpecs.identifier, token: storySpecs.qa_submission_token });
+        setQaSnapshot({
+          identifier: storySpecs.identifier,
+          token: storySpecs.qa_submission_token,
+          description: storySpecs.qa_story_description,
+        });
         setQaEvidence((storySpecs.test_evidence ?? []).join('\n'));
         if (storySpecs.qa_verdict) {
           setQaFeedback({
@@ -872,10 +877,11 @@ export default function BacklogPage() {
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
     const inReview = item.state === 'In Review';
-    const resolvedCriteria = resolveAcceptanceCriteria(
-      item.description,
-      specDraft.acceptance_criteria
-    );
+    const description =
+      inReview && qaSnapshot?.identifier === item.identifier && qaSnapshot.description !== undefined
+        ? qaSnapshot.description
+        : item.description;
+    const resolvedCriteria = resolveAcceptanceCriteria(description, specDraft.acceptance_criteria);
     const hasAcceptanceCriteria = Boolean(resolvedCriteria.criteria);
     const isDeletable = item.deletable === true;
     const retireExplanationId = `retire-help-${item.identifier}`;
@@ -888,9 +894,9 @@ export default function BacklogPage() {
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
             Description
           </p>
-          {item.description ? (
+          {description ? (
             <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
-              {item.description}
+              {description}
             </p>
           ) : (
             <p className="text-sm text-muted">No description.</p>

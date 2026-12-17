@@ -13,7 +13,13 @@ import {
   Textarea,
 } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
-import { getAllStorySpecs, qaReview, type QAReviewInput, type StorySpecs } from '../lib/helios';
+import {
+  getAllStorySpecs,
+  getStorySpecs,
+  qaReview,
+  type QAReviewInput,
+  type StorySpecs,
+} from '../lib/helios';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 import { deriveQa, resolveAcceptanceCriteria, validateVerdict } from '../lib/qa';
 
@@ -36,6 +42,8 @@ export default function StoryQaReviewQueuePage() {
   const [specsLoading, setSpecsLoading] = useState(true);
   const [specsError, setSpecsError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reviewSpecs, setReviewSpecs] = useState<StorySpecs | null>(null);
+  const [reviewSpecsError, setReviewSpecsError] = useState(false);
   const [verdict, setVerdict] = useState<QAReviewInput['verdict']>('pass');
   const [evidenceText, setEvidenceText] = useState('');
   const [findings, setFindings] = useState('');
@@ -69,6 +77,21 @@ export default function StoryQaReviewQueuePage() {
     };
   }, [specsRevision]);
 
+  useEffect(() => {
+    if (selectedId === null) return;
+    let active = true;
+    void getStorySpecs(selectedId)
+      .then((snapshot) => {
+        if (active) setReviewSpecs(snapshot);
+      })
+      .catch(() => {
+        if (active) setReviewSpecsError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedId]);
+
   const qa = useMemo(() => deriveQa(backlog, specs), [backlog, specs]);
   const { awaitingReview, passed, failed, avgHoursInReview } = qa.metrics;
   const summary = [
@@ -88,9 +111,11 @@ export default function StoryQaReviewQueuePage() {
         a.identifier.localeCompare(b.identifier)
     );
   const selectedStory = backlog.find((s) => s.identifier === selectedId);
-  const selectedSpec = specs.find((s) => s.identifier === selectedId);
+  const selectedSpec = reviewSpecs?.identifier === selectedId ? reviewSpecs : null;
   const resolvedCriteria = resolveAcceptanceCriteria(
-    selectedStory?.description,
+    selectedSpec?.qa_story_description !== undefined
+      ? selectedSpec.qa_story_description
+      : selectedStory?.description,
     selectedSpec?.acceptance_criteria ?? ''
   );
   const validationError = attempted
@@ -103,11 +128,15 @@ export default function StoryQaReviewQueuePage() {
   }
 
   function refreshAll() {
+    setSelectedId(null);
     void refreshBacklog();
     refetchSpecs();
   }
 
   function selectStory(identifier: string) {
+    if (identifier === selectedId) return;
+    setReviewSpecs(null);
+    setReviewSpecsError(false);
     setSelectedId(identifier);
     setVerdict('pass');
     setEvidenceText('');
@@ -119,7 +148,13 @@ export default function StoryQaReviewQueuePage() {
 
   async function submitVerdict(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (selectedId === null || submitting) return;
+    if (
+      selectedId === null ||
+      !selectedSpec ||
+      selectedSpec.qa_submission_token === null ||
+      submitting
+    )
+      return;
 
     const evidence = parseEvidence(evidenceText);
     setAttempted(true);
@@ -133,7 +168,12 @@ export default function StoryQaReviewQueuePage() {
 
     setSubmitting(true);
     try {
-      await qaReview(selectedId, { verdict, findings: findings.trim(), evidence });
+      await qaReview(selectedId, {
+        verdict,
+        findings: findings.trim(),
+        evidence,
+        submission_token: selectedSpec.qa_submission_token,
+      });
     } catch {
       setSubmitError(true);
       return;
@@ -260,8 +300,20 @@ export default function StoryQaReviewQueuePage() {
       {selectedId !== null && selectedStory?.state === 'In Review' && (
         <Card as="section" className="mt-4 min-w-0 space-y-3 break-words">
           <h3 className="font-semibold">{selectedId}</h3>
+          {reviewSpecsError || selectedSpec?.qa_submission_token === null ? (
+            <ErrorNote onRetry={refreshAll}>
+              Could not load the current QA submission. Refresh and reopen the review.
+            </ErrorNote>
+          ) : !selectedSpec ? (
+            <Skeleton />
+          ) : resolvedCriteria.criteria ? (
+            <p className="whitespace-pre-wrap">{resolvedCriteria.criteria}</p>
+          ) : null}
           <form onSubmit={(event) => void submitVerdict(event)}>
-            <fieldset disabled={submitting} className="min-w-0 space-y-3">
+            <fieldset
+              disabled={submitting || !selectedSpec || selectedSpec.qa_submission_token === null}
+              className="min-w-0 space-y-3"
+            >
               <legend className="sr-only">QA verdict</legend>
               <div className="flex flex-wrap gap-2">
                 <Button
