@@ -412,7 +412,12 @@ describe('BacklogPage delete flow', () => {
 
 describe('BacklogPage filters', () => {
   it('folds filters by default while keeping the selection and search visible', () => {
-    const context = makeCtx({ backlogFilter: 'todo', priorityFilter: 2, view: 'board' });
+    const context = makeCtx({
+      backlog: [{ ...todoStory('COM-1'), priority: 2 }, todoStory('COM-2')],
+      backlogFilter: 'todo',
+      priorityFilter: 2,
+      view: 'board',
+    });
     ctx.current = context;
     renderPage();
 
@@ -421,7 +426,11 @@ describe('BacklogPage filters', () => {
     expect(details?.open).toBe(false);
     expect(summary?.textContent).toContain('Status: Todo');
     expect(summary?.textContent).toContain('Priority: High');
-    expect(summary?.textContent).toContain('View: Board');
+    expect(summary?.textContent).toContain('1 of 2 tickets match');
+    expect(summary?.textContent).not.toContain('View');
+    const viewTabs = screen.getByRole('tablist', { name: 'Backlog view' });
+    expect(viewTabs.closest('details')).toBeNull();
+    expect(within(viewTabs).getByRole('tab', { name: 'Board', selected: true })).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Search tickets' })).toBeTruthy();
 
     fireEvent.click(screen.getByText('Filters'));
@@ -446,19 +455,35 @@ describe('BacklogPage filters', () => {
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
-  it('selects priority and view filters', () => {
+  it('selects each view with Filters closed and priority after opening Filters', () => {
     const context = makeCtx();
     ctx.current = context;
     renderPage();
 
-    fireEvent.click(screen.getByText('Filters'));
+    const filters = screen.getByText('Filters');
+    const details = filters.closest('details');
+    const viewTabs = screen.getByRole('tablist', { name: 'Backlog view' });
+    expect(viewTabs.closest('details')).toBeNull();
+    expect(details?.open).toBe(false);
+    for (const [label, value] of [
+      ['List', 'list'],
+      ['Board', 'board'],
+      ['By main story', 'grouped'],
+    ]) {
+      const tab = within(viewTabs).getByRole('tab', { name: label });
+      expect(tab.classList.contains('min-h-11')).toBe(true);
+      context.setView.mockClear();
+      context.setPage.mockClear();
+      fireEvent.click(tab);
+      expect(context.setView).toHaveBeenCalledWith(value);
+      expect(context.setPage).toHaveBeenCalledWith(0);
+    }
+    expect(details?.open).toBe(false);
 
+    fireEvent.click(filters);
+    context.setPage.mockClear();
     fireEvent.click(screen.getByRole('tab', { name: 'Urgent' }));
     expect(context.setPriorityFilter).toHaveBeenCalledWith(1);
-    expect(context.setPage).toHaveBeenCalledWith(0);
-
-    fireEvent.click(screen.getByRole('tab', { name: 'By main story' }));
-    expect(context.setView).toHaveBeenCalledWith('grouped');
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
@@ -1369,9 +1394,13 @@ describe('BacklogPage main story grouping', () => {
       </MemoryRouter>
     );
     await screen.findByText(parent.title);
-    fireEvent.click(screen.getByText('Filters'));
-    fireEvent.click(screen.getByRole('tab', { name: 'By main story' }));
-    expect(await screen.findByText('Previous child')).toBeTruthy();
+    const details = screen.getByText('Filters').closest('details');
+    const groupedTab = screen.getByRole('tab', { name: 'By main story' });
+    expect(details?.open).toBe(false);
+    expect(groupedTab.closest('details')).toBeNull();
+    fireEvent.click(groupedTab);
+    await screen.findByRole('heading', { name: /Main review/ });
+    expect(screen.getByText('Previous child')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await act(async () => backlogRefresh.resolve([parent, child]));
@@ -1842,7 +1871,9 @@ describe('BacklogPage responsive classes', () => {
       </MemoryRouter>
     );
 
-    expect(container.querySelector('[class*="lg:grid-cols-2"]')).toBeTruthy();
+    expect(
+      container.querySelector('[class~="lg:grid-cols-2"][class~="xl:grid-cols-4"]')
+    ).toBeTruthy();
   });
 
   it('gives the filter summary a touch-friendly target', () => {
