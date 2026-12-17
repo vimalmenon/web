@@ -2,7 +2,13 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { getAllStorySpecs, qaReview, type BacklogItem, type StorySpecs } from '../lib/helios';
+import {
+  getAllStorySpecs,
+  getStorySpecs,
+  qaReview,
+  type BacklogItem,
+  type StorySpecs,
+} from '../lib/helios';
 import StoryQaReviewQueuePage from './StoryQaReviewQueuePage';
 
 const state = {
@@ -14,7 +20,11 @@ const state = {
 };
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
-vi.mock('../lib/helios', () => ({ getAllStorySpecs: vi.fn(), qaReview: vi.fn() }));
+vi.mock('../lib/helios', () => ({
+  getAllStorySpecs: vi.fn(),
+  getStorySpecs: vi.fn(),
+  qaReview: vi.fn(),
+}));
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -24,6 +34,9 @@ beforeEach(() => {
   state.error = false;
   state.refreshBacklog.mockReset();
   vi.mocked(getAllStorySpecs).mockReset().mockResolvedValue([]);
+  vi.mocked(getStorySpecs)
+    .mockReset()
+    .mockImplementation(async (id) => spec(id));
   vi.mocked(qaReview).mockReset();
 });
 
@@ -217,7 +230,7 @@ it('shows acceptance criteria and evidence counts on review rows', async () => {
 it('hides the verdict editor when the selected story leaves In Review', async () => {
   state.backlog = [item('COM-1')];
   await renderPage();
-  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Review' })));
   expect(screen.getByRole('button', { name: 'Submit verdict' })).toBeTruthy();
 
   state.backlog = [item('COM-1', { state: 'Done' })];
@@ -230,11 +243,11 @@ it('hides the verdict editor when the selected story leaves In Review', async ()
 
 it('requires QA evidence before submitting a pass', async () => {
   state.backlog = [item('COM-1')];
-  vi.mocked(getAllStorySpecs).mockResolvedValue([
-    spec('COM-1', { acceptance_criteria: 'The result is visible.' }),
-  ]);
+  vi.mocked(getStorySpecs).mockResolvedValue(
+    spec('COM-1', { acceptance_criteria: 'The result is visible.' })
+  );
   await renderPage();
-  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Review' })));
   expect(screen.queryByRole('alert')).toBe(null);
 
   fireEvent.click(screen.getByRole('button', { name: 'Submit verdict' }));
@@ -246,7 +259,7 @@ it('requires QA evidence before submitting a pass', async () => {
 it('blocks a pass when the story has no resolved acceptance criteria', async () => {
   state.backlog = [item('COM-1')];
   await renderPage();
-  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Review' })));
   fireEvent.change(screen.getByLabelText('QA evidence links (required to sign off)'), {
     target: { value: 'https://example.com/qa' },
   });
@@ -259,11 +272,14 @@ it('blocks a pass when the story has no resolved acceptance criteria', async () 
   expect(vi.mocked(qaReview).mock.calls.length).toBe(0);
 });
 
-it('submits a pass with trimmed evidence and refreshes the backlog and specs', async () => {
-  state.backlog = [item('COM-1')];
-  vi.mocked(getAllStorySpecs).mockResolvedValue([
-    spec('COM-1', { acceptance_criteria: 'The result is visible.' }),
-  ]);
+it('submits a pass with the reviewed specs token and refreshes the backlog and specs', async () => {
+  state.backlog = [item('COM-1', { description: '## Acceptance criteria\nStale criteria.' })];
+  vi.mocked(getStorySpecs).mockResolvedValue(
+    spec('COM-1', {
+      qa_story_description: '## Acceptance criteria\nThe result is visible.',
+      qa_submission_token: 'submitted:criteria-revision',
+    })
+  );
   vi.mocked(qaReview).mockResolvedValue({
     identifier: 'COM-1',
     state: 'Done',
@@ -274,7 +290,8 @@ it('submits a pass with trimmed evidence and refreshes the backlog and specs', a
     reviewed_at: '2026-12-17T10:30:00Z',
   });
   await renderPage();
-  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Review' })));
+  expect(screen.getByText('The result is visible.')).toBeTruthy();
   fireEvent.change(screen.getByLabelText('QA evidence links (required to sign off)'), {
     target: { value: ' https://example.com/qa ,\n ' },
   });
@@ -287,6 +304,7 @@ it('submits a pass with trimmed evidence and refreshes the backlog and specs', a
     verdict: 'pass',
     findings: '',
     evidence: ['https://example.com/qa'],
+    submission_token: 'submitted:criteria-revision',
   });
   expect(state.refreshBacklog).toHaveBeenCalledTimes(2);
   expect(vi.mocked(getAllStorySpecs).mock.calls.length).toBe(2);

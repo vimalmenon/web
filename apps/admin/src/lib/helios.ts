@@ -994,6 +994,7 @@ export interface StorySpecs {
   qa_reviewed_at?: string | null;
   qa_reviewer?: string | null;
   qa_submission_token?: string | null;
+  qa_story_description?: string | null;
   submitted_for_review_at?: string | null;
 }
 
