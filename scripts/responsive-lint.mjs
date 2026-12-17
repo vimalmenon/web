@@ -199,3 +199,17 @@ for (const violation of violations) {
 
 console.log(`Responsive lint: ${violations.length} violation(s)`);
 process.exit(violations.length > 0 ? 1 : 0);
+
+// TODO(responsive-audit, COM-2154): Final responsive-lint audit after the TODO
+// audit edits (COM-2144, COM-2145). `node scripts/responsive-lint.mjs` exits 0
+// with 0 violation(s) across apps/admin/src, and `--selfcheck` passes all 8
+// rules. Remaining gaps recorded for follow-up:
+// - Touch-target findings in apps/admin/src/components/ui/index.tsx (COM-2144):
+//   Button sm:min-h-0 override/py padding, ClearableInput clear button ~22px,
+//   Select py-1.5 with no min-h-11. Responsive-lint does not check touch targets.
+// - Components lacking a dedicated *.test.tsx (flagged): components/
+//   AccessDeniedPage.tsx, ConnectionBanner.tsx, ContentPipelinePage.tsx,
+//   InstallPromptBanner.tsx, PhaseStepper.tsx, SignInPage.tsx, StatCard.tsx,
+//   UpdatePromptBanner.tsx, ui/DataTable.tsx, ui/Textarea.tsx, ui/index.tsx;
+//   pages/AnomaliesPage.tsx, BlogWriterPage.tsx, QAPage.tsx,
+//   ReleaseNotesPage.tsx, ScriptWriterPage.tsx.
