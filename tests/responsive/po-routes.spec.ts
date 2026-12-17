@@ -182,12 +182,13 @@ test("In Review panel fits mobile and desktop with accessible QA actions", async
 test("next story matches the backlog row at mobile and desktop widths", async ({
   page,
 }) => {
+  const pickReason =
+    "Only unstarted Ready story; weighted by profile allocation; no sequencing conflict";
   await page.context().route("**/po/suggest-next", (route) =>
     route.fulfill({
       json: {
         recommendation: "Next story",
-        pick_reason:
-          "Only unstarted Ready story; weighted by profile allocation; no sequencing conflict",
+        pick_reason: pickReason,
         allocation_weighted: true,
         ready_only: true,
         sequencing_conflict: false,
@@ -222,11 +223,18 @@ test("next story matches the backlog row at mobile and desktop widths", async ({
     ).toBe("rgb(255, 255, 255)");
     await expect(row.getByText("Why this pick:")).toBeVisible();
     const trigger = row.getByRole("button", {
-      name: "Show full pick reasoning",
+      name: `Show full pick reasoning: Why this pick: ${pickReason}`,
+      exact: true,
     });
     await expect(trigger).toBeVisible();
     expect((await trigger.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await trigger.click();
+    await expect(
+      row.getByRole("button", {
+        name: `Hide full pick reasoning: Why this pick: ${pickReason}`,
+        exact: true,
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
     const reasoning = row.getByRole("region", { name: "Full pick reasoning" });
     await expect(reasoning).toBeVisible();
     await expect(reasoning).toContainText("Next story");

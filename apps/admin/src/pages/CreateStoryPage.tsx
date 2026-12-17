@@ -490,11 +490,7 @@ export default function CreateStoryPage() {
                       <>
                         <button
                           type="button"
-                          aria-label={
-                            pickReasonExpanded
-                              ? 'Hide full pick reasoning'
-                              : 'Show full pick reasoning'
-                          }
+                          aria-label={`${pickReasonExpanded ? 'Hide' : 'Show'} full pick reasoning: Why this pick: ${pickReason}`}
                           aria-expanded={pickReasonExpanded}
                           aria-controls={`pick-reason-${item.identifier}`}
                           title={recommendation || pickReason}

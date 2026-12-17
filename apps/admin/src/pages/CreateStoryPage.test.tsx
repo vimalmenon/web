@@ -217,11 +217,12 @@ describe('CreateStoryPage', () => {
 
   it('discloses the full reasoning underneath the suggested story', async () => {
     const recommendation = 'Full LLM rationale for COM-1.';
+    const pickReason =
+      'Only unstarted Ready story; weighted by profile allocation; no sequencing conflict';
     vi.mocked(suggestNext).mockResolvedValue({
       ...rankedSuggestion,
       recommendation,
-      pick_reason:
-        'Only unstarted Ready story; weighted by profile allocation; no sequencing conflict',
+      pick_reason: pickReason,
       allocation_weighted: true,
       ready_only: true,
       sequencing_conflict: false,
@@ -231,7 +232,8 @@ describe('CreateStoryPage', () => {
     const row = within(await screen.findByRole('listitem'));
     expect(row.getByText('Why this pick:')).toBeTruthy();
     expect(row.getByText(/weighted by profile allocation/)).toBeTruthy();
-    const trigger = row.getByRole('button', { name: 'Show full pick reasoning' });
+    const showName = `Show full pick reasoning: Why this pick: ${pickReason}`;
+    const trigger = row.getByRole('button', { name: showName });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.classList.contains('min-h-11')).toBe(true);
     expect(trigger.getAttribute('title')).toContain(recommendation);
@@ -239,7 +241,9 @@ describe('CreateStoryPage', () => {
     expect(document.activeElement).toBe(trigger);
 
     fireEvent.click(trigger);
-    const collapse = row.getByRole('button', { name: 'Hide full pick reasoning' });
+    const collapse = row.getByRole('button', {
+      name: `Hide full pick reasoning: Why this pick: ${pickReason}`,
+    });
     expect(collapse.getAttribute('aria-expanded')).toBe('true');
     const region = row.getByRole('region', { name: 'Full pick reasoning' });
     expect(region.id).toBe(trigger.getAttribute('aria-controls'));
@@ -247,6 +251,7 @@ describe('CreateStoryPage', () => {
 
     fireEvent.click(collapse);
     expect(row.queryByRole('region', { name: 'Full pick reasoning' })).toBeNull();
+    expect(row.getByRole('button', { name: showName }).getAttribute('aria-expanded')).toBe('false');
 
     vi.mocked(suggestNext).mockReturnValueOnce(new Promise(() => {}));
     fireEvent.click(screen.getByRole('button', { name: 'Refresh suggestion' }));

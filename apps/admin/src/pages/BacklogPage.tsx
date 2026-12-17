@@ -30,6 +30,7 @@ import type {
   MainStoryChild,
   MainStoryGroup,
   QAReviewInput,
+  StorySpecs as StoredStorySpecs,
 } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
@@ -89,6 +90,38 @@ const EMPTY_SPECS: StorySpecValues = {
 };
 const REVIEW_TEXTAREA_CLASS =
   'mt-1 min-h-20 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
+
+export function resolveAcceptanceCriteria(
+  description: string | null | undefined,
+  structured: string
+): { criteria: string; source: 'structured' | 'legacy' | 'none' } {
+  const trimmed = structured.trim();
+  if (trimmed) return { criteria: trimmed, source: 'structured' };
+  const match = (description ?? '').match(
+    /^[ \t]*##(?:[ \t]+\d+\.)?[ \t]+acceptance[ \t]+criteria[ \t]*\r?\n([\s\S]*?)(?=^[ \t]*#{1,2}[ \t]|(?![\s\S]))/im
+  );
+  const criteria = match?.[1]?.trim() ?? '';
+  return { criteria, source: criteria ? 'legacy' : 'none' };
+}
+
+function isHttpUrl(value: string): boolean {
+  if (!/^https?:\/\/[^/\\\s]/i.test(value)) return false;
+  try {
+    return Boolean(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function toSpecDraft(specs: StoredStorySpecs): StorySpecValues {
+  return {
+    acceptance_criteria: specs.acceptance_criteria ?? '',
+    test_notes: specs.test_notes ?? '',
+    copilot_prompt: specs.copilot_prompt ?? '',
+    blocked_by: specs.blocked_by ?? [],
+    test_evidence: specs.test_evidence ?? [],
+  };
+}
 
 /** Return a new array with `fromId` moved to just before `toId` (end when null). */
 export function moveItemBefore(
@@ -238,6 +271,7 @@ export default function BacklogPage() {
     loadDependencies,
   } = useProductOwnerData();
   const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
+  const [mainStoriesError, setMainStoriesError] = useState(false);
   const mainStoriesRequestId = useRef(0);
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
@@ -257,11 +291,19 @@ export default function BacklogPage() {
   } | null>(null);
   const [qaFindings, setQaFindings] = useState('');
   const [qaEvidence, setQaEvidence] = useState('');
+  const [qaEvidenceRequired, setQaEvidenceRequired] = useState(false);
   const [qaSubmitting, setQaSubmitting] = useState(false);
   const qaEvidenceLinks = qaEvidence
     .split(/[,\n]/)
     .map((link) => link.trim())
     .filter(Boolean);
+  const qaInvalidEvidence = qaEvidenceLinks.filter((link) => !isHttpUrl(link));
+  const qaEvidenceError =
+    qaInvalidEvidence.length > 0
+      ? 'QA evidence links must be absolute http(s) URLs.'
+      : qaEvidenceRequired && qaEvidenceLinks.length === 0
+        ? 'Add a QA evidence link before signing off.'
+        : '';
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [intakeTitle, setIntakeTitle] = useState('');
   const [intakeDescription, setIntakeDescription] = useState('');
@@ -291,23 +333,24 @@ export default function BacklogPage() {
 
   const loadMainStories = useCallback(async () => {
     const requestId = ++mainStoriesRequestId.current;
-    let groups: MainStoryGroup[];
     try {
-      groups = await getMainStories();
+      const groups = await getMainStories();
+      if (requestId !== mainStoriesRequestId.current) return;
+      setMainStories(groups);
+      setMainStoriesError(false);
     } catch {
-      groups = [];
+      if (requestId !== mainStoriesRequestId.current) return;
+      setMainStoriesError(true);
+      setError(true);
     }
-    if (requestId === mainStoriesRequestId.current) setMainStories(groups);
-  }, []);
+  }, [setError]);
 
   useEffect(() => {
     void loadMainStories();
   }, [loadMainStories]);
 
-  const refreshBacklog = () => {
-    const request = refreshBacklogItems();
-    void loadMainStories();
-    return request;
+  const refreshBacklog = async () => {
+    await Promise.all([refreshBacklogItems(), loadMainStories()]);
   };
 
   useEffect(() => {
@@ -315,6 +358,7 @@ export default function BacklogPage() {
     setQaFeedback(null);
     setQaFindings('');
     setQaEvidence('');
+    setQaEvidenceRequired(false);
     if (expandedId === null) return;
 
     let cancelled = false;
@@ -323,13 +367,7 @@ export default function BacklogPage() {
     void getStorySpecs(expandedId)
       .then((storySpecs) => {
         if (cancelled) return;
-        setSpecDraft({
-          acceptance_criteria: storySpecs.acceptance_criteria ?? '',
-          test_notes: storySpecs.test_notes ?? '',
-          copilot_prompt: storySpecs.copilot_prompt ?? '',
-          blocked_by: storySpecs.blocked_by ?? [],
-          test_evidence: storySpecs.test_evidence ?? [],
-        });
+        setSpecDraft(toSpecDraft(storySpecs));
         setQaEvidence((storySpecs.test_evidence ?? []).join('\n'));
         if (storySpecs.qa_verdict) {
           setQaFeedback({
@@ -437,6 +475,10 @@ export default function BacklogPage() {
   };
 
   const onQaReview = async (identifier: string, verdict: QAReviewInput['verdict']) => {
+    if (verdict === 'pass' && (qaEvidenceLinks.length === 0 || qaInvalidEvidence.length > 0)) {
+      setQaEvidenceRequired(true);
+      return;
+    }
     setQaSubmitting(true);
     setError(false);
     try {
@@ -473,19 +515,30 @@ export default function BacklogPage() {
     setError(false);
 
     try {
-      const savedSpecs = await setStorySpecs(identifier, specDraft);
-      setSpecDraft({
-        acceptance_criteria: savedSpecs.acceptance_criteria,
-        test_notes: savedSpecs.test_notes,
-        copilot_prompt: savedSpecs.copilot_prompt,
-        blocked_by: savedSpecs.blocked_by ?? [],
-        test_evidence: savedSpecs.test_evidence ?? [],
-      });
+      setSpecDraft(toSpecDraft(await setStorySpecs(identifier, specDraft)));
       await loadDependencies();
     } catch {
       setError(true);
     } finally {
       setSavingSpecs(false);
+    }
+  };
+
+  const onSubmitForReview = async (identifier: string) => {
+    setRetiring(identifier);
+    setSavingSpecs(true);
+    setError(false);
+    try {
+      setSpecDraft(toSpecDraft(await setStorySpecs(identifier, specDraft)));
+      await transitionStory(identifier, 'In Review');
+      setExpandedId(null);
+      await refreshBacklog();
+      void loadSuggestNext();
+    } catch {
+      setError(true);
+    } finally {
+      setSavingSpecs(false);
+      setRetiring(null);
     }
   };
 
@@ -666,13 +719,14 @@ export default function BacklogPage() {
       ...group.children.map((child) => child.identifier),
     ])
   );
-  const visibleMainStories = hasActiveFilters
+  const shouldFilterGroups = hasActiveFilters || backlogFilter === 'active';
+  const visibleMainStories = shouldFilterGroups
     ? mainStories.filter((group) => {
         const parent = backlogById.get(group.identifier);
         return (parent && matchesFilters(parent)) || group.children.some(matchesFilters);
       })
     : mainStories;
-  const standaloneStories = (hasActiveFilters ? filteredBacklog : backlog).filter(
+  const standaloneStories = filteredBacklog.filter(
     (item) => item.parent === null && !groupedStoryIds.has(item.identifier)
   );
 
@@ -686,7 +740,11 @@ export default function BacklogPage() {
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
     const inReview = item.state === 'In Review';
-    const hasAcceptanceCriteria = Boolean(specDraft.acceptance_criteria.trim());
+    const resolvedCriteria = resolveAcceptanceCriteria(
+      item.description,
+      specDraft.acceptance_criteria
+    );
+    const hasAcceptanceCriteria = Boolean(resolvedCriteria.criteria);
     const isDeletable = item.deletable === true;
     const retireExplanationId = `retire-help-${item.identifier}`;
     const retireSubject = item.state ? `${item.state} story` : 'This story';
@@ -764,16 +822,34 @@ export default function BacklogPage() {
             </div>
             {!loadingSpecs &&
               (!hasAcceptanceCriteria ? (
-                <ErrorNote>
-                  Acceptance criteria are required before QA sign-off. Add acceptance criteria in
-                  Story specs, save, then resume review.
-                </ErrorNote>
+                <>
+                  <ErrorNote>Acceptance criteria are required before QA sign-off.</ErrorNote>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11! w-full sm:w-auto"
+                    onClick={() => void onTransition(item.identifier, 'In Progress')}
+                    disabled={retiring === item.identifier}
+                  >
+                    Return to In Progress to add criteria
+                  </Button>
+                </>
               ) : (
                 <>
                   <p className="break-words text-sm leading-relaxed text-muted">
                     Verify each acceptance criterion against the linked test evidence, then sign off
                     to Done or send the story back to In Progress with findings.
                   </p>
+                  {resolvedCriteria.source === 'legacy' && (
+                    <div>
+                      <h5 className="text-xs font-medium text-muted">
+                        Acceptance criteria (from story description)
+                      </h5>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">
+                        {resolvedCriteria.criteria}
+                      </p>
+                    </div>
+                  )}
                   <label className="block min-w-0 text-xs font-medium text-muted">
                     QA findings (required when sending back)
                     <textarea
@@ -790,19 +866,29 @@ export default function BacklogPage() {
                     <textarea
                       id={`qa-evidence-${item.identifier}`}
                       value={qaEvidence}
-                      onChange={(event) => setQaEvidence(event.target.value)}
+                      onChange={(event) => {
+                        setQaEvidence(event.target.value);
+                        setQaEvidenceRequired(false);
+                      }}
                       rows={3}
                       placeholder="Comma or newline-separated: test/coverage output, CI run URL, live tag read-back…"
                       className={REVIEW_TEXTAREA_CLASS}
                     />
                   </label>
+                  {qaEvidenceError && (
+                    <p role="alert" className="break-words text-sm leading-relaxed text-danger">
+                      {qaEvidenceError}
+                    </p>
+                  )}
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Button
                       variant="primary"
                       size="sm"
                       className="min-h-11! w-full sm:w-auto"
                       onClick={() => void onQaReview(item.identifier, 'pass')}
-                      disabled={qaSubmitting || qaEvidenceLinks.length === 0}
+                      disabled={
+                        qaSubmitting || qaEvidenceLinks.length === 0 || qaInvalidEvidence.length > 0
+                      }
                     >
                       {qaSubmitting ? 'Reviewing…' : 'Sign off & mark Done'}
                     </Button>
@@ -966,7 +1052,7 @@ export default function BacklogPage() {
                     variant="outline"
                     size="sm"
                     className="min-h-11! w-full sm:w-auto"
-                    onClick={() => void onTransition(item.identifier, 'In Review')}
+                    onClick={() => void onSubmitForReview(item.identifier)}
                     disabled={
                       retiring === item.identifier ||
                       loadingSpecs ||
@@ -1253,7 +1339,7 @@ export default function BacklogPage() {
         )}
       </div>
 
-      {error && (
+      {(error || mainStoriesError) && (
         <ErrorNote onRetry={() => void refreshBacklog()}>
           Could not reach the product-owner backend.
         </ErrorNote>
@@ -1581,7 +1667,7 @@ export default function BacklogPage() {
                             onClick={() => void onPickMainStory(group.identifier)}
                             disabled={retiring === group.identifier}
                           >
-                            Pick main story
+                            {retiring === group.identifier ? 'Picking…' : 'Pick main story'}
                           </Button>
                         )}
                       </div>
