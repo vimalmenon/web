@@ -116,7 +116,7 @@ export const AGENT_TOOLS: readonly {
   to: string;
   icon: LucideIcon;
 }[] = [
-  { id: 'code-analyst', text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
+  { id: 'code-analyst', text: 'Code Analyst (Apollo)', to: '/code-analyst', icon: Code2 },
   {
     id: 'product-owner',
     text: 'Product Owner',

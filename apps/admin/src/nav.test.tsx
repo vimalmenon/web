@@ -80,7 +80,7 @@ it('recognizes the Stories section including detail, but excludes similarly name
 
 it('AI Team hub exposes every agent and role feature at a live route', () => {
   expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
-    ['code-analyst', 'Code Analyst', '/code-analyst'],
+    ['code-analyst', 'Code Analyst (Apollo)', '/code-analyst'],
     ['product-owner', 'Product Owner', '/product-owner/overview'],
     ['quality-analyst', 'Quality Analyst', '/stories/qa-review'],
     ['oracle', 'Oracle', '/oracle'],

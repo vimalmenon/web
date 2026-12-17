@@ -227,7 +227,7 @@ export default function CodeAnalystPage() {
   return (
     <div>
       <PageHeader
-        title="Code Analyst"
+        title="Code Analyst (Apollo)"
         description="Apollo code-analysis findings and the standards it follows."
         actions={
           <Button onClick={() => void load()} variant="outline">

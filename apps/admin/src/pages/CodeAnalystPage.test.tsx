@@ -49,6 +49,7 @@ describe('CodeAnalystPage', () => {
   it('renders the CI/CD best practices card', async () => {
     render(<CodeAnalystPage />);
 
+    expect(screen.getByRole('heading', { name: 'Code Analyst (Apollo)' })).toBeTruthy();
     fireEvent.click(await screen.findByRole('tab', { name: 'Guidance' }));
     await screen.findByText('CI/CD best practices');
     expect(screen.getByText('Continuous Integration')).toBeTruthy();

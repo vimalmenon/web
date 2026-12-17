@@ -51,6 +51,20 @@ describe('buildTree', () => {
 });
 
 describe('AGENTS', () => {
+  it('lists Apollo only as the Code Analyst', () => {
+    expect(AGENTS).toHaveLength(10);
+    expect(AGENTS.some(({ id }) => id === 'apollo')).toBe(false);
+    expect(AGENTS.filter(({ id }) => id === 'code-analyst')).toMatchObject([
+      {
+        id: 'code-analyst',
+        name: 'Code Analyst (Apollo)',
+        role: expect.stringMatching(
+          /Apollo is the code analysis agent.*sizing.*review.*affected_files.*risk.*effort/
+        ),
+      },
+    ]);
+  });
+
   it('lists the Quality Analyst as a Sophia report using Hestia', () => {
     expect(AGENTS.find(({ id }) => id === 'quality-analyst')).toMatchObject({
       name: 'Quality Analyst',
