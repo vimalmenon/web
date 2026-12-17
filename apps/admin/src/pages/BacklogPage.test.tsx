@@ -1036,6 +1036,7 @@ describe('BacklogPage QA review', () => {
   const ciLink = 'https://example.com/ci/1';
   const coverageLink = 'https://example.com/coverage/1';
   const findings = 'The saved criteria are not displayed.';
+  const submissionToken = 'qa-submission:COM-1:revision-1';
 
   const legacyDescription = `## 2. Acceptance Criteria\n${acceptanceCriteria}`;
 
@@ -1146,7 +1147,8 @@ describe('BacklogPage QA review', () => {
     await waitFor(() => expect(transitionStory).toHaveBeenCalledWith('COM-1', 'In Progress'));
   });
 
-  it('displays legacy criteria in QA review and enables both verdicts with valid input', async () => {
+  it('supports legacy criteria and QA verdicts when the submission token is omitted', async () => {
+    vi.mocked(qaReview).mockClear();
     renderStory('In Review', {}, legacyDescription);
     const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
     expect(
@@ -1155,12 +1157,98 @@ describe('BacklogPage QA review', () => {
     expect(panel.getByText(acceptanceCriteria)).toBeTruthy();
     fireEvent.change(panel.getByLabelText(/QA findings/), { target: { value: findings } });
     fireEvent.change(panel.getByLabelText(/QA evidence links/), { target: { value: ciLink } });
-    expect(
-      panel.getByRole<HTMLButtonElement>('button', { name: 'Sign off & mark Done' }).disabled
-    ).toBe(false);
+    const signOff = panel.getByRole<HTMLButtonElement>('button', { name: 'Sign off & mark Done' });
+    expect(signOff.disabled).toBe(false);
     expect(
       panel.getByRole<HTMLButtonElement>('button', { name: 'Send back to In Progress' }).disabled
     ).toBe(false);
+    await act(async () => fireEvent.click(signOff));
+    expect(qaReview).toHaveBeenCalledExactlyOnceWith('COM-1', {
+      verdict: 'pass',
+      findings,
+      evidence: [ciLink],
+    });
+  });
+
+  it('disables both QA verdicts for an explicitly null submission token', async () => {
+    vi.mocked(qaReview).mockClear();
+    renderStory('In Review', {
+      acceptance_criteria: acceptanceCriteria,
+      test_evidence: [ciLink],
+      qa_submission_token: null,
+    });
+    const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+    fireEvent.change(await panel.findByLabelText(/QA findings/), { target: { value: findings } });
+
+    for (const name of ['Sign off & mark Done', 'Send back to In Progress']) {
+      const button = panel.getByRole<HTMLButtonElement>('button', { name });
+      expect(button.disabled).toBe(true);
+      fireEvent.click(button);
+    }
+    expect(qaReview).not.toHaveBeenCalled();
+  });
+
+  it('cannot reuse the previous submission token while the next story specs load', async () => {
+    vi.mocked(qaReview).mockClear();
+    const nextSpecs = deferred<StorySpecs>();
+    const context = makeCtx({
+      backlog: [
+        story('COM-1', 'In Review', 'First submission'),
+        story('COM-2', 'In Review', 'Second submission'),
+      ],
+      expandedId: 'COM-1',
+    });
+    context.setExpandedId.mockImplementation((id) => {
+      ctx.current = { ...context, expandedId: id };
+    });
+    ctx.current = context;
+    vi.mocked(getStorySpecs)
+      .mockResolvedValueOnce({
+        ...emptySpecs,
+        acceptance_criteria: acceptanceCriteria,
+        test_evidence: [ciLink],
+        qa_submission_token: submissionToken,
+      })
+      .mockReturnValueOnce(nextSpecs.promise);
+    const { rerender } = renderPage();
+    const firstPanel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+    expect(
+      (await firstPanel.findByRole<HTMLButtonElement>('button', { name: 'Sign off & mark Done' }))
+        .disabled
+    ).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: /COM-2.*Second submission/ }));
+    rerender(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+    expect(getStorySpecs).toHaveBeenLastCalledWith('COM-2');
+    const nextPanel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+    expect(nextPanel.queryByRole('button', { name: 'Sign off & mark Done' })).toBeNull();
+    expect(nextPanel.queryByRole('button', { name: 'Send back to In Progress' })).toBeNull();
+    expect(qaReview).not.toHaveBeenCalled();
+
+    const nextToken = 'qa-submission:COM-2:revision-2';
+    await act(async () =>
+      nextSpecs.resolve({
+        ...emptySpecs,
+        identifier: 'COM-2',
+        acceptance_criteria: 'Verify the second submission.',
+        test_evidence: [coverageLink],
+        qa_submission_token: nextToken,
+      })
+    );
+    expect(screen.getByText('Verify the second submission.')).toBeTruthy();
+    await act(async () =>
+      fireEvent.click(nextPanel.getByRole('button', { name: 'Sign off & mark Done' }))
+    );
+    expect(qaReview).toHaveBeenCalledExactlyOnceWith('COM-2', {
+      verdict: 'pass',
+      findings: '',
+      evidence: [coverageLink],
+      submission_token: nextToken,
+    });
   });
 
   it('allows submitting a story that has only legacy criteria', async () => {
@@ -1176,6 +1264,7 @@ describe('BacklogPage QA review', () => {
     const context = renderStory('In Review', {
       acceptance_criteria: acceptanceCriteria,
       test_evidence: [ciLink],
+      qa_submission_token: submissionToken,
     });
     const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
     const evidence = await panel.findByLabelText<HTMLTextAreaElement>(/QA evidence links/);
@@ -1213,6 +1302,7 @@ describe('BacklogPage QA review', () => {
       verdict: 'pass',
       findings: 'Verified.',
       evidence: [ciLink, coverageLink, 'https://example.com/live'],
+      submission_token: submissionToken,
     });
     await waitFor(() => expect(context.refreshBacklog).toHaveBeenCalled());
     expect(context.setExpandedId).toHaveBeenCalledWith(null);
@@ -1222,6 +1312,7 @@ describe('BacklogPage QA review', () => {
     vi.mocked(qaReview).mockClear();
     const context = renderStory('In Review', {
       acceptance_criteria: acceptanceCriteria,
+      qa_submission_token: submissionToken,
       qa_verdict: 'fail',
       qa_findings: 'Earlier issue.',
     });
@@ -1236,7 +1327,12 @@ describe('BacklogPage QA review', () => {
     fireEvent.change(input, { target: { value: `  ${findings}  ` } });
     fireEvent.click(sendBack);
 
-    expect(qaReview).toHaveBeenCalledWith('COM-1', { verdict: 'fail', findings, evidence: [] });
+    expect(qaReview).toHaveBeenCalledWith('COM-1', {
+      verdict: 'fail',
+      findings,
+      evidence: [],
+      submission_token: submissionToken,
+    });
     await waitFor(() => expect(context.refreshBacklog).toHaveBeenCalled());
   });
 
