@@ -374,6 +374,9 @@ export default function BacklogPage() {
   const [specDraft, setSpecDraft] = useState(EMPTY_SPECS);
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
+  const [qaSnapshot, setQaSnapshot] = useState<{ identifier: string; token?: string | null } | null>(
+    null
+  );
   const [qaFeedback, setQaFeedback] = useState<{
     verdict: QAReviewInput['verdict'];
     findings: string;
@@ -484,6 +487,7 @@ export default function BacklogPage() {
 
   useEffect(() => {
     setSpecDraft(EMPTY_SPECS);
+    setQaSnapshot(null);
     setQaFeedback(null);
     setQaFindings('');
     setQaEvidence('');
@@ -497,6 +501,7 @@ export default function BacklogPage() {
       .then((storySpecs) => {
         if (cancelled) return;
         setSpecDraft(toSpecDraft(storySpecs));
+        setQaSnapshot({ identifier: storySpecs.identifier, token: storySpecs.qa_submission_token });
         setQaEvidence((storySpecs.test_evidence ?? []).join('\n'));
         if (storySpecs.qa_verdict) {
           setQaFeedback({
@@ -604,6 +609,7 @@ export default function BacklogPage() {
   };
 
   const onQaReview = async (identifier: string, verdict: QAReviewInput['verdict']) => {
+    if (qaSnapshot?.identifier !== identifier || qaSnapshot.token === null || savingSpecs) return;
     if (verdict === 'pass' && (qaEvidenceLinks.length === 0 || qaInvalidEvidence.length > 0)) {
       setQaEvidenceRequired(true);
       return;
@@ -615,6 +621,7 @@ export default function BacklogPage() {
         verdict,
         findings: qaFindings.trim(),
         evidence: qaEvidenceLinks,
+        submission_token: qaSnapshot.token,
       });
       setExpandedId(null);
       await refreshBacklog();
@@ -644,7 +651,12 @@ export default function BacklogPage() {
     setError(false);
 
     try {
-      setSpecDraft(toSpecDraft(await setStorySpecs(identifier, specDraft)));
+      const saved = await setStorySpecs(identifier, specDraft);
+      setSpecDraft(toSpecDraft(saved));
+      if (qaSnapshot?.identifier === identifier && qaSnapshot.token && !saved.qa_submission_token) {
+        setExpandedId(null);
+        await refreshBacklog();
+      }
       await loadDependencies();
     } catch {
       setError(true);
@@ -1016,7 +1028,9 @@ export default function BacklogPage() {
                       className="min-h-11! w-full sm:w-auto"
                       onClick={() => void onQaReview(item.identifier, 'pass')}
                       disabled={
-                        qaSubmitting || qaEvidenceLinks.length === 0 || qaInvalidEvidence.length > 0
+                        qaSubmitting || savingSpecs || qaSnapshot?.identifier !== item.identifier ||
+                        qaSnapshot.token === null || qaEvidenceLinks.length === 0 ||
+                        qaInvalidEvidence.length > 0
                       }
                     >
                       {qaSubmitting ? 'Reviewing…' : 'Sign off & mark Done'}
@@ -1026,7 +1040,10 @@ export default function BacklogPage() {
                       size="sm"
                       className="min-h-11! w-full sm:w-auto"
                       onClick={() => void onQaReview(item.identifier, 'fail')}
-                      disabled={qaSubmitting || !qaFindings.trim()}
+                      disabled={
+                        qaSubmitting || savingSpecs || qaSnapshot?.identifier !== item.identifier ||
+                        qaSnapshot.token === null || !qaFindings.trim()
+                      }
                     >
                       {qaSubmitting ? 'Reviewing…' : 'Send back to In Progress'}
                     </Button>
