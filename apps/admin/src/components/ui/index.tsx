@@ -93,7 +93,7 @@ export function Button({
       aria-describedby={ariaDescribedBy}
       aria-pressed={ariaPressed}
       title={title}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
     </button>
@@ -296,14 +296,8 @@ export function Select({
   );
 }
 
-// TODO(responsive, COM-2144): Bring these inline controls up to the 44px touch-target
-// minimum (audit 2026-12-18):
-// - Button (including ErrorNote's Retry): `sm:min-h-0` overrides `min-h-11` at sm and
-//   above; `py-1` (sm size) and `py-1.5` (md size) leave typical text-only buttons
-//   under 44px on desktop/tablet-landscape.
+// TODO(responsive, COM-2144): Bring the two remaining controls up to the 44px
+// touch-target minimum (audit 2026-12-18):
 // - ClearableInput clear (✕) button: `p-1` plus a `h-3.5 w-3.5` icon gives an
 //   approximately 22px target, with no `min-h-11`.
 // - Select: `py-1.5 text-sm` with no `min-h-11` leaves it under 44px.
-// node scripts/responsive-lint.mjs passes with 0 violations — fixed-width, grid, and
-// whitespace classes are clean; these findings are touch-target-only (that script does
-// not check touch targets) and are flagged for a follow-up fix.
