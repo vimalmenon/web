@@ -30,6 +30,7 @@ import type {
   MainStoryChild,
   MainStoryGroup,
   QAReviewInput,
+  RankingFactors,
   StorySpecs as StoredStorySpecs,
 } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
@@ -247,6 +248,104 @@ function BacklogEmptyState({
   );
 }
 
+function rankingFactorLines(
+  factors: RankingFactors
+): { key: string; label: string; tone: Tone; text: string }[] {
+  const lines: { key: string; label: string; tone: Tone; text: string }[] = [];
+
+  if (factors.ready) {
+    lines.push({
+      key: 'ready',
+      label: 'Ready',
+      tone: 'success',
+      text: 'Unblocked — ready and eligible for pickup',
+    });
+  }
+  if (factors.ux) {
+    lines.push({
+      key: 'ux',
+      label: 'UX',
+      tone: 'success',
+      text: 'UX story — prioritised ahead of feature stories',
+    });
+  }
+  if (factors.focus_match) {
+    lines.push({
+      key: 'focus',
+      label: 'Focus',
+      tone: 'info',
+      text: 'Matches the active focus area',
+    });
+  }
+  if (factors.started_main_story) {
+    lines.push({
+      key: 'main',
+      label: 'Main story',
+      tone: 'info',
+      text: 'Part of a started main story — finish it before starting new work',
+    });
+  }
+
+  const { profile, allocation_weight: allocationWeight, age_days: ageDays } = factors;
+  const allocation =
+    profile && allocationWeight != null
+      ? `${profile} (${allocationWeight}%)`
+      : profile || 'Neutral bucket';
+  lines.push({ key: 'alloc', label: 'Allocation', tone: 'neutral', text: allocation });
+
+  if (typeof ageDays === 'number') {
+    lines.push({
+      key: 'age',
+      label: 'Age',
+      tone: 'neutral',
+      text: `${ageDays} ${ageDays === 1 ? 'day' : 'days'} in backlog`,
+    });
+  }
+
+  return lines;
+}
+
+function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: number }) {
+  const [open, setOpen] = useState(false);
+  const lines = rankingFactorLines(factors);
+
+  if (lines.length === 0) return <EmptyNote>No ranking factors available</EmptyNote>;
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? `why-next-${rank}` : undefined}
+        onClick={() => setOpen((previous) => !previous)}
+        className="flex min-h-11 min-w-11 items-center gap-1 rounded text-sm text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <ChevronDown
+          aria-hidden
+          className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+        Why this is next
+      </button>
+      {open && (
+        <div id={`why-next-${rank}`} className="mt-2 w-full max-w-full">
+          <ul className="flex flex-col gap-2">
+            {lines.map((line) => (
+              <li key={line.key} className="flex flex-wrap items-start gap-2">
+                <Badge tone={line.tone} className="shrink-0">
+                  {line.label}
+                </Badge>
+                <span className="min-w-0 break-words text-sm leading-relaxed text-muted">
+                  {line.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function BacklogPage() {
   const navigate = useNavigate();
   const {
@@ -321,6 +420,11 @@ export default function BacklogPage() {
   });
   const pickupOrder = pickup.data?.backlog.map((item) => item.identifier) ?? [];
   const suggestNextFocusMapped = pickup.data?.focus_mapped !== false;
+  const suggestFactorsById = new Map(
+    (pickup.data?.backlog ?? [])
+      .filter((item) => item.factors != null)
+      .map((item) => [item.identifier, item.factors as RankingFactors] as const)
+  );
   const pickupSnapshotCount = pickup.data?.backlog.length ?? 0;
   const totalAvailable =
     typeof pickup.data?.total_available === 'number'
@@ -1763,6 +1867,12 @@ export default function BacklogPage() {
                         {retiring === item.identifier ? 'Picking…' : 'Pick this'}
                       </Button>
                     </div>
+                  )}
+                  {activeRank !== null && suggestFactorsById.get(item.identifier) != null && (
+                    <WhyNextFactors
+                      rank={activeRank}
+                      factors={suggestFactorsById.get(item.identifier) as RankingFactors}
+                    />
                   )}
                   <DependencyBadges
                     identifier={item.identifier}

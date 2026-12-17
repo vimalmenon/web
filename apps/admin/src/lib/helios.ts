@@ -195,12 +195,23 @@ export interface MainStoryGroup {
   done_children: number;
 }
 
+export interface RankingFactors {
+  ux?: boolean;
+  focus_match?: boolean;
+  started_main_story?: boolean;
+  ready?: boolean;
+  profile?: string | null;
+  allocation_weight?: number | null;
+  age_days?: number | null;
+}
+
 export interface NextSuggestion {
   identifier: string;
   title: string;
   priority: number | null;
   epic: string | null;
   agent?: AgentType | null;
+  factors?: RankingFactors | null;
 }
 
 export interface SuggestNextResult {
