@@ -152,3 +152,5 @@ visual changes.
   relative path is deliberate.
 - Both apps pin `images.unoptimized` in `next.config.ts`; without it `next/image`
   emits `/_next/image/?url=…` srcsets that 404 on a static host.
+
+- Copilot code review probe #2 (doc-only line).
