@@ -184,11 +184,13 @@ function BacklogEmptyState({
   onClearFilters,
   onRunGrooming,
   onOpenGenerator,
+  onViewInProgress,
 }: {
   hasActiveFilters: boolean;
   onClearFilters: () => void;
   onRunGrooming: () => void;
   onOpenGenerator: () => void;
+  onViewInProgress: () => void;
 }) {
   const actionClassName = 'min-h-11 w-full justify-center sm:min-h-11 sm:w-auto';
 
@@ -213,6 +215,9 @@ function BacklogEmptyState({
               </Button>
               <Button variant="outline" className={actionClassName} onClick={onOpenGenerator}>
                 Open story generator
+              </Button>
+              <Button variant="ghost" className={actionClassName} onClick={onViewInProgress}>
+                View in-progress stories
               </Button>
             </>
           }
@@ -808,6 +813,10 @@ export default function BacklogPage() {
       }}
       onRunGrooming={() => navigate('/stories/readiness')}
       onOpenGenerator={() => navigate('/stories/create')}
+      onViewInProgress={() => {
+        setBacklogFilter('inprogress');
+        setPage(0);
+      }}
     />
   );
 

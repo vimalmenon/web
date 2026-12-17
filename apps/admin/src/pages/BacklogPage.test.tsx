@@ -2366,13 +2366,25 @@ describe('BacklogPage empty states', () => {
     expect(screen.queryByRole('button', { name: 'Clear Search tickets' })).toBeNull();
   });
 
-  it('shows grooming and generator actions when there are no unstarted stories', () => {
+  it('shows backlog actions when there are no unstarted stories', () => {
     ctx.current = makeCtx({ backlog: [] });
     renderPage();
 
     expect(screen.getByText('No unstarted stories')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Run grooming pass' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open story generator' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'View in-progress stories' })).toBeTruthy();
+  });
+
+  it('switches to in-progress stories and resets the page from the empty state', () => {
+    const context = makeCtx({ backlog: [] });
+    ctx.current = context;
+    renderPage();
+
+    screen.getByRole('button', { name: 'View in-progress stories' }).click();
+
+    expect(context.setBacklogFilter).toHaveBeenCalledWith('inprogress');
+    expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
   it('navigates to readiness and story creation from the empty backlog', () => {
