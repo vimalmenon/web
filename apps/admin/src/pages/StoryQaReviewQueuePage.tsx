@@ -1,4 +1,6 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+
 import {
   Badge,
   Button,
@@ -8,14 +10,59 @@ import {
   PageHeader,
   Skeleton,
   StoriesNav,
+  Textarea,
 } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
+import { getAllStorySpecs, qaReview, type QAReviewInput, type StorySpecs } from '../lib/helios';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { deriveQa, validateVerdict } from '../lib/qa';
 
-const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
+const linkClass = 'inline-flex min-h-11 items-center text-sm text-primary underline';
+const evidenceLabel = 'QA evidence links (required to sign off)';
+const findingsLabel = 'Findings (required when sending back)';
+
+function parseEvidence(value: string) {
+  return value
+    .split(/[,\n]/)
+    .map((link) => link.trim())
+    .filter(Boolean);
+}
 
 export default function StoryQaReviewQueuePage() {
   const { backlog, loadingBacklog, error, refreshBacklog } = useProductOwnerData();
+  const [specs, setSpecs] = useState<StorySpecs[]>([]);
+  const [specsRevision, setSpecsRevision] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [verdict, setVerdict] = useState<QAReviewInput['verdict']>('pass');
+  const [evidenceText, setEvidenceText] = useState('');
+  const [findings, setFindings] = useState('');
+  const [attempted, setAttempted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void getAllStorySpecs()
+      .then((result) => {
+        if (active) setSpecs(result);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [specsRevision]);
+
+  const qa = useMemo(() => deriveQa(backlog, specs), [backlog, specs]);
+  const { awaitingReview, passed, failed, avgHoursInReview } = qa.metrics;
+  const summary = [
+    { label: 'Awaiting review', value: awaitingReview },
+    { label: 'Passed', value: passed },
+    { label: 'Failed', value: failed },
+    {
+      label: 'Avg time in review',
+      value: avgHoursInReview === null ? '—' : `${Math.round(avgHoursInReview)}h`,
+    },
+  ];
   const stories = backlog
     .filter((story) => story.state === 'In Review')
     .sort(
@@ -23,6 +70,43 @@ export default function StoryQaReviewQueuePage() {
         (a.priority || Infinity) - (b.priority || Infinity) ||
         a.identifier.localeCompare(b.identifier)
     );
+  const validationError = attempted
+    ? validateVerdict(verdict, parseEvidence(evidenceText), findings)
+    : null;
+  const reviewError = validationError ?? (submitError ? 'Could not submit the QA verdict.' : null);
+
+  function selectStory(identifier: string) {
+    setSelectedId(identifier);
+    setVerdict('pass');
+    setEvidenceText('');
+    setFindings('');
+    setAttempted(false);
+    setSubmitError(false);
+  }
+
+  async function submitVerdict(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedId === null || submitting) return;
+
+    const evidence = parseEvidence(evidenceText);
+    setAttempted(true);
+    setSubmitError(false);
+    if (validateVerdict(verdict, evidence, findings)) return;
+
+    setSubmitting(true);
+    try {
+      await qaReview(selectedId, { verdict, findings: findings.trim(), evidence });
+    } catch {
+      setSubmitError(true);
+      return;
+    } finally {
+      setSubmitting(false);
+    }
+
+    setSelectedId(null);
+    setSpecsRevision((revision) => revision + 1);
+    void refreshBacklog();
+  }
 
   return (
     <>
@@ -41,6 +125,14 @@ export default function StoryQaReviewQueuePage() {
           </Button>
         }
       />
+      <dl className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {summary.map(({ label, value }) => (
+          <Card key={label} className="min-w-0 break-words">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="text-xl font-semibold">{value}</dd>
+          </Card>
+        ))}
+      </dl>
       {error ? (
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
       ) : loadingBacklog && backlog.length === 0 ? (
@@ -51,42 +143,150 @@ export default function StoryQaReviewQueuePage() {
         <EmptyNote>No stories are awaiting QA review.</EmptyNote>
       ) : (
         <ul className="space-y-3">
-          {stories.map((story) => (
-            <Card
-              as="li"
-              key={story.identifier}
-              className="flex flex-col gap-2 sm:flex-row sm:justify-between"
-            >
-              <div className="min-w-0 space-y-2 break-words">
-                <h3 className="font-semibold">
-                  {story.identifier}: {story.title}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  <Badge tone={STATE_TONE['In Review']} size="md">
-                    In Review
-                  </Badge>
-                  <Badge tone={PRIORITY_TONE[story.priority ?? 0]} size="md">
-                    {priorityLabel(story.priority)}
-                  </Badge>
+          {stories.map((story) => {
+            const spec = specs.find((entry) => entry.identifier === story.identifier);
+            const hasAc = Boolean(spec?.acceptance_criteria?.trim());
+            const evidenceCount = (spec?.qa_evidence ?? spec?.test_evidence ?? []).length;
+
+            return (
+              <Card
+                as="li"
+                key={story.identifier}
+                className="flex flex-col gap-2 sm:flex-row sm:justify-between"
+              >
+                <div className="min-w-0 space-y-2 break-words">
+                  <h3 className="font-semibold">
+                    {story.identifier}: {story.title}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    <Badge tone={STATE_TONE['In Review']} size="md">
+                      In Review
+                    </Badge>
+                    <Badge tone={PRIORITY_TONE[story.priority ?? 0]} size="md">
+                      {priorityLabel(story.priority)}
+                    </Badge>
+                    <Badge tone={hasAc ? 'success' : 'warning'} size="md">
+                      {hasAc ? 'AC' : 'AC missing'}
+                    </Badge>
+                    <Badge tone="neutral" size="md">
+                      {evidenceCount} evidence
+                    </Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                    {story.parent && <p className="min-w-0">Main story: {story.parent}</p>}
+                    {story.created_by && <p className="min-w-0">Created by: {story.created_by}</p>}
+                    {story.assignee && <p className="min-w-0">Assignee: {story.assignee}</p>}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                  {story.parent && <p>Main story: {story.parent}</p>}
-                  {story.created_by && <p>Created by: {story.created_by}</p>}
-                  {story.assignee && <p>Assignee: {story.assignee}</p>}
+                <div className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2 break-words">
+                  <Button
+                    disabled={submitting || loadingBacklog}
+                    onClick={() => selectStory(story.identifier)}
+                  >
+                    Review
+                  </Button>
+                  <Link to="/stories/backlog" className={linkClass}>
+                    Review in Backlog
+                  </Link>
+                  <Link
+                    to={`/stories/${encodeURIComponent(story.identifier)}`}
+                    className={linkClass}
+                  >
+                    View specs
+                  </Link>
                 </div>
-              </div>
-              <div className="flex flex-wrap items-start gap-x-4">
-                <Link to="/stories/backlog" className={linkClass}>
-                  Review in Backlog
-                </Link>
-                <Link to={`/stories/${encodeURIComponent(story.identifier)}`} className={linkClass}>
-                  View specs
-                </Link>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </ul>
       )}
+      {selectedId !== null && (
+        <Card as="section" className="mt-4 min-w-0 space-y-3 break-words">
+          <h3 className="font-semibold">{selectedId}</h3>
+          <form onSubmit={(event) => void submitVerdict(event)}>
+            <fieldset disabled={submitting} className="min-w-0 space-y-3">
+              <legend className="sr-only">QA verdict</legend>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={verdict === 'pass' ? 'primary' : 'outline'}
+                  aria-pressed={verdict === 'pass'}
+                  onClick={() => setVerdict('pass')}
+                >
+                  Pass
+                </Button>
+                <Button
+                  variant={verdict === 'fail' ? 'primary' : 'outline'}
+                  aria-pressed={verdict === 'fail'}
+                  onClick={() => setVerdict('fail')}
+                >
+                  Send back
+                </Button>
+              </div>
+              <div className="min-w-0 space-y-1">
+                <p aria-hidden="true" className="text-sm font-medium">
+                  {evidenceLabel}
+                </p>
+                <Textarea
+                  aria-label={evidenceLabel}
+                  value={evidenceText}
+                  onChange={setEvidenceText}
+                  placeholder="One URL per line, or comma-separated"
+                  className="text-sm"
+                />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <p aria-hidden="true" className="text-sm font-medium">
+                  {findingsLabel}
+                </p>
+                <Textarea
+                  aria-label={findingsLabel}
+                  value={findings}
+                  onChange={setFindings}
+                  className="text-sm"
+                />
+              </div>
+              {reviewError && (
+                <p role="alert" className="break-words text-sm text-danger">
+                  {reviewError}
+                </p>
+              )}
+              <Button type="submit" variant="primary" disabled={submitting} aria-busy={submitting}>
+                Submit verdict
+              </Button>
+            </fieldset>
+          </form>
+        </Card>
+      )}
+      <section className="mt-4 min-w-0 space-y-3">
+        <h3 className="break-words font-semibold">QA ledger</h3>
+        {qa.ledger.length === 0 ? (
+          <EmptyNote>No QA verdicts recorded yet.</EmptyNote>
+        ) : (
+          <ul className="space-y-3">
+            {qa.ledger.map(({ identifier, verdict, reviewer, reviewedAt, findings }) => {
+              const reviewedDate = Date.parse(reviewedAt ?? '');
+              const passed = verdict === 'pass';
+
+              return (
+                <Card as="li" key={identifier} className="min-w-0 space-y-2 break-words text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="min-w-0 font-mono">{identifier}</span>
+                    <Badge tone={passed ? 'success' : 'danger'} size="md">
+                      {passed ? 'Pass' : 'Fail'}
+                    </Badge>
+                  </div>
+                  <p>Reviewer: {reviewer ?? '—'}</p>
+                  <p>
+                    Reviewed:{' '}
+                    {Number.isFinite(reviewedDate) ? new Date(reviewedDate).toLocaleString() : '—'}
+                  </p>
+                  <p className="whitespace-pre-wrap break-words">{findings || 'No findings.'}</p>
+                </Card>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </>
   );
 }
