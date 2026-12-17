@@ -81,7 +81,11 @@
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["helios.getAllStorySpecs", "helios.getBacklog"],
+      "sharedDataSources": [
+        "helios.getAllStorySpecs",
+        "helios.getBacklog",
+        "storyFeatures.useStoryFeatures"
+      ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
@@ -235,6 +239,18 @@
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
+      "routes": ["/product-owner/roadmap", "/stories/qa-review"],
+      "classifications": {
+        "/product-owner/roadmap": "keep",
+        "/stories/qa-review": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
       "routes": ["/product-owner/traceability", "/stories/backlog"],
       "classifications": {
         "/product-owner/traceability": "keep",
@@ -251,6 +267,18 @@
       "classifications": {
         "/product-owner/traceability": "keep",
         "/stories/create": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": ["/product-owner/traceability", "/stories/qa-review"],
+      "classifications": {
+        "/product-owner/traceability": "keep",
+        "/stories/qa-review": "keep"
       },
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
@@ -349,7 +377,11 @@
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["helios.getAllStorySpecs", "helios.getBacklog"],
+      "sharedDataSources": [
+        "helios.getAllStorySpecs",
+        "helios.getBacklog",
+        "storyFeatures.useStoryFeatures"
+      ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
@@ -373,7 +405,11 @@
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["helios.getAllStorySpecs", "helios.getBacklog"],
+      "sharedDataSources": [
+        "helios.getAllStorySpecs",
+        "helios.getBacklog",
+        "storyFeatures.useStoryFeatures"
+      ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     }
   ]

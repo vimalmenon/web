@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
 import { BellRing, ChevronDown, LogOut, Mail, Menu, TrendingUp, X } from 'lucide-react';
 import { buildNav, isStoriesPath } from '../nav';
 import type { NavGroup, NavItem as NavItemType } from '../nav';
@@ -309,24 +309,23 @@ function NavList({
 function NavItem({ item, onNavigate }: { item: NavItemType; onNavigate: () => void }) {
   const Icon = item.icon;
   const { pathname } = useLocation();
+  const match = useMatch({ path: item.to, end: item.to === '/' });
   const inStories = item.to === '/stories/backlog' && isStoriesPath(pathname);
   return (
-    <NavLink
+    <Link
       to={item.to}
-      end={item.to === '/'}
+      aria-current={match ? 'page' : inStories ? 'location' : undefined}
       onClick={onNavigate}
-      className={({ isActive }) =>
-        [
-          'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-          isActive || inStories
-            ? 'bg-primary/10 font-semibold text-primary'
-            : 'text-muted hover:bg-surface-muted hover:text-foreground',
-        ].join(' ')
-      }
+      className={[
+        'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+        match || inStories
+          ? 'bg-primary/10 font-semibold text-primary'
+          : 'text-muted hover:bg-surface-muted hover:text-foreground',
+      ].join(' ')}
     >
       <Icon aria-hidden className="h-4 w-4 shrink-0" />
       {item.text}
-    </NavLink>
+    </Link>
   );
 }
 
