@@ -8,6 +8,7 @@ import {
   checkDuplicateStories,
   deleteStory,
   getMainStories,
+  pickMainStory,
   pickStory,
   reorderStory,
   suggestNext,
@@ -53,6 +54,7 @@ vi.mock('../lib/helios', () => ({
   deleteStory: vi.fn(),
   getMainStories: vi.fn(),
   getStorySpecs: vi.fn().mockResolvedValue({}),
+  pickMainStory: vi.fn(),
   pickStory: vi.fn(),
   reorderStory: vi.fn(),
   setStorySpecs: vi.fn(),
@@ -928,6 +930,84 @@ describe('BacklogPage main story grouping', () => {
     const standalone = screen.getByRole('heading', { name: 'Standalone' }).closest('section')!;
     expect(within(standalone).getByText(/Standalone story/)).toBeTruthy();
     expect(within(standalone).queryByText(/Main A|Child One|Child Two/)).toBeNull();
+  });
+
+  it('shows a Pick main story button for an unstarted main story and picks it on click', async () => {
+    vi.mocked(getMainStories).mockResolvedValue([
+      {
+        identifier: 'MAIN-B',
+        title: 'Main B',
+        started: false,
+        total_children: 1,
+        done_children: 0,
+        children: [{ identifier: 'B-1', title: 'Child B', state: 'Todo', priority: 1 }],
+      },
+    ]);
+    ctx.current = makeCtx({
+      view: 'grouped',
+      backlogFilter: 'all',
+      backlog: [
+        story('MAIN-B', 'Backlog', 'Main B'),
+        { ...story('B-1', 'Todo', 'Child B'), parent: 'MAIN-B', priority: 1 },
+      ],
+    });
+    vi.mocked(pickMainStory).mockResolvedValue({
+      identifier: 'MAIN-B',
+      branch: 'feat/main-b',
+      state: 'Ready',
+      children: ['B-1'],
+    });
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    const heading = await screen.findByRole('heading', { name: /Main B/ });
+    const section = heading.closest('section')!;
+    const button = screen.getByRole('button', { name: 'Pick main story' });
+    expect(within(section).queryByText('Merge ready')).toBeNull();
+    expect(within(section).queryByText('Started')).toBeNull();
+
+    fireEvent.click(button);
+    await waitFor(() => expect(pickMainStory).toHaveBeenCalledWith('MAIN-B'));
+  });
+
+  it('shows a Merge ready badge when every child is done', async () => {
+    vi.mocked(getMainStories).mockResolvedValue([
+      {
+        identifier: 'MAIN-C',
+        title: 'Main C',
+        started: true,
+        total_children: 2,
+        done_children: 2,
+        children: [
+          { identifier: 'C-1', title: 'Child C1', state: 'Done', priority: 1 },
+          { identifier: 'C-2', title: 'Child C2', state: 'Done', priority: 2 },
+        ],
+      },
+    ]);
+    ctx.current = makeCtx({
+      view: 'grouped',
+      backlogFilter: 'all',
+      backlog: [
+        story('MAIN-C', 'In Progress', 'Main C'),
+        { ...story('C-1', 'Done', 'Child C1'), parent: 'MAIN-C', priority: 1 },
+        { ...story('C-2', 'Done', 'Child C2'), parent: 'MAIN-C', priority: 2 },
+      ],
+    });
+
+    render(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('heading', { name: /Main C/ });
+    expect(screen.getByText('Merge ready')).toBeTruthy();
+    expect(screen.getByText('2/2 done')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pick main story' })).toBeNull();
   });
 });
 

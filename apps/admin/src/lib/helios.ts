@@ -854,6 +854,23 @@ export async function pickStory(
   return (await resp.json()) as { identifier: string; state: string };
 }
 
+export interface PickMainStoryResult {
+  identifier: string;
+  branch: string;
+  state: string;
+  children: string[];
+}
+
+/** Pick a main story and its unfinished children under one feature branch. */
+export async function pickMainStory(identifier: string): Promise<PickMainStoryResult> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${identifier}/pick-main`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Main story pick failed: ${resp.status}`);
+  return (await resp.json()) as PickMainStoryResult;
+}
+
 /** Mark a backlog story as done (records its completion date server-side). */
 export async function completeStory(
   identifier: string
