@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button, Input } from './index';
+import type { StorySpecs as StoredStorySpecs } from '../../lib/helios';
 
 export interface StorySpecValues {
   acceptance_criteria: string;
@@ -8,6 +9,16 @@ export interface StorySpecValues {
   copilot_prompt: string;
   blocked_by: string[];
   test_evidence: string[];
+}
+
+export function toSpecDraft(specs: Partial<StoredStorySpecs>): StorySpecValues {
+  return {
+    acceptance_criteria: specs.acceptance_criteria ?? '',
+    test_notes: specs.test_notes ?? '',
+    copilot_prompt: specs.copilot_prompt ?? '',
+    blocked_by: specs.blocked_by ?? [],
+    test_evidence: specs.test_evidence ?? [],
+  };
 }
 
 export function StorySpecs({
@@ -28,11 +39,18 @@ export function StorySpecs({
   onSave?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const [showAdditional, setShowAdditional] = useState(
+  // Keep separators as typed until blur, while passing normalized lists to the draft.
+  const [blockedByInput, setBlockedByInput] = useState<string | null>(null);
+  const [evidenceInput, setEvidenceInput] = useState<string | null>(null);
+  const hasAdditional =
     values.blocked_by.length > 0 ||
-      values.test_evidence.length > 0 ||
-      Boolean(values.copilot_prompt)
-  );
+    values.test_evidence.length > 0 ||
+    Boolean(values.copilot_prompt);
+  const [showAdditional, setShowAdditional] = useState(hasAdditional);
+
+  useEffect(() => {
+    if (hasAdditional) setShowAdditional(true);
+  }, [hasAdditional]);
 
   const copyPrompt = () => {
     void navigator.clipboard.writeText(values.copilot_prompt);
@@ -52,7 +70,7 @@ export function StorySpecs({
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Story specs</h4>
         {!loading && !readOnly && onSave && (
           <span className="rounded-full bg-surface px-2 py-1 text-[11px] text-muted">
-            Saved to the story
+            Save changes to the story
           </span>
         )}
       </div>
@@ -119,16 +137,19 @@ export function StorySpecs({
                 <Input
                   type="text"
                   id={`blocked-by-${identifier}`}
-                  value={values.blocked_by.join(', ')}
-                  onChange={(event) =>
+                  value={blockedByInput ?? values.blocked_by.join(', ')}
+                  onFocus={(event) => setBlockedByInput(event.currentTarget.value)}
+                  onBlur={() => setBlockedByInput(null)}
+                  onChange={(event) => {
+                    if (blockedByInput !== null) setBlockedByInput(event.target.value);
                     onChange?.({
                       ...values,
                       blocked_by: event.target.value
                         .split(',')
                         .map((s) => s.trim())
                         .filter(Boolean),
-                    })
-                  }
+                    });
+                  }}
                   placeholder="Comma-separated story IDs, e.g. COM-188, COM-186"
                   className="mt-1 w-full"
                 />
@@ -137,16 +158,19 @@ export function StorySpecs({
                 Test evidence
                 <textarea
                   id={`test-evidence-${identifier}`}
-                  value={values.test_evidence.join(', ')}
-                  onChange={(event) =>
+                  value={evidenceInput ?? values.test_evidence.join(', ')}
+                  onFocus={(event) => setEvidenceInput(event.currentTarget.value)}
+                  onBlur={() => setEvidenceInput(null)}
+                  onChange={(event) => {
+                    if (evidenceInput !== null) setEvidenceInput(event.target.value);
                     onChange?.({
                       ...values,
                       test_evidence: event.target.value
                         .split(/[,\n]/)
                         .map((s) => s.trim())
                         .filter(Boolean),
-                    })
-                  }
+                    });
+                  }}
                   placeholder="Comma or newline-separated links to CI runs / artifacts / screenshots"
                   rows={3}
                   className="mt-1 min-h-20 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"

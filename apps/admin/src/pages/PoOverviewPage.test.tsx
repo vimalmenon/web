@@ -105,7 +105,7 @@ describe('PoOverviewPage', () => {
 
     expect(screen.getByRole('button', { name: /New story/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /New story/ }));
-    expect(screen.getByTestId('location').textContent).toBe('/product-owner/create');
+    expect(screen.getByTestId('location').textContent).toBe('/stories/create');
   });
 
   it('shows the empty state for an empty backlog', async () => {

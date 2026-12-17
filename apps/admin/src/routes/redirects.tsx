@@ -32,6 +32,22 @@ export const ROUTE_REDIRECTS: readonly RouteRedirect[] = [
     description: 'Product Owner opens on Overview',
   },
   {
+    from: '/product-owner/backlog',
+    to: '/stories/backlog',
+    description: 'Backlog moved to Stories',
+  },
+  {
+    from: '/product-owner/create',
+    to: '/stories/create',
+    description: 'Story creation moved to Stories',
+  },
+  {
+    from: '/product-owner/readiness',
+    to: '/stories/readiness',
+    description: 'Readiness moved to Stories',
+  },
+  { from: '/stories', to: '/stories/backlog', description: 'Stories opens on Backlog' },
+  {
     from: '/workflow-steps',
     to: '/agents?tab=youtube-script',
     description: 'Workflow steps embedded in the YouTube Script page',

@@ -6,9 +6,16 @@ const ROUTES = [
   { name: "dashboard", path: "/" },
   { name: "agents", path: "/agents" },
   { name: "overview", path: "/product-owner/overview" },
-  { name: "create", path: "/product-owner/create" },
-  { name: "backlog", path: "/product-owner/backlog" },
-  { name: "readiness", path: "/product-owner/readiness" },
+  { name: "create", path: "/stories/create" },
+  { name: "backlog", path: "/stories/backlog" },
+  { name: "readiness", path: "/stories/readiness" },
+  { heading: "QA Review", name: "qa-review", path: "/stories/qa-review" },
+  { heading: "Epics & main stories", name: "epics", path: "/stories/epics" },
+  {
+    heading: "COM-101 — Add mock API mode for admin demos",
+    name: "story-detail",
+    path: "/stories/COM-101",
+  },
   { name: "focus", path: "/product-owner/focus" },
   { name: "roadmap", path: "/product-owner/roadmap" },
   { name: "traceability", path: "/product-owner/traceability" },
@@ -42,6 +49,11 @@ for (const route of ROUTES) {
   test(`${route.name} has no horizontal scroll`, async ({ page }) => {
     await page.goto(route.path);
     await page.waitForSelector("#root *", { timeout: 15000 });
+    if (route.heading) {
+      await expect(
+        page.getByRole("heading", { exact: true, name: route.heading }),
+      ).toBeVisible();
+    }
     if (route.name === "overview") {
       const activity = page.getByRole("region", {
         name: "Recently picked / finished",
@@ -112,7 +124,7 @@ test("active work rows expand without overflow", async ({ page }) => {
     ).toBeVisible();
     await expectNoHorizontalScroll(page, `expanded active work at ${width}px`);
     await page.getByRole("link", { name: "View backlog", exact: true }).click();
-    await expect(page).toHaveURL(/\/product-owner\/backlog$/);
+    await expect(page).toHaveURL(/\/stories\/backlog$/);
   }
 });
 
@@ -164,7 +176,7 @@ test("In Review panel fits mobile and desktop with accessible QA actions", async
 
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto("/product-owner/backlog");
+    await page.goto("/stories/backlog");
     await page
       .getByRole("button", { name: /COM-1118.*Reviewable story/ })
       .click();
@@ -207,7 +219,7 @@ test("next story matches the backlog row at mobile and desktop widths", async ({
 
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto("/product-owner/create");
+    await page.goto("/stories/create");
     const row = page.getByRole("listitem").filter({ hasText: "COM-101" });
     await expect(row.getByText("#1 next")).toBeVisible();
     await expect(row.getByText("In Progress", { exact: true })).toBeVisible();
@@ -260,12 +272,12 @@ test("product-owner overview capture panel has no overflow and an accessible cre
   expect(target?.height).toBeGreaterThanOrEqual(44);
 });
 
-test("product owner navigation matches the tool tabs", async ({ page }) => {
+test("Stories navigation matches the tool tabs", async ({ page }) => {
   for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto("/product-owner/create");
+    await page.goto("/stories/create");
     const navigation = page.getByRole("navigation", {
-      name: "Product owner pages",
+      name: "Story pages",
     });
     const tools = page.getByRole("tablist", { name: "Product owner tools" });
     const activeLink = navigation.getByRole("link", { name: "Create Story" });
@@ -308,6 +320,6 @@ test("product owner navigation matches the tool tabs", async ({ page }) => {
         (element) => element.scrollWidth <= element.clientWidth,
       ),
     ).toBe(true);
-    await expectNoHorizontalScroll(page, `product owner tabs at ${width}px`);
+    await expectNoHorizontalScroll(page, `Stories tabs at ${width}px`);
   }
 });

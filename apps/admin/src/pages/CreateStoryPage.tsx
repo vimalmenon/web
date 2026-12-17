@@ -37,7 +37,7 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
-  PONav,
+  StoriesNav,
   ReadinessIndicator,
   Skeleton,
   StoryRow,
@@ -285,7 +285,7 @@ export default function CreateStoryPage() {
 
   return (
     <div className="mx-auto w-full">
-      <PONav />
+      <StoriesNav />
       <PageHeader
         title="Create Story"
         description="Create stories and ask the AI product owner what to build or improve next."

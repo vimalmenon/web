@@ -3,6 +3,7 @@ import { Home } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import type { NavGroup, NavItem } from '../../nav';
+import { isStoriesPath } from '../../nav';
 
 type Crumb = { text: string; to?: string; icon?: LucideIcon };
 
@@ -25,7 +26,11 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
           crumbs = [home, { text: item.text, to: item.to }];
           break;
         }
-      } else if (item.to !== '/' && pathname.startsWith(item.to)) {
+      } else if (
+        item.to !== '/' &&
+        (pathname.startsWith(item.to) ||
+          (item.to === '/stories/backlog' && isStoriesPath(pathname)))
+      ) {
         crumbs = [home, { text: item.text, to: item.to }];
         break;
       }

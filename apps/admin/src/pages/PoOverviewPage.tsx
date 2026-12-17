@@ -232,7 +232,7 @@ export default function PoOverviewPage() {
             <Button
               variant="primary"
               className="w-full sm:w-auto"
-              onClick={() => navigate('/product-owner/create')}
+              onClick={() => navigate('/stories/create')}
             >
               <Plus aria-hidden className="h-4 w-4" />
               New story

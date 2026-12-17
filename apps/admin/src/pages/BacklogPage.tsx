@@ -31,7 +31,6 @@ import type {
   MainStoryGroup,
   QAReviewInput,
   RankingFactors,
-  StorySpecs as StoredStorySpecs,
 } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
@@ -43,13 +42,14 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
-  PONav,
   Skeleton,
+  StoriesNav,
   StoryRow,
   StorySpecs,
   Tabs,
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
+import { toSpecDraft } from '../components/ui/StorySpecs';
 import { DONE_STATES, INTAKE_STATES, STATE_TONE } from '../lib/po';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import { matchesBacklogFilter, useProductOwnerData } from '../context/ProductOwnerDataContext';
@@ -112,16 +112,6 @@ function isHttpUrl(value: string): boolean {
   } catch {
     return false;
   }
-}
-
-function toSpecDraft(specs: StoredStorySpecs): StorySpecValues {
-  return {
-    acceptance_criteria: specs.acceptance_criteria ?? '',
-    test_notes: specs.test_notes ?? '',
-    copilot_prompt: specs.copilot_prompt ?? '',
-    blocked_by: specs.blocked_by ?? [],
-    test_evidence: specs.test_evidence ?? [],
-  };
 }
 
 /** Return a new array with `fromId` moved to just before `toId` (end when null). */
@@ -773,8 +763,8 @@ export default function BacklogPage() {
         setPriorityFilter('all');
         setBacklogFilter('active');
       }}
-      onRunGrooming={() => navigate('/product-owner/readiness')}
-      onOpenGenerator={() => navigate('/product-owner/create')}
+      onRunGrooming={() => navigate('/stories/readiness')}
+      onOpenGenerator={() => navigate('/stories/create')}
     />
   );
 
@@ -1257,7 +1247,7 @@ export default function BacklogPage() {
 
   return (
     <div className="mx-auto w-full">
-      <PONav />
+      <StoriesNav />
       <PageHeader
         title="Backlog"
         description="Review, prioritize, enhance, and manage product-owner stories."

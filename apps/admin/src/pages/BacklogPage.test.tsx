@@ -2223,11 +2223,11 @@ describe('BacklogPage empty states', () => {
   it('navigates to readiness and story creation from the empty backlog', () => {
     ctx.current = makeCtx({ backlog: [] });
     const router = (
-      <MemoryRouter initialEntries={['/product-owner/backlog']}>
+      <MemoryRouter initialEntries={['/stories/backlog']}>
         <Routes>
-          <Route path="/product-owner/backlog" element={<BacklogPage />} />
-          <Route path="/product-owner/readiness" element={<div>Readiness page</div>} />
-          <Route path="/product-owner/create" element={<div>Create page</div>} />
+          <Route path="/stories/backlog" element={<BacklogPage />} />
+          <Route path="/stories/readiness" element={<div>Readiness page</div>} />
+          <Route path="/stories/create" element={<div>Create page</div>} />
         </Routes>
       </MemoryRouter>
     );

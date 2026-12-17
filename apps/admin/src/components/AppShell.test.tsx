@@ -121,6 +121,16 @@ describe('AppShell', () => {
     }
   );
 
+  it('identifies Stories in the shell on a story detail route', () => {
+    const sidebar = renderShell('/stories/COM-1124');
+    const link = sidebar.getByRole('link', { name: 'Stories' });
+    expect(link.getAttribute('href')).toBe('/stories/backlog');
+    expect(link.classList.contains('bg-primary/10')).toBe(true);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stories');
+    const breadcrumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    expect(breadcrumb.getByText('Stories').getAttribute('aria-current')).toBe('page');
+  });
+
   it('marks the Observability parent current and shows its inactive children', () => {
     const sidebar = renderShell('/observability');
 

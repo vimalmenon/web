@@ -639,7 +639,7 @@ function ActiveWorkDetails({
       ) : (
         <Skeleton rows={2} />
       )}
-      <Link to="/product-owner/backlog" className="text-sm font-medium text-primary underline">
+      <Link to="/stories/backlog" className="text-sm font-medium text-primary underline">
         View in backlog
       </Link>
     </div>
@@ -689,7 +689,7 @@ function ActiveWorkCard() {
         </h3>
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/product-owner/backlog"
+            to="/stories/backlog"
             className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted sm:min-h-0"
           >
             View backlog

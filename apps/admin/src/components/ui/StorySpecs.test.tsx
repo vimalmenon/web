@@ -102,6 +102,12 @@ describe('StorySpecs', () => {
     );
   });
 
+  it('reveals optional details when stored specs arrive after loading', () => {
+    const { rerender } = render(<StorySpecs identifier="COM-123" values={values()} loading />);
+    rerender(<StorySpecs identifier="COM-123" values={values({ blocked_by: ['COM-100'] })} />);
+    expect(screen.getByLabelText<HTMLInputElement>('Blocked by').value).toBe('COM-100');
+  });
+
   it('reveals optional details when requested', () => {
     render(<StorySpecs identifier="COM-123" values={values()} />);
 
@@ -190,9 +196,9 @@ describe('StorySpecs', () => {
     expect(screen.getByRole('button', { name: 'Add optional details' })).toBeTruthy();
   });
 
-  it('shows the saved badge when a save handler is provided', () => {
+  it('does not claim specs were saved before a save', () => {
     render(<StorySpecs identifier="COM-123" values={values()} onSave={vi.fn()} />);
 
-    expect(screen.getByText('Saved to the story')).toBeTruthy();
+    expect(screen.queryByText('Saved to the story')).toBeNull();
   });
 });
