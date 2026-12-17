@@ -2,24 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { AGENTS, buildTree, type Agent } from './agents';
 
 describe('buildTree', () => {
-  it('builds the Sophia-rooted hierarchy', () => {
-    const [root] = buildTree(AGENTS);
+  it('builds the hierarchy with Sophia and Oracle as roots', () => {
+    const roots = buildTree(AGENTS);
+    const [sophia, oracle] = roots;
 
-    expect(root.agent.id).toBe('sophia');
-    expect(root.children.map(({ agent }) => agent.id)).toEqual([
-      'product-owner',
-      'quality-analyst',
-      'oracle',
-      'qa',
-    ]);
+    expect(roots.map(({ agent }) => agent.id)).toEqual(['sophia', 'oracle']);
+    expect(sophia.children.map(({ agent }) => agent.id)).toEqual(['quality-analyst', 'qa']);
+    expect(oracle.children.map(({ agent }) => agent.id)).toEqual(['product-owner', 'code-analyst']);
   });
 
-  it('nests delegated agents under Product Owner', () => {
-    const root = buildTree(AGENTS)[0];
-    const productOwner = root.children.find(({ agent }) => agent.id === 'product-owner');
+  it('keeps the remaining reports under Product Owner', () => {
+    const oracle = buildTree(AGENTS).find(({ agent }) => agent.id === 'oracle');
+    const productOwner = oracle?.children.find(({ agent }) => agent.id === 'product-owner');
 
     expect(productOwner?.children.map(({ agent }) => agent.id)).toEqual([
-      'code-analyst',
       'ux-designer',
       'blog-writer',
       'youtube-script',
