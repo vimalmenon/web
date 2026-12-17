@@ -55,8 +55,8 @@ export function computeDurations(
         ? formatDuration(completedMs - startedMs)
         : null,
     inProgress:
-      !Number.isFinite(completedMs) && Number.isFinite(startedMs) && Number.isFinite(createdMs)
-        ? formatDuration(now - createdMs)
+      !Number.isFinite(completedMs) && Number.isFinite(startedMs)
+        ? formatDuration(now - startedMs)
         : null,
   };
 }
