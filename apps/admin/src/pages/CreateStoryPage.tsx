@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Lightbulb, ScrollText, Sparkles, Target, TrendingUp, Wand2 } from 'lucide-react';
+import {
+  ChevronDown,
+  Lightbulb,
+  ScrollText,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Wand2,
+} from 'lucide-react';
 import {
   createStory,
   createStoryFromInput,
@@ -57,6 +65,8 @@ export default function CreateStoryPage() {
   const [loadingFocus, setLoadingFocus] = useState(false);
   const [recommendation, setRecommendation] = useState('');
   const [picks, setPicks] = useState<NextSuggestion[]>([]);
+  const [pickReason, setPickReason] = useState('');
+  const [pickReasonExpanded, setPickReasonExpanded] = useState(false);
   const [improvements, setImprovements] = useState<ImprovementItem[]>([]);
   const [digest, setDigest] = useState<PoDigest | null>(null);
   const [decisions, setDecisions] = useState<
@@ -99,6 +109,8 @@ export default function CreateStoryPage() {
       const result = await suggestNext();
       setRecommendation(result.recommendation);
       setPicks(result.backlog ?? []);
+      setPickReason(result.pick_reason?.trim() ?? '');
+      setPickReasonExpanded(false);
     } catch {
       setError(true);
     } finally {
@@ -474,6 +486,44 @@ export default function CreateStoryPage() {
                         </Badge>
                       }
                     />
+                    {index === 0 && !loadingNext && pickReason && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label={
+                            pickReasonExpanded
+                              ? 'Hide full pick reasoning'
+                              : 'Show full pick reasoning'
+                          }
+                          aria-expanded={pickReasonExpanded}
+                          aria-controls={`pick-reason-${item.identifier}`}
+                          title={recommendation || pickReason}
+                          className="flex min-h-11 w-full min-w-0 max-w-full flex-col gap-1 px-1 py-1 text-left text-sm leading-relaxed text-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-row sm:items-center sm:justify-between"
+                          onClick={() => setPickReasonExpanded((expanded) => !expanded)}
+                        >
+                          <span className="min-w-0 max-w-full break-words line-clamp-1">
+                            <span className="font-medium text-foreground">Why this pick:</span>{' '}
+                            {pickReason}
+                          </span>
+                          <ChevronDown
+                            aria-hidden
+                            className={`h-4 w-4 shrink-0 transition-transform ${pickReasonExpanded ? 'rotate-180' : ''}`}
+                          />
+                        </button>
+                        {pickReasonExpanded && (
+                          <div
+                            id={`pick-reason-${item.identifier}`}
+                            role="region"
+                            aria-label="Full pick reasoning"
+                            className="mt-1 min-w-0 max-w-full break-words border-t border-border pt-2 text-sm leading-relaxed text-foreground"
+                          >
+                            <p className="break-words whitespace-pre-wrap">
+                              {recommendation || pickReason}
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    )}
                     <ReadinessIndicator
                       state={derivePrerequisiteState(readiness)}
                       reason={prerequisiteReason(readiness)}

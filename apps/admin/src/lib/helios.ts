@@ -203,6 +203,20 @@ export interface NextSuggestion {
   agent?: AgentType | null;
 }
 
+export interface SuggestNextResult {
+  recommendation: string;
+  backlog: NextSuggestion[];
+  focus_mapped: boolean;
+  backlog_truncated?: boolean;
+  total_available?: number;
+  computed_at?: string | null;
+  stale?: boolean;
+  pick_reason?: string | null;
+  allocation_weighted?: boolean;
+  ready_only?: boolean;
+  sequencing_conflict?: boolean;
+}
+
 export interface InProgressItem {
   identifier: string;
   title: string;
@@ -647,29 +661,13 @@ export async function suggestFocus(): Promise<FocusSuggestion> {
 }
 
 /** Ask the AI product owner which story to pick up next. */
-export async function suggestNext(): Promise<{
-  recommendation: string;
-  backlog: NextSuggestion[];
-  focus_mapped: boolean;
-  backlog_truncated?: boolean;
-  total_available?: number;
-  computed_at?: string | null;
-  stale?: boolean;
-}> {
+export async function suggestNext(): Promise<SuggestNextResult> {
   const resp = await fetch(`${SOPHIA_BASE}/po/suggest-next`, {
     method: 'POST',
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Suggest-next failed: ${resp.status}`);
-  return (await resp.json()) as {
-    recommendation: string;
-    backlog: NextSuggestion[];
-    focus_mapped: boolean;
-    backlog_truncated?: boolean;
-    total_available?: number;
-    computed_at?: string | null;
-    stale?: boolean;
-  };
+  return (await resp.json()) as SuggestNextResult;
 }
 
 /** Ask the AI product owner to propose improvements (propose-only). */

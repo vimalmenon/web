@@ -123,6 +123,11 @@ test("next story matches the backlog row at mobile and desktop widths", async ({
     route.fulfill({
       json: {
         recommendation: "Next story",
+        pick_reason:
+          "Only unstarted Ready story; weighted by profile allocation; no sequencing conflict",
+        allocation_weighted: true,
+        ready_only: true,
+        sequencing_conflict: false,
         backlog: [
           {
             identifier: "COM-101",
@@ -152,6 +157,16 @@ test("next story matches the backlog row at mobile and desktop widths", async ({
         (element) => getComputedStyle(element).backgroundColor,
       ),
     ).toBe("rgb(255, 255, 255)");
+    await expect(row.getByText("Why this pick:")).toBeVisible();
+    const trigger = row.getByRole("button", {
+      name: "Show full pick reasoning",
+    });
+    await expect(trigger).toBeVisible();
+    expect((await trigger.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await trigger.click();
+    const reasoning = row.getByRole("region", { name: "Full pick reasoning" });
+    await expect(reasoning).toBeVisible();
+    await expect(reasoning).toContainText("Next story");
     await expectNoHorizontalScroll(page, `next story at ${width}px`);
   }
 });

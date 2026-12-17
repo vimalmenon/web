@@ -9,7 +9,7 @@ describe('suggestNext', () => {
     vi.unstubAllGlobals();
   });
 
-  it('returns truncation metadata and preserves the backlog entries', async () => {
+  it('returns pick reasoning and truncation metadata and preserves the backlog entries', async () => {
     const story = { identifier: 'COM-1', title: 'T', priority: 2, epic: 'COM-9', agent: null };
     const response = {
       recommendation: 'Pick COM-1',
@@ -17,6 +17,11 @@ describe('suggestNext', () => {
       focus_mapped: true,
       backlog_truncated: true,
       total_available: 22,
+      pick_reason:
+        'Only unstarted Ready story; weighted by profile allocation; no sequencing conflict',
+      allocation_weighted: true,
+      ready_only: true,
+      sequencing_conflict: false,
     };
     vi.stubGlobal(
       'fetch',
@@ -30,6 +35,10 @@ describe('suggestNext', () => {
     expect(result.recommendation).toBe('Pick COM-1');
     expect(result.focus_mapped).toBe(true);
     expect(result.backlog).toEqual([story]);
+    expect(result.pick_reason).toBe(response.pick_reason);
+    expect(result.allocation_weighted).toBe(true);
+    expect(result.ready_only).toBe(true);
+    expect(result.sequencing_conflict).toBe(false);
   });
 
   it('returns an empty backlog with undefined metadata when the fields are omitted', async () => {
