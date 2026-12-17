@@ -89,12 +89,41 @@ it('exposes the backlog error and retries from the notice', async () => {
   expect(state.refreshBacklog).toHaveBeenCalledOnce();
 });
 
+it('shows a retryable error and refetches when specs fail to load', async () => {
+  vi.mocked(getAllStorySpecs).mockRejectedValueOnce(new Error('boom'));
+  state.backlog = [item('COM-1')];
+  await renderPage();
+
+  const alert = within(screen.getByRole('alert'));
+  expect(
+    alert.getByText('Could not load story specs. Metrics and the ledger may be incomplete.')
+  ).toBeTruthy();
+
+  await act(async () => {
+    fireEvent.click(alert.getByRole('button', { name: 'Retry' }));
+  });
+
+  expect(vi.mocked(getAllStorySpecs).mock.calls.length).toBe(2);
+});
+
 it('shows an empty state when no stories are awaiting review and offers refresh', async () => {
   state.backlog = [item('COM-8', { state: 'Done' })];
   await renderPage();
   expect(screen.getByText('No stories are awaiting QA review.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
   expect(state.refreshBacklog).toHaveBeenCalledOnce();
+});
+
+it('Refresh refetches specs alongside the backlog', async () => {
+  state.backlog = [item('COM-1')];
+  await renderPage();
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  });
+
+  expect(state.refreshBacklog).toHaveBeenCalledOnce();
+  expect(vi.mocked(getAllStorySpecs).mock.calls.length).toBe(2);
 });
 
 it('ranks only In Review stories by priority then identifier and links to their specs', async () => {
@@ -177,6 +206,9 @@ it('shows acceptance criteria and evidence counts on review rows', async () => {
 
 it('requires QA evidence before submitting a pass', async () => {
   state.backlog = [item('COM-1')];
+  vi.mocked(getAllStorySpecs).mockResolvedValue([
+    spec('COM-1', { acceptance_criteria: 'The result is visible.' }),
+  ]);
   await renderPage();
   fireEvent.click(screen.getByRole('button', { name: 'Review' }));
   expect(screen.queryByRole('alert')).toBe(null);
@@ -187,8 +219,27 @@ it('requires QA evidence before submitting a pass', async () => {
   expect(vi.mocked(qaReview).mock.calls.length).toBe(0);
 });
 
+it('blocks a pass when the story has no resolved acceptance criteria', async () => {
+  state.backlog = [item('COM-1')];
+  await renderPage();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  fireEvent.change(screen.getByLabelText('QA evidence links (required to sign off)'), {
+    target: { value: 'https://example.com/qa' },
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Submit verdict' }));
+
+  expect(screen.getByRole('alert').textContent).toBe(
+    'Acceptance criteria are required before QA sign-off.'
+  );
+  expect(vi.mocked(qaReview).mock.calls.length).toBe(0);
+});
+
 it('submits a pass with trimmed evidence and refreshes the backlog and specs', async () => {
   state.backlog = [item('COM-1')];
+  vi.mocked(getAllStorySpecs).mockResolvedValue([
+    spec('COM-1', { acceptance_criteria: 'The result is visible.' }),
+  ]);
   vi.mocked(qaReview).mockResolvedValue({
     identifier: 'COM-1',
     state: 'Done',

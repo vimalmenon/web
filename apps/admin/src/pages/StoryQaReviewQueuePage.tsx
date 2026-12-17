@@ -16,6 +16,7 @@ import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { getAllStorySpecs, qaReview, type QAReviewInput, type StorySpecs } from '../lib/helios';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 import { deriveQa, validateVerdict } from '../lib/qa';
+import { resolveAcceptanceCriteria } from './BacklogPage';
 
 const linkClass = 'inline-flex min-h-11 items-center text-sm text-primary underline';
 const evidenceLabel = 'QA evidence links (required to sign off)';
@@ -32,21 +33,33 @@ export default function StoryQaReviewQueuePage() {
   const { backlog, loadingBacklog, error, refreshBacklog } = useProductOwnerData();
   const [specs, setSpecs] = useState<StorySpecs[]>([]);
   const [specsRevision, setSpecsRevision] = useState(0);
+  const [specsLoading, setSpecsLoading] = useState(true);
+  const [specsError, setSpecsError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<QAReviewInput['verdict']>('pass');
   const [evidenceText, setEvidenceText] = useState('');
   const [findings, setFindings] = useState('');
   const [attempted, setAttempted] = useState(false);
+  const [acRequired, setAcRequired] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
 
   useEffect(() => {
     let active = true;
+    setSpecsLoading(true);
     void getAllStorySpecs()
       .then((result) => {
-        if (active) setSpecs(result);
+        if (active) {
+          setSpecs(result);
+          setSpecsError(false);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setSpecsError(true);
+      })
+      .finally(() => {
+        if (active) setSpecsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -70,10 +83,25 @@ export default function StoryQaReviewQueuePage() {
         (a.priority || Infinity) - (b.priority || Infinity) ||
         a.identifier.localeCompare(b.identifier)
     );
+  const selectedStory = backlog.find((s) => s.identifier === selectedId);
+  const selectedSpec = specs.find((s) => s.identifier === selectedId);
+  const resolvedCriteria = resolveAcceptanceCriteria(
+    selectedStory?.description,
+    selectedSpec?.acceptance_criteria ?? ''
+  );
   const validationError = attempted
     ? validateVerdict(verdict, parseEvidence(evidenceText), findings)
     : null;
   const reviewError = validationError ?? (submitError ? 'Could not submit the QA verdict.' : null);
+
+  function refetchSpecs() {
+    setSpecsRevision((r) => r + 1);
+  }
+
+  function refreshAll() {
+    void refreshBacklog();
+    refetchSpecs();
+  }
 
   function selectStory(identifier: string) {
     setSelectedId(identifier);
@@ -81,6 +109,7 @@ export default function StoryQaReviewQueuePage() {
     setEvidenceText('');
     setFindings('');
     setAttempted(false);
+    setAcRequired(false);
     setSubmitError(false);
   }
 
@@ -90,7 +119,12 @@ export default function StoryQaReviewQueuePage() {
 
     const evidence = parseEvidence(evidenceText);
     setAttempted(true);
+    setAcRequired(false);
     setSubmitError(false);
+    if (verdict === 'pass' && !resolvedCriteria.criteria) {
+      setAcRequired(true);
+      return;
+    }
     if (validateVerdict(verdict, evidence, findings)) return;
 
     setSubmitting(true);
@@ -104,7 +138,7 @@ export default function StoryQaReviewQueuePage() {
     }
 
     setSelectedId(null);
-    setSpecsRevision((revision) => revision + 1);
+    refetchSpecs();
     void refreshBacklog();
   }
 
@@ -119,13 +153,16 @@ export default function StoryQaReviewQueuePage() {
             className="min-h-11!"
             aria-busy={loadingBacklog}
             disabled={loadingBacklog}
-            onClick={refreshBacklog}
+            onClick={refreshAll}
           >
             Refresh
           </Button>
         }
       />
-      <dl className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl
+        className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        aria-busy={specsLoading}
+      >
         {summary.map(({ label, value }) => (
           <Card key={label} className="min-w-0 break-words">
             <dt className="text-sm text-muted">{label}</dt>
@@ -133,6 +170,11 @@ export default function StoryQaReviewQueuePage() {
           </Card>
         ))}
       </dl>
+      {specsError && (
+        <ErrorNote onRetry={refetchSpecs}>
+          Could not load story specs. Metrics and the ledger may be incomplete.
+        </ErrorNote>
+      )}
       {error ? (
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
       ) : loadingBacklog && backlog.length === 0 ? (
@@ -245,6 +287,11 @@ export default function StoryQaReviewQueuePage() {
                   className="text-sm"
                 />
               </div>
+              {acRequired && (
+                <p role="alert" className="break-words text-sm text-danger">
+                  Acceptance criteria are required before QA sign-off.
+                </p>
+              )}
               {reviewError && (
                 <p role="alert" className="break-words text-sm text-danger">
                   {reviewError}
