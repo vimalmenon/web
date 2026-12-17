@@ -451,7 +451,7 @@ export default function BacklogPage() {
       revealedLocation.current = undefined;
       return;
     }
-    if (revealedLocation.current === locationKey) return;
+    if (loadingBacklog || revealedLocation.current === locationKey) return;
     const target = backlog.find((item) => item.identifier === targetId);
     if (!target) return;
 
@@ -468,6 +468,7 @@ export default function BacklogPage() {
     setExpandedId(targetId);
   }, [
     backlog,
+    loadingBacklog,
     locationKey,
     targetId,
     setBacklogFilter,

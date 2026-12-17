@@ -13,6 +13,9 @@ const state = {
 };
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
+vi.mock('../lib/storyFeatures', () => ({
+  useStoryFeatures: () => ({ featureFor: (id: string) => (id === 'COM-2' ? 'Reporting' : null) }),
+}));
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -106,6 +109,8 @@ it('ranks only In Review stories by priority then identifier and links to their 
   for (const text of ['In Review', 'Urgent', 'epic COM-10', 'Created by Elara', 'Assignee: Maya']) {
     expect(first.getByText(text)).toBeTruthy();
   }
+  expect(first.getByText('Reporting')).toBeTruthy();
+  expect(within(rows[1]).getByText('Uncategorised')).toBeTruthy();
   expect(first.getByRole('link', { name: 'Review in Backlog' }).getAttribute('href')).toBe(
     '/stories/backlog?story=COM-2'
   );

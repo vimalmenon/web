@@ -12,12 +12,14 @@ import {
   StoryRow,
 } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
+import { useStoryFeatures } from '../lib/storyFeatures';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
 
 export default function StoryQaReviewQueuePage() {
   const { backlog, loadingBacklog, backlogLoadError, error, refreshBacklog } =
     useProductOwnerData();
+  const { featureFor } = useStoryFeatures();
 
   useEffect(() => {
     void refreshBacklog();
@@ -73,6 +75,7 @@ export default function StoryQaReviewQueuePage() {
                 labels={story.labels}
                 createdBy={story.created_by}
                 epic={story.parent}
+                category={featureFor(story.identifier)}
                 right={
                   <>
                     {story.assignee && <Badge tone="neutral">Assignee: {story.assignee}</Badge>}

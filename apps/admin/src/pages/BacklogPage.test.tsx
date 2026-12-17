@@ -224,15 +224,19 @@ afterEach(() => {
   setVisibility('visible');
 });
 
-it('refreshes the QA queue and opens the selected story on its Backlog page', async () => {
+it('opens the selected QA story on its refreshed Backlog page', async () => {
   const reviewStories = Array.from({ length: 11 }, (_, index) => {
     const id = `COM-${String(index + 10)}`;
     return story(id, 'In Review', `Review ${id}`);
   });
   const target = reviewStories[10];
+  const refresh = deferred<BacklogItem[]>();
   vi.mocked(getBacklog)
-    .mockResolvedValueOnce([...reviewStories.slice(0, 10), { ...target, state: 'In Progress' }])
-    .mockResolvedValueOnce(reviewStories);
+    .mockResolvedValueOnce([
+      { ...reviewStories[0], state: 'In Progress' },
+      ...reviewStories.slice(1),
+    ])
+    .mockReturnValueOnce(refresh.promise);
   ctx.current = null;
 
   function PreviousPage() {
@@ -269,7 +273,9 @@ it('refreshes the QA queue and opens the selected story on its Backlog page', as
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Open QA queue (11)' }));
   const title = await screen.findByText(target.title);
+  expect(screen.getByRole('button', { name: 'Refresh' }).getAttribute('aria-busy')).toBe('true');
   fireEvent.click(within(title.closest('li')!).getByRole('link', { name: 'Review in Backlog' }));
+  refresh.resolve(reviewStories);
   expect(await screen.findByRole('region', { name: 'Quality Analyst review' })).toBeTruthy();
   expect(screen.getByText('Showing 11-11 of 11')).toBeTruthy();
   expect(screen.queryByText('Review COM-10')).toBeNull();
