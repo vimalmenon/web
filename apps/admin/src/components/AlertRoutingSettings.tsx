@@ -196,3 +196,15 @@ export default function AlertRoutingSettings() {
     </div>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// AlertRoutingSettings.tsx (audit 2026-12-18). Contrast failures:
+// - `text-success` #16a34a on `bg-surface` #ffffff = 3.30:1 (< 4.5:1 for the
+//   normal-size "Saved ✓" text-sm label; passes only the 3:1 large-text
+//   threshold, which does not apply). Use text-success-dark #15803d (5.02:1).
+// - Escalate-to `<select>` `border-border` #e2e8f0 on `bg-surface` #ffffff =
+//   1.23:1 (< 3:1 UI boundary).
+// Passing: text-foreground labels and text-muted on bg-surface 4.76:1; Badge
+// tone text on tints >= 4.68:1.
+// Colour-only signalling: none found — "Saved ✓" includes text and a checkmark;
+// tier Badges include their tier text label.

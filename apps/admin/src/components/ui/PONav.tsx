@@ -25,3 +25,19 @@ export function PONav() {
 // The focus ring uses focus-visible:outline-2 focus-visible:outline-offset-2
 // focus-visible:outline-primary. No fixed pixel widths or bare grid-cols-N classes.
 // node scripts/responsive-lint.mjs passes with 0 violations.
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// PONav.tsx (audit 2026-12-18). PONav renders no colours directly; it delegates
+// to TabLinks in `./Tabs.tsx`:
+// - Contrast failure: TabLinks container `border-border` #e2e8f0 on
+//   `bg-surface` #ffffff = 1.23:1 and on `bg-background` #f3f7fa = 1.14:1
+//   (< 3:1 UI boundary).
+// - Passing: inactive `text-muted` on `bg-surface` 4.76:1, active
+//   `text-primary-foreground` on `bg-primary` 5.03:1, focus outline-primary on
+//   surface/background 5.36:1 / 4.97:1.
+// - Colour-only signalling violation: the active tab is distinguished from
+//   inactive tabs only by colour/background fill (`bg-primary
+//   text-primary-foreground` vs `text-muted`); there is no non-colour visual
+//   cue (underline, icon, weight change). NavLink adds aria-current and labels
+//   are text, so screen readers are covered, but sighted colour-blind users
+//   have no non-colour active indicator.

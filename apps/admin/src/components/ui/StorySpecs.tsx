@@ -263,3 +263,14 @@ function EvidenceLink({ link }: { link: string }) {
     <span className="break-words">{link}</span>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// StorySpecs.tsx (audit 2026-12-18). Contrast failures:
+// - `border-border` #e2e8f0 on `bg-surface-muted/20` (~#f9fafc) = ~1.17:1 and
+//   on `bg-surface` #ffffff = 1.23:1 (< 3:1 UI boundary) for the section,
+//   inputs and textareas.
+// Passing: text-muted #64748b on `bg-surface-muted/20` 4.56:1 (marginal pass),
+// text-muted on bg-surface 4.76:1, placeholder:text-muted on bg-surface 4.76:1,
+// text-primary links on surface 5.36:1, text-foreground 17.85:1.
+// Colour-only signalling: none found — labels and read-only values are text;
+// no status colour is the sole signal.
