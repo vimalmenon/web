@@ -11,13 +11,13 @@ import {
 import { useNavigate } from 'react-router-dom';
 import {
   checkDuplicateStories,
-  completeStory,
   createStoryIntake,
   deleteStory,
   getMainStories,
   getStorySpecs,
   pickMainStory,
   pickStory,
+  qaReview,
   reorderStory,
   setStorySpecs,
   suggestNext,
@@ -29,6 +29,7 @@ import type {
   DuplicateSuggestion,
   MainStoryChild,
   MainStoryGroup,
+  QAReviewInput,
 } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
@@ -65,6 +66,7 @@ const STATUS_FILTERS = [
   { value: 'grooming', label: 'Grooming' },
   { value: 'ready', label: 'Ready' },
   { value: 'inprogress', label: 'In Progress' },
+  { value: 'inreview', label: 'In Review' },
   { value: 'blocked', label: 'Blocked' },
   { value: 'all', label: 'All' },
   { value: 'done', label: 'Done' },
@@ -78,6 +80,15 @@ const VIEW_OPTIONS = [
 
 const PAGE_SIZE = 10;
 const TOP_N = 20;
+const EMPTY_SPECS: StorySpecValues = {
+  acceptance_criteria: '',
+  test_notes: '',
+  copilot_prompt: '',
+  blocked_by: [],
+  test_evidence: [],
+};
+const REVIEW_TEXTAREA_CLASS =
+  'mt-1 min-h-20 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
 
 /** Return a new array with `fromId` moved to just before `toId` (end when null). */
 export function moveItemBefore(
@@ -234,18 +245,27 @@ export default function BacklogPage() {
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
-  const [specDraft, setSpecDraft] = useState<StorySpecValues>({
-    acceptance_criteria: '',
-    test_notes: '',
-    copilot_prompt: '',
-    blocked_by: [],
-    test_evidence: [],
-  });
+  const [specDraft, setSpecDraft] = useState(EMPTY_SPECS);
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
+  const [qaFeedback, setQaFeedback] = useState<{
+    verdict: QAReviewInput['verdict'];
+    findings: string;
+    evidence: string[];
+    reviewer?: string | null;
+    reviewed_at?: string | null;
+  } | null>(null);
+  const [qaFindings, setQaFindings] = useState('');
+  const [qaEvidence, setQaEvidence] = useState('');
+  const [qaSubmitting, setQaSubmitting] = useState(false);
+  const qaEvidenceLinks = qaEvidence
+    .split(/[,\n]/)
+    .map((link) => link.trim())
+    .filter(Boolean);
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [intakeTitle, setIntakeTitle] = useState('');
   const [intakeDescription, setIntakeDescription] = useState('');
+  const [intakeAcceptanceCriteria, setIntakeAcceptanceCriteria] = useState('');
   const [intakePriority, setIntakePriority] = useState(3);
   const [intakeEpic, setIntakeEpic] = useState('');
   const [intakeState, setIntakeState] = useState('Backlog');
@@ -291,6 +311,10 @@ export default function BacklogPage() {
   };
 
   useEffect(() => {
+    setSpecDraft(EMPTY_SPECS);
+    setQaFeedback(null);
+    setQaFindings('');
+    setQaEvidence('');
     if (expandedId === null) return;
 
     let cancelled = false;
@@ -300,12 +324,22 @@ export default function BacklogPage() {
       .then((storySpecs) => {
         if (cancelled) return;
         setSpecDraft({
-          acceptance_criteria: storySpecs.acceptance_criteria,
-          test_notes: storySpecs.test_notes,
-          copilot_prompt: storySpecs.copilot_prompt,
+          acceptance_criteria: storySpecs.acceptance_criteria ?? '',
+          test_notes: storySpecs.test_notes ?? '',
+          copilot_prompt: storySpecs.copilot_prompt ?? '',
           blocked_by: storySpecs.blocked_by ?? [],
           test_evidence: storySpecs.test_evidence ?? [],
         });
+        setQaEvidence((storySpecs.test_evidence ?? []).join('\n'));
+        if (storySpecs.qa_verdict) {
+          setQaFeedback({
+            verdict: storySpecs.qa_verdict,
+            findings: storySpecs.qa_findings ?? '',
+            evidence: storySpecs.qa_evidence ?? [],
+            reviewer: storySpecs.qa_reviewer,
+            reviewed_at: storySpecs.qa_reviewed_at,
+          });
+        }
       })
       .catch(() => {
         if (!cancelled) setError(true);
@@ -402,18 +436,22 @@ export default function BacklogPage() {
     }
   };
 
-  const onCompleteStory = async (identifier: string) => {
-    setRetiring(identifier);
+  const onQaReview = async (identifier: string, verdict: QAReviewInput['verdict']) => {
+    setQaSubmitting(true);
     setError(false);
     try {
-      await completeStory(identifier);
+      await qaReview(identifier, {
+        verdict,
+        findings: qaFindings.trim(),
+        evidence: qaEvidenceLinks,
+      });
       setExpandedId(null);
       await refreshBacklog();
       void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
-      setRetiring(null);
+      setQaSubmitting(false);
     }
   };
 
@@ -453,19 +491,22 @@ export default function BacklogPage() {
 
   const onSubmitIntake = async () => {
     const title = intakeTitle.trim();
-    if (!title) return;
+    const acceptanceCriteria = intakeAcceptanceCriteria.trim();
+    if (!title || !acceptanceCriteria) return;
     setSubmittingIntake(true);
     setError(false);
     try {
       await createStoryIntake({
         title,
         description: intakeDescription.trim(),
+        acceptanceCriteria,
         priority: intakePriority,
         parent: intakeEpic || null,
         state: intakeState,
       });
       setIntakeTitle('');
       setIntakeDescription('');
+      setIntakeAcceptanceCriteria('');
       setDuplicateSuggestions([]);
       setIntakePriority(3);
       setIntakeEpic('');
@@ -644,6 +685,8 @@ export default function BacklogPage() {
 
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
+    const inReview = item.state === 'In Review';
+    const hasAcceptanceCriteria = Boolean(specDraft.acceptance_criteria.trim());
     const isDeletable = item.deletable === true;
     const retireExplanationId = `retire-help-${item.identifier}`;
     const retireSubject = item.state ? `${item.state} story` : 'This story';
@@ -667,11 +710,121 @@ export default function BacklogPage() {
           identifier={item.identifier}
           values={specDraft}
           loading={loadingSpecs}
-          readOnly={done}
+          readOnly={done || inReview}
           saving={savingSpecs}
           onChange={setSpecDraft}
           onSave={() => void onSaveSpecs(item.identifier)}
         />
+        {!inReview && qaFeedback?.verdict === 'fail' && (
+          <section
+            aria-label="Quality Analyst findings"
+            className="rounded-card border border-warning/40 bg-surface-muted/20 p-3 sm:p-4"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Quality Analyst findings
+              </h4>
+              <Badge tone="danger">QA failed — returned to In Progress</Badge>
+            </div>
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm">
+              {qaFeedback.findings || 'No findings provided.'}
+            </p>
+            {qaFeedback.evidence.length > 0 && (
+              <ul className="mt-2 space-y-1 text-sm">
+                {qaFeedback.evidence.map((link, index) => (
+                  <li key={`${index}-${link}`}>
+                    {/^https?:\/\//i.test(link) && URL.canParse(link) ? (
+                      <a
+                        href={link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="break-all text-primary underline"
+                      >
+                        {link}
+                      </a>
+                    ) : (
+                      <span className="break-words">{link}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+        {inReview && (
+          <section
+            aria-label="Quality Analyst review"
+            className="space-y-3 rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Quality Analyst review
+              </h4>
+              <Badge tone="warning">In Review</Badge>
+            </div>
+            {!loadingSpecs &&
+              (!hasAcceptanceCriteria ? (
+                <ErrorNote>
+                  Acceptance criteria are required before QA sign-off. Add acceptance criteria in
+                  Story specs, save, then resume review.
+                </ErrorNote>
+              ) : (
+                <>
+                  <p className="break-words text-sm leading-relaxed text-muted">
+                    Verify each acceptance criterion against the linked test evidence, then sign off
+                    to Done or send the story back to In Progress with findings.
+                  </p>
+                  <label className="block min-w-0 text-xs font-medium text-muted">
+                    QA findings (required when sending back)
+                    <textarea
+                      id={`qa-findings-${item.identifier}`}
+                      value={qaFindings}
+                      onChange={(event) => setQaFindings(event.target.value)}
+                      rows={3}
+                      placeholder="What failed, what is missing, and what to fix…"
+                      className={REVIEW_TEXTAREA_CLASS}
+                    />
+                  </label>
+                  <label className="block min-w-0 text-xs font-medium text-muted">
+                    QA evidence links (required to sign off)
+                    <textarea
+                      id={`qa-evidence-${item.identifier}`}
+                      value={qaEvidence}
+                      onChange={(event) => setQaEvidence(event.target.value)}
+                      rows={3}
+                      placeholder="Comma or newline-separated: test/coverage output, CI run URL, live tag read-back…"
+                      className={REVIEW_TEXTAREA_CLASS}
+                    />
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="min-h-11! w-full sm:w-auto"
+                      onClick={() => void onQaReview(item.identifier, 'pass')}
+                      disabled={qaSubmitting || qaEvidenceLinks.length === 0}
+                    >
+                      {qaSubmitting ? 'Reviewing…' : 'Sign off & mark Done'}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11! w-full sm:w-auto"
+                      onClick={() => void onQaReview(item.identifier, 'fail')}
+                      disabled={qaSubmitting || !qaFindings.trim()}
+                    >
+                      {qaSubmitting ? 'Reviewing…' : 'Send back to In Progress'}
+                    </Button>
+                  </div>
+                  {qaFeedback?.verdict === 'fail' && (
+                    <p className="break-words text-sm leading-relaxed text-muted">
+                      Previous QA review failed: {qaFeedback.findings || 'No findings recorded.'}
+                    </p>
+                  )}
+                </>
+              ))}
+          </section>
+        )}
         <div className="space-y-3 rounded-card border border-border bg-surface p-3 sm:p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Story details &amp; actions
@@ -729,7 +882,7 @@ export default function BacklogPage() {
                     <option value={4}>Low</option>
                   </select>
                 </div>
-                {item.state !== 'In Progress' && item.state !== 'Blocked' && (
+                {item.state !== 'In Progress' && item.state !== 'Blocked' && !inReview && (
                   <Button
                     variant="primary"
                     size="sm"
@@ -808,15 +961,27 @@ export default function BacklogPage() {
                     {retiring === item.identifier ? '…' : 'Block'}
                   </Button>
                 )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                  onClick={() => void onCompleteStory(item.identifier)}
-                  disabled={retiring === item.identifier}
-                >
-                  {retiring === item.identifier ? 'Completing…' : 'Mark done'}
-                </Button>
+                {item.state === 'In Progress' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11! w-full sm:w-auto"
+                    onClick={() => void onTransition(item.identifier, 'In Review')}
+                    disabled={
+                      retiring === item.identifier ||
+                      loadingSpecs ||
+                      savingSpecs ||
+                      !hasAcceptanceCriteria
+                    }
+                    title={
+                      !hasAcceptanceCriteria
+                        ? 'Acceptance criteria required before review'
+                        : undefined
+                    }
+                  >
+                    {retiring === item.identifier ? 'Submitting…' : 'Submit for review'}
+                  </Button>
+                )}
               </>
             )}
             <div className="flex w-full min-w-0 flex-col gap-1 sm:ml-auto sm:w-auto sm:items-end">
@@ -938,7 +1103,7 @@ export default function BacklogPage() {
           <Card className="mt-3">
             <h3 className="text-sm font-semibold">Intake a new story</h3>
             <p className="mt-1 text-xs text-muted">
-              Capture a story directly — title, description, priority, epic, and status.
+              Capture a story directly with acceptance criteria, priority, epic, and status.
             </p>
             <div className="mt-4 flex flex-col gap-3">
               <ClearableInput
@@ -954,6 +1119,21 @@ export default function BacklogPage() {
                 rows={3}
                 className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               />
+              <label
+                htmlFor="intake-acceptance-criteria"
+                className="block min-w-0 text-xs font-medium text-muted"
+              >
+                Acceptance criteria (required)
+                <textarea
+                  id="intake-acceptance-criteria"
+                  required
+                  value={intakeAcceptanceCriteria}
+                  onChange={(event) => setIntakeAcceptanceCriteria(event.target.value)}
+                  placeholder="List checkable criteria, e.g. Given/When/Then…"
+                  rows={3}
+                  className={REVIEW_TEXTAREA_CLASS}
+                />
+              </label>
               {checkingDuplicates && (
                 <p className="text-xs text-muted" aria-live="polite">
                   Checking for duplicates…
@@ -1059,9 +1239,11 @@ export default function BacklogPage() {
                 <Button
                   variant="primary"
                   size="sm"
-                  className="w-full sm:w-auto"
+                  className="min-h-11! w-full sm:w-auto"
                   onClick={() => void onSubmitIntake()}
-                  disabled={submittingIntake || !intakeTitle.trim()}
+                  disabled={
+                    submittingIntake || !intakeTitle.trim() || !intakeAcceptanceCriteria.trim()
+                  }
                 >
                   {submittingIntake ? 'Adding…' : 'Add story'}
                 </Button>
@@ -1284,6 +1466,11 @@ export default function BacklogPage() {
                   name: 'In Progress',
                   tone: STATE_TONE['In Progress'],
                   matches: (item: BacklogItem) => item.state === 'In Progress',
+                },
+                {
+                  name: 'In Review',
+                  tone: STATE_TONE['In Review'],
+                  matches: (item: BacklogItem) => item.state === 'In Review',
                 },
                 {
                   name: 'Blocked',

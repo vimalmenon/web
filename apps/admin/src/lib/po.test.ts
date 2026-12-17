@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DONE_STATES, INTAKE_STATES, STORY_STATES } from './po';
+import { DONE_STATES, INTAKE_STATES, STATE_TONE, STORY_STATES } from './po';
 
 const DOCUMENTED_STATES = [
   'Backlog',
@@ -9,6 +9,7 @@ const DOCUMENTED_STATES = [
   'Grooming',
   'Ready',
   'In Progress',
+  'In Review',
   'Blocked',
   'Done',
   'Canceled',
@@ -18,7 +19,7 @@ const DOCUMENTED_STATES = [
 
 describe('STORY_STATES', () => {
   it('is non-empty and has no duplicates', () => {
-    expect(STORY_STATES.length).toBe(11);
+    expect(STORY_STATES.length).toBe(12);
     expect(new Set(STORY_STATES).size).toBe(STORY_STATES.length);
   });
 
@@ -31,6 +32,10 @@ describe('STORY_STATES', () => {
       expect(STORY_STATES).toContain(state);
     }
   });
+
+  it('uses a warning tone for In Review', () => {
+    expect(STATE_TONE['In Review']).toBe('warning');
+  });
 });
 
 describe('DONE_STATES', () => {
@@ -42,7 +47,7 @@ describe('DONE_STATES', () => {
 });
 
 describe('INTAKE_STATES', () => {
-  it('derives the seven non-terminal states from STORY_STATES in order', () => {
+  it('derives the eight non-terminal states from STORY_STATES in order', () => {
     expect(INTAKE_STATES).toEqual([
       'Backlog',
       'Todo',
@@ -50,6 +55,7 @@ describe('INTAKE_STATES', () => {
       'Grooming',
       'Ready',
       'In Progress',
+      'In Review',
       'Blocked',
     ]);
   });

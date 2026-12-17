@@ -76,6 +76,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
     ['code-analyst', 'Code Analyst', '/code-analyst'],
     ['product-owner', 'Product Owner', '/product-owner/create'],
+    ['quality-analyst', 'Quality Analyst', '/product-owner/backlog'],
     ['oracle', 'Oracle', '/oracle'],
     ['ux-designer', 'UX Designer', '/screenshots'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],

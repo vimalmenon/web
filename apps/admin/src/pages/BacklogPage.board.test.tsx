@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage from './BacklogPage';
@@ -19,6 +19,7 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
     if (filter === 'grooming') return item.state === 'Grooming';
     if (filter === 'ready') return item.state === 'Ready';
     if (filter === 'inprogress') return item.state === 'In Progress';
+    if (filter === 'inreview') return item.state === 'In Review';
     if (filter === 'blocked') return item.state === 'Blocked';
     if (filter === 'done') return done;
     return true;
@@ -27,11 +28,11 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
 
 vi.mock('../lib/helios', () => ({
   checkDuplicateStories: vi.fn(),
-  completeStory: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
   getStorySpecs: vi.fn().mockResolvedValue({}),
   pickStory: vi.fn(),
+  qaReview: vi.fn(),
   setStorySpecs: vi.fn(),
   suggestNext: vi.fn(),
   transitionStory: vi.fn(),
@@ -53,7 +54,7 @@ const story = (identifier: string, state: string, title: string): BacklogItem =>
 function makeCtx(
   overrides: {
     backlog?: BacklogItem[];
-    backlogFilter?: 'active' | 'todo' | 'inprogress' | 'blocked' | 'all' | 'done';
+    backlogFilter?: 'active' | 'todo' | 'inprogress' | 'inreview' | 'blocked' | 'all' | 'done';
     error?: boolean;
     expandedId?: string | null;
     page?: number;
@@ -110,6 +111,7 @@ beforeEach(() => {
       story('COM-T1', 'Todo', 'Todo board story'),
       story('COM-D1', 'Done', 'Done board story'),
       story('COM-B1', 'Blocked', 'Blocked board story'),
+      story('COM-R1', 'In Review', 'Review board story'),
     ],
   });
   vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
@@ -132,6 +134,7 @@ describe('BacklogPage board view', () => {
     expect(screen.getAllByText(/In Progress/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Blocked/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Done/).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(9);
   });
 
   it('shows stories in their state columns', () => {
@@ -144,5 +147,7 @@ describe('BacklogPage board view', () => {
     expect(screen.getAllByText(/Todo board story/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Done board story/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Blocked board story/).length).toBeGreaterThan(0);
+    const reviewColumn = screen.getByRole('heading', { name: 'In Review (1)' }).parentElement!;
+    expect(within(reviewColumn).getByText('Review board story')).toBeTruthy();
   });
 });

@@ -3,13 +3,16 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, { moveItemBefore, orderByPickup } from './BacklogPage';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
-import type { BacklogItem, NextSuggestion } from '../lib/helios';
+import type { BacklogItem, NextSuggestion, StorySpecs } from '../lib/helios';
 import {
   checkDuplicateStories,
+  createStoryIntake,
   deleteStory,
   getMainStories,
+  getStorySpecs,
   pickMainStory,
   pickStory,
+  qaReview,
   reorderStory,
   suggestNext,
   transitionStory,
@@ -41,6 +44,7 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
     if (filter === 'todo') return item.state === 'Todo';
     if (filter === 'ready') return item.state === 'Ready';
     if (filter === 'inprogress') return item.state === 'In Progress';
+    if (filter === 'inreview') return item.state === 'In Review';
     if (filter === 'blocked') return item.state === 'Blocked';
     if (filter === 'done') return done;
     return true;
@@ -49,13 +53,13 @@ vi.mock('../context/ProductOwnerDataContext', () => ({
 
 vi.mock('../lib/helios', () => ({
   checkDuplicateStories: vi.fn(),
-  completeStory: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
   getMainStories: vi.fn(),
-  getStorySpecs: vi.fn().mockResolvedValue({}),
+  getStorySpecs: vi.fn(),
   pickMainStory: vi.fn(),
   pickStory: vi.fn(),
+  qaReview: vi.fn(),
   reorderStory: vi.fn(),
   setStorySpecs: vi.fn(),
   suggestNext: vi.fn(),
@@ -65,7 +69,16 @@ vi.mock('../lib/helios', () => ({
 
 vi.mock('../lib/po', () => ({
   DONE_STATES: new Set(['Done', 'Canceled']),
-  INTAKE_STATES: ['Backlog', 'Todo', 'Pending', 'Ready', 'In Progress', 'Blocked'],
+  INTAKE_STATES: [
+    'Backlog',
+    'Todo',
+    'Pending',
+    'Grooming',
+    'Ready',
+    'In Progress',
+    'In Review',
+    'Blocked',
+  ],
   STATE_TONE: {},
   PRIORITY_TONE: {},
   STORY_LABELS: new Set(),
@@ -103,6 +116,17 @@ const story = (
   labels: [],
   deletable,
 });
+
+const emptySpecs: StorySpecs = {
+  identifier: 'COM-1',
+  acceptance_criteria: '',
+  test_notes: '',
+  copilot_prompt: '',
+  blocked_by: [],
+  test_evidence: [],
+  started_at: null,
+  completed_at: null,
+};
 
 function makeCtx(
   overrides: {
@@ -168,6 +192,7 @@ beforeAll(() => {
 beforeEach(() => {
   ctx.current = makeCtx({ backlog: [todoStory('COM-1')] });
   vi.mocked(getMainStories).mockResolvedValue([]);
+  vi.mocked(getStorySpecs).mockResolvedValue(emptySpecs);
   vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
 });
 
@@ -324,7 +349,7 @@ describe('BacklogPage delete flow', () => {
     expect(explanation?.textContent).toMatch(/Done story cannot be retired/);
     expect(explanation?.textContent).toMatch(/leaf stories with a parent/);
     expect(button.getAttribute('title')).toBe(explanation?.textContent);
-    expect(screen.queryByRole('button', { name: 'Mark done' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
     expect(screen.queryByLabelText('Priority')).toBeNull();
   });
 
@@ -486,6 +511,22 @@ describe('BacklogPage filters', () => {
 
     expect(screen.getByText(/InProg one/)).toBeTruthy();
     expect(screen.queryByText(/Todo one/)).toBeNull();
+  });
+
+  it('filters to In Review stories only', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'inreview',
+      backlog: [
+        story('COM-R1', 'In Review', 'Awaiting QA sign-off'),
+        story('COM-W1', 'In Progress', 'Still implementing'),
+        story('COM-D1', 'Done', 'Already signed off'),
+      ],
+    });
+    renderPage();
+
+    expect(screen.getByText('Awaiting QA sign-off')).toBeTruthy();
+    expect(screen.queryByText('Still implementing')).toBeNull();
+    expect(screen.queryByText('Already signed off')).toBeNull();
   });
 
   it('all filter shows every state', () => {
@@ -882,6 +923,121 @@ describe('BacklogPage COM-634 transitions', () => {
     renderPage();
 
     expect(screen.queryByRole('button', { name: 'Block' })).toBeNull();
+  });
+});
+
+describe('BacklogPage QA review', () => {
+  const acceptanceCriteria = 'Given a draft, verify saved criteria are displayed.';
+  const ciLink = 'https://example.com/ci/1';
+  const coverageLink = 'https://example.com/coverage/1';
+  const findings = 'The saved criteria are not displayed.';
+
+  function renderStory(state: string, specOverrides: Partial<StorySpecs> = {}) {
+    const context = makeCtx({
+      backlog: [story('COM-1', state, 'Reviewable story')],
+      expandedId: 'COM-1',
+    });
+    ctx.current = context;
+    vi.mocked(getStorySpecs).mockResolvedValueOnce({ ...emptySpecs, ...specOverrides });
+    renderPage();
+    return context;
+  }
+
+  it('blocks submission without acceptance criteria', async () => {
+    renderStory('In Progress');
+    await screen.findByLabelText('Acceptance criteria');
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit for review' });
+    expect(submit.disabled).toBe(true);
+    expect(submit.title).toBe('Acceptance criteria required before review');
+  });
+
+  it('submits an In Progress story with criteria for review instead of marking it done', async () => {
+    vi.mocked(transitionStory).mockClear();
+    renderStory('In Progress', { acceptance_criteria: acceptanceCriteria });
+    await screen.findByDisplayValue(acceptanceCriteria);
+
+    expect(screen.queryByRole('button', { name: /^Mark done$/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit for review' }));
+    expect(transitionStory).toHaveBeenCalledWith('COM-1', 'In Review');
+  });
+
+  it('shows a criteria error instead of review controls when criteria are missing', async () => {
+    renderStory('In Review');
+    const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+
+    expect((await panel.findByRole('alert')).textContent).toMatch(
+      /Acceptance criteria are required/
+    );
+    expect(panel.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pick this now' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
+  });
+
+  it('freezes specs, prefills evidence, and signs off with parsed evidence and trimmed findings', async () => {
+    vi.mocked(qaReview).mockClear();
+    const context = renderStory('In Review', {
+      acceptance_criteria: acceptanceCriteria,
+      test_evidence: [ciLink],
+    });
+    const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+    const evidence = await panel.findByLabelText<HTMLTextAreaElement>(/QA evidence links/);
+    const signOff = panel.getByRole<HTMLButtonElement>('button', { name: 'Sign off & mark Done' });
+
+    expect(screen.getByText(acceptanceCriteria)).toBeTruthy();
+    expect(screen.getByRole('link', { name: ciLink }).getAttribute('href')).toBe(ciLink);
+    expect(screen.queryByRole('button', { name: 'Save specs' })).toBeNull();
+    expect(evidence.value).toBe(ciLink);
+    fireEvent.change(evidence, { target: { value: ' , \n ' } });
+    expect(signOff.disabled).toBe(true);
+    fireEvent.change(evidence, {
+      target: { value: ` ${ciLink}, ${coverageLink}\n https://example.com/live ` },
+    });
+    fireEvent.change(panel.getByLabelText(/QA findings/), { target: { value: '  Verified.  ' } });
+    fireEvent.click(signOff);
+
+    expect(qaReview).toHaveBeenCalledWith('COM-1', {
+      verdict: 'pass',
+      findings: 'Verified.',
+      evidence: [ciLink, coverageLink, 'https://example.com/live'],
+    });
+    await waitFor(() => expect(context.refreshBacklog).toHaveBeenCalled());
+    expect(context.setExpandedId).toHaveBeenCalledWith(null);
+  });
+
+  it('requires actionable findings to send a story back and shows previous findings during re-review', async () => {
+    vi.mocked(qaReview).mockClear();
+    const context = renderStory('In Review', {
+      acceptance_criteria: acceptanceCriteria,
+      qa_verdict: 'fail',
+      qa_findings: 'Earlier issue.',
+    });
+    const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+    const input = await panel.findByLabelText(/QA findings/);
+    const sendBack = panel.getByRole<HTMLButtonElement>('button', {
+      name: 'Send back to In Progress',
+    });
+
+    expect(panel.getByText('Previous QA review failed: Earlier issue.')).toBeTruthy();
+    expect(sendBack.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: `  ${findings}  ` } });
+    fireEvent.click(sendBack);
+
+    expect(qaReview).toHaveBeenCalledWith('COM-1', { verdict: 'fail', findings, evidence: [] });
+    await waitFor(() => expect(context.refreshBacklog).toHaveBeenCalled());
+  });
+
+  it('shows failed review findings and clickable evidence after return to In Progress', async () => {
+    renderStory('In Progress', {
+      qa_verdict: 'fail',
+      qa_findings: findings,
+      qa_evidence: [ciLink, 'Coverage output unavailable'],
+    });
+    const panel = within(await screen.findByRole('region', { name: 'Quality Analyst findings' }));
+
+    expect(panel.getByText('QA failed — returned to In Progress')).toBeTruthy();
+    expect(panel.getByText(findings)).toBeTruthy();
+    expect(panel.getByRole('link', { name: ciLink }).getAttribute('href')).toBe(ciLink);
+    expect(panel.getByText('Coverage output unavailable').tagName).toBe('SPAN');
   });
 });
 
@@ -1667,6 +1823,32 @@ describe('BacklogPage active pickup ordering', () => {
       vi.useRealTimers();
     }
   });
+});
+
+it('requires and saves acceptance criteria during manual intake', async () => {
+  const context = makeCtx();
+  ctx.current = context;
+  renderPage();
+  fireEvent.click(screen.getByRole('button', { name: 'New story' }));
+  fireEvent.change(screen.getByPlaceholderText('Story title'), { target: { value: 'New story' } });
+  const add = screen.getByRole<HTMLButtonElement>('button', { name: 'Add story' });
+  expect(add.disabled).toBe(true);
+
+  const criteria = screen.getByLabelText(/Acceptance criteria \(required\)/);
+  fireEvent.change(criteria, { target: { value: '  Given a saved story, check the criteria.  ' } });
+  fireEvent.click(add);
+
+  expect(createStoryIntake).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: 'New story',
+      acceptanceCriteria: 'Given a saved story, check the criteria.',
+    })
+  );
+  await waitFor(() => expect(context.refreshBacklog).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole('button', { name: 'New story' }));
+  expect(screen.getByLabelText<HTMLTextAreaElement>(/Acceptance criteria \(required\)/).value).toBe(
+    ''
+  );
 });
 
 describe('BacklogPage duplicate suggestions', () => {

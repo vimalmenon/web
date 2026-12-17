@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Ban,
-  Check,
   CheckCircle2,
   Layers3,
   Play,
@@ -12,7 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { completeStory, getBurndown, getReadiness, transitionStory } from '../lib/helios';
+import { getBurndown, getReadiness, transitionStory } from '../lib/helios';
 import type { Burndown, Readiness, ReadinessStory } from '../lib/helios';
 import {
   Badge,
@@ -59,21 +58,6 @@ export default function ReadinessPage() {
       setMovingId(identifier);
       try {
         await transitionStory(identifier, state);
-        await Promise.all([refreshReadiness(), refreshBurndown()]);
-      } catch {
-        setError(true);
-      } finally {
-        setMovingId(null);
-      }
-    },
-    [refreshBurndown, refreshReadiness]
-  );
-
-  const onComplete = useCallback(
-    async (identifier: string) => {
-      setMovingId(identifier);
-      try {
-        await completeStory(identifier);
         await Promise.all([refreshReadiness(), refreshBurndown()]);
       } catch {
         setError(true);
@@ -210,11 +194,16 @@ export default function ReadinessPage() {
                       onClick: () => void onMove(identifier, 'Blocked'),
                     },
                     {
-                      label: 'Mark done',
-                      icon: Check,
-                      onClick: () => void onComplete(identifier),
+                      label: 'Submit for review',
+                      icon: ArrowRight,
+                      onClick: () => void onMove(identifier, 'In Review'),
                     },
                   ],
+                },
+                {
+                  name: 'In Review',
+                  matches: (story: ReadinessStory) => story.state === 'In Review',
+                  actions: () => [],
                 },
                 {
                   name: 'Blocked',
@@ -474,21 +463,23 @@ function BoardCard({
         </div>
       ) : null}
 
-      <div className="mt-2 flex flex-wrap gap-1">
-        {actions.map(({ label, icon: Icon, onClick }) => (
-          <button
-            key={label}
-            type="button"
-            aria-label={label}
-            title={label}
-            onClick={onClick}
-            disabled={moving}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border text-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Icon aria-hidden className="h-4 w-4" />
-          </button>
-        ))}
-      </div>
+      {actions.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {actions.map(({ label, icon: Icon, onClick }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              title={label}
+              onClick={onClick}
+              disabled={moving}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border text-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Icon aria-hidden className="h-4 w-4" />
+            </button>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

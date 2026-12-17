@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
-import { suggestNext } from './helios';
+import { createStoryIntake, qaReview, SOPHIA_BASE, suggestNext } from './helios';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('suggestNext', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('returns pick reasoning and truncation metadata and preserves the backlog entries', async () => {
     const story = { identifier: 'COM-1', title: 'T', priority: 2, epic: 'COM-9', agent: null };
     const response = {
@@ -39,6 +39,62 @@ describe('suggestNext', () => {
     expect(result.allocation_weighted).toBe(true);
     expect(result.ready_only).toBe(true);
     expect(result.sequencing_conflict).toBe(false);
+  });
+
+  describe('qaReview', () => {
+    it('posts the verdict and evidence and returns the recorded review', async () => {
+      const input = { verdict: 'pass' as const, evidence: ['https://example.com/ci/1'] };
+      const review = {
+        ...input,
+        identifier: 'COM-1',
+        state: 'Done',
+        findings: '',
+        reviewed_at: '2026-12-17T00:00:00Z',
+        reviewer: 'quality-analyst',
+      };
+      const fetchMock = vi.fn().mockResolvedValue(Response.json(review));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(qaReview('COM-1', input)).resolves.toEqual(review);
+      expect(fetchMock).toHaveBeenCalledWith(
+        `${SOPHIA_BASE}/po/story/COM-1/qa-review`,
+        expect.objectContaining({ method: 'POST', body: JSON.stringify(input) })
+      );
+    });
+
+    it('reports failed reviews from the API as request errors', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 422 })));
+
+      await expect(qaReview('COM-1', { verdict: 'pass' })).rejects.toThrow('QA review failed: 422');
+    });
+  });
+
+  it('includes acceptance criteria in the manual intake API payload', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ identifier: 'COM-1', url: null }));
+    vi.stubGlobal('fetch', fetchMock);
+    const fields = {
+      title: 'Story',
+      description: 'Details',
+      priority: 2,
+      parent: 'COM-9',
+      state: 'Backlog',
+    };
+
+    await createStoryIntake({
+      ...fields,
+      acceptanceCriteria: 'Given a draft, verify the saved criteria.',
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/create-story`,
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          ...fields,
+          acceptance_criteria: 'Given a draft, verify the saved criteria.',
+        }),
+      })
+    );
   });
 
   it('returns an empty backlog with undefined metadata when the fields are omitted', async () => {
