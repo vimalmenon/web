@@ -30,6 +30,7 @@ it('lists Marketing as the only sidebar or AI Team tool target for the pipeline'
     'Overview',
     'Stories',
     'Features',
+    'Wiki',
     'Sophia & QA',
     'AI Team',
     'Observability',
