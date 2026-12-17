@@ -901,6 +901,7 @@ export interface QAReviewInput {
   findings?: string;
   evidence?: string[];
   agent?: string;
+  submission_token?: string;
 }
 
 export async function qaReview(
@@ -992,6 +993,7 @@ export interface StorySpecs {
   qa_evidence?: string[];
   qa_reviewed_at?: string | null;
   qa_reviewer?: string | null;
+  qa_submission_token?: string | null;
   submitted_for_review_at?: string | null;
 }
 
