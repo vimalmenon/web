@@ -618,3 +618,17 @@ function ContentCard({
     </li>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// ContentPipelinePage.tsx (audit 2026-12-18). Contrast failures:
+// - `text-muted` #64748b on `bg-surface-muted` #e2e8f0 = 3.86:1 (< 4.5:1) for
+//   suggestion chip buttons (`bg-surface-muted ... text-muted`, line ~192),
+//   the research brief panel labels/values (lines ~429-445), and the outline
+//   Keep/Free control on the `bg-surface-muted` row (line ~456-463).
+// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 and on
+//   `bg-surface-muted` #e2e8f0 = 1.07:1 (< 3:1 UI boundary) for cards, chips
+//   and inputs.
+// Passing: text-primary #0e7490 on bg-surface 5.36:1, text-foreground 17.85:1,
+// text-muted on bg-surface 4.76:1, Badge tone text >= 4.68:1.
+// Colour-only signalling: none found — phase/audience/tone Badges carry text
+// labels; icons are decorative aria-hidden.

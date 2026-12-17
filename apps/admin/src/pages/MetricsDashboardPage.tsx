@@ -221,3 +221,16 @@ export default function MetricsDashboardPage() {
     </div>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// MetricsDashboardPage.tsx (audit 2026-12-18). Contrast failures:
+// - Page description, filter labels, telemetry status text and 11px point
+//   metadata `text-muted` #64748b on `bg-background` #f3f7fa = 4.42:1
+//   (< 4.5:1) outside white Cards.
+// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 (< 3:1 UI
+//   boundary) for select/input and metric cards.
+// Passing: text-primary-foreground on bg-primary 5.03:1, text-primary #0e7490
+// on bg-surface 5.36:1, text-foreground 17.85:1, text-muted on bg-surface
+// 4.76:1, TelemetryBadge tone text >= 4.68:1.
+// Colour-only signalling: none found — TelemetryBadge renders "live", "stale"
+// or "no data" text next to each tone colour.

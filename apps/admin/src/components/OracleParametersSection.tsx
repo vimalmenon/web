@@ -285,3 +285,12 @@ export default function OracleParametersSection() {
     </div>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// OracleParametersSection.tsx (audit 2026-12-18). Contrast failures:
+// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 (< 3:1 UI
+//   boundary) for the parameter row/card borders.
+// Passing: text-muted #64748b on bg-surface 4.76:1, text-foreground 17.85:1,
+// Badge kind text (info/neutral) >= 4.68:1 on tint.
+// Colour-only signalling: none found — `kind` Badges render visible text
+// labels; no status dots or colour-only indicators.

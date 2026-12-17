@@ -293,3 +293,17 @@ export default function ScopeChangeRequestsPanel() {
     </section>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// ScopeChangeRequestsPanel.tsx (audit 2026-12-18). Contrast failures:
+// - Selected request row `bg-primary/5` over `bg-surface` (~#f3f8f9) with
+//   reviewer `text-muted` #64748b = 4.44:1 (< 4.5:1 for normal text).
+// - Unselected request row and textarea `border-border` #e2e8f0 on
+//   `bg-surface` #ffffff = 1.23:1 (< 3:1 UI boundary); selected row
+//   border-primary #0e7490 passes (5.36:1).
+// Passing: text-warning #b45309 on bg-surface 5.02:1, text-danger on
+// bg-danger/5 5.97:1, text-muted on bg-surface 4.76:1.
+// Colour-only signalling violation: selection of a request is conveyed visually
+// only by colour/border change (`border-primary bg-primary/5` vs
+// `border-border bg-surface`); aria-pressed is present for assistive tech but
+// there is no non-colour visible cue (checkmark/icon/weight) for sighted users.

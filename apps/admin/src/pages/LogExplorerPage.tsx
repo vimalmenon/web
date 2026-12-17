@@ -226,3 +226,16 @@ export default function LogExplorerPage() {
     </div>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// LogExplorerPage.tsx (audit 2026-12-18). Contrast failures:
+// - `text-muted` #64748b on `bg-background` #f3f7fa = 4.42:1 (< 4.5:1) for
+//   page description and filter labels outside white surfaces.
+// - `<code>` inside the `text-muted` paragraph with `bg-surface-muted` #e2e8f0
+//   inherits text-muted -> 3.86:1 (< 4.5:1).
+// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 (< 3:1 UI
+//   boundary) for inputs, buttons, result list and line-number chips.
+// Passing: text-primary-foreground on bg-primary 5.03:1, text-foreground
+// 17.85:1, text-muted on bg-surface 4.76:1.
+// Colour-only signalling: none found — loading/error/result states use text
+// and ErrorNote role="alert"; no colour-only status indicator.

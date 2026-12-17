@@ -1295,3 +1295,16 @@ export default function OraclePage() {
     </div>
   );
 }
+
+// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
+// OraclePage.tsx (audit 2026-12-18). Contrast failures:
+// - Clarification notice `text-accent` #06b6d4 on `bg-accent/5` #f3fbfd =
+//   2.32:1 (2.43:1 on `bg-surface`) — far below 4.5:1 for normal 14px text.
+// - `border-accent/40` on `bg-accent/5` = 1.38:1 and `border-border` #e2e8f0
+//   on `bg-surface` = 1.23:1 (< 3:1 UI boundary).
+// - `text-muted` #64748b on `bg-background` #f3f7fa = 4.42:1 (< 4.5:1) for
+//   description/hint text outside white Cards.
+// Passing: text-primary #0e7490 on bg-surface 5.36:1, text-danger on surface
+// 6.47:1, text-foreground 17.85:1.
+// Colour-only signalling: none found — clarification/decision messages include
+// text and headings; icons are aria-hidden.
