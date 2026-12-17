@@ -374,9 +374,10 @@ export default function BacklogPage() {
   const [specDraft, setSpecDraft] = useState(EMPTY_SPECS);
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [savingSpecs, setSavingSpecs] = useState(false);
-  const [qaSnapshot, setQaSnapshot] = useState<{ identifier: string; token?: string | null } | null>(
-    null
-  );
+  const [qaSnapshot, setQaSnapshot] = useState<{
+    identifier: string;
+    token?: string | null;
+  } | null>(null);
   const [qaFeedback, setQaFeedback] = useState<{
     verdict: QAReviewInput['verdict'];
     findings: string;
@@ -1028,8 +1029,11 @@ export default function BacklogPage() {
                       className="min-h-11! w-full sm:w-auto"
                       onClick={() => void onQaReview(item.identifier, 'pass')}
                       disabled={
-                        qaSubmitting || savingSpecs || qaSnapshot?.identifier !== item.identifier ||
-                        qaSnapshot.token === null || qaEvidenceLinks.length === 0 ||
+                        qaSubmitting ||
+                        savingSpecs ||
+                        qaSnapshot?.identifier !== item.identifier ||
+                        qaSnapshot.token === null ||
+                        qaEvidenceLinks.length === 0 ||
                         qaInvalidEvidence.length > 0
                       }
                     >
@@ -1041,8 +1045,11 @@ export default function BacklogPage() {
                       className="min-h-11! w-full sm:w-auto"
                       onClick={() => void onQaReview(item.identifier, 'fail')}
                       disabled={
-                        qaSubmitting || savingSpecs || qaSnapshot?.identifier !== item.identifier ||
-                        qaSnapshot.token === null || !qaFindings.trim()
+                        qaSubmitting ||
+                        savingSpecs ||
+                        qaSnapshot?.identifier !== item.identifier ||
+                        qaSnapshot.token === null ||
+                        !qaFindings.trim()
                       }
                     >
                       {qaSubmitting ? 'Reviewing…' : 'Send back to In Progress'}
