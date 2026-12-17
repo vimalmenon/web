@@ -51,6 +51,7 @@ import {
 import type { StorySpecValues, Tone } from '../components/ui';
 import { toSpecDraft } from '../components/ui/StorySpecs';
 import { DONE_STATES, INTAKE_STATES, STATE_TONE } from '../lib/po';
+import { resolveAcceptanceCriteria } from '../lib/qa';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import { matchesBacklogFilter, useProductOwnerData } from '../context/ProductOwnerDataContext';
 
@@ -92,18 +93,7 @@ const EMPTY_SPECS: StorySpecValues = {
 const REVIEW_TEXTAREA_CLASS =
   'mt-1 min-h-20 w-full resize-y rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
 
-export function resolveAcceptanceCriteria(
-  description: string | null | undefined,
-  structured: string
-): { criteria: string; source: 'structured' | 'legacy' | 'none' } {
-  const trimmed = structured.trim();
-  if (trimmed) return { criteria: trimmed, source: 'structured' };
-  const match = (description ?? '').match(
-    /^[ \t]*##(?:[ \t]+\d+\.)?[ \t]+acceptance[ \t]+criteria[ \t]*\r?\n([\s\S]*?)(?=^[ \t]*#{1,2}[ \t]|(?![\s\S]))/im
-  );
-  const criteria = match?.[1]?.trim() ?? '';
-  return { criteria, source: criteria ? 'legacy' : 'none' };
-}
+export { resolveAcceptanceCriteria };
 
 function isHttpUrl(value: string): boolean {
   if (!/^https?:\/\/[^/\\\s]/i.test(value)) return false;

@@ -15,8 +15,7 @@ import {
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { getAllStorySpecs, qaReview, type QAReviewInput, type StorySpecs } from '../lib/helios';
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
-import { deriveQa, validateVerdict } from '../lib/qa';
-import { resolveAcceptanceCriteria } from './BacklogPage';
+import { deriveQa, resolveAcceptanceCriteria, validateVerdict } from '../lib/qa';
 
 const linkClass = 'inline-flex min-h-11 items-center text-sm text-primary underline';
 const evidenceLabel = 'QA evidence links (required to sign off)';

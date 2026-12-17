@@ -41,6 +41,19 @@ export function isAbsoluteHttpUrl(value: string): boolean {
   }
 }
 
+export function resolveAcceptanceCriteria(
+  description: string | null | undefined,
+  structured: string
+): { criteria: string; source: 'structured' | 'legacy' | 'none' } {
+  const trimmed = structured.trim();
+  if (trimmed) return { criteria: trimmed, source: 'structured' };
+  const match = (description ?? '').match(
+    /^[ \t]*##(?:[ \t]+\d+\.)?[ \t]+acceptance[ \t]+criteria[ \t]*\r?\n([\s\S]*?)(?=^[ \t]*#{1,2}[ \t]|(?![\s\S]))/im
+  );
+  const criteria = match?.[1]?.trim() ?? '';
+  return { criteria, source: criteria ? 'legacy' : 'none' };
+}
+
 export function validateVerdict(
   verdict: 'pass' | 'fail',
   evidence: string[],
