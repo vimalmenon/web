@@ -440,7 +440,7 @@ function BoardCard({
       </div>
 
       {story.checklist?.length ? (
-        <ul className="mt-2 space-y-1 list-none">
+        <ul role="list" className="mt-2 space-y-1 list-none">
           {story.checklist.map((item) => {
             const Icon = item.passed ? CheckCircle2 : AlertTriangle;
             return (
