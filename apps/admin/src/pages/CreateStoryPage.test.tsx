@@ -57,6 +57,11 @@ const successSuggestion = {
   focus_mapped: true,
 };
 
+const rankedSuggestion = {
+  ...successSuggestion,
+  backlog: [{ identifier: 'COM-1', title: 'First story', priority: 3, epic: null }],
+};
+
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -210,18 +215,73 @@ describe('CreateStoryPage', () => {
     expect(await screen.findByText('Backlog details unavailable.')).toBeTruthy();
   });
 
+  it('discloses the full reasoning underneath the suggested story', async () => {
+    const recommendation = 'Full LLM rationale for COM-1.';
+    vi.mocked(suggestNext).mockResolvedValue({
+      ...rankedSuggestion,
+      recommendation,
+      pick_reason:
+        'Only unstarted Ready story; weighted by profile allocation; no sequencing conflict',
+      allocation_weighted: true,
+      ready_only: true,
+      sequencing_conflict: false,
+    });
+    renderPage();
+
+    const row = within(await screen.findByRole('listitem'));
+    expect(row.getByText('Why this pick:')).toBeTruthy();
+    expect(row.getByText(/weighted by profile allocation/)).toBeTruthy();
+    const trigger = row.getByRole('button', { name: 'Show full pick reasoning' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.classList.contains('min-h-11')).toBe(true);
+    expect(trigger.getAttribute('title')).toContain(recommendation);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    fireEvent.click(trigger);
+    const collapse = row.getByRole('button', { name: 'Hide full pick reasoning' });
+    expect(collapse.getAttribute('aria-expanded')).toBe('true');
+    const region = row.getByRole('region', { name: 'Full pick reasoning' });
+    expect(region.id).toBe(trigger.getAttribute('aria-controls'));
+    expect(within(region).getByText(recommendation)).toBeTruthy();
+
+    fireEvent.click(collapse);
+    expect(row.queryByRole('region', { name: 'Full pick reasoning' })).toBeNull();
+
+    vi.mocked(suggestNext).mockReturnValueOnce(new Promise(() => {}));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh suggestion' }));
+    expect(screen.getByText('Loading')).toBeTruthy();
+    expect(row.queryByText('Why this pick:')).toBeNull();
+  });
+
+  it.each([undefined, '', '   ', null])(
+    'omits the Why line for pick_reason %j',
+    async (pick_reason) => {
+      vi.mocked(suggestNext).mockResolvedValue({ ...rankedSuggestion, pick_reason });
+      renderPage();
+
+      expect(await screen.findByText('#1 next')).toBeTruthy();
+      expect(screen.queryByText('Why this pick:')).toBeNull();
+    }
+  );
+
   it('shows loading skeleton while the next-story suggestion is pending', () => {
     vi.mocked(suggestNext).mockReturnValue(new Promise(() => {}));
     renderPage();
 
     expect(screen.getByText('Loading')).toBeTruthy();
+    expect(screen.queryByText('Why this pick:')).toBeNull();
   });
 
   it('shows the empty next-story recommendation state', async () => {
-    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(suggestNext).mockResolvedValue({
+      ...emptySuggestion,
+      pick_reason: 'No eligible stories',
+    });
     renderPage();
 
     expect(await screen.findByText('No next-story recommendation is available.')).toBeTruthy();
+    expect(screen.queryByText('Why this pick:')).toBeNull();
   });
 
   it('shows an error and retries the next-story suggestion', async () => {
