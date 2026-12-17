@@ -40,7 +40,7 @@ describe('Agents', () => {
       'Ask Sophia',
       'Product Owner',
       'Quality Analyst',
-      'Code Analyst',
+      'Code Analyst (Apollo)',
       'Oracle',
       'UX Designer',
       'Q&A',
@@ -77,6 +77,17 @@ describe('Agents', () => {
     for (const tool of AGENT_TOOLS) {
       expect(screen.getAllByText(tool.text).length).toBeGreaterThan(0);
     }
+  });
+
+  it('labels both Code Analyst cards in the Directory without a separate Apollo card', () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByRole('heading', { name: 'Code Analyst (Apollo)' })).toHaveLength(2);
+    expect(screen.queryByRole('heading', { name: 'Apollo' })).toBeNull();
   });
 
   it('links every agent and tool card to its route', () => {
@@ -139,6 +150,26 @@ describe('Agents', () => {
     expect(screen.getByText('Ask Sophia')).toBeTruthy();
     expect(screen.getByText('Quality Analyst')).toBeTruthy();
     expect(screen.queryByText('Tools')).toBeNull();
+  });
+
+  it('shows the Code Analyst label and role on a single collapsed org chart node', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Code Analyst (Apollo)')).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: 'Show details for Code Analyst (Apollo)',
+        expanded: false,
+      })
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Apollo is the code analysis agent.*affected_files.*risk.*effort/)
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show details for Apollo' })).toBeNull();
   });
 
   it('switches to the blog writer view', () => {

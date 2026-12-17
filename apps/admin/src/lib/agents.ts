@@ -89,8 +89,8 @@ export const AGENTS: readonly Agent[] = [
   },
   {
     id: 'code-analyst',
-    name: 'Code Analyst',
-    role: 'Static code analysis and change advisory',
+    name: 'Code Analyst (Apollo)',
+    role: 'Apollo is the code analysis agent for sizing and review (affected_files, risk, effort)',
     responsibilities: ['Inspect code changes', 'Identify implementation risks'],
     capabilities: ['Analyze repository structure', 'Recommend focused changes'],
     services: [hestia],

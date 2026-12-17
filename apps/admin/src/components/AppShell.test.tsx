@@ -102,7 +102,7 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    expect(screen.queryByText('Code Analyst')).toBeNull();
+    expect(screen.queryByText('Code Analyst (Apollo)')).toBeNull();
   });
 
   it.each(['/agents', '/agents?tab=blog-writer'])(
