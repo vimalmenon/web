@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, {
   moveItemBefore,
   orderByPickup,
   resolveAcceptanceCriteria,
 } from './BacklogPage';
-import { ProductOwnerDataProvider } from '../context/ProductOwnerDataContext';
+import { ProductOwnerDataProvider, useProductOwnerData } from '../context/ProductOwnerDataContext';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
 import type { BacklogItem, MainStoryGroup, NextSuggestion, StorySpecs } from '../lib/helios';
 import {
@@ -24,6 +24,7 @@ import {
   suggestNext,
   transitionStory,
 } from '../lib/helios';
+import StoryQaReviewQueuePage from './StoryQaReviewQueuePage';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 let visibilityState: DocumentVisibilityState = 'visible';
@@ -221,6 +222,64 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   setVisibility('visible');
+});
+
+it('opens the selected QA story on its refreshed Backlog page', async () => {
+  const reviewStories = Array.from({ length: 11 }, (_, index) => {
+    const id = `COM-${String(index + 10)}`;
+    return story(id, 'In Review', `Review ${id}`);
+  });
+  const target = reviewStories[10];
+  const refresh = deferred<BacklogItem[]>();
+  vi.mocked(getBacklog)
+    .mockResolvedValueOnce([
+      { ...reviewStories[0], state: 'In Progress' },
+      ...reviewStories.slice(1),
+    ])
+    .mockReturnValueOnce(refresh.promise);
+  ctx.current = null;
+
+  function PreviousPage() {
+    const navigate = useNavigate();
+    const { backlog, setBacklogFilter, setPriorityFilter, setView, setPage, setExpandedId } =
+      useProductOwnerData();
+    return (
+      <button
+        disabled={backlog.length === 0}
+        onClick={() => {
+          setBacklogFilter('done');
+          setPriorityFilter(1);
+          setView('grouped');
+          setPage(4);
+          setExpandedId('COM-10');
+          navigate('/stories/qa-review');
+        }}
+      >
+        Open QA queue ({backlog.length})
+      </button>
+    );
+  }
+
+  render(
+    <MemoryRouter>
+      <ProductOwnerDataProvider>
+        <Routes>
+          <Route path="/" element={<PreviousPage />} />
+          <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
+          <Route path="/stories/backlog" element={<BacklogPage />} />
+        </Routes>
+      </ProductOwnerDataProvider>
+    </MemoryRouter>
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Open QA queue (11)' }));
+  const title = await screen.findByText(target.title);
+  expect(screen.getByRole('button', { name: 'Refresh' }).getAttribute('aria-busy')).toBe('true');
+  fireEvent.click(within(title.closest('li')!).getByRole('link', { name: 'Review in Backlog' }));
+  refresh.resolve(reviewStories);
+  expect(await screen.findByRole('region', { name: 'Quality Analyst review' })).toBeTruthy();
+  expect(screen.getByText('Showing 11-11 of 11')).toBeTruthy();
+  expect(screen.queryByText('Review COM-10')).toBeNull();
+  expect(getStorySpecs).toHaveBeenCalledWith(target.identifier);
 });
 
 describe('BacklogPage created by', () => {

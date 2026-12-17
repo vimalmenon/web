@@ -14,13 +14,26 @@ import { toSpecDraft } from '../components/ui/StorySpecs';
 import type { StorySpecValues } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { getStorySpecs, setStorySpecs } from '../lib/helios';
-import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { DONE_STATES, PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 
 export default function StoryDetailPage() {
   const { identifier } = useParams();
-  const { backlog, loadingBacklog, error, refreshBacklog, loadDependencies } =
+  const { backlog, loadingBacklog, backlogLoadError, refreshBacklog, loadDependencies } =
     useProductOwnerData();
+  const [checkedIdentifier, setCheckedIdentifier] = useState<string>();
   const story = backlog.find((item) => item.identifier === identifier);
+  const checking = checkedIdentifier !== identifier || loadingBacklog;
+
+  useEffect(() => {
+    let active = true;
+    setCheckedIdentifier(undefined);
+    void refreshBacklog().then(() => {
+      if (active) setCheckedIdentifier(identifier);
+    });
+    return () => {
+      active = false;
+    };
+  }, [identifier, refreshBacklog]);
 
   return (
     <>
@@ -37,7 +50,9 @@ export default function StoryDetailPage() {
           </Link>
         }
       />
-      {error && <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>}
+      {backlogLoadError && (
+        <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
+      )}
       {story ? (
         <div className="space-y-4">
           <Card className="space-y-3 break-words">
@@ -88,14 +103,20 @@ export default function StoryDetailPage() {
           <StorySpecsEditor
             key={story.identifier}
             identifier={story.identifier}
+            readOnly={
+              checking ||
+              backlogLoadError ||
+              story.state === 'In Review' ||
+              DONE_STATES.has(story.state ?? '')
+            }
             loadDependencies={loadDependencies}
           />
         </div>
-      ) : loadingBacklog ? (
+      ) : checking ? (
         <Card>
           <Skeleton />
         </Card>
-      ) : !error ? (
+      ) : !backlogLoadError ? (
         <EmptyNote>Story {identifier} was not found in the backlog.</EmptyNote>
       ) : null}
     </>
@@ -104,9 +125,11 @@ export default function StoryDetailPage() {
 
 function StorySpecsEditor({
   identifier,
+  readOnly,
   loadDependencies,
 }: {
   identifier: string;
+  readOnly: boolean;
   loadDependencies: () => Promise<void>;
 }) {
   const [draft, setDraft] = useState<StorySpecValues | null>(null);
@@ -144,6 +167,7 @@ function StorySpecsEditor({
     );
 
   const save = async () => {
+    if (readOnly || saving) return;
     setSaving(true);
     setSaveError(false);
     try {
@@ -164,6 +188,7 @@ function StorySpecsEditor({
         <StorySpecs
           identifier={identifier}
           values={draft}
+          readOnly={readOnly}
           saving={saving}
           onChange={setDraft}
           onSave={save}

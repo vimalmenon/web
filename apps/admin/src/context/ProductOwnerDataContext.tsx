@@ -50,6 +50,7 @@ type ProductOwnerDataContextValue = {
   dependencyMaps: DependencyMaps;
   dates: Map<string, { started_at: string | null; completed_at: string | null }>;
   loadingBacklog: boolean;
+  backlogLoadError: boolean;
   error: boolean;
   setError: Dispatch<SetStateAction<boolean>>;
   expandedId: string | null;
@@ -85,6 +86,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
     return map;
   }, [backlog]);
   const [loadingBacklog, setLoadingBacklog] = useState(false);
+  const [backlogLoadError, setBacklogLoadError] = useState(false);
   const [error, setError] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [backlogFilter, setBacklogFilter] = useState<BacklogFilter>('active');
@@ -94,15 +96,17 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
   const backlogRequest = useRef<Promise<void> | null>(null);
 
   const refreshBacklog = useCallback(() => {
+    setLoadingBacklog(true);
     const request = (backlogRequest.current ?? Promise.resolve()).then(async () => {
-      setLoadingBacklog(true);
       setError(false);
+      setBacklogLoadError(false);
       try {
         setBacklog(await getBacklog());
       } catch {
         setError(true);
+        setBacklogLoadError(true);
       } finally {
-        setLoadingBacklog(false);
+        if (backlogRequest.current === request) setLoadingBacklog(false);
       }
     });
     backlogRequest.current = request;
@@ -143,6 +147,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
       dependencyMaps,
       dates,
       loadingBacklog,
+      backlogLoadError,
       error,
       setError,
       expandedId,
@@ -163,6 +168,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
       dependencyMaps,
       dates,
       loadingBacklog,
+      backlogLoadError,
       error,
       expandedId,
       backlogFilter,

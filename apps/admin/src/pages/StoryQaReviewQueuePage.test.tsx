@@ -8,6 +8,7 @@ import StoryQaReviewQueuePage from './StoryQaReviewQueuePage';
 const state = {
   backlog: [] as BacklogItem[],
   loadingBacklog: false,
+  backlogLoadError: false,
   error: false,
   refreshBacklog: vi.fn(),
 };
@@ -19,6 +20,7 @@ afterEach(cleanup);
 beforeEach(() => {
   state.backlog = [];
   state.loadingBacklog = false;
+  state.backlogLoadError = false;
   state.error = false;
   state.refreshBacklog.mockReset();
   vi.mocked(getAllStorySpecs).mockReset().mockResolvedValue([]);
@@ -81,12 +83,20 @@ it('shows a skeleton and disables refresh during the initial load', async () => 
 });
 
 it('exposes the backlog error and retries from the notice', async () => {
-  state.error = true;
+  state.backlogLoadError = true;
   await renderPage();
   const alert = within(screen.getByRole('alert'));
   expect(alert.getByText('Could not load the backlog.')).toBeTruthy();
+  expect(screen.queryByText('No stories are awaiting QA review.')).toBeNull();
   fireEvent.click(alert.getByRole('button', { name: 'Retry' }));
-  expect(state.refreshBacklog).toHaveBeenCalledOnce();
+  expect(state.refreshBacklog).toHaveBeenCalledTimes(2);
+});
+
+it('surfaces a failed Backlog action distinctly from a load failure', async () => {
+  state.error = true;
+  state.backlog = [item('COM-1')];
+  await renderPage();
+  expect(screen.getByRole('alert').textContent).toContain('A Backlog action failed.');
 });
 
 it('shows a retryable error and refetches when specs fail to load', async () => {
@@ -111,7 +121,7 @@ it('shows an empty state when no stories are awaiting review and offers refresh'
   await renderPage();
   expect(screen.getByText('No stories are awaiting QA review.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
-  expect(state.refreshBacklog).toHaveBeenCalledOnce();
+  expect(state.refreshBacklog).toHaveBeenCalledTimes(2);
 });
 
 it('Refresh refetches specs alongside the backlog', async () => {
@@ -122,7 +132,7 @@ it('Refresh refetches specs alongside the backlog', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
   });
 
-  expect(state.refreshBacklog).toHaveBeenCalledOnce();
+  expect(state.refreshBacklog).toHaveBeenCalledTimes(2);
   expect(vi.mocked(getAllStorySpecs).mock.calls.length).toBe(2);
 });
 
@@ -159,7 +169,7 @@ it('ranks only In Review stories by priority then identifier and links to their 
     expect(first.getByText(text)).toBeTruthy();
   }
   expect(first.getByRole('link', { name: 'Review in Backlog' }).getAttribute('href')).toBe(
-    '/stories/backlog'
+    '/stories/backlog?story=COM-2'
   );
   const specs = first.getByRole('link', { name: 'View specs' });
   expect(specs.getAttribute('href')).toBe('/stories/COM-2');
@@ -278,7 +288,7 @@ it('submits a pass with trimmed evidence and refreshes the backlog and specs', a
     findings: '',
     evidence: ['https://example.com/qa'],
   });
-  expect(state.refreshBacklog).toHaveBeenCalledOnce();
+  expect(state.refreshBacklog).toHaveBeenCalledTimes(2);
   expect(vi.mocked(getAllStorySpecs).mock.calls.length).toBe(2);
   expect(screen.queryByRole('button', { name: 'Submit verdict' })).toBe(null);
 });

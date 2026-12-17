@@ -29,7 +29,8 @@ function parseEvidence(value: string) {
 }
 
 export default function StoryQaReviewQueuePage() {
-  const { backlog, loadingBacklog, error, refreshBacklog } = useProductOwnerData();
+  const { backlog, loadingBacklog, backlogLoadError, error, refreshBacklog } =
+    useProductOwnerData();
   const [specs, setSpecs] = useState<StorySpecs[]>([]);
   const [specsRevision, setSpecsRevision] = useState(0);
   const [specsLoading, setSpecsLoading] = useState(true);
@@ -42,6 +43,10 @@ export default function StoryQaReviewQueuePage() {
   const [acRequired, setAcRequired] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+
+  useEffect(() => {
+    void refreshBacklog();
+  }, [refreshBacklog]);
 
   useEffect(() => {
     let active = true;
@@ -174,14 +179,19 @@ export default function StoryQaReviewQueuePage() {
           Could not load story specs. Metrics and the ledger may be incomplete.
         </ErrorNote>
       )}
-      {error ? (
+      {backlogLoadError ? (
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
-      ) : loadingBacklog && backlog.length === 0 ? (
+      ) : error ? (
+        <ErrorNote onRetry={refreshBacklog}>A Backlog action failed.</ErrorNote>
+      ) : null}
+      {loadingBacklog && backlog.length === 0 ? (
         <Card>
           <Skeleton />
         </Card>
       ) : stories.length === 0 ? (
-        <EmptyNote>No stories are awaiting QA review.</EmptyNote>
+        backlogLoadError && backlog.length === 0 ? null : (
+          <EmptyNote>No stories are awaiting QA review.</EmptyNote>
+        )
       ) : (
         <ul className="space-y-3">
           {stories.map((story) => {
@@ -199,7 +209,8 @@ export default function StoryQaReviewQueuePage() {
               >
                 <div className="min-w-0 space-y-2 break-words">
                   <h3 className="font-semibold">
-                    {story.identifier}: {story.title}
+                    <span className="break-all">{story.identifier}</span>:{' '}
+                    <span className="break-words">{story.title}</span>
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     <Badge tone={STATE_TONE['In Review']} size="md">
@@ -228,7 +239,10 @@ export default function StoryQaReviewQueuePage() {
                   >
                     Review
                   </Button>
-                  <Link to="/stories/backlog" className={linkClass}>
+                  <Link
+                    to={`/stories/backlog?story=${encodeURIComponent(story.identifier)}`}
+                    className={linkClass}
+                  >
                     Review in Backlog
                   </Link>
                   <Link

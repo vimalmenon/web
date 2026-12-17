@@ -1,6 +1,27 @@
 import { http, HttpResponse } from 'msw';
 import { API_BASE } from '../lib/helios';
+import type { setStorySpecs, StorySpecs } from '../lib/helios';
 import * as fixtures from './fixtures';
+
+const storySpecsPath = `${API_BASE}/po/story/:identifier/specs`;
+const storySpecs = new Map(fixtures.storySpecs.map((specs) => [specs.identifier, specs]));
+
+function getMockStorySpecs(identifier: string): StorySpecs | undefined {
+  const saved = storySpecs.get(identifier);
+  if (saved) return saved;
+  const story = fixtures.backlog.find((item) => item.identifier === identifier);
+  if (!story) return undefined;
+  return {
+    identifier,
+    acceptance_criteria: '',
+    test_notes: '',
+    copilot_prompt: '',
+    blocked_by: [],
+    test_evidence: [],
+    started_at: story.started_at ?? null,
+    completed_at: story.completed_at ?? null,
+  };
+}
 
 export const handlers = [
   http.get(`${API_BASE}/wiki/ai-team`, () => HttpResponse.json(fixtures.wikiAiTeam)),
@@ -12,7 +33,25 @@ export const handlers = [
       ? HttpResponse.json(lead)
       : HttpResponse.json({ error: 'not found' }, { status: 404 });
   }),
-  http.get(`${API_BASE}/po/backlog`, () => HttpResponse.json({ items: fixtures.backlog })),
+  http.get(`${API_BASE}/po/backlog`, () =>
+    HttpResponse.json({ items: fixtures.backlog, main_stories: fixtures.mainStories })
+  ),
+  http.get<{ identifier: string }>(storySpecsPath, ({ params }) => {
+    const specs = getMockStorySpecs(params.identifier);
+    return specs
+      ? HttpResponse.json(specs)
+      : HttpResponse.json({ error: 'not found' }, { status: 404 });
+  }),
+  http.post<{ identifier: string }, Parameters<typeof setStorySpecs>[1]>(
+    storySpecsPath,
+    async ({ params, request }) => {
+      const current = getMockStorySpecs(params.identifier);
+      if (!current) return HttpResponse.json({ error: 'not found' }, { status: 404 });
+      const specs = { ...current, ...(await request.json()), identifier: params.identifier };
+      storySpecs.set(params.identifier, specs);
+      return HttpResponse.json(specs);
+    }
+  ),
   http.get(`${API_BASE}/po/recent-activity`, () =>
     HttpResponse.json({ items: fixtures.recentActivity, computed_at: new Date().toISOString() })
   ),
@@ -28,7 +67,7 @@ export const handlers = [
   http.get(`${API_BASE}/po/roadmap`, () => HttpResponse.json(fixtures.roadmap)),
   http.get(`${API_BASE}/po/readiness`, () => HttpResponse.json(fixtures.readiness)),
   http.get(`${API_BASE}/po/traceability`, () => HttpResponse.json(fixtures.traceability)),
-  http.get(`${API_BASE}/po/specs`, () => HttpResponse.json(fixtures.storySpecs)),
+  http.get(`${API_BASE}/po/specs`, () => HttpResponse.json([...storySpecs.values()])),
   http.get(`${API_BASE}/po/focus`, () => HttpResponse.json({ focus: fixtures.focus })),
   http.get(`${API_BASE}/api/v1/code/analyses`, () =>
     HttpResponse.json({ items: fixtures.codeAnalyses })

@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   checkDuplicateStories,
   createStoryIntake,
@@ -328,6 +328,9 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
 
 export default function BacklogPage() {
   const navigate = useNavigate();
+  const { key: locationKey, search: locationSearch } = useLocation();
+  const targetId = new URLSearchParams(locationSearch).get('story');
+  const revealedLocation = useRef<string | undefined>(undefined);
   const {
     backlog,
     setBacklog,
@@ -432,6 +435,38 @@ export default function BacklogPage() {
   useEffect(() => {
     void loadMainStories();
   }, [loadMainStories]);
+
+  useEffect(() => {
+    if (!targetId) {
+      revealedLocation.current = undefined;
+      return;
+    }
+    if (loadingBacklog || revealedLocation.current === locationKey) return;
+    const target = backlog.find((item) => item.identifier === targetId);
+    if (!target) return;
+
+    const filter = target.state === 'In Review' ? 'inreview' : 'all';
+    const index = backlog
+      .filter((item) => matchesBacklogFilter(item, filter))
+      .findIndex((item) => item.identifier === targetId);
+    revealedLocation.current = locationKey;
+    setTicketSearch('');
+    setBacklogFilter(filter);
+    setPriorityFilter('all');
+    setView('list');
+    setPage(Math.floor(index / PAGE_SIZE));
+    setExpandedId(targetId);
+  }, [
+    backlog,
+    loadingBacklog,
+    locationKey,
+    targetId,
+    setBacklogFilter,
+    setPriorityFilter,
+    setView,
+    setPage,
+    setExpandedId,
+  ]);
 
   const refreshBacklog = async () => {
     await Promise.all([refreshBacklogItems(), loadMainStories()]);

@@ -125,6 +125,7 @@ describe('AppShell', () => {
     const sidebar = renderShell('/stories/COM-1124');
     const link = sidebar.getByRole('link', { name: 'Stories' });
     expect(link.getAttribute('href')).toBe('/stories/backlog');
+    expect(link.getAttribute('aria-current')).toBe('location');
     expect(link.classList.contains('bg-primary/10')).toBe(true);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stories');
     const breadcrumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
