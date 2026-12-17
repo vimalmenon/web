@@ -204,6 +204,20 @@ it('shows acceptance criteria and evidence counts on review rows', async () => {
   expect(within(withoutSpecs).getByText('0 evidence')).toBeTruthy();
 });
 
+it('hides the verdict editor when the selected story leaves In Review', async () => {
+  state.backlog = [item('COM-1')];
+  await renderPage();
+  fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+  expect(screen.getByRole('button', { name: 'Submit verdict' })).toBeTruthy();
+
+  state.backlog = [item('COM-1', { state: 'Done' })];
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  });
+
+  expect(screen.queryByRole('button', { name: 'Submit verdict' })).toBeNull();
+});
+
 it('requires QA evidence before submitting a pass', async () => {
   state.backlog = [item('COM-1')];
   vi.mocked(getAllStorySpecs).mockResolvedValue([

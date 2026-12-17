@@ -186,7 +186,9 @@ export default function StoryQaReviewQueuePage() {
         <ul className="space-y-3">
           {stories.map((story) => {
             const spec = specs.find((entry) => entry.identifier === story.identifier);
-            const hasAc = Boolean(spec?.acceptance_criteria?.trim());
+            const hasAc = Boolean(
+              resolveAcceptanceCriteria(story.description, spec?.acceptance_criteria ?? '').criteria
+            );
             const evidenceCount = (spec?.qa_evidence ?? spec?.test_evidence ?? []).length;
 
             return (
@@ -241,7 +243,7 @@ export default function StoryQaReviewQueuePage() {
           })}
         </ul>
       )}
-      {selectedId !== null && (
+      {selectedId !== null && selectedStory?.state === 'In Review' && (
         <Card as="section" className="mt-4 min-w-0 space-y-3 break-words">
           <h3 className="font-semibold">{selectedId}</h3>
           <form onSubmit={(event) => void submitVerdict(event)}>

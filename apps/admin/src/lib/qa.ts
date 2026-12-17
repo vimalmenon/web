@@ -87,7 +87,9 @@ export function deriveQa(backlog: BacklogItem[], specs: StorySpecs[]): QaDerived
         parent: item.parent,
         implementer: item.finished_by_agent ?? item.picked_by_agent ?? item.assignee,
         waitingSince: spec?.submitted_for_review_at ?? null,
-        hasAcceptanceCriteria: Boolean(spec?.acceptance_criteria?.trim()),
+        hasAcceptanceCriteria: Boolean(
+          resolveAcceptanceCriteria(item.description, spec?.acceptance_criteria ?? '').criteria
+        ),
         evidenceCount: (spec?.qa_evidence ?? spec?.test_evidence ?? []).length,
       };
     })
@@ -108,7 +110,7 @@ export function deriveQa(backlog: BacklogItem[], specs: StorySpecs[]): QaDerived
 
     const reviewed = timestamp(spec.qa_reviewed_at);
     const submitted = timestamp(spec.submitted_for_review_at);
-    if (reviewed !== null && submitted !== null) {
+    if (reviewed !== null && submitted !== null && reviewed >= submitted) {
       totalReviewMs += reviewed - submitted;
       timedReviews += 1;
     }

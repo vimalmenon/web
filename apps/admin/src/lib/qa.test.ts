@@ -123,6 +123,15 @@ describe('deriveQa', () => {
     expect(metrics).toEqual({ awaitingReview: 2, passed: 0, failed: 0, avgHoursInReview: null });
   });
 
+  it('uses acceptance criteria from the description when structured criteria are empty', () => {
+    const { inbox } = deriveQa(
+      [makeItem('COM-101', { description: '## Acceptance Criteria\n\nThe result is visible.' })],
+      [makeSpecs('COM-101', { acceptance_criteria: '' })]
+    );
+
+    expect(inbox[0].hasAcceptanceCriteria).toBe(true);
+  });
+
   it('prefers the finishing agent over the picker and assignee', () => {
     const { inbox } = deriveQa(
       [makeItem('COM-101', { picked_by_agent: 'homelab', finished_by_agent: 'macbook' })],
@@ -130,6 +139,27 @@ describe('deriveQa', () => {
     );
 
     expect(inbox[0].implementer).toBe('macbook');
+  });
+
+  it('excludes negative review durations from the average without dropping verdicts', () => {
+    const { metrics } = deriveQa(
+      [],
+      [
+        makeSpecs('COM-101', {
+          qa_verdict: 'pass',
+          submitted_for_review_at: '2026-12-17T05:00:00Z',
+          qa_reviewed_at: reviewedAt,
+        }),
+        makeSpecs('COM-102', {
+          qa_verdict: 'pass',
+          submitted_for_review_at: submittedAt,
+          qa_reviewed_at: reviewedAt,
+        }),
+      ]
+    );
+
+    expect(metrics.passed).toBe(2);
+    expect(metrics.avgHoursInReview).toBe(2);
   });
 
   it('counts verdicts, averages timed reviews, and orders the verdict ledger newest-first', () => {
