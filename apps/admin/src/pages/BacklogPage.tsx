@@ -1350,6 +1350,20 @@ export default function BacklogPage() {
           <ClipboardList aria-hidden className="h-4 w-4" />
           Backlog
         </h3>
+        <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-semibold text-foreground">View</p>
+          <Tabs
+            aria-label="Backlog view"
+            options={VIEW_OPTIONS}
+            value={view}
+            onValueChange={(value) => {
+              setView(value);
+              setPage(0);
+            }}
+            gridMobile
+            className="w-full sm:w-fit"
+          />
+        </div>
         {backlogFilter === 'active' && !suggestNextFocusMapped && (
           <div
             role="alert"
@@ -1391,7 +1405,6 @@ export default function BacklogPage() {
                 Status: {STATUS_FILTERS.find((option) => option.value === backlogFilter)?.label}
                 {' · '}Priority:{' '}
                 {PRIORITY_FILTERS.find((option) => option.value === priorityFilter)?.label}
-                {' · '}View: {VIEW_OPTIONS.find((option) => option.value === view)?.label}
               </span>
               <span aria-live="polite" aria-atomic="true" className="shrink-0 text-xs text-muted">
                 {filteredBacklog.length} of {backlog.length}
@@ -1402,7 +1415,7 @@ export default function BacklogPage() {
                 className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            <div className="mt-3 grid gap-3 lg:grid-cols-2">
               <div className="min-w-0">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Status
@@ -1434,19 +1447,6 @@ export default function BacklogPage() {
                   }}
                   scrollable
                   className="w-full"
-                />
-              </div>
-              <div className="flex flex-col gap-2 lg:items-stretch">
-                <Tabs
-                  aria-label="Backlog view"
-                  options={VIEW_OPTIONS}
-                  value={view}
-                  onValueChange={(value) => {
-                    setView(value);
-                    setPage(0);
-                  }}
-                  grow
-                  className="w-full lg:w-fit"
                 />
               </div>
             </div>
