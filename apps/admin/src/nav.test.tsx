@@ -44,13 +44,14 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Overview', '/'],
     ['Stories', '/stories/backlog'],
     ['Features', '/features'],
+    ['Wiki', '/wiki'],
     ['Sophia & QA', '/sophia-qa'],
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
   ]);
-  expect(nav[4]).not.toHaveProperty('children');
+  expect(nav[5]).not.toHaveProperty('children');
 
-  const observability = nav[5];
+  const observability = nav[6];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
@@ -69,8 +70,8 @@ it('buildNav groups AI Team and Observability correctly', () => {
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
   const customNav = buildNav('Agent Ops');
-  expect(customNav[4]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[5]).toEqual(observability);
+  expect(customNav[5]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[6]).toEqual(observability);
 });
 
 it('recognizes the Stories section including detail, but excludes similarly named paths', () => {
@@ -97,7 +98,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[4].to, ...toolPaths.map(stripQuery)];
+  const reachable = [nav[5].to, ...toolPaths.map(stripQuery)];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
