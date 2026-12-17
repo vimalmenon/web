@@ -307,7 +307,7 @@ export default function StoryQaReviewQueuePage() {
           ) : !selectedSpec ? (
             <Skeleton />
           ) : resolvedCriteria.criteria ? (
-            <p className="whitespace-pre-wrap">{resolvedCriteria.criteria}</p>
+            <p className="whitespace-pre-wrap break-words">{resolvedCriteria.criteria}</p>
           ) : null}
           <form onSubmit={(event) => void submitVerdict(event)}>
             <fieldset
