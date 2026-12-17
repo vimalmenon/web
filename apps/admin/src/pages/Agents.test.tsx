@@ -26,7 +26,7 @@ describe('Agents', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'AI Team' })).toBeTruthy();
-    expect(screen.getByText('10 agents')).toBeTruthy();
+    expect(screen.getByText('11 agents')).toBeTruthy();
   });
 
   it('lists every agent by name', () => {
@@ -39,6 +39,7 @@ describe('Agents', () => {
     for (const name of [
       'Ask Sophia',
       'Product Owner',
+      'Quality Analyst',
       'Code Analyst',
       'Oracle',
       'UX Designer',
@@ -86,6 +87,7 @@ describe('Agents', () => {
       </MemoryRouter>
     );
 
+    expect(AGENT_ROUTES['quality-analyst']).toBe('/product-owner/backlog');
     const links = screen.getAllByRole('link', { name: 'Open tool' });
     for (const link of links) expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/);
     expect(
@@ -136,6 +138,7 @@ describe('Agents', () => {
     );
     expect(screen.getByText('5 services')).toBeTruthy();
     expect(screen.getByText('Ask Sophia')).toBeTruthy();
+    expect(screen.getByText('Quality Analyst')).toBeTruthy();
     expect(screen.queryByText('Tools')).toBeNull();
   });
 

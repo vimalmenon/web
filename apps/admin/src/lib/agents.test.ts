@@ -8,6 +8,7 @@ describe('buildTree', () => {
     expect(root.agent.id).toBe('sophia');
     expect(root.children.map(({ agent }) => agent.id)).toEqual([
       'product-owner',
+      'quality-analyst',
       'oracle',
       'qa',
       'wiki',
@@ -51,6 +52,14 @@ describe('buildTree', () => {
 });
 
 describe('AGENTS', () => {
+  it('lists the Quality Analyst as a Sophia report using Hestia', () => {
+    expect(AGENTS.find(({ id }) => id === 'quality-analyst')).toMatchObject({
+      name: 'Quality Analyst',
+      reportsTo: 'sophia',
+      services: [{ name: 'hestia' }],
+    });
+  });
+
   it('contains complete agent metadata', () => {
     for (const agent of AGENTS) {
       expect(agent.id).not.toBe('');

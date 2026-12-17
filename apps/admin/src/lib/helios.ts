@@ -737,19 +737,21 @@ export async function createStory(
 export interface IntakeStoryInput {
   title: string;
   description: string;
+  acceptanceCriteria?: string;
   priority: number | null;
   parent: string | null;
   state: string | null;
 }
 
 /** Create a story via the manual intake form (no LLM) — posts to /po/create-story. */
-export async function createStoryIntake(
-  input: IntakeStoryInput
-): Promise<{ identifier: string; url: string | null }> {
+export async function createStoryIntake({
+  acceptanceCriteria = '',
+  ...input
+}: IntakeStoryInput): Promise<{ identifier: string; url: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ ...input, acceptance_criteria: '' }),
+    body: JSON.stringify({ ...input, acceptance_criteria: acceptanceCriteria }),
   });
   if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
   return (await resp.json()) as { identifier: string; url: string | null };
@@ -883,6 +885,34 @@ export async function completeStory(
   return (await resp.json()) as { identifier: string; state: string };
 }
 
+export interface QAReviewInput {
+  verdict: 'pass' | 'fail';
+  findings?: string;
+  evidence?: string[];
+  agent?: string;
+}
+
+export async function qaReview(
+  identifier: string,
+  input: QAReviewInput
+): Promise<{
+  identifier: string;
+  state: 'Done' | 'In Progress';
+  verdict: QAReviewInput['verdict'];
+  findings: string;
+  evidence: string[];
+  reviewed_at: string;
+  reviewer: string;
+}> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/story/${encodeURIComponent(identifier)}/qa-review`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) throw new Error(`QA review failed: ${resp.status}`);
+  return await resp.json();
+}
+
 /** Set a backlog story's priority (0=None, 1=Urgent, 2=High, 3=Medium, 4=Low). */
 export async function updatePriority(
   identifier: string,
@@ -934,6 +964,12 @@ export interface StorySpecs {
   test_evidence: string[];
   started_at: string | null;
   completed_at: string | null;
+  qa_verdict?: 'pass' | 'fail' | null;
+  qa_findings?: string;
+  qa_evidence?: string[];
+  qa_reviewed_at?: string | null;
+  qa_reviewer?: string | null;
+  submitted_for_review_at?: string | null;
 }
 
 export async function getStorySpecs(identifier: string): Promise<StorySpecs> {

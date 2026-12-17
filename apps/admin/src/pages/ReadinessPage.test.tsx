@@ -2,16 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReadinessPage from './ReadinessPage';
-import {
-  completeStory,
-  getBurndown,
-  getReadiness,
-  transitionStory,
-  type ReadinessStory,
-} from '../lib/helios';
+import { getBurndown, getReadiness, transitionStory, type ReadinessStory } from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
-  completeStory: vi.fn(),
   getReadiness: vi.fn(),
   getBurndown: vi.fn(),
   transitionStory: vi.fn(),
@@ -69,7 +62,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getBurndown).mockResolvedValue(emptyBurndown);
   vi.mocked(transitionStory).mockResolvedValue({ identifier: 'US-1', state: 'Ready' });
-  vi.mocked(completeStory).mockResolvedValue({ identifier: 'US-1', state: 'Done' });
 });
 
 function renderPage() {
@@ -272,10 +264,10 @@ describe('ReadinessPage', () => {
     renderWorkflow(excluded);
 
     expect(await screen.findByRole('heading', { name: /Backlog \(0\)/ })).toBeTruthy();
-    for (const name of ['Ready (0)', 'In Progress (0)', 'Blocked (0)']) {
+    for (const name of ['Ready (0)', 'In Progress (0)', 'In Review (0)', 'Blocked (0)']) {
       expect(screen.getByRole('heading', { name })).toBeTruthy();
     }
-    expect(screen.getAllByText('Empty')).toHaveLength(4);
+    expect(screen.getAllByText('Empty')).toHaveLength(5);
     for (const { identifier } of excluded) {
       expect(screen.queryByText(identifier)).toBeNull();
     }
@@ -392,30 +384,23 @@ describe('ReadinessPage', () => {
     expect(screen.getAllByText('Ideal').length).toBeGreaterThan(0);
   });
 
-  it('marks an in-progress story done', async () => {
-    vi.mocked(getReadiness).mockResolvedValue({
-      summary: { total: 1, ready: 0, needs_work: 1 },
-      stories: [
-        {
-          identifier: 'US-9',
-          title: 'In progress story',
-          state: 'In Progress',
-          priority: 2,
-          missing_sections: [],
-          parent: null,
-          epic_linked: true,
-          ready: false,
-          url: null,
-        },
-      ],
-    });
-    renderPage();
+  it('submits an in-progress story for review', async () => {
+    vi.mocked(transitionStory).mockResolvedValueOnce({ identifier: 'US-9', state: 'In Review' });
+    renderWorkflow([story('US-9', 'In Progress')]);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Mark done' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Submit for review' }));
 
     await waitFor(() => {
-      expect(completeStory).toHaveBeenCalledWith('US-9');
+      expect(transitionStory).toHaveBeenCalledWith('US-9', 'In Review');
     });
+  });
+
+  it('renders stories in the In Review column without move actions', async () => {
+    renderWorkflow([story('US-9', 'In Review')]);
+
+    const column = withinColumn(await screen.findByRole('heading', { name: 'In Review (1)' }));
+    expect(column.getByText('US-9')).toBeTruthy();
+    expect(column.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('blocks a ready story', async () => {

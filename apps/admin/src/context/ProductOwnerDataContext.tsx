@@ -27,6 +27,7 @@ export function matchesBacklogFilter(
   if (filter === 'grooming') return item.state === 'Grooming';
   if (filter === 'ready') return item.state === 'Ready';
   if (filter === 'inprogress') return item.state === 'In Progress';
+  if (filter === 'inreview') return item.state === 'In Review';
   if (filter === 'blocked') return item.state === 'Blocked';
   if (filter === 'done') return done;
   return true;

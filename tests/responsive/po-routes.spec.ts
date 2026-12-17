@@ -116,6 +116,69 @@ test("active work rows expand without overflow", async ({ page }) => {
   }
 });
 
+test("In Review panel fits mobile and desktop with accessible QA actions", async ({
+  page,
+}) => {
+  const identifier = "COM-1118";
+  await page.addInitScript((id) => {
+    const fetchApi = window.fetch.bind(window);
+    // Intercept these two calls before the demo service worker serves its fixtures.
+    window.fetch = (input, init) => {
+      const url = new URL(
+        input instanceof Request ? input.url : input,
+        location.href,
+      );
+      if (url.pathname === "/po/backlog") {
+        return Promise.resolve(
+          Response.json({
+            items: [
+              {
+                identifier: id,
+                title: "Reviewable story",
+                state: "In Review",
+                priority: 3,
+                parent: null,
+                labels: [],
+              },
+            ],
+          }),
+        );
+      }
+      if (url.pathname === `/po/story/${id}/specs`) {
+        return Promise.resolve(
+          Response.json({
+            identifier: id,
+            acceptance_criteria: "Verify the saved acceptance criteria.",
+            test_notes: "",
+            copilot_prompt: "",
+            blocked_by: [],
+            test_evidence: [
+              `https://example.com/ci/${"long-evidence-link-".repeat(8)}`,
+            ],
+          }),
+        );
+      }
+      return fetchApi(input, init);
+    };
+  }, identifier);
+
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/product-owner/backlog");
+    await page
+      .getByRole("button", { name: /COM-1118.*Reviewable story/ })
+      .click();
+    const review = page.getByRole("region", { name: "Quality Analyst review" });
+    await expect(review).toBeVisible();
+    for (const name of ["Sign off & mark Done", "Send back to In Progress"]) {
+      const action = review.getByRole("button", { name });
+      await expect(action).toBeVisible();
+      expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+    await expectNoHorizontalScroll(page, `In Review panel at ${width}px`);
+  }
+});
+
 test("next story matches the backlog row at mobile and desktop widths", async ({
   page,
 }) => {

@@ -297,7 +297,6 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
-        "helios.completeStory",
         "helios.transitionStory"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"

@@ -694,7 +694,10 @@ export const wikiAiTeam: WikiArticle = {
   id: 'ai-team',
   title: 'AI Team',
   content:
-    '# AI Team\n\nThe AI team maintains Sophia, Apollo, and Oracle workflows for Complete Automate.',
+    '# AI Team\n\nThe AI team maintains Sophia, Apollo, and Oracle workflows for Complete Automate.\n\n' +
+    '### Quality Analyst\n\nIndependently verifies each structured acceptance criterion while a story is In Review. ' +
+    'Sign-off requires clickable evidence such as test or coverage results, CI runs, or live tag read-back. ' +
+    'A pass moves the story to Done; a fail returns it to In Progress with actionable findings.',
   tags: ['ai', 'team', 'operations'],
 };
 

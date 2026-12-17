@@ -15,6 +15,7 @@ import {
   Network,
   PenTool,
   ScrollText,
+  ShieldCheck,
   Sparkles,
   Target,
   Users,
@@ -120,6 +121,12 @@ export const AGENT_TOOLS: readonly {
 }[] = [
   { id: 'code-analyst', text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
   { id: 'product-owner', text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
+  {
+    id: 'quality-analyst',
+    text: 'Quality Analyst',
+    to: '/product-owner/backlog',
+    icon: ShieldCheck,
+  },
   { id: 'oracle', text: 'Oracle', to: '/oracle', icon: Sparkles },
   { id: 'ux-designer', text: 'UX Designer', to: '/screenshots', icon: PenTool },
   { id: 'qa', text: 'Q&A', to: '/sophia-qa?section=qa', icon: MessageCircle },

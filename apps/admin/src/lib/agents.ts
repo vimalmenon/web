@@ -75,6 +75,19 @@ export const AGENTS: readonly Agent[] = [
     reportsTo: 'sophia',
   },
   {
+    id: 'quality-analyst',
+    name: 'Quality Analyst',
+    role: 'Independent acceptance-criteria verification and QA sign-off',
+    responsibilities: [
+      'Verify every completed story against its structured acceptance criteria',
+      'Require clickable evidence (tests/coverage, CI runs, live tag read-back) before sign-off',
+      'Send failed reviews back to In Progress with actionable findings',
+    ],
+    capabilities: ['Produce pass/fail verdicts', 'Gate Done until QA sign-off'],
+    services: [hestia],
+    reportsTo: 'sophia',
+  },
+  {
     id: 'code-analyst',
     name: 'Code Analyst',
     role: 'Static code analysis and change advisory',
