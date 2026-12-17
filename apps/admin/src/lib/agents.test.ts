@@ -73,9 +73,15 @@ describe('AGENTS', () => {
     for (const agent of AGENTS) {
       expect(agent.id).not.toBe('');
       expect(agent.name).not.toBe('');
+      expect(agent.initials).not.toBe('');
       expect(agent.role).not.toBe('');
       expect(agent.responsibilities.length).toBeGreaterThan(0);
     }
+  });
+
+  it('assigns distinct initials to every agent', () => {
+    const initials = new Set(AGENTS.map((agent) => agent.initials));
+    expect(initials.size).toBe(AGENTS.length);
   });
 
   it('contains valid service references', () => {

@@ -13,6 +13,7 @@ export interface Agent {
   capabilities: string[];
   services: ServiceRef[];
   reportsTo: string | null;
+  initials: string;
 }
 
 export interface TreeNode {
@@ -64,6 +65,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Understand user intent', 'Combine specialist responses'],
     services: [sophia, hestia],
     reportsTo: null,
+    initials: 'AS',
   },
   {
     id: 'product-owner',
@@ -73,6 +75,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Prioritize competing work', 'Define clear acceptance goals'],
     services: [hestia],
     reportsTo: 'oracle',
+    initials: 'PO',
   },
   {
     id: 'quality-analyst',
@@ -86,6 +89,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Produce pass/fail verdicts', 'Gate Done until QA sign-off'],
     services: [hestia],
     reportsTo: 'sophia',
+    initials: 'QA',
   },
   {
     id: 'code-analyst',
@@ -95,6 +99,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Analyze repository structure', 'Recommend focused changes'],
     services: [hestia],
     reportsTo: 'oracle',
+    initials: 'CA',
   },
   {
     id: 'ux-designer',
@@ -104,6 +109,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Review visual patterns', 'Translate findings into design guidance'],
     services: [argus],
     reportsTo: 'product-owner',
+    initials: 'UX',
   },
   {
     id: 'blog-writer',
@@ -113,6 +119,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Turn ideas into articles', 'Adapt tone for an audience'],
     services: [hestia],
     reportsTo: 'product-owner',
+    initials: 'BW',
   },
   {
     id: 'youtube-script',
@@ -122,6 +129,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Structure engaging explanations', 'Prepare scripts for production'],
     services: [hestia],
     reportsTo: 'product-owner',
+    initials: 'YT',
   },
   {
     id: 'marketing',
@@ -131,6 +139,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Shape calls to action', 'Organize audience follow-up'],
     services: [hestia],
     reportsTo: 'product-owner',
+    initials: 'MK',
   },
   {
     id: 'oracle',
@@ -140,6 +149,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Score options against guidance', 'Surface assumptions and tradeoffs'],
     services: [pythia],
     reportsTo: null,
+    initials: 'OR',
   },
   {
     id: 'qa',
@@ -152,6 +162,7 @@ export const AGENTS: readonly Agent[] = [
     capabilities: ['Retrieve relevant guidance', 'Give concise grounded answers'],
     services: [athena],
     reportsTo: 'sophia',
+    initials: 'Q&A',
   },
 ];
 

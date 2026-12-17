@@ -52,6 +52,18 @@ describe('Agents', () => {
     }
   });
 
+  it('renders an avatar for every directory agent', () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    for (const initials of ['PO', 'CA', 'QA', 'OR', 'UX', 'MK']) {
+      expect(screen.getAllByText(initials).length).toBeGreaterThan(0);
+    }
+  });
+
   it('renders both view tabs', () => {
     render(
       <MemoryRouter>

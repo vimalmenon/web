@@ -74,7 +74,18 @@ export default function Agents() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {agents.map((agent) => (
                 <Card key={agent.id} className="flex flex-col gap-2">
-                  <h3 className="break-words font-semibold">{agent.name}</h3>
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className="shrink-0">
+                      <Badge
+                        tone="primary"
+                        size="md"
+                        className="h-11 w-11 justify-center font-semibold"
+                      >
+                        {agent.initials}
+                      </Badge>
+                    </span>
+                    <h3 className="break-words font-semibold">{agent.name}</h3>
+                  </div>
                   <p className="break-words text-sm text-muted">{agent.role}</p>
                   <Link
                     to={agent.to}

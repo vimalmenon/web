@@ -31,6 +31,11 @@ export default function AgentTreeNode({
               <ChevronRight aria-hidden className="h-4 w-4" />
             )}
           </button>
+          <span aria-hidden="true" className="shrink-0">
+            <Badge tone="primary" size="md" className="h-11 w-11 justify-center font-semibold">
+              {agent.initials}
+            </Badge>
+          </span>
           <div className="min-w-0 flex-1">
             <div className="min-w-0">
               <span className="break-words font-semibold">{agent.name}</span>

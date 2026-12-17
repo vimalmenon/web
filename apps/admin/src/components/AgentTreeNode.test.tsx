@@ -27,6 +27,7 @@ beforeEach(() => {
         },
       ],
       reportsTo: null,
+      initials: 'FR',
     },
     children: [
       {
@@ -38,6 +39,7 @@ beforeEach(() => {
           capabilities: ['Leaf capability'],
           services: [],
           reportsTo: 'fixture-root',
+          initials: 'FL',
         },
         children: [],
       },
@@ -70,6 +72,14 @@ describe('AgentTreeNode', () => {
     expect(screen.getByText('Atlas')).toBeTruthy();
     expect(screen.getByText('hestia')).toBeTruthy();
     expect(screen.getByText('Fixture Leaf')).toBeTruthy();
+  });
+
+  it('renders a decorative avatar with initials', () => {
+    render(<ControlledNode node={fixture} />);
+
+    const avatar = screen.getByText('FR');
+    expect(avatar).toBeTruthy();
+    expect(avatar.parentElement?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('reveals details when toggled', () => {
