@@ -50,7 +50,7 @@ describe('computeDurations', () => {
     expect(computeDurations(created, started, null, now)).toEqual({
       total: null,
       worked: null,
-      inProgress: '20h',
+      inProgress: '18h',
     });
   });
 
@@ -62,8 +62,16 @@ describe('computeDurations', () => {
     });
   });
 
-  it('does not compute total or in-progress duration for invalid created dates', () => {
-    expect(computeDurations('invalid', started, null, now)).toEqual({
+  it.each(['invalid', null])('computes in-progress duration with created date %s', (createdAt) => {
+    expect(computeDurations(createdAt, started, null, now)).toEqual({
+      total: null,
+      worked: null,
+      inProgress: '18h',
+    });
+  });
+
+  it('does not compute in-progress duration for invalid started dates', () => {
+    expect(computeDurations(created, 'invalid', null, now)).toEqual({
       total: null,
       worked: null,
       inProgress: null,
