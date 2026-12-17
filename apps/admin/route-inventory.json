@@ -71,6 +71,7 @@
       "classification": "redirect",
       "target": "/architecture"
     },
+    { "path": "/system", "navGroup": "Observability", "classification": "keep" },
     { "path": "/wiki", "navGroup": "AI Team", "classification": "keep" },
     {
       "path": "/workflow-steps",

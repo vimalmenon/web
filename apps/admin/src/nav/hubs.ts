@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   BookOpen,
+  Boxes,
   CalendarClock,
   Clapperboard,
   ClipboardList,
@@ -58,6 +59,13 @@ export const OBSERVABILITY_HUB: {
       to: '/architecture',
       icon: Network,
       description: 'Micro-army services and their health status.',
+    },
+    {
+      id: 'system',
+      text: 'System Architecture',
+      to: '/system',
+      icon: Boxes,
+      description: 'Interactive architecture diagram of services, infrastructure and integrations.',
     },
     {
       id: 'anomalies',

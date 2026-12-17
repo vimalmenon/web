@@ -18,6 +18,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import SophiaQAPage from './pages/SophiaQAPage';
+import SystemArchitecturePage from './pages/SystemArchitecturePage';
 import Agents from './pages/Agents';
 import FeaturesPage from './pages/FeaturesPage';
 import CreateStoryPage from './pages/CreateStoryPage';
@@ -84,6 +85,7 @@ function AuthenticatedApp() {
         {buildRedirectRoutes()}
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
+        <Route path="/system" element={<SystemArchitecturePage />} />
         <Route path="/observability" element={<ObservabilityHubPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/sophia-qa" element={<SophiaQAPage />} />

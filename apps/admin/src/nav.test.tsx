@@ -56,6 +56,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
       : undefined;
   expect(children).toEqual([
     ['Architecture', '/architecture'],
+    ['System Architecture', '/system'],
     ['Anomalies', '/anomalies'],
     ['Release Notes', '/release-notes'],
     ['Logs', '/logs'],
