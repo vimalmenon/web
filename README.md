@@ -154,3 +154,5 @@ visual changes.
   emits `/_next/image/?url=…` srcsets that 404 on a static host.
 
 - Copilot code review probe: verifying automatic review requests (doc-only change).
+
+Probe push 2: checking review_on_push trigger.
