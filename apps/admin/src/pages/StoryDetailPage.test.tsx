@@ -36,7 +36,7 @@ const specs: StorySpecs = {
 const state = {
   backlog: [story],
   loadingBacklog: false,
-  error: false,
+  backlogLoadError: false,
   refreshBacklog: vi.fn().mockResolvedValue(undefined),
   loadDependencies: vi.fn().mockResolvedValue(undefined),
 };
@@ -48,8 +48,9 @@ afterEach(cleanup);
 beforeEach(() => {
   state.backlog = [story];
   state.loadingBacklog = false;
-  state.error = false;
+  state.backlogLoadError = false;
   vi.clearAllMocks();
+  state.refreshBacklog.mockReset().mockResolvedValue(undefined);
   vi.mocked(getStorySpecs).mockReset().mockResolvedValue(specs);
   vi.mocked(setStorySpecs).mockReset();
 });
@@ -66,16 +67,18 @@ function renderPage(path = '/stories/COM-12') {
   );
 }
 
-it('waits for the backlog and shows a missing story with a working back link', () => {
+it('waits for the entry refresh before showing a missing story with a working back link', async () => {
   state.backlog = [];
-  state.loadingBacklog = true;
+  let finish = () => {};
+  state.refreshBacklog.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    })
+  );
   renderPage();
   expect(screen.getByText('Loading')).toBeTruthy();
   expect(screen.queryByText(/was not found/)).toBeNull();
-  cleanup();
-
-  state.loadingBacklog = false;
-  renderPage();
+  await act(async () => finish());
   expect(screen.getByText('Story COM-12 was not found in the backlog.')).toBeTruthy();
   expect(getStorySpecs).not.toHaveBeenCalled();
   expect(screen.getByRole('navigation', { name: 'Story pages' })).toBeTruthy();
@@ -83,15 +86,30 @@ it('waits for the backlog and shows a missing story with a working back link', (
   expect(screen.getByRole('heading', { name: 'Story backlog' })).toBeTruthy();
 });
 
-it('retries a backlog error without showing a misleading missing message', () => {
+it('finds a newly added story after the entry refresh', async () => {
   state.backlog = [];
-  state.error = true;
+  let finish = () => {};
+  state.refreshBacklog.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    })
+  );
   renderPage();
-  const alert = within(screen.getByRole('alert'));
+  expect(screen.queryByText(/was not found/)).toBeNull();
+  state.backlog = [story];
+  await act(async () => finish());
+  expect(await screen.findByText(specs.acceptance_criteria)).toBeTruthy();
+});
+
+it('retries a backlog error without showing a misleading missing message', async () => {
+  state.backlog = [];
+  state.backlogLoadError = true;
+  renderPage();
+  const alert = within(await screen.findByRole('alert'));
   expect(alert.getByText('Could not load the backlog.')).toBeTruthy();
   expect(screen.queryByText(/was not found/)).toBeNull();
   fireEvent.click(alert.getByRole('button', { name: 'Retry' }));
-  expect(state.refreshBacklog).toHaveBeenCalledOnce();
+  expect(state.refreshBacklog).toHaveBeenCalledTimes(2);
 });
 
 it('shows metadata while specs load, then retries a spec error and opens stored blockers', async () => {
@@ -120,12 +138,24 @@ it('shows metadata while specs load, then retries a spec error and opens stored 
   const alert = within(await screen.findByRole('alert'));
   expect(alert.getByText('Could not load story specs.')).toBeTruthy();
   fireEvent.click(alert.getByRole('button', { name: 'Retry' }));
-  const blocker = await screen.findByLabelText<HTMLInputElement>('Blocked by');
-  expect(blocker.value).toBe('COM-45');
+  expect(await screen.findByText('COM-45')).toBeTruthy();
   expect(getStorySpecs).toHaveBeenNthCalledWith(2, 'COM-12');
 });
 
+it.each(['In Review', 'Done', 'Canceled', 'Archived', 'Duplicate'])(
+  'shows read-only specs for a %s story',
+  async (stateName) => {
+    state.backlog = [{ ...story, state: stateName }];
+    renderPage();
+    expect(await screen.findByText(specs.acceptance_criteria)).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Acceptance criteria' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save specs' })).toBeNull();
+    expect(setStorySpecs).not.toHaveBeenCalled();
+  }
+);
+
 it('edits acceptance criteria and blockers, then uses the saved response and reloads dependencies', async () => {
+  state.backlog = [{ ...story, state: 'In Progress' }];
   const expected = {
     ...emptyDraft,
     acceptance_criteria: 'Given new criteria',
@@ -162,6 +192,7 @@ it('edits acceptance criteria and blockers, then uses the saved response and rel
 });
 
 it('preserves the draft on save failure and clears the error after a successful retry', async () => {
+  state.backlog = [{ ...story, state: 'In Progress' }];
   vi.mocked(setStorySpecs)
     .mockRejectedValueOnce(new Error('Save failed'))
     .mockResolvedValueOnce(specs);

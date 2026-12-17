@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 export const SHARED_UI_COMPONENTS = [
   "StoryRow",
   "PONav",
+  "StoriesNav",
   "SuggestionTextarea",
   "Textarea",
   "Breadcrumb",

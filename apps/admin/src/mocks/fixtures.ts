@@ -9,6 +9,7 @@ import type {
   Digest,
   DesignReview,
   HealthProbes,
+  MainStoryGroup,
   NotificationRecord,
   Readiness,
   RecentActivityItem,
@@ -22,6 +23,7 @@ import type {
   UxSuggestion,
   WikiArticle,
 } from '../lib/helios';
+import { DONE_STATES } from '../lib/po';
 import type {
   Guideline,
   OracleDecision,
@@ -262,6 +264,26 @@ export const roadmap: Roadmap = {
     },
   ],
 };
+
+export const mainStories: MainStoryGroup[] = [
+  ...roadmap.epics,
+  { identifier: 'COM-91', title: 'Staging integrations' },
+].map(({ identifier, title }) => {
+  const children = backlog
+    .filter((item) => item.parent === identifier)
+    .map(({ identifier, title, state, priority }) => ({ identifier, title, state, priority }));
+  return {
+    identifier,
+    title,
+    children,
+    started: children.some(
+      ({ state }) =>
+        state === 'In Progress' || state === 'In Review' || DONE_STATES.has(state ?? '')
+    ),
+    total_children: children.length,
+    done_children: children.filter(({ state }) => DONE_STATES.has(state ?? '')).length,
+  };
+});
 
 export const readiness: Readiness = {
   stories: [
