@@ -128,11 +128,16 @@ export const AGENT_TOOLS: readonly {
   icon: LucideIcon;
 }[] = [
   { id: 'code-analyst', text: 'Code Analyst', to: '/code-analyst', icon: Code2 },
-  { id: 'product-owner', text: 'Product Owner', to: '/product-owner/create', icon: ClipboardList },
+  {
+    id: 'product-owner',
+    text: 'Product Owner',
+    to: '/product-owner/overview',
+    icon: ClipboardList,
+  },
   {
     id: 'quality-analyst',
     text: 'Quality Analyst',
-    to: '/product-owner/backlog',
+    to: '/stories/qa-review',
     icon: ShieldCheck,
   },
   { id: 'oracle', text: 'Oracle', to: '/oracle', icon: Sparkles },

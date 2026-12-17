@@ -7,6 +7,7 @@ export { PONav } from './PONav';
 export { ReadinessIndicator } from './ReadinessIndicator';
 export { RelatedLinks } from './RelatedLinks';
 export type { RelatedLink } from './RelatedLinks';
+export { StoriesNav } from './StoriesNav';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';
 export type { StorySpecValues } from './StorySpecs';

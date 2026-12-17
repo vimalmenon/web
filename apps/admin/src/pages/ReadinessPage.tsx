@@ -20,8 +20,8 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
-  PONav,
   Skeleton,
+  StoriesNav,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 
@@ -75,7 +75,7 @@ export default function ReadinessPage() {
 
   return (
     <div className="mx-auto w-full max-w-full">
-      <PONav />
+      <StoriesNav />
       <PageHeader
         title="Readiness"
         description="Backlog health — which stories are ready to be picked up, and what's blocking the rest."
@@ -84,7 +84,7 @@ export default function ReadinessPage() {
             <Button
               variant="primary"
               className="w-full sm:w-auto"
-              onClick={() => navigate('/product-owner/create')}
+              onClick={() => navigate('/stories/create')}
             >
               <Plus aria-hidden className="h-4 w-4" />
               New story

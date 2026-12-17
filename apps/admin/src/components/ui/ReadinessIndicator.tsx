@@ -27,7 +27,7 @@ export function ReadinessIndicator({
         <>
           {reason && <p className="min-w-0 break-words text-sm text-muted">{reason}</p>}
           <a
-            href="/product-owner/readiness"
+            href="/stories/readiness"
             className="inline-flex min-h-11 w-full items-center text-sm font-medium text-primary underline sm:w-auto"
           >
             View readiness check

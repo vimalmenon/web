@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { BellRing, ChevronDown, LogOut, Mail, Menu, TrendingUp, X } from 'lucide-react';
-import { buildNav } from '../nav';
+import { buildNav, isStoriesPath } from '../nav';
 import type { NavGroup, NavItem as NavItemType } from '../nav';
 import { getCognitoEmail } from '../auth/cognito';
 import { AI_TEAM_NAME } from '../constants';
@@ -42,8 +42,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       : [item]
   );
   const current =
-    leaves.find((item) => (item.to === '/' ? pathname === '/' : pathname.startsWith(item.to))) ??
-    leaves[0];
+    leaves.find((item) =>
+      item.to === '/'
+        ? pathname === '/'
+        : pathname.startsWith(item.to) ||
+          (item.to === '/stories/backlog' && isStoriesPath(pathname))
+    ) ?? leaves[0];
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -304,6 +308,8 @@ function NavList({
 
 function NavItem({ item, onNavigate }: { item: NavItemType; onNavigate: () => void }) {
   const Icon = item.icon;
+  const { pathname } = useLocation();
+  const inStories = item.to === '/stories/backlog' && isStoriesPath(pathname);
   return (
     <NavLink
       to={item.to}
@@ -312,7 +318,7 @@ function NavItem({ item, onNavigate }: { item: NavItemType; onNavigate: () => vo
       className={({ isActive }) =>
         [
           'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-          isActive
+          isActive || inStories
             ? 'bg-primary/10 font-semibold text-primary'
             : 'text-muted hover:bg-surface-muted hover:text-foreground',
         ].join(' ')

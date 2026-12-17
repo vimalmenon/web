@@ -27,6 +27,9 @@ import RoadmapPage from './pages/RoadmapPage';
 import TraceabilityPage from './pages/TraceabilityPage';
 import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
+import StoryDetailPage from './pages/StoryDetailPage';
+import StoryEpicsPage from './pages/StoryEpicsPage';
+import StoryQaReviewQueuePage from './pages/StoryQaReviewQueuePage';
 import CoverageGapsPage from './pages/CoverageGapsPage';
 import ProductOwnerFocusPage from './pages/ProductOwnerFocusPage';
 import AnomaliesPage from './pages/AnomaliesPage';
@@ -91,13 +94,16 @@ function AuthenticatedApp() {
         <Route path="/sophia-qa" element={<SophiaQAPage />} />
         <Route path="/agents" element={<Agents />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
-        <Route path="/product-owner/create" element={<CreateStoryPage />} />
         <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
         <Route path="/product-owner/traceability" element={<TraceabilityPage />} />
-        <Route path="/product-owner/backlog" element={<BacklogPage />} />
-        <Route path="/product-owner/readiness" element={<ReadinessPage />} />
         <Route path="/product-owner/coverage" element={<CoverageGapsPage />} />
         <Route path="/product-owner/focus" element={<ProductOwnerFocusPage />} />
+        <Route path="/stories/backlog" element={<BacklogPage />} />
+        <Route path="/stories/create" element={<CreateStoryPage />} />
+        <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
+        <Route path="/stories/epics" element={<StoryEpicsPage />} />
+        <Route path="/stories/readiness" element={<ReadinessPage />} />
+        <Route path="/stories/:identifier" element={<StoryDetailPage />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />
         <Route path="/logs" element={<LogExplorerPage />} />

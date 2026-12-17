@@ -87,7 +87,7 @@ describe('Agents', () => {
       </MemoryRouter>
     );
 
-    expect(AGENT_ROUTES['quality-analyst']).toBe('/product-owner/backlog');
+    expect(AGENT_ROUTES['quality-analyst']).toBe('/stories/qa-review');
     const links = screen.getAllByRole('link', { name: 'Open tool' });
     for (const link of links) expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/);
     expect(

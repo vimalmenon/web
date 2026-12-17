@@ -5,9 +5,6 @@ import { PONav } from './PONav';
 
 const pages = [
   ['/product-owner/overview', 'Overview'],
-  ['/product-owner/create', 'Create Story'],
-  ['/product-owner/backlog', 'Backlog'],
-  ['/product-owner/readiness', 'Readiness'],
   ['/product-owner/coverage', 'Coverage'],
   ['/product-owner/focus', 'Focus'],
   ['/product-owner/roadmap', 'Roadmap'],
@@ -33,16 +30,7 @@ describe('PONav', () => {
       </MemoryRouter>
     );
 
-    for (const name of [
-      'Overview',
-      'Create Story',
-      'Backlog',
-      'Readiness',
-      'Coverage',
-      'Focus',
-      'Roadmap',
-      'Traceability',
-    ]) {
+    for (const name of ['Overview', 'Coverage', 'Focus', 'Roadmap', 'Traceability']) {
       expect(screen.getByRole('link', { name: new RegExp(name) })).toBeTruthy();
     }
 
@@ -71,10 +59,10 @@ describe('PONav', () => {
     expect(navigation.classList.contains('overflow-x-auto')).toBe(true);
   });
 
-  it('keeps Create Story current with query parameters', () => {
-    const navigation = renderNav('/product-owner/create?tool=from-input');
+  it('keeps Coverage current with query parameters', () => {
+    const navigation = renderNav('/product-owner/coverage?filter=gaps');
     expect(within(navigation).getAllByRole('link', { current: 'page' })).toEqual([
-      within(navigation).getByRole('link', { name: 'Create Story' }),
+      within(navigation).getByRole('link', { name: 'Coverage' }),
     ]);
   });
 
@@ -83,12 +71,12 @@ describe('PONav', () => {
     expect(navigation.querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 
-  it('links to all eight distinct absolute Product Owner routes', () => {
+  it('links to all five distinct absolute Product Owner routes', () => {
     const navigation = renderNav('/product-owner/overview');
     const hrefs = within(navigation)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs).toHaveLength(8);
+    expect(hrefs).toHaveLength(5);
     expect(new Set(hrefs)).toEqual(new Set(pages.map(([path]) => path)));
   });
 });

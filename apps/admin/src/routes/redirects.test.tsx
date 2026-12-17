@@ -19,6 +19,10 @@ const expectedRedirects = {
   '/blog-writer': '/agents?tab=blog-writer',
   '/youtube-script': '/agents?tab=youtube-script',
   '/product-owner': '/product-owner/overview',
+  '/product-owner/backlog': '/stories/backlog',
+  '/product-owner/create': '/stories/create',
+  '/product-owner/readiness': '/stories/readiness',
+  '/stories': '/stories/backlog',
   '/workflow-steps': '/agents?tab=youtube-script',
   '/ask': '/sophia-qa?section=sophia',
   '/qa': '/sophia-qa?section=qa',
@@ -91,66 +95,29 @@ function LocationProbe() {
 }
 
 describe('redirect routes', () => {
+  const targets = [
+    '/architecture',
+    '/agents',
+    '/product-owner/overview',
+    '/sophia-qa',
+    '/stories/backlog',
+    '/stories/create',
+    '/stories/readiness',
+  ];
+
   it.each(Object.entries(expectedRedirects))('redirects %s to %s', (from, target) => {
-    const [targetPath = '/', targetSearch = ''] = target.split('?');
     render(
       <MemoryRouter initialEntries={[from]}>
         <Routes>
           {buildRedirectRoutes()}
-          <Route
-            path="/architecture"
-            element={
-              <>
-                <LocationProbe />
-                <span>architecture</span>
-              </>
-            }
-          />
-          <Route
-            path="/agents"
-            element={
-              <>
-                <LocationProbe />
-                <span>agents hub</span>
-              </>
-            }
-          />
-          <Route
-            path="/product-owner/overview"
-            element={
-              <>
-                <LocationProbe />
-                <span>product-owner overview</span>
-              </>
-            }
-          />
-          <Route
-            path="/sophia-qa"
-            element={
-              <>
-                <LocationProbe />
-                <span>sophia-qa page</span>
-              </>
-            }
-          />
+          {targets.map((path) => (
+            <Route key={path} path={path} element={<LocationProbe />} />
+          ))}
         </Routes>
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId('location').textContent).toBe(
-      `${targetPath}?${targetSearch}`.replace(/\?$/, '')
-    );
-    expect(
-      screen.getByText(
-        targetPath === '/agents'
-          ? 'agents hub'
-          : targetPath === '/architecture'
-            ? 'architecture'
-            : targetPath === '/product-owner/overview'
-              ? 'product-owner overview'
-              : 'sophia-qa page'
-      )
-    ).toBeTruthy();
+    expect(screen.getByTestId('location').textContent).toBe(target);
   });
 
   it('does not redirect a live route', () => {

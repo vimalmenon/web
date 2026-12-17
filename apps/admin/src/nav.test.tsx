@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 // @ts-expect-error The checked script is an intentionally dependency-free JavaScript module.
 import { parseRouteSource } from '../../../scripts/route-inventory-check.mjs';
 import { AGENTS } from './lib/agents';
-import { buildNav } from './nav';
+import { buildNav, isStoriesPath } from './nav';
 import { AGENT_ROUTES, AGENT_TOOLS, OBSERVABILITY_HUB } from './nav/hubs';
 import { ROUTE_REDIRECTS, ROUTE_REDIRECT_TABLE } from './routes/redirects';
 
@@ -42,14 +42,15 @@ function keepPaths(navGroup: string) {
 it('buildNav groups AI Team and Observability correctly', () => {
   expect(nav.map(({ text, to }) => [text, to])).toEqual([
     ['Overview', '/'],
+    ['Stories', '/stories/backlog'],
     ['Features', '/features'],
     ['Sophia & QA', '/sophia-qa'],
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
   ]);
-  expect(nav[3]).not.toHaveProperty('children');
+  expect(nav[4]).not.toHaveProperty('children');
 
-  const observability = nav[4];
+  const observability = nav[5];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
@@ -68,15 +69,20 @@ it('buildNav groups AI Team and Observability correctly', () => {
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
   const customNav = buildNav('Agent Ops');
-  expect(customNav[3]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[4]).toEqual(observability);
+  expect(customNav[4]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[5]).toEqual(observability);
+});
+
+it('recognizes the Stories section including detail, but excludes similarly named paths', () => {
+  expect(['/stories', '/stories/create', '/stories/COM-1124'].every(isStoriesPath)).toBe(true);
+  expect(['/stories-other', '/product-owner/overview'].some(isStoriesPath)).toBe(false);
 });
 
 it('AI Team hub exposes every agent and role feature at a live route', () => {
   expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
     ['code-analyst', 'Code Analyst', '/code-analyst'],
-    ['product-owner', 'Product Owner', '/product-owner/create'],
-    ['quality-analyst', 'Quality Analyst', '/product-owner/backlog'],
+    ['product-owner', 'Product Owner', '/product-owner/overview'],
+    ['quality-analyst', 'Quality Analyst', '/stories/qa-review'],
     ['oracle', 'Oracle', '/oracle'],
     ['ux-designer', 'UX Designer', '/screenshots'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],
@@ -92,7 +98,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[3].to, ...toolPaths.map(stripQuery)];
+  const reachable = [nav[4].to, ...toolPaths.map(stripQuery)];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
@@ -127,7 +133,7 @@ it('Observability hub exposes every ops and monitoring route', () => {
 });
 
 it('all Epic 5 navigation routes are reachable', () => {
-  const groups = ['AI Team', 'Observability', 'Product Owner', 'Workspace', 'Overview'];
+  const groups = ['AI Team', 'Observability', 'Product Owner', 'Stories', 'Workspace', 'Overview'];
   const epicRoutes = routes.filter(({ navGroup }) => groups.includes(navGroup));
   const redirects = epicRoutes.filter((route) => route.classification === 'redirect');
   expect(new Set(redirects.map(({ path }) => path))).toEqual(
@@ -140,6 +146,10 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/qa',
       '/services',
       '/product-owner',
+      '/product-owner/backlog',
+      '/product-owner/create',
+      '/product-owner/readiness',
+      '/stories',
     ])
   );
   expect(new Set(redirects.map(({ path }) => path))).toEqual(
@@ -156,13 +166,20 @@ it('all Epic 5 navigation routes are reachable', () => {
   expect(keepPaths('Product Owner')).toEqual(
     new Set([
       '/product-owner/overview',
-      '/product-owner/create',
-      '/product-owner/backlog',
-      '/product-owner/readiness',
       '/product-owner/coverage',
       '/product-owner/focus',
       '/product-owner/roadmap',
       '/product-owner/traceability',
+    ])
+  );
+  expect(keepPaths('Stories')).toEqual(
+    new Set([
+      '/stories/backlog',
+      '/stories/create',
+      '/stories/qa-review',
+      '/stories/epics',
+      '/stories/readiness',
+      '/stories/:identifier',
     ])
   );
   expect(keepPaths('Workspace')).toEqual(

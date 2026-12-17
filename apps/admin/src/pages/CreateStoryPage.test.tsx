@@ -145,7 +145,7 @@ const missingTestPlanResult: StoryLintResult = {
 
 function renderPage() {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/stories/create']}>
       <ProductOwnerDataProvider>
         <CreateStoryPage />
       </ProductOwnerDataProvider>
@@ -154,6 +154,14 @@ function renderPage() {
 }
 
 describe('CreateStoryPage', () => {
+  it('marks Create Story current in the story workspace navigation', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    renderPage();
+    const nav = within(screen.getByRole('navigation', { name: 'Story pages' }));
+    expect(nav.getByRole('link', { name: 'Create Story', current: 'page' })).toBeTruthy();
+    await waitFor(() => expect(suggestNext).toHaveBeenCalled());
+  });
+
   it('shows backlog details in ranked suggestions and preserves the decision actions', async () => {
     vi.mocked(suggestNext).mockResolvedValue({
       recommendation: 'Build X',

@@ -19,7 +19,7 @@ describe('ReadinessIndicator', () => {
     expect(screen.getByText('Prerequisite unmet')).toBeTruthy();
     expect(screen.getByText('Missing: Acceptance criteria')).toBeTruthy();
     expect(screen.getByText('View readiness check').getAttribute('href')).toBe(
-      '/product-owner/readiness'
+      '/stories/readiness'
     );
   });
 

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReadinessPage from './ReadinessPage';
 import { getBurndown, getReadiness, transitionStory, type ReadinessStory } from '../lib/helios';
@@ -118,12 +118,22 @@ describe('ReadinessPage', () => {
     ).toBeTruthy();
   });
 
-  it('shows the New story and Refresh buttons', () => {
+  it('opens the story creation page from Readiness and keeps the Refresh action', () => {
     vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
-    renderPage();
+    render(
+      <MemoryRouter initialEntries={['/stories/readiness']}>
+        <Routes>
+          <Route path="/stories/readiness" element={<ReadinessPage />} />
+          <Route path="/stories/create" element={<h2>Create a story</h2>} />
+        </Routes>
+      </MemoryRouter>
+    );
 
-    expect(screen.getByRole('button', { name: /New story/ })).toBeTruthy();
+    const nav = within(screen.getByRole('navigation', { name: 'Story pages' }));
+    expect(nav.getByRole('link', { name: 'Readiness', current: 'page' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Refresh/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New story/ }));
+    expect(screen.getByRole('heading', { name: 'Create a story' })).toBeTruthy();
   });
 
   it('shows an error and retries the readiness fetch', async () => {

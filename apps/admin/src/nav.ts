@@ -1,13 +1,18 @@
 import type { LucideIcon } from 'lucide-react';
-import { Home, LayoutGrid, MessageCircle, Users } from 'lucide-react';
+import { ClipboardList, Home, LayoutGrid, MessageCircle, Users } from 'lucide-react';
 import { OBSERVABILITY_HUB } from './nav/hubs';
 
 export type NavItem = { text: string; to: string; icon: LucideIcon };
 export type NavGroup = { text: string; icon: LucideIcon; to?: string; children: NavItem[] };
 
+export function isStoriesPath(pathname: string) {
+  return /^\/stories(?:\/|$)/i.test(pathname);
+}
+
 export function buildNav(teamName: string): (NavItem | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
+    { text: 'Stories', to: '/stories/backlog', icon: ClipboardList },
     { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },

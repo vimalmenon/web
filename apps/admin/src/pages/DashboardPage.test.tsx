@@ -309,7 +309,7 @@ describe('DashboardPage active work', () => {
     expect(screen.getByText('Story description')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save specs' })).toBeNull();
     expect(screen.getByRole('link', { name: 'View in backlog' }).getAttribute('href')).toBe(
-      '/product-owner/backlog'
+      '/stories/backlog'
     );
     fireEvent.click(story);
     expect(story.getAttribute('aria-expanded')).toBe('false');
@@ -604,6 +604,6 @@ describe('DashboardPage view backlog link', () => {
 
     const link = screen.getByRole('link', { name: 'View backlog' });
     expect(link).toBeTruthy();
-    expect(link.getAttribute('href')).toBe('/product-owner/backlog');
+    expect(link.getAttribute('href')).toBe('/stories/backlog');
   });
 });
