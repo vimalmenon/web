@@ -1761,7 +1761,7 @@ export default function BacklogPage() {
                         </Badge>
                         {group.total_children > 0 &&
                           group.done_children === group.total_children && (
-                            <Badge tone="success">Merge ready</Badge>
+                            <Badge tone="success">Complete</Badge>
                           )}
                         {!group.started && (
                           <Button

@@ -1281,7 +1281,7 @@ describe('BacklogPage main story grouping', () => {
     const heading = await screen.findByRole('heading', { name: /Main B/ });
     const section = heading.closest('section')!;
     const button = screen.getByRole('button', { name: 'Pick main story' });
-    expect(within(section).queryByText('Merge ready')).toBeNull();
+    expect(within(section).queryByText('Complete')).toBeNull();
     expect(within(section).queryByText('Started')).toBeNull();
 
     fireEvent.click(button);
@@ -1332,7 +1332,7 @@ describe('BacklogPage main story grouping', () => {
     );
 
     await screen.findByRole('heading', { name: /Main C/ });
-    expect(screen.getByText('Merge ready')).toBeTruthy();
+    expect(screen.getByText('Complete')).toBeTruthy();
     expect(screen.getByText('2/2 done')).toBeTruthy();
     expect(screen.getByText('Done standalone')).toBeTruthy();
     expect(screen.getByText('Canceled standalone')).toBeTruthy();
