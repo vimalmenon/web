@@ -16,6 +16,7 @@ import {
   deleteStory,
   getMainStories,
   getStorySpecs,
+  pickMainStory,
   pickStory,
   reorderStory,
   setStorySpecs,
@@ -361,6 +362,21 @@ export default function BacklogPage() {
     setError(false);
     try {
       await pickStory(identifier);
+      setExpandedId(null);
+      await refreshBacklog();
+      void loadSuggestNext();
+    } catch {
+      setError(true);
+    } finally {
+      setRetiring(null);
+    }
+  };
+
+  const onPickMainStory = async (identifier: string) => {
+    setRetiring(identifier);
+    setError(false);
+    try {
+      await pickMainStory(identifier);
       setExpandedId(null);
       await refreshBacklog();
       void loadSuggestNext();
@@ -1366,6 +1382,21 @@ export default function BacklogPage() {
                         <Badge tone="primary">
                           {group.done_children}/{group.total_children} done
                         </Badge>
+                        {group.total_children > 0 &&
+                          group.done_children === group.total_children && (
+                            <Badge tone="success">Merge ready</Badge>
+                          )}
+                        {!group.started && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            onClick={() => void onPickMainStory(group.identifier)}
+                            disabled={retiring === group.identifier}
+                          >
+                            Pick main story
+                          </Button>
+                        )}
                       </div>
                     </header>
                     <ul className="space-y-1 pl-3">
