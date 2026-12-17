@@ -72,7 +72,7 @@ export const AGENTS: readonly Agent[] = [
     responsibilities: ['Own the backlog', 'Break work into stories', 'Choose priorities'],
     capabilities: ['Prioritize competing work', 'Define clear acceptance goals'],
     services: [hestia],
-    reportsTo: 'sophia',
+    reportsTo: 'oracle',
   },
   {
     id: 'quality-analyst',
@@ -94,7 +94,7 @@ export const AGENTS: readonly Agent[] = [
     responsibilities: ['Inspect code changes', 'Identify implementation risks'],
     capabilities: ['Analyze repository structure', 'Recommend focused changes'],
     services: [hestia],
-    reportsTo: 'product-owner',
+    reportsTo: 'oracle',
   },
   {
     id: 'ux-designer',
@@ -139,7 +139,7 @@ export const AGENTS: readonly Agent[] = [
     responsibilities: ['Apply business guidelines', 'Explain decision recommendations'],
     capabilities: ['Score options against guidance', 'Surface assumptions and tradeoffs'],
     services: [pythia],
-    reportsTo: 'sophia',
+    reportsTo: null,
   },
   {
     id: 'qa',
