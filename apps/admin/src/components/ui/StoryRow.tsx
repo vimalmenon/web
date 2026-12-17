@@ -159,3 +159,11 @@ export function StoryRow({
     </div>
   );
 }
+
+// TODO(responsive-audit, COM-2145): Audited StoryRow.tsx against the 375px
+// mobile-first, no-horizontal-scroll, responsive-grid, and 44px touch-target rules.
+// Compliant — no layout/responsive violations found: no fixed pixel widths,
+// no bare grid-cols-N columns (uses @container flex-col with @sm:flex-row and
+// wrapped flex rows), break-words/break-all/min-w-0 handle wrapping, and no
+// interactive controls requiring min-h-11 are rendered in this component
+// (caller-supplied left/right slot controls own their touch-target sizing).
