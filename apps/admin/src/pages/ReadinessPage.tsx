@@ -30,16 +30,16 @@ export default function ReadinessPage() {
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [burndown, setBurndown] = useState<Burndown | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
 
   const refreshReadiness = useCallback(async () => {
     setLoading(true);
-    setError(false);
+    setError(null);
     try {
       setReadiness(await getReadiness());
     } catch {
-      setError(true);
+      setError('Could not reach the product-owner backend.');
     } finally {
       setLoading(false);
     }
@@ -49,7 +49,7 @@ export default function ReadinessPage() {
     try {
       setBurndown(await getBurndown());
     } catch {
-      setError(true);
+      setError('Could not reach the product-owner backend.');
     }
   }, []);
 
@@ -59,8 +59,8 @@ export default function ReadinessPage() {
       try {
         await transitionStory(identifier, state);
         await Promise.all([refreshReadiness(), refreshBurndown()]);
-      } catch {
-        setError(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Story transition failed.');
       } finally {
         setMovingId(null);
       }
@@ -112,7 +112,7 @@ export default function ReadinessPage() {
             void refreshBurndown();
           }}
         >
-          Could not reach the product-owner backend.
+          {error}
         </ErrorNote>
       )}
 
@@ -440,27 +440,28 @@ function BoardCard({
       </div>
 
       {story.checklist?.length ? (
-        <div className="mt-2 space-y-1">
+        <ul role="list" className="mt-2 space-y-1 list-none">
           {story.checklist.map((item) => {
             const Icon = item.passed ? CheckCircle2 : AlertTriangle;
             return (
-              <div key={item.key} className="flex items-start gap-1.5 text-xs">
+              <li key={item.key} className="flex items-start gap-1.5 text-xs">
                 <Icon
                   aria-hidden
                   className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
                     item.passed ? 'text-success' : 'text-warning'
                   }`}
                 />
+                <span className="sr-only">{item.passed ? 'Passed' : 'Failed'}:</span>
                 <div className="min-w-0 break-words">
                   <p className="break-words text-foreground">{item.label}</p>
                   {!item.passed && item.reason && (
                     <p className="break-words text-muted">{item.reason}</p>
                   )}
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       ) : null}
 
       {actions.length > 0 && (

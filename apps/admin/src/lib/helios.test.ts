@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
-import { createStoryIntake, qaReview, SOPHIA_BASE, suggestNext } from './helios';
+import { createStoryIntake, qaReview, SOPHIA_BASE, suggestNext, transitionStory } from './helios';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -115,5 +115,41 @@ describe('suggestNext', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 500 })));
 
     await expect(suggestNext()).rejects.toThrow('Suggest-next failed: 500');
+  });
+});
+
+describe('transitionStory', () => {
+  it('returns the transitioned story', async () => {
+    const story = { identifier: 'COM-1', state: 'In Progress' };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(story)));
+
+    await expect(transitionStory('COM-1', 'In Progress')).resolves.toEqual(story);
+  });
+
+  it('surfaces the DoR detail from a conflict response', async () => {
+    const detail = 'story is not ready; unmet requirements: Sized — ...';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ detail }, { status: 409 })));
+
+    await expect(transitionStory('COM-1', 'In Progress')).rejects.toThrow(detail);
+  });
+
+  it('falls back to the status message when the body is not JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('not json', { status: 502 })));
+
+    await expect(transitionStory('COM-1', 'In Progress')).rejects.toThrow(
+      'Story transition failed: 502'
+    );
+  });
+
+  it.each([
+    ['missing', {}],
+    ['non-string', { detail: 123 }],
+    ['whitespace-only', { detail: '   ' }],
+  ])('falls back to the status message when detail is %s', async (_label, body) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body, { status: 409 })));
+
+    await expect(transitionStory('COM-1', 'In Progress')).rejects.toThrow(
+      'Story transition failed: 409'
+    );
   });
 });

@@ -477,7 +477,22 @@ describe('ReadinessPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Start working' }));
 
-    expect(await screen.findByText('Could not reach the product-owner backend.')).toBeTruthy();
+    expect(await screen.findByText('boom')).toBeTruthy();
+  });
+
+  it('shows unmet readiness requirements when marking a backlog story ready fails', async () => {
+    const message =
+      'story is not ready; unmet requirements: Sized — A positive priority is not assigned.';
+    vi.mocked(getReadiness).mockResolvedValue({
+      summary: { ...emptyReadiness.summary, total: 1, needs_work: 1 },
+      stories: [{ ...story('US-6', 'Backlog'), priority: null }],
+    });
+    vi.mocked(transitionStory).mockRejectedValueOnce(new Error(message));
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark ready' }));
+
+    expect(await screen.findByText(message)).toBeTruthy();
   });
 
   it('sorts stories by priority then identifier within a column', async () => {
