@@ -11,7 +11,6 @@ describe('buildTree', () => {
       'quality-analyst',
       'oracle',
       'qa',
-      'wiki',
     ]);
   });
 
