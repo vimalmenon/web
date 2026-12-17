@@ -2211,3 +2211,56 @@ describe('BacklogPage empty states', () => {
     expect(screen.getByText('Create page')).toBeTruthy();
   });
 });
+
+describe('why this story is next', () => {
+  it('shows a collapsed "why this is next" disclosure for a ranked story with factors, and expands on click', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [
+        {
+          identifier: 'COM-A',
+          title: 'Title A',
+          priority: 1,
+          epic: null,
+          factors: {
+            ready: true,
+            ux: true,
+            focus_match: false,
+            started_main_story: false,
+            profile: 'admin',
+            allocation_weight: 50,
+            age_days: 3,
+          },
+        },
+      ],
+      focus_mapped: true,
+    });
+
+    renderPage();
+
+    const toggle = await screen.findByRole('button', { name: /Why this is next/i });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText(/UX story — prioritised ahead of feature stories/)).toBeTruthy();
+    expect(screen.getByText(/admin \(50%\)/)).toBeTruthy();
+    expect(screen.getByText(/3 days in backlog/)).toBeTruthy();
+  });
+
+  it('does not render the "why this is next" disclosure when the story has no ranking factors', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-A', title: 'Title A', priority: 1, epic: null }],
+      focus_mapped: true,
+    });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText(/Title A/)).toBeTruthy());
+    expect(screen.queryByRole('button', { name: /Why this is next/i })).toBeNull();
+  });
+});
