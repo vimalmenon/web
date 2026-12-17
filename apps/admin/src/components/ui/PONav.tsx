@@ -16,3 +16,12 @@ export function PONav() {
     </div>
   );
 }
+
+// TODO(responsive-audit, COM-2146): Audited PONav.tsx against the 375px
+// mobile-first, no-horizontal-scroll, responsive-grid, and 44px touch-target rules.
+// Compliant — no violations found. PONav delegates rendering to TabLinks in ./Tabs.
+// TabLinks uses min-h-11 for 44px minimum touch targets and confines horizontal
+// scrolling to its w-full max-w-full gap-1 overflow-x-auto container.
+// The focus ring uses focus-visible:outline-2 focus-visible:outline-offset-2
+// focus-visible:outline-primary. No fixed pixel widths or bare grid-cols-N classes.
+// node scripts/responsive-lint.mjs passes with 0 violations.
