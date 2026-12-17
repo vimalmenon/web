@@ -30,6 +30,7 @@ vi.mock('../lib/helios', () => ({
   checkDuplicateStories: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
+  getMainStories: vi.fn().mockResolvedValue([]),
   getStorySpecs: vi.fn().mockResolvedValue({}),
   pickStory: vi.fn(),
   qaReview: vi.fn(),

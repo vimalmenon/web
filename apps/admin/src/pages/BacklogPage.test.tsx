@@ -1,19 +1,26 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import BacklogPage, { moveItemBefore, orderByPickup } from './BacklogPage';
+import BacklogPage, {
+  moveItemBefore,
+  orderByPickup,
+  resolveAcceptanceCriteria,
+} from './BacklogPage';
+import { ProductOwnerDataProvider } from '../context/ProductOwnerDataContext';
 import type { BacklogFilter } from '../context/ProductOwnerDataContext';
-import type { BacklogItem, NextSuggestion, StorySpecs } from '../lib/helios';
+import type { BacklogItem, MainStoryGroup, NextSuggestion, StorySpecs } from '../lib/helios';
 import {
   checkDuplicateStories,
   createStoryIntake,
   deleteStory,
+  getBacklog,
   getMainStories,
   getStorySpecs,
   pickMainStory,
   pickStory,
   qaReview,
   reorderStory,
+  setStorySpecs,
   suggestNext,
   transitionStory,
 } from '../lib/helios';
@@ -36,25 +43,39 @@ const flushUpdates = async () => {
   });
 };
 
-vi.mock('../context/ProductOwnerDataContext', () => ({
-  useProductOwnerData: () => ctx.current,
-  matchesBacklogFilter: (item: Pick<BacklogItem, 'state'>, filter: BacklogFilter) => {
-    const done = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']).has(item.state ?? '');
-    if (filter === 'active') return !done;
-    if (filter === 'todo') return item.state === 'Todo';
-    if (filter === 'ready') return item.state === 'Ready';
-    if (filter === 'inprogress') return item.state === 'In Progress';
-    if (filter === 'inreview') return item.state === 'In Review';
-    if (filter === 'blocked') return item.state === 'Blocked';
-    if (filter === 'done') return done;
-    return true;
-  },
-}));
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+vi.mock('../context/ProductOwnerDataContext', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../context/ProductOwnerDataContext')>();
+  return {
+    ProductOwnerDataProvider: actual.ProductOwnerDataProvider,
+    useProductOwnerData: () => ctx.current ?? actual.useProductOwnerData(),
+    matchesBacklogFilter: (item: Pick<BacklogItem, 'state'>, filter: BacklogFilter) => {
+      const done = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']).has(item.state ?? '');
+      if (filter === 'active') return !done;
+      if (filter === 'todo') return item.state === 'Todo';
+      if (filter === 'ready') return item.state === 'Ready';
+      if (filter === 'inprogress') return item.state === 'In Progress';
+      if (filter === 'inreview') return item.state === 'In Review';
+      if (filter === 'blocked') return item.state === 'Blocked';
+      if (filter === 'done') return done;
+      return true;
+    },
+  };
+});
 
 vi.mock('../lib/helios', () => ({
   checkDuplicateStories: vi.fn(),
   createStoryIntake: vi.fn(),
   deleteStory: vi.fn(),
+  getAllStorySpecs: vi.fn().mockResolvedValue([]),
+  getBacklog: vi.fn(),
   getMainStories: vi.fn(),
   getStorySpecs: vi.fn(),
   pickMainStory: vi.fn(),
@@ -932,9 +953,11 @@ describe('BacklogPage QA review', () => {
   const coverageLink = 'https://example.com/coverage/1';
   const findings = 'The saved criteria are not displayed.';
 
-  function renderStory(state: string, specOverrides: Partial<StorySpecs> = {}) {
+  const legacyDescription = `## 2. Acceptance Criteria\n${acceptanceCriteria}`;
+
+  function renderStory(state: string, specOverrides: Partial<StorySpecs> = {}, description = '') {
     const context = makeCtx({
-      backlog: [story('COM-1', state, 'Reviewable story')],
+      backlog: [{ ...story('COM-1', state, 'Reviewable story'), description }],
       expandedId: 'COM-1',
     });
     ctx.current = context;
@@ -951,26 +974,117 @@ describe('BacklogPage QA review', () => {
     expect(submit.title).toBe('Acceptance criteria required before review');
   });
 
-  it('submits an In Progress story with criteria for review instead of marking it done', async () => {
-    vi.mocked(transitionStory).mockClear();
-    renderStory('In Progress', { acceptance_criteria: acceptanceCriteria });
-    await screen.findByDisplayValue(acceptanceCriteria);
+  it('saves edited specs before transitioning and stays expanded while the transition is pending', async () => {
+    const saved = deferred<StorySpecs>();
+    const transition = deferred<Awaited<ReturnType<typeof transitionStory>>>();
+    vi.mocked(setStorySpecs).mockClear().mockReturnValueOnce(saved.promise);
+    vi.mocked(transitionStory).mockClear().mockReturnValueOnce(transition.promise);
+    const context = renderStory('In Progress', { test_evidence: [ciLink] });
+    const input = await screen.findByLabelText('Acceptance criteria');
 
     expect(screen.queryByRole('button', { name: /^Mark done$/ })).toBeNull();
+    fireEvent.change(input, { target: { value: acceptanceCriteria } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit for review' }));
-    expect(transitionStory).toHaveBeenCalledWith('COM-1', 'In Review');
+    expect(setStorySpecs).toHaveBeenCalledExactlyOnceWith('COM-1', {
+      acceptance_criteria: acceptanceCriteria,
+      test_notes: '',
+      copilot_prompt: '',
+      blocked_by: [],
+      test_evidence: [ciLink],
+    });
+    expect(transitionStory).not.toHaveBeenCalled();
+
+    await act(async () =>
+      saved.resolve({ ...emptySpecs, acceptance_criteria: acceptanceCriteria })
+    );
+    expect(transitionStory).toHaveBeenCalledExactlyOnceWith('COM-1', 'In Review');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Submitting…' }).disabled).toBe(
+      true
+    );
+    expect(context.setExpandedId).not.toHaveBeenCalled();
+
+    await act(async () => transition.resolve({ identifier: 'COM-1', state: 'In Review' }));
+    expect(context.setExpandedId).toHaveBeenCalledWith(null);
+    expect(context.refreshBacklog).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a criteria error instead of review controls when criteria are missing', async () => {
+  it.each(['save', 'transition'])(
+    'reports %s failure without collapsing the story',
+    async (step) => {
+      vi.mocked(setStorySpecs).mockClear();
+      vi.mocked(transitionStory).mockClear();
+      if (step === 'save') {
+        vi.mocked(setStorySpecs).mockRejectedValueOnce(new Error('Save failed'));
+      } else {
+        vi.mocked(setStorySpecs).mockResolvedValueOnce({
+          ...emptySpecs,
+          acceptance_criteria: acceptanceCriteria,
+        });
+        vi.mocked(transitionStory).mockRejectedValueOnce(new Error('Transition failed'));
+      }
+      const context = renderStory('In Progress', {
+        acceptance_criteria: acceptanceCriteria,
+        qa_verdict: 'fail',
+        qa_findings: findings,
+        qa_evidence: [ciLink],
+      });
+      await screen.findByDisplayValue(acceptanceCriteria);
+      fireEvent.click(screen.getByRole('button', { name: 'Submit for review' }));
+
+      await waitFor(() => expect(context.setError).toHaveBeenLastCalledWith(true));
+      expect(transitionStory).toHaveBeenCalledTimes(step === 'save' ? 0 : 1);
+      expect(context.setExpandedId).not.toHaveBeenCalled();
+      expect(context.refreshBacklog).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Submit for review' }).disabled
+      ).toBe(false);
+      const feedback = within(screen.getByRole('region', { name: 'Quality Analyst findings' }));
+      expect(feedback.getByText(findings)).toBeTruthy();
+      expect(feedback.getByRole('link', { name: ciLink })).toBeTruthy();
+    }
+  );
+
+  it('lets reviewers return stories without criteria to In Progress instead of showing QA actions', async () => {
+    vi.mocked(transitionStory)
+      .mockClear()
+      .mockResolvedValueOnce({ identifier: 'COM-1', state: 'In Progress' });
     renderStory('In Review');
     const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
 
     expect((await panel.findByRole('alert')).textContent).toMatch(
       /Acceptance criteria are required/
     );
-    expect(panel.queryByRole('button')).toBeNull();
+    expect(panel.queryByRole('button', { name: 'Sign off & mark Done' })).toBeNull();
+    expect(panel.queryByRole('button', { name: 'Send back to In Progress' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pick this now' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
+    fireEvent.click(panel.getByRole('button', { name: 'Return to In Progress to add criteria' }));
+    await waitFor(() => expect(transitionStory).toHaveBeenCalledWith('COM-1', 'In Progress'));
+  });
+
+  it('displays legacy criteria in QA review and enables both verdicts with valid input', async () => {
+    renderStory('In Review', {}, legacyDescription);
+    const panel = within(screen.getByRole('region', { name: 'Quality Analyst review' }));
+    expect(
+      await panel.findByRole('heading', { name: 'Acceptance criteria (from story description)' })
+    ).toBeTruthy();
+    expect(panel.getByText(acceptanceCriteria)).toBeTruthy();
+    fireEvent.change(panel.getByLabelText(/QA findings/), { target: { value: findings } });
+    fireEvent.change(panel.getByLabelText(/QA evidence links/), { target: { value: ciLink } });
+    expect(
+      panel.getByRole<HTMLButtonElement>('button', { name: 'Sign off & mark Done' }).disabled
+    ).toBe(false);
+    expect(
+      panel.getByRole<HTMLButtonElement>('button', { name: 'Send back to In Progress' }).disabled
+    ).toBe(false);
+  });
+
+  it('allows submitting a story that has only legacy criteria', async () => {
+    renderStory('In Progress', {}, legacyDescription);
+    await screen.findByLabelText('Acceptance criteria');
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Submit for review' }).disabled
+    ).toBe(false);
   });
 
   it('freezes specs, prefills evidence, and signs off with parsed evidence and trimmed findings', async () => {
@@ -989,9 +1103,25 @@ describe('BacklogPage QA review', () => {
     expect(evidence.value).toBe(ciLink);
     fireEvent.change(evidence, { target: { value: ' , \n ' } });
     expect(signOff.disabled).toBe(true);
+    for (const value of [
+      'not evidence',
+      `${ciLink}, not evidence`,
+      'https:example.com',
+      'ftp://example.com',
+    ]) {
+      fireEvent.change(evidence, { target: { value } });
+      expect(signOff.disabled).toBe(true);
+      expect(panel.getByRole('alert').textContent).toContain(
+        'QA evidence links must be absolute http(s) URLs.'
+      );
+      fireEvent.click(signOff);
+      expect(qaReview).not.toHaveBeenCalled();
+    }
     fireEvent.change(evidence, {
       target: { value: ` ${ciLink}, ${coverageLink}\n https://example.com/live ` },
     });
+    expect(signOff.disabled).toBe(false);
+    expect(panel.queryByRole('alert')).toBeNull();
     fireEvent.change(panel.getByLabelText(/QA findings/), { target: { value: '  Verified.  ' } });
     fireEvent.click(signOff);
 
@@ -1041,6 +1171,28 @@ describe('BacklogPage QA review', () => {
   });
 });
 
+describe('resolveAcceptanceCriteria', () => {
+  it.each([
+    ['## Acceptance criteria\nLegacy', ' Structured ', 'Structured', 'structured'],
+    [
+      '## 2. ACCEPTANCE Criteria\r\n- One\r\n- Two\r\n## 3. Notes\r\nExtra',
+      '',
+      '- One\r\n- Two',
+      'legacy',
+    ],
+    [
+      '## Acceptance criteria\n\n- Verify\n### Details\n- More',
+      ' ',
+      '- Verify\n### Details\n- More',
+      'legacy',
+    ],
+    ['## Acceptance criteria\n## Notes\nNot criteria', '', '', 'none'],
+    [null, '', '', 'none'],
+  ])('resolves criteria from %j and %j', (description, structured, criteria, source) => {
+    expect(resolveAcceptanceCriteria(description, structured)).toEqual({ criteria, source });
+  });
+});
+
 describe('BacklogPage main story grouping', () => {
   it('shows progress and nests both active and completed children under their main story', async () => {
     vi.mocked(getMainStories).mockResolvedValue([
@@ -1058,9 +1210,8 @@ describe('BacklogPage main story grouping', () => {
     ]);
     ctx.current = makeCtx({
       view: 'grouped',
-      backlogFilter: 'all',
       backlog: [
-        story('MAIN-A', 'In Progress', 'Main A'),
+        story('MAIN-A', 'Done', 'Main A'),
         { ...story('A-1', 'Done', 'Child One'), parent: 'MAIN-A', priority: 1 },
         { ...story('A-2', 'In Progress', 'Child Two'), parent: 'MAIN-A', priority: 2 },
         story('COM-SOLO', 'Todo', 'Standalone story'),
@@ -1088,8 +1239,8 @@ describe('BacklogPage main story grouping', () => {
     expect(within(standalone).queryByText(/Main A|Child One|Child Two/)).toBeNull();
   });
 
-  it('shows a Pick main story button for an unstarted main story and picks it on click', async () => {
-    vi.mocked(getMainStories).mockResolvedValue([
+  it('keeps Pick main story disabled until the grouping reload finishes', async () => {
+    const groups: MainStoryGroup[] = [
       {
         identifier: 'MAIN-B',
         title: 'Main B',
@@ -1098,7 +1249,12 @@ describe('BacklogPage main story grouping', () => {
         done_children: 0,
         children: [{ identifier: 'B-1', title: 'Child B', state: 'Todo', priority: 1 }],
       },
-    ]);
+    ];
+    const reloading = deferred<MainStoryGroup[]>();
+    vi.mocked(getMainStories)
+      .mockClear()
+      .mockResolvedValueOnce(groups)
+      .mockReturnValueOnce(reloading.promise);
     ctx.current = makeCtx({
       view: 'grouped',
       backlogFilter: 'all',
@@ -1107,12 +1263,14 @@ describe('BacklogPage main story grouping', () => {
         { ...story('B-1', 'Todo', 'Child B'), parent: 'MAIN-B', priority: 1 },
       ],
     });
-    vi.mocked(pickMainStory).mockResolvedValue({
-      identifier: 'MAIN-B',
-      branch: 'feat/main-b',
-      state: 'Ready',
-      children: ['B-1'],
-    });
+    vi.mocked(pickMainStory)
+      .mockClear()
+      .mockResolvedValueOnce({
+        identifier: 'MAIN-B',
+        branch: 'feat/main-b',
+        state: 'Ready',
+        children: ['B-1'],
+      });
 
     render(
       <MemoryRouter>
@@ -1127,10 +1285,18 @@ describe('BacklogPage main story grouping', () => {
     expect(within(section).queryByText('Started')).toBeNull();
 
     fireEvent.click(button);
-    await waitFor(() => expect(pickMainStory).toHaveBeenCalledWith('MAIN-B'));
+    await waitFor(() => expect(getMainStories).toHaveBeenCalledTimes(2));
+    const picking = screen.getByRole<HTMLButtonElement>('button', { name: 'Picking…' });
+    expect(picking.disabled).toBe(true);
+    fireEvent.click(picking);
+    expect(pickMainStory).toHaveBeenCalledExactlyOnceWith('MAIN-B');
+
+    await act(async () => reloading.resolve(groups.map((group) => ({ ...group, started: true }))));
+    expect(within(section).getByText('Started')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Pick main story|Picking…/ })).toBeNull();
   });
 
-  it('shows a Merge ready badge when every child is done', async () => {
+  it('excludes completed groups and standalone stories in Active but shows them in All', async () => {
     vi.mocked(getMainStories).mockResolvedValue([
       {
         identifier: 'MAIN-C',
@@ -1144,17 +1310,22 @@ describe('BacklogPage main story grouping', () => {
         ],
       },
     ]);
-    ctx.current = makeCtx({
-      view: 'grouped',
-      backlogFilter: 'all',
-      backlog: [
-        story('MAIN-C', 'In Progress', 'Main C'),
-        { ...story('C-1', 'Done', 'Child C1'), parent: 'MAIN-C', priority: 1 },
-        { ...story('C-2', 'Done', 'Child C2'), parent: 'MAIN-C', priority: 2 },
-      ],
-    });
+    const backlog = [
+      story('MAIN-C', 'Done', 'Main C'),
+      { ...story('C-1', 'Done', 'Child C1'), parent: 'MAIN-C', priority: 1 },
+      { ...story('C-2', 'Done', 'Child C2'), parent: 'MAIN-C', priority: 2 },
+      story('COM-DONE', 'Done', 'Done standalone'),
+      story('COM-CANCELED', 'Canceled', 'Canceled standalone'),
+    ];
+    ctx.current = makeCtx({ view: 'grouped', backlog });
+    const { rerender } = renderPage();
+    await flushUpdates();
+    expect(screen.queryByRole('heading', { name: /Main C/ })).toBeNull();
+    expect(screen.queryByText('Done standalone')).toBeNull();
+    expect(screen.queryByText('Canceled standalone')).toBeNull();
 
-    render(
+    ctx.current = makeCtx({ view: 'grouped', backlog, backlogFilter: 'all' });
+    rerender(
       <MemoryRouter>
         <BacklogPage />
       </MemoryRouter>
@@ -1163,7 +1334,56 @@ describe('BacklogPage main story grouping', () => {
     await screen.findByRole('heading', { name: /Main C/ });
     expect(screen.getByText('Merge ready')).toBeTruthy();
     expect(screen.getByText('2/2 done')).toBeTruthy();
+    expect(screen.getByText('Done standalone')).toBeTruthy();
+    expect(screen.getByText('Canceled standalone')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Pick main story' })).toBeNull();
+  });
+
+  it('preserves the last grouping on refresh failure and replaces it on retry', async () => {
+    const parent = story('MAIN-R', 'In Progress', 'Main review');
+    const child = { ...story('R-1', 'Todo', 'Previous child'), parent: parent.identifier };
+    const group = {
+      identifier: parent.identifier,
+      title: parent.title,
+      started: true,
+      total_children: 1,
+      done_children: 0,
+      children: [child],
+    };
+    const backlogRefresh = deferred<BacklogItem[]>();
+    vi.mocked(getBacklog)
+      .mockClear()
+      .mockResolvedValueOnce([parent, child])
+      .mockReturnValueOnce(backlogRefresh.promise)
+      .mockResolvedValueOnce([parent, child]);
+    vi.mocked(getMainStories)
+      .mockResolvedValueOnce([group])
+      .mockRejectedValueOnce(new Error('Grouping unavailable'))
+      .mockResolvedValueOnce([{ ...group, children: [{ ...child, title: 'Refreshed child' }] }]);
+    ctx.current = null;
+    render(
+      <MemoryRouter>
+        <ProductOwnerDataProvider>
+          <BacklogPage />
+        </ProductOwnerDataProvider>
+      </MemoryRouter>
+    );
+    await screen.findByText(parent.title);
+    fireEvent.click(screen.getByText('Filters'));
+    fireEvent.click(screen.getByRole('tab', { name: 'By main story' }));
+    expect(await screen.findByText('Previous child')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => backlogRefresh.resolve([parent, child]));
+    expect(getBacklog).toHaveBeenCalledTimes(2);
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(screen.getByText('Could not reach the product-owner backend.')).toBeTruthy();
+    expect(screen.getByText('Previous child')).toBeTruthy();
+
+    fireEvent.click(retry);
+    expect(await screen.findByText('Refreshed child')).toBeTruthy();
+    expect(screen.queryByText('Previous child')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 });
 
