@@ -1,4 +1,4 @@
-import { GitBranch, LayoutGrid, Map, ScanSearch, Target } from 'lucide-react';
+import { GitBranch, Info, LayoutGrid, Map, ScanSearch, Target } from 'lucide-react';
 import { useState } from 'react';
 import { TabLinks } from './Tabs';
 
@@ -10,6 +10,7 @@ export function PONav() {
     { label: 'Focus', to: '/product-owner/focus', icon: Target },
     { label: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
     { label: 'Traceability', to: '/product-owner/traceability', icon: GitBranch },
+    { label: 'About', to: '/about', icon: Info },
   ];
 
   return (

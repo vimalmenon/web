@@ -317,7 +317,7 @@ function NavItem({ item, onNavigate }: { item: NavItemType; onNavigate: () => vo
       aria-current={match ? 'page' : inStories ? 'location' : undefined}
       onClick={onNavigate}
       className={[
-        'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+        'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         match || inStories
           ? 'bg-primary/10 font-semibold text-primary'
           : 'text-muted hover:bg-surface-muted hover:text-foreground',
@@ -342,7 +342,7 @@ function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () =
   }, [active]);
 
   const labelClass = [
-    'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+    'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
     active
       ? 'bg-primary/10 font-semibold text-primary'
       : 'text-muted hover:bg-surface-muted hover:text-foreground',
