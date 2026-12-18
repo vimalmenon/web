@@ -1,3 +1,4 @@
+import { unwrapListResponse, type ListResponse } from './api';
 import { API_BASE, apiHeaders } from './helios';
 
 export { API_BASE } from './helios';
@@ -141,8 +142,7 @@ export async function listGuidelines(): Promise<Guideline[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load guidelines: ${resp.status}`);
-  const data = (await resp.json()) as { items: Guideline[] };
-  return data.items;
+  return unwrapListResponse<Guideline>(await resp.json());
 }
 
 export async function upsertGuideline(input: {
@@ -195,8 +195,7 @@ export async function listProposals(): Promise<Proposal[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load proposals: ${resp.status}`);
-  const data = (await resp.json()) as { items: Proposal[] };
-  return data.items;
+  return unwrapListResponse<Proposal>(await resp.json());
 }
 
 export async function approveProposal(id: string): Promise<Proposal> {
@@ -260,8 +259,7 @@ export async function listQuestions(): Promise<OracleQuestion[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load Oracle questions: ${resp.status}`);
-  const data = (await resp.json()) as { items: OracleQuestion[] };
-  return data.items;
+  return unwrapListResponse<OracleQuestion>(await resp.json());
 }
 
 export async function askQuestion(question: string): Promise<OracleQuestion> {
@@ -573,8 +571,7 @@ export async function getScopeAuditEvents(limit = 50): Promise<ScopeAuditEvent[]
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load scope audit events: ${resp.status}`);
-  const data = (await resp.json()) as { items: ScopeAuditEvent[] };
-  return data.items;
+  return unwrapListResponse<ScopeAuditEvent>(await resp.json());
 }
 
 export type ScopeChangeStatus =
@@ -633,8 +630,7 @@ export async function listScopeChangeRequests(): Promise<ScopeChangeRequestRecor
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Scope change requests fetch failed: ${resp.status}`);
-  const data = (await resp.json()) as { items?: ScopeChangeRequestRecord[] };
-  return data.items ?? [];
+  return unwrapListResponse<ScopeChangeRequestRecord>(await resp.json());
 }
 
 export async function getScopeChangeRequest(id: string): Promise<ScopeChangeRequestRecord> {
@@ -652,8 +648,7 @@ export async function getScopeChangeDecisions(id: string): Promise<ScopeDecision
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Scope change decisions fetch failed: ${resp.status}`);
-  const data = (await resp.json()) as { items?: ScopeDecisionRecord[] };
-  return data.items ?? [];
+  return unwrapListResponse<ScopeDecisionRecord>(await resp.json());
 }
 
 export async function transitionScopeChangeRequest(
@@ -755,9 +750,14 @@ export interface ScopeAllocations {
   completeautomate: number;
 }
 
-export interface ScopeProfileListResponse {
-  items: ScopeProfile[];
+export interface ScopeProfileListResponse extends ListResponse<ScopeProfile> {
   active_profile: string;
+  allocations: ScopeAllocations;
+}
+
+export interface ScopeProfileState {
+  profiles: ScopeProfile[];
+  activeProfile: string;
   allocations: ScopeAllocations;
 }
 
@@ -830,18 +830,28 @@ export class ScopeActivationConfirmationError extends Error {
   }
 }
 
-export async function listProfiles(): Promise<ScopeProfileListResponse> {
+export async function getScopeProfileState(): Promise<ScopeProfileState> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles`, {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load scope profiles: ${resp.status}`);
-  return (await resp.json()) as ScopeProfileListResponse;
+  const data = (await resp.json()) as Partial<ScopeProfileListResponse>;
+  return {
+    profiles: unwrapListResponse<ScopeProfile>(data),
+    activeProfile: data.active_profile ?? '',
+    allocations: data.allocations ?? { admin: 0, vimalmenon: 0, completeautomate: 0 },
+  };
+}
+
+export async function listProfiles(): Promise<ScopeProfile[]> {
+  const state = await getScopeProfileState();
+  return state.profiles;
 }
 
 export async function getProfileTimeline(
   name: string,
   limit = 50
-): Promise<ScopeProfileTimelineResponse> {
+): Promise<ScopeProfileTimelineEvent[]> {
   const resp = await fetch(
     `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(name)}/timeline?limit=${limit}`,
     {
@@ -850,7 +860,7 @@ export async function getProfileTimeline(
     }
   );
   if (!resp.ok) throw new Error(`Failed to load profile history: ${resp.status}`);
-  return (await resp.json()) as ScopeProfileTimelineResponse;
+  return unwrapListResponse<ScopeProfileTimelineEvent>(await resp.json());
 }
 
 export async function getProfilesDrift(): Promise<ScopeProfileDriftResponse> {
@@ -998,8 +1008,7 @@ export async function listAllocationProposals(): Promise<AllocationProposal[]> {
   if (!resp.ok) {
     throw await parseScopeError(resp, `Failed to load allocation proposals: ${resp.status}`);
   }
-  const data = (await resp.json()) as AllocationProposalListResponse;
-  return data.items;
+  return unwrapListResponse<AllocationProposal>(await resp.json());
 }
 
 export async function applyAllocationProposal(id: string): Promise<AllocationProposal> {
@@ -1082,8 +1091,7 @@ export async function getOracleParameters(): Promise<OracleParameter[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load Oracle parameters: ${resp.status}`);
-  const data = (await resp.json()) as { items: OracleParameter[] };
-  return data.items;
+  return unwrapListResponse<OracleParameter>(await resp.json());
 }
 
 export async function updateOracleParameter(key: string, value: string): Promise<OracleParameter> {
@@ -1115,6 +1123,5 @@ export async function getOracleParameterVersions(key: string): Promise<OraclePar
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Failed to load Oracle parameter history: ${resp.status}`);
-  const data = (await resp.json()) as { items: OracleParameterVersion[] };
-  return data.items;
+  return unwrapListResponse<OracleParameterVersion>(await resp.json());
 }

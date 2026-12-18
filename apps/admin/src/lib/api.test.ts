@@ -1,4 +1,5 @@
-import { describe, expectTypeOf, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { unwrapListResponse } from './api';
 import type {
   BacklogListResponse,
   CaptureSourceStatusListResponse,
@@ -37,5 +38,30 @@ describe('admin list response types', () => {
     expectTypeOf<StoryFeatureStoriesListResponse['items']>().toEqualTypeOf<StoryFeatureStory[]>();
     expectTypeOf<QAQuestionListResponse['items']>().toEqualTypeOf<QAQuestion[]>();
     expectTypeOf<ContentItemListResponse['items']>().toEqualTypeOf<ContentItem[]>();
+  });
+});
+
+describe('unwrapListResponse', () => {
+  it('unwraps items from a list response', () => {
+    const items = [{ id: 'one' }];
+    expect(unwrapListResponse({ items })).toBe(items);
+  });
+
+  it('returns a bare array unchanged', () => {
+    const items = [{ id: 'one' }];
+    expect(unwrapListResponse(items)).toBe(items);
+  });
+
+  it.each([
+    { value: {} },
+    { value: { items: [] } },
+    { value: { items: undefined } },
+    { value: { items: null } },
+    { value: { items: 'not an array' } },
+    { value: undefined },
+    { value: null },
+    { value: 'not an object' },
+  ])('returns an empty array for $value', ({ value }) => {
+    expect(unwrapListResponse(value)).toEqual([]);
   });
 });

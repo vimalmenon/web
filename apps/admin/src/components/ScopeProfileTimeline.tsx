@@ -35,8 +35,7 @@ export default function ScopeProfileTimeline({
     setItems(null);
     setError(false);
     try {
-      const response = await getProfileTimeline(profile.name);
-      setItems(response.items);
+      setItems(await getProfileTimeline(profile.name));
     } catch {
       setError(true);
     }
