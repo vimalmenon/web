@@ -557,6 +557,12 @@ export interface Readiness {
   summary: ReadinessSummary;
 }
 
+export interface StoryStructureCompliance {
+  total: number;
+  missing_acceptance_criteria: number;
+  unparented: number;
+}
+
 /** Read backlog-health readiness (template completeness + epic linkage). */
 export async function getReadiness(): Promise<Readiness> {
   const resp = await fetch(`${SOPHIA_BASE}/po/readiness`, { headers: await apiHeaders() });
@@ -569,6 +575,19 @@ export async function getCoverageGaps(): Promise<CoverageGaps> {
   const resp = await fetch(`${SOPHIA_BASE}/po/coverage-gaps`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Coverage gaps failed: ${resp.status}`);
   return (await resp.json()) as CoverageGaps;
+}
+
+/** Read story-structure compliance counters (fail-soft: 'unknown' on non-200/network error). */
+export async function getStoryStructureCompliance(): Promise<StoryStructureCompliance | 'unknown'> {
+  try {
+    const resp = await fetch(`${SOPHIA_BASE}/po/story-structure/compliance`, {
+      headers: await apiHeaders(),
+    });
+    if (!resp.ok) return 'unknown';
+    return (await resp.json()) as StoryStructureCompliance;
+  } catch {
+    return 'unknown';
+  }
 }
 
 export interface BurndownPoint {

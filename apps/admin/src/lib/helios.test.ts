@@ -2,10 +2,58 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
-import { createStoryIntake, qaReview, SOPHIA_BASE, suggestNext, transitionStory } from './helios';
+import {
+  createStoryIntake,
+  getBacklog,
+  getStoryStructureCompliance,
+  qaReview,
+  SOPHIA_BASE,
+  suggestNext,
+  transitionStory,
+} from './helios';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('getStoryStructureCompliance', () => {
+  it('returns the compliance counters on success', async () => {
+    const response = { total: 10, missing_acceptance_criteria: 3, unparented: 1 };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getStoryStructureCompliance()).resolves.toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/story-structure/compliance`,
+      expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
+    );
+  });
+
+  it('returns unknown on an unsuccessful response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 502 })));
+
+    await expect(getStoryStructureCompliance()).resolves.toBe('unknown');
+  });
+
+  it('returns unknown when fetch rejects', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('net')));
+
+    await expect(getStoryStructureCompliance()).resolves.toBe('unknown');
+  });
+});
+
+describe('getBacklog', () => {
+  it('unwraps the items array', async () => {
+    const items = [{ identifier: 'COM-1' }];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items }), { status: 200 }))
+    );
+
+    await expect(getBacklog()).resolves.toEqual(items);
+  });
 });
 
 describe('suggestNext', () => {
