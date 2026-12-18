@@ -77,7 +77,7 @@ export function StorySpecs({
       {loading ? (
         <p className="text-sm text-muted">Loading specs…</p>
       ) : readOnly ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {values.acceptance_criteria && (
             <ReadOnlySpec label="Acceptance criteria" value={values.acceptance_criteria} />
           )}
@@ -99,7 +99,7 @@ export function StorySpecs({
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="block min-w-0 text-xs font-medium text-muted">
             Acceptance criteria
             <textarea

@@ -33,6 +33,38 @@ describe('StorySpecs', () => {
     expect(screen.getByText('Verify the story details.')).toBeTruthy();
   });
 
+  it('uses a mobile-first grid wrapper with responsive columns', () => {
+    const expectResponsiveGrid = (grid: Element | null) => {
+      expect(grid?.className.split(/\s+/)).toEqual(
+        expect.arrayContaining(['grid', 'grid-cols-1', 'gap-3', 'sm:grid-cols-2', 'lg:grid-cols-3'])
+      );
+      expect(grid?.className).not.toMatch(/(?:^|\s)grid-cols-[2-9](?:\s|$)/);
+      expect(grid?.classList.contains('md:grid-cols-2')).toBe(false);
+      expect(grid?.closest('section')?.outerHTML).not.toMatch(/\[[0-9]+px\]/);
+    };
+
+    const specs = values({
+      acceptance_criteria: 'Criteria',
+      test_notes: 'Notes',
+      blocked_by: ['COM-100'],
+    });
+    const { rerender } = render(<StorySpecs identifier="COM-123" readOnly values={specs} />);
+    const readOnlyGrid = screen.getByText('Acceptance criteria').closest('.grid');
+    expectResponsiveGrid(readOnlyGrid);
+
+    rerender(<StorySpecs identifier="COM-123" values={specs} />);
+    const editGrid = screen.getByLabelText('Acceptance criteria').closest('.grid');
+    expectResponsiveGrid(editGrid);
+    expect(
+      screen.getByLabelText('Blocked by').closest('label')?.classList.contains('md:col-span-2')
+    ).toBe(true);
+    expect(
+      screen
+        .getByRole('button', { name: 'Save specs' })
+        .parentElement?.classList.contains('md:col-span-2')
+    ).toBe(true);
+  });
+
   it('renders blocked stories in read-only mode', () => {
     render(
       <StorySpecs
