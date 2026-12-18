@@ -171,12 +171,6 @@ export interface SecretMetadata {
   version: number;
   created_at?: string | null;
   updated_at?: string | null;
-  path?: string;
-  type?: string;
-  comment?: string;
-  masked_value?: string;
-  value_length?: number;
-  used_by?: Array<{ namespace: string; secret: string }>;
 }
 
 export interface SecretsListResponse {
