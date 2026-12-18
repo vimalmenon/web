@@ -3,6 +3,7 @@ import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import CaptureStatusPanel from '../components/CaptureStatusPanel';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -227,6 +228,14 @@ export default function PoOverviewPage() {
       <PageHeader
         title="Overview"
         description="What's shipped per product area."
+        avatar={
+          <Avatar
+            src="/avatars/product-owner.jpg"
+            alt="Product Owner portrait"
+            initials="PO"
+            size="lg"
+          />
+        }
         actions={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <Button

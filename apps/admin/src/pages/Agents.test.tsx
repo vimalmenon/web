@@ -161,6 +161,9 @@ describe('Agents', () => {
     expect(screen.getByText('5 services')).toBeTruthy();
     expect(screen.getByText('Ask Sophia')).toBeTruthy();
     expect(screen.getByText('Quality Analyst')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Product Owner avatar' }).getAttribute('src')).toBe(
+      '/avatars/product-owner.jpg'
+    );
     expect(screen.queryByText('Tools')).toBeNull();
   });
 

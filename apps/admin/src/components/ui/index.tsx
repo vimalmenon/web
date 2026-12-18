@@ -1,5 +1,7 @@
 import { X } from 'lucide-react';
 
+export { Avatar } from './Avatar';
+export type { AvatarProps } from './Avatar';
 export { default as Breadcrumb } from './Breadcrumb';
 export { KpiStrip } from './KpiStrip';
 export type { KpiItem } from './KpiStrip';
@@ -119,17 +121,22 @@ export function Card({
 export function PageHeader({
   title,
   description,
+  avatar,
   actions,
 }: {
   title: string;
   description?: string;
+  avatar?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="break-words text-xl font-bold tracking-tight">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+      <div className="flex min-w-0 items-center gap-3">
+        {avatar}
+        <div className="min-w-0">
+          <h2 className="break-words text-xl font-bold tracking-tight">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+        </div>
       </div>
       {actions}
     </div>
