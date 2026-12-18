@@ -1,10 +1,18 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OraclePage from './OraclePage';
+import { createStory } from '../lib/helios';
 import {
   activateProfile,
+  answerQuestion,
+  approveProposal,
+  askQuestion,
   cloneProfile,
+  deleteGuideline,
+  digestOracle,
+  focusOracle,
+  getGapReport,
   getScopeQuota,
   getKnowledge,
   getOracleFocus,
@@ -15,6 +23,17 @@ import {
   listProposals,
   listQuestions,
   previewProfileActivation,
+  proposeImprovements,
+  queryOracle,
+  rejectProposal,
+  upsertGuideline,
+} from '../lib/oracle';
+import type {
+  Guideline,
+  OracleDecision,
+  OracleFocus,
+  OracleQuestion,
+  Proposal,
 } from '../lib/oracle';
 
 vi.mock('../lib/oracle', () => ({
@@ -125,22 +144,68 @@ const quotaDefault = {
   untagged_pct: 10,
 };
 
+const focusDefault: OracleFocus = {
+  focus: 'Test focus',
+  top_guidelines: [],
+  recent_decisions: [],
+  focused: [],
+  defocused: [],
+};
+
+const guideline: Guideline = {
+  id: 'pilot-guideline',
+  title: 'Start with a pilot',
+  content: 'Limit initial rollout to one team.',
+  category: 'Launch',
+  priority: 2,
+  tags: [],
+  created_at: '',
+  updated_at: '',
+};
+
+const decision: OracleDecision = {
+  id: 'pilot-decision',
+  question: 'Should we launch?',
+  decision: 'Run a pilot first',
+  rationale: 'A pilot limits rollout risk.',
+  clarifying_question: '',
+  guidelines_used: [guideline.id],
+  correct: null,
+  created_at: '',
+};
+
+function renderOracle(tab?: 'Ask' | 'Knowledge' | 'Decisions' | 'Scope') {
+  render(
+    <MemoryRouter>
+      <OraclePage />
+    </MemoryRouter>
+  );
+  if (tab) fireEvent.click(screen.getByRole('tab', { name: tab }));
+}
+
+function fillField(name: string, value: string, role = 'textbox') {
+  fireEvent.change(screen.getByRole(role, { name }), { target: { value } });
+}
+
+function clickButton(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+}
+
 afterEach(cleanup);
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   vi.mocked(listGuidelines).mockResolvedValue([]);
-  vi.mocked(getOracleFocus).mockResolvedValue({
-    focus: 'Test focus',
-    top_guidelines: [],
-    recent_decisions: [],
-    focused: [],
-    defocused: [],
-  });
+  vi.mocked(getOracleFocus).mockResolvedValue(focusDefault);
   vi.mocked(listProposals).mockResolvedValue([]);
   vi.mocked(listQuestions).mockResolvedValue([]);
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
   vi.mocked(listProfiles).mockResolvedValue(listProfilesDefault);
+  vi.mocked(activateProfile).mockResolvedValue({
+    active_profile: 'admin',
+    scope_version: 2,
+    profile: PROFILES[0],
+  });
   vi.mocked(getProfilesDrift).mockResolvedValue({
     profiles: [],
     total_classified_stories: 0,
@@ -275,7 +340,75 @@ describe('OraclePage scope profile switcher', () => {
     expect(screen.getByText('Untagged 10% (1 story)')).toBeTruthy();
   });
 
-  it('keeps the profile switcher when quota loading fails', async () => {
+  it('renders quota lines and flags for in-, under-, and over-tolerance profiles', async () => {
+    vi.mocked(getScopeQuota).mockResolvedValue({
+      ...quotaDefault,
+      profiles: [
+        {
+          name: 'admin',
+          target_pct: 20,
+          actual_pct: 30,
+          actual_count: 3,
+          delta_pct: 10,
+          on_target: true,
+        },
+        {
+          name: 'vimalmenon',
+          target_pct: 30,
+          actual_pct: 15,
+          actual_count: 1,
+          delta_pct: -15,
+          on_target: false,
+        },
+        {
+          name: 'completeautomate',
+          target_pct: 50,
+          actual_pct: 65,
+          actual_count: 6,
+          delta_pct: 15,
+          on_target: false,
+        },
+      ],
+      untagged_count: 0,
+      untagged_pct: 0,
+    });
+    renderOracle('Scope');
+
+    const quota = within(
+      await screen.findByRole('region', { name: 'Allocation quota (last 30 days)' })
+    );
+    for (const [detail, label, status] of [
+      ['Target 20% · Actual 30% · 3 stories', 'Admin', 'On target'],
+      ['Target 30% · Actual 15% · 1 story', 'Vimal Menon', 'Off target'],
+      ['Target 50% · Actual 65% · 6 stories', 'Complete Automate', 'Off target'],
+    ]) {
+      const row = quota.getByText(detail).closest('li');
+      if (!row) throw new Error(`Missing quota row for ${label}`);
+      expect(within(row).getByText(label)).toBeTruthy();
+      expect(within(row).getByText(status)).toBeTruthy();
+    }
+    expect(screen.getAllByText('On target')).toHaveLength(1);
+    expect(screen.getAllByText('Off target')).toHaveLength(2);
+
+    const indicator = await quota.findByText('Flag tolerance: ±10pt');
+    const icon = indicator.parentElement?.querySelector('svg');
+    expect(icon).toBeTruthy();
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows loading without quota flags while profiles are already visible', async () => {
+    vi.mocked(getScopeQuota).mockImplementation(() => new Promise(() => {}));
+    renderOracle('Scope');
+
+    expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
+    const quota = within(screen.getByRole('region', { name: 'Allocation quota' }));
+    expect(quota.getByRole('heading', { name: 'Allocation quota' })).toBeTruthy();
+    expect(quota.getByText('Loading')).toBeTruthy();
+    expect(quota.queryByText(/^(On|Off) target$/)).toBeNull();
+    expect(quota.queryByText(/Flag tolerance/)).toBeNull();
+  });
+
+  it('shows the unavailable quota state without hiding the profile switcher', async () => {
     vi.mocked(getScopeQuota).mockRejectedValue(new Error('quota unavailable'));
 
     render(
@@ -286,7 +419,11 @@ describe('OraclePage scope profile switcher', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
-    expect(screen.getByText('Actual allocation share is unavailable right now.')).toBeTruthy();
+    expect(
+      await screen.findByText('Actual allocation share is unavailable right now.')
+    ).toBeTruthy();
+    const quota = within(screen.getByRole('region', { name: 'Allocation quota' }));
+    expect(quota.queryByText(/Flag tolerance/)).toBeNull();
   });
 
   it('requires confirmation before activating a different profile', async () => {
@@ -359,7 +496,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('activates admin immediately without loading a preview', async () => {
-    vi.mocked(listProfiles).mockResolvedValue({
+    vi.mocked(listProfiles).mockResolvedValueOnce({
       ...listProfilesDefault,
       active_profile: 'completeautomate',
     });
@@ -374,7 +511,12 @@ describe('OraclePage scope profile switcher', () => {
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Admin/ }));
 
-    await waitFor(() => expect(activateProfile).toHaveBeenCalledWith('admin'));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe(
+        'true'
+      )
+    );
+    expect(activateProfile).toHaveBeenCalledWith('admin');
     expect(previewProfileActivation).not.toHaveBeenCalled();
   });
 
@@ -633,5 +775,340 @@ describe('OraclePage scope profile switcher', () => {
     expect(screen.getAllByText(/by vimal/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Never used/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Stale').length).toBeGreaterThan(0);
+  });
+});
+
+describe('OraclePage overview', () => {
+  it('shows top guidelines, recent decisions, and an empty focus target list', async () => {
+    vi.mocked(getOracleFocus).mockResolvedValue({
+      ...focusDefault,
+      top_guidelines: [guideline],
+      recent_decisions: [decision],
+    });
+    renderOracle();
+
+    expect(await screen.findByText('Test focus')).toBeTruthy();
+    expect(screen.getByText('[Launch] Start with a pilot')).toBeTruthy();
+    expect(screen.getByText('Q: Should we launch? — Decision: Run a pilot first')).toBeTruthy();
+    expect(screen.getByText('No focus targets yet.')).toBeTruthy();
+  });
+
+  it('focuses a target and defocuses it after clarification', async () => {
+    vi.mocked(focusOracle)
+      .mockResolvedValueOnce({
+        action: 'focus',
+        target: 'Pilot',
+        clarifying_question: '',
+        focused: ['Pilot'],
+        defocused: ['Full rollout'],
+      })
+      .mockResolvedValueOnce({
+        action: 'clarify',
+        target: '',
+        clarifying_question: 'Which launch?',
+        focused: ['Pilot'],
+        defocused: ['Full rollout'],
+      })
+      .mockResolvedValueOnce({
+        action: 'defocus',
+        target: 'Pilot',
+        clarifying_question: '',
+        focused: [],
+        defocused: ['Pilot', 'Full rollout'],
+      });
+    renderOracle();
+
+    fillField('Focus instruction', 'focus on the pilot');
+    clickButton('Set focus');
+    expect(await screen.findByText('Focused on Pilot')).toBeTruthy();
+    expect(focusOracle).toHaveBeenNthCalledWith(1, 'focus on the pilot');
+    expect(screen.getByText('Pilot')).toBeTruthy();
+    expect(screen.getByText('Full rollout')).toBeTruthy();
+
+    fillField('Focus instruction', 'defocus the launch');
+    clickButton('Set focus');
+    expect(await screen.findByText(/Which launch\?/)).toBeTruthy();
+    fillField('Focus clarification', 'The pilot');
+    clickButton('Answer');
+
+    expect(await screen.findByText('Defocused Pilot')).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Focus clarification' })).toBeNull();
+    expect(focusOracle).toHaveBeenNthCalledWith(
+      3,
+      'defocus the launch\n\nClarification: The pilot'
+    );
+    expect(getOracleFocus).toHaveBeenCalledTimes(3);
+  });
+
+  it('shows an error when updating focus fails', async () => {
+    vi.mocked(focusOracle).mockRejectedValueOnce(new Error('focus unavailable'));
+    renderOracle();
+
+    expect(await screen.findByText('No focus details yet.')).toBeTruthy();
+    fillField('Focus instruction', 'focus on the pilot');
+    clickButton('Set focus');
+
+    expect(await screen.findByText('Could not update the Oracle focus.')).toBeTruthy();
+    expect(screen.queryByText('Focused on Pilot')).toBeNull();
+  });
+});
+
+describe('OraclePage ask', () => {
+  it('disables empty questions and renders the decision, rationale, and guidelines used', async () => {
+    vi.mocked(queryOracle).mockResolvedValueOnce(decision);
+    renderOracle('Ask');
+
+    fillField('Oracle question', '   ');
+    expect(screen.getByRole('button', { name: 'Ask Oracle' }).hasAttribute('disabled')).toBe(true);
+    expect(queryOracle).not.toHaveBeenCalled();
+
+    fillField('Oracle question', ' Should we launch? ');
+    clickButton('Ask Oracle');
+    expect(await screen.findByText(decision.decision)).toBeTruthy();
+    expect(screen.getByText(decision.rationale)).toBeTruthy();
+    expect(screen.getByText(guideline.id)).toBeTruthy();
+    expect(queryOracle).toHaveBeenCalledWith(decision.question);
+  });
+
+  it('submits a clarification with the original question', async () => {
+    vi.mocked(queryOracle)
+      .mockResolvedValueOnce({
+        ...decision,
+        clarifying_question: 'Who is the audience?',
+        guidelines_used: [],
+      })
+      .mockResolvedValueOnce(decision);
+    renderOracle('Ask');
+
+    fillField('Oracle question', decision.question);
+    clickButton('Ask Oracle');
+    expect(await screen.findByText(/Who is the audience\?/)).toBeTruthy();
+    fillField('Clarification', 'One internal team');
+    clickButton('Answer');
+
+    expect(await screen.findByText(decision.decision)).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Clarification' })).toBeNull();
+    expect(queryOracle).toHaveBeenNthCalledWith(
+      2,
+      'Should we launch?\n\nClarification: One internal team'
+    );
+  });
+
+  it('shows an error when the Oracle query fails', async () => {
+    vi.mocked(queryOracle).mockRejectedValueOnce(new Error('query unavailable'));
+    renderOracle('Ask');
+
+    fillField('Oracle question', decision.question);
+    clickButton('Ask Oracle');
+
+    expect(await screen.findByText('Could not query the Oracle.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ask Oracle' }).hasAttribute('disabled')).toBe(false);
+  });
+});
+
+describe('OraclePage knowledge', () => {
+  it('asks the product owner a question and moves it from pending to answered', async () => {
+    const question: OracleQuestion = {
+      id: 'pilot-question',
+      question: 'Who owns the pilot?',
+      answer: '',
+      status: 'pending',
+      created_at: '',
+      answered_at: null,
+    };
+    const answered = { ...question, answer: 'The launch team', status: 'answered' };
+    vi.mocked(listQuestions)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([question])
+      .mockResolvedValueOnce([answered]);
+    vi.mocked(askQuestion).mockResolvedValueOnce(question);
+    vi.mocked(answerQuestion).mockResolvedValueOnce(answered);
+    vi.mocked(getKnowledge).mockResolvedValue({
+      content: 'Pilot planning notes',
+      updated_at: null,
+    });
+    renderOracle('Knowledge');
+
+    await screen.findByText('Pilot planning notes');
+    fillField('Ask the product owner', question.question);
+    clickButton('Ask');
+    expect(await screen.findByText(question.question)).toBeTruthy();
+    expect(screen.getByText('Pending questions')).toBeTruthy();
+    expect(askQuestion).toHaveBeenCalledWith(question.question);
+
+    fillField(`Answer: ${question.question}`, answered.answer);
+    clickButton('Answer');
+    expect(await screen.findByText('Q: Who owns the pilot? — A: The launch team')).toBeTruthy();
+    expect(screen.getByText('Answered')).toBeTruthy();
+    expect(screen.queryByText('Pending questions')).toBeNull();
+    expect(answerQuestion).toHaveBeenCalledWith(question.id, answered.answer);
+  });
+
+  it('refreshes knowledge after a digest and shows an empty note when nothing changed', async () => {
+    vi.mocked(getKnowledge).mockResolvedValueOnce({
+      content: 'Initial knowledge',
+      updated_at: null,
+    });
+    vi.mocked(getKnowledge).mockResolvedValue({
+      content: 'The launch team owns the pilot.',
+      updated_at: '2026-12-18',
+    });
+    vi.mocked(digestOracle)
+      .mockResolvedValueOnce({
+        updated: true,
+        summary: 'Updated pilot ownership',
+        last_digest_at: null,
+      })
+      .mockResolvedValueOnce({ updated: false, summary: 'No new knowledge', last_digest_at: null });
+    renderOracle('Knowledge');
+
+    expect(await screen.findByText('Initial knowledge')).toBeTruthy();
+    clickButton('Digest knowledge');
+    expect(await screen.findByText('Updated pilot ownership')).toBeTruthy();
+    expect(await screen.findByText('The launch team owns the pilot.')).toBeTruthy();
+
+    clickButton('Digest knowledge');
+    expect(await screen.findByText('No new knowledge')).toBeTruthy();
+    expect(screen.queryByText('Updated pilot ownership')).toBeNull();
+  });
+
+  it('adds and deletes guidelines, preserving the form or list when the request fails', async () => {
+    vi.mocked(upsertGuideline)
+      .mockRejectedValueOnce(new Error('save failed'))
+      .mockResolvedValueOnce(guideline);
+    vi.mocked(deleteGuideline)
+      .mockRejectedValueOnce(new Error('delete failed'))
+      .mockResolvedValueOnce(undefined);
+    vi.mocked(listGuidelines)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([guideline])
+      .mockResolvedValueOnce([]);
+    renderOracle('Knowledge');
+
+    fillField('Guideline title', guideline.title);
+    fillField('Guideline content', guideline.content);
+    fillField('Guideline category', guideline.category);
+    fillField('Guideline priority', '2', 'spinbutton');
+    clickButton('Add guideline');
+    expect(await screen.findByText('Could not save the guideline.')).toBeTruthy();
+    expect(screen.getByText('No guidelines yet.')).toBeTruthy();
+
+    clickButton('Add guideline');
+    expect(await screen.findByText(guideline.title)).toBeTruthy();
+    expect(screen.getByText('Launch · Priority 2')).toBeTruthy();
+    expect(upsertGuideline).toHaveBeenLastCalledWith({
+      title: guideline.title,
+      content: guideline.content,
+      category: guideline.category,
+      priority: 2,
+    });
+
+    clickButton(`Delete ${guideline.title}`);
+    expect(await screen.findByText('Could not delete the guideline.')).toBeTruthy();
+    expect(screen.getByText(guideline.title)).toBeTruthy();
+    clickButton(`Delete ${guideline.title}`);
+    expect(await screen.findByText('No guidelines yet.')).toBeTruthy();
+    expect(screen.queryByText(guideline.title)).toBeNull();
+    expect(deleteGuideline).toHaveBeenLastCalledWith(guideline.id);
+  });
+});
+
+describe('OraclePage decisions', () => {
+  const proposal: Proposal = {
+    id: 'pilot-proposal',
+    type: 'guideline',
+    title: 'Add a pilot checklist',
+    content: 'Record ownership and rollback steps.',
+    category: 'Launch',
+    priority: 2,
+    status: 'pending',
+    created_at: '',
+  };
+
+  it('suggests improvements and moves approved and rejected proposals into the processed list', async () => {
+    const other = { ...proposal, id: 'rollout-proposal', title: 'Skip pilot review' };
+    const approved = { ...proposal, status: 'approved' };
+    const rejected = { ...other, status: 'rejected' };
+    vi.mocked(proposeImprovements)
+      .mockRejectedValueOnce(new Error('proposals unavailable'))
+      .mockResolvedValueOnce([proposal, other]);
+    vi.mocked(listProposals)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([proposal, other])
+      .mockResolvedValueOnce([approved, other])
+      .mockResolvedValueOnce([approved, rejected]);
+    vi.mocked(approveProposal).mockResolvedValueOnce(approved);
+    vi.mocked(rejectProposal).mockResolvedValueOnce(rejected);
+    renderOracle('Decisions');
+
+    clickButton('Propose improvements');
+    expect(await screen.findByText('Could not propose improvements.')).toBeTruthy();
+    expect(screen.getByText('No proposals yet.')).toBeTruthy();
+    clickButton('Propose improvements');
+    expect(await screen.findByText('2 proposals suggested')).toBeTruthy();
+
+    const firstProposal = screen.getByText(proposal.title).parentElement;
+    if (!firstProposal) throw new Error('Missing pending proposal');
+    fireEvent.click(within(firstProposal).getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('Add a pilot checklist · approved')).toBeTruthy();
+    expect(approveProposal).toHaveBeenCalledWith(proposal.id);
+
+    clickButton('Reject');
+    expect(await screen.findByText('Skip pilot review · rejected')).toBeTruthy();
+    expect(rejectProposal).toHaveBeenCalledWith(other.id);
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull();
+  });
+
+  it('generates gap reports, shows severity, and reports share success and failure', async () => {
+    const gaps = [
+      {
+        title: 'No rollback plan',
+        description: 'Define the rollback steps.',
+        severity: 'High',
+        priority: 5,
+      },
+      {
+        title: 'No launch owner',
+        description: 'Assign a launch owner.',
+        severity: 'Medium',
+        priority: 2,
+      },
+      { title: 'No FAQ', description: 'Document common questions.', severity: 'Low', priority: 1 },
+    ];
+    vi.mocked(getGapReport)
+      .mockRejectedValueOnce(new Error('report unavailable'))
+      .mockResolvedValueOnce({ gaps, baseline: [] })
+      .mockResolvedValueOnce({ gaps: [], baseline: [] });
+    vi.mocked(createStory)
+      .mockResolvedValueOnce({ identifier: 'COM-1', url: null })
+      .mockRejectedValueOnce(new Error('share unavailable'));
+    renderOracle('Decisions');
+
+    clickButton('Generate report');
+    expect(await screen.findByText('Could not generate the gap report.')).toBeTruthy();
+    clickButton('Generate report');
+    expect(await screen.findByText(gaps[0].title)).toBeTruthy();
+    expect(screen.getByText('High').classList.contains('text-danger')).toBe(true);
+    expect(screen.getByText('Medium').classList.contains('text-warning')).toBe(true);
+    expect(screen.getByText('Low').classList.contains('text-muted')).toBe(true);
+
+    const rollbackCard = screen.getByText(gaps[0].title).closest('div.rounded-lg');
+    const launchCard = screen.getByText(gaps[1].title).closest('div.rounded-lg');
+    if (!(rollbackCard instanceof HTMLElement) || !(launchCard instanceof HTMLElement)) {
+      throw new Error('Missing gap cards');
+    }
+    fireEvent.click(within(rollbackCard).getByRole('button', { name: 'Share to PM' }));
+    expect(await within(rollbackCard).findByRole('button', { name: 'Shared ✓' })).toBeTruthy();
+    expect(createStory).toHaveBeenNthCalledWith(1, gaps[0].title, gaps[0].description, 4);
+
+    fireEvent.click(within(launchCard).getByRole('button', { name: 'Share to PM' }));
+    expect(await screen.findByText('Could not share the gap to PM.')).toBeTruthy();
+    expect(within(launchCard).getByRole('button', { name: 'Share to PM' })).toBeTruthy();
+    expect(createStory).toHaveBeenNthCalledWith(2, gaps[1].title, gaps[1].description, 2);
+
+    clickButton('Generate report');
+    expect(await screen.findByText('No gaps identified')).toBeTruthy();
+    expect(screen.queryByText(gaps[0].title)).toBeNull();
   });
 });
