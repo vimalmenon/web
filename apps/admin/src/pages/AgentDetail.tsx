@@ -1,0 +1,86 @@
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { Avatar, Badge, Card, EmptyNote, PageHeader } from '../components/ui';
+import { AGENTS } from '../lib/agents';
+
+export default function AgentDetail() {
+  const { id } = useParams();
+  const agent = AGENTS.find((agent) => agent.id === id);
+  const reportsTo = agent?.reportsTo;
+  const managerName = AGENTS.find((agent) => agent.id === reportsTo)?.name ?? reportsTo;
+
+  return (
+    <div className="min-w-0">
+      <Link
+        to="/agents?tab=org-chart"
+        className="mb-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+      >
+        <ArrowLeft aria-hidden className="h-4 w-4 shrink-0" />
+        <span className="break-words">Org chart</span>
+      </Link>
+
+      {!agent ? (
+        <EmptyNote>
+          <span className="break-words">Agent not found.</span>
+        </EmptyNote>
+      ) : (
+        <>
+          <PageHeader
+            title={agent.name}
+            avatar={
+              <Avatar
+                key={agent.id}
+                src={agent.avatar}
+                initials={agent.initials}
+                alt={`${agent.name} avatar`}
+              />
+            }
+          />
+          <p className="break-words text-sm text-muted">{agent.role}</p>
+          <p className="mb-4 mt-1 break-words text-sm text-muted">
+            {managerName == null ? 'Reports to no one' : `Reports to: ${managerName}`}
+          </p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { title: 'Responsibilities', items: agent.responsibilities },
+              { title: 'Capabilities', items: agent.capabilities },
+            ].map(({ title, items }) => (
+              <Card key={title} className="min-w-0">
+                <h2 className="break-words font-semibold">{title}</h2>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                  {items.map((item) => (
+                    <li key={item} className="break-words">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
+
+            <Card className="min-w-0 sm:col-span-2">
+              <h2 className="break-words font-semibold">Mapped services</h2>
+              <ul className="mt-2 space-y-3">
+                {agent.services.map((service) => (
+                  <li key={service.name}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="min-w-0 break-words text-sm font-medium">
+                        {service.name}
+                      </span>
+                      {service.greekName && (
+                        <Badge wrap className="break-words">
+                          {service.greekName}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="break-words text-sm text-muted">{service.function}</p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -17,6 +17,7 @@ export default defineConfig({
       include: [
         'src/components/ui/StoryRow.tsx',
         'src/lib/hubKnowledge.ts',
+        'src/pages/AgentDetail.tsx',
         'src/pages/StoryDetailPage.tsx',
       ],
       thresholds: {
