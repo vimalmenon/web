@@ -135,3 +135,34 @@ export async function submitAnswer(
     state: typeof refreshed.state === 'string' ? refreshed.state : 'Todo',
   };
 }
+export interface BackupHistoryItem {
+  id?: string;
+  name: string;
+  schedule?: string | null;
+  status?: string;
+  healthy?: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
+  [key: string]: unknown;
+}
+
+export interface BackupHistoryListResponse {
+  items: BackupHistoryItem[];
+  total?: number;
+}
+
+/** Fetch backup history and unwrap the FastAPI `{ items: [...] }` list response. */
+export async function listBackupHistory(
+  fetchImpl: typeof fetch = fetch
+): Promise<BackupHistoryItem[]> {
+  const resp = await fetchImpl(`${API_BASE}/api/v1/backups`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to load backup history: ${resp.status}`);
+  }
+  return unwrapListResponse<BackupHistoryItem>(await resp.json());
+}
+
+/** Alias for {@link listBackupHistory}. */
+export const fetchBackupHistory = listBackupHistory;
