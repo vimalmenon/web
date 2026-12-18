@@ -4,6 +4,7 @@ import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton, Tabs } from '../components/ui';
 import { AGENTS, buildTree, type Agent } from '../lib/agents';
+import { unwrapListResponse } from '../lib/api';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 import BlogWriterPage from './BlogWriterPage';
 import ScriptWriterPage from './ScriptWriterPage';
@@ -22,9 +23,11 @@ function parseTab(value: string | null): TabValue {
 export default function Agents({
   loadState = 'ready',
   registryAgents = AGENTS,
+  registryResponse,
 }: {
   loadState?: 'loading' | 'error' | 'ready';
   registryAgents?: readonly Agent[];
+  registryResponse?: unknown;
 } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -34,15 +37,17 @@ export default function Agents({
     setTab(parseTab(searchParams.get('tab')));
   }, [searchParams]);
 
-  const agents = registryAgents
+  const resolvedAgents =
+    registryResponse !== undefined ? unwrapListResponse<Agent>(registryResponse) : registryAgents;
+  const agents = resolvedAgents
     .map((agent) => ({ ...agent, to: AGENT_ROUTES[agent.id] }))
     .filter((agent) => agent.to);
-  const tree = useMemo(() => buildTree(registryAgents), [registryAgents]);
+  const tree = useMemo(() => buildTree(resolvedAgents), [resolvedAgents]);
   const serviceCount = useMemo(
     () =>
-      new Set(registryAgents.flatMap((agent) => agent.services.map((service) => service.name)))
+      new Set(resolvedAgents.flatMap((agent) => agent.services.map((service) => service.name)))
         .size,
-    [registryAgents]
+    [resolvedAgents]
   );
   const changeTab = (nextTab: TabValue) => {
     setTab(nextTab);
@@ -83,7 +88,7 @@ export default function Agents({
               <Users aria-hidden className="h-5 w-5 text-primary" />
               <Badge tone="primary">{agents.length} agents</Badge>
             </div>
-            {registryAgents.length === 0 ? (
+            {resolvedAgents.length === 0 ? (
               <EmptyNote>No agents available yet.</EmptyNote>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -141,7 +146,7 @@ export default function Agents({
         ) : (
           <>
             <Card className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
-              <Badge tone="primary">{registryAgents.length} agents</Badge>
+              <Badge tone="primary">{resolvedAgents.length} agents</Badge>
               <span aria-hidden>·</span>
               <Badge>{serviceCount} services</Badge>
             </Card>

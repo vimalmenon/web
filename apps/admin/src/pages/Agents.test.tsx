@@ -477,4 +477,38 @@ describe('Agents', () => {
     fireEvent.click(buttons[0]);
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
   });
+
+  it('unwraps registry response items for populated org chart', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents registryResponse={{ items: AGENTS }} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Ask Sophia')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /Show details for/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByText('No agents registered yet.')).toBeNull();
+  });
+
+  it('renders empty state for empty items array', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents registryResponse={{ items: [] }} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status').textContent).toContain('No agents registered yet.');
+    expect(screen.queryByText('Ask Sophia')).toBeNull();
+  });
+
+  it('does not read raw wrapper without items', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents registryResponse={{ agents: AGENTS }} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('No agents registered yet.')).toBeTruthy();
+    expect(screen.queryByText('Ask Sophia')).toBeNull();
+  });
 });
