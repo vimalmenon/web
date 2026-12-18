@@ -41,6 +41,19 @@ const emptyBurndown = {
   completed: 0,
 };
 
+const sprintBurndown = {
+  empty: false,
+  remaining: 2,
+  total: 5,
+  completed: 3,
+  points: [
+    { date: '2026-12-01', remaining: 5, ideal: 5, created: 2, finished: 1 },
+    { date: '2026-12-02', remaining: 3, ideal: 3, created: 1, finished: 2 },
+  ],
+  start: '2026-12-01',
+  end: '2026-12-02',
+};
+
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -375,18 +388,7 @@ describe('ReadinessPage', () => {
 
   it('renders the burn-down chart when sprint data exists', async () => {
     vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
-    vi.mocked(getBurndown).mockResolvedValue({
-      empty: false,
-      remaining: 2,
-      total: 5,
-      completed: 3,
-      points: [
-        { date: '2026-12-01', remaining: 5, ideal: 5, created: 2, finished: 1 },
-        { date: '2026-12-02', remaining: 3, ideal: 3, created: 1, finished: 2 },
-      ],
-      start: '2026-12-01',
-      end: '2026-12-02',
-    });
+    vi.mocked(getBurndown).mockResolvedValue(sprintBurndown);
     renderPage();
 
     expect(await screen.findByRole('img', { name: 'Sprint burn-down chart' })).toBeTruthy();
@@ -394,6 +396,60 @@ describe('ReadinessPage', () => {
     expect(screen.getAllByText('Ideal').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Created').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Finished').length).toBeGreaterThan(0);
+  });
+
+  it('renders the ETA line in the exact format when projected ETA is present', async () => {
+    vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
+    vi.mocked(getBurndown).mockResolvedValue({
+      ...sprintBurndown,
+      projected_days_to_finish: 4,
+      projected_finish_date: '2026-12-22',
+      rate_basis: 'last_7_days',
+    });
+    renderPage();
+
+    const eta = await screen.findByText(
+      '~4 days to clear backlog, est. 2026-12-22, based on last 7 days'
+    );
+    expect(eta.classList.contains('break-words')).toBe(true);
+    expect(eta.classList.contains('w-full')).toBe(true);
+    expect(eta.className).not.toMatch(/w-\[[\d.]+px\]/);
+    const chart = screen.getByRole('img', { name: 'Sprint burn-down chart' });
+    expect(chart.querySelectorAll('polyline, path, line')).toHaveLength(4);
+  });
+
+  it('renders an EmptyNote empty-state when ETA is null', async () => {
+    vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
+    vi.mocked(getBurndown).mockResolvedValue({
+      ...sprintBurndown,
+      projected_days_to_finish: null,
+      projected_finish_date: null,
+      rate_basis: 'last_7_days',
+    });
+    renderPage();
+
+    expect(
+      await screen.findByText('No ETA yet — not enough completed stories to project a finish date.')
+    ).toBeTruthy();
+    expect(screen.queryByText(/~\d+ days to clear backlog/)).toBeNull();
+  });
+
+  it.each([
+    ['full_window', 'full window'],
+    [undefined, 'last 7 days'],
+  ])('renders the ETA basis for rate_basis %s', async (rateBasis, basis) => {
+    vi.mocked(getReadiness).mockResolvedValue(emptyReadiness);
+    vi.mocked(getBurndown).mockResolvedValue({
+      ...sprintBurndown,
+      projected_days_to_finish: 4,
+      projected_finish_date: '2026-12-22',
+      rate_basis: rateBasis,
+    });
+    renderPage();
+
+    expect(
+      await screen.findByText(`~4 days to clear backlog, est. 2026-12-22, based on ${basis}`)
+    ).toBeTruthy();
   });
 
   it('submits an in-progress story for review', async () => {

@@ -608,6 +608,9 @@ export interface Burndown {
   completed: number;
   points: BurndownPoint[];
   empty: boolean;
+  projected_days_to_finish?: number | null;
+  projected_finish_date?: string | null;
+  rate_basis?: string | null;
 }
 
 /** Read the sprint burn-down (remaining vs ideal per day) from /po/burndown. */
