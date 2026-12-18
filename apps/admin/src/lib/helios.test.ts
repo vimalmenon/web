@@ -5,6 +5,7 @@ vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 import {
   createStoryIntake,
   getBacklog,
+  getBurndown,
   getStoryStructureCompliance,
   qaReview,
   SOPHIA_BASE,
@@ -216,6 +217,56 @@ describe('transitionStory', () => {
 
     await expect(transitionStory('COM-1', 'In Progress')).rejects.toThrow(
       'Story transition failed: 409'
+    );
+  });
+});
+
+describe('getBurndown', () => {
+  it('preserves optional ETA fields and accepts payloads without them', async () => {
+    const withEta = {
+      start: '2026-12-10',
+      end: '2026-12-18',
+      total: 5,
+      remaining: 2,
+      completed: 3,
+      points: [],
+      empty: false,
+      projected_days_to_finish: 4,
+      projected_finish_date: '2026-12-22',
+      rate_basis: 'last_7_days',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(withEta), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            start: null,
+            end: null,
+            total: 0,
+            remaining: 0,
+            completed: 0,
+            points: [],
+            empty: true,
+          }),
+          { status: 200 }
+        )
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getBurndown()).resolves.toEqual(withEta);
+    await expect(getBurndown()).resolves.toEqual({
+      start: null,
+      end: null,
+      total: 0,
+      remaining: 0,
+      completed: 0,
+      points: [],
+      empty: true,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/burndown`,
+      expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
     );
   });
 });
