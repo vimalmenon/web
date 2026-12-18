@@ -134,7 +134,7 @@ describe('compliance states', () => {
       4
     );
     expect(screen.queryByRole('list')).toBeNull();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy();
 
     rerender(<ComplianceResults loading={false} items={['Story COM-1', 'Story COM-2']} />);
 
