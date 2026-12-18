@@ -2,9 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiHeaders } from './helios';
 import {
   fetchLeadStageCounts,
+  fetchStageCounts,
   getLeadStageCounts,
   LeadsApiError,
   LeadsClientError,
+  moveLeadStage,
   patchLeadStage,
   updateLeadStage,
   updateLeadStageClient,
@@ -108,5 +110,45 @@ describe('patchLeadStage', () => {
     const result = patchLeadStage('lead-1', 'invalid');
     await expect(result).rejects.toBeInstanceOf(LeadsClientError);
     await expect(result).rejects.toMatchObject({ status: 422, message: 'invalid stage' });
+  });
+});
+
+describe('fetchStageCounts', () => {
+  it('GETs stage counts and unwraps items', async () => {
+    const items = [
+      { stage: 'discovery', count: 2 },
+      { stage: 'qualified', count: 1 },
+    ];
+    mockResponse({ items });
+
+    await expect(fetchStageCounts()).resolves.toEqual(items);
+    expect(fetch).toHaveBeenCalledWith('http://x/leads/stage-count', { headers: {} });
+  });
+
+  it('propagates a typed error from a failed request', async () => {
+    mockResponse({ detail: 'upstream down' }, 503);
+
+    await expect(fetchStageCounts()).rejects.toBeInstanceOf(LeadsClientError);
+  });
+});
+
+describe('moveLeadStage', () => {
+  it('PATCHes the stage as JSON and unwraps the lead from items', async () => {
+    vi.mocked(apiHeaders).mockImplementationOnce(async (extra) => ({ ...extra }));
+    const qualifiedLead = { id: 'lead-1', state: 'qualified' };
+    mockResponse({ items: [qualifiedLead] });
+
+    await expect(moveLeadStage('lead-1', 'qualified')).resolves.toEqual(qualifiedLead);
+    expect(fetch).toHaveBeenCalledWith('http://x/leads/lead-1', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stage: 'qualified' }),
+    });
+  });
+
+  it('propagates a typed error from a rejected patch', async () => {
+    mockResponse({ detail: { message: 'invalid stage' } }, 422);
+
+    await expect(moveLeadStage('lead-1', 'invalid')).rejects.toBeInstanceOf(LeadsClientError);
   });
 });

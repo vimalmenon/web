@@ -69,6 +69,10 @@ export async function getLeadStageCounts(): Promise<LeadStageCount[]> {
 
 export const fetchLeadStageCounts = getLeadStageCounts;
 
+export async function fetchStageCounts(): Promise<LeadStageCount[]> {
+  return getLeadStageCounts();
+}
+
 export async function patchLeadStage(leadId: string, stage: string): Promise<LeadRecord> {
   const response = await leadRequest(`/leads/${encodeURIComponent(leadId)}`, {
     method: 'PATCH',
@@ -89,3 +93,7 @@ export async function patchLeadStage(leadId: string, stage: string): Promise<Lea
 
 export const updateLeadStage = patchLeadStage;
 export const updateLeadStageClient = patchLeadStage;
+
+export async function moveLeadStage(id: string, stage: string): Promise<LeadRecord> {
+  return patchLeadStage(id, stage);
+}
