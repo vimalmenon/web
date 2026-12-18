@@ -1,0 +1,44 @@
+import { cleanup, render, within } from '@testing-library/react';
+// @ts-expect-error The admin app does not include Node typings; these are test-only imports.
+import { readFileSync } from 'node:fs';
+// @ts-expect-error Use Node's file URLs rather than jsdom's URL implementation.
+import { URL as NodeURL } from 'node:url';
+import { afterEach, expect, it } from 'vitest';
+import About from './About';
+
+afterEach(cleanup);
+
+it('renders one page heading and four labelled sections in order', () => {
+  const { container, getByRole } = render(<About />);
+
+  expect(container.querySelectorAll('h1')).toHaveLength(1);
+  expect(getByRole('heading', { level: 1, name: 'About' })).toBeDefined();
+
+  const sections = container.querySelectorAll('section');
+  expect(sections).toHaveLength(4);
+  expect(container.querySelectorAll('h2')).toHaveLength(4);
+
+  const headings = [
+    ['Career', 'about-career'],
+    ['AZ-104 study', 'about-az104'],
+    ['Homelab', 'about-homelab'],
+    ['Rust and trading', 'about-rust-trading'],
+  ];
+
+  sections.forEach((section, index) => {
+    const [name, id] = headings[index];
+    const heading = within(section).getByRole('heading', { level: 2, name });
+    expect(heading.id).toBe(id);
+    expect(section.getAttribute('aria-labelledby')).toBe(heading.id);
+  });
+});
+
+it('uses the shared UI barrel and declares four semantic sections', () => {
+  const source: string = readFileSync(new NodeURL('./About.tsx', import.meta.url), 'utf8');
+
+  expect(source).toMatch(
+    /import\s*{\s*Card\s*,\s*PageHeader\s*}\s*from\s*['"]\.\.\/components\/ui['"]/
+  );
+  expect(source.match(/<section\b/g)).toHaveLength(4);
+  expect(source).not.toMatch(/<(?:header|h1)\b/);
+});
