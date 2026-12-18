@@ -1,0 +1,5 @@
+# Generated or captured artifacts not hand-formatted by Prettier
+public/mockServiceWorker.js
+route-overlap-report.json
+docs/oxlint-baseline.json
+verify-tailwind.tmp.mjs
