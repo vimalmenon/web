@@ -305,7 +305,7 @@ describe('route overlap CLI and committed report', () => {
     expect(missing.stderr).toMatch(/^route-overlap-audit:/);
   });
 
-  it('anchors the committed report to the current 35 live routes', () => {
+  it('anchors the committed report to the current 36 live routes', () => {
     const reportPath = path.join(repoRoot, 'apps/admin/route-overlap-report.json');
     const committed = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
     const generated = JSON.parse(
@@ -317,7 +317,7 @@ describe('route overlap CLI and committed report', () => {
     expect(generated).toEqual(committed);
     expect(committed).toEqual(buildRouteOverlapReport());
     expect(committed.schemaVersion).toBe(1);
-    expect(committed.routesAnalyzed).toBe(35);
+    expect(committed.routesAnalyzed).toBe(36);
     for (const candidate of committed.overlapCandidates) {
       expect(candidate.routes[0].localeCompare(candidate.routes[1])).toBeLessThan(0);
       expect(candidate.reasons).toEqual(

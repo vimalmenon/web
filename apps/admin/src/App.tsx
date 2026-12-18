@@ -19,6 +19,7 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import SophiaQAPage from './pages/SophiaQAPage';
 import SystemArchitecturePage from './pages/SystemArchitecturePage';
+import AgentDetail from './pages/AgentDetail';
 import Agents from './pages/Agents';
 import FeaturesPage from './pages/FeaturesPage';
 import CreateStoryPage from './pages/CreateStoryPage';
@@ -93,6 +94,7 @@ function AuthenticatedApp() {
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/sophia-qa" element={<SophiaQAPage />} />
         <Route path="/agents" element={<Agents />} />
+        <Route path="/agents/:id" element={<AgentDetail />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
         <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
         <Route path="/product-owner/traceability" element={<TraceabilityPage />} />
