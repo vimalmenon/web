@@ -10,6 +10,7 @@
     "tsc": "tsc --noEmit",
     "typecheck": "tsc",
     "lint": "oxlint --max-warnings 5",
+    "lint:baseline": "oxlint --format json . > docs/oxlint-baseline.json",
     "lint:fix": "oxlint --fix",
     "preview": "vite preview",
     "test": "vitest run",
