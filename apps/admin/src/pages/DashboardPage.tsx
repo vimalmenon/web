@@ -30,6 +30,7 @@ import {
   Target,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { LeadStageCounts } from '../components/LeadStageCounts';
 import {
   Badge,
   Button,
@@ -829,6 +830,7 @@ export function DashboardPage() {
         <DailyDigestCard />
       </div>
       <ActiveWorkCard />
+      <LeadStageCounts />
       <NodeInfoBar />
 
       <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
