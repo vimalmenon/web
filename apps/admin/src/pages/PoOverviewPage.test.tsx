@@ -79,6 +79,32 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PoOverviewPage', () => {
+  it('reuses the shared PageHeader and feature Card', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    const heading = screen.getByRole('heading', { name: 'Overview', level: 2 });
+    expect(heading.tagName).toBe('H2');
+    const header = heading.closest('div.mb-4');
+    expect(header).not.toBeNull();
+    expect(header?.contains(screen.getByText("What's shipped per product area."))).toBe(true);
+    expect(header?.contains(screen.getByRole('img', { name: 'Product Owner portrait' }))).toBe(
+      true
+    );
+
+    const progress = await screen.findByText('1 of 2 complete');
+    const card = progress.closest('div.rounded-card');
+    expect(card).not.toBeNull();
+    for (const className of ['rounded-card', 'border', 'border-border', 'bg-surface']) {
+      expect(card?.classList.contains(className)).toBe(true);
+    }
+    expect(card?.contains(progress)).toBe(true);
+    expect(card?.querySelector('details > summary')?.contains(progress)).toBe(true);
+  });
+
   it('shows the Product Owner portrait in the Overview header', async () => {
     render(
       <MemoryRouter>
