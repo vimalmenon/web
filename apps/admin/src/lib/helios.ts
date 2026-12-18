@@ -173,6 +173,8 @@ export interface BacklogItem {
   created_by?: string | null;
   started_at?: string | null;
   completed_at?: string | null;
+  grooming_started_at?: string | null;
+  grooming_completed_at?: string | null;
   labels: string[];
   sort_order?: number | null;
   deletable?: boolean;
@@ -239,6 +241,8 @@ export interface InProgressItem {
   agent?: AgentType | null;
   created_at?: string | null;
   started_at?: string | null;
+  grooming_started_at?: string | null;
+  grooming_completed_at?: string | null;
 }
 
 export interface InProgressResponse {
