@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
+import { assertNoFixedWidths } from '../test-utils/responsiveClasses';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -254,5 +255,117 @@ describe('Agents', () => {
     );
 
     expect(screen.getByText('New YouTube script — start as an idea')).toBeTruthy();
+  });
+
+  it('renders the Knowledge Assistant role as visible text in both views', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const directoryRole = screen.getByText('Knowledge Assistant');
+    expect(directoryRole.tagName).toBe('P');
+    expect(directoryRole.textContent).toBe('Knowledge Assistant');
+    unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const treeRoles = screen.getAllByText('Knowledge Assistant');
+    expect(treeRoles).toHaveLength(1);
+    expect(treeRoles[0].textContent).toBe('Knowledge Assistant');
+    const sophiaNode = screen.getByText('Ask Sophia').closest('li');
+    expect(sophiaNode?.textContent).toContain('Knowledge Assistant');
+  });
+
+  it('renders Quality Analyst under Product Owner and keeps Q&A under Ask Sophia', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const oracleReports = screen.getByText('Oracle').closest('li')?.querySelector(':scope > ul');
+    expect(oracleReports?.textContent).toContain('Ask Sophia');
+    expect(oracleReports?.textContent).toContain('Product Owner');
+
+    const productOwnerReports = screen
+      .getByText('Product Owner')
+      .closest('li')
+      ?.querySelector(':scope > ul');
+    expect(productOwnerReports?.textContent).toContain('Quality Analyst');
+
+    const sophiaReports = screen
+      .getByText('Ask Sophia')
+      .closest('li')
+      ?.querySelector(':scope > ul');
+    expect(sophiaReports?.textContent).toContain('Q&A');
+    expect(sophiaReports?.textContent).not.toContain('Quality Analyst');
+  });
+
+  it('renders the org chart roster through the shared Avatar with photo and initials fallback', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('img', { name: 'Product Owner avatar' }).getAttribute('src')).toBe(
+      '/avatars/product-owner.jpg'
+    );
+    expect(screen.getByRole('img', { name: 'Oracle avatar' }).getAttribute('src')).toBe(
+      '/avatars/oracle.jpg'
+    );
+    expect(screen.queryByText('PO')).toBeNull();
+    expect(screen.queryByText('OR')).toBeNull();
+
+    for (const initials of ['AS', 'QA', 'CA', 'UX', 'BW', 'YT', 'MK']) {
+      expect(screen.getByText(initials)).toBeTruthy();
+    }
+    expect(screen.getAllByText('Q&A').length).toBeGreaterThan(0);
+    expect(screen.getByText('AS').closest('span[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('renders the directory grid mobile-first with no fixed widths or horizontal scroll', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const grid = container.querySelector('.grid') as HTMLElement | null;
+    expect(grid).not.toBeNull();
+    expect(grid?.classList.contains('sm:grid-cols-2')).toBe(true);
+    expect(grid?.classList.contains('lg:grid-cols-3')).toBe(true);
+    expect(Array.from(grid?.classList ?? []).some((cls) => /^grid-cols-[2-9]$/.test(cls))).toBe(
+      false
+    );
+    assertNoFixedWidths(container);
+  });
+
+  it('wraps the org chart tree at 375px with full-width cards, break-words and no fixed widths', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    assertNoFixedWidths(container);
+
+    const productOwnerCard = screen
+      .getByText('Product Owner')
+      .closest('li')
+      ?.querySelector('section');
+    expect(productOwnerCard?.className).toContain('max-w-full');
+
+    expect(screen.getByText('Ask Sophia').className).toContain('break-words');
+    expect(screen.getByText('Knowledge Assistant').className).toContain('break-words');
+    expect(
+      screen.getByText('Ask Sophia').closest('li')?.querySelector('.flex-wrap')
+    ).not.toBeNull();
   });
 });
