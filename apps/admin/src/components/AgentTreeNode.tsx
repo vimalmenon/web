@@ -23,7 +23,7 @@ export default function AgentTreeNode({
             aria-expanded={isExpanded}
             aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${agent.name}`}
             onClick={() => onToggle(agent.id)}
-            className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted sm:min-h-0"
+            className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-0"
           >
             {isExpanded ? (
               <ChevronDown aria-hidden className="h-4 w-4" />
