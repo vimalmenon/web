@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
-import { Badge, Card, EmptyNote, PageHeader, Tabs } from '../components/ui';
-import { AGENTS, buildTree } from '../lib/agents';
+import { Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton, Tabs } from '../components/ui';
+import { AGENTS, buildTree, type Agent } from '../lib/agents';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 import BlogWriterPage from './BlogWriterPage';
 import ScriptWriterPage from './ScriptWriterPage';
@@ -19,7 +19,13 @@ function parseTab(value: string | null): TabValue {
     : 'directory';
 }
 
-export default function Agents() {
+export default function Agents({
+  loadState = 'ready',
+  registryAgents = AGENTS,
+}: {
+  loadState?: 'loading' | 'error' | 'ready';
+  registryAgents?: readonly Agent[];
+} = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [tab, setTab] = useState<TabValue>(() => parseTab(searchParams.get('tab')));
@@ -28,13 +34,15 @@ export default function Agents() {
     setTab(parseTab(searchParams.get('tab')));
   }, [searchParams]);
 
-  const agents = AGENTS.map((agent) => ({ ...agent, to: AGENT_ROUTES[agent.id] })).filter(
-    (agent) => agent.to
-  );
-  const tree = useMemo(() => buildTree(AGENTS), []);
+  const agents = registryAgents
+    .map((agent) => ({ ...agent, to: AGENT_ROUTES[agent.id] }))
+    .filter((agent) => agent.to);
+  const tree = useMemo(() => buildTree(registryAgents), [registryAgents]);
   const serviceCount = useMemo(
-    () => new Set(AGENTS.flatMap((agent) => agent.services.map((service) => service.name))).size,
-    []
+    () =>
+      new Set(registryAgents.flatMap((agent) => agent.services.map((service) => service.name)))
+        .size,
+    [registryAgents]
   );
   const changeTab = (nextTab: TabValue) => {
     setTab(nextTab);
@@ -61,7 +69,11 @@ export default function Agents() {
         ]}
       />
       <div className="mt-4">
-        {tab === 'blog-writer' ? (
+        {loadState === 'loading' ? (
+          <Skeleton rows={4} label="Loading agents" />
+        ) : loadState === 'error' ? (
+          <ErrorNote>Unable to load the agent registry.</ErrorNote>
+        ) : tab === 'blog-writer' ? (
           <BlogWriterPage />
         ) : tab === 'youtube-script' ? (
           <ScriptWriterPage />
@@ -71,35 +83,39 @@ export default function Agents() {
               <Users aria-hidden className="h-5 w-5 text-primary" />
               <Badge tone="primary">{agents.length} agents</Badge>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {agents.map((agent) => (
-                <Link
-                  key={agent.id}
-                  to={agent.to}
-                  aria-label={`Open ${agent.name}`}
-                  className="group block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">
-                    <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className="shrink-0">
-                        <Badge
-                          tone="primary"
-                          size="md"
-                          className="h-11 w-11 justify-center font-semibold"
-                        >
-                          {agent.initials}
-                        </Badge>
+            {registryAgents.length === 0 ? (
+              <EmptyNote>No agents available yet.</EmptyNote>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {agents.map((agent) => (
+                  <Link
+                    key={agent.id}
+                    to={agent.to}
+                    aria-label={`Open ${agent.name}`}
+                    className="group block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">
+                      <div className="flex items-center gap-2">
+                        <span aria-hidden="true" className="shrink-0">
+                          <Badge
+                            tone="primary"
+                            size="md"
+                            className="h-11 w-11 justify-center font-semibold"
+                          >
+                            {agent.initials}
+                          </Badge>
+                        </span>
+                        <h3 className="break-words font-semibold">{agent.name}</h3>
+                      </div>
+                      <p className="break-words text-sm text-muted">{agent.role}</p>
+                      <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
+                        Open tool
                       </span>
-                      <h3 className="break-words font-semibold">{agent.name}</h3>
-                    </div>
-                    <p className="break-words text-sm text-muted">{agent.role}</p>
-                    <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
-                      Open tool
-                    </span>
-                  </Card>
-                </Link>
-              ))}
-            </div>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            )}
             <h2 className="mt-6 text-lg font-semibold">Tools</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {AGENT_TOOLS.map(({ id, text, to, icon: Icon }) => (
@@ -125,7 +141,7 @@ export default function Agents() {
         ) : (
           <>
             <Card className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
-              <Badge tone="primary">{AGENTS.length} agents</Badge>
+              <Badge tone="primary">{registryAgents.length} agents</Badge>
               <span aria-hidden>·</span>
               <Badge>{serviceCount} services</Badge>
             </Card>
