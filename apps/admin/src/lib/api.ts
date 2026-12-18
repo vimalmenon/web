@@ -166,3 +166,79 @@ export async function listBackupHistory(
 
 /** Alias for {@link listBackupHistory}. */
 export const fetchBackupHistory = listBackupHistory;
+export interface SecretMetadata {
+  name: string;
+  version: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  path?: string;
+  type?: string;
+  comment?: string;
+  masked_value?: string;
+  value_length?: number;
+  used_by?: Array<{ namespace: string; secret: string }>;
+}
+
+export interface SecretsListResponse {
+  secrets: SecretMetadata[];
+  count?: number;
+}
+
+/** Fetch secrets metadata (plaintext values are never returned). */
+export async function listSecrets(fetchImpl: typeof fetch = fetch): Promise<SecretMetadata[]> {
+  const resp = await fetchImpl(`${API_BASE}/api/v1/secrets`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to load secrets: ${resp.status}`);
+  }
+  const payload: unknown = await resp.json();
+  if (Array.isArray(payload)) return payload as SecretMetadata[];
+  if (isRecord(payload) && Array.isArray(payload.secrets)) {
+    return payload.secrets as SecretMetadata[];
+  }
+  return unwrapListResponse<SecretMetadata>(payload);
+}
+
+/** Create a secret; the response is metadata only. */
+export async function createSecret(
+  name: string,
+  value: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<SecretMetadata> {
+  const resp = await fetchImpl(`${API_BASE}/api/v1/secrets`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ name, value }),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to create secret: ${resp.status}`);
+  }
+  return (await resp.json()) as SecretMetadata;
+}
+
+/** Rotate a secret by name; the response is metadata only. */
+export async function rotateSecret(
+  name: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<SecretMetadata> {
+  const resp = await fetchImpl(`${API_BASE}/api/v1/secrets/${encodeURIComponent(name)}/rotate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to rotate secret: ${resp.status}`);
+  }
+  return (await resp.json()) as SecretMetadata;
+}
+
+/** Delete a secret by name. */
+export async function deleteSecret(name: string, fetchImpl: typeof fetch = fetch): Promise<void> {
+  const resp = await fetchImpl(`${API_BASE}/api/v1/secrets/${encodeURIComponent(name)}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to delete secret: ${resp.status}`);
+  }
+}
