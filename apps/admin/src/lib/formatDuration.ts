@@ -35,15 +35,27 @@ export function formatDuration(ms: number | null | undefined): string {
   return `${hours}h${minutes > 0 ? ` ${minutes}m` : ''}`;
 }
 
+/**
+ * Parses a timestamp defensively: only trimmed, non-empty strings are accepted
+ * and anything unparseable yields NaN so callers return null instead of coercing.
+ */
+function parseTimestamp(value: unknown): number {
+  if (typeof value !== 'string') return NaN;
+  const trimmed = value.trim();
+  if (trimmed === '') return NaN;
+  const parsed = Date.parse(trimmed);
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
 export function computeDurations(
   createdAt: string | null | undefined,
   startedAt: string | null | undefined,
   completedAt: string | null | undefined,
   now = Date.now()
 ): StoryDurations {
-  const createdMs = createdAt == null ? NaN : Date.parse(createdAt);
-  const startedMs = startedAt == null ? NaN : Date.parse(startedAt);
-  const completedMs = completedAt == null ? NaN : Date.parse(completedAt);
+  const createdMs = parseTimestamp(createdAt);
+  const startedMs = parseTimestamp(startedAt);
+  const completedMs = parseTimestamp(completedAt);
 
   return {
     total:
