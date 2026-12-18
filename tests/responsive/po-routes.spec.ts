@@ -4,6 +4,7 @@ test.use({ viewport: { width: 375, height: 812 } });
 
 const ROUTES = [
   { name: "dashboard", path: "/" },
+  { name: "about", path: "/about" },
   { name: "agents", path: "/agents" },
   { name: "overview", path: "/product-owner/overview" },
   { name: "create", path: "/stories/create" },

@@ -42,3 +42,25 @@ it('uses the shared UI barrel and declares four semantic sections', () => {
   expect(source.match(/<section\b/g)).toHaveLength(4);
   expect(source).not.toMatch(/<(?:header|h1)\b/);
 });
+
+it('is mobile-first at 375px with break-words headings and no fixed widths or truncation', () => {
+  const { container } = render(<About />);
+
+  const grid = container.querySelector('.grid');
+  expect(grid?.className).toContain('w-full');
+  expect(grid?.className).toContain('max-w-full');
+  expect(grid?.className).toContain('grid-cols-1');
+  expect(grid?.className).toContain('sm:grid-cols-2');
+  expect(grid?.className).toContain('lg:grid-cols-3');
+
+  const headings = container.querySelectorAll('h1, h2');
+  expect(headings.length).toBeGreaterThan(0);
+  headings.forEach((heading) => {
+    expect(heading.className).toContain('break-words');
+  });
+
+  const markup = container.innerHTML;
+  expect(markup).not.toMatch(/\btruncate\b/);
+  expect(markup).not.toMatch(/w-\[\d+px\]/);
+  expect(markup).not.toMatch(/whitespace-nowrap/);
+});
