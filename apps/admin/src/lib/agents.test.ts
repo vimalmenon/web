@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { AGENTS, buildTree, type Agent } from './agents';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('./helios', () => ({
+  API_BASE: 'https://focus.test',
+  apiHeaders: vi.fn().mockResolvedValue({ 'Content-Type': 'application/json' }),
+}));
+
+import { AGENTS, buildTree, fetchAgents, listAgents, type Agent, type AgentRecord } from './agents';
 
 describe('buildTree', () => {
   it('builds the hierarchy with Oracle as the single root', () => {
@@ -111,5 +117,50 @@ describe('AGENTS', () => {
         expect(service.function).not.toBe('');
       }
     }
+  });
+});
+
+describe('listAgents', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('fetches /agents and unwraps the items ListResponse', async () => {
+    const records: AgentRecord[] = [
+      {
+        id: 'sophia',
+        name: 'Ask Sophia',
+        role: 'Knowledge Assistant',
+        reports_to: 'oracle',
+      },
+      {
+        id: 'oracle',
+        name: 'Oracle',
+        role: 'Guideline-grounded business decision-maker',
+        reports_to: null,
+      },
+    ];
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ items: records, total: 2 }), { status: 200 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await listAgents();
+
+    expect(result).toEqual(records);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/agents');
+    expect(result[0].role).toBe('Knowledge Assistant');
+    expect(result[0].reports_to).toBe('oracle');
+    expect(fetchAgents).toBe(listAgents);
+  });
+
+  it('propagates non-ok responses', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 503 })));
+
+    await expect(listAgents()).rejects.toThrow('Failed to load agents: 503');
   });
 });
