@@ -236,3 +236,36 @@ export async function deleteSecret(name: string, fetchImpl: typeof fetch = fetch
     throw new Error(`Failed to delete secret: ${resp.status}`);
   }
 }
+export interface AdminUser {
+  id?: string;
+  username?: string;
+  email?: string | null;
+  name?: string;
+  active?: boolean;
+  status?: string;
+  enabled?: boolean;
+  groups?: string[];
+  created_at?: string | null;
+  updated_at?: string | null;
+  last_modified_at?: string | null;
+  [key: string]: unknown;
+}
+
+export interface AdminUserListResponse {
+  items: AdminUser[];
+  total?: number;
+}
+
+/** Fetch admin users and unwrap the backend `{ items: [...] }` list response. */
+export async function listUsers(fetchImpl: typeof fetch = fetch): Promise<AdminUser[]> {
+  const resp = await fetchImpl(`${API_BASE}/admin/users`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to load users: ${resp.status}`);
+  }
+  return unwrapListResponse<AdminUser>(await resp.json());
+}
+
+/** Alias for {@link listUsers}. */
+export const fetchUsers = listUsers;

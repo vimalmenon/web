@@ -1,12 +1,16 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   fetchBackupHistory,
+  fetchUsers,
   listBackupHistory,
+  listUsers,
   submitAnswer,
   unwrapListResponse,
   unwrapStoryState,
 } from './api';
 import type {
+  AdminUser,
+  AdminUserListResponse,
   BacklogListResponse,
   BackupHistoryItem,
   BackupHistoryListResponse,
@@ -222,5 +226,35 @@ describe('listBackupHistory', () => {
     await expect(listBackupHistory(fetchImpl)).rejects.toThrow(
       'Failed to load backup history: 503'
     );
+  });
+});
+
+describe('listUsers', () => {
+  it('unwraps a mocked {items: [...]} response into an array', async () => {
+    const users: AdminUser[] = [
+      { id: 'user-1', email: 'alice@example.com', name: 'Alice' },
+      { username: 'bob', email: 'bob@example.com', status: 'CONFIRMED' },
+    ];
+    const payload: AdminUserListResponse = { items: users, total: 2 };
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json(payload, { status: 200 }));
+
+    const result = await listUsers(fetchImpl);
+
+    expect(Array.isArray(result)).toBe(true);
+    expect(result).toEqual(users);
+    expect(fetchImpl).toHaveBeenCalledWith('https://hestia.test/admin/users', {
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+    });
+    expect(fetchUsers).toBe(listUsers);
+  });
+
+  it('returns [] when items is empty and propagates non-ok responses', async () => {
+    const emptyFetch = vi.fn<typeof fetch>(async () =>
+      Response.json({ items: [], total: 0 }, { status: 200 })
+    );
+    await expect(listUsers(emptyFetch)).resolves.toEqual([]);
+
+    const failingFetch = vi.fn<typeof fetch>(async () => Response.json({}, { status: 403 }));
+    await expect(listUsers(failingFetch)).rejects.toThrow('Failed to load users: 403');
   });
 });
