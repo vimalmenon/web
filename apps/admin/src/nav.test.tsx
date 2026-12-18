@@ -199,7 +199,9 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/portfolio',
     ])
   );
-  expect(keepPaths('Overview')).toEqual(new Set(['/', '/about', '/features', '/wiki']));
+  expect(keepPaths('Overview')).toEqual(
+    new Set(['/', '/about', '/analytics', '/features', '/wiki'])
+  );
 });
 
 it('sidebar groups do not link retired redirect sources', () => {

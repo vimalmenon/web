@@ -10,6 +10,7 @@ import { useHeliosData } from './context/HeliosDataContext';
 import { trackEvent } from './lib/telemetry';
 import { buildRedirectRoutes } from './routes/redirects';
 import AboutPage from './pages/AboutPage';
+import Analytics from './pages/Analytics';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -87,6 +88,7 @@ function AuthenticatedApp() {
         <Route path="/messages/:messageId" element={<MessageDetailPage />} />
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/leads/:leadId" element={<LeadDetailPage />} />
+        <Route path="/analytics" element={<Analytics />} />
         {buildRedirectRoutes()}
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/architecture" element={<ServicesOverviewPage />} />
