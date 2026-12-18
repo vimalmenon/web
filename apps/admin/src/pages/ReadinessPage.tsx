@@ -326,7 +326,9 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
     1,
     burndown.total,
     burndown.remaining,
-    ...burndown.points.map((point) => point.ideal)
+    ...burndown.points.map((point) => point.ideal),
+    ...burndown.points.map((point) => point.created),
+    ...burndown.points.map((point) => point.finished)
   );
   const x = (index: number) =>
     left + (burndown.points.length > 1 ? (index / (burndown.points.length - 1)) * plotWidth : 0);
@@ -336,6 +338,12 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
     .join(' ');
   const idealPoints = burndown.points
     .map((point, index) => `${x(index)},${y(point.ideal)}`)
+    .join(' ');
+  const createdPoints = burndown.points
+    .map((point, index) => `${x(index)},${y(point.created)}`)
+    .join(' ');
+  const finishedPoints = burndown.points
+    .map((point, index) => `${x(index)},${y(point.finished)}`)
     .join(' ');
 
   return (
@@ -359,6 +367,14 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
         <span className="inline-flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-muted" />
           Ideal
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-success" />
+          Created
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-warning" />
+          Finished
         </span>
       </div>
 
@@ -386,6 +402,24 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
           strokeLinecap="round"
           strokeWidth="1.5"
           opacity="0.45"
+          vectorEffect="non-scaling-stroke"
+        />
+        <polyline
+          points={createdPoints}
+          fill="none"
+          className="stroke-success"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
+        <polyline
+          points={finishedPoints}
+          fill="none"
+          className="stroke-warning"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
           vectorEffect="non-scaling-stroke"
         />
         <text x={left} y={height - 8} fill="currentColor" fontSize="11" opacity="0.65">

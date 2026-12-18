@@ -575,6 +575,8 @@ export interface BurndownPoint {
   date: string;
   remaining: number;
   ideal: number;
+  created: number;
+  finished: number;
 }
 
 export interface Burndown {
