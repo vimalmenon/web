@@ -116,17 +116,23 @@ export function Button({
   );
 }
 
+/** Defaults to a semantic section; use aria-labelledby to reference its heading. */
 export function Card({
   children,
   className = '',
-  as: Tag = 'div',
+  as: Tag = 'section',
+  'aria-labelledby': ariaLabelledBy,
 }: {
   children: React.ReactNode;
   className?: string;
   as?: 'div' | 'li' | 'section' | 'article';
+  'aria-labelledby'?: string;
 }) {
   return (
-    <Tag className={`rounded-card border border-border bg-surface p-4 ${className}`}>
+    <Tag
+      className={`rounded-card border border-border bg-surface p-4 ${className}`}
+      aria-labelledby={ariaLabelledBy}
+    >
       {children}
     </Tag>
   );
@@ -148,7 +154,7 @@ export function PageHeader({
       <div className="flex min-w-0 items-center gap-3">
         {avatar}
         <div className="min-w-0">
-          <h2 className="break-words text-xl font-bold tracking-tight">{title}</h2>
+          <h1 className="break-words text-xl font-bold tracking-tight">{title}</h1>
           {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
         </div>
       </div>
