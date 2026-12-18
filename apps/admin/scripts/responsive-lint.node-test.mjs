@@ -120,3 +120,20 @@ test('reports a missing target on stderr and exits non-zero', (t) => {
   assert.equal(result.stdout, '');
   assert.equal(result.stderr, `Responsive lint (admin): target not found: ${target}\n`);
 });
+
+test('npm run lint:responsive runs the responsive-lint script with the same exit code', () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(adminDir, 'package.json'), 'utf8'));
+  assert.equal(packageJson.scripts['lint:responsive'], 'node scripts/responsive-lint.mjs');
+
+  const direct = run([]);
+  const viaNpm = spawnSync('npm', ['run', 'lint:responsive', '--silent'], {
+    cwd: adminDir,
+    encoding: 'utf8',
+  });
+
+  assert.ifError(viaNpm.error);
+  assert.equal(viaNpm.status, 0);
+  assert.equal(viaNpm.status, direct.status);
+  assert.equal(viaNpm.stdout, direct.stdout);
+  assert.match(viaNpm.stdout, /^Responsive lint \(admin\): \d+ violation\(s\)\n$/);
+});
