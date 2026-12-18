@@ -34,18 +34,24 @@ export function Badge({
   children,
   tone = 'neutral',
   size = 'sm',
+  wrap = false,
   className = '',
 }: {
   children: React.ReactNode;
   tone?: Tone;
   size?: 'sm' | 'md';
+  wrap?: boolean;
   className?: string;
 }) {
   const sizeClass = size === 'md' ? 'text-sm' : 'text-[11px]';
+  const shrinkClass = wrap ? 'max-w-full wrap-anywhere' : 'shrink-0';
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 ${sizeClass} font-medium ${toneClasses[tone]} ${className}`}
+      className={
+        `inline-flex ${shrinkClass} items-center rounded-full border px-2 py-0.5 ` +
+        `${sizeClass} font-medium ${toneClasses[tone]} ${className}`
+      }
     >
       {children}
     </span>
