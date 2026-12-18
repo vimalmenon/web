@@ -137,3 +137,30 @@ test('npm run lint:responsive runs the responsive-lint script with the same exit
   assert.equal(viaNpm.stdout, direct.stdout);
   assert.match(viaNpm.stdout, /^Responsive lint \(admin\): \d+ violation\(s\)\n$/);
 });
+
+test('reports an unwrapped table and accepts a table inside overflow-x-auto', (t) => {
+  const dir = fixtureDir(t);
+  fs.writeFileSync(
+    path.join(dir, 'Unwrapped.tsx'),
+    'export const Unwrapped = () => <div><table><tbody /></table></div>;\n'
+  );
+  fs.writeFileSync(
+    path.join(dir, 'Wrapped.tsx'),
+    [
+      'export const Wrapped = () => (',
+      '  <div className="overflow-x-auto">',
+      '    <table><tbody /></table>',
+      '  </div>',
+      ');',
+    ].join('\n')
+  );
+
+  const relativeDir = path.relative(adminDir, dir).split(path.sep).join('/');
+  const result = run([dir]);
+
+  assert.equal(result.status, 1);
+  assert.equal(
+    result.stdout,
+    `${relativeDir}/Unwrapped.tsx:1  <table>  table not wrapped in overflow-x-auto\nResponsive lint (admin): 1 violation(s)\n`
+  );
+});
