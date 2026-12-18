@@ -122,10 +122,17 @@ describe('BackupsPage', () => {
     render(<BackupsPage />);
     await screen.findByText('Nightly');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Trigger backup' }));
+    const trigger = screen.getByRole('button', { name: 'Trigger backup' });
+    expect(trigger.className).toContain('min-h-11');
+    expect(trigger.className).toContain('w-full');
+    expect(trigger.className).toContain('sm:w-auto');
+    fireEvent.click(trigger);
 
     expect((await screen.findByRole('alert')).textContent).toContain('Backup queue unavailable');
     expect(listBackupHistory).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Trigger backup' }).hasAttribute('disabled')).toBe(
+      false
+    );
   });
 
   it('can cancel a restore and reloads history only after a confirmed restore finishes', async () => {
