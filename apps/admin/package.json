@@ -12,6 +12,7 @@
     "lint": "oxlint --max-warnings 5 src",
     "lint:baseline": "oxlint --format json . > docs/oxlint-baseline.json",
     "lint:fix": "oxlint --fix src",
+    "lint:responsive": "node scripts/responsive-lint.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
