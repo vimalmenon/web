@@ -54,6 +54,24 @@ describe('getBacklog', () => {
 
     await expect(getBacklog()).resolves.toEqual(items);
   });
+
+  it('unwraps items and preserves optional grooming timestamps', async () => {
+    const items = [
+      {
+        identifier: 'COM-1',
+        title: 'Groomed',
+        grooming_started_at: '2026-12-18T01:00:00Z',
+        grooming_completed_at: '2026-12-18T02:00:00Z',
+      },
+      { identifier: 'COM-2' },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items }), { status: 200 }))
+    );
+
+    await expect(getBacklog()).resolves.toEqual(items);
+  });
 });
 
 describe('suggestNext', () => {
