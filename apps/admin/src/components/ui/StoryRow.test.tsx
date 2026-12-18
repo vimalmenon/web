@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -519,5 +519,93 @@ describe('StoryRow slots: interaction and accessibility', () => {
       expect(badge.parentElement).toBe(group);
       expect(badge.matches('span:not([role]):not([tabindex])')).toBe(true);
     }
+  });
+});
+
+describe('StoryRow accessibility contract', () => {
+  afterEach(cleanup);
+
+  const longTitle =
+    'Investigate intermittent login redirect loop when the compliance report payload is unusually long and needs wrapping';
+
+  it('keeps the row presentational and exposes the full non-truncated identifier and title text', () => {
+    const { container } = render(
+      <StoryRow
+        identifier="COM-77"
+        title={longTitle}
+        state="In Progress"
+        priority={2}
+        category="Oracle"
+        structureCompliant={false}
+        createdBy="elara"
+      />
+    );
+
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.tagName).toBe('DIV');
+    expect(root.getAttribute('role')).toBeNull();
+    expect(root.hasAttribute('tabindex')).toBe(false);
+
+    const titleSpan = screen.getByText(longTitle, { selector: 'span' });
+    expect(titleSpan.textContent).toBe(longTitle);
+    expect(titleSpan.classList.contains('break-words')).toBe(true);
+    expect(titleSpan.getAttribute('aria-hidden')).toBeNull();
+
+    const identifier = screen.getByText('COM-77');
+    expect(identifier.textContent).toBe('COM-77');
+    const paragraph = identifier.parentElement;
+    expect(paragraph?.textContent).toContain(longTitle);
+
+    expect(container.querySelector('.truncate, .text-ellipsis')).toBeNull();
+    const elements = [root, ...root.querySelectorAll('*')];
+    const truncated = elements.filter(
+      (element) =>
+        element.classList.contains('truncate') || element.classList.contains('text-ellipsis')
+    );
+    expect(truncated).toEqual([]);
+  });
+
+  it('renders as a native button with an accessible name containing the full title when hosted in a row button', () => {
+    render(
+      <button type="button" aria-expanded={false}>
+        <StoryRow
+          identifier="COM-78"
+          title="Long active work story title that wraps at 375px"
+          state="In Progress"
+          priority={1}
+          createdBy="elara"
+        />
+      </button>
+    );
+
+    const row = screen.getByRole('button', {
+      name: /COM-78.*Long active work story title that wraps at 375px/,
+    });
+    expect(row.tagName).toBe('BUTTON');
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(row.getAttribute('aria-label')).toBeNull();
+    expect(row.textContent).toContain('Long active work story title that wraps at 375px');
+    expect(within(row).getByText('COM-78').textContent).toBe('COM-78');
+  });
+
+  it('renders as a native link with an accessible name containing the full title when hosted in an anchor', () => {
+    render(
+      <a href="/stories/COM-79">
+        <StoryRow
+          identifier="COM-79"
+          title="Linked story title with full accessible text"
+          state="Done"
+          priority={3}
+        />
+      </a>
+    );
+
+    const link = screen.getByRole('link', {
+      name: /COM-79.*Linked story title with full accessible text/,
+    });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/stories/COM-79');
+    expect(link.textContent).toContain('Linked story title with full accessible text');
+    expect(link.querySelector('.truncate, .text-ellipsis')).toBeNull();
   });
 });
