@@ -340,6 +340,39 @@ describe('OraclePage scope profile switcher', () => {
     expect(screen.getByText('Untagged 10% (1 story)')).toBeTruthy();
   });
 
+  it('shows a semantic quota line in each profile row and flags only off-target profiles', async () => {
+    renderOracle('Scope');
+
+    const profiles = within(await screen.findByRole('group', { name: 'Scope profiles' }));
+    for (const { name, target_pct, actual_pct } of quotaDefault.profiles) {
+      const profile = PROFILES.find((item) => item.name === name);
+      const row = profiles.getByRole('button', { name: profile?.label ?? name }).parentElement;
+      if (!row) throw new Error(`Missing profile row for ${name}`);
+
+      const detail = await within(row).findByText(`Target ${target_pct}% · Actual ${actual_pct}%`);
+      const definition = detail.closest('dd');
+      expect(definition?.closest('dl')?.querySelector('dt')?.textContent).toBe('Allocation quota');
+
+      const flag = within(row).queryByText('Off target ±10pt');
+      if (name === 'admin') {
+        expect(flag?.closest('dd')).toBe(definition);
+        expect(flag?.parentElement?.classList.contains('text-warning')).toBe(true);
+        expect(flag?.parentElement?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      } else {
+        expect(flag).toBeNull();
+      }
+    }
+  });
+
+  it('shows quota values without row flags when there are no stories', async () => {
+    vi.mocked(getScopeQuota).mockResolvedValue({ ...quotaDefault, total_stories: 0 });
+    renderOracle('Scope');
+
+    const profiles = within(await screen.findByRole('group', { name: 'Scope profiles' }));
+    expect(await profiles.findByText('Target 20% · Actual 31%')).toBeTruthy();
+    expect(profiles.queryByText(/Off target/)).toBeNull();
+  });
+
   it('renders quota lines and flags for in-, under-, and over-tolerance profiles', async () => {
     vi.mocked(getScopeQuota).mockResolvedValue({
       ...quotaDefault,
@@ -406,6 +439,8 @@ describe('OraclePage scope profile switcher', () => {
     expect(quota.getByText('Loading')).toBeTruthy();
     expect(quota.queryByText(/^(On|Off) target$/)).toBeNull();
     expect(quota.queryByText(/Flag tolerance/)).toBeNull();
+    const profiles = within(screen.getByRole('group', { name: 'Scope profiles' }));
+    expect(profiles.queryByText('Allocation quota')).toBeNull();
   });
 
   it('shows the unavailable quota state without hiding the profile switcher', async () => {
@@ -424,6 +459,8 @@ describe('OraclePage scope profile switcher', () => {
     ).toBeTruthy();
     const quota = within(screen.getByRole('region', { name: 'Allocation quota' }));
     expect(quota.queryByText(/Flag tolerance/)).toBeNull();
+    const profiles = within(screen.getByRole('group', { name: 'Scope profiles' }));
+    expect(profiles.queryByText('Allocation quota')).toBeNull();
   });
 
   it('requires confirmation before activating a different profile', async () => {

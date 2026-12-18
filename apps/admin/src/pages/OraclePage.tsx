@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Brain,
+  Flag,
   Inbox,
   Lightbulb,
   ListChecks,
@@ -62,6 +63,7 @@ import {
   rejectProposal,
   upsertGuideline,
 } from '../lib/oracle';
+import { buildQuotaSummary, formatPct } from '../lib/scopeQuota';
 import type {
   GapReportResponse,
   Guideline,
@@ -517,6 +519,8 @@ export default function OraclePage() {
   const answeredQuestions = questions.filter((question) => question.status !== 'pending');
   const focusedTargets = focusResult?.focused ?? focus?.focused ?? [];
   const defocusedTargets = focusResult?.defocused ?? focus?.defocused ?? [];
+  const quotaSummary =
+    quota !== null && !quotaLoading ? buildQuotaSummary(allocations, quota) : null;
 
   return (
     <div className="mx-auto w-full">
@@ -1118,6 +1122,9 @@ export default function OraclePage() {
                     aria-label="Scope profiles"
                   >
                     {profiles.map((profile) => {
+                      const quotaLine = quotaSummary?.lines.find(
+                        (line) => line.name === profile.name
+                      );
                       const active = profile.name === activeProfile;
                       const switching = activatingProfile === profile.name;
                       const drifted = driftedProfiles.has(profile.name);
@@ -1215,6 +1222,25 @@ export default function OraclePage() {
                               </>
                             )}
                           </div>
+                          {quotaSummary && quotaLine && (
+                            <dl className="min-w-0 basis-full px-3 pb-2 text-xs text-muted">
+                              <dt className="sr-only">Allocation quota</dt>
+                              <dd className="flex flex-wrap items-center gap-2 break-words">
+                                <span className="min-w-0">
+                                  Target {formatPct(quotaLine.targetPct)} · Actual{' '}
+                                  {formatPct(quotaLine.actualPct)}
+                                </span>
+                                {quotaSummary.hasData && quotaLine.status === 'off-target' && (
+                                  <Badge tone="warning" className="max-w-full gap-1">
+                                    <Flag aria-hidden className="h-3 w-3 shrink-0" />
+                                    <span className="min-w-0">
+                                      Off target ±{quotaSummary.tolerancePct}pt
+                                    </span>
+                                  </Badge>
+                                )}
+                              </dd>
+                            </dl>
+                          )}
                         </div>
                       );
                     })}
