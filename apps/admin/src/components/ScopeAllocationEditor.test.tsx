@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ScopeAllocationEditor from './ScopeAllocationEditor';
 import { updateAllocations, type ScopeAllocations } from '../lib/oracle';
+import { assertResponsiveGrid } from '../test-utils/responsiveClasses';
 
 vi.mock('../lib/oracle', () => ({ updateAllocations: vi.fn() }));
 
@@ -150,5 +151,20 @@ describe('ScopeAllocationEditor', () => {
     expect(screen.queryByLabelText('Admin')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(screen.getByText('20')).toBeTruthy();
+  });
+
+  it('renders its field grid with mobile-first responsive columns', () => {
+    const { container } = render(
+      <ScopeAllocationEditor
+        allocations={{ admin: 20, vimalmenon: 30, completeautomate: 50 }}
+        isAdmin
+        onSaved={vi.fn()}
+      />
+    );
+
+    const grid = container.querySelector<HTMLElement>('.grid');
+    expect(grid).not.toBeNull();
+    expect(grid?.querySelectorAll('label')).toHaveLength(3);
+    assertResponsiveGrid(grid as HTMLElement);
   });
 });
