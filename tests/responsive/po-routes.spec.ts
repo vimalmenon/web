@@ -323,3 +323,76 @@ test("Stories navigation matches the tool tabs", async ({ page }) => {
     await expectNoHorizontalScroll(page, `Stories tabs at ${width}px`);
   }
 });
+
+test("BacklogPage top-20 rows with long titles have no horizontal scroll at 375px", async ({
+  page,
+}) => {
+  const longTitle = "OverflowProneTitle".repeat(20);
+  const rankedItems = Array.from({ length: 20 }, (_, index) => ({
+    identifier: `COM-${101 + index}`,
+    title: `${longTitle} ${index}`,
+    priority: 1,
+    epic: null,
+  }));
+  const backlogItems = rankedItems.map(({ identifier, title }) => ({
+    identifier,
+    title,
+    state: "Todo",
+    priority: 3,
+    parent: null,
+    labels: [],
+  }));
+  await page.addInitScript(
+    (fixtures: {
+      backlog: typeof backlogItems;
+      ranked: typeof rankedItems;
+    }) => {
+      const fetchApi = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const { pathname } = new URL(
+          input instanceof Request ? input.url : input,
+          location.href,
+        );
+        if (pathname === "/po/backlog") {
+          return Response.json({ items: fixtures.backlog });
+        }
+        if (pathname === "/po/suggest-next") {
+          return Response.json({
+            recommendation: "Pick COM-101 next",
+            backlog: fixtures.ranked,
+            focus_mapped: true,
+            total_available: 20,
+            backlog_truncated: false,
+          });
+        }
+        return fetchApi(input, init);
+      };
+    },
+    { backlog: backlogItems, ranked: rankedItems },
+  );
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/stories/backlog");
+  await expect(
+    page.getByRole("heading", { name: "Backlog", exact: true, level: 2 }),
+  ).toBeVisible();
+  const firstRow = page.locator('[data-story-id="COM-101"]');
+  await expect(firstRow.getByText("#1 next", { exact: true })).toBeVisible();
+  await expect(
+    firstRow.getByText(`${longTitle} 0`, { exact: true }),
+  ).toBeVisible();
+  expect(page.viewportSize()?.width).toBe(375);
+
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(
+    scrollWidth,
+    `BacklogPage has horizontal overflow at 375px: ` +
+      `scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
+  ).toBeLessThanOrEqual(clientWidth);
+});

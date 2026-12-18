@@ -1646,7 +1646,7 @@ export default function BacklogPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="min-w-11 min-h-11 shrink-0"
+                  className="min-w-11 min-h-11 w-auto! shrink-0"
                   aria-label="Previous page"
                   title="Previous page"
                   disabled={currentPage === 0}
@@ -1660,7 +1660,7 @@ export default function BacklogPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="min-w-11 min-h-11 shrink-0"
+                  className="min-w-11 min-h-11 w-auto! shrink-0"
                   aria-label="Next page"
                   title="Next page"
                   disabled={currentPage >= pageCount - 1}
