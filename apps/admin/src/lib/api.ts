@@ -166,3 +166,141 @@ export async function listBackupHistory(
 
 /** Alias for {@link listBackupHistory}. */
 export const fetchBackupHistory = listBackupHistory;
+
+export interface SecretUsage {
+  namespace: string;
+  secret: string;
+}
+
+export interface SecretMetadata {
+  name: string;
+  key: string;
+  path: string;
+  type: string;
+  version: number;
+  created_at: string;
+  updated_at: string;
+  comment: string;
+  masked_value: string;
+  value_length: number;
+  used_by: SecretUsage[];
+}
+
+export interface SecretCreateInput {
+  name: string;
+  key?: string;
+  path?: string;
+  type?: string;
+  comment?: string;
+}
+
+export interface SecretRotateInput {
+  version?: number;
+  comment?: string;
+}
+
+export interface SecretDeleteResult {
+  name: string;
+  deleted: boolean;
+}
+
+function secretsUrl(): string {
+  return API_BASE + '/api/v1/secrets';
+}
+
+function sanitizeSecretMetadata(raw: unknown, fallbackName = ''): SecretMetadata {
+  const metadata = isRecord(raw) ? raw : {};
+  const usedBy: SecretUsage[] = [];
+  if (Array.isArray(metadata.used_by)) {
+    for (const usage of metadata.used_by) {
+      if (
+        isRecord(usage) &&
+        typeof usage.namespace === 'string' &&
+        typeof usage.secret === 'string'
+      ) {
+        usedBy.push({ namespace: usage.namespace, secret: usage.secret });
+      }
+    }
+  }
+  return {
+    name: typeof metadata.name === 'string' ? metadata.name : fallbackName,
+    key: typeof metadata.key === 'string' ? metadata.key : '',
+    path: typeof metadata.path === 'string' ? metadata.path : '',
+    type: typeof metadata.type === 'string' ? metadata.type : '',
+    version: typeof metadata.version === 'number' ? metadata.version : 0,
+    created_at: typeof metadata.created_at === 'string' ? metadata.created_at : '',
+    updated_at: typeof metadata.updated_at === 'string' ? metadata.updated_at : '',
+    comment: typeof metadata.comment === 'string' ? metadata.comment : '',
+    masked_value: typeof metadata.masked_value === 'string' ? metadata.masked_value : '',
+    value_length: typeof metadata.value_length === 'number' ? metadata.value_length : 0,
+    used_by: usedBy,
+  };
+}
+
+async function readSecretError(resp: Response, fallback: string): Promise<string> {
+  const raw: unknown = await resp.json().catch(() => null);
+  return (isRecord(raw) && typeof raw.detail === 'string' && raw.detail) || fallback;
+}
+
+export async function listSecrets(fetchImpl: typeof fetch = fetch): Promise<SecretMetadata[]> {
+  const resp = await fetchImpl(secretsUrl(), { method: 'GET', headers: await apiHeaders() });
+  if (!resp.ok)
+    throw new Error(await readSecretError(resp, `Failed to load secrets: ${resp.status}`));
+
+  const raw: unknown = await resp.json();
+  const items: unknown[] =
+    isRecord(raw) && Array.isArray(raw.secrets) ? raw.secrets : unwrapListResponse<unknown>(raw);
+  return items.map((item) => sanitizeSecretMetadata(item));
+}
+
+export async function createSecret(
+  input: SecretCreateInput,
+  fetchImpl: typeof fetch = fetch
+): Promise<SecretMetadata> {
+  const resp = await fetchImpl(secretsUrl(), {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok)
+    throw new Error(await readSecretError(resp, `Failed to create secret: ${resp.status}`));
+  return sanitizeSecretMetadata(await resp.json(), input.name);
+}
+
+export async function rotateSecret(
+  name: string,
+  input: SecretRotateInput = {},
+  fetchImpl: typeof fetch = fetch
+): Promise<SecretMetadata> {
+  const resp = await fetchImpl(`${secretsUrl()}/${encodeURIComponent(name)}/rotate`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok)
+    throw new Error(await readSecretError(resp, `Failed to rotate secret: ${resp.status}`));
+  return sanitizeSecretMetadata(await resp.json(), name);
+}
+
+export async function deleteSecret(
+  name: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<SecretDeleteResult> {
+  const resp = await fetchImpl(`${secretsUrl()}/${encodeURIComponent(name)}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok)
+    throw new Error(await readSecretError(resp, `Failed to delete secret: ${resp.status}`));
+  if (resp.status === 204) return { name, deleted: true };
+
+  try {
+    const raw: unknown = await resp.json();
+    return {
+      name: (isRecord(raw) && typeof raw.name === 'string' && raw.name) || name,
+      deleted: true,
+    };
+  } catch {
+    return { name, deleted: true };
+  }
+}
