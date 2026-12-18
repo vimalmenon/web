@@ -4,6 +4,7 @@
     { "path": "/", "navGroup": "Overview", "classification": "keep" },
     { "path": "/activity", "navGroup": "Observability", "classification": "keep" },
     { "path": "/agents", "navGroup": "AI Team", "classification": "keep" },
+    { "path": "/agents/:id", "navGroup": "AI Team", "classification": "keep" },
     {
       "path": "/agents/org-chart",
       "navGroup": "AI Team",
