@@ -210,6 +210,24 @@ describe('PoOverviewPage', () => {
     expect(await screen.findByText('COM-101')).toBeTruthy();
     expect(screen.getAllByText(/^COM-1/).length).toBe(2);
   });
+
+  it('keeps the header portrait accessible and action touch targets at least 44px tall', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('img', { name: /Product Owner portrait/ })).toBeTruthy();
+    expect(screen.getByAltText('Product Owner portrait')).toBeTruthy();
+
+    const newStory = screen.getByRole('button', { name: /New story/ });
+    const featureCatalog = screen.getByRole('button', { name: /Feature catalog/ });
+    expect(newStory.classList.contains('min-h-11')).toBe(true);
+    expect(featureCatalog.classList.contains('min-h-11')).toBe(true);
+
+    await screen.findByText('1 of 2 complete');
+  });
 });
 
 describe('PoOverviewPage recent activity', () => {
