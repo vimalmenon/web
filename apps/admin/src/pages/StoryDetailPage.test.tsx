@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { getStorySpecs, setStorySpecs } from '../lib/helios';
-import type { BacklogItem, StorySpecs } from '../lib/helios';
+import { getStorySpecs, setStorySpecs, submitBlockedAnswer } from '../lib/helios';
+import type { BacklogItem, BlockedQuestion, StorySpecs } from '../lib/helios';
 import StoryDetailPage from './StoryDetailPage';
 
 const story: BacklogItem = {
@@ -33,6 +33,18 @@ const specs: StorySpecs = {
   completed_at: null,
 };
 
+const blockedQuestion: BlockedQuestion = {
+  id: 'q1',
+  text: 'Which lane should take this?',
+  options: [
+    { id: 'opt-mac2', label: 'Use mac2 lane', recommended: true },
+    { id: 'opt-mac3', label: 'Use mac3 lane' },
+  ],
+  allow_other: true,
+  asked_at: '2026-12-18T00:00:00+00:00',
+  asked_by: 'Elara',
+};
+
 const state = {
   backlog: [story],
   loadingBacklog: false,
@@ -42,7 +54,11 @@ const state = {
 };
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
-vi.mock('../lib/helios', () => ({ getStorySpecs: vi.fn(), setStorySpecs: vi.fn() }));
+vi.mock('../lib/helios', () => ({
+  getStorySpecs: vi.fn(),
+  setStorySpecs: vi.fn(),
+  submitBlockedAnswer: vi.fn(),
+}));
 
 afterEach(cleanup);
 beforeEach(() => {
@@ -51,12 +67,14 @@ beforeEach(() => {
   state.backlogLoadError = false;
   vi.clearAllMocks();
   state.refreshBacklog.mockReset().mockResolvedValue(undefined);
+  state.loadDependencies.mockReset().mockResolvedValue(undefined);
   vi.mocked(getStorySpecs).mockReset().mockResolvedValue(specs);
   vi.mocked(setStorySpecs).mockReset();
+  vi.mocked(submitBlockedAnswer).mockReset().mockResolvedValue(undefined);
 });
 
 function renderPage(path = '/stories/COM-12') {
-  render(
+  const page = () => (
     <MemoryRouter initialEntries={[path]}>
       <Link to="/stories/COM-13">Next story</Link>
       <Routes>
@@ -65,6 +83,18 @@ function renderPage(path = '/stories/COM-12') {
       </Routes>
     </MemoryRouter>
   );
+  const { rerender } = render(page());
+  return () => rerender(page());
+}
+
+function setupBlocked() {
+  state.backlog = [{ ...story, state: 'Blocked' }];
+  vi.mocked(getStorySpecs).mockResolvedValue({ ...specs, blocked_questions: [blockedQuestion] });
+  const rerender = renderPage();
+  state.loadDependencies.mockImplementation(async () => {
+    state.backlog = [{ ...story, state: 'Todo' }];
+    rerender();
+  });
 }
 
 it('waits for the entry refresh before showing a missing story with a working back link', async () => {
@@ -241,4 +271,69 @@ it('replaces the draft and defaults on identifier changes, without applying a st
   expect(criteria.id).toBe('acceptance-criteria-COM-13');
   expect(criteria.value).toBe('');
   expect(screen.getByText('No state')).toBeTruthy();
+});
+
+it('disables Submit until an option is selected or non-empty Other text is entered', async () => {
+  setupBlocked();
+  const submit = await screen.findByRole<HTMLButtonElement>('button', { name: 'Submit' });
+  expect(submit.disabled).toBe(true);
+
+  fireEvent.click(screen.getByRole('button', { name: /Use mac2 lane/ }));
+  expect(submit.disabled).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Other' }));
+  expect(submit.disabled).toBe(true);
+  const textarea = screen.getByRole('textbox', {
+    name: `Other answer for ${blockedQuestion.text}`,
+  });
+  fireEvent.change(textarea, { target: { value: '   ' } });
+  expect(submit.disabled).toBe(true);
+  fireEvent.change(textarea, { target: { value: 'Use another lane' } });
+  expect(submit.disabled).toBe(false);
+});
+
+it('submits the selected option_id payload and refreshes story state to Todo after the final answer', async () => {
+  setupBlocked();
+  fireEvent.click(await screen.findByRole('button', { name: /Use mac2 lane/ }));
+  expect(screen.getByText('Blocked')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Submitting…' }).disabled).toBe(
+    true
+  );
+  expect(state.loadDependencies).not.toHaveBeenCalled();
+
+  expect(await screen.findByText('Todo')).toBeTruthy();
+  expect(submitBlockedAnswer).toHaveBeenCalledExactlyOnceWith('COM-12', 'q1', {
+    option_id: 'opt-mac2',
+  });
+  expect(state.loadDependencies).toHaveBeenCalledOnce();
+});
+
+it('submits the trimmed Other free-text payload and refreshes to Todo', async () => {
+  setupBlocked();
+  fireEvent.click(await screen.findByRole('button', { name: 'Other' }));
+  fireEvent.change(
+    screen.getByRole('textbox', { name: `Other answer for ${blockedQuestion.text}` }),
+    { target: { value: '  Use mac3 for this  ' } }
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+  expect(await screen.findByText('Todo')).toBeTruthy();
+  expect(submitBlockedAnswer).toHaveBeenCalledExactlyOnceWith('COM-12', 'q1', {
+    text: 'Use mac3 for this',
+  });
+  expect(state.loadDependencies).toHaveBeenCalledOnce();
+});
+
+it('shows an error and keeps the form enabled for retry when answer submission fails', async () => {
+  vi.mocked(submitBlockedAnswer).mockRejectedValueOnce(new Error('boom'));
+  setupBlocked();
+  const option = await screen.findByRole('button', { name: /Use mac2 lane/ });
+  fireEvent.click(option);
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+
+  expect(await screen.findByText('Could not submit answer.')).toBeTruthy();
+  expect(state.loadDependencies).not.toHaveBeenCalled();
+  expect(option.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Submit' }).disabled).toBe(false);
 });
