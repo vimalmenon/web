@@ -47,6 +47,12 @@ const violations = new Set();
 for (const file of relativeFiles.sort()) {
   const lines = fs.readFileSync(path.resolve(adminDir, file), 'utf8').split(/\r?\n/);
   for (const [index, line] of lines.entries()) {
+    if (line.includes('<table')) {
+      const window = lines.slice(Math.max(0, index - 3), index + 1).join('\n');
+      if (!window.includes('overflow-x-auto')) {
+        violations.add(`${file}:${index + 1}  <table>  table not wrapped in overflow-x-auto`);
+      }
+    }
     const matches = rules.flatMap(([pattern, label]) =>
       Array.from(line.matchAll(pattern), (match) => ({
         column: match.index,
