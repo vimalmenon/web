@@ -221,6 +221,7 @@ export function EmptyNote({
 
   return (
     <Tag
+      role="status"
       className={`rounded-card border border-dashed border-border bg-surface text-center text-sm text-muted ${
         actions === undefined ? 'p-8' : 'p-4 sm:p-8'
       }`}

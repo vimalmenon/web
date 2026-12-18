@@ -23,8 +23,8 @@ describe('ErrorNote', () => {
   it('renders without a retry button when onRetry is not provided', () => {
     render(<ErrorNote>Could not reach the product-owner backend.</ErrorNote>);
 
-    expect(screen.getByRole('alert')).toBeTruthy();
-    expect(screen.getByText('Could not reach the product-owner backend.')).toBeTruthy();
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Could not reach the product-owner backend.');
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
@@ -33,7 +33,9 @@ describe('ErrorNote', () => {
 
     render(<ErrorNote onRetry={onRetry}>Could not reach the product-owner backend.</ErrorNote>);
 
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Could not reach the product-owner backend.'
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry.mock.calls.length).toBe(1);
   });
