@@ -1,0 +1,116 @@
+// @vitest-environment node
+
+// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const pagesDirectory = new URL('../pages/', import.meta.url);
+const componentsDirectory = new URL('../components/', import.meta.url);
+const uiDirectory = new URL('ui/', componentsDirectory);
+const uiBarrel = new URL('index.tsx', uiDirectory);
+const primitives = [
+  'Badge',
+  'Button',
+  'Card',
+  'PageHeader',
+  'EmptyNote',
+  'ErrorNote',
+  'Skeleton',
+  'PONav',
+];
+const localWrapper = new RegExp('\\b(?:function|const)\\s+(?:' + primitives.join('|') + ')\\b');
+const importFrom = /^import\s+(?:type\s+)?([^'";]+?)\s+from\s+['"]([^'"]+)['"];?/gm;
+const pageUiPath = /^\.\.\/components\/ui(?:\/|$)/;
+const sharedUiPath = /(?:^|\/)components\/ui(?:\/|$)|^\.\/ui(?:\/|$)/;
+
+function tsxFiles(directory: URL, recursive = false): URL[] {
+  const files: URL[] = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (recursive && entry.isDirectory()) {
+      files.push(...tsxFiles(new URL(entry.name + '/', directory), true));
+    } else if (
+      entry.isFile() &&
+      entry.name.endsWith('.tsx') &&
+      !/\.(?:test|spec)\.tsx$/.test(entry.name)
+    ) {
+      files.push(new URL(entry.name, directory));
+    }
+  }
+  return files;
+}
+
+function localName(specifier: string): string {
+  return specifier
+    .trim()
+    .replace(/^type\s+/, '')
+    .replace(/^.*\s+as\s+/, '');
+}
+
+function importedNames(specifiers: string): string[] {
+  return specifiers.replace(/[{}]/g, '').split(',').map(localName).filter(Boolean);
+}
+
+describe('components/ui/index.tsx barrel export order', () => {
+  it('export-from statements are sorted by module path and export names', () => {
+    const source: string = readFileSync(uiBarrel, 'utf8');
+    const statements = [...source.matchAll(/^export (?:type )?\{ ([^}]+) \} from '([^']+)';$/gm)];
+    expect(statements.length).toBeGreaterThanOrEqual(8);
+
+    const modules = statements.map(([, , path]) => path);
+    expect(modules).toEqual([...modules].sort());
+
+    for (const [, specifiers, path] of statements) {
+      const names = specifiers.split(',').map(localName);
+      expect(names, path).toEqual([...names].sort());
+    }
+  });
+});
+
+describe('compliance pages shared ui reuse', () => {
+  it('pages import shared ui primitives rather than duplicating wrappers', () => {
+    let pagesWithUiImports = 0;
+
+    for (const file of tsxFiles(pagesDirectory)) {
+      const source: string = readFileSync(file, 'utf8');
+      expect(source, file.pathname).not.toMatch(localWrapper);
+
+      const uiImports = [...source.matchAll(importFrom)]
+        .filter(([, , path]) => pageUiPath.test(path))
+        .flatMap(([, specifiers]) => importedNames(specifiers));
+      if (uiImports.length > 0) pagesWithUiImports += 1;
+
+      for (const name of primitives) {
+        if (new RegExp('<' + name + '\\b').test(source)) {
+          expect(uiImports, file.pathname).toContain(name);
+        }
+      }
+    }
+
+    expect(pagesWithUiImports).toBeGreaterThan(0);
+  });
+
+  it('no unused shared ui imports remain in pages or components', () => {
+    const files = [...tsxFiles(pagesDirectory, true), ...tsxFiles(componentsDirectory, true)];
+    const problems: string[] = [];
+
+    for (const file of files) {
+      if (file.href === uiBarrel.href) continue;
+
+      const source: string = readFileSync(file, 'utf8');
+      const usage = source.replace(importFrom, '');
+      const isInUiDirectory = new URL('.', file).href === new URL('.', uiBarrel).href;
+
+      for (const [, specifiers, path] of source.matchAll(importFrom)) {
+        if (!sharedUiPath.test(path) && !(isInUiDirectory && path === './index')) continue;
+
+        for (const name of importedNames(specifiers)) {
+          if (!new RegExp('\\b' + name + '\\b').test(usage)) {
+            problems.push(file.pathname + ': ' + name);
+          }
+        }
+      }
+    }
+
+    expect(problems).toEqual([]);
+  });
+});
