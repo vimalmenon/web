@@ -244,6 +244,12 @@ export interface AgentListResponse {
   items: AgentRecord[];
 }
 
+/** Agent registry entry shape returned inside `AgentRegistryListResponse.items`. */
+export type AgentRegistryEntry = AgentRecord;
+
+/** Alias matching the Hestia `/agents` response model name. */
+export type AgentRegistryListResponse = AgentListResponse;
+
 /** Fetch `/agents` and unwrap the `.items` ListResponse into a plain array. */
 export async function listAgents(fetchImpl: typeof fetch = fetch): Promise<AgentRecord[]> {
   const resp = await fetchImpl(`${API_BASE}/agents`, {
@@ -257,3 +263,6 @@ export async function listAgents(fetchImpl: typeof fetch = fetch): Promise<Agent
 
 /** Alias for {@link listAgents}. */
 export const fetchAgents = listAgents;
+
+/** Alias making the agent-registry fetch name explicit. */
+export const fetchAgentRegistry = listAgents;
