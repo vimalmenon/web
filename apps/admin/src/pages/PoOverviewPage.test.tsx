@@ -14,6 +14,7 @@ import {
   getStoryFeaturesRollup,
   getUxSuggestions,
   type RecentActivityItem,
+  type StoryFeaturesRollup,
 } from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
@@ -24,6 +25,26 @@ vi.mock('../lib/helios', () => ({
   getStoryFeaturesRollup: vi.fn(),
   getUxSuggestions: vi.fn(),
 }));
+
+const standardRollup: StoryFeaturesRollup = {
+  features: [
+    { feature: 'Product Owner', done: 1, total: 2 },
+    { feature: 'Oracle', done: 0, total: 0 },
+    { feature: 'Blog Writer', done: 0, total: 0 },
+    { feature: 'YouTube Script', done: 0, total: 0 },
+    { feature: 'Code Analyst', done: 0, total: 0 },
+    { feature: 'Wiki', done: 0, total: 0 },
+    { feature: 'Q&A', done: 0, total: 0 },
+    { feature: 'UX Designer', done: 0, total: 0 },
+    { feature: 'Marketing', done: 0, total: 0 },
+    { feature: 'Observability', done: 0, total: 0 },
+  ],
+  unclassified: { feature: 'unclassified', done: 0, total: 1 },
+  total_stories: 3,
+  done_stories: 1,
+  classified: 1,
+  unclassified_count: 1,
+};
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -55,30 +76,56 @@ beforeEach(() => {
     { identifier: 'COM-101', title: 'PO backlog', state: 'Done', parent: 'COM-100' },
     { identifier: 'COM-102', title: 'PO picks', state: 'In Progress', parent: 'COM-100' },
   ]);
-  vi.mocked(getStoryFeaturesRollup).mockResolvedValue({
-    features: [
-      { feature: 'Product Owner', done: 1, total: 2 },
-      { feature: 'Oracle', done: 0, total: 0 },
-      { feature: 'Blog Writer', done: 0, total: 0 },
-      { feature: 'YouTube Script', done: 0, total: 0 },
-      { feature: 'Code Analyst', done: 0, total: 0 },
-      { feature: 'Wiki', done: 0, total: 0 },
-      { feature: 'Q&A', done: 0, total: 0 },
-      { feature: 'UX Designer', done: 0, total: 0 },
-      { feature: 'Marketing', done: 0, total: 0 },
-      { feature: 'Observability', done: 0, total: 0 },
-    ],
-    unclassified: { feature: 'unclassified', done: 0, total: 1 },
-    total_stories: 3,
-    done_stories: 1,
-    classified: 1,
-    unclassified_count: 1,
-  });
+  vi.mocked(getStoryFeaturesRollup).mockResolvedValue(standardRollup);
 });
 
 afterEach(cleanup);
 
 describe('PoOverviewPage', () => {
+  it('renders the shared Skeleton inside a shared Card while the rollup loads', async () => {
+    let resolveRollup!: (value: StoryFeaturesRollup) => void;
+    vi.mocked(getStoryFeaturesRollup).mockReturnValue(
+      new Promise((resolve) => {
+        resolveRollup = resolve;
+      })
+    );
+    const { container } = render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('No stories picked or finished yet.');
+
+    const loading = screen.getByText('Loading');
+    expect(loading.classList.contains('sr-only')).toBe(true);
+    const skeleton = loading.closest('[aria-busy="true"]');
+    expect(skeleton).not.toBeNull();
+    expect(skeleton?.getAttribute('aria-live')).toBe('polite');
+    const rows = skeleton?.querySelectorAll('.animate-pulse');
+    expect(rows).toHaveLength(6);
+    for (const row of rows ?? []) {
+      expect([...row.classList]).toEqual(
+        expect.arrayContaining(['h-10', 'animate-pulse', 'rounded', 'bg-surface-muted/70'])
+      );
+    }
+    expect(container.querySelectorAll('.animate-pulse')).toHaveLength(6);
+
+    const card = skeleton?.closest('div.rounded-card');
+    expect(card).not.toBeNull();
+    for (const className of ['rounded-card', 'border', 'bg-surface']) {
+      expect(card?.classList.contains(className)).toBe(true);
+    }
+    expect(screen.queryByText('1 of 2 complete')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+
+    resolveRollup(standardRollup);
+
+    expect(await screen.findByText('1 of 2 complete')).toBeTruthy();
+    expect(screen.queryByText('Loading')).toBeNull();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
   it('reuses the shared PageHeader and feature Card', async () => {
     render(
       <MemoryRouter>

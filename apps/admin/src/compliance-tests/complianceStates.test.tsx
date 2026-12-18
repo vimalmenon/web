@@ -68,4 +68,35 @@ describe('compliance states', () => {
     expect(skeleton?.querySelectorAll('.animate-pulse')).toHaveLength(3);
     expect(screen.getByText('Loading').classList.contains('sr-only')).toBe(true);
   });
+
+  it('renders the shared Skeleton while compliance results load, then swaps to results', () => {
+    function ComplianceResults({ loading, items }: { loading: boolean; items: string[] }) {
+      return loading ? (
+        <Skeleton rows={4} />
+      ) : (
+        <ul>
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      );
+    }
+
+    const { container, rerender } = render(<ComplianceResults loading items={[]} />);
+
+    const loading = screen.getByText('Loading');
+    expect(loading.classList.contains('sr-only')).toBe(true);
+    expect(loading.closest('[aria-busy="true"]')?.querySelectorAll('.animate-pulse')).toHaveLength(
+      4
+    );
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(<ComplianceResults loading={false} items={['Story COM-1', 'Story COM-2']} />);
+
+    const results = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(results.map((item) => item.textContent)).toEqual(['Story COM-1', 'Story COM-2']);
+    expect(screen.queryByText('Loading')).toBeNull();
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+  });
 });
