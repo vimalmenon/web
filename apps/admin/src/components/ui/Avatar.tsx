@@ -14,6 +14,7 @@ const sizes = {
   md: 'h-11 w-11 text-sm',
   lg: 'h-14 w-14 text-lg',
 };
+const imageClassName = 'h-full w-full rounded-full object-cover object-center';
 
 export function Avatar({
   src,
@@ -35,12 +36,7 @@ export function Avatar({
       aria-label={labelFallback ? alt : undefined}
     >
       {showImage ? (
-        <img
-          src={src}
-          alt={alt}
-          onError={() => setFailed(true)}
-          className="h-full w-full rounded-full object-cover object-center"
-        />
+        <img src={src} alt={alt} onError={() => setFailed(true)} className={imageClassName} />
       ) : (
         <span>{initials}</span>
       )}
