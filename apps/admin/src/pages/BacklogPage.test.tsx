@@ -2508,3 +2508,100 @@ describe('why this story is next', () => {
     expect(screen.queryByRole('button', { name: /Why this is next/i })).toBeNull();
   });
 });
+
+describe('BacklogPage states and top-20 rows (COM-1734)', () => {
+  it('renders EmptyNote in the empty state', async () => {
+    ctx.current = makeCtx({ backlog: [] });
+    renderPage();
+    await flushUpdates();
+
+    const note = screen
+      .getByText('No unstarted stories')
+      .closest('.border-dashed') as HTMLElement | null;
+    expect(note).not.toBeNull();
+    expect(within(note!).getByRole('button', { name: 'Run grooming pass' })).toBeTruthy();
+    expect(within(note!).getByRole('button', { name: 'Open story generator' })).toBeTruthy();
+    expect(within(note!).getByRole('button', { name: 'View in-progress stories' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('Loading')).toBeNull();
+  });
+
+  it('renders Skeleton in the loading state', async () => {
+    ctx.current = makeCtx({ backlog: [], loadingBacklog: true });
+    renderPage();
+    await flushUpdates();
+
+    const busy = document.querySelector('[aria-busy="true"]');
+    expect(busy).not.toBeNull();
+    expect(busy?.classList.contains('space-y-2')).toBe(true);
+    expect(busy?.querySelectorAll('.animate-pulse')).toHaveLength(6);
+    const loading = screen.getByText('Loading');
+    expect(loading.classList.contains('sr-only')).toBe(true);
+    expect(busy?.contains(loading)).toBe(true);
+    expect(screen.queryByText('No unstarted stories')).toBeNull();
+  });
+
+  it('renders ErrorNote in the error state', async () => {
+    const context = makeCtx({ backlog: [], error: true });
+    ctx.current = context;
+    renderPage();
+    await flushUpdates();
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Could not reach the product-owner backend.');
+    const retry = within(alert).getByRole('button', { name: 'Retry' });
+    expect(retry).toBeTruthy();
+    fireEvent.click(retry);
+    expect(context.refreshBacklog).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Loading')).toBeNull();
+  });
+
+  it('renders the top 20 ranked rows with their titles, rank badges and pick actions', async () => {
+    const suggestions = Array.from({ length: 20 }, (_, index) => ({
+      identifier: `COM-${index + 1}`,
+      title: `Title ${index + 1}`,
+      priority: 3,
+      epic: null,
+    }));
+    const stories = suggestions
+      .map(({ identifier, title }) => story(identifier, 'Todo', title))
+      .reverse();
+    ctx.current = makeCtx({ backlog: stories, backlogFilter: 'active', page: 0 });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: suggestions,
+      focus_mapped: true,
+      total_available: 20,
+      backlog_truncated: false,
+    });
+
+    const { rerender } = renderPage();
+    expect(await screen.findByText('Showing top 20 of 20 prioritised stories.')).toBeTruthy();
+    expect(await screen.findByText('#1 next')).toBeTruthy();
+
+    const expectRows = (firstRank: number) => {
+      const rows = screen.getAllByRole('listitem');
+      expect(rows).toHaveLength(10);
+      rows.forEach((row, index) => {
+        const rank = firstRank + index;
+        const content = within(row);
+        expect(content.getByText(`Title ${rank}`)).toBeTruthy();
+        expect(content.getByText(rank === 1 ? '#1 next' : `#${rank}`)).toBeTruthy();
+        expect(content.getByRole('button', { name: 'Pick this' })).toBeTruthy();
+      });
+    };
+
+    expectRows(1);
+    expect(screen.queryByText('Title 11')).toBeNull();
+
+    ctx.current = makeCtx({ backlog: stories, backlogFilter: 'active', page: 1 });
+    rerender(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expectRows(11));
+    expect(screen.queryByText('#21')).toBeNull();
+  });
+});
