@@ -59,13 +59,18 @@ export function StoryRow({
 
   return (
     <div className="@container w-full min-w-0">
-      <div className="flex flex-col gap-2 @sm:flex-row @sm:items-start">
-        {left != null && <div className="min-w-0 shrink-0">{left}</div>}
+      <div className="flex min-w-0 break-words flex-col gap-2 @sm:flex-row @sm:items-start">
+        {left != null && <div className="min-w-0 break-words shrink-0">{left}</div>}
         <p className="w-full min-w-0 break-words text-sm font-semibold text-foreground @sm:w-auto @sm:flex-1">
           <span className="break-all">{identifier}</span> —{' '}
           <span className="break-words">{title}</span>
         </p>
-        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1 @sm:w-auto @sm:max-w-1/2">
+        <div
+          className={
+            'flex w-full min-w-0 break-words flex-wrap items-center justify-end gap-1 ' +
+            '@sm:w-auto @sm:max-w-1/2'
+          }
+        >
           <Badge tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
             {categoryLabel}
           </Badge>

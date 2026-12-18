@@ -1827,6 +1827,45 @@ describe('BacklogPage pickup queue', () => {
     ).toEqual([]);
   });
 
+  it('gives every top-20 row flex child min-w-0 and break-words and no truncation or fixed widths', async () => {
+    const title = 'WideTitle'.repeat(30);
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', title)] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-A', title, priority: 1, epic: null }],
+      focus_mapped: true,
+      total_available: 1,
+      backlog_truncated: false,
+    });
+
+    renderPage();
+
+    const titleSpan = await screen.findByText(title, { selector: 'span' });
+    const row = titleSpan.closest('li[data-story-id="COM-A"]') as HTMLElement;
+    assert(row);
+    const flexRow = row.querySelector(':scope > div.flex.items-start') as HTMLElement;
+    assert(flexRow);
+    const storyRowFlex = row.querySelector('div.flex.flex-col') as HTMLElement;
+    assert(storyRowFlex);
+
+    const flexChildren = [...flexRow.children, ...storyRowFlex.children];
+    for (const element of [flexRow, storyRowFlex, ...flexChildren]) {
+      expect(element.classList).toContain('min-w-0');
+      expect(element.classList).toContain('break-words');
+    }
+
+    expect(titleSpan.classList).toContain('break-words');
+    expect(titleSpan.closest('p')?.matches('.min-w-0.break-words')).toBe(true);
+
+    const classes = [row, ...row.querySelectorAll('[class]')].flatMap((el) => [...el.classList]);
+    const forbidden = /truncate|text-ellipsis|whitespace-nowrap|(?:^|:)(?:min-|max-)?w-\[/;
+    expect(classes.filter((name) => forbidden.test(name))).toEqual([]);
+
+    const rank = within(row).getByText('#1 next');
+    expect(rank).toBeTruthy();
+    expect(rank.parentElement?.classList.contains('truncate')).toBe(false);
+  });
+
   it('Pick this on an Active row invokes pickStory', async () => {
     ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', 'Title A')] });
     vi.mocked(suggestNext).mockResolvedValue({
