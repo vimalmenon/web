@@ -1,4 +1,13 @@
 import { fetchAuthSession } from 'aws-amplify/auth';
+import type {
+  BacklogListResponse,
+  CaptureSourceStatusListResponse,
+  ContentItemListResponse,
+  QAQuestionListResponse,
+  RecentActivityListResponse,
+  StoryFeatureStoriesListResponse,
+  UxSuggestionListResponse,
+} from './api';
 import type { ViewState } from './types';
 
 /**
@@ -301,7 +310,7 @@ export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Recent activity failed: ${resp.status}`);
-  const data = (await resp.json()) as { items?: RecentActivityItem[] };
+  const data = (await resp.json()) as RecentActivityListResponse;
   return data.items ?? [];
 }
 
@@ -309,7 +318,7 @@ export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[
 export async function getBacklog(): Promise<BacklogItem[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
-  return ((await resp.json()) as { items: BacklogItem[] }).items;
+  return ((await resp.json()) as BacklogListResponse).items;
 }
 
 export async function getMainStories(): Promise<MainStoryGroup[]> {
@@ -322,7 +331,7 @@ export async function getMainStories(): Promise<MainStoryGroup[]> {
 export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/capture-status`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Capture status failed: ${resp.status}`);
-  const data = (await resp.json()) as { items?: CaptureSourceStatus[] };
+  const data = (await resp.json()) as CaptureSourceStatusListResponse;
   return data.items ?? [];
 }
 
@@ -334,7 +343,7 @@ export async function getUxSuggestions(limit = 5): Promise<UxSuggestion[]> {
     }
   );
   if (!resp.ok) throw new Error(`UX suggestions failed: ${resp.status}`);
-  const data = (await resp.json()) as { items?: UxSuggestion[] };
+  const data = (await resp.json()) as UxSuggestionListResponse;
   return data.items ?? [];
 }
 
@@ -401,7 +410,7 @@ export async function getStoryFeatureStories(feature: string): Promise<StoryFeat
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Feature stories request failed: ${resp.status}`);
-  return ((await resp.json()) as StoryFeatureStoriesResponse).items;
+  return ((await resp.json()) as StoryFeatureStoriesListResponse).items;
 }
 
 /** A story grouped under an epic in the product roadmap. */
@@ -632,7 +641,7 @@ export interface QAQuestion {
 export async function listQuestions(): Promise<QAQuestion[]> {
   const resp = await fetch(`${SOPHIA_BASE}/qa`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`QA list failed: ${resp.status}`);
-  const data = (await resp.json()) as { items: QAQuestion[] };
+  const data = (await resp.json()) as QAQuestionListResponse;
   return data.items;
 }
 
@@ -1126,7 +1135,7 @@ export async function listItems(flow: ContentFlow, phase?: string): Promise<Cont
   const q = phase ? `?phase=${encodeURIComponent(phase)}` : '';
   const resp = await fetch(`${FLOW_BASE(flow)}/items${q}`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`List items failed: ${resp.status}`);
-  return ((await resp.json()) as { items: ContentItem[] }).items;
+  return ((await resp.json()) as ContentItemListResponse).items;
 }
 
 export async function getItem(flow: ContentFlow, id: string): Promise<ContentItem> {
