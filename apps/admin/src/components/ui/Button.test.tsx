@@ -36,4 +36,18 @@ describe('Button', () => {
 
     expect(screen.getByRole('button', { name: 'Add item' })).toBeTruthy();
   });
+
+  it('forwards the submit type to the native button', () => {
+    render(<Button type="submit">Save</Button>);
+
+    const el = screen.getByRole('button', { name: 'Save' });
+    expect(el.getAttribute('type')).toBe('submit');
+  });
+
+  it('forwards a custom className to the native button', () => {
+    render(<Button className="my-custom-class">Save</Button>);
+
+    const { className } = screen.getByRole('button', { name: 'Save' });
+    expect(className.includes('my-custom-class')).toBe(true);
+  });
 });
