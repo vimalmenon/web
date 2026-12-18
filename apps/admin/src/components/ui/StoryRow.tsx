@@ -1,3 +1,4 @@
+import { AlertTriangle } from 'lucide-react';
 import {
   AGENT_TONE,
   PRIORITY_TONE,
@@ -28,6 +29,7 @@ export function StoryRow({
   priority,
   labels = [],
   category,
+  structureCompliant,
   epic,
   createdAt,
   createdBy,
@@ -44,6 +46,7 @@ export function StoryRow({
   priority?: number | null;
   labels?: string[];
   category?: string | null;
+  structureCompliant?: boolean | null;
   epic?: string | null;
   createdAt?: string | null;
   createdBy?: string | null;
@@ -81,6 +84,13 @@ export function StoryRow({
           )}
           {priority !== null && priority !== undefined && (
             <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>{priorityLabel(priority)}</Badge>
+          )}
+          {structureCompliant === false && (
+            <Badge tone="danger" className="gap-1">
+              <AlertTriangle size={12} aria-hidden="true" />
+              Structure failed
+              <span className="sr-only"> — story fails the structure check</span>
+            </Badge>
           )}
           {agent && (
             <Badge tone={AGENT_TONE[agent] ?? 'neutral'} className="text-sm">
