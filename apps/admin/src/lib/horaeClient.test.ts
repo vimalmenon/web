@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   API_BASE,
+  isClusterOnlySchedule,
   listSchedules,
   previewSchedule,
   runSchedule,
@@ -9,7 +10,7 @@ import {
   TARGET_OPTIONS,
   updateSchedule,
 } from './horaeClient';
-import type { CronJob } from './horaeClient';
+import type { ClusterCronJob, CronJob } from './horaeClient';
 
 vi.mock('aws-amplify/auth', () => ({
   fetchAuthSession: vi.fn().mockRejectedValue(new Error('none')),
@@ -34,6 +35,15 @@ const job: CronJob = {
   last_duration_ms: null,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
+};
+
+const clusterJob: ClusterCronJob = {
+  name: 'homelab-backup',
+  namespace: 'backups',
+  cron_expr: '0 3 * * *',
+  timezone: null,
+  enabled: true,
+  last_schedule_time: '2026-12-17T03:00:00Z',
 };
 
 const response = (body: unknown) =>
@@ -68,9 +78,21 @@ describe('horaeClient', () => {
 
     await expect(listSchedules()).resolves.toEqual([job]);
     expect(fetch).toHaveBeenCalledWith(
-      'http://x/api/v1/schedules',
+      'http://x/api/v1/schedules/cluster',
       expect.objectContaining({ headers: {} })
     );
+  });
+
+  it('listSchedules returns merged Horae and Kubernetes entries unchanged', async () => {
+    const items = [{ ...job, namespace: 'microservices' }, clusterJob];
+    vi.mocked(fetch).mockResolvedValue(response({ items }));
+
+    await expect(listSchedules()).resolves.toEqual(items);
+  });
+
+  it('distinguishes cluster-only schedules from Horae jobs', () => {
+    expect(isClusterOnlySchedule(clusterJob)).toBe(true);
+    expect(isClusterOnlySchedule(job)).toBe(false);
   });
 
   it('updateSchedule sends PUT and unwraps job', async () => {

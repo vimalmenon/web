@@ -11,6 +11,7 @@ import {
   Skeleton,
 } from '../components/ui';
 import {
+  isClusterOnlySchedule,
   listSchedules,
   previewSchedule,
   REPORTING_MEDIUM_OPTIONS,
@@ -20,7 +21,7 @@ import {
   TIMEZONE_OPTIONS,
   updateSchedule,
 } from '../lib/horaeClient';
-import type { CronJob, SchedulePreview, ScheduleUpdate } from '../lib/horaeClient';
+import type { CronJob, ScheduleJob, SchedulePreview, ScheduleUpdate } from '../lib/horaeClient';
 
 const hasFiveCronFields = (value: string): boolean =>
   value.trim().split(/\s+/).length === 5 && value.trim().split(/\s+/).every(Boolean);
@@ -63,7 +64,7 @@ function initialForm(job: CronJob): ScheduleUpdate {
 }
 
 export default function SchedulesPage() {
-  const [schedules, setSchedules] = useState<CronJob[] | null>(null);
+  const [schedules, setSchedules] = useState<ScheduleJob[] | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -198,13 +199,14 @@ export default function SchedulesPage() {
       ) : schedules ? (
         <ul className="mt-6 space-y-3">
           {schedules.map((job) => {
+            const clusterOnly = isClusterOnlySchedule(job);
             const cronInvalid = form
               ? !isValidCron(form.cron_expr) || Boolean(previewError)
               : false;
             const rowBusy = busy === job.name;
 
             return (
-              <Card as="li" key={job.name}>
+              <Card as="li" key={`${job.namespace ?? 'horae'}-${job.name}`}>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -212,61 +214,83 @@ export default function SchedulesPage() {
                       <Badge tone={job.enabled ? 'success' : 'neutral'}>
                         {job.enabled ? 'enabled' : 'disabled'}
                       </Badge>
-                      <Badge tone={statusTone(job.last_status)}>
-                        {job.last_status ?? 'no status'}
-                      </Badge>
+                      {clusterOnly ? (
+                        <Badge tone="neutral">read-only</Badge>
+                      ) : (
+                        <Badge tone={statusTone(job.last_status)}>
+                          {job.last_status ?? 'no status'}
+                        </Badge>
+                      )}
                     </div>
                     <p className="mt-1 break-words font-mono text-sm text-muted">{job.cron_expr}</p>
-                    <p className="mt-1 break-words text-xs text-muted">
-                      {job.timezone} · last run:{' '}
-                      {job.last_run_at ? new Date(job.last_run_at).toLocaleString() : '—'} ·{' '}
-                      {job.last_duration_ms === null ? '—' : `${job.last_duration_ms} ms`}
-                    </p>
-                    <p className="mt-1 break-words text-xs text-muted">Target: {job.target}</p>
+                    {clusterOnly ? (
+                      <>
+                        <p className="mt-1 break-words text-xs text-muted">
+                          {job.timezone ?? '—'} · namespace: {job.namespace} · last scheduled:{' '}
+                          {job.last_schedule_time
+                            ? new Date(job.last_schedule_time).toLocaleString()
+                            : '—'}
+                        </p>
+                        <p className="mt-1 break-words text-xs text-muted">
+                          Managed by Kubernetes (read-only — not dispatched by Horae)
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="mt-1 break-words text-xs text-muted">
+                          {job.timezone} · last run:{' '}
+                          {job.last_run_at ? new Date(job.last_run_at).toLocaleString() : '—'} ·{' '}
+                          {job.last_duration_ms === null ? '—' : `${job.last_duration_ms} ms`}
+                        </p>
+                        <p className="mt-1 break-words text-xs text-muted">Target: {job.target}</p>
+                      </>
+                    )}
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:w-auto"
-                      disabled={rowBusy}
-                      onClick={() => {
-                        if (window.confirm(`Run ${job.name} now?`)) {
-                          void runAction(job.name, () => runSchedule(job.name));
-                        }
-                      }}
-                    >
-                      Run now
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:w-auto"
-                      disabled={rowBusy}
-                      onClick={() => {
-                        if (!job.enabled || window.confirm(`Disable ${job.name}?`)) {
-                          void runAction(job.name, () =>
-                            setScheduleEnabled(job.name, !job.enabled)
-                          );
-                        }
-                      }}
-                    >
-                      {job.enabled ? 'Disable' : 'Enable'}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:w-auto"
-                      disabled={rowBusy}
-                      onClick={() => startEditing(job)}
-                    >
-                      Edit
-                    </Button>
-                  </div>
+                  {!clusterOnly && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                        disabled={rowBusy}
+                        onClick={() => {
+                          if (window.confirm(`Run ${job.name} now?`)) {
+                            void runAction(job.name, () => runSchedule(job.name));
+                          }
+                        }}
+                      >
+                        Run now
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                        disabled={rowBusy}
+                        onClick={() => {
+                          if (!job.enabled || window.confirm(`Disable ${job.name}?`)) {
+                            void runAction(job.name, () =>
+                              setScheduleEnabled(job.name, !job.enabled)
+                            );
+                          }
+                        }}
+                      >
+                        {job.enabled ? 'Disable' : 'Enable'}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                        disabled={rowBusy}
+                        onClick={() => startEditing(job)}
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
-                {editing === job.name && form && (
+                {!clusterOnly && editing === job.name && form && (
                   <form
                     className="mt-4 border-t border-border pt-4"
                     onSubmit={(event) => {
