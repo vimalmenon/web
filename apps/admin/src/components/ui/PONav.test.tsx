@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PONav } from './PONav';
@@ -23,6 +24,40 @@ function renderNav(path: string) {
 afterEach(cleanup);
 
 describe('PONav', () => {
+  it('exposes aria-expanded and aria-controls pointing at the controlled panel id', () => {
+    const navigation = renderNav('/product-owner/overview');
+    const toggle = screen.getByRole('button', { name: 'Collapse Product Owner pages' });
+    const panel = document.getElementById('po-nav-panel');
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-controls')).toBe('po-nav-panel');
+    expect(panel).not.toBeNull();
+    expect(toggle.getAttribute('aria-controls')).toBe(panel?.id);
+    expect(panel?.contains(navigation)).toBe(true);
+    expect(panel?.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('flips aria-expanded between true and false when the toggle is clicked', async () => {
+    const user = userEvent.setup();
+    const navigation = renderNav('/product-owner/overview');
+    const toggle = screen.getByRole('button', { name: 'Collapse Product Owner pages' });
+    const panel = document.getElementById('po-nav-panel');
+
+    await user.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Expand Product Owner pages' })).toBe(toggle);
+    expect(panel?.hasAttribute('hidden')).toBe(true);
+    expect(screen.queryByRole('navigation', { name: 'Product owner pages' })).toBeNull();
+
+    await user.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Collapse Product Owner pages' })).toBe(toggle);
+    expect(panel?.hasAttribute('hidden')).toBe(false);
+    expect(screen.getByRole('navigation', { name: 'Product owner pages' })).toBe(navigation);
+  });
+
   it('renders all product owner page links', () => {
     render(
       <MemoryRouter initialEntries={['/product-owner/overview']}>
