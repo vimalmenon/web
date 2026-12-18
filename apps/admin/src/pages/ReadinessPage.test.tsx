@@ -381,8 +381,8 @@ describe('ReadinessPage', () => {
       total: 5,
       completed: 3,
       points: [
-        { date: '2026-12-01', remaining: 5, ideal: 5 },
-        { date: '2026-12-02', remaining: 3, ideal: 3 },
+        { date: '2026-12-01', remaining: 5, ideal: 5, created: 2, finished: 1 },
+        { date: '2026-12-02', remaining: 3, ideal: 3, created: 1, finished: 2 },
       ],
       start: '2026-12-01',
       end: '2026-12-02',
@@ -392,6 +392,8 @@ describe('ReadinessPage', () => {
     expect(await screen.findByRole('img', { name: 'Sprint burn-down chart' })).toBeTruthy();
     expect(screen.getAllByText('Actual').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Ideal').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Created').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Finished').length).toBeGreaterThan(0);
   });
 
   it('submits an in-progress story for review', async () => {
