@@ -54,7 +54,10 @@ export default function ScopeProfileTimeline({
           <h4 className="text-base font-semibold">
             Change history — {profile.label || profile.name}
           </h4>
-          <a href="#scope-audit-log" className="text-sm underline">
+          <a
+            href="#scope-audit-log"
+            className="inline-flex min-h-11 items-center text-sm underline"
+          >
             View audit log
           </a>
         </div>
@@ -100,7 +103,7 @@ export default function ScopeProfileTimeline({
                   <a
                     href="#scope-audit-log"
                     aria-label={`View audit log entry ${event.id}`}
-                    className="text-xs underline"
+                    className="inline-flex min-h-11 items-center text-xs underline"
                   >
                     Audit log
                   </a>
