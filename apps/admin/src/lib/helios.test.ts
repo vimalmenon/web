@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
 import {
+  API_BASE,
   createStoryIntake,
   getBacklog,
   getBurndown,
+  getLeadStageCounts,
   getStoryStructureCompliance,
   qaReview,
   SOPHIA_BASE,
@@ -268,5 +270,55 @@ describe('getBurndown', () => {
       `${SOPHIA_BASE}/po/burndown`,
       expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
     );
+  });
+});
+
+describe('getLeadStageCounts', () => {
+  it('returns counts and total from the stage-count endpoint', async () => {
+    const body = { counts: { discovery: 1, qualified: 2, won: 0 }, total: 3 };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getLeadStageCounts()).resolves.toEqual(body);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE}/leads/stage-count`,
+      expect.objectContaining({
+        method: 'GET',
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+      })
+    );
+  });
+
+  it('derives total from counts when the response omits total', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ counts: { discovery: 2, qualified: 1 } }), {
+          status: 200,
+        })
+      )
+    );
+
+    await expect(getLeadStageCounts()).resolves.toEqual({
+      counts: { discovery: 2, qualified: 1 },
+      total: 3,
+    });
+  });
+
+  it('defaults counts to an empty object and total to zero for a sparse response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ counts: null }), { status: 200 }))
+    );
+
+    await expect(getLeadStageCounts()).resolves.toEqual({ counts: {}, total: 0 });
+  });
+
+  it('throws when the stage-count request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 503 })));
+
+    await expect(getLeadStageCounts()).rejects.toThrow('Stage counts request failed: 503');
   });
 });
