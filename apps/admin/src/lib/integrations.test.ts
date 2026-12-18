@@ -7,8 +7,12 @@ vi.mock('./helios', () => ({
 
 import {
   INTEGRATIONS_URL,
+  configureIntegration,
+  connectIntegration,
   createIntegration,
   deleteIntegration,
+  disconnectIntegration,
+  integrationsClient,
   listIntegrations,
   testIntegration,
   updateIntegration,
@@ -208,6 +212,62 @@ describe('testIntegration', () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'POST' });
     expect(tested.integration_id).toBe('webpush');
     expect(tested.tested_at).toBe('2026-12-18T18:30:00+00:00');
+  });
+
+  describe('integrations client', () => {
+    it('connects with the same POST request and result as createIntegration', async () => {
+      const input: IntegrationCreateInput = { id: telegram.id, config: telegram.config };
+      const fetchMock = vi
+        .fn()
+        .mockImplementation(async () => new Response(JSON.stringify(telegram), { status: 201 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(connectIntegration(input)).resolves.toEqual(telegram);
+      await expect(createIntegration(input)).resolves.toEqual(telegram);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock.mock.calls[0]).toEqual(fetchMock.mock.calls[1]);
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        1,
+        'https://focus.test/api/v1/integrations',
+        expect.objectContaining({ method: 'POST', body: JSON.stringify(input) })
+      );
+    });
+
+    it('PATCHes /api/v1/integrations/i1 and returns the configured record', async () => {
+      const input = { enabled: true };
+      const updated: Integration = { ...telegram, id: 'i1', ...input };
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify(updated), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(configureIntegration('i1', input)).resolves.toEqual(updated);
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://focus.test/api/v1/integrations/i1',
+        expect.objectContaining({ method: 'PATCH', body: JSON.stringify(input) })
+      );
+    });
+
+    it('DELETEs /api/v1/integrations/i1 and resolves on 204', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(disconnectIntegration('i1')).resolves.toBeUndefined();
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://focus.test/api/v1/integrations/i1',
+        expect.objectContaining({ method: 'DELETE' })
+      );
+    });
+
+    it('exposes the named operations', () => {
+      expect(integrationsClient).toEqual({
+        list: listIntegrations,
+        connect: connectIntegration,
+        configure: configureIntegration,
+        test: testIntegration,
+        disconnect: disconnectIntegration,
+      });
+    });
   });
 
   it('throws on a non-ok test response', async () => {
