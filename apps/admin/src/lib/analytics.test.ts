@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { fetchAnalytics as fetchAnalyticsFromApi } from './api';
 import { API_BASE, fetchAnalytics, getAnalytics } from './helios';
 
 const defaults = {
@@ -71,6 +72,32 @@ describe('getAnalytics', () => {
     });
 
     expect(await getAnalytics()).toEqual({ ...defaults, leads_per_month: items });
+  });
+
+  it('fetches analytics through the admin API and returns monthly leads as an array', async () => {
+    const items = [
+      { month: '2026-11', count: 2 },
+      { month: '2026-12', count: 1 },
+    ];
+    const fetchMock = stubFetch({
+      leads_per_month: { items },
+      response_time_ms: 250,
+      lead_response_time_hours: 1.5,
+      portfolio_value: 1000,
+      portfolio_currency: 'EUR',
+      generated_at: '2026-12-01T00:00:00Z',
+      degraded: [],
+    });
+
+    const result = await fetchAnalyticsFromApi();
+
+    expect(Array.isArray(result.leads_per_month)).toBe(true);
+    expect(result.leads_per_month).toEqual(items);
+    expect(result.response_time_ms).toBe(250);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/analytics`,
+      expect.objectContaining({ method: 'GET' })
+    );
   });
 
   it('unwraps top-level items fallback when leads_per_month is missing', async () => {

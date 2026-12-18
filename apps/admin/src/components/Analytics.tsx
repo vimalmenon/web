@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from './ui';
-import { getAnalytics } from '../lib/helios';
-import type { AnalyticsSummary } from '../lib/helios';
+import { fetchAnalytics } from '../lib/api';
+import type { AnalyticsSummary } from '../lib/api';
 
 function formatPortfolioValue(value: number | null, currency: string): string {
   if (value === null) return '—';
@@ -25,7 +25,7 @@ export default function Analytics() {
     let active = true;
     setLoading(true);
     setError(false);
-    getAnalytics()
+    fetchAnalytics()
       .then((summary) => {
         if (active) setData(summary);
       })
