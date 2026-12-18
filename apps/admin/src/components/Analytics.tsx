@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import { Badge, Button, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from './ui';
 import { getAnalytics } from '../lib/helios';
 import type { AnalyticsSummary } from '../lib/helios';
 
