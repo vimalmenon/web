@@ -59,6 +59,8 @@ jobs:
           node scripts/ui-reuse-check.mjs --body-file "$RUNNER_TEMP/pr-body.md" --changed-files-file "$RUNNER_TEMP/changed-files.txt" --added-files-file "$RUNNER_TEMP/added-files.txt"
       - name: Lint admin
         run: npm run lint -w @repo/admin
+      - name: Prettier check admin
+        run: npm run format:check -w @repo/admin
       - name: Responsive lint admin
         run: node scripts/responsive-lint.mjs
       - name: Responsive lint self-check (fixture trips every rule)

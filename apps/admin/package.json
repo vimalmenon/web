@@ -9,6 +9,7 @@
     "build": "tsc && vite build",
     "tsc": "tsc --noEmit",
     "typecheck": "tsc",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
     "lint": "oxlint --max-warnings 5 src",
     "lint:baseline": "oxlint --format json . > docs/oxlint-baseline.json",
     "lint:fix": "oxlint --fix src",
