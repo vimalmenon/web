@@ -76,7 +76,7 @@ export default function ScopeAllocationEditor({
       <p className="mt-1 break-words text-sm text-muted">
         Adjust the share of stories each profile receives. Must total 100.
       </p>
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ALLOCATION_FIELDS.map(({ key, label }) => (
           <label key={key} className="min-w-0 text-sm font-medium">
             <span className="break-words">{label}</span>
