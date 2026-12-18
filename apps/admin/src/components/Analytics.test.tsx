@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../lib/helios', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../lib/helios')>();
-  return { ...actual, getAnalytics: vi.fn() };
+vi.mock('../lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/api')>();
+  return { ...actual, fetchAnalytics: vi.fn() };
 });
 
-import { getAnalytics } from '../lib/helios';
-import type { AnalyticsSummary } from '../lib/helios';
+import { fetchAnalytics } from '../lib/api';
+import type { AnalyticsSummary } from '../lib/api';
 import Analytics from './Analytics';
 
 function summary(overrides: Partial<AnalyticsSummary> = {}): AnalyticsSummary {
@@ -24,7 +24,7 @@ function summary(overrides: Partial<AnalyticsSummary> = {}): AnalyticsSummary {
 }
 
 beforeEach(() => {
-  vi.mocked(getAnalytics).mockReset();
+  vi.mocked(fetchAnalytics).mockReset();
 });
 
 afterEach(() => {
@@ -38,7 +38,7 @@ describe('Analytics', () => {
     const pending = new Promise<AnalyticsSummary>((resolve) => {
       resolveAnalytics = resolve;
     });
-    vi.mocked(getAnalytics).mockReturnValue(pending);
+    vi.mocked(fetchAnalytics).mockReturnValue(pending);
 
     render(<Analytics />);
 
@@ -46,7 +46,7 @@ describe('Analytics', () => {
     expect(loading.getAttribute('aria-busy')).toBe('true');
     expect(loading.querySelectorAll('.animate-pulse')).toHaveLength(3);
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(getAnalytics).toHaveBeenCalledTimes(1);
+    expect(fetchAnalytics).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       resolveAnalytics(summary());
@@ -57,16 +57,16 @@ describe('Analytics', () => {
   });
 
   it('renders an ErrorNote with Retry when the API client rejects', async () => {
-    vi.mocked(getAnalytics).mockRejectedValue(new Error('analytics down'));
+    vi.mocked(fetchAnalytics).mockRejectedValue(new Error('analytics down'));
 
     render(<Analytics />);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Unable to load analytics. Try again.');
     expect(screen.queryByRole('status', { name: 'Loading analytics' })).toBeNull();
-    expect(getAnalytics).toHaveBeenCalledTimes(1);
+    expect(fetchAnalytics).toHaveBeenCalledTimes(1);
 
-    vi.mocked(getAnalytics).mockResolvedValue(
+    vi.mocked(fetchAnalytics).mockResolvedValue(
       summary({
         response_time_ms: 120,
         leads_per_month: [{ month: '2026-12', count: 4 }],
@@ -74,12 +74,12 @@ describe('Analytics', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await screen.findByText('120 ms');
-    expect(getAnalytics).toHaveBeenCalledTimes(2);
+    expect(fetchAnalytics).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('renders an EmptyNote when no monthly lead data is returned', async () => {
-    vi.mocked(getAnalytics).mockResolvedValue(summary());
+    vi.mocked(fetchAnalytics).mockResolvedValue(summary());
 
     render(<Analytics />);
 
@@ -89,7 +89,7 @@ describe('Analytics', () => {
   });
 
   it('renders KPI values, the monthly leads chart and degraded badges when populated', async () => {
-    vi.mocked(getAnalytics).mockResolvedValue(
+    vi.mocked(fetchAnalytics).mockResolvedValue(
       summary({
         leads_per_month: [
           { month: '2026-11', count: 2 },
@@ -120,8 +120,8 @@ describe('Analytics', () => {
   });
 
   it('renders EmptyNote from ui/* when the API returns an empty ListResponse items array', async () => {
-    const actual = await vi.importActual<typeof import('../lib/helios')>('../lib/helios');
-    vi.mocked(getAnalytics).mockImplementation(actual.getAnalytics);
+    const actual = await vi.importActual<typeof import('../lib/api')>('../lib/api');
+    vi.mocked(fetchAnalytics).mockImplementation(actual.fetchAnalytics);
     const fetchMock = vi.fn<typeof fetch>();
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
@@ -144,8 +144,8 @@ describe('Analytics', () => {
   });
 
   it('renders chart markup when the API returns populated ListResponse items', async () => {
-    const actual = await vi.importActual<typeof import('../lib/helios')>('../lib/helios');
-    vi.mocked(getAnalytics).mockImplementation(actual.getAnalytics);
+    const actual = await vi.importActual<typeof import('../lib/api')>('../lib/api');
+    vi.mocked(fetchAnalytics).mockImplementation(actual.fetchAnalytics);
     const payload = {
       items: [
         { month: '2026-11', count: 2 },
