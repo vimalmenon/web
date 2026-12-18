@@ -111,9 +111,9 @@ describe('PoOverviewPage', () => {
     }
     expect(container.querySelectorAll('.animate-pulse')).toHaveLength(6);
 
-    const card = skeleton?.closest('div.rounded-card');
+    const card = skeleton?.closest('.rounded-card');
     expect(card).not.toBeNull();
-    for (const className of ['rounded-card', 'border', 'bg-surface']) {
+    for (const className of ['rounded-card', 'border', 'border-border', 'bg-surface']) {
       expect(card?.classList.contains(className)).toBe(true);
     }
     expect(screen.queryByText('1 of 2 complete')).toBeNull();
@@ -133,8 +133,8 @@ describe('PoOverviewPage', () => {
       </MemoryRouter>
     );
 
-    const heading = screen.getByRole('heading', { name: 'Overview', level: 2 });
-    expect(heading.tagName).toBe('H2');
+    const heading = screen.getByRole('heading', { name: 'Overview', level: 1 });
+    expect(heading.tagName).toBe('H1');
     const header = heading.closest('div.mb-4');
     expect(header).not.toBeNull();
     expect(header?.contains(screen.getByText("What's shipped per product area."))).toBe(true);
@@ -143,7 +143,7 @@ describe('PoOverviewPage', () => {
     );
 
     const progress = await screen.findByText('1 of 2 complete');
-    const card = progress.closest('div.rounded-card');
+    const card = progress.closest('.rounded-card');
     expect(card).not.toBeNull();
     for (const className of ['rounded-card', 'border', 'border-border', 'bg-surface']) {
       expect(card?.classList.contains(className)).toBe(true);

@@ -374,7 +374,7 @@ test("BacklogPage top-20 rows with long titles have no horizontal scroll at 375p
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/stories/backlog");
   await expect(
-    page.getByRole("heading", { name: "Backlog", exact: true, level: 2 }),
+    page.getByRole("heading", { name: "Backlog", exact: true, level: 1 }),
   ).toBeVisible();
   const firstRow = page.locator('[data-story-id="COM-101"]');
   await expect(firstRow.getByText("#1 next", { exact: true })).toBeVisible();
