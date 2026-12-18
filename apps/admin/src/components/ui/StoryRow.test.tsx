@@ -306,6 +306,55 @@ describe('StoryRow responsive classes', () => {
 
     expect(container.querySelector('.truncate, span.shrink-0')).toBeNull();
   });
+
+  it('renders the flex container layout with no bare grid-cols-[2-9] classes (no grid wrapper exists)', () => {
+    const { container } = render(
+      <StoryRow
+        identifier="COM-1"
+        title="T"
+        state="Done"
+        priority={2}
+        createdBy="elara"
+        category="Product Owner"
+        structureCompliant={false}
+        epic="COM-0"
+        agent="homelab"
+        labels={['UI']}
+        description={'## Apollo review\n\nReady'}
+        createdAt="2026-01-01T00:00:00Z"
+        startedAt="2026-01-02T00:00:00Z"
+        completedAt="2026-01-03T00:00:00Z"
+        left={<span>Rank</span>}
+        right={<span>Slot</span>}
+      />
+    );
+
+    const root = container.firstElementChild;
+    const elements = root ? [root, ...root.querySelectorAll('*')] : [];
+    const allClasses = elements.flatMap((el) => [...el.classList]);
+
+    expect(allClasses.filter((name) => /^grid-cols-[2-9]$/.test(name))).toEqual([]);
+    expect(
+      container.querySelector(
+        '.grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-6, .grid-cols-7, .grid-cols-8, .grid-cols-9'
+      )
+    ).toBeNull();
+
+    expect(allClasses.some((name) => name === 'grid')).toBe(false);
+    for (const name of ['@container', 'w-full', 'min-w-0']) {
+      expect(root?.classList.contains(name)).toBe(true);
+    }
+
+    const row = screen.getByText('COM-1').closest('div.flex');
+    for (const name of ['flex-col', '@sm:flex-row', 'flex-wrap', 'min-w-0', 'break-words']) {
+      expect(row?.classList.contains(name)).toBe(true);
+    }
+    expect(
+      allClasses.filter((name) =>
+        /^(?:grid-cols|sm:grid-cols|md:grid-cols|lg:grid-cols)-/.test(name)
+      )
+    ).toEqual([]);
+  });
 });
 
 describe('StoryRow agent', () => {
