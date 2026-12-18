@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { X } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, EmptyNote, ErrorNote, Skeleton } from './uiBarrel';
 
@@ -28,7 +29,10 @@ describe('compliance states', () => {
     expect(note.classList.contains('border-dashed')).toBe(true);
     expect(note.classList.contains('rounded-card')).toBe(true);
     expect(screen.queryByRole('list')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
+    expect(clear.classList.contains('min-h-11')).toBe(true);
+    expect(clear.getAttribute('type')).toBe('button');
+    fireEvent.click(clear);
     expect(onClear).toHaveBeenCalledOnce();
 
     rerender(<ComplianceList items={['Story COM-1']} />);
@@ -51,13 +55,53 @@ describe('compliance states', () => {
 
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Could not load compliance results.');
-    fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
+    const retry = within(alert).getByRole('button', { name: 'Retry' });
+    expect(retry.classList.contains('min-h-11')).toBe(true);
+    fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledOnce();
 
     rerender(<CompliancePanel error={false} onRetry={onRetry} />);
 
     expect(screen.getByText('Compliance results')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('renders shared Button actions with accessible names and min-h-11 touch targets', () => {
+    const onRun = vi.fn();
+    const onDismiss = vi.fn();
+
+    function ComplianceActions() {
+      return (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Button variant="primary" onClick={onRun}>
+            Run compliance check
+          </Button>
+          <Button aria-label="Dismiss compliance finding" onClick={onDismiss}>
+            <X aria-hidden="true" />
+          </Button>
+        </div>
+      );
+    }
+
+    const { container } = render(<ComplianceActions />);
+    const run = screen.getByRole('button', { name: 'Run compliance check' });
+    const dismiss = screen.getByRole('button', { name: 'Dismiss compliance finding' });
+
+    for (const button of [run, dismiss]) {
+      expect(button.classList.contains('min-h-11')).toBe(true);
+      expect(button.classList.contains('inline-flex')).toBe(true);
+      expect(button.classList.contains('rounded-lg')).toBe(true);
+    }
+    expect(dismiss.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+
+    const actions = container.firstElementChild;
+    expect(actions?.classList.contains('flex-col')).toBe(true);
+    expect(actions?.classList.contains('sm:flex-row')).toBe(true);
+
+    fireEvent.click(run);
+    fireEvent.click(dismiss);
+    expect(onRun).toHaveBeenCalledOnce();
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 
   it('renders the shared Skeleton loading state while results load', () => {
