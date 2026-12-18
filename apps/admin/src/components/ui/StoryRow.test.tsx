@@ -142,13 +142,14 @@ describe('StoryRow creator', () => {
 describe('StoryRow responsive classes', () => {
   afterEach(cleanup);
 
-  it('applies responsive wrapping classes to the title and row', () => {
-    render(<StoryRow identifier="COM-1" title="T" />);
+  it('applies responsive wrapping classes to the title, row, and left slot', () => {
+    render(<StoryRow identifier="COM-1" title="T" left={<span>Rank</span>} />);
 
     const identifier = screen.getByText('COM-1');
     const title = identifier.parentElement;
     const row = identifier.closest('div.flex');
 
+    expect(screen.getByText('Rank').parentElement?.matches('.min-w-0.shrink-0')).toBe(true);
     expect(identifier.className).toContain('break-all');
     expect(title?.className).toContain('min-w-0');
     expect(title?.className).toContain('break-words');

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, {
   moveItemBefore,
   orderByPickup,
@@ -1790,6 +1790,41 @@ describe('BacklogPage pickup queue', () => {
     await waitFor(() => expect(screen.getByText('#1 next')).toBeTruthy());
     expect(screen.getByText('#6')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /^Pick this$/ }).length).toBe(6);
+  });
+
+  it('allows a long unbroken title to wrap in a top-20 row', async () => {
+    const title = 'LongTitleWithoutSpaces'.repeat(12);
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', title)] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-A', title, priority: 1, epic: null }],
+      focus_mapped: true,
+    });
+
+    renderPage();
+
+    const titleSpan = await screen.findByText(title, { selector: 'span' });
+    const row = titleSpan.closest('li[data-story-id="COM-A"]');
+    assert(row instanceof HTMLLIElement);
+    const flexRow = row.querySelector(':scope > div.flex.items-start');
+    assert(flexRow);
+    const reorder = within(row).getByRole('button', { name: `Reorder ${title}` });
+
+    expect(titleSpan.classList).toContain('break-words');
+    expect(titleSpan.closest('p')?.matches('.min-w-0.break-words')).toBe(true);
+    expect(titleSpan.closest('button')?.matches('.min-w-0.break-words')).toBe(true);
+    expect(reorder.classList).toContain('min-w-0');
+    expect(flexRow.classList).toContain('min-w-0');
+    for (const child of flexRow.children) {
+      expect(child.classList).toContain('min-w-0');
+    }
+    expect(within(row).getByText('#1 next')).toBeTruthy();
+    expect(within(row).getByRole('button', { name: 'Pick this' })).toBeTruthy();
+
+    const classes = [row, ...row.querySelectorAll('[class]')].flatMap((el) => [...el.classList]);
+    expect(
+      classes.filter((name) => /(?:^|:)(?:(?:min-|max-)?w-\[|whitespace-nowrap$)/.test(name))
+    ).toEqual([]);
   });
 
   it('Pick this on an Active row invokes pickStory', async () => {
