@@ -1004,6 +1004,21 @@ export async function transitionStory(
   return (await resp.json()) as { identifier: string; state: string };
 }
 
+export interface BlockedQuestionOption {
+  label: string;
+  recommended?: boolean;
+  id?: string;
+}
+
+export interface BlockedQuestion {
+  id: string;
+  text: string;
+  options: BlockedQuestionOption[];
+  allow_other?: boolean;
+  asked_at?: string;
+  asked_by?: string;
+}
+
 export interface StorySpecs {
   identifier: string;
   acceptance_criteria: string;
@@ -1021,6 +1036,23 @@ export interface StorySpecs {
   qa_submission_token?: string | null;
   qa_story_description?: string | null;
   submitted_for_review_at?: string | null;
+  blocked_questions?: BlockedQuestion[];
+}
+
+export async function submitBlockedAnswer(
+  identifier: string,
+  questionId: string,
+  payload: { option_id?: string; text?: string }
+): Promise<void> {
+  const resp = await fetch(
+    `${API_BASE}/internal/stories/${encodeURIComponent(identifier)}/questions/${encodeURIComponent(questionId)}/answer`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+      body: JSON.stringify(payload),
+    }
+  );
+  if (!resp.ok) throw new Error(`Answer failed: ${resp.status}`);
 }
 
 export async function getStorySpecs(identifier: string): Promise<StorySpecs> {
