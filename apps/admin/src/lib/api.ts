@@ -1,16 +1,20 @@
 /** Typed response envelopes for admin list endpoints. */
-import { API_BASE, apiHeaders } from './helios';
+import { API_BASE, apiHeaders, getAnalytics } from './helios';
 import type {
+  AnalyticsSummary,
   BacklogItem,
   CaptureSourceStatus,
   ContentItem,
   InProgressItem,
+  MonthlyLeadCount,
   QAQuestion,
   RecentActivityItem,
   StoryFeatureStory,
   UxSuggestion,
 } from './helios';
 import type { Lead, Message } from './types';
+
+export type { AnalyticsResponse, AnalyticsSummary, MonthlyLeadCount } from './helios';
 
 /** Generic envelope for admin list endpoints that wrap results in an `items` array. */
 export interface ListResponse<T> {
@@ -55,6 +59,14 @@ export interface QAQuestionListResponse {
 
 export interface ContentItemListResponse {
   items: ContentItem[];
+}
+
+export interface AnalyticsListResponse {
+  items: MonthlyLeadCount[];
+}
+
+export async function fetchAnalytics(): Promise<AnalyticsSummary> {
+  return getAnalytics();
 }
 
 export interface SubmitAnswerPayload {
