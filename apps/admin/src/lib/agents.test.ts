@@ -5,7 +5,16 @@ vi.mock('./helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({ 'Content-Type': 'application/json' }),
 }));
 
-import { AGENTS, buildTree, fetchAgents, listAgents, type Agent, type AgentRecord } from './agents';
+import {
+  AGENTS,
+  buildTree,
+  fetchAgentRegistry,
+  fetchAgents,
+  listAgents,
+  type Agent,
+  type AgentRecord,
+  type AgentRegistryListResponse,
+} from './agents';
 
 describe('buildTree', () => {
   it('builds the hierarchy with Oracle as the single root', () => {
@@ -156,6 +165,19 @@ describe('listAgents', () => {
     expect(result[0].role).toBe('Knowledge Assistant');
     expect(result[0].reports_to).toBe('oracle');
     expect(fetchAgents).toBe(listAgents);
+  });
+
+  it('unwraps an empty items array to [] and matches AgentRegistryListResponse', async () => {
+    const payload: AgentRegistryListResponse = { items: [] };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }))
+    );
+
+    const result = await listAgents();
+
+    expect(result).toEqual([]);
+    expect(fetchAgentRegistry).toBe(listAgents);
   });
 
   it('propagates non-ok responses', async () => {

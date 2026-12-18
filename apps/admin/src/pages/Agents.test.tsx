@@ -429,6 +429,17 @@ describe('Agents', () => {
     expect(screen.queryByText('Open tool')).toBeNull();
   });
 
+  it('renders the empty state instead of a blank page when registry items are empty', () => {
+    render(
+      <MemoryRouter>
+        <Agents registryResponse={{ items: [] }} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status').textContent).toContain('No agents available yet.');
+    expect(screen.getByRole('heading', { name: 'Tools' })).toBeTruthy();
+  });
+
   it('renders the shared error alert instead of agent or tool cards', () => {
     render(
       <MemoryRouter>
