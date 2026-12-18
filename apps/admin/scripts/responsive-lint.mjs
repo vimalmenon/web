@@ -47,6 +47,12 @@ const violations = new Set();
 for (const file of relativeFiles.sort()) {
   const lines = fs.readFileSync(path.resolve(adminDir, file), 'utf8').split(/\r?\n/);
   for (const [index, line] of lines.entries()) {
+    if (line.includes('whitespace-pre-wrap')) {
+      const window = lines.slice(index, index + 3).join('\n');
+      if (!window.includes('break-words')) {
+        violations.add(`${file}:${index + 1}  whitespace-pre-wrap  missing break-words`);
+      }
+    }
     if (line.includes('<table')) {
       const window = lines.slice(Math.max(0, index - 3), index + 1).join('\n');
       if (!window.includes('overflow-x-auto')) {

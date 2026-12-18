@@ -164,3 +164,24 @@ test('reports an unwrapped table and accepts a table inside overflow-x-auto', (t
     `${relativeDir}/Unwrapped.tsx:1  <table>  table not wrapped in overflow-x-auto\nResponsive lint (admin): 1 violation(s)\n`
   );
 });
+
+test('reports whitespace-pre-wrap without break-words and accepts paired classes', (t) => {
+  const dir = fixtureDir(t);
+  fs.writeFileSync(
+    path.join(dir, 'Unpaired.tsx'),
+    'export const Unpaired = () => <p className="whitespace-pre-wrap text-sm">long</p>;\n'
+  );
+  fs.writeFileSync(
+    path.join(dir, 'Paired.tsx'),
+    'export const Paired = () => <p className="whitespace-pre-wrap break-words text-sm">long</p>;\n'
+  );
+
+  const relativeDir = path.relative(adminDir, dir).split(path.sep).join('/');
+  const result = run([dir]);
+
+  assert.equal(result.status, 1);
+  assert.equal(
+    result.stdout,
+    `${relativeDir}/Unpaired.tsx:1  whitespace-pre-wrap  missing break-words\nResponsive lint (admin): 1 violation(s)\n`
+  );
+});
