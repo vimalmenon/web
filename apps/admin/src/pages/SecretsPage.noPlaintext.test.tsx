@@ -16,12 +16,6 @@ const dbPassword: SecretMetadata = {
   version: 2,
   created_at: '2026-12-18T18:00:00Z',
   updated_at: '2026-12-18T18:05:00Z',
-  path: '/',
-  type: 'shared',
-  comment: 'database password',
-  masked_value: '••••••••',
-  value_length: 18,
-  used_by: [{ namespace: 'hestia', secret: 'db-creds' }],
 };
 
 describe('SecretsPage no-plaintext rendering', () => {
