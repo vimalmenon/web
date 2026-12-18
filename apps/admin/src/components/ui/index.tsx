@@ -61,6 +61,7 @@ export function Badge({
 }
 
 type ButtonBaseProps = {
+  href?: string;
   onClick?: () => void;
   variant?: 'primary' | 'outline' | 'ghost';
   size?: 'sm' | 'md';
@@ -77,9 +78,13 @@ export type ButtonProps =
   | (ButtonBaseProps & { iconOnly: true; 'aria-label': string; children: React.ReactNode })
   | (ButtonBaseProps & { iconOnly?: false; 'aria-label'?: string; children: React.ReactNode });
 
-/** Shared button. Icon-only buttons MUST set iconOnly and provide aria-label (type-enforced) so they keep an accessible name; decorative children should be aria-hidden. */
+/**
+ * Shared button. Passing href renders an anchor with the same styling.
+ * Icon-only buttons MUST set iconOnly and provide aria-label (type-enforced) so they keep an accessible name; decorative children should be aria-hidden.
+ */
 export function Button({
   children,
+  href,
   onClick,
   variant = 'outline',
   size = 'md',
@@ -99,6 +104,25 @@ export function Button({
     ghost: 'hover:bg-surface-muted',
   };
   const sizes = { sm: 'px-2.5 py-1 text-xs', md: 'px-3 py-1.5 text-sm' };
+  const buttonClassName = `inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' justify-center' : ''}`;
+
+  if (href !== undefined) {
+    return (
+      <a
+        href={href}
+        onClick={onClick}
+        aria-label={ariaLabel}
+        aria-busy={ariaBusy}
+        aria-describedby={ariaDescribedBy}
+        aria-pressed={ariaPressed}
+        title={title}
+        className={buttonClassName}
+      >
+        {children}
+      </a>
+    );
+  }
+
   return (
     <button
       type={type}
@@ -109,7 +133,7 @@ export function Button({
       aria-describedby={ariaDescribedBy}
       aria-pressed={ariaPressed}
       title={title}
-      className={`inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' justify-center' : ''}`}
+      className={buttonClassName}
     >
       {children}
     </button>
