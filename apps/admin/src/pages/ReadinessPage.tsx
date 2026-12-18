@@ -345,6 +345,7 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
   const finishedPoints = burndown.points
     .map((point, index) => `${x(index)},${y(point.finished)}`)
     .join(' ');
+  const basis = burndown.rate_basis === 'full_window' ? 'full window' : 'last 7 days';
 
   return (
     <Card className="mt-6 p-4">
@@ -358,6 +359,16 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
           {burndown.total} stories remaining
         </p>
       </div>
+
+      {burndown.projected_days_to_finish != null && burndown.projected_finish_date ? (
+        <p className="mt-3 w-full break-words text-xs text-muted">
+          {`~${burndown.projected_days_to_finish} days to clear backlog, est. ${burndown.projected_finish_date}, based on ${basis}`}
+        </p>
+      ) : (
+        <div className="mt-3 w-full">
+          <EmptyNote>No ETA yet — not enough completed stories to project a finish date.</EmptyNote>
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-muted">
         <span className="inline-flex items-center gap-1">
