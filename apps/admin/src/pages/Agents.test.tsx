@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
@@ -104,24 +105,59 @@ describe('Agents', () => {
   });
 
   it('links every agent and tool card to its route', () => {
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={['/agents']}>
         <Agents />
       </MemoryRouter>
     );
 
     expect(AGENT_ROUTES['quality-analyst']).toBe('/stories/qa-review');
-    const links = screen.getAllByRole('link', { name: 'Open tool' });
-    for (const link of links) expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/);
-    expect(
-      links.map((link) => [
-        link.parentElement?.querySelector('h3')?.textContent,
-        link.getAttribute('href'),
-      ])
-    ).toEqual([
-      ...AGENTS.map(({ name, id }) => [name, AGENT_ROUTES[id]]),
-      ...AGENT_TOOLS.map(({ text, to }) => [text, to]),
-    ]);
+    const [directory, tools] = container.querySelectorAll<HTMLElement>('.grid');
+    for (const { grid, name, to } of [
+      ...AGENTS.map(({ name, id }) => ({ grid: directory, name, to: AGENT_ROUTES[id] })),
+      ...AGENT_TOOLS.map(({ text, to }) => ({ grid: tools, name: text, to })),
+    ]) {
+      const link = within(grid).getByRole('link', { name: `Open ${name}` });
+      expect(link.tagName).toBe('A');
+      expect(link.classList.contains('focus-visible:outline-primary')).toBe(true);
+      expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/);
+      expect(link.getAttribute('href')).toBe(to);
+      expect(link.querySelector('h3')?.textContent).toBe(name);
+      expect(within(link).queryByRole('link')).toBeNull();
+      expect(within(link).queryByRole('button')).toBeNull();
+    }
+  });
+
+  it('directory agent rows are real anchors reachable by Tab with Enter activation and visible focus', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Routes>
+          <Route path="/agents" element={<Agents />} />
+          <Route path="/stories/qa-review" element={<div>Agent detail</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const [directory] = container.querySelectorAll<HTMLElement>('.grid');
+    const links = AGENTS.map(({ name }) =>
+      within(directory).getByRole('link', { name: `Open ${name}` })
+    );
+    for (const link of links) {
+      expect(link.tagName).toBe('A');
+      expect(link.getAttribute('href')).toMatch(/^\//);
+      expect(link.tabIndex).toBe(0);
+      expect(link.classList.contains('focus-visible:outline')).toBe(true);
+      expect(link.classList.contains('focus-visible:outline-primary')).toBe(true);
+    }
+
+    const qualityAnalyst = within(directory).getByRole('link', { name: 'Open Quality Analyst' });
+    for (let i = 0; i < 20 && document.activeElement !== qualityAnalyst; i++) {
+      await user.tab();
+    }
+    expect(document.activeElement).toBe(qualityAnalyst);
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Agent detail')).toBeTruthy();
   });
 
   it.each([
@@ -166,6 +202,19 @@ describe('Agents', () => {
       '/avatars/product-owner.jpg'
     );
     expect(screen.queryByText('Tools')).toBeNull();
+  });
+
+  it('icon-only expand buttons have aria-label and focus indicator', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const button = screen.getByRole('button', { name: /Show details for Ask Sophia/ });
+    expect(button.getAttribute('aria-label')).toBe('Show details for Ask Sophia');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.classList.contains('focus-visible:outline-primary')).toBe(true);
   });
 
   it('shows the Code Analyst label and role on a single collapsed org chart node', () => {
