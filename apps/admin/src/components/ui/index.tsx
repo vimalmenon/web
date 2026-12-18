@@ -236,13 +236,42 @@ export function EmptyNote({
   );
 }
 
-export function Skeleton({ rows = 3 }: { rows?: number }) {
+export function Skeleton({
+  rows = 3,
+  decorative,
+  label,
+  'aria-label': ariaLabelProp,
+  ariaLabel,
+}: {
+  rows?: number;
+  decorative?: boolean;
+  label?: string;
+  'aria-label'?: string;
+  ariaLabel?: string;
+}) {
+  const placeholders = Array.from({ length: rows }, (_, i) => (
+    <div key={i} className="h-10 animate-pulse rounded bg-surface-muted/70" />
+  ));
+
+  if (decorative === true) {
+    return (
+      <div className="space-y-2" aria-hidden="true">
+        {placeholders}
+      </div>
+    );
+  }
+
+  const accessibleLabel = label ?? ariaLabel ?? ariaLabelProp ?? 'Loading';
   return (
-    <div className="space-y-2" aria-busy="true" aria-live="polite">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-10 animate-pulse rounded bg-surface-muted/70" />
-      ))}
-      <span className="sr-only">Loading</span>
+    <div
+      className="space-y-2"
+      role="status"
+      aria-label={accessibleLabel}
+      aria-busy="true"
+      aria-live="polite"
+    >
+      {placeholders}
+      <span className="sr-only">{accessibleLabel}</span>
     </div>
   );
 }

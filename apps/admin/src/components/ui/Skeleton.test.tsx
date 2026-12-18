@@ -1,0 +1,42 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Skeleton } from './index';
+
+afterEach(cleanup);
+
+describe('Skeleton', () => {
+  it('hides decorative placeholders from assistive technology', () => {
+    const { container } = render(<Skeleton rows={2} decorative />);
+
+    const skeleton = container.firstElementChild;
+    expect(skeleton?.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.queryByRole('status', { hidden: true })).toBeNull();
+    expect(screen.queryByText('Loading')).toBeNull();
+    expect(skeleton?.querySelectorAll('.animate-pulse')).toHaveLength(2);
+    expect(skeleton?.getAttribute('aria-busy')).toBeNull();
+    expect(skeleton?.getAttribute('aria-live')).toBeNull();
+  });
+
+  it('exposes a custom loading label', () => {
+    const label = 'Loading compliance results';
+    render(<Skeleton rows={4} label={label} />);
+
+    const status = screen.getByRole('status', { name: label });
+    expect(status.getAttribute('aria-label')).toBe(label);
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.querySelectorAll('.animate-pulse')).toHaveLength(4);
+    expect(within(status).getByText(label, { selector: 'span.sr-only' })).toBeTruthy();
+    expect(status.getAttribute('aria-hidden')).toBeNull();
+  });
+
+  it('defaults to the Loading label and three placeholders', () => {
+    render(<Skeleton />);
+
+    const status = screen.getByRole('status', { name: 'Loading' });
+    expect(within(status).getByText('Loading', { selector: 'span.sr-only' })).toBeTruthy();
+    expect(status.querySelectorAll('.animate-pulse')).toHaveLength(3);
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+  });
+});
