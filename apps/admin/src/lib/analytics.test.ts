@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { fetchAnalytics as fetchAnalyticsFromApi } from './api';
+import {
+  fetchAnalytics as fetchAnalyticsFromApi,
+  fetchLeadsPerMonthSeries,
+  fetchPortfolioValueSeries,
+  fetchResponseTimeSeries,
+} from './api';
 import { API_BASE, fetchAnalytics, getAnalytics } from './helios';
 
 const defaults = {
@@ -135,5 +140,106 @@ describe('getAnalytics', () => {
 
   it('fetchAnalytics is an alias for getAnalytics', () => {
     expect(fetchAnalytics).toBe(getAnalytics);
+  });
+});
+
+describe('analytics series helpers', () => {
+  beforeEach(() => {
+    vi.mocked(fetchAuthSession).mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.mocked(fetchAuthSession).mockReset();
+  });
+
+  it('unwraps ListResponse items into typed arrays for all three analytics series', async () => {
+    const payload = {
+      leads_per_month: {
+        items: [
+          { month: '2026-11', count: 2 },
+          { month: '2026-12', count: 1 },
+        ],
+      },
+      response_time_ms: {
+        items: [
+          { label: '2026-11', value: 250 },
+          { label: '2026-12', value: 300 },
+        ],
+      },
+      portfolio_value: {
+        items: [
+          { label: '2026-11', value: 1000.5 },
+          { label: '2026-12', value: 1234.5 },
+        ],
+      },
+    };
+
+    for (const [fetchSeries, items] of [
+      [fetchLeadsPerMonthSeries, payload.leads_per_month.items],
+      [fetchResponseTimeSeries, payload.response_time_ms.items],
+      [fetchPortfolioValueSeries, payload.portfolio_value.items],
+    ] as const) {
+      const fetchMock = stubFetch(payload);
+      const result = await fetchSeries();
+
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toEqual(items);
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+        `${API_BASE}/api/v1/analytics`,
+        expect.objectContaining({ method: 'GET' })
+      );
+    }
+  });
+
+  it('returns empty arrays for missing or malformed items fields instead of throwing', async () => {
+    for (const payload of [
+      {},
+      {
+        leads_per_month: { items: 'bad' },
+        response_time_ms: { items: null },
+        portfolio_value: { items: {} },
+      },
+    ]) {
+      for (const fetchSeries of [
+        fetchLeadsPerMonthSeries,
+        fetchResponseTimeSeries,
+        fetchPortfolioValueSeries,
+      ]) {
+        stubFetch(payload);
+        await expect(fetchSeries()).resolves.toEqual([]);
+      }
+    }
+  });
+
+  it('wraps scalar response time and portfolio values as single-point series', async () => {
+    const payload = { response_time_ms: 250, portfolio_value: 1234.5 };
+    stubFetch(payload);
+    expect(await fetchResponseTimeSeries()).toEqual([{ label: 'response_time_ms', value: 250 }]);
+
+    stubFetch(payload);
+    expect(await fetchPortfolioValueSeries()).toEqual([
+      { label: 'portfolio_value', value: 1234.5 },
+    ]);
+  });
+
+  it('normalizes alternate fields in bare arrays and drops malformed points', async () => {
+    stubFetch({
+      items: [{ period: '2026-12', value: '2' }, { month: '2026-11', count: 'Infinity' }, null],
+    });
+    expect(await fetchLeadsPerMonthSeries()).toEqual([{ month: '2026-12', count: 2 }]);
+
+    stubFetch({
+      response_time: [250, { date: '2026-12', response_time_ms: '300' }, { value: '' }],
+    });
+    expect(await fetchResponseTimeSeries()).toEqual([
+      { label: '', value: 250 },
+      { label: '2026-12', value: 300 },
+    ]);
+
+    stubFetch({ portfolio: [{ amount: '1234.5' }, { value: false }, 'bad'] });
+    expect(await fetchPortfolioValueSeries()).toEqual([
+      { label: 'portfolio_value', value: 1234.5 },
+    ]);
   });
 });
