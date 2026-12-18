@@ -52,6 +52,10 @@ vi.mock('../lib/helios', () => ({
   generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
   getInProgress: vi.fn(),
   getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
+  getLeadStageCounts: vi.fn().mockResolvedValue({
+    counts: { discovery: 2, contacted: 1, qualified: 1, won: 0, not_interested: 0 },
+    total: 4,
+  }),
   getStorySpecs: vi.fn(),
 }));
 

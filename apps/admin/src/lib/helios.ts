@@ -1985,6 +1985,28 @@ export const AUDIENCE_OPTIONS = [
 
 export const LEAD_STATES = ['discovery', 'contacted', 'qualified', 'won', 'not_interested'];
 
+export interface LeadStageCountsResponse {
+  counts: Record<string, number>;
+  total: number;
+}
+
+export async function getLeadStageCounts(): Promise<LeadStageCountsResponse> {
+  const resp = await fetch(`${API_BASE}/leads/stage-count`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Stage counts request failed: ${resp.status}`);
+  const data = (await resp.json()) as Partial<LeadStageCountsResponse>;
+  const counts = typeof data.counts === 'object' && data.counts !== null ? data.counts : {};
+  return {
+    counts,
+    total:
+      typeof data.total === 'number'
+        ? data.total
+        : Object.values(counts).reduce((sum, count) => sum + count, 0),
+  };
+}
+
 export function formatTime(iso: string): string {
   const d = new Date(iso);
   const now = new Date();
