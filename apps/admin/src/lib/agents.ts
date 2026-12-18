@@ -152,6 +152,7 @@ export const AGENTS: readonly Agent[] = [
     services: [pythia],
     reportsTo: null,
     initials: 'OR',
+    avatar: '/avatars/oracle.jpg',
   },
   {
     id: 'qa',

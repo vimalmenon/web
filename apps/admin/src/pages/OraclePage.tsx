@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -522,6 +523,7 @@ export default function OraclePage() {
       <PageHeader
         title="Business Oracle"
         description="Ask business questions, manage operating guidelines, and review Oracle decisions."
+        avatar={<Avatar src="/avatars/oracle.jpg" alt="Oracle portrait" initials="OR" size="lg" />}
       />
 
       {error && <ErrorNote>{error}</ErrorNote>}

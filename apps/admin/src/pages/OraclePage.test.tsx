@@ -217,6 +217,7 @@ describe('OraclePage scope profile switcher', () => {
         <OraclePage />
       </MemoryRouter>
     );
+    expect(screen.getByAltText('Oracle portrait').getAttribute('src')).toBe('/avatars/oracle.jpg');
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
