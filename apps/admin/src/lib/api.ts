@@ -69,6 +69,91 @@ export async function fetchAnalytics(): Promise<AnalyticsSummary> {
   return getAnalytics();
 }
 
+export interface AnalyticsSeriesPoint {
+  label: string;
+  value: number;
+}
+
+export type ResponseTimeSeriesPoint = AnalyticsSeriesPoint;
+export type PortfolioValueSeriesPoint = AnalyticsSeriesPoint;
+
+async function fetchAnalyticsBody(): Promise<Record<string, unknown>> {
+  const resp = await fetch(`${API_BASE}/api/v1/analytics`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Analytics request failed: ${resp.status}`);
+  const data: unknown = await resp.json().catch(() => ({}));
+  return isRecord(data) ? data : {};
+}
+
+function unwrapAnalyticsItems(value: unknown): unknown[] {
+  return unwrapListResponse<unknown>(value);
+}
+
+function finiteAnalyticsNumber(value: unknown): number | null {
+  if (typeof value === 'string' && value.trim() !== '') value = Number(value);
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function parseMonthlyLeadCount(item: unknown): MonthlyLeadCount | null {
+  if (!isRecord(item)) return null;
+  const month = [item.month, item.label, item.period].find((label) => typeof label === 'string');
+  const count = finiteAnalyticsNumber(item.count) ?? finiteAnalyticsNumber(item.value);
+  return month !== undefined && count !== null ? { month, count } : null;
+}
+
+function parseAnalyticsPoint(item: unknown, fallbackLabel: string): AnalyticsSeriesPoint | null {
+  if (typeof item === 'number' && Number.isFinite(item)) return { label: '', value: item };
+  if (!isRecord(item)) return null;
+  const label = [item.label, item.month, item.period, item.date, item.name].find(
+    (candidate) => typeof candidate === 'string'
+  );
+  const value =
+    finiteAnalyticsNumber(item.value) ??
+    finiteAnalyticsNumber(item.count) ??
+    finiteAnalyticsNumber(item.response_time_ms) ??
+    finiteAnalyticsNumber(item.portfolio_value) ??
+    finiteAnalyticsNumber(item.amount);
+  return value !== null ? { label: label ?? fallbackLabel, value } : null;
+}
+
+function parseAnalyticsSeries(value: unknown, fallbackLabel: string): AnalyticsSeriesPoint[] {
+  if (typeof value === 'number' && Number.isFinite(value)) return [{ label: fallbackLabel, value }];
+  return unwrapAnalyticsItems(value).flatMap(
+    (item) => parseAnalyticsPoint(item, fallbackLabel) ?? []
+  );
+}
+
+export async function fetchLeadsPerMonthSeries(): Promise<MonthlyLeadCount[]> {
+  const body = await fetchAnalyticsBody();
+  return unwrapAnalyticsItems(body.leads_per_month ?? body.items).flatMap(
+    (item) => parseMonthlyLeadCount(item) ?? []
+  );
+}
+
+export const fetchLeadsPerMonth = fetchLeadsPerMonthSeries;
+
+export async function fetchResponseTimeSeries(): Promise<ResponseTimeSeriesPoint[]> {
+  const body = await fetchAnalyticsBody();
+  return parseAnalyticsSeries(
+    body.response_time_series ?? body.response_time ?? body.response_time_ms,
+    'response_time_ms'
+  );
+}
+
+export const fetchResponseTime = fetchResponseTimeSeries;
+
+export async function fetchPortfolioValueSeries(): Promise<PortfolioValueSeriesPoint[]> {
+  const body = await fetchAnalyticsBody();
+  return parseAnalyticsSeries(
+    body.portfolio_value_series ?? body.portfolio_value ?? body.portfolio,
+    'portfolio_value'
+  );
+}
+
+export const fetchPortfolioValue = fetchPortfolioValueSeries;
+
 export interface SubmitAnswerPayload {
   option_id?: string;
   free_text?: string;
