@@ -121,6 +121,37 @@ describe('StoryRow category', () => {
   });
 });
 
+describe('StoryRow structure compliance', () => {
+  afterEach(cleanup);
+
+  it('renders the shared compliance Badge with visible text, icon, and visually-hidden detail when failing', () => {
+    render(<StoryRow identifier="COM-1" title="Broken story" structureCompliant={false} />);
+
+    const badge = screen.getByText('Structure failed').closest('span');
+    const detail = screen.getByText(/story fails the structure check/);
+
+    expect(badge?.matches('span.inline-flex.rounded-full.shrink-0.text-danger')).toBe(true);
+    expect(badge?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(detail.classList.contains('sr-only')).toBe(true);
+    expect(badge?.contains(detail)).toBe(true);
+    expect(badge?.parentElement).toBe(screen.getByText('Uncategorised').parentElement);
+  });
+
+  it.each([{ structureCompliant: true }, { structureCompliant: null }, {}])(
+    'omits the compliance Badge when structureCompliant is true, null, or undefined (%j)',
+    (props) => {
+      render(
+        <StoryRow identifier="COM-1" title="Story" category="Oracle" state="Done" {...props} />
+      );
+
+      expect(screen.queryByText('Structure failed')).toBeNull();
+      expect(screen.queryByText(/story fails the structure check/)).toBeNull();
+      expect(screen.getByText('Oracle')).toBeTruthy();
+      expect(screen.getByText('Done')).toBeTruthy();
+    }
+  );
+});
+
 describe('StoryRow creator', () => {
   afterEach(cleanup);
 
