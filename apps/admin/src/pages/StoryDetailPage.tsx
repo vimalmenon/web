@@ -252,6 +252,7 @@ function QuestionForm({
   const [otherText, setOtherText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
+  const otherInputId = `other-answer-${question.id}`;
   const canSubmit = selected !== null || (otherMode && otherText.trim() !== '');
 
   const submit = async () => {
@@ -318,12 +319,17 @@ function QuestionForm({
             Other
           </Button>
           {otherMode && (
-            <Textarea
-              value={otherText}
-              onChange={setOtherText}
-              aria-label={`Other answer for ${question.text}`}
-              placeholder="Type your answer"
-            />
+            <div className="space-y-1">
+              <label htmlFor={otherInputId} className="block text-sm font-medium">
+                Other answer for {question.text}
+              </label>
+              <Textarea
+                id={otherInputId}
+                value={otherText}
+                onChange={setOtherText}
+                placeholder="Type your answer"
+              />
+            </div>
           )}
         </div>
       )}

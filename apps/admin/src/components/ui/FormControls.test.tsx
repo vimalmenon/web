@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClearableInput, Input, Select } from './index';
+import { ClearableInput, Input, Select, Textarea } from './index';
 
 afterEach(cleanup);
 
@@ -48,5 +48,23 @@ describe('Select', () => {
 
     expect(screen.getByLabelText('Tone')).toBeTruthy();
     expect(screen.getAllByRole('option').length).toBe(2);
+  });
+
+  describe('Textarea', () => {
+    it('forwards the id and uses referenced text as the accessible name', () => {
+      render(
+        <>
+          <span id="suggestion-label">Suggestion</span>
+          <Textarea
+            id="suggestion"
+            value=""
+            onChange={vi.fn()}
+            aria-labelledby="suggestion-label"
+          />
+        </>
+      );
+
+      expect(screen.getByRole('textbox', { name: 'Suggestion' }).id).toBe('suggestion');
+    });
   });
 });
