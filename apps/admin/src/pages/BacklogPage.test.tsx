@@ -1847,6 +1847,52 @@ describe('BacklogPage pickup queue', () => {
     ).toBeTruthy();
   });
 
+  it('renders the top 20 list inside a bounded bordered scroll container without nested scrollers', async () => {
+    const stories = Array.from({ length: 22 }, (_, index) =>
+      story(`COM-${index + 1}`, 'Todo', `Title ${index + 1}`)
+    );
+    ctx.current = makeCtx({ backlog: stories, expandedId: 'COM-1' });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: stories.slice(0, 20).map(({ identifier, title, priority }) => ({
+        identifier,
+        title,
+        priority,
+        epic: null,
+        factors: { ready: true },
+      })),
+      focus_mapped: true,
+      total_available: stories.length,
+      backlog_truncated: true,
+    });
+
+    renderPage();
+
+    const row = (await screen.findByText('#1 next')).closest('li');
+    expect.assert(row);
+    const list = row.closest('ul');
+    expect.assert(list);
+    const container = list.parentElement?.closest('.overflow-y-auto');
+    expect.assert(container);
+    expect([...container.classList]).toEqual(
+      expect.arrayContaining(['max-h-[60vh]', 'overflow-y-auto', 'border', 'rounded-card'])
+    );
+    expect([...container.classList].some((name) => name.startsWith('overflow-x'))).toBe(false);
+    expect(container.contains(list)).toBe(true);
+    expect(container.contains(row)).toBe(true);
+
+    fireEvent.click(await within(row).findByRole('button', { name: 'Why this is next' }));
+    expect(within(row).getByText('No description.')).toBeTruthy();
+    expect(within(row).getByText(/ready and eligible for pickup/)).toBeTruthy();
+    expect(
+      [...container.querySelectorAll('[class]')].filter((element) =>
+        [...element.classList].some((name) =>
+          /(^|:)(overflow-(?:[xy]-)?(?:auto|scroll)$|max-h-)/.test(name)
+        )
+      )
+    ).toEqual([]);
+  });
+
   it('shows the caption without a Truncated badge when the snapshot is complete', async () => {
     vi.mocked(suggestNext).mockResolvedValue({
       recommendation: '',

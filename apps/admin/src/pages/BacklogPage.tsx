@@ -1851,94 +1851,96 @@ export default function BacklogPage() {
         ) : filteredBacklog.length === 0 ? (
           emptyState
         ) : (
-          <ul className="space-y-1">
-            {paginatedBacklog.map((item, index) => {
-              const expanded = expandedId === item.identifier;
-              const done = DONE_STATES.has(item.state ?? '');
-              const activeRank = backlogFilter === 'active' ? pageStart + index + 1 : null;
+          <Card className="max-h-[60vh] overflow-y-auto">
+            <ul className="space-y-1">
+              {paginatedBacklog.map((item, index) => {
+                const expanded = expandedId === item.identifier;
+                const done = DONE_STATES.has(item.state ?? '');
+                const activeRank = backlogFilter === 'active' ? pageStart + index + 1 : null;
 
-              return (
-                <li
-                  key={item.identifier}
-                  data-story-id={item.identifier}
-                  className={`rounded border border-border bg-surface px-3 py-2 ${
-                    draggingId === item.identifier ? 'opacity-50' : ''
-                  } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
-                >
-                  <div className="flex items-start gap-1">
-                    <button
-                      type="button"
-                      aria-label={`Reorder ${item.title}`}
-                      title="Drag to reorder"
-                      disabled={done}
-                      className="touch-none mr-1 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded border border-border bg-surface-muted text-muted active:cursor-grabbing"
-                      onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
-                      onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
-                      onPointerUp={() => void onReorderPointerUp(item.identifier)}
-                      onPointerCancel={onReorderPointerCancel}
-                      onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
-                    >
-                      <span aria-hidden="true">⠿</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                      className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <StoryRow
-                        identifier={item.identifier}
-                        title={item.title}
-                        description={item.description}
-                        state={item.state}
-                        priority={item.priority}
-                        labels={item.labels}
-                        createdAt={item.created_at}
-                        createdBy={item.created_by?.trim() || 'Unknown'}
-                        startedAt={item.started_at}
-                        completedAt={item.completed_at}
-                        category={featureFor(item.identifier)}
-                        agent={item.finished_by_agent ?? item.picked_by_agent}
-                        left={
-                          activeRank === null || activeRank > TOP_N ? undefined : (
-                            <Badge tone={activeRank === 1 ? 'primary' : 'neutral'}>
-                              #{activeRank}
-                              {activeRank === 1 ? ' next' : ''}
-                            </Badge>
-                          )
-                        }
-                      />
-                    </button>
-                  </div>
-                  {activeRank !== null && (
-                    <div className="mt-2 flex justify-end">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="w-full sm:w-auto"
-                        onClick={() => void onPickStory(item.identifier)}
-                        disabled={retiring === item.identifier}
+                return (
+                  <li
+                    key={item.identifier}
+                    data-story-id={item.identifier}
+                    className={`rounded border border-border bg-surface px-3 py-2 ${
+                      draggingId === item.identifier ? 'opacity-50' : ''
+                    } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
+                  >
+                    <div className="flex items-start gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Reorder ${item.title}`}
+                        title="Drag to reorder"
+                        disabled={done}
+                        className="touch-none mr-1 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded border border-border bg-surface-muted text-muted active:cursor-grabbing"
+                        onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
+                        onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
+                        onPointerUp={() => void onReorderPointerUp(item.identifier)}
+                        onPointerCancel={onReorderPointerCancel}
+                        onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
                       >
-                        {retiring === item.identifier ? 'Picking…' : 'Pick this'}
-                      </Button>
+                        <span aria-hidden="true">⠿</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                        className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <StoryRow
+                          identifier={item.identifier}
+                          title={item.title}
+                          description={item.description}
+                          state={item.state}
+                          priority={item.priority}
+                          labels={item.labels}
+                          createdAt={item.created_at}
+                          createdBy={item.created_by?.trim() || 'Unknown'}
+                          startedAt={item.started_at}
+                          completedAt={item.completed_at}
+                          category={featureFor(item.identifier)}
+                          agent={item.finished_by_agent ?? item.picked_by_agent}
+                          left={
+                            activeRank === null || activeRank > TOP_N ? undefined : (
+                              <Badge tone={activeRank === 1 ? 'primary' : 'neutral'}>
+                                #{activeRank}
+                                {activeRank === 1 ? ' next' : ''}
+                              </Badge>
+                            )
+                          }
+                        />
+                      </button>
                     </div>
-                  )}
-                  {activeRank !== null && suggestFactorsById.get(item.identifier) != null && (
-                    <WhyNextFactors
-                      rank={activeRank}
-                      factors={suggestFactorsById.get(item.identifier) as RankingFactors}
+                    {activeRank !== null && (
+                      <div className="mt-2 flex justify-end">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="w-full sm:w-auto"
+                          onClick={() => void onPickStory(item.identifier)}
+                          disabled={retiring === item.identifier}
+                        >
+                          {retiring === item.identifier ? 'Picking…' : 'Pick this'}
+                        </Button>
+                      </div>
+                    )}
+                    {activeRank !== null && suggestFactorsById.get(item.identifier) != null && (
+                      <WhyNextFactors
+                        rank={activeRank}
+                        factors={suggestFactorsById.get(item.identifier) as RankingFactors}
+                      />
+                    )}
+                    <DependencyBadges
+                      identifier={item.identifier}
+                      blockedBy={dependencyMaps.blockedBy}
+                      blocks={dependencyMaps.blocks}
                     />
-                  )}
-                  <DependencyBadges
-                    identifier={item.identifier}
-                    blockedBy={dependencyMaps.blockedBy}
-                    blocks={dependencyMaps.blocks}
-                  />
-                  <GapFlags item={item} />
-                  {expanded && renderExpandedStory(item)}
-                </li>
-              );
-            })}
-          </ul>
+                    <GapFlags item={item} />
+                    {expanded && renderExpandedStory(item)}
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         )}
       </section>
     </div>
