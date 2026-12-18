@@ -10,6 +10,8 @@ const rules = [
   [/(?<=^|[\s"'`])(?:min-|max-)?w-\[\d+px\](?=$|[\s"'`])/g, 'fixed pixel width'],
   [/(?<=^|[\s"'`])grid-cols-[2-9](?=$|[\s"'`])/g, 'bare grid-cols without responsive prefix'],
 ];
+const TABLE = /<table\b/i;
+const WHITESPACE_PRE_WRAP_RE = /whitespace-pre-wrap/;
 
 function isSourceFile(file) {
   return /\.tsx?$/.test(file) && !/\.(?:test|spec)\.tsx?$/.test(file);
@@ -46,6 +48,7 @@ const violations = new Set();
 
 for (const file of relativeFiles.sort()) {
   const lines = fs.readFileSync(path.resolve(adminDir, file), 'utf8').split(/\r?\n/);
+  const divWrappers = [];
   for (const [index, line] of lines.entries()) {
     const matches = rules.flatMap(([pattern, label]) =>
       Array.from(line.matchAll(pattern), (match) => ({
@@ -54,6 +57,34 @@ for (const file of relativeFiles.sort()) {
         label,
       }))
     );
+
+    // shortcut: scans tags line by line, use a JSX parser if multiline div tags need support.
+    for (const { 0: tag, 1: closingDiv, index: column } of line.matchAll(
+      /<(\/?)div\b[^>]*>|<table\b[^>]*>?/gi
+    )) {
+      if (TABLE.test(tag)) {
+        if (!divWrappers.some(Boolean) && !/overflow-x-auto/.test(line)) {
+          matches.push({
+            column,
+            className: '<table',
+            label: 'table without overflow-x-auto wrapper',
+          });
+        }
+      } else if (closingDiv) {
+        divWrappers.pop();
+      } else if (!/\/>\s*$/.test(tag)) {
+        divWrappers.push(/overflow-x-auto/.test(tag));
+      }
+    }
+
+    const preWrap = WHITESPACE_PRE_WRAP_RE.exec(line);
+    if (preWrap && !/break-words|break-all/.test(line)) {
+      matches.push({
+        column: preWrap.index,
+        className: preWrap[0],
+        label: 'whitespace-pre-wrap without break-words or break-all',
+      });
+    }
 
     matches.sort((a, b) => a.column - b.column);
     for (const { className, label } of matches) {

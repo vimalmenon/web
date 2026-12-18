@@ -137,3 +137,30 @@ test('npm run lint:responsive runs the responsive-lint script with the same exit
   assert.equal(viaNpm.stdout, direct.stdout);
   assert.match(viaNpm.stdout, /^Responsive lint \(admin\): \d+ violation\(s\)\n$/);
 });
+
+test('reports unwrapped tables and pre-wrapped text without word breaking', (t) => {
+  const dir = fixtureDir(t);
+  const table = '<table className="w-full"><tbody><tr><td>x</td></tr></tbody></table>';
+  fs.writeFileSync(path.join(dir, 'Unwrapped.tsx'), table);
+  fs.writeFileSync(path.join(dir, 'Wrapped.tsx'), `<div className="overflow-x-auto">${table}</div>`);
+  fs.writeFileSync(path.join(dir, 'Pre.tsx'), '<p className="whitespace-pre-wrap">x</p>');
+  fs.writeFileSync(
+    path.join(dir, 'SafePre.tsx'),
+    '<p className="whitespace-pre-wrap break-words">x</p>'
+  );
+
+  const result = run([dir]);
+
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, '');
+  assert.ok(
+    result.stdout.includes('Unwrapped.tsx:1  <table  table without overflow-x-auto wrapper\n')
+  );
+  assert.ok(
+    result.stdout.includes(
+      'Pre.tsx:1  whitespace-pre-wrap  whitespace-pre-wrap without break-words or break-all\n'
+    )
+  );
+  assert.doesNotMatch(result.stdout, /(?:Wrapped|SafePre)\.tsx/);
+  assert.ok(result.stdout.endsWith('Responsive lint (admin): 2 violation(s)\n'));
+});
