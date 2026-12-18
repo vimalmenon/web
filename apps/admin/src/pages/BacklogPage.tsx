@@ -1866,13 +1866,13 @@ export default function BacklogPage() {
                       draggingId === item.identifier ? 'opacity-50' : ''
                     } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
                   >
-                    <div className="flex items-start gap-1">
+                    <div className="flex min-w-0 items-start gap-1">
                       <button
                         type="button"
                         aria-label={`Reorder ${item.title}`}
                         title="Drag to reorder"
                         disabled={done}
-                        className="touch-none mr-1 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded border border-border bg-surface-muted text-muted active:cursor-grabbing"
+                        className="touch-none mr-1 flex h-11 w-11 min-w-0 shrink-0 cursor-grab items-center justify-center rounded border border-border bg-surface-muted text-muted active:cursor-grabbing"
                         onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
                         onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
                         onPointerUp={() => void onReorderPointerUp(item.identifier)}
@@ -1884,7 +1884,7 @@ export default function BacklogPage() {
                       <button
                         type="button"
                         onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                        className="flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between"
+                        className="flex w-full min-w-0 flex-col gap-2 break-words text-left sm:flex-row sm:items-center sm:justify-between"
                       >
                         <StoryRow
                           identifier={item.identifier}
