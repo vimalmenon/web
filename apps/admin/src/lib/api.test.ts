@@ -1,7 +1,15 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { submitAnswer, unwrapListResponse, unwrapStoryState } from './api';
+import {
+  fetchBackupHistory,
+  listBackupHistory,
+  submitAnswer,
+  unwrapListResponse,
+  unwrapStoryState,
+} from './api';
 import type {
   BacklogListResponse,
+  BackupHistoryItem,
+  BackupHistoryListResponse,
   CaptureSourceStatusListResponse,
   ContentItemListResponse,
   InProgressItemListResponse,
@@ -174,5 +182,45 @@ describe('unwrapListResponse', () => {
     { value: 'not an object' },
   ])('returns an empty array for $value', ({ value }) => {
     expect(unwrapListResponse(value)).toEqual([]);
+  });
+});
+
+describe('listBackupHistory', () => {
+  it('unwraps .items from the backup history ListResponse', async () => {
+    const items: BackupHistoryItem[] = [
+      {
+        id: 'backup-1',
+        name: 'daily',
+        status: 'success',
+        created_at: '2026-01-01T00:00:00+00:00',
+        updated_at: '2026-01-01T00:00:00+00:00',
+      },
+    ];
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      Response.json({ items, total: 1 }, { status: 200 })
+    );
+
+    const result = await listBackupHistory(fetchImpl);
+
+    expect(result).toEqual(items);
+    expect(fetchImpl).toHaveBeenCalledWith('https://hestia.test/api/v1/backups', {
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+    });
+    expect(fetchBackupHistory).toBe(listBackupHistory);
+  });
+
+  it('returns [] for empty items so history is never blank', async () => {
+    const payload: BackupHistoryListResponse = { items: [], total: 0 };
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json(payload, { status: 200 }));
+
+    await expect(listBackupHistory(fetchImpl)).resolves.toEqual([]);
+  });
+
+  it('propagates non-ok responses', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json({}, { status: 503 }));
+
+    await expect(listBackupHistory(fetchImpl)).rejects.toThrow(
+      'Failed to load backup history: 503'
+    );
   });
 });
