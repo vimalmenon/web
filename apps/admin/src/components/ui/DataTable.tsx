@@ -91,7 +91,7 @@ export default function DataTable<T>({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted ${col.className ?? ''}`}
+                  className={`px-3 py-2 break-words text-xs font-semibold uppercase tracking-wide text-muted ${col.className ?? ''}`}
                 >
                   {col.header}
                 </th>
@@ -111,7 +111,7 @@ export default function DataTable<T>({
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`min-w-0 px-3 py-2 align-middle ${col.className ?? ''}`}
+                    className={`min-w-0 break-words px-3 py-2 align-middle ${col.className ?? ''}`}
                   >
                     {col.render
                       ? col.render(row)
@@ -128,11 +128,11 @@ export default function DataTable<T>({
         <span>
           {rows.length} row{rows.length === 1 ? '' : 's'} · page {safePage + 1} of {pageCount}
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <label className="flex items-center gap-1">
             Rows
             <select
-              className="rounded border border-border bg-surface px-1.5 py-1 text-xs"
+              className="min-h-11 rounded border border-border bg-surface px-1.5 py-1 text-xs"
               value={pageSize}
               onChange={(event) => {
                 setPageSize(Number(event.target.value));
@@ -147,14 +147,14 @@ export default function DataTable<T>({
             </select>
           </label>
           <button
-            className="rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40"
+            className="w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto"
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={safePage === 0}
           >
             Previous
           </button>
           <button
-            className="rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40"
+            className="w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto"
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
             disabled={safePage >= pageCount - 1}
           >

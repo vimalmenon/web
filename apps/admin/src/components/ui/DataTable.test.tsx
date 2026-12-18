@@ -53,6 +53,34 @@ describe('DataTable responsive layout compliance', () => {
     expect(allClasses.filter((name) => name === 'grid-cols-3')).toEqual([]);
     expect(container.querySelector('.grid-cols-3')).toBeNull();
   });
+
+  it('gives pager controls 44px touch targets, stacking mobile buttons, and wrapping headers and cells', () => {
+    render(<DataTable columns={columns} rows={rows} rowKey={(row) => row.id} />);
+
+    for (const name of ['Previous', 'Next']) {
+      const button = screen.getByRole('button', { name });
+      expect(button.classList.contains('min-h-11')).toBe(true);
+      expect(button.classList.contains('w-full')).toBe(true);
+      expect(button.classList.contains('sm:w-auto')).toBe(true);
+    }
+
+    const pageSize = screen.getByRole('combobox', { name: 'Rows' });
+    expect(pageSize.classList.contains('min-h-11')).toBe(true);
+
+    const controls = screen.getByRole('button', { name: 'Previous' }).parentElement;
+    for (const name of ['flex-col', 'w-full', 'sm:flex-row', 'sm:w-auto', 'sm:items-center']) {
+      expect(controls?.classList.contains(name)).toBe(true);
+    }
+
+    for (const element of [
+      ...screen.getAllByRole('columnheader'),
+      ...screen.getAllByRole('cell'),
+    ]) {
+      expect(element.classList.contains('break-words')).toBe(true);
+      expect(element.classList.contains('truncate')).toBe(false);
+    }
+    expect(document.querySelector('.truncate')).toBeNull();
+  });
 });
 
 describe('DataTable rendering, paging and states', () => {
