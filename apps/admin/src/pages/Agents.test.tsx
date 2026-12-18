@@ -4,7 +4,7 @@ import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
-import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
+import { AGENT_TOOLS } from '../nav/hubs';
 import { assertNoFixedWidths } from '../test-utils/responsiveClasses';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
@@ -111,10 +111,9 @@ describe('Agents', () => {
       </MemoryRouter>
     );
 
-    expect(AGENT_ROUTES['quality-analyst']).toBe('/stories/qa-review');
     const [directory, tools] = container.querySelectorAll<HTMLElement>('.grid');
     for (const { grid, name, to } of [
-      ...AGENTS.map(({ name, id }) => ({ grid: directory, name, to: AGENT_ROUTES[id] })),
+      ...AGENTS.map(({ name, id }) => ({ grid: directory, name, to: `/agents/${id}` })),
       ...AGENT_TOOLS.map(({ text, to }) => ({ grid: tools, name: text, to })),
     ]) {
       const link = within(grid).getByRole('link', { name: `Open ${name}` });
@@ -134,7 +133,7 @@ describe('Agents', () => {
       <MemoryRouter initialEntries={['/agents']}>
         <Routes>
           <Route path="/agents" element={<Agents />} />
-          <Route path="/stories/qa-review" element={<div>Agent detail</div>} />
+          <Route path="/agents/:id" element={<div>Agent detail</div>} />
         </Routes>
       </MemoryRouter>
     );
