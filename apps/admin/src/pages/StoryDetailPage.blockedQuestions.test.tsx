@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getStorySpecs, setStorySpecs, submitBlockedAnswer } from '../lib/helios';
-import type { BacklogItem, StorySpecs } from '../lib/helios';
+import type { BacklogItem, BlockedQuestion, StorySpecs } from '../lib/helios';
 import StoryDetailPage from './StoryDetailPage';
 
 const story: BacklogItem = {
@@ -77,7 +77,8 @@ function renderPage() {
 it('renders the blocked-questions panel with numbered options and Recommended badge', async () => {
   renderPage();
 
-  expect(await screen.findByRole('heading', { name: 'Blocked questions' })).toBeTruthy();
+  const heading = await screen.findByRole('heading', { name: 'Blocked questions' });
+  expect(heading.closest('section.rounded-card')).toBeTruthy();
   const question = screen.getByText('Which lane should take this?');
   expect(question).toBeTruthy();
   const list = question.parentElement?.querySelector('ol');
@@ -123,10 +124,16 @@ it('enters Other free text and submits it', async () => {
   );
 });
 
-it('hides the panel when blocked_questions is empty', async () => {
-  vi.mocked(getStorySpecs).mockResolvedValue({ ...specs, blocked_questions: [] });
-  renderPage();
+it.each([undefined, null, []])(
+  'hides the panel when blocked_questions is %s',
+  async (questions) => {
+    vi.mocked(getStorySpecs).mockResolvedValue({
+      ...specs,
+      blocked_questions: questions as BlockedQuestion[] | null | undefined,
+    } as StorySpecs);
+    renderPage();
 
-  expect(await screen.findByText('Initial criteria')).toBeTruthy();
-  expect(screen.queryByRole('heading', { name: 'Blocked questions' })).toBeNull();
-});
+    expect(await screen.findByText('Initial criteria')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Blocked questions' })).toBeNull();
+  }
+);

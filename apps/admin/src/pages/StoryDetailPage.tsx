@@ -204,13 +204,11 @@ function StorySpecsEditor({
           onSave={save}
         />
       </fieldset>
-      {blockedQuestions.length > 0 && (
-        <BlockedQuestionsPanel
-          identifier={identifier}
-          questions={blockedQuestions}
-          onSubmitted={loadDependencies}
-        />
-      )}
+      <BlockedQuestionsPanel
+        identifier={identifier}
+        questions={blockedQuestions}
+        onSubmitted={loadDependencies}
+      />
     </>
   );
 }
@@ -221,12 +219,20 @@ function BlockedQuestionsPanel({
   onSubmitted,
 }: {
   identifier: string;
-  questions: BlockedQuestion[];
+  questions?: BlockedQuestion[] | null;
   onSubmitted: () => Promise<void>;
 }) {
+  if (!questions || questions.length === 0) return null;
+
   return (
-    <Card className="space-y-4 break-words">
-      <h2 className="text-base font-semibold">Blocked questions</h2>
+    <Card
+      as="section"
+      aria-labelledby="blocked-questions-heading"
+      className="space-y-4 break-words"
+    >
+      <h2 id="blocked-questions-heading" className="text-base font-semibold">
+        Blocked questions
+      </h2>
       <ul className="space-y-4">
         {questions.map((question) => (
           <li key={question.id} className="min-w-0 space-y-3 break-words">
