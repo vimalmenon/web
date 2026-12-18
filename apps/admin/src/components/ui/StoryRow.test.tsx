@@ -1,5 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { Button } from './index';
 import { StoryRow } from './StoryRow';
 
 describe('StoryRow', () => {
@@ -252,5 +255,142 @@ describe('StoryRow agent', () => {
     render(<StoryRow identifier="COM-1" title="T" />);
 
     expect(screen.queryByText('homelab')).toBeNull();
+  });
+});
+
+describe('StoryRow slots: interaction and accessibility', () => {
+  afterEach(cleanup);
+
+  function DetailsStory({ keyboard = false }: { keyboard?: boolean }) {
+    const [expanded, setExpanded] = useState(false);
+    const toggle = () => setExpanded((value) => !value);
+
+    // The shared Button does not forward aria-expanded.
+    return (
+      <>
+        <StoryRow
+          identifier="COM-1"
+          title="Interactive story"
+          right={
+            <button
+              type="button"
+              aria-label={
+                keyboard ? 'Toggle details' : expanded ? 'Hide story details' : 'Show story details'
+              }
+              aria-expanded={expanded}
+              onClick={toggle}
+              onKeyDown={
+                keyboard
+                  ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggle();
+                      }
+                    }
+                  : undefined
+              }
+            >
+              {keyboard ? 'Toggle' : expanded ? 'Hide details' : 'Show details'}
+            </button>
+          }
+        />
+        {expanded && <p>Story details panel</p>}
+      </>
+    );
+  }
+
+  it('toggles the details panel when the slot button is clicked', () => {
+    render(<DetailsStory />);
+
+    const show = screen.getByRole('button', { name: 'Show story details' });
+    expect(screen.queryByText('Story details panel')).toBeNull();
+    expect(show.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(show);
+    const hide = screen.getByRole('button', { name: 'Hide story details' });
+    expect(screen.getByText('Story details panel')).toBeTruthy();
+    expect(hide.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(hide);
+    expect(screen.queryByText('Story details panel')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Show story details' }).getAttribute('aria-expanded')
+    ).toBe('false');
+  });
+
+  it('is keyboard operable with Enter and Space on an interactive slot control', () => {
+    render(<DetailsStory keyboard />);
+
+    const button = screen.getByRole('button', { name: 'Toggle details' });
+    button.focus();
+    fireEvent.keyDown(button, { key: 'Enter' });
+    expect(screen.getByText('Story details panel')).toBeTruthy();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.keyDown(button, { key: ' ' });
+    expect(screen.queryByText('Story details panel')).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('accepts an icon-only slot control with an ARIA accessible name and keeps decorative icons aria-hidden', () => {
+    render(
+      <StoryRow
+        identifier="COM-1"
+        title="Broken story"
+        structureCompliant={false}
+        right={
+          <Button variant="outline" size="sm" aria-label="Open structure hints">
+            <AlertTriangle aria-hidden="true" className="h-3 w-3" />
+          </Button>
+        }
+      />
+    );
+
+    const button = screen.getByRole('button', { name: 'Open structure hints' });
+    const badge = screen.getByText('Structure failed');
+    const detail = screen.getByText(/story fails the structure check/);
+    expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(badge.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(badge.contains(detail)).toBe(true);
+    expect(detail.classList.contains('sr-only')).toBe(true);
+  });
+
+  it('renders shared Button slot controls with the min-h-11 touch-target class', () => {
+    const { container } = render(
+      <StoryRow
+        identifier="COM-1"
+        title="Interactive story"
+        left={<Button>Change rank</Button>}
+        right={<Button aria-label="Open structure hints">Open</Button>}
+      />
+    );
+
+    for (const name of ['Change rank', 'Open structure hints']) {
+      expect(screen.getByRole('button', { name }).classList.contains('min-h-11')).toBe(true);
+    }
+    expect(container.querySelector('.h-8, .h-9, .max-h-8, .max-h-9, .overflow-hidden')).toBeNull();
+  });
+
+  it('renders a semantic title paragraph and groups noninteractive badges', () => {
+    render(
+      <StoryRow
+        identifier="COM-1"
+        title="Add dark mode"
+        category="Oracle"
+        state="Done"
+        priority={2}
+      />
+    );
+
+    const title = screen.getByText(/Add dark mode/).closest('p');
+    expect(title?.textContent).toMatch(/COM-1.*Add dark mode/);
+
+    const group = screen.getByText('Oracle').parentElement;
+    expect(group?.matches('.flex.flex-wrap')).toBe(true);
+    for (const text of ['Oracle', 'Done', 'High']) {
+      const badge = screen.getByText(text);
+      expect(badge.parentElement).toBe(group);
+      expect(badge.matches('span:not([role]):not([tabindex])')).toBe(true);
+    }
   });
 });
