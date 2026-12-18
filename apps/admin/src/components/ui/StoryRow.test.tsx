@@ -5,6 +5,84 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Button } from './index';
 import { StoryRow } from './StoryRow';
 
+describe('StoryRow render and states', () => {
+  afterEach(cleanup);
+
+  it('renders the identifier, title, badges, and right slot for a populated row', () => {
+    render(
+      <StoryRow
+        identifier="COM-7"
+        title="Review compliance"
+        category="Oracle"
+        state="In Progress"
+        priority={2}
+        agent="macbook"
+        labels={['UI']}
+        right={<span>Story actions</span>}
+      />
+    );
+
+    for (const text of [
+      'COM-7',
+      'Review compliance',
+      'Oracle',
+      'In Progress',
+      'High',
+      'macbook',
+      'UI',
+      'Story actions',
+    ]) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
+  });
+
+  it('shows the loading/in-progress state with an ongoing duration and no completed durations', () => {
+    render(
+      <StoryRow
+        identifier="COM-8"
+        title="Started story"
+        state="In Progress"
+        startedAt="2026-01-10T00:00:00Z"
+      />
+    );
+
+    expect(screen.getByText('In Progress')).toBeTruthy();
+    expect(screen.getByText(/^In progress:/)).toBeTruthy();
+    expect(screen.queryByText(/^Total:/)).toBeNull();
+    expect(screen.queryByText(/^Worked:/)).toBeNull();
+  });
+
+  it('renders the empty state with placeholders and no optional badges or review', () => {
+    render(<StoryRow identifier="COM-9" title="Minimal story" />);
+
+    expect(screen.getByText('COM-9')).toBeTruthy();
+    expect(screen.getByText('Minimal story')).toBeTruthy();
+    expect(screen.getByText('Uncategorised')).toBeTruthy();
+    expect(screen.getByText('—', { selector: 'p.text-muted' })).toBeTruthy();
+    expect(screen.queryByText('Structure failed')).toBeNull();
+    expect(screen.queryByText(/Created by/)).toBeNull();
+    expect(screen.queryByText('Apollo review')).toBeNull();
+  });
+
+  it('shows an accessible error badge only when the structure check fails', () => {
+    const { rerender } = render(
+      <StoryRow identifier="COM-10" title="Check structure" structureCompliant={false} />
+    );
+
+    const badge = screen.getByText('Structure failed');
+    const detail = /story fails the structure check/;
+    expect(badge.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(badge.querySelector('.sr-only')?.textContent).toMatch(detail);
+
+    for (const props of [{ structureCompliant: true }, {}]) {
+      rerender(<StoryRow identifier="COM-10" title="Check structure" {...props} />);
+
+      expect(screen.queryByText('Structure failed')).toBeNull();
+      expect(screen.queryByText(detail)).toBeNull();
+    }
+  });
+});
+
 describe('StoryRow', () => {
   afterEach(cleanup);
 
