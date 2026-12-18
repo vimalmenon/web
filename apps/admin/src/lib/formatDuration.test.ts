@@ -77,4 +77,44 @@ describe('computeDurations', () => {
       inProgress: null,
     });
   });
+
+  it.each([undefined, '', '   ', 'not-a-date'])(
+    'returns a null in-progress duration for missing or unparseable started_at %j',
+    (startedAt) => {
+      expect(computeDurations(created, startedAt, null, now)).toEqual({
+        total: null,
+        worked: null,
+        inProgress: null,
+      });
+    }
+  );
+
+  it('trims surrounding whitespace when parsing started_at', () => {
+    expect(computeDurations(created, ' 2026-01-01T02:00:00.000Z ', null, now)).toEqual({
+      total: null,
+      worked: null,
+      inProgress: '18h',
+    });
+  });
+
+  it('treats non-string timestamps at runtime as invalid instead of coercing them', () => {
+    expect(computeDurations(created, 0 as unknown as string, null, now)).toEqual({
+      total: null,
+      worked: null,
+      inProgress: null,
+    });
+    expect(computeDurations(created, 12345 as unknown as string, completed, now)).toEqual({
+      total: '14h',
+      worked: null,
+      inProgress: null,
+    });
+  });
+
+  it('keeps total intact while worked and inProgress are null when started_at is invalid on a completed story', () => {
+    expect(computeDurations(created, 'invalid', completed, now)).toEqual({
+      total: '14h',
+      worked: null,
+      inProgress: null,
+    });
+  });
 });
