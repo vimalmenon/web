@@ -115,7 +115,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
 
-        <main className="mx-auto w-full max-w-[1700px] flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
           <div className="mb-4">
             <Breadcrumb items={navItems} />
           </div>

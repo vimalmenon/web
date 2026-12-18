@@ -40,17 +40,17 @@ export function MessagesPage() {
     {
       key: 'name',
       header: 'From',
-      render: (row) => <span className="block max-w-[180px] truncate font-medium">{row.name}</span>,
+      render: (row) => <span className="block max-w-full truncate font-medium">{row.name}</span>,
     },
     {
       key: 'email',
       header: 'Email',
-      render: (row) => <span className="block max-w-[220px] truncate text-muted">{row.email}</span>,
+      render: (row) => <span className="block max-w-full truncate text-muted">{row.email}</span>,
     },
     {
       key: 'subject',
       header: 'Subject',
-      render: (row) => <span className="block max-w-[280px] truncate">{row.subject}</span>,
+      render: (row) => <span className="block max-w-full truncate">{row.subject}</span>,
     },
     {
       key: 'created_at',

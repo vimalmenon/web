@@ -100,9 +100,7 @@ export function LeadsPage() {
     {
       key: 'company',
       header: 'Company',
-      render: (row) => (
-        <span className="block max-w-[220px] truncate font-medium">{row.company}</span>
-      ),
+      render: (row) => <span className="block max-w-full truncate font-medium">{row.company}</span>,
     },
     {
       key: 'score',
@@ -125,7 +123,7 @@ export function LeadsPage() {
     {
       key: 'pain_point',
       header: 'Pain Point',
-      render: (row) => <span className="block max-w-[380px] truncate">{row.pain_point}</span>,
+      render: (row) => <span className="block max-w-full truncate">{row.pain_point}</span>,
     },
     {
       key: 'seen_at',
