@@ -1,3 +1,6 @@
+import { unwrapListResponse } from './api';
+import { API_BASE, apiHeaders } from './helios';
+
 export interface ServiceRef {
   name: string;
   greekName?: string;
@@ -225,3 +228,32 @@ export function buildTree(agents: readonly Agent[]): TreeNode[] {
 
   return rootAgents.filter((agent) => !built.has(agent.id)).map(toNode);
 }
+
+/** Agent record returned by Hestia's `GET /agents` ListResponse. */
+export interface AgentRecord {
+  id: string;
+  name: string;
+  role: string;
+  reports_to: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+/** `{ items: [...] }` envelope returned by `GET /agents`. */
+export interface AgentListResponse {
+  items: AgentRecord[];
+}
+
+/** Fetch `/agents` and unwrap the `.items` ListResponse into a plain array. */
+export async function listAgents(fetchImpl: typeof fetch = fetch): Promise<AgentRecord[]> {
+  const resp = await fetchImpl(`${API_BASE}/agents`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to load agents: ${resp.status}`);
+  }
+  return unwrapListResponse<AgentRecord>(await resp.json());
+}
+
+/** Alias for {@link listAgents}. */
+export const fetchAgents = listAgents;
