@@ -1,5 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, ClipboardList, Home, LayoutGrid, MessageCircle, Users } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardList,
+  Home,
+  Info,
+  LayoutGrid,
+  MessageCircle,
+  Users,
+} from 'lucide-react';
 import { OBSERVABILITY_HUB } from './nav/hubs';
 
 export type NavItem = { text: string; to: string; icon: LucideIcon };
@@ -15,6 +23,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'Stories', to: '/stories/backlog', icon: ClipboardList },
     { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Wiki', to: '/wiki', icon: BookOpen },
+    { text: 'About', to: '/about', icon: Info },
     { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },
     {

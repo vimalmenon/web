@@ -10,6 +10,7 @@ const pages = [
   ['/product-owner/focus', 'Focus'],
   ['/product-owner/roadmap', 'Roadmap'],
   ['/product-owner/traceability', 'Traceability'],
+  ['/about', 'About'],
 ];
 
 function renderNav(path: string) {
@@ -65,7 +66,7 @@ describe('PONav', () => {
       </MemoryRouter>
     );
 
-    for (const name of ['Overview', 'Coverage', 'Focus', 'Roadmap', 'Traceability']) {
+    for (const [, name] of pages) {
       expect(screen.getByRole('link', { name: new RegExp(name) })).toBeTruthy();
     }
 
@@ -106,12 +107,21 @@ describe('PONav', () => {
     expect(navigation.querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 
-  it('links to all five distinct absolute Product Owner routes', () => {
+  it('keeps the active About link a keyboard-visible touch target', () => {
+    const navigation = renderNav('/about');
+    const about = within(navigation).getByRole('link', { name: 'About' });
+
+    expect(about.classList.contains('min-h-11')).toBe(true);
+    expect(about.classList.contains('focus-visible:outline-primary')).toBe(true);
+    expect(about.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('links to six distinct absolute routes', () => {
     const navigation = renderNav('/product-owner/overview');
     const hrefs = within(navigation)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs).toHaveLength(5);
+    expect(hrefs).toHaveLength(6);
     expect(new Set(hrefs)).toEqual(new Set(pages.map(([path]) => path)));
   });
 });
