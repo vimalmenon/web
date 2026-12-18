@@ -74,12 +74,26 @@ describe('AgentTreeNode', () => {
     expect(screen.getByText('Fixture Leaf')).toBeTruthy();
   });
 
-  it('renders a decorative avatar with initials', () => {
+  it('renders decorative initials when the agent has no portrait', () => {
     render(<ControlledNode node={fixture} />);
 
     const avatar = screen.getByText('FR');
     expect(avatar).toBeTruthy();
     expect(avatar.parentElement?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('renders the agent portrait instead of initials when provided', () => {
+    fixture.agent.avatar = '/avatars/fixture-root.jpg';
+    render(<ControlledNode node={fixture} />);
+
+    const image = screen.getByRole('img', { name: 'Fixture Root avatar' });
+    expect(image.getAttribute('src')).toBe(fixture.agent.avatar);
+    expect(screen.queryByText('FR')).toBeNull();
+
+    fireEvent.error(image);
+
+    expect(screen.queryByRole('img', { name: 'Fixture Root avatar' })).toBeNull();
+    expect(screen.getByText('FR').parentElement?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('reveals details when toggled', () => {

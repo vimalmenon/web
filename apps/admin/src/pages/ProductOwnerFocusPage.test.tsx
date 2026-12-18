@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProductOwnerFocusPage from './ProductOwnerFocusPage';
@@ -24,6 +24,23 @@ beforeEach(() => {
 });
 
 describe('ProductOwnerFocusPage', () => {
+  it('shows the Product Owner portrait with an initials fallback', async () => {
+    render(
+      <MemoryRouter>
+        <ProductOwnerFocusPage />
+      </MemoryRouter>
+    );
+
+    const portrait = screen.getByRole('img', { name: 'Product Owner portrait' });
+    expect(portrait.getAttribute('src')).toBe('/avatars/product-owner.jpg');
+
+    fireEvent.error(portrait);
+
+    expect(screen.queryByAltText('Product Owner portrait')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Product Owner portrait' }).textContent).toBe('PO');
+    await screen.findByText('Focus areas (categories)');
+  });
+
   it('renders heading and active focus', async () => {
     render(
       <MemoryRouter>

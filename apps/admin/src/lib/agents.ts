@@ -14,6 +14,7 @@ export interface Agent {
   services: ServiceRef[];
   reportsTo: string | null;
   initials: string;
+  avatar?: string;
 }
 
 export interface TreeNode {
@@ -76,6 +77,7 @@ export const AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'oracle',
     initials: 'PO',
+    avatar: '/avatars/product-owner.jpg',
   },
   {
     id: 'quality-analyst',

@@ -79,6 +79,37 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PoOverviewPage', () => {
+  it('shows the Product Owner portrait in the Overview header', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    const header = screen.getByRole('heading', { name: 'Overview' }).parentElement?.parentElement;
+    expect(header).not.toBeNull();
+    const image = screen.getByRole('img', { name: /Product Owner portrait/ });
+    expect(header?.contains(image)).toBe(true);
+    expect(image.getAttribute('src')).toBe('/avatars/product-owner.jpg');
+    expect(image.classList.contains('rounded-full')).toBe(true);
+    expect(image.classList.contains('object-cover')).toBe(true);
+    await screen.findByText('1 of 2 complete');
+  });
+
+  it('shows Product Owner initials if the portrait fails to load', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.error(screen.getByAltText('Product Owner portrait'));
+
+    expect(screen.queryByAltText('Product Owner portrait')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Product Owner portrait' }).textContent).toBe('PO');
+    await screen.findByText('1 of 2 complete');
+  });
+
   it('shows feature progress cards', async () => {
     render(
       <MemoryRouter>
