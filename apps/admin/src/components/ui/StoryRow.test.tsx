@@ -151,16 +151,48 @@ describe('StoryRow responsive classes', () => {
 
     expect(screen.getByText('Rank').parentElement?.matches('.min-w-0.shrink-0')).toBe(true);
     expect(identifier.className).toContain('break-all');
+    expect(screen.getByText('T', { selector: 'span' }).className).toContain('break-words');
     expect(title?.className).toContain('min-w-0');
     expect(title?.className).toContain('break-words');
-    expect(row?.className).toContain('flex-col');
-    expect(row?.className).toContain('@sm:flex-row');
+    for (const name of ['flex-col', '@sm:flex-row', 'flex-wrap', 'min-w-0', 'break-words']) {
+      expect(row?.classList.contains(name)).toBe(true);
+    }
   });
 
-  it('keeps StoryRow badges from shrinking', () => {
-    render(<StoryRow identifier="COM-1" title="T" state="Done" priority={2} />);
+  it('gives StoryRow badges wrap classes instead of shrink-0', () => {
+    const { container } = render(
+      <StoryRow
+        identifier="COM-1"
+        title="T"
+        state="Done"
+        priority={2}
+        createdBy="elara"
+        category="Product Owner"
+        agent="homelab"
+        labels={['UI']}
+        description={'## Apollo review\n\nReady'}
+        createdAt="2026-01-01T00:00:00Z"
+        startedAt="2026-01-02T00:00:00Z"
+        completedAt="2026-01-03T00:00:00Z"
+      />
+    );
 
-    expect(screen.getByText('Done').className).toContain('shrink-0');
+    for (const text of [
+      'Product Owner',
+      'Done',
+      'High',
+      'homelab',
+      'Created by elara',
+      'UI',
+      'Apollo review',
+    ]) {
+      const { className } = screen.getByText(text);
+      expect(className).not.toContain('shrink-0');
+      expect(className).toContain('max-w-full');
+      expect(className).toContain('wrap-anywhere');
+    }
+
+    expect(container.querySelector('.truncate, span.shrink-0')).toBeNull();
   });
 });
 

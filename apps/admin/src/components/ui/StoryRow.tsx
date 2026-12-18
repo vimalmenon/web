@@ -59,7 +59,7 @@ export function StoryRow({
 
   return (
     <div className="@container w-full min-w-0">
-      <div className="flex min-w-0 break-words flex-col gap-2 @sm:flex-row @sm:items-start">
+      <div className="flex min-w-0 break-words flex-wrap flex-col gap-2 @sm:flex-row @sm:items-start">
         {left != null && <div className="min-w-0 break-words shrink-0">{left}</div>}
         <p className="w-full min-w-0 break-words text-sm font-semibold text-foreground @sm:w-auto @sm:flex-1">
           <span className="break-all">{identifier}</span> —{' '}
@@ -71,24 +71,26 @@ export function StoryRow({
             '@sm:w-auto @sm:max-w-1/2'
           }
         >
-          <Badge tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
+          <Badge wrap tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
             {categoryLabel}
           </Badge>
           {state && (
-            <Badge tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
+            <Badge wrap tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
               {state}
             </Badge>
           )}
           {priority !== null && priority !== undefined && (
-            <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>{priorityLabel(priority)}</Badge>
+            <Badge wrap tone={PRIORITY_TONE[priority] ?? 'neutral'}>
+              {priorityLabel(priority)}
+            </Badge>
           )}
           {agent && (
-            <Badge tone={AGENT_TONE[agent] ?? 'neutral'} className="text-sm">
+            <Badge wrap tone={AGENT_TONE[agent] ?? 'neutral'} className="text-sm">
               {agent}
             </Badge>
           )}
           {createdBy && (
-            <Badge tone="neutral" className="max-w-full wrap-anywhere text-sm">
+            <Badge wrap tone="neutral" className="text-sm">
               Created by {createdBy}
             </Badge>
           )}
@@ -97,6 +99,7 @@ export function StoryRow({
             .map((label) => (
               <Badge
                 key={label}
+                wrap
                 tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
                 className="px-1.5 py-0 text-[10px]"
               >
@@ -108,7 +111,7 @@ export function StoryRow({
       </div>
       {apolloReview && (
         <div className="mt-2 w-full max-w-full rounded border border-accent/30 bg-accent/5 p-2">
-          <Badge tone="info" className="px-1.5 py-0 text-[10px]">
+          <Badge wrap tone="info" className="px-1.5 py-0 text-[10px]">
             Apollo review
           </Badge>
           <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted">
@@ -147,11 +150,11 @@ export function StoryRow({
       )}
       {durations.total ? (
         <div className="mt-1 flex flex-wrap gap-1">
-          <Badge tone="neutral" className="text-sm">
+          <Badge wrap tone="neutral" className="text-sm">
             Total: {durations.total}
           </Badge>
           {durations.worked && (
-            <Badge tone="info" className="text-sm">
+            <Badge wrap tone="info" className="text-sm">
               Worked: {durations.worked}
             </Badge>
           )}
