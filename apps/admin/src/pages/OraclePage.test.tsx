@@ -276,6 +276,18 @@ beforeEach(() => {
 });
 
 describe('OraclePage scope profile switcher', () => {
+  it('keeps every Scope profiles button at the minimum touch target height', async () => {
+    renderOracle('Scope');
+
+    const profiles = within(await screen.findByRole('group', { name: 'Scope profiles' }));
+    for (const button of profiles.getAllByRole('button')) {
+      expect(button.classList.contains('min-h-11')).toBe(true);
+    }
+    expect(screen.getByRole('button', { name: 'New profile' }).classList.contains('min-h-11')).toBe(
+      true
+    );
+  });
+
   it('renders all three profiles with the active one marked', async () => {
     render(
       <MemoryRouter>

@@ -56,15 +56,21 @@ export default function ScopeQuotaSummary({
         <Flag aria-hidden className="h-3.5 w-3.5 shrink-0" />
         <span>Flag tolerance: ±{summary.tolerancePct}pt</span>
       </p>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {summary.lines.map((line) => (
-          <li key={line.name} className="flex flex-wrap items-center gap-2 break-words text-sm">
-            <span className="break-words font-medium">{line.label}</span>
-            <span className="break-words text-muted">
+          <li
+            key={line.name}
+            className="flex min-w-0 flex-wrap items-center gap-2 break-words text-sm"
+          >
+            <span className="min-w-0 break-words font-medium">{line.label}</span>
+            <span className="min-w-0 break-words text-muted">
               Target {formatPct(line.targetPct)} · Actual {formatPct(line.actualPct)} ·{' '}
               {storyCount(line.actualCount)}
             </span>
-            <Badge tone={line.status === 'on-target' ? 'success' : 'warning'}>
+            <Badge
+              tone={line.status === 'on-target' ? 'success' : 'warning'}
+              className="max-w-full"
+            >
               {line.statusLabel}
             </Badge>
           </li>

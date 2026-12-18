@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ScopeAllocations, ScopeQuotaResponse } from '../lib/oracle';
 import ScopeQuotaSummary from './ScopeQuotaSummary';
@@ -70,6 +70,24 @@ describe('ScopeQuotaSummary', () => {
     expect(screen.queryByText(/Untagged/)).toBeNull();
   });
 
+  it('lays out quota items in a responsive grid without fixed widths', () => {
+    render(<ScopeQuotaSummary allocations={allocations} quota={quota} />);
+
+    const section = screen.getByRole('region', { name: 'Allocation quota (last 30 days)' });
+    const list = within(section).getByRole('list');
+    expect(Array.from(list.classList)).toEqual(
+      expect.arrayContaining(['grid', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3'])
+    );
+    for (const item of within(list).getAllByRole('listitem')) {
+      expect(Array.from(item.classList)).toEqual(
+        expect.arrayContaining(['min-w-0', 'break-words'])
+      );
+    }
+    for (const element of section.querySelectorAll('[class]')) {
+      expect(element.getAttribute('class')).not.toMatch(/\b(?:min-)?w-\[\d/);
+    }
+  });
+
   it('shows the tolerance returned by the quota response', () => {
     render(<ScopeQuotaSummary allocations={allocations} quota={{ ...quota, tolerance_pct: 5 }} />);
 
@@ -96,5 +114,6 @@ describe('ScopeQuotaSummary', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('spinbutton')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

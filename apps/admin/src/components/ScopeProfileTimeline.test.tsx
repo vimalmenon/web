@@ -117,6 +117,9 @@ describe('ScopeProfileTimeline', () => {
     expect(screen.getByText('Activated profile')).toBeTruthy();
     expect(screen.getByText('Reverted risky change')).toBeTruthy();
     expect(screen.getAllByRole('link')).toHaveLength(6);
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.classList.contains('min-h-11')).toBe(true);
+    }
     expect(screen.getByRole('link', { name: 'View audit log' }).getAttribute('href')).toBe(
       '#scope-audit-log'
     );
