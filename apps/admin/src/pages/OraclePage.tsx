@@ -52,9 +52,9 @@ import {
   getKnowledge,
   getOracleFocus,
   getProfilesDrift,
+  getScopeProfileState,
   getScopeQuota,
   listGuidelines,
-  listProfiles,
   listProposals,
   listQuestions,
   proposeImprovements,
@@ -165,9 +165,9 @@ export default function OraclePage() {
       .catch(() => setQuota(null))
       .finally(() => setQuotaLoading(false));
     try {
-      const data = await listProfiles();
-      setProfiles(data.items);
-      setActiveProfile(data.active_profile);
+      const data = await getScopeProfileState();
+      setProfiles(data.profiles);
+      setActiveProfile(data.activeProfile);
       setAllocations(data.allocations);
     } catch {
       setProfileError('Could not load scope profiles.');

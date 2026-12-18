@@ -1,13 +1,5 @@
 import { fetchAuthSession } from 'aws-amplify/auth';
-import type {
-  BacklogListResponse,
-  CaptureSourceStatusListResponse,
-  ContentItemListResponse,
-  QAQuestionListResponse,
-  RecentActivityListResponse,
-  StoryFeatureStoriesListResponse,
-  UxSuggestionListResponse,
-} from './api';
+import { unwrapListResponse } from './api';
 import type { ViewState } from './types';
 
 /**
@@ -310,15 +302,14 @@ export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Recent activity failed: ${resp.status}`);
-  const data = (await resp.json()) as RecentActivityListResponse;
-  return data.items ?? [];
+  return unwrapListResponse<RecentActivityItem>(await resp.json());
 }
 
 /** Read the Linear COM backlog via Sophia's /po/backlog (admin-gated). */
 export async function getBacklog(): Promise<BacklogItem[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
-  return ((await resp.json()) as BacklogListResponse).items;
+  return unwrapListResponse<BacklogItem>(await resp.json());
 }
 
 export async function getMainStories(): Promise<MainStoryGroup[]> {
@@ -331,8 +322,7 @@ export async function getMainStories(): Promise<MainStoryGroup[]> {
 export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/capture-status`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Capture status failed: ${resp.status}`);
-  const data = (await resp.json()) as CaptureSourceStatusListResponse;
-  return data.items ?? [];
+  return unwrapListResponse<CaptureSourceStatus>(await resp.json());
 }
 
 export async function getUxSuggestions(limit = 5): Promise<UxSuggestion[]> {
@@ -343,8 +333,7 @@ export async function getUxSuggestions(limit = 5): Promise<UxSuggestion[]> {
     }
   );
   if (!resp.ok) throw new Error(`UX suggestions failed: ${resp.status}`);
-  const data = (await resp.json()) as UxSuggestionListResponse;
-  return data.items ?? [];
+  return unwrapListResponse<UxSuggestion>(await resp.json());
 }
 
 export async function createStoryFromUxSuggestion(id: string): Promise<UxSuggestionCreateResult> {
@@ -410,7 +399,7 @@ export async function getStoryFeatureStories(feature: string): Promise<StoryFeat
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Feature stories request failed: ${resp.status}`);
-  return ((await resp.json()) as StoryFeatureStoriesListResponse).items;
+  return unwrapListResponse<StoryFeatureStory>(await resp.json());
 }
 
 /** A story grouped under an epic in the product roadmap. */
@@ -641,8 +630,7 @@ export interface QAQuestion {
 export async function listQuestions(): Promise<QAQuestion[]> {
   const resp = await fetch(`${SOPHIA_BASE}/qa`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`QA list failed: ${resp.status}`);
-  const data = (await resp.json()) as QAQuestionListResponse;
-  return data.items;
+  return unwrapListResponse<QAQuestion>(await resp.json());
 }
 
 /** Post a new Q&A question to one of the three agents. */
@@ -1135,7 +1123,7 @@ export async function listItems(flow: ContentFlow, phase?: string): Promise<Cont
   const q = phase ? `?phase=${encodeURIComponent(phase)}` : '';
   const resp = await fetch(`${FLOW_BASE(flow)}/items${q}`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`List items failed: ${resp.status}`);
-  return ((await resp.json()) as ContentItemListResponse).items;
+  return unwrapListResponse<ContentItem>(await resp.json());
 }
 
 export async function getItem(flow: ContentFlow, id: string): Promise<ContentItem> {
@@ -1547,7 +1535,7 @@ export async function listCodeAnalyses(): Promise<CodeAnalysis[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Code analyses failed: ${resp.status}`);
-  return ((await resp.json()) as { items: CodeAnalysis[] }).items;
+  return unwrapListResponse<CodeAnalysis>(await resp.json());
 }
 
 export interface CodeMarkerFinding {
@@ -1670,7 +1658,7 @@ export async function suggestCodeStories(
     body: JSON.stringify({ areas: areas ?? [], limit: limit ?? 5 }),
   });
   if (!resp.ok) throw new Error(`Code story suggestions failed: ${resp.status}`);
-  return ((await resp.json()) as { items: CodeSuggestion[] }).items;
+  return unwrapListResponse<CodeSuggestion>(await resp.json());
 }
 
 /** Read pending Apollo story suggestions (admin-gated GET /api/v1/code/suggest-stories). */
@@ -1679,7 +1667,7 @@ export async function listCodeSuggestions(): Promise<CodeSuggestion[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Code story suggestions failed: ${resp.status}`);
-  return ((await resp.json()) as { items: CodeSuggestion[] }).items;
+  return unwrapListResponse<CodeSuggestion>(await resp.json());
 }
 
 /** Accept an Apollo suggestion, creating a Linear story from it. */
@@ -1808,7 +1796,7 @@ export async function listScreenshots(
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Screenshots list failed: ${resp.status}`);
-  return ((await resp.json()) as { items: ScreenshotRecord[] }).items;
+  return unwrapListResponse<ScreenshotRecord>(await resp.json());
 }
 
 export interface DesignReviewVersion {
@@ -1836,8 +1824,7 @@ export interface DesignReview {
 export async function listDesignReviews(): Promise<DesignReview[]> {
   const resp = await fetch(`${API_BASE}/design-reviews`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Design reviews fetch failed: ${resp.status}`);
-  const data = (await resp.json()) as { items?: DesignReview[] };
-  return data.items ?? [];
+  return unwrapListResponse<DesignReview>(await resp.json());
 }
 
 export async function getDesignReviewHistory(id: string): Promise<DesignReviewVersion[]> {
@@ -2090,7 +2077,7 @@ export async function listPushSubscriptions(): Promise<PushSubscriptionRecord[]>
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load push subscriptions: ${resp.status}`);
-  return ((await resp.json()) as { items: PushSubscriptionRecord[] }).items;
+  return unwrapListResponse<PushSubscriptionRecord>(await resp.json());
 }
 
 export async function deletePushSubscription(id: string): Promise<boolean> {
@@ -2156,7 +2143,7 @@ export async function listNotificationHistory(): Promise<NotificationRecord[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load notification history: ${resp.status}`);
-  return ((await resp.json()) as { items: NotificationRecord[] }).items;
+  return unwrapListResponse<NotificationRecord>(await resp.json());
 }
 
 export async function deleteNotificationHistory(id: string): Promise<void> {
@@ -2229,7 +2216,7 @@ export async function proposeServiceChanges(
     body: JSON.stringify({ service, focus }),
   });
   if (!resp.ok) throw new Error(`Service proposal generation failed: ${resp.status}`);
-  return ((await resp.json()) as { items: ServiceProposal[] }).items;
+  return unwrapListResponse<ServiceProposal>(await resp.json());
 }
 
 /** List service change proposals. */
@@ -2238,7 +2225,7 @@ export async function listServiceProposals(): Promise<ServiceProposal[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Service proposal listing failed: ${resp.status}`);
-  return ((await resp.json()) as { items: ServiceProposal[] }).items;
+  return unwrapListResponse<ServiceProposal>(await resp.json());
 }
 
 /** Accept a service change proposal. */
@@ -2291,7 +2278,7 @@ export async function listDecompositionReports(): Promise<DecompositionReport[]>
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Decomposition report listing failed: ${resp.status}`);
-  return ((await resp.json()) as { items: DecompositionReport[] }).items;
+  return unwrapListResponse<DecompositionReport>(await resp.json());
 }
 
 /** Create a story from a decomposition candidate. */
@@ -2340,19 +2327,6 @@ export interface AnalyticsSummary {
 /** Alias matching the backend Pydantic model name. */
 export type AnalyticsResponse = AnalyticsSummary;
 
-/** Unwrap either a direct list or a `{ items: [...] }` list envelope. */
-function unwrapAnalyticsList<T>(value: unknown): T[] {
-  if (Array.isArray(value)) return value as T[];
-  if (
-    value !== null &&
-    typeof value === 'object' &&
-    Array.isArray((value as { items?: unknown }).items)
-  ) {
-    return (value as { items: T[] }).items;
-  }
-  return [];
-}
-
 function optionalNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
@@ -2379,7 +2353,7 @@ export async function getAnalytics(): Promise<AnalyticsSummary> {
     degraded?: unknown;
   };
   return {
-    leads_per_month: unwrapAnalyticsList<MonthlyLeadCount>(data.leads_per_month ?? data.items),
+    leads_per_month: unwrapListResponse<MonthlyLeadCount>(data.leads_per_month ?? data.items),
     response_time_ms: optionalNumber(data.response_time_ms),
     lead_response_time_hours: optionalNumber(data.lead_response_time_hours),
     portfolio_value: optionalNumber(data.portfolio_value),

@@ -92,11 +92,7 @@ const events = [
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getProfileTimeline).mockResolvedValue({
-    profile: 'admin',
-    audit_url: '/api/v1/oracle/scope/audit',
-    items: events,
-  });
+  vi.mocked(getProfileTimeline).mockResolvedValue(events);
 });
 
 afterEach(cleanup);
@@ -137,11 +133,7 @@ describe('ScopeProfileTimeline', () => {
   });
 
   it('renders empty state', async () => {
-    vi.mocked(getProfileTimeline).mockResolvedValue({
-      profile: 'admin',
-      audit_url: '/api/v1/oracle/scope/audit',
-      items: [],
-    });
+    vi.mocked(getProfileTimeline).mockResolvedValue([]);
 
     render(<ScopeProfileTimeline profile={profile} />);
 
@@ -151,11 +143,7 @@ describe('ScopeProfileTimeline', () => {
   it('supports retry after an error', async () => {
     vi.mocked(getProfileTimeline)
       .mockRejectedValueOnce(new Error('unavailable'))
-      .mockResolvedValueOnce({
-        profile: 'admin',
-        audit_url: '/api/v1/oracle/scope/audit',
-        items: [],
-      });
+      .mockResolvedValueOnce([]);
 
     render(<ScopeProfileTimeline profile={profile} />);
 

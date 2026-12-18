@@ -19,8 +19,8 @@ import {
   getOracleParameters,
   getProfilesDrift,
   getProfileTimeline,
+  getScopeProfileState,
   listGuidelines,
-  listProfiles,
   listProposals,
   listQuestions,
   previewProfileActivation,
@@ -52,9 +52,9 @@ vi.mock('../lib/oracle', () => ({
   getOracleParameters: vi.fn(),
   getProfilesDrift: vi.fn(),
   getProfileTimeline: vi.fn(),
+  getScopeProfileState: vi.fn(),
   getScopeQuota: vi.fn(),
   listGuidelines: vi.fn(),
-  listProfiles: vi.fn(),
   listProposals: vi.fn(),
   listQuestions: vi.fn(),
   previewProfileActivation: vi.fn(),
@@ -106,9 +106,9 @@ const PROFILES = [
   },
 ];
 
-const listProfilesDefault = {
-  items: PROFILES,
-  active_profile: 'admin',
+const scopeProfileStateDefault = {
+  profiles: PROFILES,
+  activeProfile: 'admin',
   allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
 };
 
@@ -203,7 +203,7 @@ beforeEach(() => {
   vi.mocked(listProposals).mockResolvedValue([]);
   vi.mocked(listQuestions).mockResolvedValue([]);
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
-  vi.mocked(listProfiles).mockResolvedValue(listProfilesDefault);
+  vi.mocked(getScopeProfileState).mockResolvedValue(scopeProfileStateDefault);
   vi.mocked(activateProfile).mockResolvedValue({
     active_profile: 'admin',
     scope_version: 2,
@@ -215,40 +215,36 @@ beforeEach(() => {
     error: null,
   });
   vi.mocked(getScopeQuota).mockResolvedValue(quotaDefault);
-  vi.mocked(getProfileTimeline).mockResolvedValue({
-    profile: 'admin',
-    audit_url: '/api/v1/oracle/scope/audit',
-    items: [
-      {
-        id: 'p1',
-        profile: 'admin',
-        action: 'edit',
-        kind: 'edit',
-        actor: 'owner',
-        timestamp: '2026-12-14T10:00:00Z',
-        summary: 'Profile scope edited',
-        reason: '',
-        from_version: 0,
-        to_version: 0,
-        scope_text_changed: false,
-        audit_ref: null,
-      },
-      {
-        id: 's1',
-        profile: 'admin',
-        action: 'activate',
-        kind: 'activation',
-        actor: 'activate:admin',
-        timestamp: '2026-12-15T10:00:00Z',
-        summary: 'Activated profile (scope v1 → v2)',
-        reason: '',
-        from_version: 1,
-        to_version: 2,
-        scope_text_changed: true,
-        audit_ref: 'audit-1',
-      },
-    ],
-  });
+  vi.mocked(getProfileTimeline).mockResolvedValue([
+    {
+      id: 'p1',
+      profile: 'admin',
+      action: 'edit',
+      kind: 'edit',
+      actor: 'owner',
+      timestamp: '2026-12-14T10:00:00Z',
+      summary: 'Profile scope edited',
+      reason: '',
+      from_version: 0,
+      to_version: 0,
+      scope_text_changed: false,
+      audit_ref: null,
+    },
+    {
+      id: 's1',
+      profile: 'admin',
+      action: 'activate',
+      kind: 'activation',
+      actor: 'activate:admin',
+      timestamp: '2026-12-15T10:00:00Z',
+      summary: 'Activated profile (scope v1 → v2)',
+      reason: '',
+      from_version: 1,
+      to_version: 2,
+      scope_text_changed: true,
+      audit_ref: 'audit-1',
+    },
+  ]);
   vi.mocked(previewProfileActivation).mockImplementation(async (name: string) => ({
     profile: name,
     label: PROFILES.find((profile) => profile.name === name)?.label ?? name,
@@ -503,10 +499,9 @@ describe('OraclePage scope profile switcher', () => {
       scope_version: 2,
       profile: PROFILES[1],
     });
-    vi.mocked(listProfiles).mockResolvedValue({
-      items: PROFILES,
-      active_profile: 'completeautomate',
-      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+    vi.mocked(getScopeProfileState).mockResolvedValue({
+      ...scopeProfileStateDefault,
+      activeProfile: 'completeautomate',
     });
 
     render(
@@ -567,9 +562,9 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('activates admin immediately without loading a preview', async () => {
-    vi.mocked(listProfiles).mockResolvedValueOnce({
-      ...listProfilesDefault,
-      active_profile: 'completeautomate',
+    vi.mocked(getScopeProfileState).mockResolvedValueOnce({
+      ...scopeProfileStateDefault,
+      activeProfile: 'completeautomate',
     });
 
     render(
@@ -670,10 +665,10 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('shows the empty state without an error when there are no scope profiles', async () => {
-    vi.mocked(listProfiles).mockResolvedValue({
-      ...listProfilesDefault,
-      items: [],
-      active_profile: '',
+    vi.mocked(getScopeProfileState).mockResolvedValue({
+      ...scopeProfileStateDefault,
+      profiles: [],
+      activeProfile: '',
     });
     renderOracle('Scope');
 
@@ -682,7 +677,9 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('load error state', async () => {
-    vi.mocked(listProfiles).mockRejectedValue(new Error('Failed to load scope profiles: 502'));
+    vi.mocked(getScopeProfileState).mockRejectedValue(
+      new Error('Failed to load scope profiles: 502')
+    );
 
     render(
       <MemoryRouter>
@@ -787,8 +784,9 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('renders scope profile usage telemetry', async () => {
-    vi.mocked(listProfiles).mockResolvedValue({
-      items: [
+    vi.mocked(getScopeProfileState).mockResolvedValue({
+      ...scopeProfileStateDefault,
+      profiles: [
         {
           name: 'admin',
           label: 'Admin',
@@ -824,8 +822,6 @@ describe('OraclePage scope profile switcher', () => {
           po_pick_count: 0,
         },
       ],
-      active_profile: 'admin',
-      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
     });
 
     render(

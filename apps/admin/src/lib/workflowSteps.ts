@@ -1,3 +1,4 @@
+import { unwrapListResponse } from './api';
 import { API_BASE, apiHeaders } from './helios';
 
 export interface WorkflowStep {
@@ -24,8 +25,7 @@ export async function listWorkflowSteps(): Promise<WorkflowStep[]> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load workflow steps: ${resp.status}`);
-  const data = (await resp.json()) as { items: WorkflowStep[] };
-  return data.items;
+  return unwrapListResponse<WorkflowStep>(await resp.json());
 }
 
 export async function createWorkflowStep(input: WorkflowStepInput): Promise<WorkflowStep> {

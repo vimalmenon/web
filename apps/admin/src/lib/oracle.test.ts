@@ -11,9 +11,13 @@ import {
   cloneProfile,
   createProfile,
   deleteFocusArea,
+  getOracleParameters,
   getProfilesDrift,
   getProfileTimeline,
+  getScopeProfileState,
   getScopeQuota,
+  listAllocationProposals,
+  listGuidelines,
   listProfiles,
   previewProfileActivation,
   ScopePayloadError,
@@ -112,7 +116,7 @@ describe('Oracle scope profile client', () => {
     vi.restoreAllMocks();
   });
 
-  it('listProfiles GETs profiles and returns the response shape', async () => {
+  it('listProfiles GETs profiles once and returns the unwrapped array', async () => {
     const response = {
       items: [
         {
@@ -134,27 +138,91 @@ describe('Oracle scope profile client', () => {
 
     const result = await listProfiles();
 
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/api/v1/oracle/scope/profiles');
-    expect(result).toEqual(response);
+    expect(result).toEqual(response.items);
   });
 
-  it('getProfileTimeline GETs the encoded timeline URL and returns the response', async () => {
+  it('listProfiles returns an empty array when items are missing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
+
+    await expect(listProfiles()).resolves.toEqual([]);
+  });
+
+  it('getScopeProfileState unwraps profiles and preserves metadata', async () => {
+    const profiles = [{ name: 'admin' }];
+    const allocations = { admin: 20, vimalmenon: 30, completeautomate: 50 };
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(Response.json({ items: profiles, active_profile: 'admin', allocations }))
+    );
+
+    await expect(getScopeProfileState()).resolves.toEqual({
+      profiles,
+      activeProfile: 'admin',
+      allocations,
+    });
+  });
+
+  it('getScopeProfileState supplies defaults when the envelope fields are missing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
+
+    await expect(getScopeProfileState()).resolves.toEqual({
+      profiles: [],
+      activeProfile: '',
+      allocations: { admin: 0, vimalmenon: 0, completeautomate: 0 },
+    });
+  });
+
+  it('getProfileTimeline GETs the encoded timeline URL and unwraps events', async () => {
     const response = {
       profile: 'work copy',
       audit_url: '/api/v1/oracle/scope/audit',
-      items: [],
+      items: [{ id: 'event-1', profile: 'work copy' }],
     };
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(getProfileTimeline('work copy', 25)).resolves.toEqual(response);
+    await expect(getProfileTimeline('work copy', 25)).resolves.toEqual(response.items);
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://focus.test/api/v1/oracle/scope/profiles/work%20copy/timeline?limit=25'
     );
     expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
   });
+
+  it('getProfileTimeline uses the default limit and returns an empty array when items are missing', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getProfileTimeline('admin')).resolves.toEqual([]);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/admin/timeline?limit=50'
+    );
+  });
+
+  it.each([
+    { load: listGuidelines, items: [{ id: 'guideline-1' }] },
+    { load: listAllocationProposals, items: [{ id: 'proposal-1' }] },
+    { load: getOracleParameters, items: [{ key: 'parameter-1' }] },
+  ])(
+    '$load.name unwraps items and returns an empty array when they are missing',
+    async ({ load, items }) => {
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockResolvedValueOnce(Response.json({ items }))
+          .mockResolvedValueOnce(Response.json({}))
+      );
+
+      await expect(load()).resolves.toEqual(items);
+      await expect(load()).resolves.toEqual([]);
+    }
+  );
 
   it('getProfileTimeline throws on a non-ok response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 502 })));

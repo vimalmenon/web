@@ -55,3 +55,14 @@ export interface QAQuestionListResponse {
 export interface ContentItemListResponse {
   items: ContentItem[];
 }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object';
+}
+
+/** Unwrap a FastAPI *ListResponse `{ items: T[] }` (or a bare array) into a plain array. */
+export function unwrapListResponse<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (isRecord(value) && Array.isArray(value.items)) return value.items as T[];
+  return [];
+}

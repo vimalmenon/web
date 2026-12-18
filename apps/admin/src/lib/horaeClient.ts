@@ -1,3 +1,4 @@
+import { unwrapListResponse } from './api';
 import { API_BASE, apiHeaders } from './helios';
 
 export { API_BASE };
@@ -119,7 +120,7 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
 export async function listSchedules(): Promise<ScheduleJob[]> {
   const response = await request('/cluster');
-  return ((await response.json()) as { items: ScheduleJob[] }).items;
+  return unwrapListResponse<ScheduleJob>(await response.json());
 }
 
 export async function getSchedule(name: string): Promise<CronJob> {
