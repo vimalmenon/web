@@ -49,3 +49,28 @@ it('matches the About route without following the wildcard redirect', () => {
   expect(screen.getByRole('heading', { name: 'About', level: 1 })).toBeTruthy();
   expect(screen.getByRole('status').textContent).toBe('/about/');
 });
+
+it('uses mobile-first grid classes and break-words headings on the routed About page', () => {
+  const { container } = render(
+    <MemoryRouter initialEntries={['/about']}>
+      <App />
+    </MemoryRouter>
+  );
+
+  const grid = container.querySelector('.grid');
+  expect(grid?.className).toContain('w-full');
+  expect(grid?.className).toContain('max-w-full');
+  expect(grid?.className).toContain('grid-cols-1');
+  expect(grid?.className).toContain('sm:grid-cols-2');
+  expect(grid?.className).toContain('lg:grid-cols-3');
+
+  const headings = container.querySelectorAll('h2');
+  expect(headings.length).toBe(3);
+  headings.forEach((heading) => {
+    expect(heading.className).toContain('break-words');
+  });
+
+  const markup = container.innerHTML;
+  expect(markup).not.toMatch(/\btruncate\b/);
+  expect(markup).not.toMatch(/w-\[\d+px\]/);
+});
