@@ -13,7 +13,18 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text'],
-      include: ['src/components/ui/StoryRow.tsx'],
+      // Changed admin components + lib covered by this story's gate.
+      include: [
+        'src/components/ui/StoryRow.tsx',
+        'src/lib/hubKnowledge.ts',
+        'src/pages/StoryDetailPage.tsx',
+      ],
+      thresholds: {
+        statements: 70,
+        branches: 70,
+        functions: 70,
+        lines: 70,
+      },
       reportsDirectory: './coverage',
     },
   },
