@@ -11,6 +11,7 @@ import type {
   UxSuggestion,
 } from './helios';
 import type { Lead, Message } from './types';
+import type { Agent } from './agents';
 
 /** Generic envelope for admin list endpoints that wrap results in an `items` array. */
 export interface ListResponse<T> {
@@ -100,6 +101,20 @@ export function unwrapStoryState(value: unknown, identifier?: string): StoryAnsw
     return unwrapStoryState(value.items, identifier);
   }
   return isRecord(value) ? value : null;
+}
+
+const AGENT_REGISTRY_URL = `${API_BASE}/api/v1/agents/registry`;
+
+/** Fetch the agent registry and unwrap the ListResponse `{ items: Agent[] }` to `.items`. */
+export async function getAgentRegistry(fetchImpl: typeof fetch = fetch): Promise<Agent[]> {
+  const resp = await fetchImpl(AGENT_REGISTRY_URL, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to load agent registry: ${resp.status}`);
+  }
+  const raw: unknown = await resp.json();
+  return unwrapListResponse<Agent>(raw);
 }
 
 /** Submit an answer to a blocked story question and return the refreshed story state. */

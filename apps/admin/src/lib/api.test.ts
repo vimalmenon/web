@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { submitAnswer, unwrapListResponse, unwrapStoryState } from './api';
+import { getAgentRegistry, submitAnswer, unwrapListResponse, unwrapStoryState } from './api';
 import type {
   BacklogListResponse,
   CaptureSourceStatusListResponse,
@@ -174,5 +174,24 @@ describe('unwrapListResponse', () => {
     { value: 'not an object' },
   ])('returns an empty array for $value', ({ value }) => {
     expect(unwrapListResponse(value)).toEqual([]);
+  });
+});
+
+describe('getAgentRegistry', () => {
+  it('unwraps the items array from the registry ListResponse', async () => {
+    const items = [{ id: 'sophia' }];
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items }), { status: 200 }));
+
+    await expect(getAgentRegistry(fetchImpl as unknown as typeof fetch)).resolves.toEqual(items);
+  });
+
+  it('rejects when the registry request fails', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 500 }));
+
+    await expect(getAgentRegistry(fetchImpl as unknown as typeof fetch)).rejects.toThrow(
+      'Failed to load agent registry: 500'
+    );
   });
 });

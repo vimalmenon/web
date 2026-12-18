@@ -4,6 +4,7 @@ import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
+import { getAgentRegistry } from '../lib/api';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 import { assertNoFixedWidths } from '../test-utils/responsiveClasses';
 
@@ -15,6 +16,11 @@ vi.mock('../lib/helios', async (importOriginal) => ({
 vi.mock('../lib/workflowSteps', async (importOriginal) => ({
   ...(await importOriginal()),
   listWorkflowSteps: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock('../lib/api', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getAgentRegistry: vi.fn().mockRejectedValue(new Error('registry unavailable')),
 }));
 
 afterEach(cleanup);
@@ -416,5 +422,44 @@ describe('Agents', () => {
     expect(
       screen.getByText('Ask Sophia').closest('li')?.querySelector('.flex-wrap')
     ).not.toBeNull();
+  });
+
+  it('renders org chart nodes from the unwrapped registry items', async () => {
+    const registryItems = [
+      {
+        id: 'registry-agent',
+        name: 'Registry Agent',
+        role: 'Registry-backed specialist',
+        responsibilities: ['Read registry data'],
+        capabilities: ['Surface items'],
+        services: [],
+        reportsTo: null,
+        initials: 'RA',
+      },
+    ];
+    vi.mocked(getAgentRegistry).mockResolvedValueOnce(registryItems);
+
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Registry Agent')).toBeTruthy();
+    expect(screen.getByText('1 agents')).toBeTruthy();
+    expect(screen.queryByText('10 agents')).toBeNull();
+  });
+
+  it('renders the empty state when the registry returns an empty items array', async () => {
+    vi.mocked(getAgentRegistry).mockResolvedValueOnce([]);
+
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('No agents registered yet.')).toBeTruthy();
+    expect(screen.getByText('0 agents')).toBeTruthy();
   });
 });
