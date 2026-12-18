@@ -7,15 +7,16 @@ describe('buildTree', () => {
     const [sophia, oracle] = roots;
 
     expect(roots.map(({ agent }) => agent.id)).toEqual(['sophia', 'oracle']);
-    expect(sophia.children.map(({ agent }) => agent.id)).toEqual(['quality-analyst', 'qa']);
+    expect(sophia.children.map(({ agent }) => agent.id)).toEqual(['qa']);
     expect(oracle.children.map(({ agent }) => agent.id)).toEqual(['product-owner', 'code-analyst']);
   });
 
-  it('keeps the remaining reports under Product Owner', () => {
+  it('includes the Quality Analyst among Product Owner reports', () => {
     const oracle = buildTree(AGENTS).find(({ agent }) => agent.id === 'oracle');
     const productOwner = oracle?.children.find(({ agent }) => agent.id === 'product-owner');
 
     expect(productOwner?.children.map(({ agent }) => agent.id)).toEqual([
+      'quality-analyst',
       'ux-designer',
       'blog-writer',
       'youtube-script',
@@ -61,10 +62,10 @@ describe('AGENTS', () => {
     ]);
   });
 
-  it('lists the Quality Analyst as a Sophia report using Hestia', () => {
+  it('lists the Quality Analyst as a Product Owner report using Hestia', () => {
     expect(AGENTS.find(({ id }) => id === 'quality-analyst')).toMatchObject({
       name: 'Quality Analyst',
-      reportsTo: 'sophia',
+      reportsTo: 'product-owner',
       services: [{ name: 'hestia' }],
     });
   });
