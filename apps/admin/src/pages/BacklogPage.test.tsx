@@ -1857,6 +1857,15 @@ describe('BacklogPage pickup queue', () => {
     expect(screen.getByText(/set a feature on the active focus/i)).toBeTruthy();
   });
 
+  const captionLayoutClasses = [
+    'flex',
+    'flex-col',
+    'gap-2',
+    'sm:flex-row',
+    'sm:items-center',
+    'sm:justify-between',
+  ];
+
   it('shows the top 20 caption and badge for a truncated pickup snapshot', async () => {
     vi.mocked(suggestNext).mockResolvedValue({
       recommendation: '',
@@ -1873,10 +1882,14 @@ describe('BacklogPage pickup queue', () => {
 
     renderPage();
 
-    expect(await screen.findByText('Showing top 20 of 22 prioritised stories.')).toBeTruthy();
-    expect(screen.getByText('Truncated')).toBeTruthy();
+    const caption = await screen.findByText('Showing top 20 of 22 prioritised stories.');
+    const container = caption.parentElement;
+    expect.assert(container);
+    expect([...container.classList]).toEqual(expect.arrayContaining(captionLayoutClasses));
+    expect(container.classList.contains('flex-row')).toBe(false);
+    expect(within(container).getByText('Truncated')).toBeTruthy();
     expect(
-      screen.getByText(
+      within(container).getByText(
         'The pickup snapshot ranks 20 stories; the remaining 2 follow in priority order.'
       )
     ).toBeTruthy();
@@ -1939,7 +1952,11 @@ describe('BacklogPage pickup queue', () => {
 
     renderPage();
 
-    expect(await screen.findByText('Showing top 1 of 1 prioritised stories.')).toBeTruthy();
+    const caption = await screen.findByText('Showing top 1 of 1 prioritised stories.');
+    const container = caption.parentElement;
+    expect.assert(container);
+    expect([...container.classList]).toEqual(expect.arrayContaining(captionLayoutClasses));
+    expect(container.classList.contains('flex-row')).toBe(false);
     expect(screen.queryAllByText('Truncated').length).toBe(0);
   });
 

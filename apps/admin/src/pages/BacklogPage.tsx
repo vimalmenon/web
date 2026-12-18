@@ -1537,7 +1537,7 @@ export default function BacklogPage() {
           </div>
         )}
         {backlogFilter === 'active' && totalAvailable > 0 && (
-          <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3">
+          <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="break-words text-sm text-muted">
               Showing top {Math.min(TOP_N, totalAvailable)} of {totalAvailable} prioritised stories.
             </p>
