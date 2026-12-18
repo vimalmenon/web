@@ -145,7 +145,6 @@ describe('accessible roles and labels', () => {
     ['<input type="submit">', 'button'],
     ['<input>', 'textbox'],
     ['<img alt="Chart">', 'img'],
-    ['<img>', null],
     ['<h2>Settings</h2>', 'heading'],
     ['<section></section>', 'region'],
     ['<nav></nav>', 'navigation'],
@@ -155,6 +154,11 @@ describe('accessible roles and labels', () => {
     const element = document.body.children[0];
     expect(getAccessibleRole(element)).toBe(role);
     if (role !== null) expectAccessibleRole(element, role);
+  });
+
+  it('returns null for an img without alt', () => {
+    const img = document.createElement('img');
+    expect(getAccessibleRole(img)).toBeNull();
   });
 
   it('rejects a mismatched role', () => {
