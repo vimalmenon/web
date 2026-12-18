@@ -11,7 +11,7 @@ vi.mock('../lib/api', () => ({
 import { createSecret, listSecrets, type SecretMetadata } from '../lib/api';
 import SecretsPage from './SecretsPage';
 
-const dbPassword: SecretMetadata = {
+const dbPassword = {
   name: 'db-password',
   version: 2,
   created_at: '2026-12-18T18:00:00Z',
@@ -22,7 +22,7 @@ const dbPassword: SecretMetadata = {
   masked_value: '••••••••',
   value_length: 18,
   used_by: [{ namespace: 'hestia', secret: 'db-creds' }],
-};
+} as unknown as SecretMetadata;
 
 describe('SecretsPage no-plaintext rendering', () => {
   afterEach(() => {

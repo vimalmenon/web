@@ -236,3 +236,38 @@ export async function deleteSecret(name: string, fetchImpl: typeof fetch = fetch
     throw new Error(`Failed to delete secret: ${resp.status}`);
   }
 }
+
+export interface User {
+  id?: string;
+  username?: string;
+  email?: string | null;
+  name?: string;
+  status?: string;
+  enabled?: boolean;
+  active?: boolean;
+  groups?: string[];
+  created_at?: string | null;
+  updated_at?: string | null;
+  last_modified_at?: string | null;
+  [key: string]: unknown;
+}
+
+export interface UserListResponse {
+  items: User[];
+  total?: number;
+}
+
+export async function listUsers(fetchImpl: typeof fetch = fetch): Promise<User[]> {
+  const resp = await fetchImpl(`${API_BASE}/admin/users`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    const body: unknown = await resp.json().catch(() => null);
+    const detail = isRecord(body) && typeof body.detail === 'string' ? body.detail : '';
+    throw new Error(detail || `Failed to load users: ${resp.status}`);
+  }
+  return unwrapListResponse<User>(await resp.json());
+}
+
+export const listAdminUsers = listUsers;
