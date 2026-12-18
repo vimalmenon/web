@@ -90,7 +90,7 @@ export default function Agents({
                 {agents.map((agent) => (
                   <Link
                     key={agent.id}
-                    to={agent.to}
+                    to={`/agents/${agent.id}`}
                     aria-label={`Open ${agent.name}`}
                     className="group block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
@@ -109,7 +109,7 @@ export default function Agents({
                       </div>
                       <p className="break-words text-sm text-muted">{agent.role}</p>
                       <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
-                        Open tool
+                        Open details
                       </span>
                     </Card>
                   </Link>

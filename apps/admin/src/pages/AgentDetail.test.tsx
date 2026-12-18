@@ -1,7 +1,20 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import AgentDetail from './AgentDetail';
+import Agents from './Agents';
+import { AGENTS } from '../lib/agents';
+
+vi.mock('../lib/helios', async (importOriginal) => ({
+  ...(await importOriginal()),
+  listItems: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock('../lib/workflowSteps', async (importOriginal) => ({
+  ...(await importOriginal()),
+  listWorkflowSteps: vi.fn().mockResolvedValue([]),
+}));
 
 afterEach(cleanup);
 
@@ -19,11 +32,17 @@ describe('AgentDetail', () => {
   it.each([
     ['/agents/sophia', 'Ask Sophia', 'Reports to: Oracle'],
     ['/agents/oracle', 'Oracle', 'Reports to no one'],
-  ])('renders the agent and reporting line at %s', (path, name, reportingLine) => {
+  ])('renders metadata and reporting line at %s', (path, name, reportingLine) => {
     renderAgentDetail(path);
 
+    const agent = AGENTS.find((candidate) => candidate.name === name);
     expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy();
+    expect(screen.getByText(agent!.role)).toBeTruthy();
     expect(screen.getByText(reportingLine)).toBeTruthy();
+    expect(screen.getByText(agent!.services[0].name)).toBeTruthy();
+    expect(screen.getByText('Responsibilities')).toBeTruthy();
+    expect(screen.getByText('Capabilities')).toBeTruthy();
+    expect(screen.getByText('Mapped services')).toBeTruthy();
   });
 
   it('links back to the org chart with a mobile touch target and visible focus', () => {
@@ -50,5 +69,30 @@ describe('AgentDetail', () => {
     expect(within(screen.getByRole('status')).getByText('Agent not found.')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Org chart' });
     expect(link.getAttribute('href')).toBe('/agents?tab=org-chart');
+  });
+
+  it('navigates to the detail route when a /agents row is activated by keyboard', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Routes>
+          <Route path="/agents" element={<Agents />} />
+          <Route path="/agents/:id" element={<AgentDetail />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const [directory] = container.querySelectorAll<HTMLElement>('.grid');
+    const link = within(directory).getByRole('link', { name: 'Open Quality Analyst' });
+    expect(link.getAttribute('href')).toBe('/agents/quality-analyst');
+
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('heading', { name: 'Quality Analyst', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Org chart' }).getAttribute('href')).toBe(
+      '/agents?tab=org-chart'
+    );
   });
 });
