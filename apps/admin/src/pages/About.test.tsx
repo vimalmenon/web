@@ -1,9 +1,12 @@
-import { cleanup, render, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 // @ts-expect-error The admin app does not include Node typings; these are test-only imports.
 import { readFileSync } from 'node:fs';
 // @ts-expect-error Use Node's file URLs rather than jsdom's URL implementation.
 import { URL as NodeURL } from 'node:url';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it } from 'vitest';
+import { PONav } from '../components/ui/PONav';
+import { buildNav } from '../nav';
 import About from './About';
 
 afterEach(cleanup);
@@ -31,6 +34,29 @@ it('renders one page heading and four labelled sections in order', () => {
     expect(heading.id).toBe(id);
     expect(section.getAttribute('aria-labelledby')).toBe(heading.id);
   });
+});
+
+it('renders the About nav link pointing at the About route', () => {
+  render(
+    <MemoryRouter initialEntries={['/about']}>
+      <PONav />
+    </MemoryRouter>
+  );
+
+  const aboutLink = screen.getByRole('link', { name: 'About' });
+  const href = aboutLink.getAttribute('href');
+  expect(href).toBe('/about');
+  expect(`${href}/`).toBe('/about/');
+  expect(aboutLink.getAttribute('aria-current')).toBe('page');
+});
+
+it('exposes About in the shared app navigation with the About href', () => {
+  const entry = buildNav('AI Team').find(({ text }) => text === 'About');
+
+  expect(entry).toBeDefined();
+  expect(entry).not.toHaveProperty('children');
+  expect(entry?.to).toBe('/about');
+  expect(`${entry?.to}/`).toBe('/about/');
 });
 
 it('uses the shared UI barrel and declares four semantic sections', () => {
