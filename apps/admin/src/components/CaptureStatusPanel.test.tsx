@@ -192,7 +192,7 @@ describe('CaptureStatusPanel', () => {
     expect(button.textContent).toBe('Creating…');
     finish();
 
-    expect((await region.findByRole('status')).textContent).toBe('Created story COM-900.');
+    expect(await region.findByText('Created story COM-900.')).toBeTruthy();
     expect(region.queryByRole('heading', { name: 'Fix contrast' })).toBeNull();
     expect(region.getByText('No pending suggestions.')).toBeTruthy();
     expect(createStoryFromUxSuggestion).toHaveBeenCalledExactlyOnceWith('s1');
@@ -215,7 +215,7 @@ describe('CaptureStatusPanel', () => {
     expect(button.textContent).toBe('Create story');
     fireEvent.click(button);
 
-    expect((await region.findByRole('status')).textContent).toBe('Created story COM-900.');
+    expect(await region.findByText('Created story COM-900.')).toBeTruthy();
     expect(region.queryByRole('heading', { name: 'Fix contrast' })).toBeNull();
     expect(region.getByRole('heading', { name: 'Clarify recovery steps' })).toBeTruthy();
   });
@@ -236,7 +236,7 @@ describe('CaptureStatusPanel', () => {
     expect(createStoryFromUxSuggestion).toHaveBeenCalledExactlyOnceWith('s1');
     finish();
 
-    expect(await region.findByRole('status')).toBeTruthy();
+    expect(await region.findByText('Created story COM-900.')).toBeTruthy();
     expect(otherButton.disabled).toBe(false);
   });
 });

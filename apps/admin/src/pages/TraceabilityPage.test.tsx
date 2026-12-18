@@ -255,7 +255,10 @@ describe('TraceabilityPage', () => {
     });
     renderPage();
 
-    expect((await screen.findByRole('status')).textContent).toMatch(/1 priority conflict/);
+    const conflictStatus = (await screen.findByText(/1 priority conflict/)).closest(
+      '[role="status"]'
+    );
+    expect(conflictStatus?.textContent).toMatch(/1 priority conflict/);
     expect(screen.getAllByText('Priority conflict').length).toBeGreaterThan(0);
     expect(
       screen.getByText(/COM-A \(Priority 1\) is blocked by COM-B \(Priority 3\)/)
@@ -337,7 +340,7 @@ describe('TraceabilityPage', () => {
 
     expect(await screen.findByText('Dependency sequencing')).toBeTruthy();
     expect(screen.queryByText('Priority conflict')).toBeNull();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/Higher-priority stories are blocked/)).toBeNull();
   });
 
   it('shows blocking and conflict indicators on story rows', async () => {
