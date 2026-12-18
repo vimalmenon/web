@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ScopeAllocationEditor from './ScopeAllocationEditor';
-import { updateAllocations } from '../lib/oracle';
+import { updateAllocations, type ScopeAllocations } from '../lib/oracle';
 
 vi.mock('../lib/oracle', () => ({ updateAllocations: vi.fn() }));
 
@@ -44,6 +44,64 @@ describe('ScopeAllocationEditor', () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
+  it('disables Save while the update is pending and prevents a duplicate submit', async () => {
+    let resolvePersisted!: (value: ScopeAllocations) => void;
+    const pending = new Promise<ScopeAllocations>((resolve) => {
+      resolvePersisted = resolve;
+    });
+    vi.mocked(updateAllocations).mockReturnValue(pending);
+    const onSaved = vi.fn();
+    render(
+      <ScopeAllocationEditor
+        allocations={{ admin: 20, vimalmenon: 30, completeautomate: 50 }}
+        isAdmin
+        onSaved={onSaved}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Admin'), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText('Vimal Menon'), { target: { value: '25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    const savingButton = screen.getByRole('button', { name: 'Saving…' }) as HTMLButtonElement;
+    expect(savingButton.disabled).toBe(true);
+    fireEvent.click(savingButton);
+    expect(updateAllocations).toHaveBeenCalledTimes(1);
+
+    resolvePersisted({ admin: 25, vimalmenon: 25, completeautomate: 50 });
+    await waitFor(() => {
+      const saveButton = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+      expect(saveButton.disabled).toBe(false);
+      expect(screen.getByText('Saved')).toBeTruthy();
+      expect(onSaved).toHaveBeenCalled();
+    });
+  });
+
+  it('displays the persisted allocations rather than the submitted values', async () => {
+    vi.mocked(updateAllocations).mockResolvedValue({
+      admin: 26,
+      vimalmenon: 24,
+      completeautomate: 50,
+    });
+    render(
+      <ScopeAllocationEditor
+        allocations={{ admin: 20, vimalmenon: 30, completeautomate: 50 }}
+        isAdmin
+        onSaved={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Admin'), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText('Vimal Menon'), { target: { value: '25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect((screen.getByLabelText('Admin') as HTMLInputElement).value).toBe('26');
+      expect((screen.getByLabelText('Vimal Menon') as HTMLInputElement).value).toBe('24');
+      expect((screen.getByLabelText('Complete Automate') as HTMLInputElement).value).toBe('50');
+    });
+  });
+
   it('disables Save while the sum is not 100', () => {
     render(
       <ScopeAllocationEditor
@@ -75,7 +133,8 @@ describe('ScopeAllocationEditor', () => {
     fireEvent.change(screen.getByLabelText('Vimal Menon'), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('allocations must sum to exactly 100 (got 99)')).toBeTruthy();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('allocations must sum to exactly 100 (got 99)');
     expect((screen.getByLabelText('Admin') as HTMLInputElement).value).toBe('25');
   });
 

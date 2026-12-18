@@ -14,6 +14,12 @@ const ALLOCATION_FIELDS = [
   { key: 'completeautomate', label: 'Complete Automate' },
 ] as const;
 
+function toInputValues(allocations: ScopeAllocations): Record<string, string> {
+  return Object.fromEntries(
+    ALLOCATION_FIELDS.map(({ key }) => [key, String(allocations[key] ?? '')])
+  );
+}
+
 function parseAllocation(value: string): number | null {
   if (!value.trim()) return null;
   const parsed = Number(value);
@@ -25,17 +31,13 @@ export default function ScopeAllocationEditor({
   isAdmin,
   onSaved,
 }: ScopeAllocationEditorProps) {
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(ALLOCATION_FIELDS.map(({ key }) => [key, String(allocations[key] ?? '')]))
-  );
+  const [values, setValues] = useState(() => toInputValues(allocations));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    setValues(
-      Object.fromEntries(ALLOCATION_FIELDS.map(({ key }) => [key, String(allocations[key] ?? '')]))
-    );
+    setValues(toInputValues(allocations));
   }, [allocations]);
 
   const parsedValues = Object.fromEntries(
@@ -57,7 +59,8 @@ export default function ScopeAllocationEditor({
     setError('');
     setSaved(false);
     try {
-      await updateAllocations(nextAllocations);
+      const persisted = await updateAllocations(nextAllocations);
+      setValues(toInputValues(persisted));
       await onSaved();
       setSaved(true);
     } catch (err) {
