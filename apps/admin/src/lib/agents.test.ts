@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { AGENTS, buildTree, type Agent } from './agents';
 
 describe('buildTree', () => {
-  it('builds the hierarchy with Sophia and Oracle as roots', () => {
+  it('builds the hierarchy with Oracle as the single root', () => {
     const roots = buildTree(AGENTS);
-    const [sophia, oracle] = roots;
+    const [oracle] = roots;
 
-    expect(roots.map(({ agent }) => agent.id)).toEqual(['sophia', 'oracle']);
-    expect(sophia.children.map(({ agent }) => agent.id)).toEqual(['qa']);
-    expect(oracle.children.map(({ agent }) => agent.id)).toEqual(['product-owner', 'code-analyst']);
+    expect(roots.map(({ agent }) => agent.id)).toEqual(['oracle']);
+    expect(oracle.children.map(({ agent }) => agent.id)).toEqual([
+      'sophia',
+      'product-owner',
+      'code-analyst',
+    ]);
+    const sophia = oracle.children.find(({ agent }) => agent.id === 'sophia');
+    expect(sophia?.children.map(({ agent }) => agent.id)).toEqual(['qa']);
   });
 
   it('includes the Quality Analyst among Product Owner reports', () => {
@@ -60,6 +65,20 @@ describe('AGENTS', () => {
         ),
       },
     ]);
+  });
+
+  it('lists Sophia as Knowledge Assistant and keeps Q&A separate from Quality Analyst', () => {
+    expect(AGENTS.find(({ id }) => id === 'sophia')).toMatchObject({
+      role: 'Knowledge Assistant',
+      reportsTo: 'oracle',
+    });
+    expect(AGENTS.find(({ id }) => id === 'quality-analyst')).toMatchObject({
+      reportsTo: 'product-owner',
+    });
+    expect(AGENTS.find(({ id }) => id === 'qa')).toMatchObject({
+      name: 'Q&A',
+      reportsTo: 'sophia',
+    });
   });
 
   it('lists the Quality Analyst as a Product Owner report using Hestia', () => {
