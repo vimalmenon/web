@@ -4,6 +4,7 @@ export { API_BASE };
 
 export interface CronJob {
   name: string;
+  namespace?: string;
   cron_expr: string;
   timezone: string;
   enabled: boolean;
@@ -16,6 +17,21 @@ export interface CronJob {
   last_duration_ms: number | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface ClusterCronJob {
+  name: string;
+  namespace: string;
+  cron_expr: string;
+  timezone: string | null;
+  enabled: boolean;
+  last_schedule_time: string | null;
+}
+
+export type ScheduleJob = CronJob | ClusterCronJob;
+
+export function isClusterOnlySchedule(job: ScheduleJob): job is ClusterCronJob {
+  return !('target_type' in job);
 }
 
 export interface ScheduleUpdate {
@@ -101,9 +117,9 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
-export async function listSchedules(): Promise<CronJob[]> {
-  const response = await request('');
-  return ((await response.json()) as { items: CronJob[] }).items;
+export async function listSchedules(): Promise<ScheduleJob[]> {
+  const response = await request('/cluster');
+  return ((await response.json()) as { items: ScheduleJob[] }).items;
 }
 
 export async function getSchedule(name: string): Promise<CronJob> {

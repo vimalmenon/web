@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SchedulesPage from './SchedulesPage';
 import {
@@ -8,9 +8,11 @@ import {
   setScheduleEnabled,
   updateSchedule,
 } from '../lib/horaeClient';
-import type { CronJob } from '../lib/horaeClient';
+import type { ClusterCronJob, CronJob } from '../lib/horaeClient';
 
-vi.mock('../lib/horaeClient', () => ({
+vi.mock('../lib/horaeClient', async (importOriginal) => ({
+  isClusterOnlySchedule: (await importOriginal<typeof import('../lib/horaeClient')>())
+    .isClusterOnlySchedule,
   listSchedules: vi.fn(),
   previewSchedule: vi.fn(),
   updateSchedule: vi.fn(),
@@ -42,6 +44,21 @@ const disabledJob: CronJob = {
   name: 'oracle-po-sync',
   enabled: false,
   target: 'sync_oracle_po_report',
+};
+
+const clusterJob = {
+  name: 'homelab-backup',
+  namespace: 'backups',
+  cron_expr: '0 3 * * *',
+  timezone: null,
+  enabled: true,
+  last_schedule_time: '2026-12-17T03:00:00Z',
+} satisfies ClusterCronJob;
+
+const disabledClusterJob: ClusterCronJob = {
+  ...clusterJob,
+  enabled: false,
+  last_schedule_time: null,
 };
 
 beforeEach(() => {
@@ -80,6 +97,54 @@ describe('SchedulesPage', () => {
 
     expect(await screen.findByText('story-classifier')).toBeTruthy();
     expect(screen.getByText('oracle-po-sync')).toBeTruthy();
+  });
+
+  it('renders Kubernetes schedules alongside Horae jobs without Horae controls', async () => {
+    const clusterJobs = [
+      { ...clusterJob, name: 'arachne', namespace: 'crawlers' },
+      clusterJob,
+      { ...disabledClusterJob, name: 'bad-request-report', namespace: 'monitoring' },
+    ];
+    vi.mocked(listSchedules).mockResolvedValue([
+      { ...job, namespace: 'microservices' },
+      ...clusterJobs,
+    ]);
+
+    render(<SchedulesPage />);
+
+    await screen.findByText(job.name);
+    const [horaeItem, ...clusterItems] = screen.getAllByRole('listitem');
+    const horaeRow = within(horaeItem);
+    expect(horaeRow.getByText(/UTC · last run:/)).toBeTruthy();
+    expect(horaeRow.getByRole('button', { name: 'Run now' })).toBeTruthy();
+    expect(horaeRow.getByRole('button', { name: 'Disable' })).toBeTruthy();
+    expect(horaeRow.getByRole('button', { name: 'Edit' })).toBeTruthy();
+
+    expect(clusterItems).toHaveLength(clusterJobs.length);
+    for (const [index, schedule] of clusterJobs.entries()) {
+      const row = within(clusterItems[index]);
+      expect(row.getByText(schedule.name)).toBeTruthy();
+      expect(row.getByText('read-only')).toBeTruthy();
+      expect(row.getByText(new RegExp(`namespace: ${schedule.namespace}`))).toBeTruthy();
+      expect(row.getByText(/Managed by Kubernetes/)).toBeTruthy();
+      expect(row.queryByText(/Target:|last run:|no status/)).toBeNull();
+      expect(row.queryByRole('button')).toBeNull();
+    }
+    expect(
+      within(clusterItems[1]).getByText(new Date(clusterJob.last_schedule_time).toLocaleString(), {
+        exact: false,
+      })
+    ).toBeTruthy();
+  });
+
+  it('shows a disabled Kubernetes schedule with missing timezone and last scheduled time', async () => {
+    vi.mocked(listSchedules).mockResolvedValue([disabledClusterJob]);
+
+    render(<SchedulesPage />);
+
+    const row = within(await screen.findByRole('listitem'));
+    expect(row.getByText('disabled')).toBeTruthy();
+    expect(row.getByText('— · namespace: backups · last scheduled: —')).toBeTruthy();
   });
 
   it('shows loading skeleton before the list', async () => {
