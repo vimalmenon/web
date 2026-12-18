@@ -60,6 +60,24 @@ export function Badge({
   );
 }
 
+type ButtonBaseProps = {
+  onClick?: () => void;
+  variant?: 'primary' | 'outline' | 'ghost';
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+  className?: string;
+  'aria-busy'?: boolean;
+  'aria-describedby'?: string;
+  'aria-pressed'?: boolean;
+  title?: string;
+};
+
+export type ButtonProps =
+  | (ButtonBaseProps & { iconOnly: true; 'aria-label': string; children: React.ReactNode })
+  | (ButtonBaseProps & { iconOnly?: false; 'aria-label'?: string; children: React.ReactNode });
+
+/** Shared button. Icon-only buttons MUST set iconOnly and provide aria-label (type-enforced) so they keep an accessible name; decorative children should be aria-hidden. */
 export function Button({
   children,
   onClick,
@@ -68,25 +86,13 @@ export function Button({
   disabled,
   type = 'button',
   className = '',
+  iconOnly = false,
   'aria-label': ariaLabel,
   'aria-busy': ariaBusy,
   'aria-describedby': ariaDescribedBy,
   'aria-pressed': ariaPressed,
   title,
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  variant?: 'primary' | 'outline' | 'ghost';
-  size?: 'sm' | 'md';
-  disabled?: boolean;
-  type?: 'button' | 'submit';
-  className?: string;
-  'aria-label'?: string;
-  'aria-busy'?: boolean;
-  'aria-describedby'?: string;
-  'aria-pressed'?: boolean;
-  title?: string;
-}) {
+}: ButtonProps) {
   const variants = {
     primary: 'bg-primary text-primary-foreground hover:bg-primary-dark',
     outline: 'border border-border bg-surface hover:bg-surface-muted',
@@ -103,7 +109,7 @@ export function Button({
       aria-describedby={ariaDescribedBy}
       aria-pressed={ariaPressed}
       title={title}
-      className={`inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' justify-center' : ''}`}
     >
       {children}
     </button>
