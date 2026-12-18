@@ -1,5 +1,5 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
-import { unwrapListResponse } from './api';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { submitAnswer, unwrapListResponse, unwrapStoryState } from './api';
 import type {
   BacklogListResponse,
   CaptureSourceStatusListResponse,
@@ -11,6 +11,7 @@ import type {
   QAQuestionListResponse,
   RecentActivityListResponse,
   StoryFeatureStoriesListResponse,
+  SubmitAnswerPayload,
   UxSuggestionListResponse,
 } from './api';
 import type {
@@ -24,6 +25,14 @@ import type {
   UxSuggestion,
 } from './helios';
 import type { Lead, Message } from './types';
+
+vi.mock('./helios', () => ({
+  API_BASE: 'https://hestia.test',
+  apiHeaders: vi.fn(async () => ({
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer tok',
+  })),
+}));
 
 describe('admin list response types', () => {
   it('exposes explicit *ListResponse interfaces with items arrays', () => {
@@ -45,6 +54,108 @@ describe('unwrapListResponse', () => {
   it('unwraps items from a list response', () => {
     const items = [{ id: 'one' }];
     expect(unwrapListResponse({ items })).toBe(items);
+  });
+
+  describe('unwrapStoryState', () => {
+    const other = { identifier: 'COM-2', state: 'Blocked' };
+    const story = { identifier: 'COM-1', state: 'Todo' };
+    const items = [other, story];
+
+    it('selects the matching story from an envelope or bare array', () => {
+      expect(unwrapStoryState({ items }, 'COM-1')).toBe(story);
+      expect(unwrapStoryState(items, 'COM-1')).toBe(story);
+    });
+
+    it('falls back to the first story when the identifier is not present', () => {
+      expect(unwrapStoryState({ items }, 'COM-3')).toBe(other);
+    });
+
+    it.each([{ value: null }, { value: 'invalid' }, { value: { items: [] } }, { value: [[]] }])(
+      'returns null for invalid input %j',
+      ({ value }) => {
+        expect(unwrapStoryState(value)).toBeNull();
+      }
+    );
+  });
+
+  describe('submitAnswer', () => {
+    const story = { identifier: 'COM-1', state: 'Todo', blocked_questions: [] };
+    const mockFetch = (value: unknown = story, status = 200) =>
+      vi.fn<typeof fetch>(async () => Response.json(value, { status }));
+
+    it('posts the selected option using authenticated headers', async () => {
+      const fetchImpl = mockFetch();
+      const result = await submitAnswer(
+        'COM-1',
+        'q-1',
+        { option_id: ' opt-1 ', free_text: 'ignored' },
+        fetchImpl
+      );
+
+      expect(fetchImpl).toHaveBeenCalledWith(
+        'https://hestia.test/internal/stories/COM-1/questions/q-1/answer',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+          body: JSON.stringify({ option_id: 'opt-1' }),
+        }
+      );
+      expect(result).toEqual(story);
+    });
+
+    const freeTextCases: [SubmitAnswerPayload, string][] = [
+      [{ free_text: ' Do the thing ' }, 'Do the thing'],
+      [{ text: 'alias text' }, 'alias text'],
+    ];
+
+    it.each(freeTextCases)('posts free text from %j', async (payload, freeText) => {
+      const fetchImpl = mockFetch();
+      await submitAnswer('COM-1', 'q/1', payload, fetchImpl);
+
+      expect(fetchImpl).toHaveBeenCalledWith(
+        'https://hestia.test/internal/stories/COM-1/questions/q%2F1/answer',
+        expect.objectContaining({ body: JSON.stringify({ free_text: freeText }) })
+      );
+    });
+
+    it.each([{}, { option_id: ' ', text: ' ' }])(
+      'rejects empty answers before fetching',
+      async (payload) => {
+        const fetchImpl = mockFetch();
+        await expect(submitAnswer('COM-1', 'q-1', payload, fetchImpl)).rejects.toThrow(
+          /option_id or free text/
+        );
+        expect(fetchImpl).not.toHaveBeenCalled();
+      }
+    );
+
+    it('returns the refreshed story from a list response', async () => {
+      const fetchImpl = mockFetch({ items: [{ identifier: 'COM-2', state: 'Blocked' }, story] });
+      await expect(
+        submitAnswer('COM-1', 'q-1', { option_id: 'opt-1' }, fetchImpl)
+      ).resolves.toEqual(story);
+    });
+
+    it('defaults the state and identifier when the response omits them', async () => {
+      const fetchImpl = mockFetch({ blocked_questions: [] });
+      await expect(
+        submitAnswer('COM-1', 'q-1', { option_id: 'opt-1' }, fetchImpl)
+      ).resolves.toEqual(story);
+    });
+
+    it('rejects an empty story response', async () => {
+      const fetchImpl = mockFetch({ items: [] });
+      await expect(submitAnswer('COM-1', 'q-1', { option_id: 'opt-1' }, fetchImpl)).rejects.toThrow(
+        'Story answer response was empty'
+      );
+    });
+
+    it('reports a non-ok response status', async () => {
+      const fetchImpl = mockFetch(null, 500);
+      await expect(submitAnswer('COM-1', 'q-1', { option_id: 'opt-1' }, fetchImpl)).rejects.toThrow(
+        'Story answer failed: 500'
+      );
+    });
   });
 
   it('returns a bare array unchanged', () => {
