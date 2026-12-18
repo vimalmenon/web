@@ -9,6 +9,7 @@ import { ProductOwnerDataProvider } from './context/ProductOwnerDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
 import { trackEvent } from './lib/telemetry';
 import { buildRedirectRoutes } from './routes/redirects';
+import AboutPage from './pages/AboutPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -118,6 +119,7 @@ function AuthenticatedApp() {
         <Route path="/code-analyst" element={<CodeAnalystPage />} />
         <Route path="/wiki" element={<WikiPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
