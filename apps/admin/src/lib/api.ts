@@ -103,11 +103,9 @@ export function unwrapStoryState(value: unknown, identifier?: string): StoryAnsw
   return isRecord(value) ? value : null;
 }
 
-const AGENT_REGISTRY_URL = `${API_BASE}/api/v1/agents/registry`;
-
 /** Fetch the agent registry and unwrap the ListResponse `{ items: Agent[] }` to `.items`. */
 export async function getAgentRegistry(fetchImpl: typeof fetch = fetch): Promise<Agent[]> {
-  const resp = await fetchImpl(AGENT_REGISTRY_URL, {
+  const resp = await fetchImpl(`${API_BASE}/api/v1/agents/registry`, {
     headers: await apiHeaders(),
   });
   if (!resp.ok) {
