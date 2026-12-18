@@ -141,3 +141,40 @@ export async function testIntegration(
   }
   return (await resp.json()) as IntegrationTestResult;
 }
+
+/** Connect an integration by creating its configuration. */
+export async function connectIntegration(
+  input: IntegrationCreateInput,
+  fetchImpl: typeof fetch = fetch
+): Promise<Integration> {
+  return createIntegration(input, fetchImpl);
+}
+
+/** Configure an existing integration and return the stored record. */
+export async function configureIntegration(
+  id: string,
+  input: IntegrationUpdateInput,
+  fetchImpl: typeof fetch = fetch
+): Promise<Integration> {
+  return updateIntegration(id, input, fetchImpl);
+}
+
+/** Disconnect an integration by deleting its configuration. */
+export async function disconnectIntegration(
+  id: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<void> {
+  return deleteIntegration(id, fetchImpl);
+}
+
+export const connect = connectIntegration;
+export const configure = configureIntegration;
+export const disconnect = disconnectIntegration;
+
+export const integrationsClient = {
+  list: listIntegrations,
+  connect: connectIntegration,
+  configure: configureIntegration,
+  test: testIntegration,
+  disconnect: disconnectIntegration,
+};
