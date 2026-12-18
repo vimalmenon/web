@@ -142,6 +142,21 @@ afterEach(() => {
 });
 
 describe('LeadsPage', () => {
+  it('uses fluid max-width classes for truncated lead cells', () => {
+    vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
+    render(
+      <MemoryRouter>
+        <LeadsPage />
+      </MemoryRouter>
+    );
+    const company = screen.getByText('Alpha');
+    const pain = screen.getByText('Slow reporting');
+    for (const cell of [company, pain]) {
+      expect(cell.className).toContain('max-w-full');
+      expect(cell.className).not.toMatch(/max-w-\[\d+px\]/);
+    }
+  });
+
   it('renders leads and related links', () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
     render(

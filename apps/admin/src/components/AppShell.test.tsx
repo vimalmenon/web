@@ -53,6 +53,20 @@ function renderShell(path: string, child = <div>child</div>) {
 const observabilityToggle = 'Toggle Observability section';
 
 describe('AppShell', () => {
+  it('uses a fluid max-width on the main content area', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppShell>
+          <div>child</div>
+        </AppShell>
+      </MemoryRouter>
+    );
+    const main = screen.getByRole('main');
+    expect(main.className).toContain('w-full');
+    expect(main.className).toContain('max-w-full');
+    expect(main.className).not.toMatch(/max-w-\[\d+px\]/);
+  });
+
   it('renders a single AI Team group', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>

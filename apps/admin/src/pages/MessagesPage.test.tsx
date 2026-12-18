@@ -63,6 +63,20 @@ afterEach(() => {
 });
 
 describe('MessagesPage', () => {
+  it('uses fluid max-width classes for truncated message cells', () => {
+    vi.mocked(useHeliosData).mockReturnValue(contextValue());
+    render(
+      <MemoryRouter>
+        <MessagesPage />
+      </MemoryRouter>
+    );
+    for (const text of ['Jane', 'jane@example.com', 'Hello']) {
+      const cell = screen.getByText(text);
+      expect(cell.className).toContain('max-w-full');
+      expect(cell.className).not.toMatch(/max-w-\[\d+px\]/);
+    }
+  });
+
   it('renders messages and related links', () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue());
 
