@@ -103,13 +103,17 @@ it('selects an option and submits it', async () => {
   await waitFor(() => expect(state.loadDependencies).toHaveBeenCalledTimes(1));
 });
 
-it('enters Other free text and submits it', async () => {
+it('labels the Other textarea and submits its free text', async () => {
   renderPage();
   fireEvent.click(await screen.findByRole('button', { name: 'Other' }));
 
-  const other = screen.getByLabelText<HTMLTextAreaElement>(
-    'Other answer for Which lane should take this?'
-  );
+  const label = 'Other answer for Which lane should take this?';
+  const other = screen.getByLabelText(label);
+  expect(other).toBeInstanceOf(HTMLTextAreaElement);
+  expect(screen.getByRole('textbox', { name: label })).toBe(other);
+  expect(other.id).toBe('other-answer-q1');
+  expect(document.querySelector('label[for="other-answer-q1"]')?.textContent).toContain(label);
+
   const submit = screen.getByRole('button', { name: 'Submit' });
   expect((submit as HTMLButtonElement).disabled).toBe(true);
 
