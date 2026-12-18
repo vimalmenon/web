@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { getStorySpecs, setStorySpecs, submitBlockedAnswer } from '../lib/helios';
+import { submitAnswer } from '../lib/api';
+import { getStorySpecs, setStorySpecs } from '../lib/helios';
 import type { BacklogItem, BlockedQuestion, StorySpecs } from '../lib/helios';
 import StoryDetailPage from './StoryDetailPage';
 
@@ -54,10 +55,10 @@ const state = {
 };
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
+vi.mock('../lib/api', () => ({ submitAnswer: vi.fn() }));
 vi.mock('../lib/helios', () => ({
   getStorySpecs: vi.fn(),
   setStorySpecs: vi.fn(),
-  submitBlockedAnswer: vi.fn(),
 }));
 
 afterEach(cleanup);
@@ -70,7 +71,9 @@ beforeEach(() => {
   state.loadDependencies.mockReset().mockResolvedValue(undefined);
   vi.mocked(getStorySpecs).mockReset().mockResolvedValue(specs);
   vi.mocked(setStorySpecs).mockReset();
-  vi.mocked(submitBlockedAnswer).mockReset().mockResolvedValue(undefined);
+  vi.mocked(submitAnswer)
+    .mockReset()
+    .mockResolvedValue({ identifier: 'COM-12', state: 'Todo', blocked_questions: [] });
 });
 
 function renderPage(path = '/stories/COM-12') {
@@ -303,7 +306,7 @@ it('submits the selected option_id payload and refreshes story state to Todo aft
   expect(state.loadDependencies).not.toHaveBeenCalled();
 
   expect(await screen.findByText('Todo')).toBeTruthy();
-  expect(submitBlockedAnswer).toHaveBeenCalledExactlyOnceWith('COM-12', 'q1', {
+  expect(submitAnswer).toHaveBeenCalledExactlyOnceWith('COM-12', 'q1', {
     option_id: 'opt-mac2',
   });
   expect(state.loadDependencies).toHaveBeenCalledOnce();
@@ -319,14 +322,14 @@ it('submits the trimmed Other free-text payload and refreshes to Todo', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
   expect(await screen.findByText('Todo')).toBeTruthy();
-  expect(submitBlockedAnswer).toHaveBeenCalledExactlyOnceWith('COM-12', 'q1', {
-    text: 'Use mac3 for this',
+  expect(submitAnswer).toHaveBeenCalledExactlyOnceWith('COM-12', 'q1', {
+    free_text: 'Use mac3 for this',
   });
   expect(state.loadDependencies).toHaveBeenCalledOnce();
 });
 
 it('shows an error and keeps the form enabled for retry when answer submission fails', async () => {
-  vi.mocked(submitBlockedAnswer).mockRejectedValueOnce(new Error('boom'));
+  vi.mocked(submitAnswer).mockRejectedValueOnce(new Error('boom'));
   setupBlocked();
   const option = await screen.findByRole('button', { name: /Use mac2 lane/ });
   fireEvent.click(option);

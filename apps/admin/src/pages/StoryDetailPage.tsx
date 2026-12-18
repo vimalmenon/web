@@ -15,12 +15,8 @@ import {
 import { toSpecDraft } from '../components/ui/StorySpecs';
 import type { StorySpecValues } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
-import {
-  getStorySpecs,
-  setStorySpecs,
-  submitBlockedAnswer,
-  type BlockedQuestion,
-} from '../lib/helios';
+import { submitAnswer, type SubmitAnswerResult } from '../lib/api';
+import { getStorySpecs, setStorySpecs, type BlockedQuestion } from '../lib/helios';
 import { DONE_STATES, PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 
 export default function StoryDetailPage() {
@@ -28,12 +24,21 @@ export default function StoryDetailPage() {
   const { backlog, loadingBacklog, backlogLoadError, refreshBacklog, loadDependencies } =
     useProductOwnerData();
   const [checkedIdentifier, setCheckedIdentifier] = useState<string>();
-  const story = backlog.find((item) => item.identifier === identifier);
+  const [refreshedStory, setRefreshedStory] = useState<{
+    identifier: string;
+    state: string;
+  } | null>(null);
+  const matched = backlog.find((item) => item.identifier === identifier);
+  const story =
+    matched && refreshedStory?.identifier === matched.identifier
+      ? { ...matched, state: refreshedStory.state }
+      : matched;
   const checking = checkedIdentifier !== identifier || loadingBacklog;
 
   useEffect(() => {
     let active = true;
     setCheckedIdentifier(undefined);
+    setRefreshedStory(null);
     void refreshBacklog().then(() => {
       if (active) setCheckedIdentifier(identifier);
     });
@@ -117,6 +122,10 @@ export default function StoryDetailPage() {
               DONE_STATES.has(story.state ?? '')
             }
             loadDependencies={loadDependencies}
+            refreshBacklog={refreshBacklog}
+            onStoryStateRefreshed={(state) =>
+              setRefreshedStory({ identifier: story.identifier, state })
+            }
           />
         </div>
       ) : checking ? (
@@ -134,10 +143,14 @@ function StorySpecsEditor({
   identifier,
   readOnly,
   loadDependencies,
+  refreshBacklog,
+  onStoryStateRefreshed,
 }: {
   identifier: string;
   readOnly: boolean;
   loadDependencies: () => Promise<void>;
+  refreshBacklog: () => Promise<void>;
+  onStoryStateRefreshed: (state: string) => void;
 }) {
   const [draft, setDraft] = useState<StorySpecValues | null>(null);
   const [blockedQuestions, setBlockedQuestions] = useState<BlockedQuestion[]>([]);
@@ -207,7 +220,11 @@ function StorySpecsEditor({
       <BlockedQuestionsPanel
         identifier={identifier}
         questions={blockedQuestions}
-        onSubmitted={loadDependencies}
+        onSubmitted={async (result) => {
+          onStoryStateRefreshed(result.state);
+          await refreshBacklog();
+          await loadDependencies();
+        }}
       />
     </>
   );
@@ -220,7 +237,7 @@ function BlockedQuestionsPanel({
 }: {
   identifier: string;
   questions?: BlockedQuestion[] | null;
-  onSubmitted: () => Promise<void>;
+  onSubmitted: (result: SubmitAnswerResult) => Promise<void>;
 }) {
   if (!questions || questions.length === 0) return null;
 
@@ -251,7 +268,7 @@ function QuestionForm({
 }: {
   identifier: string;
   question: BlockedQuestion;
-  onSubmitted: () => Promise<void>;
+  onSubmitted: (result: SubmitAnswerResult) => Promise<void>;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [otherMode, setOtherMode] = useState(false);
@@ -265,21 +282,21 @@ function QuestionForm({
     setSubmitting(true);
     setError(false);
     try {
-      if (otherMode) {
-        await submitBlockedAnswer(identifier, question.id, { text: otherText.trim() });
-      } else if (selected !== null) {
-        await submitBlockedAnswer(identifier, question.id, { option_id: selected });
-      }
+      const result = otherMode
+        ? await submitAnswer(identifier, question.id, { free_text: otherText.trim() })
+        : selected !== null
+          ? await submitAnswer(identifier, question.id, { option_id: selected })
+          : null;
       setSelected(null);
       setOtherMode(false);
       setOtherText('');
+      if (result) await onSubmitted(result);
     } catch {
       setError(true);
       return;
     } finally {
       setSubmitting(false);
     }
-    await onSubmitted();
   };
 
   return (
