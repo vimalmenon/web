@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Badge,
+  Button,
   Card,
   EmptyNote,
   ErrorNote,
@@ -9,11 +10,17 @@ import {
   Skeleton,
   StoriesNav,
   StorySpecs,
+  Textarea,
 } from '../components/ui';
 import { toSpecDraft } from '../components/ui/StorySpecs';
 import type { StorySpecValues } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
-import { getStorySpecs, setStorySpecs } from '../lib/helios';
+import {
+  getStorySpecs,
+  setStorySpecs,
+  submitBlockedAnswer,
+  type BlockedQuestion,
+} from '../lib/helios';
 import { DONE_STATES, PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 
 export default function StoryDetailPage() {
@@ -133,6 +140,7 @@ function StorySpecsEditor({
   loadDependencies: () => Promise<void>;
 }) {
   const [draft, setDraft] = useState<StorySpecValues | null>(null);
+  const [blockedQuestions, setBlockedQuestions] = useState<BlockedQuestion[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -143,7 +151,9 @@ function StorySpecsEditor({
     setLoadError(false);
     void getStorySpecs(identifier)
       .then((specs) => {
-        if (active) setDraft(toSpecDraft(specs));
+        if (!active) return;
+        setDraft(toSpecDraft(specs));
+        setBlockedQuestions(specs.blocked_questions ?? []);
       })
       .catch(() => {
         if (active) setLoadError(true);
@@ -194,6 +204,138 @@ function StorySpecsEditor({
           onSave={save}
         />
       </fieldset>
+      {blockedQuestions.length > 0 && (
+        <BlockedQuestionsPanel
+          identifier={identifier}
+          questions={blockedQuestions}
+          onSubmitted={loadDependencies}
+        />
+      )}
     </>
+  );
+}
+
+function BlockedQuestionsPanel({
+  identifier,
+  questions,
+  onSubmitted,
+}: {
+  identifier: string;
+  questions: BlockedQuestion[];
+  onSubmitted: () => Promise<void>;
+}) {
+  return (
+    <Card className="space-y-4 break-words">
+      <h2 className="text-base font-semibold">Blocked questions</h2>
+      <ul className="space-y-4">
+        {questions.map((question) => (
+          <li key={question.id} className="min-w-0 space-y-3 break-words">
+            <QuestionForm identifier={identifier} question={question} onSubmitted={onSubmitted} />
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function QuestionForm({
+  identifier,
+  question,
+  onSubmitted,
+}: {
+  identifier: string;
+  question: BlockedQuestion;
+  onSubmitted: () => Promise<void>;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [otherMode, setOtherMode] = useState(false);
+  const [otherText, setOtherText] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(false);
+  const canSubmit = selected !== null || (otherMode && otherText.trim() !== '');
+
+  const submit = async () => {
+    if (!canSubmit || submitting) return;
+    setSubmitting(true);
+    setError(false);
+    try {
+      if (otherMode) {
+        await submitBlockedAnswer(identifier, question.id, { text: otherText.trim() });
+      } else if (selected !== null) {
+        await submitBlockedAnswer(identifier, question.id, { option_id: selected });
+      }
+      setSelected(null);
+      setOtherMode(false);
+      setOtherText('');
+    } catch {
+      setError(true);
+      return;
+    } finally {
+      setSubmitting(false);
+    }
+    await onSubmitted();
+  };
+
+  return (
+    <div className="space-y-3 break-words">
+      <p className="break-words text-sm font-medium">{question.text}</p>
+      <ol className="list-decimal space-y-2 pl-5">
+        {question.options.map((option, index) => {
+          const value = option.id ?? String(index);
+          const active = !otherMode && selected === value;
+          return (
+            <li key={value} className="min-w-0 break-words">
+              <Button
+                variant={active ? 'primary' : 'outline'}
+                aria-pressed={active}
+                className="w-full! break-words whitespace-normal text-left sm:w-auto!"
+                onClick={() => {
+                  setSelected(value);
+                  setOtherMode(false);
+                }}
+              >
+                <span className="min-w-0 break-words">{option.label}</span>
+                {option.recommended && (
+                  <Badge tone="success" size="sm" wrap>
+                    Recommended
+                  </Badge>
+                )}
+              </Button>
+            </li>
+          );
+        })}
+      </ol>
+      {question.allow_other && (
+        <div className="space-y-2">
+          <Button
+            variant={otherMode ? 'primary' : 'outline'}
+            aria-pressed={otherMode}
+            onClick={() => {
+              setOtherMode((previous) => !previous);
+              setSelected(null);
+            }}
+          >
+            Other
+          </Button>
+          {otherMode && (
+            <Textarea
+              value={otherText}
+              onChange={setOtherText}
+              aria-label={`Other answer for ${question.text}`}
+              placeholder="Type your answer"
+            />
+          )}
+        </div>
+      )}
+      {error && <ErrorNote>Could not submit answer.</ErrorNote>}
+      <Button
+        variant="primary"
+        disabled={!canSubmit || submitting}
+        aria-busy={submitting}
+        onClick={() => void submit()}
+      >
+        {submitting ? 'Submitting…' : 'Submit'}
+      </Button>
+    </div>
   );
 }
