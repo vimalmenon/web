@@ -1,3 +1,4 @@
+import { Flag } from 'lucide-react';
 import { Badge, Skeleton } from './ui';
 import type { ScopeAllocations, ScopeQuotaResponse } from '../lib/oracle';
 import { buildQuotaSummary, formatPct } from '../lib/scopeQuota';
@@ -51,6 +52,10 @@ export default function ScopeQuotaSummary({
       <h4 id="allocation-quota-heading" className="break-words text-sm font-semibold">
         Allocation quota (last {summary.windowDays} days)
       </h4>
+      <p className="mt-1 flex items-center gap-1 break-words text-xs text-muted">
+        <Flag aria-hidden className="h-3.5 w-3.5 shrink-0" />
+        <span>Flag tolerance: ±{summary.tolerancePct}pt</span>
+      </p>
       <ul className="mt-3 space-y-2">
         {summary.lines.map((line) => (
           <li key={line.name} className="flex flex-wrap items-center gap-2 break-words text-sm">

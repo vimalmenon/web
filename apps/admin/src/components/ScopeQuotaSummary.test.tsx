@@ -70,6 +70,12 @@ describe('ScopeQuotaSummary', () => {
     expect(screen.queryByText(/Untagged/)).toBeNull();
   });
 
+  it('shows the tolerance returned by the quota response', () => {
+    render(<ScopeQuotaSummary allocations={allocations} quota={{ ...quota, tolerance_pct: 5 }} />);
+
+    expect(screen.getByText('Flag tolerance: ±5pt')).toBeTruthy();
+  });
+
   it('renders loading state', () => {
     render(<ScopeQuotaSummary allocations={allocations} quota={null} loading />);
 
