@@ -417,4 +417,65 @@ describe('Agents', () => {
       screen.getByText('Ask Sophia').closest('li')?.querySelector('.flex-wrap')
     ).not.toBeNull();
   });
+
+  it('renders the shared loading skeleton instead of agent or tool cards', () => {
+    render(
+      <MemoryRouter>
+        <Agents loadState="loading" />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status', { name: 'Loading agents' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Open / })).toBeNull();
+    expect(screen.queryByText('Open tool')).toBeNull();
+  });
+
+  it('renders the shared error alert instead of agent or tool cards', () => {
+    render(
+      <MemoryRouter>
+        <Agents loadState="error" />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('alert').textContent).toContain('Unable to load the agent registry.');
+    expect(screen.queryByRole('link', { name: /Open / })).toBeNull();
+  });
+
+  it('shows an empty registry notice in the directory while keeping tools available', () => {
+    render(
+      <MemoryRouter>
+        <Agents registryAgents={[]} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status').textContent).toContain('No agents available yet.');
+    expect(screen.queryByRole('link', { name: 'Open Ask Sophia' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Tools' })).toBeTruthy();
+  });
+
+  it('shows an empty registry notice in the org chart', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents registryAgents={[]} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status').textContent).toContain('No agents registered yet.');
+    expect(screen.queryByRole('heading', { name: 'Ask Sophia' })).toBeNull();
+    expect(screen.queryByText('Ask Sophia')).toBeNull();
+  });
+
+  it('renders the populated org chart and expands a node', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents registryAgents={AGENTS} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Ask Sophia')).toBeTruthy();
+    const buttons = screen.getAllByRole('button', { name: /Show details for/ });
+    expect(buttons.length).toBeGreaterThan(0);
+    fireEvent.click(buttons[0]);
+    expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
+  });
 });
