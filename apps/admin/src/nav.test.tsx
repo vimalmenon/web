@@ -98,12 +98,12 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[5].to, ...toolPaths.map(stripQuery)];
+  const reachable = [nav[5].to, '/agents/:id', ...toolPaths.map(stripQuery)];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
   expect(aiTeamPaths).toEqual(
-    new Set(['/agents', '/code-analyst', '/oracle', '/screenshots', '/sophia-qa'])
+    new Set(['/agents', '/agents/:id', '/code-analyst', '/oracle', '/screenshots', '/sophia-qa'])
   );
   for (const to of aiTeamPaths) {
     expect(reachable).toContain(to);
