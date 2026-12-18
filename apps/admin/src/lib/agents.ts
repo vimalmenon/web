@@ -90,7 +90,7 @@ export const AGENTS: readonly Agent[] = [
     ],
     capabilities: ['Produce pass/fail verdicts', 'Gate Done until QA sign-off'],
     services: [hestia],
-    reportsTo: 'sophia',
+    reportsTo: 'product-owner',
     initials: 'QA',
   },
   {
