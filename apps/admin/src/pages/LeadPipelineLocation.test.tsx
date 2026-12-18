@@ -12,7 +12,7 @@ import { buildNav } from '../nav';
 import { AGENT_TOOLS } from '../nav/hubs';
 
 const pagesDir = path.dirname(fileURLToPath(import.meta.url));
-const missingView = /analytics|kanban|business-operations/i;
+const missingView = /kanban|business-operations/i;
 
 it('registers the pipeline and detail pages without the missing Business Operations routes', () => {
   const app: string = fs.readFileSync(path.join(pagesDir, '../App.tsx'), 'utf8');
@@ -64,7 +64,8 @@ it('uses a pipeline table and lead detail state controls rather than a drag-and-
     expect(detail).toContain(landmark);
   }
   const pageFiles: string[] = fs.readdirSync(pagesDir);
-  expect(pageFiles.filter((name) => /analytics|kanban/i.test(name))).toEqual([]);
+  expect(pageFiles.filter((name) => /kanban|business-operations/i.test(name))).toEqual([]);
+  expect(pageFiles).toContain('Analytics.tsx');
 });
 
 it('lists the states available on lead detail', () => {

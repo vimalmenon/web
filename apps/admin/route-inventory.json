@@ -13,6 +13,7 @@
       "target": "/agents?tab=org-chart"
     },
     { "path": "/alerts", "navGroup": "Observability", "classification": "keep" },
+    { "path": "/analytics", "navGroup": "Overview", "classification": "keep" },
     { "path": "/anomalies", "navGroup": "Observability", "classification": "keep" },
     { "path": "/architecture", "navGroup": "Observability", "classification": "keep" },
     {
