@@ -61,11 +61,11 @@ export const AGENTS: readonly Agent[] = [
   {
     id: 'sophia',
     name: 'Ask Sophia',
-    role: 'Top-level assistant and team orchestrator',
+    role: 'Knowledge Assistant',
     responsibilities: ['Route requests to the right specialist', 'Coordinate multi-step work'],
     capabilities: ['Understand user intent', 'Combine specialist responses'],
     services: [sophia, hestia],
-    reportsTo: null,
+    reportsTo: 'oracle',
     initials: 'AS',
   },
   {
