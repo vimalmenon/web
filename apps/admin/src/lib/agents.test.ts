@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { AGENTS, buildTree, type Agent } from './agents';
 
 describe('buildTree', () => {
-  it('builds the hierarchy with Sophia and Oracle as roots', () => {
+  it('builds the hierarchy with Oracle as the only root', () => {
     const roots = buildTree(AGENTS);
-    const [sophia, oracle] = roots;
+    const [oracle] = roots;
 
-    expect(roots.map(({ agent }) => agent.id)).toEqual(['sophia', 'oracle']);
+    expect(roots.map(({ agent }) => agent.id)).toEqual(['oracle']);
+    expect(oracle.children.map(({ agent }) => agent.id)).toEqual([
+      'sophia',
+      'product-owner',
+      'code-analyst',
+    ]);
+    const [sophia] = oracle.children;
     expect(sophia.children.map(({ agent }) => agent.id)).toEqual(['qa']);
-    expect(oracle.children.map(({ agent }) => agent.id)).toEqual(['product-owner', 'code-analyst']);
   });
 
   it('includes the Quality Analyst among Product Owner reports', () => {
@@ -48,6 +53,20 @@ describe('buildTree', () => {
 });
 
 describe('AGENTS', () => {
+  it('lists Sophia under Oracle and Q&A separately under Sophia', () => {
+    const sophia = AGENTS.find(({ id }) => id === 'sophia');
+    const qa = AGENTS.find(({ id }) => id === 'qa');
+
+    expect(sophia).toMatchObject({ role: 'Knowledge Assistant', reportsTo: 'oracle' });
+    expect(qa).toBeDefined();
+    expect(qa).toMatchObject({
+      role: 'Grounded question answering over the wiki',
+      reportsTo: 'sophia',
+    });
+    expect(qa).not.toBe(sophia);
+    expect(AGENTS).toHaveLength(10);
+  });
+
   it('lists Apollo only as the Code Analyst', () => {
     expect(AGENTS).toHaveLength(10);
     expect(AGENTS.some(({ id }) => id === 'apollo')).toBe(false);
