@@ -12,6 +12,7 @@ import {
   getRecentActivity,
   getStoryFeatureStories,
   getStoryFeaturesRollup,
+  getStoryStructureCompliance,
   getUxSuggestions,
   type RecentActivityItem,
   type StoryFeaturesRollup,
@@ -23,6 +24,7 @@ vi.mock('../lib/helios', () => ({
   getRecentActivity: vi.fn(),
   getStoryFeatureStories: vi.fn(),
   getStoryFeaturesRollup: vi.fn(),
+  getStoryStructureCompliance: vi.fn(),
   getUxSuggestions: vi.fn(),
 }));
 
@@ -77,6 +79,11 @@ beforeEach(() => {
     { identifier: 'COM-102', title: 'PO picks', state: 'In Progress', parent: 'COM-100' },
   ]);
   vi.mocked(getStoryFeaturesRollup).mockResolvedValue(standardRollup);
+  vi.mocked(getStoryStructureCompliance).mockResolvedValue({
+    total: 10,
+    missing_acceptance_criteria: 0,
+    unparented: 0,
+  });
 });
 
 afterEach(cleanup);
@@ -197,6 +204,8 @@ describe('PoOverviewPage', () => {
     expect(progressbar).toBeTruthy();
     expect(progressbar.getAttribute('aria-valuenow')).toBe('50');
     expect(screen.getByText(/Unclassified/)).toBeTruthy();
+    const compliance = screen.getByRole('region', { name: 'Story structure compliance' });
+    expect(await within(compliance).findByText('Stories checked')).toBeTruthy();
   });
 
   it('navigates to create a new story', () => {
