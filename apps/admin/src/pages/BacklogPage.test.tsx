@@ -62,6 +62,7 @@ vi.mock('../context/ProductOwnerDataContext', async (importOriginal) => {
       if (filter === 'active') return !done;
       if (filter === 'todo') return item.state === 'Todo';
       if (filter === 'ready') return item.state === 'Ready';
+      if (filter === 'grooming') return item.state === 'Grooming';
       if (filter === 'inprogress') return item.state === 'In Progress';
       if (filter === 'inreview') return item.state === 'In Review';
       if (filter === 'blocked') return item.state === 'Blocked';
@@ -512,6 +513,32 @@ describe('BacklogPage filters', () => {
 
     expect(context.setBacklogFilter).toHaveBeenCalledWith('ready');
     expect(context.setPage).toHaveBeenCalledWith(0);
+  });
+
+  it('renders and selects the Grooming status filter', () => {
+    const context = makeCtx({ backlogFilter: 'active' });
+    ctx.current = context;
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    const chip = screen.getByRole('tab', { name: 'Grooming' });
+    expect(chip).toBeTruthy();
+    fireEvent.click(chip);
+
+    expect(context.setBacklogFilter).toHaveBeenCalledWith('grooming');
+    expect(context.setPage).toHaveBeenCalledWith(0);
+  });
+
+  it('grooming filter shows only Grooming stories', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'grooming',
+      backlog: [story('COM-GROOM', 'Grooming', 'Awaiting grooming'), todoStory('COM-TODO')],
+    });
+
+    renderPage();
+
+    expect(screen.getByText('Awaiting grooming')).toBeTruthy();
+    expect(screen.queryByText(/A Todo story/)).toBeNull();
   });
 
   it('selects each view with Filters closed and priority after opening Filters', () => {
