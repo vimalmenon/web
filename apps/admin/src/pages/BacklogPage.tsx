@@ -1358,7 +1358,7 @@ export default function BacklogPage() {
 
         {intakeOpen && (
           <Card className="mt-3">
-            <h3 className="text-sm font-semibold">Intake a new story</h3>
+            <h3 className="break-words wrap-anywhere text-sm font-semibold">Intake a new story</h3>
             <p className="mt-1 text-xs text-muted">
               Capture a story directly with acceptance criteria, priority, epic, and status.
             </p>
@@ -1405,7 +1405,7 @@ export default function BacklogPage() {
                   className="rounded border border-warning bg-surface-muted p-3"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="min-w-0 break-words wrap-anywhere text-sm font-medium text-foreground">
                       Possible duplicates ({duplicateSuggestions.length})
                     </p>
                     <Button
@@ -1424,7 +1424,7 @@ export default function BacklogPage() {
                         className="rounded border border-border bg-surface p-3"
                       >
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                          <div className="min-w-0 break-words">
+                          <div className="min-w-0 break-words wrap-anywhere">
                             <a
                               href={dup.url ?? undefined}
                               target="_blank"
@@ -1519,12 +1519,14 @@ export default function BacklogPage() {
       )}
 
       <section className="mt-6">
-        <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted">
-          <ClipboardList aria-hidden className="h-4 w-4" />
+        <h3 className="mb-2 flex min-w-0 items-center gap-2 break-words wrap-anywhere text-sm font-semibold text-muted">
+          <ClipboardList aria-hidden className="h-4 w-4 shrink-0" />
           Backlog
         </h3>
-        <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-foreground">View</p>
+        <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <p className="min-w-0 break-words wrap-anywhere text-sm font-semibold text-foreground">
+            View
+          </p>
           <Tabs
             aria-label="Backlog view"
             options={VIEW_OPTIONS}
@@ -1545,7 +1547,7 @@ export default function BacklogPage() {
             <Badge tone="warning" size="md" className="self-start">
               Focus not mapped
             </Badge>
-            <p className="break-words text-sm text-muted">
+            <p className="break-words wrap-anywhere text-sm text-muted">
               The active focus didn&apos;t map to a canonical feature — set a feature on the active
               focus so the pickup order is reliable.
             </p>
@@ -1553,7 +1555,7 @@ export default function BacklogPage() {
         )}
         {backlogFilter === 'active' && totalAvailable > 0 && (
           <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="break-words text-sm text-muted">
+            <p className="min-w-0 break-words wrap-anywhere text-sm text-muted">
               Showing top {Math.min(TOP_N, totalAvailable)} of {totalAvailable} prioritised stories.
             </p>
             {pickupTruncated && (
@@ -1749,7 +1751,7 @@ export default function BacklogPage() {
                   key={column.name}
                   className="rounded-card border border-border bg-surface p-3"
                 >
-                  <h4 className="mb-3 text-sm font-semibold text-foreground">
+                  <h4 className="mb-3 break-words wrap-anywhere text-sm font-semibold text-foreground">
                     <Badge tone={column.tone}>{column.name}</Badge>{' '}
                     <span className="text-muted">({stories.length})</span>
                   </h4>
@@ -1822,8 +1824,8 @@ export default function BacklogPage() {
                     className="rounded-card border border-border bg-surface p-3"
                   >
                     <header className="mb-3 flex flex-col gap-2">
-                      <h4 className="break-words text-sm text-foreground">
-                        <strong className="break-words">{group.identifier}</strong> {group.title}
+                      <h4 className="break-words wrap-anywhere text-sm text-foreground">
+                        <strong>{group.identifier}</strong> {group.title}
                       </h4>
                       <div className="flex flex-wrap gap-1">
                         {group.started && <Badge tone="info">Started</Badge>}
@@ -1856,7 +1858,9 @@ export default function BacklogPage() {
                 ))}
                 {standaloneStories.length > 0 && (
                   <section className="rounded-card border border-border bg-surface p-3">
-                    <h4 className="mb-3 text-sm font-semibold text-foreground">Standalone</h4>
+                    <h4 className="mb-3 break-words wrap-anywhere text-sm font-semibold text-foreground">
+                      Standalone
+                    </h4>
                     <ul className="space-y-1">
                       {standaloneStories.map((item) => renderGroupedStory(item, item))}
                     </ul>

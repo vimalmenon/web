@@ -260,10 +260,10 @@ function barTone(percent: number) {
 function Meter({ label, percent, detail }: { label: string; percent: number; detail: string }) {
   const value = Math.min(percent ?? 0, 100);
   return (
-    <div>
-      <p className="mb-0.5 text-[11px] text-muted">{label}</p>
+    <div className="min-w-0">
+      <p className="mb-0.5 min-w-0 break-words wrap-anywhere text-[11px] text-muted">{label}</p>
       <p className="text-xs font-semibold">{percent}%</p>
-      <p className="text-[10px] text-muted">{detail}</p>
+      <p className="min-w-0 break-words wrap-anywhere text-[10px] text-muted">{detail}</p>
       <div
         role="progressbar"
         aria-label={label}
@@ -302,8 +302,8 @@ function NodeInfoBar() {
 
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-2 text-base font-semibold text-primary">
-        <MemoryStick aria-hidden className="h-4 w-4" />
+      <h3 className="mb-2 flex min-w-0 items-center gap-2 break-words wrap-anywhere text-base font-semibold text-primary">
+        <MemoryStick aria-hidden className="h-4 w-4 shrink-0" />
         Cluster Nodes
       </h3>
 
@@ -317,13 +317,15 @@ function NodeInfoBar() {
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           {nodeList.map((node) => (
             <li key={node.name} className="rounded-card border border-border bg-surface p-4">
-              <div className="mb-1.5 flex items-center gap-2">
+              <div className="mb-1.5 flex min-w-0 items-center gap-2">
                 {node.source === 'hermes' ? (
                   <Monitor aria-hidden className="h-5 w-5 shrink-0 text-accent" />
                 ) : (
                   <Router aria-hidden className="h-5 w-5 shrink-0 text-primary" />
                 )}
-                <h4 className="min-w-0 flex-1 truncate text-sm font-semibold">{node.name}</h4>
+                <h4 className="min-w-0 flex-1 break-words wrap-anywhere text-sm font-semibold">
+                  {node.name}
+                </h4>
                 <Badge tone={node.ready ? 'success' : 'danger'}>
                   <span
                     aria-hidden
@@ -346,9 +348,9 @@ function NodeInfoBar() {
                   percent={node.memory_percent}
                   detail={`${node.memory_used} / ${node.memory}`}
                 />
-                <div>
-                  <p className="mb-0.5 text-[11px] text-muted">Storage</p>
-                  <p className="text-xs font-semibold">{node.storage}</p>
+                <div className="min-w-0">
+                  <p className="mb-0.5 break-words wrap-anywhere text-[11px] text-muted">Storage</p>
+                  <p className="break-words wrap-anywhere text-xs font-semibold">{node.storage}</p>
                 </div>
               </div>
             </li>
@@ -396,8 +398,8 @@ function DailyDigestCard() {
   return (
     <section>
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-primary">
-          <Newspaper aria-hidden className="h-4 w-4" />
+        <h3 className="flex min-w-0 items-center gap-2 break-words wrap-anywhere text-base font-semibold text-primary">
+          <Newspaper aria-hidden className="h-4 w-4 shrink-0" />
           Daily Digest
         </h3>
         <button
@@ -418,7 +420,7 @@ function DailyDigestCard() {
         <EmptyNote>No digest yet — generate one for the morning summary.</EmptyNote>
       ) : (
         <div className="rounded-card border border-border bg-surface p-4">
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+          <p className="whitespace-pre-wrap break-words wrap-anywhere text-sm leading-relaxed text-foreground">
             {digest.digest}
           </p>
           {digest.created_at && (
@@ -491,8 +493,8 @@ function SelfHealthBar() {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-primary">
-          <Activity aria-hidden className="h-4 w-4" />
+        <h3 className="flex min-w-0 items-center gap-2 break-words wrap-anywhere text-base font-semibold text-primary">
+          <Activity aria-hidden className="h-4 w-4 shrink-0" />
           Self-Monitoring
         </h3>
         <div className="flex flex-wrap items-center gap-2">
@@ -519,7 +521,7 @@ function SelfHealthBar() {
             {health.dependencies.map((dependency) => (
               <span
                 key={dependency.name}
-                className={`inline-flex items-center gap-1.5 break-words rounded-full border px-2 py-1 text-xs ${
+                className={`inline-flex min-w-0 items-center gap-1.5 break-words wrap-anywhere rounded-full border px-2 py-1 text-xs ${
                   dependency.status === 'up'
                     ? 'border-border text-muted'
                     : 'border-danger bg-danger/5 text-danger'
@@ -567,7 +569,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
         <SelfHealthBar />
         <DailyDigestCard />
       </div>
@@ -607,7 +609,7 @@ export function DashboardPage() {
           return (
             <section key={category} className="mb-8">
               <h3
-                className={`mb-2 text-base font-semibold ${
+                className={`mb-2 min-w-0 break-words wrap-anywhere text-base font-semibold ${
                   categoryColors[category] || 'text-muted'
                 }`}
               >
@@ -628,11 +630,15 @@ export function DashboardPage() {
                           rel="noopener noreferrer"
                           className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
                             <Icon aria-hidden className="h-6 w-6 shrink-0 text-primary" />
-                            <h4 className="text-sm font-semibold leading-tight">{app.name}</h4>
+                            <h4 className="min-w-0 break-words wrap-anywhere text-sm font-semibold leading-tight">
+                              {app.name}
+                            </h4>
                           </div>
-                          <p className="mt-1 text-sm leading-snug text-muted">{app.description}</p>
+                          <p className="mt-1 break-words wrap-anywhere text-sm leading-snug text-muted">
+                            {app.description}
+                          </p>
                           <ul className="mt-auto flex flex-wrap gap-1.5 pt-3">
                             <li>
                               <Badge tone={app.internal ? 'neutral' : 'success'}>

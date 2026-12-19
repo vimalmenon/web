@@ -45,6 +45,16 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  main {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  main .rounded-full {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
   /* One focus ring for the whole app. The MUI version relied on the theme's
      default, which meant keyboard users got a faint ripple and nothing else. */
   :where(a, button, [role='button'], input, select, textarea):focus-visible {

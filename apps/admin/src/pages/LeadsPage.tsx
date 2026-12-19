@@ -134,7 +134,7 @@ export function LeadsPage() {
   ];
 
   return (
-    <div className="w-full">
+    <div className="min-w-0 w-full max-w-full">
       <PageHeader
         title="Pipeline"
         description="Every signal the scouts have picked up, newest first."
