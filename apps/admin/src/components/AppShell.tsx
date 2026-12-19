@@ -91,9 +91,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <span className="sr-only">Open navigation</span>
           </button>
           <div className="min-w-0">
-            <h1 className="min-w-0 truncate text-sm font-semibold tracking-tight">
-              {current.text}
-            </h1>
+            <p className="min-w-0 truncate text-sm font-semibold tracking-tight">{current.text}</p>
             <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
           </div>
           <div className="ml-auto flex items-center gap-1">
@@ -108,7 +106,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         {authError && (
           <p
-            className="border-b border-danger/30 bg-danger/5 px-4 py-2 text-sm text-danger"
+            className="border-b border-danger bg-danger/5 px-4 py-2 text-sm text-danger"
             role="alert"
           >
             {authError}
@@ -399,7 +397,7 @@ function SidebarFooter() {
   return (
     <div className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-muted">
       <p>Olympus k3s cluster</p>
-      <p className="text-muted/80">authelia · one_factor</p>
+      <p className="text-muted">authelia · one_factor</p>
     </div>
   );
 }

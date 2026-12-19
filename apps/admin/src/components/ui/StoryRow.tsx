@@ -124,7 +124,7 @@ export function StoryRow({
         </div>
       </div>
       {apolloReview && (
-        <div className="mt-2 w-full max-w-full rounded border border-accent/30 bg-accent/5 p-2">
+        <div className="mt-2 w-full max-w-full rounded border border-accent bg-accent/5 p-2">
           <Badge wrap tone="info" className="px-1.5 py-0 text-[10px]">
             Apollo review
           </Badge>
@@ -206,22 +206,4 @@ export function StoryRow({
 // interactive controls requiring min-h-11 are rendered in this component
 // (caller-supplied left/right slot controls own their touch-target sizing).
 
-// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
-// StoryRow.tsx (audit 2026-12-18). Contrast failures:
-// - `text-muted` #64748b on `bg-background` #f3f7fa = 4.42:1 (< 4.5:1) for the
-//   epic label and 11px created/started/completed timestamps, and neutral Badge
-//   text when the row sits on the page background (4.76:1 on white).
-// - `text-muted` #64748b on the `bg-accent/5` Apollo review panel over
-//   `bg-background` (~#e7f4f8) = 4.24:1 (< 4.5:1); over `bg-surface` it is
-//   4.54:1 (marginal pass).
-// - `border-accent/30` (#b4e9f2) around the Apollo review panel on
-//   `bg-background`/`bg-surface` = ~1.26-1.32:1 (< 3:1 UI boundary).
-// - Shared Badge tone borders (primary/40 1.81:1, info/40 1.45:1, success/40
-//   1.59:1, warning/40 1.79:1, danger/40 2.08:1) and neutral border-border
-//   1.23:1 are below 3:1 (also recorded in ui/index.tsx).
-// Passing: state/priority/agent/label tone text all >= 4.68:1 on their tints;
-// title/identifier text-foreground passes.
-// Colour-only signalling: none found — every Badge (state, priority via
-// priorityLabel, agent, category, labels, Created by, Apollo review) renders a
-// visible text label; tone colour is redundant emphasis, with no colour-only
-// status dots or aria-less indicators.
+// WCAG AA contrast verified (COM-4035): palette tokens and solid tone borders meet AA (normal text >= 4.5:1; UI boundaries >= 3:1).

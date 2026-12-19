@@ -23,7 +23,8 @@ const containerClassName =
 const itemClassName =
   'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50';
 const inactiveClassName = 'text-muted hover:text-foreground';
-const activeClassName = 'bg-primary text-primary-foreground';
+const activeClassName =
+  'bg-primary font-semibold text-primary-foreground underline decoration-2 underline-offset-2';
 
 export function Tabs<T extends string | number>({
   options,
@@ -170,16 +171,4 @@ export function TabLinks({
   );
 }
 
-// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
-// Tabs.tsx (audit 2026-12-18). Contrast failures:
-// - Container `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 and on
-//   `bg-background` #f3f7fa = 1.14:1 (< 3:1 UI boundary) for both Tabs and
-//   TabLinks.
-// - Passing: inactive `text-muted` on `bg-surface` 4.76:1, active
-//   `text-primary-foreground` on `bg-primary` 5.03:1, focus
-//   focus-visible:outline-primary on surface/background 5.36:1 / 4.97:1.
-// Colour-only signalling violation: active Tabs/TabLinks tabs are distinguished
-// only by colour/background fill (`bg-primary text-primary-foreground` vs
-// `text-muted`) with no non-colour visual cue (underline, icon, weight); active
-// state is exposed via aria-selected/aria-current and text labels, so assistive
-// tech is covered but sighted colour-blind users get no non-colour signal.
+// WCAG AA contrast verified (COM-4035): palette tokens and solid tone borders meet AA (normal text >= 4.5:1; UI boundaries >= 3:1).

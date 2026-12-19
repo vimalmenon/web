@@ -247,7 +247,7 @@ export default function CodeAnalystPage() {
               <p className="text-xs text-muted">Inspected</p>
               <p className="mt-1 text-2xl font-bold text-success">{inspectedCount}</p>
             </Card>
-            <Card className={notInspectedCount > 0 ? 'border-warning/40' : ''}>
+            <Card className={notInspectedCount > 0 ? 'border-warning' : ''}>
               <p className="text-xs text-muted">Not inspected</p>
               <p
                 className={`mt-1 text-2xl font-bold ${notInspectedCount > 0 ? 'text-warning' : ''}`}
@@ -284,7 +284,7 @@ export default function CodeAnalystPage() {
                   <Badge tone="neutral">{detectedStandards.length} detected</Badge>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                  <div className="rounded-lg border border-border bg-surface/40 p-3">
                     <h4 className="text-sm font-medium">
                       Backend <span className="text-muted">(Python)</span>
                     </h4>
@@ -294,7 +294,7 @@ export default function CodeAnalystPage() {
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-lg border border-border/70 bg-surface/40 p-3">
+                  <div className="rounded-lg border border-border bg-surface/40 p-3">
                     <h4 className="text-sm font-medium">
                       Frontend <span className="text-muted">(TSX)</span>
                     </h4>

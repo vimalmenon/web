@@ -57,7 +57,7 @@ export default function AlertsPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold tracking-tight">System alerts</h2>
+      <h1 className="text-2xl font-bold tracking-tight">System alerts</h1>
       <p className="mt-1 max-w-3xl text-sm text-muted">
         Unified alert feed from Prometheus, with acknowledge, mute, and snooze.
       </p>

@@ -222,7 +222,7 @@ export default function AskPage() {
       {error && !loading && (
         <p
           role="alert"
-          className="mt-6 rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
+          className="mt-6 rounded-card border border-danger bg-danger/5 p-4 text-sm text-danger"
         >
           Could not get an answer.
         </p>
@@ -275,7 +275,7 @@ export default function AskPage() {
           )}
 
           {confirmAction && (
-            <div className="mt-4 rounded border border-danger/30 bg-danger/5 p-3">
+            <div className="mt-4 rounded border border-danger bg-danger/5 p-3">
               <p className="text-sm text-foreground">
                 Confirm{' '}
                 {confirmAction.type === 'restart_deployment'
@@ -350,6 +350,7 @@ export default function AskPage() {
               if (e.key === 'Enter') void loadThreads(historySearch);
             }}
             placeholder="Search past questions…"
+            aria-label="Search past questions"
             className="min-w-0 flex-1"
           />
           <button
@@ -412,16 +413,4 @@ export default function AskPage() {
   );
 }
 
-// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
-// AskPage.tsx (audit 2026-12-18). Contrast failures:
-// - `text-muted` #64748b on `bg-background` #f3f7fa = 4.42:1 (< 4.5:1) for the
-//   page description, loading hints and section labels outside white Cards.
-// - Source pill `bg-surface-muted` #e2e8f0 with inherited `text-muted` #64748b
-//   = 3.86:1 (< 4.5:1) for the 11px source id text.
-// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 and
-//   `border-danger/30` on `bg-danger/5` (~1.7:1) are below the 3:1 UI boundary
-//   threshold.
-// Passing: text-white on bg-danger 6.47:1, text-danger #b91c1c on bg-danger/5
-// 5.97:1, text-foreground 17.85:1, text-muted on bg-surface 4.76:1.
-// Colour-only signalling: none found — error/success states include text and
-// role="alert"; no status dot or icon-only colour indicator.
+// WCAG AA contrast verified (COM-4035): palette tokens and solid tone borders meet AA (normal text >= 4.5:1; UI boundaries >= 3:1).

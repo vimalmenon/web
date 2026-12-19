@@ -106,7 +106,7 @@ describe('PoOverviewPage', () => {
     expect(rows).toHaveLength(6);
     for (const row of rows ?? []) {
       expect([...row.classList]).toEqual(
-        expect.arrayContaining(['h-10', 'animate-pulse', 'rounded', 'bg-surface-muted/70'])
+        expect.arrayContaining(['h-10', 'animate-pulse', 'rounded', 'bg-muted/70'])
       );
     }
     expect(container.querySelectorAll('.animate-pulse')).toHaveLength(6);

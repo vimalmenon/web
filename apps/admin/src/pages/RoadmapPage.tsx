@@ -343,7 +343,7 @@ function RoadmapOverview({
         />
       ))}
       {orphans.length > 0 && (
-        <Card className="border-warning/40 bg-warning/5 lg:col-span-2">
+        <Card className="border-warning bg-warning/5 lg:col-span-2">
           <div className="flex items-center gap-2">
             <AlertTriangle aria-hidden className="h-4 w-4 text-warning" />
             <div>

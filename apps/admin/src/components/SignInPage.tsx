@@ -25,7 +25,7 @@ export default function SignInPage() {
 
         {status === 'unconfigured' && (
           <p
-            className="mb-4 rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-foreground"
+            className="mb-4 rounded-lg border border-warning bg-warning/5 p-3 text-sm text-foreground"
             role="status"
           >
             Cognito is not configured. Set the VITE_COGNITO values in apps/admin/.env.local to
@@ -35,7 +35,7 @@ export default function SignInPage() {
 
         {error && (
           <p
-            className="mb-4 rounded-lg border border-danger/30 bg-danger/5 p-3 text-sm text-danger"
+            className="mb-4 rounded-lg border border-danger bg-danger/5 p-3 text-sm text-danger"
             role="alert"
           >
             {error}

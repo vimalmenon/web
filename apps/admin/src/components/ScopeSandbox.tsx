@@ -130,7 +130,7 @@ export default function ScopeSandbox() {
     <div className="space-y-4 break-words">
       <div
         role="status"
-        className="rounded-card border border-warning/40 bg-warning/5 p-3 text-sm text-warning"
+        className="rounded-card border border-warning bg-warning/5 p-3 text-sm text-warning"
       >
         Simulation only — no changes saved
       </div>
@@ -241,7 +241,7 @@ export default function ScopeSandbox() {
             {result?.status === 'invalid' && (
               <div
                 role="alert"
-                className="space-y-2 rounded-card border border-danger/30 bg-danger/5 p-3 text-sm text-danger"
+                className="space-y-2 rounded-card border border-danger bg-danger/5 p-3 text-sm text-danger"
               >
                 {result.errors.map((item, index) => (
                   <p key={`${item.feature}-${index}`}>

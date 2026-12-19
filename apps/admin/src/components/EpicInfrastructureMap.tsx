@@ -95,7 +95,7 @@ export default function EpicInfrastructureMap({
           </div>
 
           {selectedEpic && selectedNode ? (
-            <Card className="mt-3 min-w-0 border-primary/40 bg-primary/5" aria-live="polite">
+            <Card className="mt-3 min-w-0 border-primary bg-primary/5" aria-live="polite">
               <h3 className="text-sm font-semibold text-foreground">Cross-system impact</h3>
               <p className="mt-1 break-words text-sm text-foreground">
                 {selectedNode.identifier} · {selectedNode.title}
@@ -135,7 +135,7 @@ export default function EpicInfrastructureMap({
                     <li key={epic.identifier}>
                       <Card
                         as="article"
-                        className={`min-w-0 ${selectedEpic === epic.identifier ? 'border-primary/50 bg-primary/5' : ''}`}
+                        className={`min-w-0 ${selectedEpic === epic.identifier ? 'border-primary bg-primary/5' : ''}`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <h4 className="min-w-0 break-words text-sm font-semibold text-foreground">
@@ -199,7 +199,7 @@ export default function EpicInfrastructureMap({
                       <li key={node.name}>
                         <Card
                           as="article"
-                          className={`min-w-0 ${selectedEpic && node.epicIds.includes(selectedEpic) ? 'border-primary/50 bg-primary/5' : ''}`}
+                          className={`min-w-0 ${selectedEpic && node.epicIds.includes(selectedEpic) ? 'border-primary bg-primary/5' : ''}`}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <h4 className="min-w-0 break-words text-sm font-semibold text-foreground">

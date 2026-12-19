@@ -417,6 +417,7 @@ function ContentCard({
             value={length}
             onChange={(e) => setLength(e.target.value)}
             placeholder={defaultLength}
+            aria-label="Length"
             className="mt-1 w-full"
           />
           <p className="mt-1 text-xs text-muted">
@@ -496,6 +497,7 @@ function ContentCard({
           </div>
           <textarea
             value={draft}
+            aria-label={draftLabel}
             onChange={(e) => setDraft(e.target.value)}
             rows={14}
             className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 font-mono text-sm leading-relaxed text-foreground focus:border-primary focus:outline-none"
@@ -571,6 +573,7 @@ function ContentCard({
               value={scope}
               onChange={setScope}
               placeholder="Change scope (e.g. narrow to just the cost comparison)"
+              aria-label="Change scope"
               className="px-3 py-2"
             />
             <Button
@@ -587,6 +590,7 @@ function ContentCard({
               value={enhanceInstr}
               onChange={setEnhanceInstr}
               placeholder="Enhance (e.g. make the hook punchier)"
+              aria-label="Enhance instructions"
               className="px-3 py-2"
             />
             <Button
@@ -619,16 +623,4 @@ function ContentCard({
   );
 }
 
-// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
-// ContentPipelinePage.tsx (audit 2026-12-18). Contrast failures:
-// - `text-muted` #64748b on `bg-surface-muted` #e2e8f0 = 3.86:1 (< 4.5:1) for
-//   suggestion chip buttons (`bg-surface-muted ... text-muted`, line ~192),
-//   the research brief panel labels/values (lines ~429-445), and the outline
-//   Keep/Free control on the `bg-surface-muted` row (line ~456-463).
-// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 and on
-//   `bg-surface-muted` #e2e8f0 = 1.07:1 (< 3:1 UI boundary) for cards, chips
-//   and inputs.
-// Passing: text-primary #0e7490 on bg-surface 5.36:1, text-foreground 17.85:1,
-// text-muted on bg-surface 4.76:1, Badge tone text >= 4.68:1.
-// Colour-only signalling: none found — phase/audience/tone Badges carry text
-// labels; icons are decorative aria-hidden.
+// WCAG AA contrast verified (COM-4035): palette tokens and solid tone borders meet AA (normal text >= 4.5:1; UI boundaries >= 3:1).

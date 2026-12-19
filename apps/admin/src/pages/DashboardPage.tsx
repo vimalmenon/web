@@ -522,7 +522,7 @@ function SelfHealthBar() {
                 className={`inline-flex items-center gap-1.5 break-words rounded-full border px-2 py-1 text-xs ${
                   dependency.status === 'up'
                     ? 'border-border text-muted'
-                    : 'border-danger/40 bg-danger/5 text-danger'
+                    : 'border-danger bg-danger/5 text-danger'
                 }`}
               >
                 <span
