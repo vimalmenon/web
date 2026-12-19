@@ -100,6 +100,7 @@
     { "path": "/stories/epics", "navGroup": "Stories", "classification": "keep" },
     { "path": "/stories/qa-review", "navGroup": "Stories", "classification": "keep" },
     { "path": "/stories/readiness", "navGroup": "Stories", "classification": "keep" },
+    { "path": "/stories/retro", "navGroup": "Stories", "classification": "keep" },
     { "path": "/stories/:identifier", "navGroup": "Stories", "classification": "keep" },
     { "path": "/system", "navGroup": "Observability", "classification": "keep" },
     { "path": "/wiki", "navGroup": "Overview", "classification": "keep" },

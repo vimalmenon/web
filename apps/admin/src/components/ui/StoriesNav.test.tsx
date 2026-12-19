@@ -9,6 +9,7 @@ const pages = [
   ['/stories/qa-review', 'QA Review'],
   ['/stories/epics', 'Epics'],
   ['/stories/readiness', 'Readiness'],
+  ['/stories/retro', 'Retro'],
 ];
 
 function renderNav(path: string) {
@@ -22,7 +23,7 @@ function renderNav(path: string) {
 
 afterEach(cleanup);
 
-it('provides five distinct absolute links with scrollable, touch-sized tabs', () => {
+it('provides distinct absolute links with scrollable, touch-sized tabs', () => {
   const nav = renderNav('/stories/backlog');
   const links = within(nav).getAllByRole('link');
   expect(nav.classList.contains('overflow-x-auto')).toBe(true);

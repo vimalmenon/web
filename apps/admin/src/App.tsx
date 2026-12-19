@@ -30,6 +30,7 @@ import RoadmapPage from './pages/RoadmapPage';
 import TraceabilityPage from './pages/TraceabilityPage';
 import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
+import RetroPage from './pages/RetroPage';
 import StoryDetailPage from './pages/StoryDetailPage';
 import StoryEpicsPage from './pages/StoryEpicsPage';
 import StoryQaReviewQueuePage from './pages/StoryQaReviewQueuePage';
@@ -108,6 +109,7 @@ function AuthenticatedApp() {
         <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
         <Route path="/stories/epics" element={<StoryEpicsPage />} />
         <Route path="/stories/readiness" element={<ReadinessPage />} />
+        <Route path="/stories/retro" element={<RetroPage />} />
         <Route path="/stories/:identifier" element={<StoryDetailPage />} />
         <Route path="/anomalies" element={<AnomaliesPage />} />
         <Route path="/release-notes" element={<ReleaseNotesPage />} />

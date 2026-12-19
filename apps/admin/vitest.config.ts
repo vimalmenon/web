@@ -18,6 +18,7 @@ export default defineConfig({
         'src/components/ui/StoryRow.tsx',
         'src/lib/hubKnowledge.ts',
         'src/pages/AgentDetail.tsx',
+        'src/pages/RetroPage.tsx',
         'src/pages/StoryDetailPage.tsx',
       ],
       thresholds: {
