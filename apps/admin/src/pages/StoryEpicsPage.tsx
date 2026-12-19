@@ -16,6 +16,23 @@ import { STATE_TONE } from '../lib/po';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
 
+/**
+ * The epic badge previously read only `started`, which is derived from a child being
+ * Ready / In Progress / In Review. Once every child is Done that flag is false, so a
+ * finished main story showed "Not started" next to "5 of 5 sub-stories done".
+ */
+function epicStatus(group: MainStoryGroup): {
+  tone: 'primary' | 'success' | 'neutral';
+  label: string;
+} {
+  if (group.total_children > 0 && group.done_children === group.total_children) {
+    return { tone: 'success', label: 'Done' };
+  }
+  return group.started
+    ? { tone: 'primary', label: 'Started' }
+    : { tone: 'neutral', label: 'Not started' };
+}
+
 export default function StoryEpicsPage() {
   const [groups, setGroups] = useState<MainStoryGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,8 +91,8 @@ export default function StoryEpicsPage() {
                   {group.identifier}: {group.title}
                 </h3>
                 <span>
-                  <Badge tone={group.started ? 'primary' : 'neutral'} size="md">
-                    {group.started ? 'Started' : 'Not started'}
+                  <Badge tone={epicStatus(group).tone} size="md">
+                    {epicStatus(group).label}
                   </Badge>
                 </span>
               </div>

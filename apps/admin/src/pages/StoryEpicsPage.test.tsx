@@ -96,3 +96,27 @@ it('shows epic status, progress and sub-story links, and loads updates on refres
   expect(await screen.findByText(/^No main stories/)).toBeTruthy();
   expect(getMainStories).toHaveBeenCalledTimes(2);
 });
+
+it('shows Done instead of Not started when every sub-story is done', async () => {
+  vi.mocked(getMainStories).mockResolvedValueOnce([
+    {
+      identifier: 'COM-9',
+      title: 'Finished epic',
+      started: false,
+      total_children: 2,
+      done_children: 2,
+      children: [
+        { identifier: 'COM-10', title: 'First done story', state: 'Done', priority: 1 },
+        { identifier: 'COM-11', title: 'Second done story', state: 'Done', priority: 2 },
+      ],
+    },
+  ]);
+  renderPage();
+  const heading = await screen.findByRole('heading', { name: 'COM-9: Finished epic' });
+  const card = heading.closest('li') as HTMLElement;
+  const statusBadge = within(card).getAllByText('Done')[0];
+  expect(statusBadge.className).toContain('text-success-dark');
+  expect(within(card).getAllByText('Done')).toHaveLength(3);
+  expect(within(card).queryByText('Not started')).toBeNull();
+  expect(within(card).getByText('2 of 2 sub-stories done')).toBeTruthy();
+});
