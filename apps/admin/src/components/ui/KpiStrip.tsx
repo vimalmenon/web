@@ -34,15 +34,15 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
                   className={`h-1.5 w-1.5 rounded-full ${toneDotClasses[item.tone]}`}
                 />
               )}
-              <span>{item.label}</span>
+              <span className="min-w-0 break-words">{item.label}</span>
             </div>
             <div className="break-words text-lg font-semibold text-foreground">{item.value}</div>
-            {item.detail && <div className="text-[11px] text-muted">{item.detail}</div>}
+            {item.detail && <div className="break-words text-[11px] text-muted">{item.detail}</div>}
           </>
         );
 
         return (
-          <li key={item.label}>
+          <li key={item.label} className="min-w-0">
             <Card className="p-3">
               {item.to ? (
                 <Link

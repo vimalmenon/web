@@ -44,7 +44,7 @@ export function StoriesGroomingPage() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-full">
+    <div className="mx-auto min-w-0 w-full max-w-full">
       <StoriesNav />
       <PageHeader
         title="Grooming"
@@ -59,8 +59,10 @@ export function StoriesGroomingPage() {
           aria-label="Latest grooming pass summary"
           className="mb-3 rounded-card border border-border bg-surface p-3"
         >
-          <h2 className="mb-2 text-sm font-semibold text-foreground">Latest grooming pass</h2>
-          <dl className="grid gap-2 sm:grid-cols-3">
+          <h2 className="mb-2 break-words wrap-anywhere text-sm font-semibold text-foreground">
+            Latest grooming pass
+          </h2>
+          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div>
               <dt className="text-xs text-muted">Promoted</dt>
               <dd className="text-lg font-semibold text-foreground">{status.promoted}</dd>

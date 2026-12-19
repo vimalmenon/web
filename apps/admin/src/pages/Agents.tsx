@@ -91,16 +91,16 @@ export default function Agents({
             {resolvedAgents.length === 0 ? (
               <EmptyNote>No agents available yet.</EmptyNote>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {agents.map((agent) => (
                   <Link
                     key={agent.id}
                     to={`/agents/${agent.id}`}
                     aria-label={`Open ${agent.name}`}
-                    className="group block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="group block min-w-0 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
                         <span aria-hidden="true" className="shrink-0">
                           <Badge
                             tone="primary"
@@ -110,7 +110,9 @@ export default function Agents({
                             {agent.initials}
                           </Badge>
                         </span>
-                        <h3 className="break-words font-semibold">{agent.name}</h3>
+                        <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
+                          {agent.name}
+                        </h3>
                       </div>
                       <p className="break-words text-sm text-muted">{agent.role}</p>
                       <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
@@ -122,18 +124,20 @@ export default function Agents({
               </div>
             )}
             <h2 className="mt-6 text-lg font-semibold">Tools</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {AGENT_TOOLS.map(({ id, text, to, icon: Icon }) => (
                 <Link
                   key={id}
                   to={to}
                   aria-label={`Open ${text}`}
-                  className="group block rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="group block min-w-0 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">
-                    <div className="flex items-center gap-2">
-                      <Icon aria-hidden className="h-5 w-5 text-primary" />
-                      <h3 className="break-words font-semibold">{text}</h3>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Icon aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                      <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
+                        {text}
+                      </h3>
                     </div>
                     <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
                       Open tool

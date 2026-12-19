@@ -67,8 +67,8 @@ export default function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface">
-      <div className="overflow-x-auto">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-card border border-border bg-surface">
+      <div className="min-w-0 max-w-full overflow-x-auto">
         <table className="w-full table-fixed border-collapse text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted/50 text-left">

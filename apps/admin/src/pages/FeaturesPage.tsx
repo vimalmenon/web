@@ -52,7 +52,7 @@ export default function FeaturesPage() {
   }, [features, query, status]);
 
   return (
-    <div className="mx-auto w-full">
+    <div className="mx-auto min-w-0 w-full max-w-full">
       <PageHeader
         title="Features"
         description="Browse the feature catalog and its implementation progress."
@@ -96,8 +96,8 @@ export default function FeaturesPage() {
 
                 return (
                   <Card key={feature.key} className="min-w-0">
-                    <div className="flex min-w-0 items-start justify-between gap-2">
-                      <h3 className="min-w-0 break-words text-sm font-semibold text-foreground">
+                    <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 flex-1 break-words wrap-anywhere text-sm font-semibold text-foreground">
                         {feature.name}
                       </h3>
                       <Badge tone={statusTone(feature.status)}>{feature.status}</Badge>

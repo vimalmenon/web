@@ -188,7 +188,7 @@ export function PageHeader({
         {avatar}
         <div className="min-w-0">
           <h1 className="break-words text-xl font-bold tracking-tight">{title}</h1>
-          {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+          {description && <p className="mt-0.5 break-words text-sm text-muted">{description}</p>}
         </div>
       </div>
       {actions}
@@ -209,7 +209,7 @@ export function ErrorNote({
       role="alert"
       className="flex flex-col gap-3 rounded-card border border-danger bg-danger/5 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
     >
-      <p>{children}</p>
+      <p className="min-w-0 break-words">{children}</p>
       {onRetry && (
         <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
           Retry
@@ -231,7 +231,7 @@ export function EmptyNote({
   return (
     <Tag
       role="status"
-      className={`rounded-card border border-dashed border-border bg-surface text-center text-sm text-muted ${
+      className={`break-words rounded-card border border-dashed border-border bg-surface text-center text-sm text-muted ${
         actions === undefined ? 'p-8' : 'p-4 sm:p-8'
       }`}
     >

@@ -111,7 +111,7 @@ export function MessagesPage() {
   }));
 
   return (
-    <div className="w-full">
+    <div className="min-w-0 w-full max-w-full">
       <PageHeader
         title="Inbox"
         description="Everything sent through the contact form."

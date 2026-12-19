@@ -523,7 +523,7 @@ export default function OraclePage() {
     quota !== null && !quotaLoading ? buildQuotaSummary(allocations, quota) : null;
 
   return (
-    <div className="mx-auto w-full">
+    <div className="mx-auto min-w-0 w-full max-w-full">
       <PageHeader
         title="Business Oracle"
         description="Ask business questions, manage operating guidelines, and review Oracle decisions."
@@ -552,8 +552,8 @@ export default function OraclePage() {
           <>
             <Card as="section">
               <div className="flex items-center gap-2">
-                <Brain aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Focus</h3>
+                <Brain aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">Focus</h3>
               </div>
 
               {focus && (
@@ -569,12 +569,12 @@ export default function OraclePage() {
                   ) : (
                     <div className="mt-4 space-y-2 text-sm text-muted">
                       {focus.top_guidelines.map((guideline) => (
-                        <p key={guideline.id}>
+                        <p key={guideline.id} className="break-words">
                           [{guideline.category}] {guideline.title}
                         </p>
                       ))}
                       {focus.recent_decisions.map((item) => (
-                        <p key={item.id}>
+                        <p key={item.id} className="break-words">
                           Q: {item.question} — Decision: {item.decision}
                         </p>
                       ))}
@@ -588,11 +588,13 @@ export default function OraclePage() {
 
             <Card as="section">
               <div className="flex items-center gap-2">
-                <Target aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Focus & Defocus</h3>
+                <Target aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Focus & Defocus
+                </h3>
               </div>
 
-              <p className="mt-2 text-sm text-muted">
+              <p className="mt-2 break-words text-sm text-muted">
                 Tell the Oracle which story or feature to focus on next, or which to deprioritize.
               </p>
 
@@ -623,7 +625,7 @@ export default function OraclePage() {
 
               {focusResult && focusResult.action === 'clarify' && (
                 <div className="mt-5 space-y-3">
-                  <p className="rounded-lg border border-accent bg-accent/5 px-3 py-2 text-sm text-accent">
+                  <p className="break-words rounded-lg border border-accent bg-accent/5 px-3 py-2 text-sm text-accent">
                     <span className="font-semibold">The Oracle needs clarification:</span>{' '}
                     {focusResult.clarifying_question}
                   </p>
@@ -654,7 +656,7 @@ export default function OraclePage() {
               )}
 
               {focusResult && focusResult.action !== 'clarify' && (
-                <p className="mt-5 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+                <p className="mt-5 break-words rounded-lg border border-border bg-surface px-3 py-2 text-sm">
                   {focusResult.action === 'focus'
                     ? `Focused on ${focusResult.target}`
                     : `Defocused ${focusResult.target}`}
@@ -693,8 +695,10 @@ export default function OraclePage() {
           <>
             <Card as="section">
               <div className="flex items-center gap-2">
-                <Sparkles aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Ask the Oracle</h3>
+                <Sparkles aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Ask the Oracle
+                </h3>
               </div>
 
               <form
@@ -726,7 +730,7 @@ export default function OraclePage() {
                 <div className="mt-5 border-t border-border pt-5">
                   {decision.clarifying_question ? (
                     <div className="space-y-3">
-                      <p className="rounded-lg border border-accent bg-accent/5 px-3 py-2 text-sm text-accent">
+                      <p className="break-words rounded-lg border border-accent bg-accent/5 px-3 py-2 text-sm text-accent">
                         <span className="font-semibold">The Oracle needs clarification:</span>{' '}
                         {decision.clarifying_question}
                       </p>
@@ -757,7 +761,7 @@ export default function OraclePage() {
                     </div>
                   ) : (
                     <>
-                      <p className="text-sm font-semibold">{decision.decision}</p>
+                      <p className="break-words text-sm font-semibold">{decision.decision}</p>
                       <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
                         {decision.rationale}
                       </p>
@@ -780,8 +784,10 @@ export default function OraclePage() {
           <>
             <Card as="section">
               <div className="flex items-center gap-2">
-                <Inbox aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Product Owner Q&A</h3>
+                <Inbox aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Product Owner Q&A
+                </h3>
               </div>
 
               <div className="mt-4">
@@ -823,7 +829,7 @@ export default function OraclePage() {
                   <p className="text-sm font-semibold">Pending questions</p>
                   {pendingQuestions.map((question) => (
                     <div key={question.id} className="rounded-lg border border-border p-3">
-                      <p className="text-sm">{question.question}</p>
+                      <p className="break-words text-sm">{question.question}</p>
                       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                         <textarea
                           value={answerDrafts[question.id] ?? ''}
@@ -858,7 +864,7 @@ export default function OraclePage() {
                 <div className="mt-5 space-y-2 text-sm text-muted">
                   <p className="font-semibold text-foreground">Answered</p>
                   {answeredQuestions.map((question) => (
-                    <p key={question.id}>
+                    <p key={question.id} className="break-words">
                       Q: {question.question} — A: {question.answer}
                     </p>
                   ))}
@@ -877,8 +883,10 @@ export default function OraclePage() {
 
             <Card as="section">
               <div className="flex items-center gap-2">
-                <Scale aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Guidelines</h3>
+                <Scale aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Guidelines
+                </h3>
               </div>
 
               <form className="mt-4 space-y-3" onSubmit={(event) => void addGuideline(event)}>
@@ -935,8 +943,8 @@ export default function OraclePage() {
                       className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium">{guideline.title}</p>
-                        <p className="mt-1 text-sm text-muted">
+                        <p className="break-words font-medium">{guideline.title}</p>
+                        <p className="mt-1 break-words text-sm text-muted">
                           {guideline.category || 'Uncategorized'} · Priority {guideline.priority}
                         </p>
                       </div>
@@ -961,8 +969,10 @@ export default function OraclePage() {
           <>
             <Card as="section">
               <div className="flex items-center gap-2">
-                <Lightbulb aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Self-improvement</h3>
+                <Lightbulb aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Self-improvement
+                </h3>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -984,9 +994,9 @@ export default function OraclePage() {
                   <>
                     {pendingProposals.map((proposal) => (
                       <div key={proposal.id} className="rounded-lg border border-border p-3">
-                        <p className="font-semibold">{proposal.title}</p>
-                        <p className="mt-1 text-sm text-muted">{proposal.content}</p>
-                        <p className="mt-2 text-xs text-muted">
+                        <p className="break-words font-semibold">{proposal.title}</p>
+                        <p className="mt-1 break-words text-sm text-muted">{proposal.content}</p>
+                        <p className="mt-2 break-words text-xs text-muted">
                           {proposal.category || 'Uncategorized'} · Priority {proposal.priority}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
@@ -1013,7 +1023,7 @@ export default function OraclePage() {
                     {processedProposals.length > 0 && (
                       <div className="space-y-1 text-sm text-muted">
                         {processedProposals.map((proposal) => (
-                          <p key={proposal.id}>
+                          <p key={proposal.id} className="break-words">
                             {proposal.title} · {proposal.status}
                           </p>
                         ))}
@@ -1026,8 +1036,10 @@ export default function OraclePage() {
 
             <Card as="section">
               <div className="flex items-center gap-2">
-                <ListChecks aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Gap report</h3>
+                <ListChecks aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Gap report
+                </h3>
               </div>
 
               <div className="mt-4">
@@ -1052,13 +1064,13 @@ export default function OraclePage() {
                         className="rounded-lg border border-border p-3"
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-semibold">{gap.title}</p>
+                          <p className="min-w-0 break-words font-semibold">{gap.title}</p>
                           <Badge tone={severityTone[gap.severity.toLowerCase()] ?? 'neutral'}>
                             {gap.severity}
                           </Badge>
                           <span className="text-xs text-muted">Priority {gap.priority}</span>
                         </div>
-                        <p className="mt-1 text-sm text-muted">{gap.description}</p>
+                        <p className="mt-1 break-words text-sm text-muted">{gap.description}</p>
                         <div className="mt-3">
                           <Button
                             variant="outline"
@@ -1087,8 +1099,10 @@ export default function OraclePage() {
           <>
             <Card as="section">
               <div className="flex flex-wrap items-center gap-2">
-                <Scale aria-hidden className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Scope profiles</h3>
+                <Scale aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
+                  Scope profiles
+                </h3>
                 <Button
                   variant="outline"
                   size="sm"
@@ -1099,7 +1113,7 @@ export default function OraclePage() {
                   New profile
                 </Button>
               </div>
-              <p className="mt-2 text-sm text-muted">
+              <p className="mt-2 break-words text-sm text-muted">
                 Choose which scope profile is active for Oracle answers.
               </p>
               {profilesLoading ? (

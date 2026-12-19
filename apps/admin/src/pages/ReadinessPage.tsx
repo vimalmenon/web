@@ -74,7 +74,7 @@ export default function ReadinessPage() {
   }, [refreshBurndown, refreshReadiness]);
 
   return (
-    <div className="mx-auto w-full max-w-full">
+    <div className="mx-auto min-w-0 w-full max-w-full">
       <StoriesNav />
       <PageHeader
         title="Readiness"
@@ -154,7 +154,7 @@ export default function ReadinessPage() {
               </EmptyNote>
             </div>
           ) : (
-            <div className="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
               {[
                 {
                   name: 'Backlog',
@@ -222,9 +222,9 @@ export default function ReadinessPage() {
                 return (
                   <section
                     key={column.name}
-                    className="rounded-card border border-border bg-surface p-3"
+                    className="min-w-0 break-words wrap-anywhere rounded-card border border-border bg-surface p-3"
                   >
-                    <h4 className="mb-3 text-sm font-semibold text-foreground">
+                    <h4 className="mb-3 break-words wrap-anywhere text-sm font-semibold text-foreground">
                       {column.name} <span className="text-muted">({stories.length})</span>
                     </h4>
                     {stories.length === 0 ? (
@@ -232,7 +232,7 @@ export default function ReadinessPage() {
                     ) : (
                       <ul className="space-y-1">
                         {stories.map((story) => (
-                          <li key={story.identifier}>
+                          <li key={story.identifier} className="min-w-0 break-words wrap-anywhere">
                             <BoardCard
                               story={story}
                               actions={column.actions(story.identifier)}
@@ -271,13 +271,15 @@ function SummaryCard({
   };
 
   return (
-    <Card className="flex items-center gap-3 p-3">
-      <span className={`rounded-lg p-2 ${tones[tone]}`}>
+    <Card className="flex min-w-0 items-center gap-3 p-3">
+      <span className={`shrink-0 rounded-lg p-2 ${tones[tone]}`}>
         <Icon aria-hidden className="h-4 w-4" />
       </span>
-      <div>
-        <p className="text-xl font-bold leading-none text-foreground">{value}</p>
-        <p className="mt-1 text-[11px] text-muted">{label}</p>
+      <div className="min-w-0 flex-1 break-words wrap-anywhere">
+        <p className="break-words wrap-anywhere text-xl font-bold leading-none text-foreground">
+          {value}
+        </p>
+        <p className="mt-1 break-words wrap-anywhere text-[11px] text-muted">{label}</p>
       </div>
     </Card>
   );
@@ -297,10 +299,10 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
       <Card className="mt-6 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Burn-down</h3>
-            <p className="mt-1 text-[11px] text-muted">Sprint progress over time</p>
+            <h3 className="break-words text-sm font-semibold text-foreground">Burn-down</h3>
+            <p className="mt-1 break-words text-[11px] text-muted">Sprint progress over time</p>
           </div>
-          <p className="text-xs text-muted">
+          <p className="break-words text-xs text-muted">
             <span className="font-semibold text-foreground">{burndown.remaining}</span> of{' '}
             {burndown.total} stories remaining
           </p>
@@ -351,10 +353,10 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
     <Card className="mt-6 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Burn-down</h3>
-          <p className="mt-1 text-[11px] text-muted">Sprint progress over time</p>
+          <h3 className="break-words text-sm font-semibold text-foreground">Burn-down</h3>
+          <p className="mt-1 break-words text-[11px] text-muted">Sprint progress over time</p>
         </div>
-        <p className="text-xs text-muted">
+        <p className="break-words text-xs text-muted">
           <span className="font-semibold text-foreground">{burndown.remaining}</span> of{' '}
           {burndown.total} stories remaining
         </p>
@@ -370,7 +372,7 @@ function BurndownCard({ burndown }: { burndown: Burndown | null }) {
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-muted">
+      <div className="mt-3 flex flex-wrap gap-3 break-words text-[11px] text-muted">
         <span className="inline-flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-primary" />
           Actual
@@ -467,9 +469,11 @@ function BoardCard({
   moving: boolean;
 }) {
   return (
-    <article className="rounded border border-border bg-surface-muted p-3">
-      <p className="text-[11px] font-semibold text-muted">{story.identifier}</p>
-      <h5 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
+    <article className="min-w-0 break-words wrap-anywhere rounded border border-border bg-surface-muted p-3">
+      <p className="break-words wrap-anywhere text-[11px] font-semibold text-muted">
+        {story.identifier}
+      </p>
+      <h5 className="mt-0.5 break-words wrap-anywhere text-sm font-medium leading-snug text-foreground">
         {story.title}
       </h5>
 
@@ -498,9 +502,9 @@ function BoardCard({
                 />
                 <span className="sr-only">{item.passed ? 'Passed' : 'Failed'}:</span>
                 <div className="min-w-0 break-words">
-                  <p className="break-words text-foreground">{item.label}</p>
+                  <p className="break-words wrap-anywhere text-foreground">{item.label}</p>
                   {!item.passed && item.reason && (
-                    <p className="break-words text-muted">{item.reason}</p>
+                    <p className="break-words wrap-anywhere text-muted">{item.reason}</p>
                   )}
                 </div>
               </li>

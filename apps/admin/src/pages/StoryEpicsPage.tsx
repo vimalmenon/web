@@ -87,10 +87,10 @@ export default function StoryEpicsPage() {
           {groups.map((group) => (
             <Card as="li" key={group.identifier} className="space-y-2">
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                <h3 className="min-w-0 break-words font-semibold">
+                <h3 className="min-w-0 break-words wrap-anywhere font-semibold">
                   {group.identifier}: {group.title}
                 </h3>
-                <span>
+                <span className="shrink-0">
                   <Badge tone={epicStatus(group).tone} size="md">
                     {epicStatus(group).label}
                   </Badge>
@@ -109,7 +109,7 @@ export default function StoryEpicsPage() {
                       to={`/stories/${encodeURIComponent(child.identifier)}`}
                       className={`${linkClass} min-w-0`}
                     >
-                      <span className="min-w-0 break-words">
+                      <span className="min-w-0 break-words wrap-anywhere">
                         {child.identifier}: {child.title}
                       </span>
                     </Link>

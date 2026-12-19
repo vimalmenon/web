@@ -25,12 +25,12 @@ export function LeadStageCounts() {
   return (
     <Card as="section" aria-labelledby="lead-stage-counts-heading" className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h3
             id="lead-stage-counts-heading"
-            className="flex items-center gap-2 text-base font-semibold text-primary"
+            className="flex min-w-0 items-center gap-2 break-words wrap-anywhere text-base font-semibold text-primary"
           >
-            <BarChart3 aria-hidden className="h-4 w-4" />
+            <BarChart3 aria-hidden className="h-4 w-4 shrink-0" />
             Lead Pipeline
           </h3>
           <Badge>{data?.total ?? 0} leads</Badge>
