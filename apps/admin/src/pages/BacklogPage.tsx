@@ -1851,7 +1851,12 @@ export default function BacklogPage() {
         ) : filteredBacklog.length === 0 ? (
           emptyState
         ) : (
-          <Card className="max-h-[60vh] overflow-y-auto">
+          <Card
+            tabIndex={0}
+            role="region"
+            aria-label="Ranked backlog stories"
+            className="max-h-[60vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
             <ul className="space-y-1">
               {paginatedBacklog.map((item, index) => {
                 const expanded = expandedId === item.identifier;
@@ -1862,7 +1867,7 @@ export default function BacklogPage() {
                   <li
                     key={item.identifier}
                     data-story-id={item.identifier}
-                    className={`rounded border border-border bg-surface px-3 py-2 ${
+                    className={`min-h-11 rounded border border-border bg-surface px-3 py-2 ${
                       draggingId === item.identifier ? 'opacity-50' : ''
                     } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
                   >
@@ -1875,7 +1880,8 @@ export default function BacklogPage() {
                         className={
                           'touch-none mr-1 flex h-11 w-11 min-w-0 break-words shrink-0 ' +
                           'cursor-grab items-center justify-center rounded border border-border ' +
-                          'bg-surface-muted text-muted active:cursor-grabbing'
+                          'bg-surface-muted text-muted focus-visible:outline focus-visible:outline-2 ' +
+                          'focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing'
                         }
                         onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
                         onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
@@ -1888,7 +1894,7 @@ export default function BacklogPage() {
                       <button
                         type="button"
                         onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                        className="flex w-full min-w-0 flex-col gap-2 break-words text-left sm:flex-row sm:items-center sm:justify-between"
+                        className="flex min-h-11 w-full min-w-0 flex-col gap-2 break-words rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-row sm:items-center sm:justify-between"
                       >
                         <StoryRow
                           identifier={item.identifier}
@@ -1919,7 +1925,7 @@ export default function BacklogPage() {
                         <Button
                           variant="primary"
                           size="sm"
-                          className="w-full sm:w-auto"
+                          className="w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
                           onClick={() => void onPickStory(item.identifier)}
                           disabled={retiring === item.identifier}
                         >
