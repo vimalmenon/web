@@ -182,6 +182,11 @@ export interface BacklogItem {
   finished_by_agent?: AgentType | null;
 }
 
+export interface Issue extends BacklogItem {
+  grooming_started_at?: string | null;
+  grooming_completed_at?: string | null;
+}
+
 export interface MainStoryChild {
   identifier: string;
   title: string;

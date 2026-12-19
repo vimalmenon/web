@@ -608,4 +608,34 @@ describe('StoryRow accessibility contract', () => {
     expect(link.textContent).toContain('Linked story title with full accessible text');
     expect(link.querySelector('.truncate, .text-ellipsis')).toBeNull();
   });
+  it('shows grooming_started_at and grooming_completed_at when present', () => {
+    render(
+      <StoryRow
+        identifier="COM-80"
+        title="Grooming story"
+        state="Grooming"
+        groomingStartedAt="2026-12-18T01:00:00Z"
+        groomingCompletedAt="2026-12-18T02:00:00Z"
+      />
+    );
+
+    expect(screen.getByText(/Grooming started/)).toBeTruthy();
+    expect(screen.getByText(/Grooming completed/)).toBeTruthy();
+  });
+
+  it('renders nothing for missing grooming timestamps instead of placeholder text', () => {
+    render(
+      <StoryRow
+        identifier="COM-81"
+        title="Grooming story without timestamps"
+        state="Grooming"
+        groomingStartedAt={null}
+        groomingCompletedAt={null}
+      />
+    );
+
+    expect(screen.queryByText(/Grooming started/)).toBeNull();
+    expect(screen.queryByText(/Grooming completed/)).toBeNull();
+    expect(screen.queryByText(/Grooming started: —/)).toBeNull();
+  });
 });

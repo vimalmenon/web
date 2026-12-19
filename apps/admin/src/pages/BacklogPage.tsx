@@ -1270,6 +1270,8 @@ export default function BacklogPage() {
         createdBy={item?.created_by?.trim() || 'Unknown'}
         startedAt={item?.started_at}
         completedAt={item?.completed_at}
+        groomingStartedAt={item?.grooming_started_at}
+        groomingCompletedAt={item?.grooming_completed_at}
         category={featureFor(story.identifier)}
         agent={item?.finished_by_agent ?? item?.picked_by_agent}
       />
@@ -1765,6 +1767,8 @@ export default function BacklogPage() {
                                 createdBy={item.created_by?.trim() || 'Unknown'}
                                 startedAt={item.started_at}
                                 completedAt={item.completed_at}
+                                groomingStartedAt={item.grooming_started_at}
+                                groomingCompletedAt={item.grooming_completed_at}
                                 category={featureFor(item.identifier)}
                                 agent={item.finished_by_agent ?? item.picked_by_agent}
                               />
@@ -1907,6 +1911,8 @@ export default function BacklogPage() {
                           createdBy={item.created_by?.trim() || 'Unknown'}
                           startedAt={item.started_at}
                           completedAt={item.completed_at}
+                          groomingStartedAt={item.grooming_started_at}
+                          groomingCompletedAt={item.grooming_completed_at}
                           category={featureFor(item.identifier)}
                           agent={item.finished_by_agent ?? item.picked_by_agent}
                           left={
