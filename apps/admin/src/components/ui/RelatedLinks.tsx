@@ -23,7 +23,7 @@ export function RelatedLinks({
             <Link
               key={link.to}
               to={link.to}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-muted hover:text-foreground focus:border-primary focus:outline-none sm:min-h-0"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-muted hover:text-foreground focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {Icon && <Icon aria-hidden className="h-3.5 w-3.5 shrink-0" />}
               {link.label}

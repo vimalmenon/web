@@ -104,7 +104,7 @@ export function Button({
     ghost: 'hover:bg-surface-muted',
   };
   const sizes = { sm: 'px-2.5 py-1 text-xs', md: 'px-3 py-1.5 text-sm' };
-  const buttonClassName = `inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' justify-center' : ''}`;
+  const buttonClassName = `inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' min-w-11 justify-center' : ''}`;
 
   if (href !== undefined) {
     return (
@@ -295,7 +295,7 @@ export function Input({
     <input
       {...props}
       type={type}
-      className={`min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     />
   );
 }
@@ -336,14 +336,14 @@ export function ClearableInput({
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
         disabled={disabled}
-        className={`w-full pr-8 ${className}`}
+        className={`w-full pr-12 ${className}`}
       />
       {value !== '' && !disabled && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label={`Clear ${ariaLabel ?? 'input'}`}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+          className="absolute right-0 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <X aria-hidden className="h-3.5 w-3.5" />
         </button>
@@ -371,7 +371,7 @@ export function Select({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={ariaLabel}
-      className={`rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none ${className}`}
+      className={`min-h-11 rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary ${className}`}
     >
       {options.map((option) => {
         const value = typeof option === 'string' ? option : option.value;
@@ -385,15 +385,6 @@ export function Select({
     </select>
   );
 }
-
-// TODO(responsive, COM-2144): Bring the two remaining controls up to the 44px
-// touch-target minimum (audit 2026-12-18):
-// - ClearableInput clear (✕) button: `p-1` plus a `h-3.5 w-3.5` icon gives an
-//   approximately 22px target, with no `min-h-11`.
-// - Select: `py-1.5 text-sm` with no `min-h-11` leaves it under 44px.
-// node scripts/responsive-lint.mjs passes with 0 violations — fixed-width, grid, and
-// whitespace classes are clean; these findings are touch-target-only (that script does
-// not check touch targets) and are flagged for a follow-up fix.
 
 // TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of the
 // shared ui/* primitives (audit 2026-12-18). Contrast failures (normal text needs
