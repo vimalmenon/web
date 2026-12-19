@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import CaptureStatusPanel from '../components/CaptureStatusPanel';
+import ComplianceSummary from '../components/ComplianceSummary';
 import {
   Avatar,
   Badge,
@@ -323,6 +324,7 @@ export default function PoOverviewPage() {
           )}
         </>
       ) : null}
+      <ComplianceSummary />
       <section className="mt-6" aria-labelledby="recent-activity-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="recent-activity-heading" className="text-lg font-semibold sm:text-xl">
