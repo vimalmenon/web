@@ -145,16 +145,25 @@ export function Card({
   children,
   className = '',
   as: Tag = 'section',
+  tabIndex,
+  role,
+  'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
 }: {
   children: React.ReactNode;
   className?: string;
   as?: 'div' | 'li' | 'section' | 'article';
+  tabIndex?: number;
+  role?: React.HTMLAttributes<HTMLElement>['role'];
+  'aria-label'?: string;
   'aria-labelledby'?: string;
 }) {
   return (
     <Tag
       className={`rounded-card border border-border bg-surface p-4 ${className}`}
+      tabIndex={tabIndex}
+      role={role}
+      aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
     >
       {children}

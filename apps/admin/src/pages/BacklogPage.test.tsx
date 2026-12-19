@@ -1792,6 +1792,44 @@ describe('BacklogPage pickup queue', () => {
     expect(screen.getAllByRole('button', { name: /^Pick this$/ }).length).toBe(6);
   });
 
+  const focusOutlineClasses = [
+    'focus-visible:outline',
+    'focus-visible:outline-2',
+    'focus-visible:outline-offset-2',
+    'focus-visible:outline-primary',
+  ];
+
+  it('gives a ranked top-20 row touch targets and visible focus outlines', async () => {
+    const title = 'Title A';
+    ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', title)] });
+    vi.mocked(suggestNext).mockResolvedValue({
+      recommendation: '',
+      backlog: [{ identifier: 'COM-A', title, priority: 1, epic: null }],
+      focus_mapped: true,
+    });
+
+    renderPage();
+
+    const row = (await screen.findByText('#1 next')).closest('li[data-story-id="COM-A"]');
+    assert(row instanceof HTMLLIElement);
+    const toggle = within(row).getByRole('button', {
+      name: (name) => name.includes(title) && name !== `Reorder ${title}`,
+    });
+    const reorder = within(row).getByRole('button', { name: `Reorder ${title}` });
+    const pick = within(row).getByRole('button', { name: 'Pick this' });
+
+    expect(row.classList).toContain('min-h-11');
+    expect([...toggle.classList]).toEqual(
+      expect.arrayContaining(['min-h-11', 'rounded', ...focusOutlineClasses])
+    );
+    expect([...reorder.classList]).toEqual(
+      expect.arrayContaining(['h-11', 'w-11', ...focusOutlineClasses])
+    );
+    expect([...pick.classList]).toEqual(
+      expect.arrayContaining(['min-h-11', ...focusOutlineClasses])
+    );
+  });
+
   it('allows a long unbroken title to wrap in a top-20 row', async () => {
     const title = 'LongTitleWithoutSpaces'.repeat(12);
     ctx.current = makeCtx({ backlog: [story('COM-A', 'Todo', title)] });
@@ -1934,7 +1972,7 @@ describe('BacklogPage pickup queue', () => {
     ).toBeTruthy();
   });
 
-  it('renders the top 20 list inside a bounded bordered scroll container without nested scrollers', async () => {
+  it('renders the top 20 list in a focusable, bounded, bordered region without nested scrollers', async () => {
     const stories = Array.from({ length: 22 }, (_, index) =>
       story(`COM-${index + 1}`, 'Todo', `Title ${index + 1}`)
     );
@@ -1961,10 +1999,18 @@ describe('BacklogPage pickup queue', () => {
     expect.assert(list);
     const container = list.parentElement?.closest('.overflow-y-auto');
     expect.assert(container);
+    expect(container).toBe(screen.getByRole('region', { name: 'Ranked backlog stories' }));
+    expect(container.getAttribute('tabindex')).toBe('0');
     expect([...container.classList]).toEqual(
-      expect.arrayContaining(['max-h-[60vh]', 'overflow-y-auto', 'border', 'rounded-card'])
+      expect.arrayContaining([
+        'max-h-[60vh]',
+        'overflow-y-auto',
+        'border',
+        'rounded-card',
+        ...focusOutlineClasses,
+      ])
     );
-    expect([...container.classList].some((name) => name.startsWith('overflow-x'))).toBe(false);
+    expect([...container.classList].some((name) => /(^|:)overflow-x-/.test(name))).toBe(false);
     expect(container.contains(list)).toBe(true);
     expect(container.contains(row)).toBe(true);
 
@@ -1974,7 +2020,7 @@ describe('BacklogPage pickup queue', () => {
     expect(
       [...container.querySelectorAll('[class]')].filter((element) =>
         [...element.classList].some((name) =>
-          /(^|:)(overflow-(?:[xy]-)?(?:auto|scroll)$|max-h-)/.test(name)
+          /(^|:)(overflow-x-|overflow-(?:y-)?(?:auto|scroll)$|max-h-)/.test(name)
         )
       )
     ).toEqual([]);
