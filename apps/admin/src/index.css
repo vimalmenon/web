@@ -4,22 +4,23 @@
    still reads as completeautomate.com rather than a generic grey console:
    cyan primary, slate text, near-white canvas. Values are the same RGB triples the
    public site uses, so a token change can be made in one mental place. */
+/* Palette tokens are tuned for WCAG AA contrast in the light theme. */
 @theme {
   --color-background: rgb(243 247 250);
   --color-foreground: rgb(15 23 42);
   --color-surface: rgb(255 255 255);
   --color-surface-muted: rgb(226 232 240);
-  --color-border: rgb(226 232 240);
-  --color-muted: rgb(100 116 139);
-  --color-primary: rgb(14 116 144);
+  --color-border: rgb(100 116 139);
+  --color-muted: rgb(71 85 105);
+  --color-primary: rgb(12 99 119);
   --color-primary-light: rgb(34 211 238);
-  --color-primary-dark: rgb(21 94 117);
+  --color-primary-dark: rgb(10 79 99);
   --color-primary-foreground: rgb(240 249 255);
-  --color-accent: rgb(6 182 212);
-  --color-info: rgb(15 118 110);
-  --color-success: rgb(22 163 74);
-  --color-success-dark: rgb(21 128 61);
-  --color-warning: rgb(180 83 9);
+  --color-accent: rgb(11 110 132);
+  --color-info: rgb(13 98 90);
+  --color-success: rgb(22 101 52);
+  --color-success-dark: rgb(20 83 45);
+  --color-warning: rgb(146 64 14);
   --color-danger: rgb(185 28 28);
 
   --radius-card: 0.75rem;

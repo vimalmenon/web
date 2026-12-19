@@ -53,6 +53,14 @@ function renderShell(path: string, child = <div>child</div>) {
 const observabilityToggle = 'Toggle Observability section';
 
 describe('AppShell', () => {
+  it('renders header, navigation and main landmarks without a shell-level heading', () => {
+    renderShell('/');
+    expect(screen.getByRole('banner')).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Sections' })).toBeTruthy();
+    expect(screen.getByRole('main')).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+
   it('uses a fluid max-width on the main content area', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -131,7 +139,7 @@ describe('AppShell', () => {
         sidebar.getByRole('button', { name: observabilityToggle }).getAttribute('aria-expanded')
       ).toBe('false');
       expect(sidebar.queryByRole('link', { name: 'Logs' })).toBeNull();
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI Team');
+      expect(within(screen.getByRole('banner')).getByText('AI Team').textContent).toBe('AI Team');
     }
   );
 
@@ -141,7 +149,7 @@ describe('AppShell', () => {
     expect(link.getAttribute('href')).toBe('/stories/backlog');
     expect(link.getAttribute('aria-current')).toBe('location');
     expect(link.classList.contains('bg-primary/10')).toBe(true);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stories');
+    expect(within(screen.getByRole('banner')).getByText('Stories').textContent).toBe('Stories');
     const breadcrumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(breadcrumb.getByText('Stories').getAttribute('aria-current')).toBe('page');
   });
@@ -179,7 +187,7 @@ describe('AppShell', () => {
       const parent = sidebar.getByRole('link', { name: 'Observability' });
       expect(parent.classList.contains('bg-primary/10')).toBe(true);
       expect(parent.classList.contains('font-semibold')).toBe(true);
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(text);
+      expect(within(screen.getByRole('banner')).getByText(text).textContent).toBe(text);
     }
   );
 

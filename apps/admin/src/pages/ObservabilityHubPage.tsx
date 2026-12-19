@@ -52,7 +52,6 @@ export default function ObservabilityHubPage() {
 
   return (
     <>
-      <h1 className="sr-only">Observability</h1>
       <PageHeader title="Observability" description={OBSERVABILITY_HUB.description} />
 
       <section aria-labelledby="observability-summary" className="mb-6">

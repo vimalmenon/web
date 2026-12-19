@@ -283,7 +283,7 @@ export default function ServiceAdvisorPanel() {
                 {report.anti_patterns.map((antiPattern) => (
                   <div
                     key={`${antiPattern.service}-${antiPattern.issue}`}
-                    className="rounded-card border border-warning/30 bg-warning/5 p-4"
+                    className="rounded-card border border-warning bg-warning/5 p-4"
                   >
                     <Badge tone="warning">{antiPattern.service}</Badge>
                     <p className="mt-2 text-sm">{antiPattern.issue}</p>

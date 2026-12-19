@@ -124,7 +124,7 @@ export default function TraceabilityPage() {
             {analysis.priorityConflicts.length > 0 && (
               <div
                 role="status"
-                className="mb-3 flex flex-wrap items-center gap-2 rounded border border-danger/30 bg-danger/5 p-3"
+                className="mb-3 flex flex-wrap items-center gap-2 rounded border border-danger bg-danger/5 p-3"
               >
                 <AlertTriangle aria-hidden className="h-4 w-4 shrink-0 text-danger" />
                 <Badge tone="danger" size="md">
@@ -146,7 +146,7 @@ export default function TraceabilityPage() {
                   <Card
                     key={chain.identifiers.join('-')}
                     className={`min-w-0 ${
-                      chain.conflicts.length > 0 ? 'border-danger/50 bg-danger/5' : ''
+                      chain.conflicts.length > 0 ? 'border-danger bg-danger/5' : ''
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,7 +174,7 @@ export default function TraceabilityPage() {
                             key={identifier}
                             className={`flex min-w-0 flex-wrap items-center gap-1.5 ${
                               conflictIdentifiers.has(identifier)
-                                ? 'rounded border border-danger/50 p-1'
+                                ? 'rounded border border-danger p-1'
                                 : ''
                             }`}
                           >
@@ -278,7 +278,7 @@ export default function TraceabilityPage() {
               ))}
 
               {traceability.orphans.length > 0 && (
-                <Card className="border-warning/40 bg-warning/5 lg:col-span-2">
+                <Card className="border-warning bg-warning/5 lg:col-span-2">
                   <div className="flex items-start gap-2">
                     <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                     <div className="min-w-0">
@@ -361,7 +361,7 @@ function StoryRow({
   const hasConflict = conflictIdentifiers.has(story.identifier);
 
   return (
-    <Card as="article" className={`p-3 ${hasConflict ? 'border-danger/40 bg-danger/5' : ''}`}>
+    <Card as="article" className={`p-3 ${hasConflict ? 'border-danger bg-danger/5' : ''}`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold text-muted">{story.identifier}</p>
@@ -418,7 +418,7 @@ function StoryRow({
                 key={`${story.identifier}-${dependency.identifier}`}
                 className={`block min-w-0 max-w-full break-words whitespace-normal rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                   dependency.cross_epic
-                    ? 'border-warning/40 bg-warning/5 text-warning'
+                    ? 'border-warning bg-warning/5 text-warning'
                     : 'border-border text-muted'
                 }`}
               >

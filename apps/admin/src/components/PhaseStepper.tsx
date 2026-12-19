@@ -44,7 +44,7 @@ export default function PhaseStepper({
               active
                 ? 'bg-primary text-primary-foreground'
                 : done
-                  ? 'border border-primary/40 text-primary'
+                  ? 'border border-primary text-primary'
                   : 'border border-border text-muted'
             }`}
           >

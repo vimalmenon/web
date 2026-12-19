@@ -93,7 +93,7 @@ export function LeadDetailPage() {
     return (
       <div className="w-full">
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
-        <h2 className="mb-3 text-xl font-bold tracking-tight">Loading lead…</h2>
+        <h1 className="mb-3 text-xl font-bold tracking-tight">Loading lead…</h1>
         <Skeleton rows={5} />
       </div>
     );
@@ -105,14 +105,14 @@ export function LeadDetailPage() {
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         {detailError ? (
           <>
-            <h2 className="mb-3 text-xl font-bold tracking-tight">Could not load lead</h2>
+            <h1 className="mb-3 text-xl font-bold tracking-tight">Could not load lead</h1>
             <ErrorNote onRetry={() => leadId && void fetchLeadDetail(leadId)}>
               Could not load lead: {detailError}
             </ErrorNote>
           </>
         ) : (
           <>
-            <h2 className="mb-3 text-xl font-bold tracking-tight">Lead not found</h2>
+            <h1 className="mb-3 text-xl font-bold tracking-tight">Lead not found</h1>
             <EmptyNote>Lead not found. It may have been removed from the pipeline.</EmptyNote>
             <Button className="mt-3" onClick={() => navigate('/leads')}>
               Back to Pipeline
@@ -142,9 +142,9 @@ export function LeadDetailPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="break-words text-xl font-bold tracking-tight">
+              <h1 className="break-words text-xl font-bold tracking-tight">
                 {lead.company || lead.title}
-              </h2>
+              </h1>
               <Badge>{lead.source}</Badge>
             </div>
             <p className="mt-1 text-xs text-muted">

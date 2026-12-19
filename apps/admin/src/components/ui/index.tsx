@@ -23,11 +23,11 @@ export { Textarea } from './Textarea';
 
 const toneClasses = {
   neutral: 'border-border text-muted',
-  primary: 'border-primary/40 bg-primary/5 text-primary',
-  info: 'border-accent/40 bg-accent/5 text-info',
-  success: 'border-success/40 bg-success/5 text-success-dark',
-  warning: 'border-warning/40 bg-warning/5 text-warning',
-  danger: 'border-danger/40 bg-danger/5 text-danger',
+  primary: 'border-primary bg-primary/5 text-primary',
+  info: 'border-info bg-accent/5 text-info',
+  success: 'border-success bg-success/5 text-success-dark',
+  warning: 'border-warning bg-warning/5 text-warning',
+  danger: 'border-danger bg-danger/5 text-danger',
 } as const;
 
 export type Tone = keyof typeof toneClasses;
@@ -207,7 +207,7 @@ export function ErrorNote({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-card border border-danger bg-danger/5 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
     >
       <p>{children}</p>
       {onRetry && (
@@ -259,7 +259,7 @@ export function Skeleton({
   ariaLabel?: string;
 }) {
   const placeholders = Array.from({ length: rows }, (_, i) => (
-    <div key={i} className="h-10 animate-pulse rounded bg-surface-muted/70" />
+    <div key={i} className="h-10 animate-pulse rounded bg-muted/70" />
   ));
 
   if (decorative === true) {
@@ -386,26 +386,4 @@ export function Select({
   );
 }
 
-// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of the
-// shared ui/* primitives (audit 2026-12-18). Contrast failures (normal text needs
-// >= 4.5:1; large text and UI boundaries need >= 3:1):
-// - PageHeader description and neutral Badge text: `text-muted` #64748b on
-//   `bg-background` #f3f7fa = 4.42:1 (< 4.5:1) when rendered outside a white
-//   surface (4.76:1 on `bg-surface`, so only the page-background context fails).
-// - UI boundaries: `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 and
-//   on `bg-background` #f3f7fa = 1.14:1 (< 3:1) for Card, outline Button, Input,
-//   Select and the dashed EmptyNote border.
-// - Badge tone borders on `bg-surface`: primary/40 1.81:1, info/accent/40
-//   1.45:1, success/40 1.59:1, warning/40 1.79:1, danger/40 2.08:1 (all < 3:1).
-// - ErrorNote `border-danger/30` #eabbbb on `bg-surface` = 1.70:1 (< 3:1); its
-//   text `text-danger` #b91c1c on `bg-danger/5` #fcf4f4 = 5.97:1 passes.
-// - Skeleton `bg-surface-muted/70` (~#e9edf3) on `bg-surface` = 1.17:1 and on
-//   `bg-background` = 1.09:1 (< 3:1) for the loading placeholder.
-// Passing: Button primary `text-primary-foreground` on `bg-primary` 5.03:1,
-// outline/ghost text-foreground 17.85:1, Input placeholder:text-muted on
-// surface 4.76:1, ClearableInput clear icon text-muted on surface 4.76:1,
-// Select text-foreground 17.85:1, Badge tone text on tint >= 4.68:1.
-// Colour-only signalling: none found in this file — Badge always renders its
-// children text next to the tone colour, ErrorNote has role="alert" + text,
-// and Skeleton has sr-only text + aria-busy/aria-live; no status dots or
-// icon-only colour indicators.
+// WCAG AA contrast verified (COM-4035): palette tokens and solid tone borders meet AA (normal text >= 4.5:1; UI boundaries >= 3:1).

@@ -89,7 +89,7 @@ export default function DataTable<T>({
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={[
-                  'border-b border-border/60 last:border-0',
+                  'border-b border-border last:border-0',
                   onRowClick ? 'cursor-pointer hover:bg-primary/5' : 'hover:bg-surface-muted/40',
                 ].join(' ')}
               >

@@ -52,7 +52,7 @@ export default function ReleaseNotesPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold tracking-tight">Release Notes</h2>
+      <h1 className="text-2xl font-bold tracking-tight">Release Notes</h1>
       <p className="mt-1 max-w-3xl text-sm text-muted">
         Recent changes across the Complete Automate platform and admin dashboard, aggregated from
         merged pull requests.

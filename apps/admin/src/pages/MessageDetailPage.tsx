@@ -32,7 +32,7 @@ export function MessageDetailPage() {
           <ArrowLeft aria-hidden className="h-4 w-4" />
           Messages
         </Button>
-        <h2 className="mb-3 text-xl font-bold tracking-tight">Loading message…</h2>
+        <h1 className="mb-3 text-xl font-bold tracking-tight">Loading message…</h1>
         <Skeleton rows={4} />
       </div>
     );
@@ -52,14 +52,14 @@ export function MessageDetailPage() {
         </Button>
         {msgError ? (
           <>
-            <h2 className="mb-3 text-xl font-bold tracking-tight">Could not load message</h2>
+            <h1 className="mb-3 text-xl font-bold tracking-tight">Could not load message</h1>
             <ErrorNote onRetry={() => void fetchMessages()}>
               Could not load message: {msgError}
             </ErrorNote>
           </>
         ) : (
           <>
-            <h2 className="mb-3 text-xl font-bold tracking-tight">Message not found</h2>
+            <h1 className="mb-3 text-xl font-bold tracking-tight">Message not found</h1>
             <EmptyNote>Message not found. It may have been deleted from the inbox.</EmptyNote>
             <Button className="mt-3" onClick={() => navigate('/messages')}>
               Back to Inbox
@@ -91,7 +91,7 @@ export function MessageDetailPage() {
       <Card as="article">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="break-words text-xl font-bold tracking-tight">{message.subject}</h2>
+            <h1 className="break-words text-xl font-bold tracking-tight">{message.subject}</h1>
             <p className="mt-0.5 break-words text-sm text-muted">
               {message.name} &lt;{message.email}&gt;
             </p>
@@ -128,7 +128,7 @@ export function MessageDetailPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="border border-danger/40 text-danger hover:bg-danger/5"
+            className="border border-danger text-danger hover:bg-danger/5"
             onClick={() => {
               if (globalThis.confirm('Delete this message?')) {
                 deleteMessage(message.id);

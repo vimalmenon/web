@@ -934,7 +934,7 @@ export default function BacklogPage() {
         {!inReview && qaFeedback?.verdict === 'fail' && (
           <section
             aria-label="Quality Analyst findings"
-            className="rounded-card border border-warning/40 bg-surface-muted/20 p-3 sm:p-4"
+            className="rounded-card border border-warning bg-surface-muted/20 p-3 sm:p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
@@ -1367,12 +1367,14 @@ export default function BacklogPage() {
                 value={intakeTitle}
                 onChange={setIntakeTitle}
                 placeholder="Story title"
+                aria-label="Story title"
                 className="px-3 py-2"
               />
               <textarea
                 value={intakeDescription}
                 onChange={(event) => setIntakeDescription(event.target.value)}
                 placeholder="Description (optional)"
+                aria-label="Description (optional)"
                 rows={3}
                 className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               />
@@ -1400,7 +1402,7 @@ export default function BacklogPage() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="rounded border border-warning/40 bg-surface-muted p-3"
+                  className="rounded border border-warning bg-surface-muted p-3"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-medium text-foreground">
@@ -1538,7 +1540,7 @@ export default function BacklogPage() {
         {backlogFilter === 'active' && !suggestNextFocusMapped && (
           <div
             role="alert"
-            className="mb-3 flex flex-col gap-2 rounded-card border border-warning/40 bg-surface p-3"
+            className="mb-3 flex flex-col gap-2 rounded-card border border-warning bg-surface p-3"
           >
             <Badge tone="warning" size="md" className="self-start">
               Focus not mapped

@@ -49,7 +49,7 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
           return (
             <Fragment key={`${crumb.text}-${index}`}>
               {index > 0 && (
-                <li aria-hidden className="text-muted/50">
+                <li aria-hidden className="text-muted">
                   /
                 </li>
               )}

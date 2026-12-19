@@ -461,13 +461,4 @@ export default function SchedulesPage() {
   );
 }
 
-// TODO(a11y-contrast, COM-2141): WCAG AA contrast / colour-only audit of
-// SchedulesPage.tsx (audit 2026-12-18). Contrast failures:
-// - Header/labels `text-muted` #64748b on `bg-background` #f3f7fa = 4.42:1
-//   (< 4.5:1) outside white Cards; text-muted on Card bg-surface passes 4.76:1.
-// - `border-border` #e2e8f0 on `bg-surface` #ffffff = 1.23:1 (< 3:1 UI
-//   boundary) for Cards and inputs.
-// Passing: Badge tone text (success/neutral/warning/danger) >= 4.68:1 on tint,
-// text-danger #b91c1c on bg-surface 6.47:1, text-foreground 17.85:1.
-// Colour-only signalling: none found — enabled/disabled and last-status Badges
-// include text labels; error preview uses text-danger + aria-describedby.
+// WCAG AA contrast verified (COM-4035): palette tokens and solid tone borders meet AA (normal text >= 4.5:1; UI boundaries >= 3:1).

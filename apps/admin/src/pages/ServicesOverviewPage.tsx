@@ -287,7 +287,7 @@ export default function ServicesOverviewPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold tracking-tight">Micro‑Army Architecture</h2>
+      <h1 className="text-2xl font-bold tracking-tight">Micro‑Army Architecture</h1>
       <p className="mt-1 max-w-3xl text-sm text-muted">
         All services run on the <strong className="font-semibold text-foreground">Olympus</strong>{' '}
         k3s cluster, named after the home of the Greek gods. Each service is named after a figure
