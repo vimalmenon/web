@@ -7,7 +7,7 @@ import { RelatedLinks } from './RelatedLinks';
 afterEach(cleanup);
 
 describe('RelatedLinks', () => {
-  it('renders the Related label and links', () => {
+  it('renders the Related label and links with 44px targets and visible focus outlines', () => {
     render(
       <MemoryRouter>
         <RelatedLinks
@@ -28,6 +28,16 @@ describe('RelatedLinks', () => {
     const metricsLink = screen.getByRole('link', { name: 'Metrics' });
     expect(metricsLink).toBeTruthy();
     expect(metricsLink.getAttribute('href')).toBe('/metrics');
+
+    expect([...alertsLink.classList]).toEqual(
+      expect.arrayContaining([
+        'min-h-11',
+        'focus-visible:outline-2',
+        'focus-visible:outline-offset-2',
+        'focus-visible:outline-primary',
+      ])
+    );
+    expect(alertsLink.classList.contains('sm:min-h-0')).toBe(false);
   });
 
   it('honors a custom aria-label', () => {

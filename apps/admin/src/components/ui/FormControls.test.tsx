@@ -4,6 +4,13 @@ import { ClearableInput, Input, Select, Textarea } from './index';
 
 afterEach(cleanup);
 
+const focusOutline = [
+  'focus-visible:outline-2',
+  'focus-visible:outline-offset-2',
+  'focus-visible:outline-primary',
+];
+const fieldFocusOutline = [...focusOutline, 'focus-visible:outline-solid'];
+
 describe('Input', () => {
   it('forwards native input props and events', () => {
     const onChange = vi.fn();
@@ -12,17 +19,22 @@ describe('Input', () => {
     const input = screen.getByLabelText('Priority') as HTMLInputElement;
     expect(input.type).toBe('number');
     expect(input.value).toBe('5');
+    expect([...input.classList]).toEqual(expect.arrayContaining(fieldFocusOutline));
     fireEvent.change(input, { target: { value: '6' } });
     expect(onChange).toHaveBeenCalled();
   });
 });
 
 describe('ClearableInput', () => {
-  it('renders the value and clear button', () => {
+  it('renders the value and a labeled 44px clear button with a visible focus outline', () => {
     render(<ClearableInput value="hello" onChange={vi.fn()} aria-label="Search topic" />);
 
     expect((screen.getByLabelText('Search topic') as HTMLInputElement).value).toBe('hello');
-    expect(screen.getByRole('button', { name: 'Clear Search topic' })).toBeTruthy();
+    const clear = screen.getByRole('button', { name: 'Clear Search topic' });
+    expect(clear.getAttribute('aria-label')).toBe('Clear Search topic');
+    expect([...clear.classList]).toEqual(
+      expect.arrayContaining(['min-h-11', 'min-w-11', ...focusOutline])
+    );
   });
 
   it('clears the value when the clear button is clicked', () => {
@@ -36,7 +48,7 @@ describe('ClearableInput', () => {
 });
 
 describe('Select', () => {
-  it('renders the provided options', () => {
+  it('renders the provided options in a 44px control with a visible focus outline', () => {
     render(
       <Select
         value="all"
@@ -46,25 +58,37 @@ describe('Select', () => {
       />
     );
 
-    expect(screen.getByLabelText('Tone')).toBeTruthy();
+    const select = screen.getByRole('combobox', { name: 'Tone' });
+    expect([...select.classList]).toEqual(
+      expect.arrayContaining(['min-h-11', ...fieldFocusOutline])
+    );
     expect(screen.getAllByRole('option').length).toBe(2);
   });
+});
 
-  describe('Textarea', () => {
-    it('forwards the id and uses referenced text as the accessible name', () => {
-      render(
-        <>
-          <span id="suggestion-label">Suggestion</span>
-          <Textarea
-            id="suggestion"
-            value=""
-            onChange={vi.fn()}
-            aria-labelledby="suggestion-label"
-          />
-        </>
-      );
+describe('Textarea', () => {
+  it('forwards the id and uses referenced text as the accessible name', () => {
+    render(
+      <>
+        <span id="suggestion-label">Suggestion</span>
+        <Textarea id="suggestion" value="" onChange={vi.fn()} aria-labelledby="suggestion-label" />
+      </>
+    );
 
-      expect(screen.getByRole('textbox', { name: 'Suggestion' }).id).toBe('suggestion');
-    });
+    expect(screen.getByRole('textbox', { name: 'Suggestion' }).id).toBe('suggestion');
+  });
+
+  it('renders a labeled 44px clear button and outlines both controls on keyboard focus', () => {
+    render(<Textarea value="hello" onChange={vi.fn()} aria-label="Suggestion" />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Suggestion' });
+    const clear = screen.getByRole('button', { name: 'Clear input' });
+    expect([...textarea.classList]).toEqual(
+      expect.arrayContaining(['min-h-20', ...fieldFocusOutline])
+    );
+    expect(clear.getAttribute('aria-label')).toBe('Clear input');
+    expect([...clear.classList]).toEqual(
+      expect.arrayContaining(['min-h-11', 'min-w-11', ...focusOutline])
+    );
   });
 });

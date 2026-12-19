@@ -94,7 +94,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Add item' })).toBeTruthy();
   });
 
-  it('centers icon-only buttons and forwards the aria-label to the native button', () => {
+  it('gives icon-only buttons a centered 44px target and a visible focus outline', () => {
     render(
       <Button iconOnly aria-label="Add item">
         <span aria-hidden="true">+</span>
@@ -102,8 +102,16 @@ describe('Button', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Add item' });
-    expect(button.classList.contains('justify-center')).toBe(true);
-    expect(button.classList.contains('min-h-11')).toBe(true);
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining([
+        'justify-center',
+        'min-h-11',
+        'min-w-11',
+        'focus-visible:outline-2',
+        'focus-visible:outline-offset-2',
+        'focus-visible:outline-primary',
+      ])
+    );
     expect(button.getAttribute('aria-label')).toBe('Add item');
   });
 

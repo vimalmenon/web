@@ -60,9 +60,12 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
                     {crumb.text}
                   </span>
                 ) : crumb.to ? (
-                  <Link to={crumb.to} className={className}>
+                  <Link
+                    to={crumb.to}
+                    className="inline-flex min-h-11 items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
                     {Icon && <Icon aria-hidden className="mr-1 inline h-4 w-4" />}
-                    {crumb.text}
+                    <span className={className}>{crumb.text}</span>
                   </Link>
                 ) : (
                   <span className={className}>{crumb.text}</span>
