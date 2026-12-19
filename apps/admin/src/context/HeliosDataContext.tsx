@@ -16,6 +16,7 @@ type HeliosDataContextValue = {
   leadError: ReturnType<typeof useLeads>['error'];
   leadDetail: ReturnType<typeof useLeads>['leadDetail'];
   detailLoading: ReturnType<typeof useLeads>['detailLoading'];
+  detailError?: ReturnType<typeof useLeads>['detailError'];
   fetchLeads: ReturnType<typeof useLeads>['fetchLeads'];
   fetchLeadDetail: ReturnType<typeof useLeads>['fetchLeadDetail'];
   updateState: ReturnType<typeof useLeads>['updateState'];
@@ -41,6 +42,7 @@ export function HeliosDataProvider({ children }: Readonly<{ children: ReactNode 
     error: leadError,
     leadDetail,
     detailLoading,
+    detailError,
     fetchLeads,
     fetchLeadDetail,
     updateState,
@@ -62,6 +64,7 @@ export function HeliosDataProvider({ children }: Readonly<{ children: ReactNode 
       leadError,
       leadDetail,
       detailLoading,
+      detailError,
       fetchLeads,
       fetchLeadDetail,
       updateState,
@@ -81,6 +84,7 @@ export function HeliosDataProvider({ children }: Readonly<{ children: ReactNode 
       leadError,
       leadDetail,
       detailLoading,
+      detailError,
       fetchLeads,
       fetchLeadDetail,
       updateState,

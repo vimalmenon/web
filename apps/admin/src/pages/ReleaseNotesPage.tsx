@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { EmptyNote, ErrorNote, Skeleton } from '../components/ui';
 import { getReleaseNotes } from '../lib/helios';
 import type { ReleaseNote } from '../lib/helios';
 
@@ -27,21 +28,19 @@ export default function ReleaseNotesPage() {
   const [releases, setReleases] = useState<ReleaseNote[] | null>(null);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const data = await getReleaseNotes();
-        if (!cancelled) setReleases(data);
-      } catch {
-        if (!cancelled) setError(true);
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    setError(false);
+    setReleases(null);
+    try {
+      setReleases(await getReleaseNotes());
+    } catch {
+      setError(true);
+    }
   }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const groups: [string, ReleaseNote[]][] = [];
   for (const r of releases ?? []) {
@@ -59,11 +58,17 @@ export default function ReleaseNotesPage() {
         merged pull requests.
       </p>
 
-      {error && <p className="mt-4 text-sm text-danger">Could not load release notes.</p>}
-      {!error && releases === null && <p className="mt-4 text-sm text-muted">Loading…</p>}
-      {releases !== null && releases.length === 0 && (
-        <p className="mt-4 text-sm text-muted">No release notes yet.</p>
-      )}
+      <div className="mt-4">
+        {error ? (
+          <ErrorNote onRetry={() => void load()}>Could not load release notes.</ErrorNote>
+        ) : releases === null ? (
+          <Skeleton rows={4} label="Loading release notes" />
+        ) : releases.length === 0 ? (
+          <EmptyNote>
+            No release notes yet. Merged pull requests will appear here once they ship.
+          </EmptyNote>
+        ) : null}
+      </div>
 
       {groups.map(([day, items]) => (
         <section key={day} className="mt-6">

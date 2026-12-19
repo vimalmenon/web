@@ -88,10 +88,18 @@ describe('AlertsPage', () => {
     await screen.findByText('No firing alerts. 🎉');
   });
 
-  it('renders the error state', async () => {
-    vi.mocked(getAlerts).mockRejectedValue(new Error('failed'));
+  it('renders the loading skeleton while fetching', () => {
+    vi.mocked(getAlerts).mockReturnValue(new Promise(() => {}));
+    renderPage();
+    expect(screen.getByLabelText('Loading alerts')).toBeTruthy();
+  });
+
+  it('renders the error state with a retry action that reloads', async () => {
+    vi.mocked(getAlerts).mockRejectedValueOnce(new Error('failed')).mockResolvedValueOnce(ALERTS);
     renderPage();
 
     await screen.findByText('Could not load alerts.');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText('HighCPU');
   });
 });

@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   EmptyNote,
+  ErrorNote,
   RelatedLinks,
   Skeleton,
   type Tone,
@@ -76,7 +77,8 @@ function BackLink({ onClick, children }: { onClick: () => void; children: React.
 export function LeadDetailPage() {
   const navigate = useNavigate();
   const { leadId } = useParams();
-  const { leads, leadDetail, detailLoading, fetchLeadDetail, updateState } = useHeliosData();
+  const { leads, leadDetail, detailLoading, detailError, fetchLeadDetail, updateState } =
+    useHeliosData();
 
   useEffect(() => {
     if (leadId) fetchLeadDetail(leadId);
@@ -101,11 +103,22 @@ export function LeadDetailPage() {
     return (
       <div className="w-full">
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
-        <h2 className="mb-3 text-xl font-bold tracking-tight">Lead not found</h2>
-        <EmptyNote>Lead not found.</EmptyNote>
-        <Button className="mt-3" onClick={() => navigate('/leads')}>
-          Back to Pipeline
-        </Button>
+        {detailError ? (
+          <>
+            <h2 className="mb-3 text-xl font-bold tracking-tight">Could not load lead</h2>
+            <ErrorNote onRetry={() => leadId && void fetchLeadDetail(leadId)}>
+              Could not load lead: {detailError}
+            </ErrorNote>
+          </>
+        ) : (
+          <>
+            <h2 className="mb-3 text-xl font-bold tracking-tight">Lead not found</h2>
+            <EmptyNote>Lead not found. It may have been removed from the pipeline.</EmptyNote>
+            <Button className="mt-3" onClick={() => navigate('/leads')}>
+              Back to Pipeline
+            </Button>
+          </>
+        )}
       </div>
     );
   }

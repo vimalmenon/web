@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { EmptyNote, ErrorNote, Skeleton } from './index';
 
 export interface Column<T> {
   key: string;
@@ -15,6 +16,7 @@ interface DataTableProps<T> {
   loading?: boolean;
   error?: string | null;
   emptyLabel?: string;
+  onRetry?: () => void;
   onRowClick?: (row: T) => void;
   initialPageSize?: number;
   pageSizeOptions?: number[];
@@ -37,6 +39,7 @@ export default function DataTable<T>({
   loading = false,
   error = null,
   emptyLabel = 'Nothing here yet.',
+  onRetry,
   onRowClick,
   initialPageSize = 20,
   pageSizeOptions = [10, 20, 50],
@@ -52,33 +55,15 @@ export default function DataTable<T>({
   );
 
   if (error) {
-    return (
-      <p
-        role="alert"
-        className="rounded-card border border-danger/30 bg-danger/5 p-4 text-sm text-danger"
-      >
-        {error}
-      </p>
-    );
+    return <ErrorNote onRetry={onRetry}>{error}</ErrorNote>;
   }
 
   if (loading && rows.length === 0) {
-    return (
-      <div className="space-y-2" aria-busy="true" aria-live="polite">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-9 animate-pulse rounded bg-surface-muted/70" />
-        ))}
-        <span className="sr-only">Loading</span>
-      </div>
-    );
+    return <Skeleton rows={5} label="Loading" />;
   }
 
   if (rows.length === 0) {
-    return (
-      <p className="rounded-card border border-dashed border-border bg-surface p-8 text-center text-sm text-muted">
-        {emptyLabel}
-      </p>
-    );
+    return <EmptyNote>{emptyLabel}</EmptyNote>;
   }
 
   return (

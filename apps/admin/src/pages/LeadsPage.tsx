@@ -169,6 +169,7 @@ export function LeadsPage() {
           rowKey={(row) => row.id}
           loading={leadLoading}
           error={leadError}
+          onRetry={() => void fetchLeads()}
           emptyLabel="No leads in the pipeline yet."
           onRowClick={(row) => navigate(`/leads/${row.id}`)}
           initialPageSize={20}
