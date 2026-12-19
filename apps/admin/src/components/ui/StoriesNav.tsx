@@ -1,4 +1,4 @@
-import { ClipboardList, Layers3, ListChecks, ShieldCheck, Wand2 } from 'lucide-react';
+import { ClipboardList, History, Layers3, ListChecks, ShieldCheck, Wand2 } from 'lucide-react';
 import { TabLinks } from './Tabs';
 
 const tabs = [
@@ -7,6 +7,7 @@ const tabs = [
   { label: 'QA Review', to: '/stories/qa-review', icon: ShieldCheck },
   { label: 'Epics', to: '/stories/epics', icon: Layers3 },
   { label: 'Readiness', to: '/stories/readiness', icon: ListChecks },
+  { label: 'Retro', to: '/stories/retro', icon: History },
 ];
 
 export function StoriesNav() {
