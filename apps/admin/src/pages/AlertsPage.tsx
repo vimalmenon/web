@@ -3,7 +3,7 @@ import { BellRing } from 'lucide-react';
 import { ackAlert, getAlerts, muteAlert, snoozeAlert } from '../lib/helios';
 import type { Alert } from '../lib/helios';
 import AlertRoutingSettings from '../components/AlertRoutingSettings';
-import { RelatedLinks } from '../components/ui';
+import { EmptyNote, ErrorNote, RelatedLinks, Skeleton } from '../components/ui';
 
 function severityClass(severity: Alert['severity']): string {
   switch (severity) {
@@ -31,6 +31,7 @@ export default function AlertsPage() {
 
   const load = async () => {
     setError(false);
+    setAlerts(null);
     try {
       setAlerts(await getAlerts());
     } catch {
@@ -74,16 +75,18 @@ export default function AlertsPage() {
         </button>
       </div>
 
-      {error && <p className="mt-4 text-sm text-danger">Could not load alerts.</p>}
-
-      {alerts !== null && (
-        <>
-          <p className="mt-4 text-xs text-muted">
-            {alerts.length} firing alert{alerts.length === 1 ? '' : 's'}
-          </p>
-          {alerts.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">No firing alerts. 🎉</p>
-          ) : (
+      <div className="mt-4">
+        {error ? (
+          <ErrorNote onRetry={() => void load()}>Could not load alerts.</ErrorNote>
+        ) : alerts === null ? (
+          <Skeleton rows={4} label="Loading alerts" />
+        ) : alerts.length === 0 ? (
+          <EmptyNote>No firing alerts. 🎉</EmptyNote>
+        ) : (
+          <>
+            <p className="text-xs text-muted">
+              {alerts.length} firing alert{alerts.length === 1 ? '' : 's'}
+            </p>
             <ul className="mt-2 space-y-2">
               {alerts.map((alert) => (
                 <li key={alert.id} className="rounded-card border border-border bg-surface p-4">
@@ -134,9 +137,9 @@ export default function AlertsPage() {
                 </li>
               ))}
             </ul>
-          )}
-        </>
-      )}
+          </>
+        )}
+      </div>
 
       <div className="mt-8">
         <h3 className="text-lg font-semibold">Routing &amp; escalation</h3>

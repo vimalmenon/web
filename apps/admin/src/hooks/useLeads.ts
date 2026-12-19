@@ -9,6 +9,7 @@ export function useLeads() {
   const [error, setError] = useState<string | null>(null);
   const [leadDetail, setLeadDetail] = useState<Lead | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
@@ -32,6 +33,7 @@ export function useLeads() {
 
   const fetchLeadDetail = useCallback(async (id: string) => {
     setDetailLoading(true);
+    setDetailError(null);
     try {
       const resp = await fetch(`${API_BASE}/leads/${id}`, {
         headers: await apiHeaders(),
@@ -42,6 +44,7 @@ export function useLeads() {
     } catch (e) {
       console.error('Failed to load lead detail', e);
       setLeadDetail(null);
+      setDetailError(e instanceof Error ? e.message : 'Failed to load lead detail');
     }
     setDetailLoading(false);
   }, []);
@@ -69,6 +72,7 @@ export function useLeads() {
     error,
     leadDetail,
     detailLoading,
+    detailError,
     fetchLeads,
     fetchLeadDetail,
     updateState,

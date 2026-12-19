@@ -3,12 +3,21 @@ import { ArrowLeft, CheckCircle, Mail, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatDate, formatTime } from '../lib/helios';
 import type { Message } from '../lib/types';
-import { Badge, Button, Card, EmptyNote, RelatedLinks, Skeleton } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  RelatedLinks,
+  Skeleton,
+} from '../components/ui';
 
 export function MessageDetailPage() {
   const navigate = useNavigate();
   const { messageId } = useParams();
-  const { messages, msgLoading, markRead, deleteMessage } = useHeliosData();
+  const { messages, msgLoading, msgError, fetchMessages, markRead, deleteMessage } =
+    useHeliosData();
   const message = (messages ?? []).find((m: Message) => m.id === messageId) ?? null;
 
   if (msgLoading && !message) {
@@ -41,11 +50,22 @@ export function MessageDetailPage() {
           <ArrowLeft aria-hidden className="h-4 w-4" />
           Messages
         </Button>
-        <h2 className="mb-3 text-xl font-bold tracking-tight">Message not found</h2>
-        <EmptyNote>Message not found.</EmptyNote>
-        <Button className="mt-3" onClick={() => navigate('/messages')}>
-          Back to Inbox
-        </Button>
+        {msgError ? (
+          <>
+            <h2 className="mb-3 text-xl font-bold tracking-tight">Could not load message</h2>
+            <ErrorNote onRetry={() => void fetchMessages()}>
+              Could not load message: {msgError}
+            </ErrorNote>
+          </>
+        ) : (
+          <>
+            <h2 className="mb-3 text-xl font-bold tracking-tight">Message not found</h2>
+            <EmptyNote>Message not found. It may have been deleted from the inbox.</EmptyNote>
+            <Button className="mt-3" onClick={() => navigate('/messages')}>
+              Back to Inbox
+            </Button>
+          </>
+        )}
       </div>
     );
   }

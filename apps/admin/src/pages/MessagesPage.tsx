@@ -130,6 +130,7 @@ export function MessagesPage() {
         rowKey={(row) => row.id}
         loading={msgLoading}
         error={msgError}
+        onRetry={() => void fetchMessages()}
         emptyLabel="No messages yet."
         onRowClick={(row) => navigate(`/messages/${row.id}`)}
         initialPageSize={20}
