@@ -2742,3 +2742,41 @@ describe('BacklogPage states and top-20 rows (COM-1734)', () => {
     expect(screen.queryByText('#21')).toBeNull();
   });
 });
+
+describe('BacklogPage status deep link', () => {
+  it('initialises the status filter from ?status= and falls back to active for unknown values', async () => {
+    const context = makeCtx({ backlog: [todoStory('COM-1')] });
+    ctx.current = context;
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/stories/backlog?status=inreview']}>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(context.setBacklogFilter).toHaveBeenCalledWith('inreview'));
+    unmount();
+
+    const fallback = makeCtx({ backlog: [todoStory('COM-1')] });
+    ctx.current = fallback;
+    render(
+      <MemoryRouter initialEntries={['/stories/backlog?status=not-a-filter']}>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(fallback.setBacklogFilter).toHaveBeenCalledWith('active'));
+  });
+
+  it('selects the Active status chip when navigating to ?status=active', async () => {
+    const context = makeCtx({ backlogFilter: 'active', backlog: [todoStory('COM-1')] });
+    ctx.current = context;
+    render(
+      <MemoryRouter initialEntries={['/stories/backlog?status=active']}>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(context.setBacklogFilter).toHaveBeenCalledWith('active'));
+    const statusGroup = screen.getByRole('tablist', { name: 'Backlog status' });
+    expect(within(statusGroup).getByRole('tab', { name: 'Active' })).toBeTruthy();
+  });
+});
