@@ -1,7 +1,23 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { BacklogItem } from '../lib/helios';
 import GroomingPage from './GroomingPage';
+
+const state = {
+  backlog: [] as BacklogItem[],
+  loadingBacklog: false,
+  backlogLoadError: false,
+  error: false,
+  refreshBacklog: vi.fn(),
+};
+
+vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
+
+vi.mock('../lib/helios', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/helios')>();
+  return { ...actual, getGroomingStatus: vi.fn().mockResolvedValue(null) };
+});
 
 afterEach(cleanup);
 
