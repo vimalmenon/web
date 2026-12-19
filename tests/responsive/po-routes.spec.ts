@@ -76,56 +76,25 @@ for (const route of ROUTES) {
   });
 }
 
-test("active work rows expand without overflow", async ({ page }) => {
-  await page.context().route("**/po/in-progress", (route) =>
-    route.fulfill({
-      json: {
-        items: [
-          {
-            identifier: "COM-101",
-            title: "Active story",
-            state: "In Progress",
-          },
-        ],
-      },
-    }),
-  );
-  await page.context().route("**/po/story/COM-101/specs", (route) =>
-    route.fulfill({
-      json: {
-        identifier: "COM-101",
-        acceptance_criteria: "Acceptance criteria",
-        test_notes: "",
-        copilot_prompt: "",
-        blocked_by: [],
-        test_evidence: [],
-      },
-    }),
-  );
-  await page
-    .context()
-    .route("**/api/v1/story-features", (route) =>
-      route.fulfill({ json: { mapping: {} } }),
-    );
-
+test("dashboard no longer renders the retired Active Work section", async ({
+  page,
+}) => {
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 812 });
     await page.goto("/");
-    const story = page.getByRole("button", { name: /COM-101.*Active story/ });
-    await expect(story).toHaveAttribute("aria-expanded", "false");
-    await story.click();
-    await expect(story).toHaveAttribute("aria-expanded", "true");
     await expect(
-      page.getByText(
-        "Provide deterministic local data for stakeholder walkthroughs.",
-      ),
-    ).toBeVisible();
+      page.getByRole("heading", { name: "Active Work" }),
+    ).toHaveCount(0);
     await expect(
-      page.getByText("Acceptance criteria", { exact: true }).last(),
-    ).toBeVisible();
-    await expectNoHorizontalScroll(page, `expanded active work at ${width}px`);
-    await page.getByRole("link", { name: "View backlog", exact: true }).click();
-    await expect(page).toHaveURL(/\/stories\/backlog$/);
+      page.getByRole("button", { name: "Refresh Active Work" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "View backlog", exact: true }),
+    ).toHaveCount(0);
+    await expectNoHorizontalScroll(
+      page,
+      `dashboard without active work at ${width}px`,
+    );
   }
 });
 

@@ -1,8 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
-import type { SelfHealth } from '../lib/helios';
+import { getLatestDigest, type SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
 
@@ -11,35 +11,18 @@ vi.mock('../hooks/useSelfHealth', () => ({
     health: healthMock.current,
     loading: false,
     error: null,
-    lastUpdated: Date.now(),
-    refresh: vi.fn(),
   }),
-}));
-
-vi.mock('../context/ProductOwnerDataContext', () => ({
-  useProductOwnerData: () => ({
-    backlog: [],
-    error: false,
-    loadingBacklog: false,
-    refreshBacklog: vi.fn().mockResolvedValue(undefined),
-  }),
-}));
-
-vi.mock('../lib/storyFeatures', () => ({
-  useStoryFeatures: () => ({ featureFor: () => 'Product Owner' }),
 }));
 
 vi.mock('../lib/helios', () => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
   freshness: vi.fn().mockReturnValue({ label: 'just now', stale: false }),
-  generateDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
-  getInProgress: vi.fn().mockResolvedValue({ items: [], computed_at: null, stale: false }),
-  getLatestDigest: vi.fn().mockResolvedValue({ digest: '', created_at: null }),
+  generateDigest: vi.fn().mockResolvedValue({ digest: 'New morning summary', topics: [] }),
+  getLatestDigest: vi.fn(),
   getLeadStageCounts: vi.fn().mockResolvedValue({
     counts: { discovery: 2, contacted: 1, qualified: 1, won: 0, not_interested: 0 },
     total: 4,
   }),
-  getStorySpecs: vi.fn().mockResolvedValue(null),
 }));
 
 const HEALTHY: SelfHealth = {
@@ -89,24 +72,16 @@ const DEP_DOWN_BUT_SERVICE_HEALTHY: SelfHealth = {
   ],
 };
 
-beforeAll(() => {
-  Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: vi.fn().mockImplementation((media: string) => ({
-      matches: false,
-      media,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  });
-});
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <DashboardPage />
+    </MemoryRouter>
+  );
 
 beforeEach(() => {
   healthMock.current = HEALTHY;
+  vi.mocked(getLatestDigest).mockReset().mockResolvedValue(null);
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue({
@@ -122,15 +97,7 @@ afterEach(() => {
 });
 
 describe('DashboardPage self-monitoring', () => {
-  const renderPage = () =>
-    render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>
-    );
-
   it('shows service healthy and dependencies ok', async () => {
-    healthMock.current = HEALTHY;
     renderPage();
 
     await screen.findByText(/Service healthy/);
@@ -138,7 +105,6 @@ describe('DashboardPage self-monitoring', () => {
   });
 
   it('deep-links each KPI to metrics', async () => {
-    healthMock.current = HEALTHY;
     renderPage();
 
     await screen.findByText(/Service healthy/);
@@ -178,5 +144,86 @@ describe('DashboardPage self-monitoring', () => {
     renderPage();
 
     await screen.findByText(/Service critical/);
+  });
+
+  it('shows a service warning while healthy dependencies still report latency', async () => {
+    healthMock.current = {
+      ...HEALTHY,
+      uptime_seconds: 90_000,
+      metrics: HEALTHY.metrics.map((metric) => ({ ...metric, status: 'warning' })),
+      dependencies: [
+        { name: 'clio', status: 'up', latency_ms: 0.5, error: null },
+        { name: 'pythia', status: 'up', latency_ms: 1500, error: null },
+        { name: 'athena', status: 'up', latency_ms: null, error: null },
+      ],
+    };
+    renderPage();
+
+    await screen.findByText(/Service warning/);
+    expect(screen.getByText('Dependencies OK')).toBeTruthy();
+    expect(screen.getByText('1d 1h')).toBeTruthy();
+    expect(screen.getByText('clio · <1ms')).toBeTruthy();
+    expect(screen.getByText('pythia · 1.5s')).toBeTruthy();
+    expect(screen.getByText('athena · —')).toBeTruthy();
+  });
+});
+
+describe('DashboardPage', () => {
+  it('omits Active Work while retaining the lead pipeline and cluster nodes', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      Response.json({
+        nodes: [
+          {
+            name: 'homelab-01',
+            cpu: '4 cores',
+            cpu_used_m: 1000,
+            cpu_percent: 25,
+            memory: '8 GiB',
+            memory_used: '6 GiB',
+            memory_percent: 75,
+            storage: '50 GiB',
+            ready: true,
+          },
+        ],
+      })
+    );
+    renderPage();
+
+    expect(await screen.findByText('4 leads')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'homelab-01' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Active Work/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Refresh Active Work' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'View backlog' })).toBeNull();
+  });
+
+  it('generates and displays a new daily digest', async () => {
+    vi.mocked(getLatestDigest).mockResolvedValueOnce(null).mockResolvedValueOnce({
+      digest: 'New morning summary',
+      created_at: '2026-12-19T00:00:00Z',
+    });
+    renderPage();
+
+    await screen.findByText(/No digest yet/);
+    fireEvent.click(screen.getByRole('button', { name: 'Generate now' }));
+    expect(await screen.findByText('New morning summary')).toBeTruthy();
+  });
+
+  it('searches service bookmarks within the selected category', async () => {
+    renderPage();
+
+    await screen.findByText('4 leads');
+    expect(screen.getByRole('heading', { name: 'Service bookmarks' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Admin Dashboard/ }).getAttribute('href')).toBe(
+      'https://admin.completeautomate.com'
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Infra' }));
+    expect(screen.queryByRole('link', { name: /Admin Dashboard/ })).toBeNull();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search service bookmarks' }), {
+      target: { value: 'dns' },
+    });
+    expect(screen.getByRole('link', { name: /Pi-hole/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /ArgoCD/ })).toBeNull();
   });
 });
