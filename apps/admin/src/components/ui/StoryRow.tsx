@@ -35,6 +35,8 @@ export function StoryRow({
   createdBy,
   startedAt,
   completedAt,
+  groomingStartedAt,
+  groomingCompletedAt,
   left,
   right,
   agent,
@@ -52,6 +54,8 @@ export function StoryRow({
   createdBy?: string | null;
   startedAt?: string | null;
   completedAt?: string | null;
+  groomingStartedAt?: string | null;
+  groomingCompletedAt?: string | null;
   left?: React.ReactNode;
   right?: React.ReactNode;
   agent?: AgentType | null;
@@ -130,7 +134,7 @@ export function StoryRow({
         </div>
       )}
       {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
-      {(createdAt || startedAt || completedAt) && (
+      {(createdAt || startedAt || completedAt || groomingStartedAt || groomingCompletedAt) && (
         <div className="mt-1 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-right">
           {createdAt && (
             <span className="text-[11px] text-muted">
@@ -153,6 +157,22 @@ export function StoryRow({
               Completed{' '}
               <strong className="font-semibold text-foreground">
                 {new Date(completedAt).toLocaleString()}
+              </strong>
+            </span>
+          )}
+          {groomingStartedAt && (
+            <span className="text-[11px] text-muted">
+              Grooming started{' '}
+              <strong className="font-semibold text-foreground">
+                {new Date(groomingStartedAt).toLocaleString()}
+              </strong>
+            </span>
+          )}
+          {groomingCompletedAt && (
+            <span className="text-[11px] text-muted">
+              Grooming completed{' '}
+              <strong className="font-semibold text-foreground">
+                {new Date(groomingCompletedAt).toLocaleString()}
               </strong>
             </span>
           )}
