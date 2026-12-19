@@ -7,6 +7,8 @@ import {
   createStoryIntake,
   getBacklog,
   getBurndown,
+  getGroomingStatus,
+  getGroomingStatusList,
   getLeadStageCounts,
   getStoryStructureCompliance,
   qaReview,
@@ -320,5 +322,30 @@ describe('getLeadStageCounts', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 503 })));
 
     await expect(getLeadStageCounts()).rejects.toThrow('Stage counts request failed: 503');
+  });
+});
+
+describe('getGroomingStatus', () => {
+  it('unwraps the FastAPI ListResponse items wrapper', async () => {
+    const items = [
+      { promoted: 4, flagged: 2, split: 1 },
+      { promoted: 1, flagged: 0, split: 0 },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(() =>
+          Promise.resolve(new Response(JSON.stringify({ items }), { status: 200 }))
+        )
+    );
+
+    await expect(getGroomingStatusList()).resolves.toEqual(items);
+    await expect(getGroomingStatus()).resolves.toEqual(items[0]);
+  });
+
+  it('throws on an unsuccessful response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 404 })));
+    await expect(getGroomingStatus()).rejects.toThrow('Grooming status failed: 404');
   });
 });

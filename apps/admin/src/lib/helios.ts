@@ -328,6 +328,66 @@ export async function getMainStories(): Promise<MainStoryGroup[]> {
   return data.main_stories ?? [];
 }
 
+export interface GroomingStatusSummary {
+  promoted: number;
+  flagged: number;
+  split: number;
+  computed_at?: string | null;
+  [key: string]: unknown;
+}
+
+export interface GroomingStatusListResponse {
+  items: GroomingStatusSummary[];
+}
+
+function normalizeGroomingStatus(raw: unknown): GroomingStatusSummary | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const record = raw as Record<string, unknown>;
+  const splitRaw = record.split;
+  const split =
+    typeof splitRaw === 'number'
+      ? splitRaw
+      : splitRaw && typeof splitRaw === 'object'
+        ? Number(
+            (splitRaw as Record<string, unknown>).split ??
+              (splitRaw as Record<string, unknown>).count ??
+              (splitRaw as Record<string, unknown>).split_count ??
+              0
+          )
+        : 0;
+  return {
+    ...record,
+    promoted: Number(record.promoted ?? 0) || 0,
+    flagged: Number(record.flagged ?? 0) || 0,
+    split: Number.isFinite(split) ? split : 0,
+  };
+}
+
+/** Fetch all grooming pass summaries, unwrapping FastAPI's *ListResponse items. */
+export async function getGroomingStatusList(): Promise<GroomingStatusSummary[]> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/grooming/status`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Grooming status failed: ${resp.status}`);
+  const payload: unknown = await resp.json();
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    const record = payload as Record<string, unknown>;
+    if (!Array.isArray(record.items) && !Array.isArray(payload)) {
+      const single = normalizeGroomingStatus(payload);
+      return single ? [single] : [];
+    }
+  }
+  return unwrapListResponse<unknown>(payload)
+    .map(normalizeGroomingStatus)
+    .filter((item): item is GroomingStatusSummary => item !== null);
+}
+
+/** Fetch the latest grooming pass summary, unwrapping the FastAPI ListResponse wrapper. */
+export async function getGroomingStatus(): Promise<GroomingStatusSummary | null> {
+  const items = await getGroomingStatusList();
+  return items[0] ?? null;
+}
+
 export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/capture-status`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Capture status failed: ${resp.status}`);
