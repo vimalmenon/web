@@ -187,6 +187,7 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/stories/epics',
       '/stories/readiness',
       '/stories/retro',
+      '/stories/grooming',
       '/stories/:identifier',
     ])
   );
