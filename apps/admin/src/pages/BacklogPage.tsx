@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   checkDuplicateStories,
   createStoryIntake,
@@ -53,7 +53,11 @@ import { toSpecDraft } from '../components/ui/StorySpecs';
 import { DONE_STATES, INTAKE_STATES, STATE_TONE } from '../lib/po';
 import { resolveAcceptanceCriteria } from '../lib/qa';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
-import { matchesBacklogFilter, useProductOwnerData } from '../context/ProductOwnerDataContext';
+import {
+  matchesBacklogFilter,
+  useProductOwnerData,
+  type BacklogFilter,
+} from '../context/ProductOwnerDataContext';
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -334,6 +338,8 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
 export default function BacklogPage() {
   const navigate = useNavigate();
   const { key: locationKey, search: locationSearch } = useLocation();
+  const [searchParams] = useSearchParams();
+  const statusParam = searchParams.get('status');
   const targetId = new URLSearchParams(locationSearch).get('story');
   const revealedLocation = useRef<string | undefined>(undefined);
   const {
@@ -357,6 +363,11 @@ export default function BacklogPage() {
     refreshBacklog: refreshBacklogItems,
     loadDependencies,
   } = useProductOwnerData();
+  useEffect(() => {
+    const matched = STATUS_FILTERS.find((option) => option.value === statusParam);
+    setBacklogFilter((matched?.value ?? 'active') as BacklogFilter);
+    setPage(0);
+  }, [statusParam, setBacklogFilter, setPage]);
   const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
   const [mainStoriesError, setMainStoriesError] = useState(false);
   const mainStoriesRequestId = useRef(0);
