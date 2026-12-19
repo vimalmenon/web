@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getGroomingStatus } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
 import { StoriesGroomingPage } from './StoriesGroomingPage';
 
@@ -26,6 +27,8 @@ beforeEach(() => {
   state.backlogLoadError = false;
   state.error = false;
   state.refreshBacklog.mockReset();
+  vi.mocked(getGroomingStatus).mockReset();
+  vi.mocked(getGroomingStatus).mockResolvedValue(null);
 });
 
 function story(
@@ -162,4 +165,73 @@ it('shows the backlog error ahead of loading and retries on request', () => {
   expect(screen.getByText('0 stories in Grooming')).toBeTruthy();
   fireEvent.click(alert.getByRole('button', { name: 'Retry' }));
   expect(state.refreshBacklog).toHaveBeenCalledOnce();
+});
+
+describe('StoriesGroomingPage grooming pass summary', () => {
+  it('renders promoted, flagged, and split counts from the status endpoint', async () => {
+    vi.mocked(getGroomingStatus).mockResolvedValue({ promoted: 4, flagged: 2, split: 1 });
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    renderPage();
+
+    const region = await screen.findByRole('region', {
+      name: 'Latest grooming pass summary',
+    });
+    expect(within(region).getByText('Latest grooming pass')).toBeTruthy();
+    expect(within(region).getByText('Promoted')).toBeTruthy();
+    expect(within(region).getByText('Flagged')).toBeTruthy();
+    expect(within(region).getByText('Split')).toBeTruthy();
+    expect(within(region).getByText('4')).toBeTruthy();
+    expect(within(region).getByText('2')).toBeTruthy();
+    expect(within(region).getByText('1')).toBeTruthy();
+    expect(screen.getByText('1 story in Grooming')).toBeTruthy();
+    expect(screen.getByText('Story COM-G1')).toBeTruthy();
+    expect(screen.queryByText(/Grooming pass summary unavailable/)).toBeNull();
+  });
+
+  it('shows a loading skeleton while the status summary loads', () => {
+    vi.mocked(getGroomingStatus).mockReturnValue(new Promise(() => {}));
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    renderPage();
+
+    expect(screen.getByLabelText('Loading latest grooming pass summary')).toBeTruthy();
+    expect(screen.getByText('1 story in Grooming')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
+  });
+
+  it('degrades gracefully when the status endpoint fails', async () => {
+    vi.mocked(getGroomingStatus).mockRejectedValue(new Error('status 502'));
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    renderPage();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Grooming pass summary unavailable (status endpoint error).')
+      ).toBeTruthy()
+    );
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByText(/Follow-up:/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
+    expect(screen.getByText('Story COM-G1')).toBeTruthy();
+    expect(screen.getByText('1 story in Grooming')).toBeTruthy();
+  });
+
+  it('degrades gracefully when no pass summary is reported yet', async () => {
+    vi.mocked(getGroomingStatus).mockResolvedValue(null);
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    renderPage();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Grooming pass summary unavailable (no pass reported yet).')
+      ).toBeTruthy()
+    );
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByText(/Follow-up:/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
+    expect(screen.getByText('Story COM-G1')).toBeTruthy();
+  });
 });
