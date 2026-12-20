@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import LifecycleChecklist from '../components/LifecycleChecklist';
 import {
   Badge,
   Button,
@@ -127,6 +128,12 @@ export default function StoryDetailPage() {
               setRefreshedStory({ identifier: story.identifier, state })
             }
           />
+          <div
+            data-testid="lifecycle-checklist-panel"
+            className="w-full min-w-0 max-w-full text-sm leading-relaxed text-muted"
+          >
+            <LifecycleChecklist story={{ ...story }} />
+          </div>
         </div>
       ) : checking ? (
         <Card>
