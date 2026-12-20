@@ -20,12 +20,31 @@ const rowClass =
 
 const fixLabels = new Map([
   ['acceptance_criteria', 'Add acceptance criteria'],
-  ['parent_main_story', 'Assign parent main-story'],
-  ['valid_v2_state', 'Set valid state'],
+  ['parent', 'Assign parent main-story'],
+  ['state', 'Set valid state'],
   ['created_by', 'Set created by'],
-  ['pickup_timestamp', 'Set pickup timestamp'],
-  ['finish_timestamp', 'Set finish timestamp'],
+  ['started_at', 'Set pickup timestamp'],
+  ['completed_at', 'Set finish timestamp'],
 ]);
+
+export function focusLifecycleFixTarget(fixTarget: string, identifier?: string): boolean {
+  const textarea =
+    fixTarget === 'acceptance_criteria' && identifier
+      ? document.getElementById(`acceptance-criteria-${identifier}`)
+      : null;
+  const escaped = fixTarget.replace(/["\\]/g, '\\$&');
+  const target =
+    textarea ??
+    document.querySelector<HTMLElement>(`[data-lifecycle-target="${escaped}"]`) ??
+    document.querySelector<HTMLElement>('[data-lifecycle-target="story-details"]');
+  if (!target) return false;
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+  if (typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  return true;
+}
 
 function GateBadge({ passed }: { passed: boolean }) {
   return (
@@ -72,6 +91,10 @@ export function LifecycleChecklist({
 
   const passing = lifecycleGates.filter((gate) => gate.passed).length;
   const allPass = passing === lifecycleGates.length;
+  const identifier =
+    typeof story?.identifier === 'string' && story.identifier.trim()
+      ? story.identifier.trim()
+      : undefined;
 
   return (
     <Card className={cardClass} aria-labelledby="lifecycle-checklist-heading">
@@ -89,7 +112,7 @@ export function LifecycleChecklist({
       {allPass && <p className="text-sm text-success-dark">All gates passing</p>}
       <ul className="space-y-3">
         {lifecycleGates.map((gate) => {
-          const fixLabel = fixLabels.get(gate.key) ?? `Fix ${gate.fixTarget}`;
+          const fixLabel = fixLabels.get(gate.fixTarget) ?? `Fix ${gate.fixTarget}`;
           return (
             <li
               key={gate.key}
@@ -105,8 +128,11 @@ export function LifecycleChecklist({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="min-h-11 w-full min-w-0 break-words wrap-anywhere sm:w-auto"
-                    onClick={() => onFix?.(gate.fixTarget)}
+                    className="min-h-11 w-full min-w-0 break-words wrap-anywhere sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    onClick={() => {
+                      onFix?.(gate.fixTarget);
+                      focusLifecycleFixTarget(gate.fixTarget, identifier);
+                    }}
                     aria-label={fixLabel}
                   >
                     {fixLabel}

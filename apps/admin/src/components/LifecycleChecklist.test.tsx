@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STORY_STATE, type LifecycleStory } from '../lib/storyStates';
-import LifecycleChecklist from './LifecycleChecklist';
+import LifecycleChecklist, { focusLifecycleFixTarget } from './LifecycleChecklist';
 
 const completeStory = {
   state: STORY_STATE.DONE,
@@ -12,7 +12,19 @@ const completeStory = {
   completed_at: '2026-12-21T10:00:00Z',
 } satisfies LifecycleStory;
 
-afterEach(cleanup);
+const fixCases = [
+  ['Acceptance criteria present', 'acceptance_criteria', 'Add acceptance criteria'],
+  ['Parent main-story assigned', 'parent', 'Assign parent main-story'],
+  ['Valid v2 state', 'state', 'Set valid state'],
+  ['Created-by populated', 'created_by', 'Set created by'],
+  ['Pickup timestamp when In Review', 'started_at', 'Set pickup timestamp'],
+  ['Finish timestamp when Done', 'completed_at', 'Set finish timestamp'],
+] as const;
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('LifecycleChecklist', () => {
   it('shows the overall success and six passing rows with status glyphs', () => {
@@ -37,14 +49,7 @@ describe('LifecycleChecklist', () => {
     expect(within(card).queryByRole('button')).toBeNull();
   });
 
-  it.each([
-    ['Acceptance criteria present', 'acceptance_criteria', 'Add acceptance criteria'],
-    ['Parent main-story assigned', 'parent', 'Assign parent main-story'],
-    ['Valid v2 state', 'state', 'Set valid state'],
-    ['Created-by populated', 'created_by', 'Set created by'],
-    ['Pickup timestamp when In Review', 'started_at', 'Set pickup timestamp'],
-    ['Finish timestamp when Done', 'completed_at', 'Set finish timestamp'],
-  ])('shows and routes the fix for %s', (label, fixTarget, fixLabel) => {
+  it.each(fixCases)('shows and routes the fix for %s', (label, fixTarget, fixLabel) => {
     const onFix = vi.fn();
     const state = fixTarget === 'started_at' ? STORY_STATE.IN_REVIEW : STORY_STATE.DONE;
     const story = { ...completeStory, state, [fixTarget]: null };
@@ -57,10 +62,110 @@ describe('LifecycleChecklist', () => {
     expect(screen.getByText('5 of 6 gates passing')).toBeTruthy();
     expect(screen.getAllByText('Fail')).toHaveLength(2);
     expect(screen.queryByText('All gates passing')).toBeNull();
-    const button = within(row).getByRole('button', { name: fixLabel });
+    const button = within(row).getByRole<HTMLButtonElement>('button', { name: fixLabel });
     expect(button.textContent).toBe(fixLabel);
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.type).toBe('button');
+    expect(button.closest('a')).toBeNull();
+    expect(button.hasAttribute('href')).toBe(false);
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining([
+        'min-h-11',
+        'w-full',
+        'sm:w-auto',
+        'focus-visible:outline',
+        'focus-visible:outline-2',
+        'focus-visible:outline-offset-2',
+        'focus-visible:outline-primary',
+      ])
+    );
+    expect(button.disabled).toBe(false);
+    expect(button.tabIndex).toBe(0);
+    button.focus();
+    expect(document.activeElement).toBe(button);
     fireEvent.click(button);
     expect(onFix).toHaveBeenCalledExactlyOnceWith(fixTarget);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('focuses the acceptance criteria textarea by field id without navigating', () => {
+    const onFix = vi.fn();
+    const { container } = render(
+      <>
+        <textarea id="acceptance-criteria-COM-7000" />
+        <div data-lifecycle-target="acceptance_criteria" tabIndex={-1} />
+        <LifecycleChecklist
+          story={{ ...completeStory, identifier: 'COM-7000', acceptance_criteria: null }}
+          onFix={onFix}
+        />
+      </>
+    );
+    const textarea = screen.getByRole('textbox');
+    const focus = vi.spyOn(textarea, 'focus');
+    textarea.scrollIntoView = vi.fn();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add acceptance criteria' }));
+
+    expect(document.activeElement).toBe(textarea);
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(textarea.scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: 'center',
+      behavior: 'smooth',
+    });
+    expect(onFix).toHaveBeenCalledExactlyOnceWith('acceptance_criteria');
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it.each(fixCases)('focuses and scrolls the marker for %s', (_, fixTarget, fixLabel) => {
+    const { container } = render(
+      <>
+        <div data-lifecycle-target={fixTarget} />
+        <LifecycleChecklist
+          story={{ ...completeStory, identifier: 'COM-7000' }}
+          gates={[{ key: 'g', label: 'Gate', passed: false, fixTarget }]}
+        />
+      </>
+    );
+    const target = container.querySelector<HTMLElement>('[data-lifecycle-target]')!;
+    const focus = vi.spyOn(target, 'focus');
+    target.scrollIntoView = vi.fn();
+
+    fireEvent.click(screen.getByRole('button', { name: fixLabel }));
+
+    expect(document.activeElement).toBe(target);
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(target.scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: 'center',
+      behavior: 'smooth',
+    });
+    expect(focusLifecycleFixTarget(fixTarget)).toBe(true);
+  });
+
+  it('falls back to the story-details marker when no specific target exists', () => {
+    render(
+      <>
+        <div data-lifecycle-target="story-details" tabIndex={-1}>
+          Story details
+        </div>
+        <LifecycleChecklist
+          gates={[{ key: 'g', label: 'Gate', passed: false, fixTarget: 'unmatched' }]}
+        />
+      </>
+    );
+    const details = screen.getByText('Story details');
+    details.scrollIntoView = vi.fn();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fix unmatched' }));
+
+    expect(document.activeElement).toBe(details);
+    expect(details.scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: 'center',
+      behavior: 'smooth',
+    });
+  });
+
+  it('returns false when no target markers exist', () => {
+    expect(focusLifecycleFixTarget('missing')).toBe(false);
   });
 
   it.each([
