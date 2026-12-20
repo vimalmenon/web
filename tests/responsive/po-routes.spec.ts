@@ -385,3 +385,76 @@ test("grooming route has no horizontal overflow at 375px", async ({ page }) => {
     `/stories/grooming overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
   ).toBeLessThanOrEqual(clientWidth);
 });
+
+test("COM-7056 lifecycle fix buttons fit the mobile story detail page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(() => {
+    const fetchApi = window.fetch.bind(window);
+    const story = {
+      identifier: "COM-7056",
+      title: "Lifecycle detail responsive check",
+      state: "In Review",
+      priority: 3,
+      parent: null,
+      created_by: "elara",
+      labels: ["profile:admin"],
+      description: "No acceptance criteria section here.",
+    };
+
+    window.fetch = async (input, init) => {
+      const { pathname } = new URL(
+        input instanceof Request ? input.url : input,
+        location.href,
+      );
+      if (pathname === "/po/backlog") {
+        return Response.json({ items: [story] });
+      }
+      if (pathname === "/po/story/COM-7056/specs") {
+        return Response.json({
+          identifier: story.identifier,
+          acceptance_criteria: "",
+          test_notes: "",
+          copilot_prompt: "",
+          blocked_by: [],
+          test_evidence: [],
+          started_at: null,
+          completed_at: null,
+        });
+      }
+      return fetchApi(input, init);
+    };
+  });
+
+  await page.goto("/stories/COM-7056");
+
+  const lifecycle = page.getByRole("region", { name: "Lifecycle v2" });
+  await expect(lifecycle).toBeVisible();
+  await expect(
+    lifecycle.getByText("3 of 6 gates passing", { exact: true }),
+  ).toBeVisible();
+
+  const fixButtons = await lifecycle.getByRole("button").all();
+  expect(
+    fixButtons.length,
+    "Expected at least one lifecycle fix button",
+  ).toBeGreaterThanOrEqual(1);
+  for (const button of fixButtons) {
+    const target = await button.boundingBox();
+    expect(target?.width).toBeGreaterThanOrEqual(44);
+    expect(target?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await expect(
+    page.getByRole("heading", { name: "Story specs" }),
+  ).toBeVisible();
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(
+    scrollWidth,
+    `/stories/COM-7056 overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
+  ).toBeLessThanOrEqual(clientWidth);
+});
