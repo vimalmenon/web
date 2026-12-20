@@ -25,7 +25,11 @@ describe('Skeleton', () => {
     expect(status.getAttribute('aria-label')).toBe(label);
     expect(status.getAttribute('aria-busy')).toBe('true');
     expect(status.getAttribute('aria-live')).toBe('polite');
-    expect(status.querySelectorAll('.animate-pulse')).toHaveLength(4);
+    const placeholders = status.querySelectorAll('.animate-pulse');
+    expect(placeholders).toHaveLength(4);
+    placeholders.forEach((placeholder) => {
+      expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+    });
     expect(within(status).getByText(label, { selector: 'span.sr-only' })).toBeTruthy();
     expect(status.getAttribute('aria-hidden')).toBeNull();
   });
