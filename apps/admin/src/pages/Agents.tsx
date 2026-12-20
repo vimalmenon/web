@@ -2,7 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
-import { Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton, Tabs } from '../components/ui';
+import {
+  Avatar,
+  Badge,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  PageHeader,
+  Skeleton,
+  Tabs,
+} from '../components/ui';
 import { AGENTS, buildTree, type Agent } from '../lib/agents';
 import { unwrapListResponse } from '../lib/api';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
@@ -101,15 +110,13 @@ export default function Agents({
                   >
                     <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">
                       <div className="flex min-w-0 items-center gap-2">
-                        <span aria-hidden="true" className="shrink-0">
-                          <Badge
-                            tone="primary"
-                            size="md"
-                            className="h-11 w-11 justify-center font-semibold"
-                          >
-                            {agent.initials}
-                          </Badge>
-                        </span>
+                        <Avatar
+                          src={agent.avatar}
+                          alt={`${agent.name} avatar`}
+                          initials={agent.initials}
+                          size="md"
+                          decorative
+                        />
                         <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
                           {agent.name}
                         </h3>

@@ -54,14 +54,24 @@ describe('Agents', () => {
     }
   });
 
-  it('renders an avatar for every directory agent', () => {
+  it('renders portraits and fallback initials in the directory', () => {
     render(
       <MemoryRouter>
         <Agents />
       </MemoryRouter>
     );
 
-    for (const initials of ['PO', 'CA', 'QA', 'OR', 'UX', 'MK']) {
+    expect(screen.getByRole('img', { name: 'Ask Sophia avatar' }).getAttribute('src')).toBe(
+      '/avatars/sophia.jpg'
+    );
+    expect(screen.getByRole('img', { name: 'Product Owner avatar' }).getAttribute('src')).toBe(
+      '/avatars/product-owner.jpg'
+    );
+    expect(screen.getByRole('img', { name: 'Oracle avatar' }).getAttribute('src')).toBe(
+      '/avatars/oracle.jpg'
+    );
+
+    for (const initials of ['CA', 'QA', 'UX', 'MK', 'BW', 'YT']) {
       expect(screen.getAllByText(initials).length).toBeGreaterThan(0);
     }
   });
@@ -370,12 +380,15 @@ describe('Agents', () => {
     );
     expect(screen.queryByText('PO')).toBeNull();
     expect(screen.queryByText('OR')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Ask Sophia avatar' }).getAttribute('src')).toBe(
+      '/avatars/sophia.jpg'
+    );
 
-    for (const initials of ['AS', 'QA', 'CA', 'UX', 'BW', 'YT', 'MK']) {
+    for (const initials of ['QA', 'CA', 'UX', 'BW', 'YT', 'MK']) {
       expect(screen.getByText(initials)).toBeTruthy();
     }
     expect(screen.getAllByText('Q&A').length).toBeGreaterThan(0);
-    expect(screen.getByText('AS').closest('span[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.queryByText('AS')).toBeNull();
   });
 
   it('renders the directory grid mobile-first with no fixed widths or horizontal scroll', () => {
