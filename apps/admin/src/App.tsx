@@ -31,9 +31,9 @@ import TraceabilityPage from './pages/TraceabilityPage';
 import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
 import RetroPage from './pages/RetroPage';
+import Epics from './pages/Epics';
 import StoriesGroomingPage from './pages/StoriesGroomingPage';
 import StoryDetailPage from './pages/StoryDetailPage';
-import StoryEpicsPage from './pages/StoryEpicsPage';
 import StoryQaReviewQueuePage from './pages/StoryQaReviewQueuePage';
 import CoverageGapsPage from './pages/CoverageGapsPage';
 import ProductOwnerFocusPage from './pages/ProductOwnerFocusPage';
@@ -108,7 +108,7 @@ function AuthenticatedApp() {
         <Route path="/stories/backlog" element={<BacklogPage />} />
         <Route path="/stories/create" element={<CreateStoryPage />} />
         <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
-        <Route path="/stories/epics" element={<StoryEpicsPage />} />
+        <Route path="/stories/epics" element={<Epics />} />
         <Route path="/stories/readiness" element={<ReadinessPage />} />
         <Route path="/stories/retro" element={<RetroPage />} />
         <Route path="/stories/grooming" element={<StoriesGroomingPage />} />

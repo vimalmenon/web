@@ -218,6 +218,18 @@
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
+      "routes": ["/stories/:identifier", "/stories/epics"],
+      "classifications": {
+        "/stories/:identifier": "keep",
+        "/stories/epics": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
       "routes": ["/stories/:identifier", "/stories/grooming"],
       "classifications": {
         "/stories/:identifier": "keep",
@@ -279,7 +291,7 @@
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["helios.getMainStories"],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
@@ -331,6 +343,18 @@
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
+      "routes": ["/stories/create", "/stories/epics"],
+      "classifications": {
+        "/stories/create": "keep",
+        "/stories/epics": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
       "routes": ["/stories/create", "/stories/grooming"],
       "classifications": {
         "/stories/create": "keep",
@@ -364,6 +388,42 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": ["helios.getAllStorySpecs", "helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": ["/stories/epics", "/stories/grooming"],
+      "classifications": {
+        "/stories/epics": "keep",
+        "/stories/grooming": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": ["/stories/epics", "/stories/qa-review"],
+      "classifications": {
+        "/stories/epics": "keep",
+        "/stories/qa-review": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": ["/stories/epics", "/stories/retro"],
+      "classifications": {
+        "/stories/epics": "keep",
+        "/stories/retro": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
