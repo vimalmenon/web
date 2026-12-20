@@ -34,6 +34,7 @@ export function Tabs<T extends string | number>({
   grow = false,
   gridMobile = false,
   scrollable = false,
+  wrap = false,
   'aria-label': ariaLabel,
 }: {
   options: readonly TabOption<T>[];
@@ -43,6 +44,7 @@ export function Tabs<T extends string | number>({
   grow?: boolean;
   gridMobile?: boolean;
   scrollable?: boolean;
+  wrap?: boolean;
   'aria-label': string;
 }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -92,7 +94,7 @@ export function Tabs<T extends string | number>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
+      className={`${wrap ? 'flex w-full flex-wrap gap-1 rounded-card border border-border bg-surface p-1 sm:w-fit' : gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
         grow && !gridMobile ? 'w-full' : ''
       } ${className}`}
     >
@@ -108,6 +110,7 @@ export function Tabs<T extends string | number>({
             }}
             type="button"
             role="tab"
+            aria-current={selected ? 'true' : undefined}
             aria-selected={selected}
             tabIndex={selected ? 0 : -1}
             disabled={option.disabled}

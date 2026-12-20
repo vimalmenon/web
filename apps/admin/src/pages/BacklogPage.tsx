@@ -1638,8 +1638,7 @@ export default function BacklogPage() {
                     setPage(0);
                     if (value === 'active') void loadSuggestNext();
                   }}
-                  scrollable
-                  className="w-full"
+                  wrap
                 />
               </div>
               <div className="min-w-0">
@@ -1654,8 +1653,7 @@ export default function BacklogPage() {
                     setPriorityFilter(value);
                     setPage(0);
                   }}
-                  scrollable
-                  className="w-full"
+                  wrap
                 />
               </div>
               <div className="min-w-0">
@@ -1670,8 +1668,7 @@ export default function BacklogPage() {
                     setProfileFilter(value);
                     setPage(0);
                   }}
-                  scrollable
-                  className="w-full"
+                  wrap
                 />
               </div>
             </div>
