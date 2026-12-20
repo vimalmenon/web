@@ -75,6 +75,32 @@ describe('AppShell', () => {
     expect(main.className).not.toMatch(/max-w-\[\d+px\]/);
   });
 
+  it('renders no fixed pixel width classes and wraps any wide table in overflow-x-auto', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppShell>
+          <div className="overflow-x-auto">
+            <table>
+              <tbody>
+                <tr>
+                  <td>cell</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </AppShell>
+      </MemoryRouter>
+    );
+
+    const fixedPixelWidth = /(^|\s)(?:w|min-w|max-w)-\[\d+px\]/;
+    for (const element of container.querySelectorAll('*')) {
+      expect(element.getAttribute('class') ?? '').not.toMatch(fixedPixelWidth);
+    }
+    for (const table of container.querySelectorAll('table')) {
+      expect(table.closest('.overflow-x-auto')).not.toBeNull();
+    }
+  });
+
   it('renders a single AI Team group', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -224,11 +250,18 @@ describe('AppShell', () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: /Open profile menu for Account/,
-      })
-    );
+    const trigger = await screen.findByRole('button', {
+      name: /Open profile menu for Account/,
+    });
+    fireEvent.click(trigger);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
+
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
+
+    fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(signOutMock).toHaveBeenCalled();
