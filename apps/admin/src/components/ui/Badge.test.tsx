@@ -1,8 +1,20 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Badge } from './index';
+import { Badge as uiBadge } from './index';
 
 afterEach(cleanup);
+
+describe('Badge semantic element and barrel export', () => {
+  it('renders a span carrying its label text and is exported from the ui barrel', () => {
+    render(<Badge>Grooming</Badge>);
+
+    const badge = screen.getByText('Grooming');
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.textContent).toBe('Grooming');
+    expect(Badge).toBe(uiBadge);
+  });
+});
 
 describe('Badge tone text colors', () => {
   it('applies AA-compliant text color classes for each tone', () => {
