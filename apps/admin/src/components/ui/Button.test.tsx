@@ -1,11 +1,16 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Button as DirectButton } from './Button';
 import { Button, type ButtonProps } from './index';
 
 afterEach(cleanup);
 
 describe('Button', () => {
+  it('re-exports the same Button implementation from the UI barrel', () => {
+    expect(DirectButton).toBe(Button);
+  });
+
   it('renders a native button element by default and responds to user clicks', async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);
@@ -94,7 +99,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Add item' })).toBeTruthy();
   });
 
-  it('gives icon-only buttons a centered 44px target and a visible focus outline', () => {
+  it('gives icon-only buttons a centered 44px target with a focus outline and ring', () => {
     render(
       <Button iconOnly aria-label="Add item">
         <span aria-hidden="true">+</span>
@@ -110,9 +115,35 @@ describe('Button', () => {
         'focus-visible:outline-2',
         'focus-visible:outline-offset-2',
         'focus-visible:outline-primary',
+        'focus-visible:ring-2',
+        'focus-visible:ring-offset-2',
       ])
     );
     expect(button.getAttribute('aria-label')).toBe('Add item');
+  });
+
+  it.each([
+    { role: 'button', href: undefined },
+    { role: 'link', href: '/new' },
+  ])('keeps the icon-only $role accessible and focus-visible', ({ role, href }) => {
+    render(
+      <Button href={href} iconOnly aria-label="Add item">
+        <span aria-hidden="true">+</span>
+      </Button>
+    );
+
+    const control = screen.getByRole(role, { name: 'Add item' });
+    expect([...control.classList]).toEqual(
+      expect.arrayContaining([
+        'min-h-11',
+        'min-w-11',
+        'focus-visible:ring-2',
+        'focus-visible:ring-offset-2',
+      ])
+    );
+    expect(control.className).not.toContain('outline-none');
+    expect(control.getAttribute('aria-label')).toBe('Add item');
+    expect(within(control).getByText('+').getAttribute('aria-hidden')).toBe('true');
   });
 
   it('requires aria-label on icon-only Button at the type level', () => {
