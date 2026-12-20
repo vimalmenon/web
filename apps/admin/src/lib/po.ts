@@ -79,3 +79,31 @@ export const AGENT_TONE: Record<AgentType, 'info' | 'primary' | 'neutral'> = {
   macbook: 'primary',
   other: 'neutral',
 };
+
+/** Story profile labels — mirrors shared/profiles.py in micro-army. */
+export const PROFILE_LABEL_PREFIX = 'profile:';
+
+export const PROFILE_OPTIONS: { value: string; label: string }[] = [
+  { value: 'admin', label: 'Admin' },
+  { value: 'completeautomate', label: 'Completeautomate' },
+  { value: 'vimalmenon', label: 'Vimalmenon' },
+];
+
+export const STORY_PROFILES = PROFILE_OPTIONS.map((option) => option.value);
+
+export const DEFAULT_STORY_PROFILE = 'admin';
+
+/** The profile a story belongs to, from its `profile:<name>` label, or null. */
+export function storyProfile(labels: string[] | null | undefined): string | null {
+  const label = (labels ?? []).find((value) => value.startsWith(PROFILE_LABEL_PREFIX));
+  return label ? label.slice(PROFILE_LABEL_PREFIX.length) : null;
+}
+
+/** True when the story belongs to `profile`; 'all' (or unset) matches everything. */
+export function matchesProfileFilter(
+  item: { labels?: string[] | null },
+  profile: string | null | undefined
+): boolean {
+  if (!profile || profile === 'all') return true;
+  return storyProfile(item.labels) === profile;
+}

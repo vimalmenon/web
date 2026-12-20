@@ -338,7 +338,8 @@ describe('CreateStoryPage', () => {
         'Add audit log',
         expect.stringContaining('## 1. Context'),
         2,
-        ''
+        '',
+        'admin'
       )
     );
     expect(await screen.findByText('COM-777')).toBeTruthy();
@@ -421,7 +422,13 @@ describe('CreateStoryPage', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
     await waitFor(() =>
-      expect(createStory).toHaveBeenCalledWith('Add audit log', 'Edited draft', 2, 'Returns 201')
+      expect(createStory).toHaveBeenCalledWith(
+        'Add audit log',
+        'Edited draft',
+        2,
+        'Returns 201',
+        'admin'
+      )
     );
   });
 });

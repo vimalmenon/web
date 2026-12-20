@@ -6,6 +6,7 @@ import {
   SECTION_LABEL_TONE,
   STATE_TONE,
   STORY_LABELS,
+  storyProfile,
   type AgentType,
 } from '../../lib/po';
 import { computeDurations } from '../../lib/formatDuration';
@@ -63,6 +64,7 @@ export function StoryRow({
   const apolloReview = extractApolloReview(description);
   const durations = computeDurations(createdAt, startedAt, completedAt);
   const categoryLabel = category?.trim() || 'Uncategorised';
+  const profile = storyProfile(labels);
 
   return (
     <div className="@container w-full min-w-0">
@@ -81,6 +83,11 @@ export function StoryRow({
           <Badge wrap tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
             {categoryLabel}
           </Badge>
+          {profile && (
+            <Badge wrap tone="info" className="px-1.5 py-0 text-[10px]">
+              Profile: {profile}
+            </Badge>
+          )}
           {state && (
             <Badge wrap tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
               {state}

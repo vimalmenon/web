@@ -21,6 +21,7 @@ import {
   suggestNext,
   suggestStory,
 } from '../lib/helios';
+import { DEFAULT_STORY_PROFILE, PROFILE_OPTIONS } from '../lib/po';
 import type {
   CreatedStory,
   FocusSuggestion,
@@ -42,6 +43,7 @@ import {
   Skeleton,
   StoryRow,
   Textarea,
+  Select,
   Tabs,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
@@ -87,6 +89,7 @@ export default function CreateStoryPage() {
   const [loadingStory, setLoadingStory] = useState(false);
   const [addingStory, setAddingStory] = useState(false);
   const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
+  const [profile, setProfile] = useState(DEFAULT_STORY_PROFILE);
   const [draftDescription, setDraftDescription] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [error, setError] = useState(false);
@@ -223,12 +226,14 @@ export default function CreateStoryPage() {
         suggestedStory.title,
         draftDescription,
         suggestedStory.priority ?? undefined,
-        acceptanceCriteria.trim()
+        acceptanceCriteria.trim(),
+        profile
       );
       setAddedStory({ identifier: created.identifier, title: suggestedStory.title });
       setSuggestedStory(null);
       setDraftDescription('');
       setAcceptanceCriteria('');
+      setProfile(DEFAULT_STORY_PROFILE);
     } catch {
       setError(true);
     } finally {
@@ -775,6 +780,14 @@ export default function CreateStoryPage() {
                 placeholder="What must be true for this story to be complete?"
                 rows={3}
                 className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
+              />
+              <span className="mt-3 block text-xs font-medium text-muted">Profile</span>
+              <Select
+                aria-label="Story profile"
+                value={profile}
+                onChange={setProfile}
+                options={PROFILE_OPTIONS}
+                className="mt-1 w-full"
               />
               <StoryLinterPanel
                 className="mt-4"

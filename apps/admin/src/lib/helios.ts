@@ -1,5 +1,6 @@
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { unwrapListResponse } from './api';
+import { DEFAULT_STORY_PROFILE } from './po';
 import type { ViewState } from './types';
 
 /**
@@ -213,6 +214,7 @@ export interface MainStoryChild {
   title: string;
   state: string | null;
   priority: number | null;
+  labels?: string[];
 }
 
 export interface MainStoryGroup {
@@ -852,12 +854,19 @@ export async function createStory(
   title: string,
   description = '',
   priority?: number,
-  acceptanceCriteria = ''
+  acceptanceCriteria = '',
+  profile = DEFAULT_STORY_PROFILE
 ): Promise<{ identifier: string; url: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ title, description, priority, acceptance_criteria: acceptanceCriteria }),
+    body: JSON.stringify({
+      title,
+      description,
+      priority,
+      acceptance_criteria: acceptanceCriteria,
+      profile,
+    }),
   });
   if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
   return (await resp.json()) as { identifier: string; url: string | null };
@@ -871,17 +880,19 @@ export interface IntakeStoryInput {
   priority: number | null;
   parent: string | null;
   state: string | null;
+  profile?: string;
 }
 
 /** Create a story via the manual intake form (no LLM) — posts to /po/create-story. */
 export async function createStoryIntake({
   acceptanceCriteria = '',
+  profile = DEFAULT_STORY_PROFILE,
   ...input
 }: IntakeStoryInput): Promise<{ identifier: string; url: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ ...input, acceptance_criteria: acceptanceCriteria }),
+    body: JSON.stringify({ ...input, profile, acceptance_criteria: acceptanceCriteria }),
   });
   if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
   return (await resp.json()) as { identifier: string; url: string | null };
@@ -922,11 +933,14 @@ export interface CreatedStory {
 }
 
 /** Give free-form input to the AI product owner; it drafts + creates a new story. */
-export async function createStoryFromInput(input: string): Promise<CreatedStory> {
+export async function createStoryFromInput(
+  input: string,
+  profile = DEFAULT_STORY_PROFILE
+): Promise<CreatedStory> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-from-input`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ input }),
+    body: JSON.stringify({ input, profile }),
   });
   if (!resp.ok) throw new Error(`Create-from-input failed: ${resp.status}`);
   return (await resp.json()) as CreatedStory;

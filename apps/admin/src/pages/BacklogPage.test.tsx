@@ -107,6 +107,14 @@ vi.mock('../lib/po', () => ({
   STORY_LABELS: new Set(),
   SECTION_LABEL_TONE: {},
   priorityLabel: () => '',
+  PROFILE_OPTIONS: [
+    { value: 'admin', label: 'Admin' },
+    { value: 'completeautomate', label: 'Completeautomate' },
+    { value: 'vimalmenon', label: 'Vimalmenon' },
+  ],
+  DEFAULT_STORY_PROFILE: 'admin',
+  matchesProfileFilter: () => true,
+  storyProfile: () => null,
 }));
 
 const todoStory = (identifier: string): BacklogItem => ({
@@ -180,6 +188,8 @@ function makeCtx(
     setBacklogFilter: vi.fn(),
     priorityFilter: overrides.priorityFilter ?? 'all',
     setPriorityFilter: vi.fn(),
+    profileFilter: 'all',
+    setProfileFilter: vi.fn(),
     view: overrides.view ?? 'list',
     setView: vi.fn(),
     page: overrides.page ?? 0,

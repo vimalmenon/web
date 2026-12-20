@@ -36,6 +36,25 @@ describe('StoryRow render and states', () => {
     }
   });
 
+  it('shows the story profile badge from its profile: label', () => {
+    render(
+      <StoryRow
+        identifier="COM-10"
+        title="Profile story"
+        state="Backlog"
+        labels={['Backend', 'profile:completeautomate']}
+      />
+    );
+
+    expect(screen.getByText('Profile: completeautomate')).toBeTruthy();
+  });
+
+  it('omits the profile badge when the story has no profile label', () => {
+    render(<StoryRow identifier="COM-11" title="Untagged story" labels={['Backend']} />);
+
+    expect(screen.queryByText(/^Profile:/)).toBeNull();
+  });
+
   it('shows the loading/in-progress state with an ongoing duration and no completed durations', () => {
     render(
       <StoryRow
