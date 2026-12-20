@@ -679,9 +679,17 @@ export interface Burndown {
 }
 
 /** Read the sprint burn-down (remaining vs ideal per day) from /po/burndown. */
-export async function getBurndown(): Promise<Burndown> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/burndown`, { headers: await apiHeaders() });
-  if (!resp.ok) throw new Error(`Burndown failed: ${resp.status}`);
+export async function getBurndown(window?: { start?: string }): Promise<Burndown> {
+  const query = window?.start ? `?start=${encodeURIComponent(window.start)}` : '';
+  const resp = await fetch(`${SOPHIA_BASE}/po/burndown${query}`, { headers: await apiHeaders() });
+  if (!resp.ok) {
+    const body: unknown = await resp.json().catch(() => null);
+    const detail =
+      body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
+        ? body.detail
+        : null;
+    throw new Error(detail?.trim() ? detail : `Burndown failed: ${resp.status}`);
+  }
   return (await resp.json()) as Burndown;
 }
 

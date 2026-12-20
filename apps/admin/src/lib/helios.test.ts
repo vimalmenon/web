@@ -226,6 +226,33 @@ describe('transitionStory', () => {
 });
 
 describe('getBurndown', () => {
+  it.each([
+    ['2026-12-14', '?start=2026-12-14'],
+    ['2026-12-14&other=true', '?start=2026-12-14%26other%3Dtrue'],
+    ['', ''],
+  ])('constructs the request URL for start %j', async (start, query) => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ empty: true }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await getBurndown({ start });
+    expect(fetchMock).toHaveBeenCalledWith(`${SOPHIA_BASE}/po/burndown${query}`, expect.anything());
+  });
+
+  it('uses the backend detail for a rejected start date', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(Response.json({ detail: 'Invalid start date.' }, { status: 422 }))
+    );
+
+    await expect(getBurndown({ start: 'invalid' })).rejects.toThrow('Invalid start date.');
+  });
+
+  it('falls back to the status when the error response is not JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Unavailable', { status: 502 })));
+
+    await expect(getBurndown()).rejects.toThrow('Burndown failed: 502');
+  });
+
   it('preserves optional ETA fields and accepts payloads without them', async () => {
     const withEta = {
       start: '2026-12-10',

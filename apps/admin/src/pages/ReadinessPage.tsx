@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,7 +23,17 @@ import {
   Skeleton,
   StoriesNav,
 } from '../components/ui';
+import {
+  buildBurndownXTicks,
+  buildBurndownYTicks,
+  burndownBounds,
+  localIsoDate,
+  sevenDayWindow,
+  validateBurndownStart,
+} from '../lib/burndownWindow';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
+
+type BurndownPreset = 'default' | '7d' | 'custom';
 
 export default function ReadinessPage() {
   const navigate = useNavigate();
@@ -32,6 +42,13 @@ export default function ReadinessPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
+  const [burndownLoading, setBurndownLoading] = useState(true);
+  const [burndownError, setBurndownError] = useState<string | null>(null);
+  const [activeStart, setActiveStart] = useState<string | null>(null);
+  const [pendingStart, setPendingStart] = useState('');
+  const [activePreset, setActivePreset] = useState<BurndownPreset>('default');
+  const latestBurndownRequest = useRef<{ start: string | null } | null>(null);
+  const todayIso = localIsoDate(new Date());
 
   const refreshReadiness = useCallback(async () => {
     setLoading(true);
@@ -45,20 +62,43 @@ export default function ReadinessPage() {
     }
   }, []);
 
-  const refreshBurndown = useCallback(async () => {
+  const refreshBurndown = useCallback(async (start: string | null) => {
+    const request = { start };
+    latestBurndownRequest.current = request;
+    setBurndownLoading(true);
+    setBurndownError(null);
     try {
-      setBurndown(await getBurndown());
-    } catch {
-      setError('Could not reach the product-owner backend.');
+      const data = await (start === null ? getBurndown() : getBurndown({ start }));
+      if (latestBurndownRequest.current === request) setBurndown(data);
+    } catch (err) {
+      if (latestBurndownRequest.current !== request) return;
+      setBurndown(null);
+      setBurndownError(
+        err instanceof Error && /\b(?:dates?|start(?:_date)?)\b/i.test(err.message)
+          ? err.message
+          : 'Could not reach the product-owner backend.'
+      );
+    } finally {
+      if (latestBurndownRequest.current === request) setBurndownLoading(false);
     }
   }, []);
+
+  const selectBurndownWindow = (start: string | null, preset: BurndownPreset) => {
+    setPendingStart(start ?? '');
+    setActiveStart(start);
+    setActivePreset(preset);
+    void refreshBurndown(start);
+  };
 
   const onMove = useCallback(
     async (identifier: string, state: string) => {
       setMovingId(identifier);
       try {
         await transitionStory(identifier, state);
-        await Promise.all([refreshReadiness(), refreshBurndown()]);
+        await Promise.all([
+          refreshReadiness(),
+          refreshBurndown(latestBurndownRequest.current?.start ?? null),
+        ]);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Story transition failed.');
       } finally {
@@ -70,7 +110,10 @@ export default function ReadinessPage() {
 
   useEffect(() => {
     void refreshReadiness();
-    void refreshBurndown();
+    void refreshBurndown(null);
+    return () => {
+      latestBurndownRequest.current = null;
+    };
   }, [refreshBurndown, refreshReadiness]);
 
   return (
@@ -94,7 +137,7 @@ export default function ReadinessPage() {
               size="sm"
               onClick={() => {
                 void refreshReadiness();
-                void refreshBurndown();
+                void refreshBurndown(activeStart);
               }}
               disabled={loading}
             >
@@ -109,7 +152,7 @@ export default function ReadinessPage() {
         <ErrorNote
           onRetry={() => {
             void refreshReadiness();
-            void refreshBurndown();
+            void refreshBurndown(activeStart);
           }}
         >
           {error}
@@ -144,7 +187,17 @@ export default function ReadinessPage() {
             />
           </div>
 
-          <BurndownCard burndown={burndown} />
+          <BurndownCard
+            burndown={burndown}
+            loading={burndownLoading}
+            error={burndownError}
+            todayIso={todayIso}
+            pendingStart={pendingStart}
+            activePreset={activePreset}
+            onStartChange={setPendingStart}
+            onSelect={selectBurndownWindow}
+            onRetry={() => void refreshBurndown(activeStart)}
+          />
 
           {readiness.stories.length === 0 ? (
             <div className="mt-3">
@@ -285,170 +338,244 @@ function SummaryCard({
   );
 }
 
-function BurndownCard({ burndown }: { burndown: Burndown | null }) {
-  if (!burndown) {
-    return (
-      <Card className="mt-6">
-        <Skeleton rows={3} />
-      </Card>
-    );
-  }
-
-  if (burndown.empty) {
-    return (
-      <Card className="mt-6 p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <div>
-            <h3 className="break-words text-sm font-semibold text-foreground">Burn-down</h3>
-            <p className="mt-1 break-words text-[11px] text-muted">Sprint progress over time</p>
-          </div>
-          <p className="break-words text-xs text-muted">
-            <span className="font-semibold text-foreground">{burndown.remaining}</span> of{' '}
-            {burndown.total} stories remaining
-          </p>
-        </div>
-        <div className="mt-3">
-          <EmptyNote>
-            No sprint/date data yet — complete stories via the Product Owner to start a burn-down.
-          </EmptyNote>
-        </div>
-      </Card>
-    );
-  }
-
-  const width = 600;
-  const height = 220;
-  const left = 24;
-  const right = 24;
-  const top = 16;
-  const bottom = 32;
-  const plotWidth = width - left - right;
-  const plotHeight = height - top - bottom;
-  const maxValue = Math.max(
+function BurndownCard({
+  burndown,
+  loading,
+  error,
+  todayIso,
+  pendingStart,
+  activePreset,
+  onStartChange,
+  onSelect,
+  onRetry,
+}: {
+  burndown: Burndown | null;
+  loading: boolean;
+  error: string | null;
+  todayIso: string;
+  pendingStart: string;
+  activePreset: BurndownPreset;
+  onStartChange: (start: string) => void;
+  onSelect: (start: string | null, preset: BurndownPreset) => void;
+  onRetry: () => void;
+}) {
+  const windowLabels = {
+    default: 'Default window',
+    '7d': '7-day window',
+    custom: 'Custom window',
+  };
+  const { minStart } = burndownBounds(todayIso);
+  const validation = validateBurndownStart(pendingStart, todayIso);
+  const startError = pendingStart ? validation.error : null;
+  const points = burndown?.points ?? [];
+  const baseline = Math.max(
     1,
-    burndown.total,
-    burndown.remaining,
-    ...burndown.points.map((point) => point.ideal),
-    ...burndown.points.map((point) => point.created),
-    ...burndown.points.map((point) => point.finished)
+    burndown?.total ?? 0,
+    burndown?.remaining ?? 0,
+    ...points.map(({ remaining, ideal, created, finished }) =>
+      Math.max(remaining, ideal, created, finished)
+    )
   );
-  const x = (index: number) =>
-    left + (burndown.points.length > 1 ? (index / (burndown.points.length - 1)) * plotWidth : 0);
-  const y = (value: number) => top + (1 - value / maxValue) * plotHeight;
-  const actualPoints = burndown.points
-    .map((point, index) => `${x(index)},${y(point.remaining)}`)
-    .join(' ');
-  const idealPoints = burndown.points
-    .map((point, index) => `${x(index)},${y(point.ideal)}`)
-    .join(' ');
-  const createdPoints = burndown.points
-    .map((point, index) => `${x(index)},${y(point.created)}`)
-    .join(' ');
-  const finishedPoints = burndown.points
-    .map((point, index) => `${x(index)},${y(point.finished)}`)
-    .join(' ');
-  const basis = burndown.rate_basis === 'full_window' ? 'full window' : 'last 7 days';
+  const yTicks = buildBurndownYTicks(baseline);
+  const xTicks = buildBurndownXTicks(points.map(({ date }) => date));
+  const xAnchors = { start: 'translate-x-0', middle: '-translate-x-1/2', end: '-translate-x-full' };
+  const series = (key: 'remaining' | 'ideal' | 'created' | 'finished') =>
+    points
+      .map((point, i) => {
+        const x = points.length > 1 ? (i / (points.length - 1)) * 100 : 50;
+        const y = 100 - (point[key] / baseline) * 100;
+        return `${x},${y}`;
+      })
+      .join(' ');
+  const basis = burndown?.rate_basis === 'full_window' ? 'full window' : 'last 7 days';
 
   return (
     <Card className="mt-6 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <div>
-          <h3 className="break-words text-sm font-semibold text-foreground">Burn-down</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="break-words text-sm font-semibold text-foreground">Burn-down</h3>
+            <Badge>{windowLabels[activePreset]}</Badge>
+          </div>
           <p className="mt-1 break-words text-[11px] text-muted">Sprint progress over time</p>
         </div>
         <p className="break-words text-xs text-muted">
-          <span className="font-semibold text-foreground">{burndown.remaining}</span> of{' '}
-          {burndown.total} stories remaining
+          <span className="font-semibold text-foreground">{burndown?.remaining ?? '—'}</span> of{' '}
+          {burndown?.total ?? '—'} stories remaining
         </p>
       </div>
 
-      {burndown.projected_days_to_finish != null && burndown.projected_finish_date ? (
-        <p className="mt-3 w-full break-words text-xs text-muted">
-          {`~${burndown.projected_days_to_finish} days to clear backlog, est. ${burndown.projected_finish_date}, based on ${basis}`}
-        </p>
-      ) : (
-        <div className="mt-3 w-full">
-          <EmptyNote>No ETA yet — not enough completed stories to project a finish date.</EmptyNote>
+      <div
+        role="group"
+        aria-labelledby="burndown-window-label"
+        className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end"
+      >
+        <div className="min-w-0">
+          <label
+            htmlFor="burndown-start"
+            id="burndown-window-label"
+            className="mb-1 block text-sm font-medium text-foreground"
+          >
+            Start date
+          </label>
+          <input
+            id="burndown-start"
+            type="date"
+            min={minStart}
+            max={todayIso}
+            value={pendingStart}
+            onChange={(event) => onStartChange(event.target.value)}
+            aria-invalid={startError ? true : undefined}
+            aria-describedby={startError ? 'burndown-start-error' : undefined}
+            className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+          />
         </div>
+        <Button
+          variant="primary"
+          disabled={!validation.valid}
+          onClick={() => {
+            if (validation.valid && validation.start) onSelect(validation.start, 'custom');
+          }}
+        >
+          Apply
+        </Button>
+        <Button
+          aria-pressed={activePreset === '7d'}
+          onClick={() => onSelect(sevenDayWindow(todayIso).start, '7d')}
+        >
+          7 days
+        </Button>
+        <Button onClick={() => onSelect(null, 'default')}>Reset</Button>
+      </div>
+      {startError && (
+        <p id="burndown-start-error" role="alert" className="mt-2 break-words text-sm text-danger">
+          {startError}
+        </p>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-3 break-words text-[11px] text-muted">
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-primary" />
-          Actual
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-muted" />
-          Ideal
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-success" />
-          Created
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-warning" />
-          Finished
-        </span>
-      </div>
+      {loading ? (
+        <div className="mt-3">
+          <Skeleton rows={3} />
+        </div>
+      ) : error ? (
+        <div className="mt-3">
+          <ErrorNote onRetry={onRetry}>{error}</ErrorNote>
+        </div>
+      ) : !burndown || burndown.empty || points.length === 0 ? (
+        <div className="mt-3">
+          <EmptyNote>
+            No sprint/date data yet — complete stories via the Product Owner to start a burn-down.
+          </EmptyNote>
+        </div>
+      ) : (
+        <>
+          {burndown.projected_days_to_finish != null && burndown.projected_finish_date ? (
+            <p className="mt-3 w-full break-words text-xs text-muted">
+              {`~${burndown.projected_days_to_finish} days to clear backlog, est. ${burndown.projected_finish_date}, based on ${basis}`}
+            </p>
+          ) : (
+            <div className="mt-3 w-full">
+              <EmptyNote>
+                No ETA yet — not enough completed stories to project a finish date.
+              </EmptyNote>
+            </div>
+          )}
 
-      <svg
-        viewBox="0 0 600 220"
-        className="mt-2 w-full text-primary"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Sprint burn-down chart"
-      >
-        <polyline
-          points={actualPoints}
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          vectorEffect="non-scaling-stroke"
-        />
-        <polyline
-          points={idealPoints}
-          fill="none"
-          stroke="currentColor"
-          strokeDasharray="5 5"
-          strokeLinecap="round"
-          strokeWidth="1.5"
-          opacity="0.45"
-          vectorEffect="non-scaling-stroke"
-        />
-        <polyline
-          points={createdPoints}
-          fill="none"
-          className="stroke-success"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-        />
-        <polyline
-          points={finishedPoints}
-          fill="none"
-          className="stroke-warning"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-        />
-        <text x={left} y={height - 8} fill="currentColor" fontSize="11" opacity="0.65">
-          {burndown.points[0]?.date}
-        </text>
-        <text
-          x={width - right}
-          y={height - 8}
-          fill="currentColor"
-          fontSize="11"
-          opacity="0.65"
-          textAnchor="end"
-        >
-          {burndown.points[burndown.points.length - 1]?.date}
-        </text>
-      </svg>
+          <div className="mt-3 flex flex-wrap gap-3 break-words text-[11px] text-muted">
+            {[
+              ['Actual', 'bg-primary'],
+              ['Ideal', 'bg-muted'],
+              ['Created', 'bg-success'],
+              ['Finished', 'bg-warning'],
+            ].map(([label, color]) => (
+              <span key={label} className="inline-flex items-center gap-1">
+                <span aria-hidden className={`h-2 w-2 rounded-full ${color}`} />
+                {label}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-3 flex w-full min-w-0 max-w-full gap-2">
+            <div className="flex h-56 min-h-56 w-8 shrink-0 flex-col justify-between text-right text-[10px] text-muted sm:text-xs">
+              {yTicks.map(({ label, positionPct }) => (
+                <span key={positionPct} data-testid="burndown-y-tick">
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="relative h-56 min-h-56 w-full max-w-full">
+                {yTicks.map(({ positionPct }) => (
+                  <div
+                    key={positionPct}
+                    data-testid="burndown-gridline"
+                    aria-hidden
+                    className="absolute left-0 right-0 border-t border-border"
+                    style={{ top: `${positionPct}%` }}
+                  />
+                ))}
+                <svg
+                  className="relative z-10 h-full w-full max-w-full text-primary"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Sprint burn-down chart"
+                >
+                  <polyline
+                    points={series('remaining')}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <polyline
+                    points={series('ideal')}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeDasharray="5 5"
+                    strokeLinecap="round"
+                    strokeWidth="1.5"
+                    opacity="0.45"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <polyline
+                    points={series('created')}
+                    fill="none"
+                    className="stroke-success"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <polyline
+                    points={series('finished')}
+                    fill="none"
+                    className="stroke-warning"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </div>
+              <div className="relative mt-1 h-4 w-full">
+                {xTicks.map(({ label, positionPct, anchor }) => (
+                  <span
+                    key={positionPct}
+                    data-testid="burndown-x-tick"
+                    className={`absolute w-max max-w-full text-[10px] text-muted sm:text-xs ${xAnchors[anchor]}`}
+                    style={{ left: `${positionPct}%` }}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </Card>
   );
 }
