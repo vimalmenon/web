@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Link, MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -59,6 +60,20 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeTruthy();
     expect(screen.getByRole('main')).toBeTruthy();
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+
+  it('gives every icon-only button an accessible name via ARIA', () => {
+    renderShell('/stories');
+    const buttons = screen.getAllByRole('button');
+    const iconOnlyButtons = buttons.filter((button) => button.textContent?.trim() === '');
+
+    expect(iconOnlyButtons.length).toBeGreaterThan(0);
+    for (const button of iconOnlyButtons) {
+      expect(button.hasAttribute('aria-label') || button.hasAttribute('aria-labelledby')).toBe(
+        true
+      );
+      expect(button).toHaveAccessibleName();
+    }
   });
 
   it('uses a fluid max-width on the main content area', () => {
