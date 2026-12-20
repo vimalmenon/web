@@ -1,10 +1,26 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Card } from './index';
+import { Card as uiCard } from './index';
 
 afterEach(cleanup);
 
 const cardClasses = ['rounded-card', 'border', 'border-border', 'bg-surface', 'p-4'];
+
+describe('Card semantic container and barrel export', () => {
+  it('forwards children inside a section container and is exported from the ui barrel', () => {
+    render(
+      <Card>
+        <span>Forwarded child</span>
+      </Card>
+    );
+
+    const child = screen.getByText('Forwarded child');
+    expect(child.closest('section')).toBeTruthy();
+    expect(child.parentElement?.tagName).toBe('SECTION');
+    expect(Card).toBe(uiCard);
+  });
+});
 
 describe('Card', () => {
   it('renders a semantic section by default and preserves layout classes', () => {
