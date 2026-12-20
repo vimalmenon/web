@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Badge,
   Button,
@@ -8,17 +8,62 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  Select,
   Skeleton,
   StoriesNav,
   StoryRow,
 } from '../components/ui';
 import { unwrapListResponse } from '../lib/api';
-import { selectMainEpics, type Epic } from '../lib/epics';
+import { isIsoDate } from '../lib/burndownWindow';
+import {
+  applyFilters,
+  EPIC_STATES,
+  selectMainEpics,
+  type Epic,
+  type EpicDatePreset,
+} from '../lib/epics';
 import { getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
+const dateInputClass =
+  'min-h-11 w-full min-w-0 rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const DATE_PRESETS = [
+  { value: 'all', label: 'All time' },
+  { value: 'last7', label: 'Last 7 days' },
+  { value: 'last30', label: 'Last 30 days' },
+  { value: 'quarter', label: 'This quarter' },
+  { value: 'custom', label: 'Custom range' },
+] as const;
+
+function parseStateParam(value: string | null): string {
+  const state = value?.trim().toLowerCase();
+  return EPIC_STATES.find((option) => option.toLowerCase() === state) ?? 'all';
+}
+
+function parseDatePresetParam(value: string | null): EpicDatePreset {
+  const preset = value?.trim().toLowerCase();
+  switch (preset) {
+    case '7d':
+    case 'last-7-days':
+    case 'last-7':
+      return 'last7';
+    case '30d':
+    case 'last-30-days':
+    case 'last-30':
+      return 'last30';
+    case 'this-quarter':
+      return 'quarter';
+    default:
+      return DATE_PRESETS.find((option) => option.value === preset)?.value ?? 'all';
+  }
+}
+
+function parseDateBoundParam(value: string | null): string {
+  const bound = value?.trim() ?? '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(bound) && isIsoDate(bound) ? bound : '';
+}
 
 function storyOrder(a: BacklogItem, b: BacklogItem): number {
   const aPriority = typeof a.priority === 'number' ? a.priority : 99;
@@ -27,12 +72,50 @@ function storyOrder(a: BacklogItem, b: BacklogItem): number {
 }
 
 export default function Epics() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState<BacklogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const refresh = () => setAttempt((previous) => previous + 1);
+  const stateFilter = parseStateParam(searchParams.get('state'));
+  const datePreset = parseDatePresetParam(searchParams.get('date'));
+  const dateFrom = parseDateBoundParam(searchParams.get('from'));
+  const dateTo = parseDateBoundParam(searchParams.get('to'));
+  const activeFilterCount = (stateFilter !== 'all' ? 1 : 0) + (datePreset !== 'all' ? 1 : 0);
+
+  function updateParams(updates: Record<string, string | undefined>) {
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(updates)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  }
+
+  const onStateChange = (value: string) =>
+    updateParams({ state: value === 'all' ? undefined : value });
+  const onDatePresetChange = (value: string) =>
+    updateParams({
+      date: value === 'all' ? undefined : value,
+      from: value === 'custom' ? dateFrom || undefined : undefined,
+      to: value === 'custom' ? dateTo || undefined : undefined,
+    });
+  const onFromChange = (value: string) =>
+    updateParams({ date: 'custom', from: value || undefined });
+  const onToChange = (value: string) => updateParams({ date: 'custom', to: value || undefined });
+  const clearFilters = () =>
+    updateParams({ state: undefined, date: undefined, from: undefined, to: undefined });
+
+  useEffect(() => {
+    setExpanded({});
+  }, [stateFilter, datePreset, dateFrom, dateTo]);
 
   useEffect(() => {
     let active = true;
@@ -71,6 +154,27 @@ export default function Epics() {
       children: items.filter((item) => item.parent === epic.identifier).sort(storyOrder),
     }));
 
+  const presentStates = new Set(mainEpics.map(({ epic }) => epic.state?.trim().toLowerCase()));
+  const stateOptions = [
+    ...new Set([
+      'all',
+      'In Progress',
+      'Done',
+      ...EPIC_STATES.filter((state) => presentStates.has(state.toLowerCase())),
+      stateFilter,
+    ]),
+  ].map((value) => ({ value, label: value === 'all' ? 'All' : value }));
+  const filteredIds = new Set(
+    applyFilters(mainEpics.map(({ epic }) => epic) as unknown as Epic[], {
+      state: stateFilter,
+      dateRange:
+        datePreset === 'custom'
+          ? { preset: 'custom', from: dateFrom || null, to: dateTo || null }
+          : { preset: datePreset },
+    }).map(({ identifier }) => identifier)
+  );
+  const visibleEpics = mainEpics.filter(({ epic }) => filteredIds.has(epic.identifier));
+
   const toggle = (identifier: string) =>
     setExpanded((previous) => ({ ...previous, [identifier]: !previous[identifier] }));
 
@@ -86,6 +190,69 @@ export default function Epics() {
           </Button>
         }
       />
+      <section aria-label="Epic filters" className="min-w-0 space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-1 text-sm">
+            <span id="epic-state-filter-label" className="font-medium">
+              State
+            </span>
+            <Select
+              aria-label="State"
+              className="w-full"
+              value={stateFilter}
+              onChange={onStateChange}
+              options={stateOptions}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-1 text-sm">
+            <span className="font-medium">Date range</span>
+            <Select
+              aria-label="Date range"
+              className="w-full"
+              value={datePreset}
+              onChange={onDatePresetChange}
+              options={DATE_PRESETS}
+            />
+          </div>
+          {datePreset === 'custom' && (
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
+                From
+                <input
+                  id="epic-date-from"
+                  type="date"
+                  value={dateFrom}
+                  onChange={(event) => onFromChange(event.target.value)}
+                  className={dateInputClass}
+                />
+              </label>
+              <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
+                To
+                <input
+                  id="epic-date-to"
+                  type="date"
+                  value={dateTo}
+                  onChange={(event) => onToChange(event.target.value)}
+                  className={dateInputClass}
+                />
+              </label>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <span aria-live="polite" className="text-sm text-muted">
+            Active filters: {activeFilterCount}
+          </span>
+          <Button
+            type="button"
+            className="min-h-11!"
+            onClick={clearFilters}
+            disabled={activeFilterCount === 0}
+          >
+            Clear filters
+          </Button>
+        </div>
+      </section>
       {error ? (
         <ErrorNote onRetry={refresh}>Could not load main stories.</ErrorNote>
       ) : loading && mainEpics.length === 0 ? (
@@ -97,9 +264,11 @@ export default function Epics() {
           No main stories with sub-stories yet. Group sub-stories under a main story from Create
           Story or Backlog intake.
         </EmptyNote>
+      ) : visibleEpics.length === 0 ? (
+        <EmptyNote>No epics match the current filters.</EmptyNote>
       ) : (
         <ul className="min-w-0 space-y-3">
-          {mainEpics.map(({ epic, children }) => {
+          {visibleEpics.map(({ epic, children }) => {
             const isOpen = Boolean(expanded[epic.identifier]);
             const regionId = `epic-region-${epic.identifier.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
             return (
