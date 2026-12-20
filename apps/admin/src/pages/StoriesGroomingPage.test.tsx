@@ -150,6 +150,33 @@ it('renders a linked StoryRow with a wrapping title, one text badge, and groomin
   ).toEqual([link]);
 });
 
+it('renders all five story timestamps as local date and time strings', async () => {
+  const timestamps = {
+    created_at: '2026-12-16T10:00:00Z',
+    started_at: '2026-12-17T11:00:00Z',
+    completed_at: '2026-12-18T12:00:00Z',
+    grooming_started_at: '2026-12-17T00:00:00Z',
+    grooming_completed_at: '2026-12-18T00:00:00Z',
+  };
+  state.backlog = [story('COM-G1', 'Grooming', undefined, timestamps)];
+
+  renderPage();
+  await screen.findByRole('alert');
+
+  const item = screen.getByRole('listitem');
+  const row = within(item);
+  for (const [label, value] of [
+    ['Created', timestamps.created_at],
+    ['Started', timestamps.started_at],
+    ['Completed', timestamps.completed_at],
+    ['Grooming started', timestamps.grooming_started_at],
+    ['Grooming completed', timestamps.grooming_completed_at],
+  ]) {
+    expect(row.getByText(label).textContent).toBe(`${label} ${new Date(value).toLocaleString()}`);
+  }
+  expect(item.textContent).not.toContain('Invalid Date');
+});
+
 it('shows a loading skeleton while the backlog is empty', () => {
   state.loadingBacklog = true;
   renderPage();
@@ -182,7 +209,7 @@ describe('StoriesGroomingPage grooming pass summary', () => {
     const region = await screen.findByRole('region', {
       name: 'Latest grooming pass summary',
     });
-    expect(within(region).getByText('Latest grooming pass')).toBeTruthy();
+    expect(within(region).getByRole('heading', { name: 'Latest grooming pass' })).toBeTruthy();
     expect(within(region).getByText('Promoted')).toBeTruthy();
     expect(within(region).getByText('Flagged')).toBeTruthy();
     expect(within(region).getByText('Split')).toBeTruthy();
@@ -205,8 +232,11 @@ describe('StoriesGroomingPage grooming pass summary', () => {
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
   });
 
-  it('degrades gracefully when the status endpoint fails', async () => {
-    vi.mocked(getGroomingStatus).mockRejectedValue(new Error('status 502'));
+  it.each([
+    ['an Error', new Error('status 502')],
+    ['a non-Error value', 'bad'],
+  ])('degrades gracefully when the status endpoint rejects with %s', async (_label, rejection) => {
+    vi.mocked(getGroomingStatus).mockRejectedValue(rejection);
     state.backlog = [story('COM-G1', 'Grooming')];
 
     renderPage();
@@ -238,6 +268,26 @@ describe('StoriesGroomingPage grooming pass summary', () => {
     expect(screen.getByText(/Follow-up:/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
     expect(screen.getByText('Story COM-G1')).toBeTruthy();
+  });
+
+  it.each([
+    ['missing counts', {}],
+    ['non-numeric counts', { promoted: 'oops', flagged: null, split: {} }],
+    ['a non-finite count', { promoted: Number.NaN, flagged: 1, split: 2 }],
+  ])('degrades gracefully when the pass summary has %s', async (_label, summary) => {
+    vi.mocked(getGroomingStatus).mockResolvedValue(summary as unknown as GroomingStatusSummary);
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    renderPage();
+
+    const alert = await screen.findByRole('alert');
+    expect(
+      within(alert).getByText('Grooming pass summary unavailable (no pass reported yet).')
+    ).toBeTruthy();
+    expect(screen.getByText(/Follow-up:/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
+    expect(within(screen.getByRole('listitem')).getByText('Story COM-G1')).toBeTruthy();
+    expect(screen.getByText('1 story in Grooming')).toBeTruthy();
   });
 });
 

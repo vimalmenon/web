@@ -14,6 +14,18 @@ import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { getGroomingStatus, type GroomingStatusSummary } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
 
+function hasValidGroomingStatus(
+  status: GroomingStatusSummary | null
+): status is GroomingStatusSummary {
+  return (
+    status !== null &&
+    typeof status === 'object' &&
+    [status.promoted, status.flagged, status.split].every(
+      (count) => typeof count === 'number' && Number.isFinite(count)
+    )
+  );
+}
+
 export function StoriesGroomingPage() {
   const { backlog, loadingBacklog, backlogLoadError, refreshBacklog } = useProductOwnerData();
   const groomingStories = backlog.filter((story) => story.state === 'Grooming');
@@ -54,7 +66,7 @@ export function StoriesGroomingPage() {
         <div className="mb-3">
           <Skeleton rows={2} label="Loading latest grooming pass summary" />
         </div>
-      ) : status ? (
+      ) : hasValidGroomingStatus(status) ? (
         <section
           aria-label="Latest grooming pass summary"
           className="mb-3 rounded-card border border-border bg-surface p-3"
