@@ -21,9 +21,11 @@ export interface ListResponse<T> {
   items: T[];
 }
 
-/** Unwrap a FastAPI `{ items: T[] }` list response into its typed array. */
-export function unwrapList<T>(response: ListResponse<T>): T[] {
-  return response.items;
+/** Unwrap a FastAPI `{ items: T[] }` (or bare array) list response into its typed array. */
+export function unwrapList<T>(response: ListResponse<T>): T[];
+export function unwrapList<T = unknown>(response: unknown): T[];
+export function unwrapList<T>(response: unknown): T[] {
+  return unwrapListResponse<T>(response);
 }
 
 export interface MessageListResponse {
@@ -93,7 +95,7 @@ async function fetchAnalyticsBody(): Promise<Record<string, unknown>> {
 }
 
 function unwrapAnalyticsItems(value: unknown): unknown[] {
-  return unwrapListResponse<unknown>(value);
+  return unwrapList<unknown>(value);
 }
 
 function finiteAnalyticsNumber(value: unknown): number | null {
@@ -263,7 +265,7 @@ export async function listBackupHistory(
   if (!resp.ok) {
     throw new Error(`Failed to load backup history: ${resp.status}`);
   }
-  return unwrapListResponse<BackupHistoryItem>(await resp.json());
+  return unwrapList<BackupHistoryItem>(await resp.json());
 }
 
 /** Alias for {@link listBackupHistory}. */
@@ -293,7 +295,7 @@ export async function listSecrets(fetchImpl: typeof fetch = fetch): Promise<Secr
   if (isRecord(payload) && Array.isArray(payload.secrets)) {
     return payload.secrets as SecretMetadata[];
   }
-  return unwrapListResponse<SecretMetadata>(payload);
+  return unwrapList<SecretMetadata>(payload);
 }
 
 /** Create a secret; the response is metadata only. */
@@ -366,7 +368,7 @@ export async function listUsers(fetchImpl: typeof fetch = fetch): Promise<AdminU
   if (!resp.ok) {
     throw new Error(`Failed to load users: ${resp.status}`);
   }
-  return unwrapListResponse<AdminUser>(await resp.json());
+  return unwrapList<AdminUser>(await resp.json());
 }
 
 /** Alias for {@link listUsers}. */
