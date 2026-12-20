@@ -4,13 +4,13 @@ Discovery-only inventory for the admin application. Each entry records the scree
 
 ## Screen inventory (at a glance)
 
-| Screen | Route | Approx. size | Primary data |
-| --- | --- | --- | --- |
-| `CreateStoryPage` | `/stories/create` | ~815 lines (`CreateStoryPage.tsx`) | Backlog context, prerequisite readiness, story features, PO focus/digest/next/improvements suggestions, story creation/decision APIs |
-| `BacklogPage` | `/stories/backlog` | ~1,952 lines (`BacklogPage.tsx`) | Backlog context (`getBacklog`), story specs, main-story groups, suggestions, QA review, intake/transition/priority/reorder mutations |
-| `ReadinessPage` | `/stories/readiness` | ~537 lines (`ReadinessPage.tsx`) | `getReadiness()`, `getBurndown()`, `transitionStory()` |
-| `RoadmapPage` | `/product-owner/roadmap` | ~610 lines (`RoadmapPage.tsx`) | `getRoadmap()`, `syncRoadmap()`, story features |
-| `TraceabilityPage` | `/product-owner/traceability` | ~435 lines (`TraceabilityPage.tsx`) | `getTraceability()`, derived dependency-map analysis, story features |
+| Screen             | Route                         | Approx. size                        | Primary data                                                                                                                         |
+| ------------------ | ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `CreateStoryPage`  | `/stories/create`             | ~815 lines (`CreateStoryPage.tsx`)  | Backlog context, prerequisite readiness, story features, PO focus/digest/next/improvements suggestions, story creation/decision APIs |
+| `BacklogPage`      | `/stories/backlog`            | ~1,952 lines (`BacklogPage.tsx`)    | Backlog context (`getBacklog`), story specs, main-story groups, suggestions, QA review, intake/transition/priority/reorder mutations |
+| `ReadinessPage`    | `/stories/readiness`          | ~537 lines (`ReadinessPage.tsx`)    | `getReadiness()`, `getBurndown()`, `transitionStory()`                                                                               |
+| `RoadmapPage`      | `/product-owner/roadmap`      | ~610 lines (`RoadmapPage.tsx`)      | `getRoadmap()`, `syncRoadmap()`, story features                                                                                      |
+| `TraceabilityPage` | `/product-owner/traceability` | ~435 lines (`TraceabilityPage.tsx`) | `getTraceability()`, derived dependency-map analysis, story features                                                                 |
 
 ## CreateStoryPage
 
