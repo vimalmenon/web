@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, {
@@ -208,6 +209,15 @@ function renderPage() {
       <BacklogPage />
     </MemoryRouter>
   );
+}
+
+function StatefulProfileFilterPage({ backlog }: { backlog: BacklogItem[] }) {
+  const [profileFilter, setProfileFilter] = useState('all');
+  ctx.current = {
+    ...makeCtx({ backlog, profileFilter, backlogFilter: 'active' }),
+    setProfileFilter,
+  };
+  return <BacklogPage />;
 }
 
 beforeAll(() => {
@@ -480,6 +490,69 @@ describe('BacklogPage delete flow', () => {
 
     expect(vi.mocked(deleteStory)).not.toHaveBeenCalled();
     window.confirm = originalConfirm;
+  });
+});
+
+describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (COM-2975)', () => {
+  it('selecting a profile shows only matching profile:* stories and clearing restores the full list', () => {
+    const items = [
+      { ...todoStory('COM-1'), title: 'Ops story', labels: ['profile:ops'] },
+      { ...todoStory('COM-2'), title: 'Design story', labels: ['profile:design'] },
+      { ...todoStory('COM-3'), title: 'Unlabelled story', labels: ['Backend'] },
+    ];
+    render(
+      <MemoryRouter>
+        <StatefulProfileFilterPage backlog={items} />
+      </MemoryRouter>
+    );
+
+    for (const { title } of items) expect(screen.getByText(title)).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Backlog profile' });
+    fireEvent.change(select, { target: { value: 'ops' } });
+
+    expect(screen.getByText('Ops story')).toBeTruthy();
+    expect(screen.queryByText('Design story')).toBeNull();
+    expect(screen.queryByText('Unlabelled story')).toBeNull();
+    expect(select.value).toBe('ops');
+
+    fireEvent.change(select, { target: { value: 'all' } });
+
+    for (const { title } of items) expect(screen.getByText(title)).toBeTruthy();
+    expect(select.value).toBe('all');
+  });
+
+  it('renders shared EmptyNote for empty filtered results and clears the profile filter from the empty state', async () => {
+    const items = [
+      { ...todoStory('COM-1'), title: 'Design story', labels: ['profile:design'] },
+      { ...todoStory('COM-2'), title: 'Admin story', labels: ['profile:admin'] },
+    ];
+    render(
+      <MemoryRouter>
+        <StatefulProfileFilterPage backlog={items} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Backlog profile' });
+    fireEvent.change(select, { target: { value: 'vimalmenon' } });
+
+    const emptyMessage = 'No stories match the current filter.';
+    const note = (await screen.findByText(emptyMessage)).closest<HTMLElement>('.border-dashed');
+    assert(note);
+    expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toBe(select);
+    expect(select.disabled).toBe(false);
+    expect(select.value).toBe('vimalmenon');
+    expect(screen.queryByText('Design story')).toBeNull();
+    expect(screen.queryByText('Admin story')).toBeNull();
+
+    fireEvent.click(within(note).getByRole('button', { name: 'Clear filters' }));
+
+    expect(screen.getByText('Design story')).toBeTruthy();
+    expect(screen.getByText('Admin story')).toBeTruthy();
+    expect(screen.queryByText(emptyMessage)).toBeNull();
+    expect(select.value).toBe('all');
   });
 });
 
