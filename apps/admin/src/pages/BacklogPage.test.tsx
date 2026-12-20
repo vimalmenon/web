@@ -2804,16 +2804,58 @@ describe('BacklogPage status deep link', () => {
   });
 
   it('selects the Active status chip when navigating to ?status=active', async () => {
-    const context = makeCtx({ backlogFilter: 'active', backlog: [todoStory('COM-1')] });
+    const context = makeCtx({ backlogFilter: 'todo', backlog: [todoStory('COM-1')] });
     ctx.current = context;
-    render(
+    const { rerender } = render(
       <MemoryRouter initialEntries={['/stories/backlog?status=active']}>
         <BacklogPage />
       </MemoryRouter>
     );
 
     await waitFor(() => expect(context.setBacklogFilter).toHaveBeenCalledWith('active'));
+
+    context.backlogFilter = 'active';
+    rerender(
+      <MemoryRouter initialEntries={['/stories/backlog?status=active']}>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
     const statusGroup = screen.getByRole('tablist', { name: 'Backlog status' });
-    expect(within(statusGroup).getByRole('tab', { name: 'Active' })).toBeTruthy();
+    expect(
+      within(statusGroup).getByRole('tab', { name: 'Active' }).getAttribute('aria-selected')
+    ).toBe('true');
+    expect(
+      within(statusGroup).getByRole('tab', { name: 'Todo' }).getAttribute('aria-selected')
+    ).toBe('false');
+    expect(screen.getByText(/Status: Active/)).toBeTruthy();
+  });
+
+  it('falls back to the Active chip for an invalid ?status= value', async () => {
+    const context = makeCtx({ backlogFilter: 'done', backlog: [todoStory('COM-1')] });
+    ctx.current = context;
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/stories/backlog?status=not-a-real-filter']}>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(context.setBacklogFilter).toHaveBeenCalledWith('active'));
+
+    context.backlogFilter = 'active';
+    rerender(
+      <MemoryRouter initialEntries={['/stories/backlog?status=not-a-real-filter']}>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    const statusGroup = screen.getByRole('tablist', { name: 'Backlog status' });
+    expect(
+      within(statusGroup).getByRole('tab', { name: 'Active' }).getAttribute('aria-selected')
+    ).toBe('true');
+    expect(
+      within(statusGroup).getByRole('tab', { name: 'Done' }).getAttribute('aria-selected')
+    ).toBe('false');
+    expect(screen.getByText(/Status: Active/)).toBeTruthy();
   });
 });
