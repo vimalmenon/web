@@ -99,6 +99,28 @@ describe('getBacklog', () => {
     await expect(getBacklog()).resolves.toEqual(items);
   });
 
+  it('unwraps ListResponse items with lifecycle v2 fields for the story detail view', async () => {
+    const story = {
+      identifier: 'COM-7050',
+      title: 'Lifecycle story',
+      parent: 'COM-1784',
+      state: 'In Review',
+      created_by: 'elara',
+      acceptance_criteria: '- criteria one\n- criteria two',
+      started_at: '2026-12-20T23:00:00Z',
+      completed_at: null,
+      picked_at: '2026-12-20T23:00:00Z',
+      finished_at: null,
+      labels: ['profile:admin'],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [story] }), { status: 200 }))
+    );
+
+    await expect(getBacklog()).resolves.toEqual([story]);
+  });
+
   it('filters by profile and returns the unwrapped stories with labels intact', async () => {
     const items = [{ identifier: 'COM-1', labels: ['profile:vimalmenon'] }];
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ items }));

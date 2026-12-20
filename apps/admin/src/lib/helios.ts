@@ -195,8 +195,11 @@ export interface BacklogItem {
   created_by?: string | null;
   started_at?: string | null;
   completed_at?: string | null;
+  picked_at?: string | null;
+  finished_at?: string | null;
   grooming_started_at?: string | null;
   grooming_completed_at?: string | null;
+  acceptance_criteria?: string | null;
   labels: string[];
   sort_order?: number | null;
   deletable?: boolean;
