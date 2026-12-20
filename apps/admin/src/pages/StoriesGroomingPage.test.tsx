@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGroomingStatus } from '../lib/helios';
-import type { BacklogItem } from '../lib/helios';
+import type { BacklogItem, GroomingStatusSummary } from '../lib/helios';
 import { StoriesGroomingPage } from './StoriesGroomingPage';
 
 const state = {
@@ -15,8 +15,13 @@ const state = {
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
 
+const actualHelios = vi.hoisted(() => ({
+  getGroomingStatus: null as (() => Promise<GroomingStatusSummary | null>) | null,
+}));
+
 vi.mock('../lib/helios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/helios')>();
+  actualHelios.getGroomingStatus = actual.getGroomingStatus;
   return { ...actual, getGroomingStatus: vi.fn().mockResolvedValue(null) };
 });
 
@@ -233,5 +238,54 @@ describe('StoriesGroomingPage grooming pass summary', () => {
     expect(screen.getByText(/Follow-up:/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
     expect(screen.getByText('Story COM-G1')).toBeTruthy();
+  });
+});
+
+describe('StoriesGroomingPage API client harness', () => {
+  it('mocks the stories API client, unwraps ListResponse.items, uses fixed dates and role/label queries', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
+    try {
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            items: [{ promoted: 5, flagged: 1, split: 2 }],
+          }),
+          { status: 200 }
+        )
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      vi.mocked(getGroomingStatus).mockImplementation(
+        actualHelios.getGroomingStatus as () => Promise<GroomingStatusSummary | null>
+      );
+      state.backlog = [
+        story('COM-G9', 'Grooming', 'Fixed date grooming story', {
+          grooming_started_at: '2026-12-17T00:00:00Z',
+        }),
+      ];
+
+      renderPage();
+
+      const region = await screen.findByRole('region', {
+        name: 'Latest grooming pass summary',
+      });
+      expect(within(region).getByText('Promoted')).toBeTruthy();
+      expect(within(region).getByText('5')).toBeTruthy();
+      expect(within(region).getByText('Flagged')).toBeTruthy();
+      expect(within(region).getByText('1')).toBeTruthy();
+      expect(within(region).getByText('Split')).toBeTruthy();
+      expect(within(region).getByText('2')).toBeTruthy();
+      expect(screen.getByRole('link', { name: /COM-G9.*Fixed date grooming story/ })).toBeTruthy();
+      expect(screen.getByText(/Grooming started/)).toBeTruthy();
+      expect(screen.getByText('1 story in Grooming')).toBeTruthy();
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/po/grooming/status'),
+        expect.any(Object)
+      );
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.mocked(getGroomingStatus).mockReset();
+    }
   });
 });
