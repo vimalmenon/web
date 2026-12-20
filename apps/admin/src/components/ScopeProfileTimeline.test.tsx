@@ -102,6 +102,8 @@ describe('ScopeProfileTimeline', () => {
     render(<ScopeProfileTimeline profile={profile} />);
 
     expect(await screen.findByRole('heading', { name: 'Change history — Admin' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Change history — Admin' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Change history events' })).toBeTruthy();
     for (const label of ['Activation', 'Edit', 'Rollback', 'Approval', 'Created']) {
       expect(screen.getByText(label)).toBeTruthy();
     }
@@ -170,5 +172,29 @@ describe('ScopeProfileTimeline', () => {
     rerender(<ScopeProfileTimeline profile={nextProfile} />);
 
     await waitFor(() => expect(getProfileTimeline).toHaveBeenLastCalledWith('work-copy'));
+  });
+
+  it('announces loading with an accessible status label', () => {
+    vi.mocked(getProfileTimeline).mockReturnValue(new Promise(() => {}));
+    render(<ScopeProfileTimeline profile={profile} />);
+    expect(screen.getByRole('status', { name: 'Loading change history' })).toBeTruthy();
+  });
+
+  it('keeps interactive controls keyboard reachable with visible focus styles', async () => {
+    const onClose = vi.fn();
+    render(<ScopeProfileTimeline profile={profile} onClose={onClose} />);
+    await screen.findByRole('heading', { name: 'Change history — Admin' });
+
+    const controls = [
+      ...screen.getAllByRole('link'),
+      screen.getByRole('button', { name: 'Close history' }),
+    ];
+    for (const control of controls) {
+      expect(control.getAttribute('tabindex')).not.toBe('-1');
+      expect(control.className).toContain('focus-visible:outline-2');
+    }
+    expect(screen.getByRole('button', { name: 'Close history' }).getAttribute('type')).toBe(
+      'button'
+    );
   });
 });
