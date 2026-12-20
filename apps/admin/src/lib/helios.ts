@@ -337,9 +337,17 @@ export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[
   return unwrapListResponse<RecentActivityItem>(await resp.json());
 }
 
+export interface GetBacklogOptions {
+  profile?: string | null;
+}
+
 /** Read the Linear COM backlog via Sophia's /po/backlog (admin-gated). */
-export async function getBacklog(): Promise<BacklogItem[]> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/backlog`, { headers: await apiHeaders() });
+export async function getBacklog(
+  filter?: string | GetBacklogOptions | null
+): Promise<BacklogItem[]> {
+  const profile = (typeof filter === 'string' ? filter : filter?.profile)?.trim();
+  const query = profile && profile !== 'all' ? `?profile=${encodeURIComponent(profile)}` : '';
+  const resp = await fetch(`${SOPHIA_BASE}/po/backlog${query}`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Backlog request failed: ${resp.status}`);
   return unwrapListResponse<BacklogItem>(await resp.json());
 }

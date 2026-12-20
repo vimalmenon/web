@@ -10,6 +10,7 @@ import {
   getGroomingStatus,
   getGroomingStatusList,
   getLeadStageCounts,
+  getMainStories,
   getStoryStructureCompliance,
   qaReview,
   SOPHIA_BASE,
@@ -78,6 +79,62 @@ describe('getBacklog', () => {
     );
 
     await expect(getBacklog()).resolves.toEqual(items);
+  });
+
+  it('filters by profile and returns the unwrapped stories with labels intact', async () => {
+    const items = [{ identifier: 'COM-1', labels: ['profile:vimalmenon'] }];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ items }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await getBacklog({ profile: 'vimalmenon' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/backlog?profile=vimalmenon`,
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+      })
+    );
+    expect(Array.isArray(result)).toBe(true);
+    expect(result).toEqual(items);
+  });
+
+  it.each([
+    { filter: 'completeautomate', query: '?profile=completeautomate' },
+    { filter: { profile: 'all' }, query: '' },
+    { filter: { profile: '  ' }, query: '' },
+    { filter: ' work copy ', query: '?profile=work%20copy' },
+  ])('unwraps items for filter $filter using query "$query"', async ({ filter, query }) => {
+    const items = [{ identifier: 'COM-1' }];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ items }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getBacklog(filter)).resolves.toEqual(items);
+    expect(fetchMock).toHaveBeenCalledWith(`${SOPHIA_BASE}/po/backlog${query}`, expect.anything());
+  });
+
+  it('returns a bare array without changing its contents or the zero-argument URL', async () => {
+    const items = [{ identifier: 'COM-1' }];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(items));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getBacklog()).resolves.toEqual(items);
+    expect(fetchMock).toHaveBeenCalledWith(`${SOPHIA_BASE}/po/backlog`, expect.anything());
+  });
+});
+
+describe('getMainStories', () => {
+  it('returns main_stories rather than items from the backlog response', async () => {
+    const mainStories = [{ identifier: 'COM-2', title: 'Main story', children: [] }];
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ items: [{ identifier: 'COM-1' }], main_stories: mainStories })
+        )
+    );
+
+    await expect(getMainStories()).resolves.toEqual(mainStories);
   });
 });
 
