@@ -24,4 +24,17 @@ describe('Badge tone text colors', () => {
     expect(screen.getByText('Danger').className.includes('text-danger')).toBe(true);
     expect(screen.getByText('Neutral').className.includes('text-muted')).toBe(true);
   });
+
+  it('applies the md text size and wrap classes when requested', () => {
+    render(
+      <Badge tone="neutral" size="md" wrap>
+        Wrapped badge
+      </Badge>
+    );
+
+    const badge = screen.getByText('Wrapped badge');
+    expect(badge.className).toContain('text-sm');
+    expect(badge.className).toContain('max-w-full');
+    expect(badge.className).toContain('wrap-anywhere');
+  });
 });

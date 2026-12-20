@@ -45,6 +45,17 @@ describe('ClearableInput', () => {
 
     expect(onChange).toHaveBeenCalledWith('');
   });
+
+  it('forwards typed input changes and uses the default clear-button label without aria-label', () => {
+    const onChange = vi.fn();
+    render(<ClearableInput value="hello" onChange={onChange} />);
+
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'world' } });
+
+    expect(onChange).toHaveBeenCalledWith('world');
+    expect(screen.getByRole('button', { name: 'Clear input' })).toBeTruthy();
+  });
 });
 
 describe('Select', () => {
@@ -63,6 +74,24 @@ describe('Select', () => {
       expect.arrayContaining(['min-h-11', ...fieldFocusOutline])
     );
     expect(screen.getAllByRole('option').length).toBe(2);
+  });
+
+  it('forwards selected option changes to onChange', () => {
+    const onChange = vi.fn();
+    render(
+      <Select
+        value="all"
+        onChange={onChange}
+        options={['all', { value: 'open', label: 'Open' }]}
+        aria-label="Tone"
+      />
+    );
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Tone' }), {
+      target: { value: 'open' },
+    });
+
+    expect(onChange).toHaveBeenCalledWith('open');
   });
 });
 
