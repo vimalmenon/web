@@ -632,6 +632,41 @@ describe('BacklogPage filters', () => {
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
+  it('clicking the Grooming status chip filters the list to grooming stories', () => {
+    const context = makeCtx({
+      backlogFilter: 'active',
+      backlog: [story('COM-GROOM', 'Grooming', 'Awaiting grooming'), todoStory('COM-TODO')],
+    });
+    ctx.current = context;
+    const view = renderPage();
+
+    expect(screen.getByText('Awaiting grooming')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Filters'));
+    const chip = screen.getByRole('tab', { name: 'Grooming' });
+    fireEvent.click(chip);
+
+    expect(context.setBacklogFilter).toHaveBeenCalledWith('grooming');
+    expect(context.setPage).toHaveBeenCalledWith(0);
+
+    ctx.current = makeCtx({
+      backlogFilter: 'grooming',
+      backlog: [story('COM-GROOM', 'Grooming', 'Awaiting grooming'), todoStory('COM-TODO')],
+    });
+    view.rerender(
+      <MemoryRouter>
+        <BacklogPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('tab', { name: 'Grooming' }).getAttribute('aria-selected')).toBe(
+      'true'
+    );
+    expect(screen.getByText('Awaiting grooming')).toBeTruthy();
+    expect(screen.queryByText(/A Todo story/)).toBeNull();
+    expect(screen.getByText('Showing 1-1 of 1')).toBeTruthy();
+  });
+
   it('grooming filter shows only Grooming stories', () => {
     ctx.current = makeCtx({
       backlogFilter: 'grooming',
