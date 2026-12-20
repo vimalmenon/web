@@ -43,4 +43,15 @@ describe('Skeleton', () => {
     expect(status.getAttribute('aria-busy')).toBe('true');
     expect(status.getAttribute('aria-live')).toBe('polite');
   });
+
+  it('does not apply fixed pixel widths to placeholders', () => {
+    render(<Skeleton rows={3} />);
+
+    const status = screen.getByRole('status', { name: 'Loading' });
+    const placeholders = status.querySelectorAll('.animate-pulse');
+    expect(placeholders.length).toBe(3);
+    placeholders.forEach((placeholder) => {
+      expect(placeholder.className).not.toMatch(/w-\[[0-9]+px\]/);
+    });
+  });
 });
