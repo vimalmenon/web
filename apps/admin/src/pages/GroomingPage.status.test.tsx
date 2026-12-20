@@ -15,7 +15,10 @@ const state = {
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
 
-vi.mock('../lib/api', () => ({ fetchSplitPreview: vi.fn().mockResolvedValue([]) }));
+vi.mock('../lib/api', () => ({
+  applySplitItems: vi.fn(),
+  fetchSplitPreview: vi.fn().mockResolvedValue([]),
+}));
 
 vi.mock('../lib/helios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/helios')>();
