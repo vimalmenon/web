@@ -5,6 +5,7 @@ import {
   listBackupHistory,
   listUsers,
   submitAnswer,
+  unwrapList,
   unwrapListResponse,
   unwrapStoryState,
 } from './api';
@@ -63,6 +64,15 @@ describe('admin list response types', () => {
 });
 
 describe('unwrapListResponse', () => {
+  it('unwraps list items, bare arrays, and invalid payloads safely', () => {
+    const items = [1, 2];
+    const bare = [3, 4];
+    expect(unwrapList<number>({ items })).toBe(items);
+    expect(unwrapList<number>(bare)).toBe(bare);
+    expect(unwrapList<number>({ foo: 'bar' })).toEqual([]);
+    expect(unwrapList<number>(null)).toEqual([]);
+  });
+
   it('unwraps items from a list response', () => {
     const items = [{ id: 'one' }];
     expect(unwrapListResponse({ items })).toBe(items);
