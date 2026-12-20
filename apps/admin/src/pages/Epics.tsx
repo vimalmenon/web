@@ -7,6 +7,7 @@ import {
   Card,
   EmptyNote,
   ErrorNote,
+  Input,
   PageHeader,
   Select,
   Skeleton,
@@ -27,8 +28,6 @@ import type { BacklogItem } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
-const dateInputClass =
-  'min-h-11 w-full min-w-0 rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const DATE_PRESETS = [
   { value: 'all', label: 'All time' },
   { value: 'last7', label: 'Last 7 days' },
@@ -36,6 +35,7 @@ const DATE_PRESETS = [
   { value: 'quarter', label: 'This quarter' },
   { value: 'custom', label: 'Custom range' },
 ] as const;
+type EpicBacklogItem = BacklogItem & Epic;
 
 function parseStateParam(value: string | null): string {
   const state = value?.trim().toLowerCase();
@@ -73,7 +73,7 @@ function storyOrder(a: BacklogItem, b: BacklogItem): number {
 
 export default function Epics() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [items, setItems] = useState<BacklogItem[]>([]);
+  const [items, setItems] = useState<EpicBacklogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -126,8 +126,8 @@ export default function Epics() {
         if (!active) return;
         const raw: unknown = result;
         const list = Array.isArray(raw)
-          ? (raw as BacklogItem[])
-          : unwrapListResponse<BacklogItem>(raw);
+          ? (raw as EpicBacklogItem[])
+          : unwrapListResponse<EpicBacklogItem>(raw);
         setItems(list);
       })
       .catch(() => {
@@ -144,17 +144,10 @@ export default function Epics() {
   const parentIds = new Set(
     items.map((item) => item.parent).filter((parent): parent is string => Boolean(parent))
   );
-  const mainEpics = selectMainEpics(items as unknown as Epic[])
-    .map((epic) => items.find((item) => item.identifier === epic.identifier))
-    .filter((epic): epic is BacklogItem => Boolean(epic))
+  const mainEpics = selectMainEpics(items)
     .filter((epic) => parentIds.has(epic.identifier))
-    .sort((a, b) => a.identifier.localeCompare(b.identifier))
-    .map((epic) => ({
-      epic,
-      children: items.filter((item) => item.parent === epic.identifier).sort(storyOrder),
-    }));
-
-  const presentStates = new Set(mainEpics.map(({ epic }) => epic.state?.trim().toLowerCase()));
+    .sort((a, b) => a.identifier.localeCompare(b.identifier));
+  const presentStates = new Set(mainEpics.map((epic) => epic.state?.trim().toLowerCase()));
   const stateOptions = [
     ...new Set([
       'all',
@@ -164,16 +157,13 @@ export default function Epics() {
       stateFilter,
     ]),
   ].map((value) => ({ value, label: value === 'all' ? 'All' : value }));
-  const filteredIds = new Set(
-    applyFilters(mainEpics.map(({ epic }) => epic) as unknown as Epic[], {
-      state: stateFilter,
-      dateRange:
-        datePreset === 'custom'
-          ? { preset: 'custom', from: dateFrom || null, to: dateTo || null }
-          : { preset: datePreset },
-    }).map(({ identifier }) => identifier)
-  );
-  const visibleEpics = mainEpics.filter(({ epic }) => filteredIds.has(epic.identifier));
+  const visibleEpics = applyFilters(mainEpics, {
+    state: stateFilter,
+    dateRange:
+      datePreset === 'custom'
+        ? { preset: 'custom', from: dateFrom || null, to: dateTo || null }
+        : { preset: datePreset },
+  });
 
   const toggle = (identifier: string) =>
     setExpanded((previous) => ({ ...previous, [identifier]: !previous[identifier] }));
@@ -185,7 +175,7 @@ export default function Epics() {
         title="Epics & main stories"
         description="Main stories with their sub-stories and completion status."
         actions={
-          <Button className="min-h-11!" aria-busy={loading} disabled={loading} onClick={refresh}>
+          <Button aria-busy={loading} disabled={loading} onClick={refresh}>
             Refresh
           </Button>
         }
@@ -218,22 +208,22 @@ export default function Epics() {
             <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
                 From
-                <input
+                <Input
                   id="epic-date-from"
                   type="date"
                   value={dateFrom}
                   onChange={(event) => onFromChange(event.target.value)}
-                  className={dateInputClass}
+                  className="w-full"
                 />
               </label>
               <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
                 To
-                <input
+                <Input
                   id="epic-date-to"
                   type="date"
                   value={dateTo}
                   onChange={(event) => onToChange(event.target.value)}
-                  className={dateInputClass}
+                  className="w-full"
                 />
               </label>
             </div>
@@ -243,32 +233,37 @@ export default function Epics() {
           <span aria-live="polite" className="text-sm text-muted">
             Active filters: {activeFilterCount}
           </span>
-          <Button
-            type="button"
-            className="min-h-11!"
-            onClick={clearFilters}
-            disabled={activeFilterCount === 0}
-          >
-            Clear filters
-          </Button>
+          {visibleEpics.length > 0 && (
+            <Button onClick={clearFilters} disabled={activeFilterCount === 0}>
+              Clear filters
+            </Button>
+          )}
         </div>
       </section>
+      {!loading && !error && (
+        <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted">
+          Showing {visibleEpics.length} of {mainEpics.length} epics
+        </p>
+      )}
       {error ? (
         <ErrorNote onRetry={refresh}>Could not load main stories.</ErrorNote>
       ) : loading && mainEpics.length === 0 ? (
-        <Card>
-          <Skeleton />
-        </Card>
+        <Skeleton rows={4} />
       ) : mainEpics.length === 0 ? (
         <EmptyNote>
           No main stories with sub-stories yet. Group sub-stories under a main story from Create
           Story or Backlog intake.
         </EmptyNote>
       ) : visibleEpics.length === 0 ? (
-        <EmptyNote>No epics match the current filters.</EmptyNote>
+        <EmptyNote actions={<Button onClick={clearFilters}>Clear filters</Button>}>
+          No epics match the current filters.
+        </EmptyNote>
       ) : (
         <ul className="min-w-0 space-y-3">
-          {visibleEpics.map(({ epic, children }) => {
+          {visibleEpics.map((epic) => {
+            const children = items
+              .filter((item) => item.parent === epic.identifier)
+              .sort(storyOrder);
             const isOpen = Boolean(expanded[epic.identifier]);
             const regionId = `epic-region-${epic.identifier.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
             return (
