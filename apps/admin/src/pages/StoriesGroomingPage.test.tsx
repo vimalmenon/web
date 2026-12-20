@@ -289,6 +289,66 @@ describe('StoriesGroomingPage grooming pass summary', () => {
     expect(within(screen.getByRole('listitem')).getByText('Story COM-G1')).toBeTruthy();
     expect(screen.getByText('1 story in Grooming')).toBeTruthy();
   });
+
+  it('lays out promoted, flagged, and split counts in a mobile-first grid with no fixed widths', async () => {
+    vi.mocked(getGroomingStatus).mockResolvedValue({ promoted: 3, flagged: 2, split: 1 });
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    renderPage();
+
+    const region = await screen.findByRole('region', {
+      name: 'Latest grooming pass summary',
+    });
+    expect(within(region).getByText('Promoted')).toBeTruthy();
+    expect(within(region).getByText('3')).toBeTruthy();
+    expect(within(region).getByText('Flagged')).toBeTruthy();
+    expect(within(region).getByText('2')).toBeTruthy();
+    expect(within(region).getByText('Split')).toBeTruthy();
+    expect(within(region).getByText('1')).toBeTruthy();
+
+    const grid = region.querySelector('dl');
+    expect(grid?.className).toBe('grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3');
+    const tokens = (grid?.className ?? '').split(/\s+/);
+    expect(tokens).not.toContain('grid-cols-3');
+    expect(tokens).toContain('grid-cols-1');
+    expect(tokens).toContain('sm:grid-cols-2');
+    expect(tokens).toContain('lg:grid-cols-3');
+    expect(
+      Array.from(region.querySelectorAll('*')).flatMap((element) => Array.from(element.classList))
+    ).not.toEqual(expect.arrayContaining([expect.stringMatching(/(?:^|[^-])(?:w|min-w)-\[\d/)]));
+  });
+
+  it('renders page content without blanking when the status endpoint returns an empty items array', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.mocked(getGroomingStatus).mockImplementation(
+      actualHelios.getGroomingStatus as () => Promise<GroomingStatusSummary | null>
+    );
+    state.backlog = [story('COM-G1', 'Grooming')];
+
+    try {
+      renderPage();
+
+      await waitFor(() =>
+        expect(
+          screen.getByText('Grooming pass summary unavailable (no pass reported yet).')
+        ).toBeTruthy()
+      );
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/po/grooming/status'),
+        expect.any(Object)
+      );
+      expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
+      expect(screen.getByText('1 story in Grooming')).toBeTruthy();
+      expect(screen.getByText('Story COM-G1')).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Grooming' })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.mocked(getGroomingStatus).mockReset();
+    }
+  });
 });
 
 describe('StoriesGroomingPage API client harness', () => {
