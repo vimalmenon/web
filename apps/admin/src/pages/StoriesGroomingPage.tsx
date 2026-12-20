@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Badge,
+  Button,
   Card,
   EmptyNote,
   ErrorNote,
@@ -11,7 +12,7 @@ import {
   StoryRow,
 } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
-import { fetchSplitPreview, type ProposedSplitItem } from '../lib/api';
+import { applySplitItems, fetchSplitPreview, type ProposedSplitItem } from '../lib/api';
 import { getGroomingStatus, type GroomingStatusSummary } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
 
@@ -20,6 +21,7 @@ export const SPLIT_PREVIEW_WARNING_THRESHOLD = SMALL_SCOPE_THRESHOLD;
 
 type SplitPreview =
   { status: 'loading' | 'error' } | { status: 'ready'; proposed: ProposedSplitItem[] };
+type SplitDecision = 'accepted' | 'rejected';
 
 function hasValidGroomingStatus(
   status: GroomingStatusSummary | null
@@ -42,7 +44,13 @@ export function StoriesGroomingPage() {
   const [error, setError] = useState(false);
   const [preview, setPreview] = useState<SplitPreview>({ status: 'loading' });
   const [previewRetry, setPreviewRetry] = useState(0);
+  const [decisions, setDecisions] = useState<Record<number, SplitDecision>>({});
+  const [applying, setApplying] = useState<'all' | 'selected' | null>(null);
+  const [applyMessage, setApplyMessage] = useState('');
+  const [applyError, setApplyError] = useState<string | null>(null);
   const proposed = preview.status === 'ready' ? preview.proposed : [];
+  const decisionFor = (index: number): SplitDecision => decisions[index] ?? 'accepted';
+  const acceptedItems = proposed.filter((_, index) => decisionFor(index) === 'accepted');
 
   useEffect(() => {
     let cancelled = false;
@@ -69,7 +77,11 @@ export function StoriesGroomingPage() {
     let cancelled = false;
     fetchSplitPreview().then(
       (items) => {
-        if (!cancelled) setPreview({ status: 'ready', proposed: items });
+        if (cancelled) return;
+        setPreview({ status: 'ready', proposed: items });
+        setDecisions({});
+        setApplyError(null);
+        setApplyMessage('');
       },
       () => {
         if (!cancelled) setPreview({ status: 'error' });
@@ -79,6 +91,40 @@ export function StoriesGroomingPage() {
       cancelled = true;
     };
   }, [previewRetry]);
+
+  function setDecision(index: number, decision: SplitDecision) {
+    setDecisions((current) => ({ ...current, [index]: decision }));
+  }
+
+  async function handleApply(mode: 'all' | 'selected') {
+    const items = mode === 'all' ? proposed : acceptedItems;
+    setApplying(mode);
+    setApplyError(null);
+    setApplyMessage(
+      mode === 'all' ? 'Applying all proposed sub-stories...' : 'Applying selected sub-stories...'
+    );
+    try {
+      const result = await applySplitItems(items);
+      const created = Array.isArray(result.created)
+        ? result.created.map(String)
+        : Array.isArray(result.identifiers)
+          ? result.identifiers.map(String)
+          : [];
+      const existing = Array.isArray(result.existing) ? result.existing.map(String) : [];
+      const parts = [
+        `Applied ${created.length} ${created.length === 1 ? 'sub-story' : 'sub-stories'}`,
+      ];
+      if (created.length) parts.push(created.join(', '));
+      if (existing.length) parts.push(`already existed: ${existing.join(', ')}`);
+      setApplyMessage(`${parts.join(' - ')}.`);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'Unknown error';
+      setApplyError(detail);
+      setApplyMessage(`Apply failed: ${detail}`);
+    } finally {
+      setApplying(null);
+    }
+  }
 
   return (
     <div className="mx-auto min-w-0 w-full max-w-full">
@@ -199,24 +245,86 @@ export function StoriesGroomingPage() {
         ) : proposed.length === 0 ? (
           <EmptyNote>No proposed splits right now.</EmptyNote>
         ) : (
-          <ul className="grid grid-cols-1 gap-3">
-            {proposed.map((item, index) => (
-              <Card as="li" key={index} className="min-w-0 break-words space-y-2">
-                <div className="flex items-start gap-2">
-                  <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
-                    {item.title}
-                  </h3>
-                  <Badge tone="info" size="md">
-                    {item.size}
-                  </Badge>
-                </div>
-                <p className="min-w-0 break-words text-sm text-muted">
-                  Parent group: {item.parent_group}
-                </p>
-              </Card>
-            ))}
-          </ul>
+          <>
+            <ul className="grid grid-cols-1 gap-3">
+              {proposed.map((item, index) => {
+                const accepted = decisionFor(index) === 'accepted';
+                return (
+                  <Card as="li" key={index} className="min-w-0 break-words space-y-2">
+                    <div className="flex items-start gap-2">
+                      <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
+                        {item.title}
+                      </h3>
+                      <Badge tone="info" size="md">
+                        {item.size}
+                      </Badge>
+                    </div>
+                    <p className="min-w-0 break-words text-sm text-muted">
+                      Parent group: {item.parent_group}
+                    </p>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant={accepted ? 'primary' : 'outline'}
+                        className="min-h-11 min-w-11"
+                        aria-label={`Accept ${item.title}`}
+                        aria-pressed={accepted}
+                        disabled={applying !== null}
+                        onClick={() => setDecision(index, 'accepted')}
+                      >
+                        Accept
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={accepted ? 'outline' : 'primary'}
+                        className="min-h-11 min-w-11"
+                        aria-label={`Reject ${item.title}`}
+                        aria-pressed={!accepted}
+                        disabled={applying !== null}
+                        onClick={() => setDecision(index, 'rejected')}
+                      >
+                        Reject
+                      </Button>
+                      <Badge tone={accepted ? 'success' : 'danger'}>
+                        {accepted ? 'Accepted' : 'Rejected'}
+                      </Badge>
+                    </div>
+                  </Card>
+                );
+              })}
+            </ul>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                disabled={applying !== null}
+                aria-busy={applying === 'all'}
+                onClick={() => handleApply('all')}
+              >
+                {applying === 'all' ? 'Applying all...' : 'Apply all'}
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                className="w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                disabled={applying !== null || acceptedItems.length === 0}
+                aria-busy={applying === 'selected'}
+                onClick={() => handleApply('selected')}
+              >
+                {applying === 'selected' ? 'Applying selected...' : 'Apply selected'}
+              </Button>
+            </div>
+            {applyError !== null && (
+              <div className="mt-3">
+                <ErrorNote>Could not apply split items: {applyError}</ErrorNote>
+              </div>
+            )}
+          </>
         )}
+        <p aria-live="polite" className="mt-3 min-w-0 break-words text-sm text-muted">
+          {applyMessage}
+        </p>
       </section>
     </div>
   );
