@@ -7,7 +7,7 @@ import {
   Sparkles,
   Wand2,
 } from 'lucide-react';
-import { TabLinks } from './Tabs';
+import { TabLinks } from './index';
 
 const tabs = [
   { label: 'Backlog', to: '/stories/backlog', icon: ClipboardList },
