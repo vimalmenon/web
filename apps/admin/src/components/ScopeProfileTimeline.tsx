@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   getProfileTimeline,
   type ScopeProfile,
@@ -28,6 +28,7 @@ export default function ScopeProfileTimeline({
   profile: ScopeProfile;
   onClose?: () => void;
 }) {
+  const headingId = useId();
   const [items, setItems] = useState<ScopeProfileTimelineEvent[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -47,15 +48,15 @@ export default function ScopeProfileTimeline({
   }, [profile.name]);
 
   return (
-    <Card className="mt-4">
+    <Card className="mt-4" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="text-base font-semibold">
+          <h4 id={headingId} className="text-base font-semibold">
             Change history — {profile.label || profile.name}
           </h4>
           <a
             href="#scope-audit-log"
-            className="inline-flex min-h-11 items-center text-sm underline"
+            className="inline-flex min-h-11 items-center rounded-sm text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             View audit log
           </a>
@@ -71,12 +72,12 @@ export default function ScopeProfileTimeline({
           error ? (
             <ErrorNote onRetry={() => void load()}>Could not load change history.</ErrorNote>
           ) : (
-            <Skeleton rows={3} />
+            <Skeleton rows={3} label="Loading change history" />
           )
         ) : items.length === 0 ? (
           <EmptyNote>No change history for this profile yet.</EmptyNote>
         ) : (
-          <ol className="space-y-4">
+          <ol aria-label="Change history events" className="space-y-4">
             {items.map((event) => {
               const kind = eventKind(event);
               return (
@@ -102,7 +103,7 @@ export default function ScopeProfileTimeline({
                   <a
                     href="#scope-audit-log"
                     aria-label={`View audit log entry ${event.id}`}
-                    className="inline-flex min-h-11 items-center text-xs underline"
+                    className="inline-flex min-h-11 items-center rounded-sm text-xs underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     Audit log
                   </a>
