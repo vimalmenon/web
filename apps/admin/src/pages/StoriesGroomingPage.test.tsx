@@ -15,6 +15,11 @@ const state = {
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
 
+vi.mock('../lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/api')>();
+  return { ...actual, fetchSplitPreview: vi.fn().mockResolvedValue([]) };
+});
+
 const actualHelios = vi.hoisted(() => ({
   getGroomingStatus: null as (() => Promise<GroomingStatusSummary | null>) | null,
 }));
@@ -96,9 +101,9 @@ it('shows a zero count and empty note when no stories are in Grooming', () => {
   renderPage();
 
   expect(screen.getByText('0 stories in Grooming')).toBeTruthy();
-  expect(screen.getByRole('status', { name: '' }).textContent).toBe(
-    'No stories awaiting grooming right now.'
-  );
+  expect(
+    screen.getByText('No stories awaiting grooming right now.', { selector: '[role="status"]' })
+  ).toBeTruthy();
   expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 });
 
@@ -247,8 +252,7 @@ describe('StoriesGroomingPage grooming pass summary', () => {
       ).toBeTruthy()
     );
     expect(screen.getByRole('alert')).toBeTruthy();
-    const followUp = screen.getByRole('status');
-    expect(within(followUp).getByText(/Follow-up:/)).toBeTruthy();
+    expect(screen.getByText(/Follow-up:/, { selector: '[role="status"]' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
     expect(screen.getByText('Story COM-G1')).toBeTruthy();
     expect(screen.getByText('1 story in Grooming')).toBeTruthy();
@@ -266,7 +270,7 @@ describe('StoriesGroomingPage grooming pass summary', () => {
       ).toBeTruthy()
     );
     expect(screen.getByRole('alert')).toBeTruthy();
-    const followUp = screen.getByRole('status');
+    const followUp = screen.getByText(/Follow-up:/, { selector: '[role="status"]' });
     expect(within(followUp).getByText(/Follow-up:/)).toBeTruthy();
     expect(followUp.className).toContain('border-dashed');
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
