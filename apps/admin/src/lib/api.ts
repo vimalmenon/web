@@ -21,6 +21,11 @@ export interface ListResponse<T> {
   items: T[];
 }
 
+/** Unwrap a FastAPI `{ items: T[] }` list response into its typed array. */
+export function unwrapList<T>(response: ListResponse<T>): T[] {
+  return response.items;
+}
+
 export interface MessageListResponse {
   items: Message[];
 }
