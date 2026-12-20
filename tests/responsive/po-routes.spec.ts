@@ -366,3 +366,22 @@ test("BacklogPage top-20 rows with long titles have no horizontal scroll at 375p
       `scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
   ).toBeLessThanOrEqual(clientWidth);
 });
+
+test("grooming route has no horizontal overflow at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/stories/grooming");
+  await expect(
+    page.getByRole("heading", { name: "Grooming", exact: true }),
+  ).toBeVisible();
+
+  expect(page.viewportSize()?.width, "Expected a 375px viewport").toBe(375);
+
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(
+    scrollWidth,
+    `/stories/grooming overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
+  ).toBeLessThanOrEqual(clientWidth);
+});
