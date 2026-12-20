@@ -1,12 +1,15 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
+  applySplitItems,
   fetchBackupHistory,
+  fetchSplitPreview,
   fetchUsers,
   listBackupHistory,
   listUsers,
   submitAnswer,
   unwrapList,
   unwrapListResponse,
+  unwrapSplitPreview,
   unwrapStoryState,
 } from './api';
 import type {
@@ -21,8 +24,10 @@ import type {
   LeadListResponse,
   ListResponse,
   MessageListResponse,
+  ProposedSplitItem,
   QAQuestionListResponse,
   RecentActivityListResponse,
+  SplitApplyRequest,
   StoryFeatureStoriesListResponse,
   SubmitAnswerPayload,
   UxSuggestionListResponse,
@@ -196,6 +201,82 @@ describe('unwrapListResponse', () => {
     { value: 'not an object' },
   ])('returns an empty array for $value', ({ value }) => {
     expect(unwrapListResponse(value)).toEqual([]);
+  });
+});
+
+describe('split pass', () => {
+  const proposed: ProposedSplitItem[] = [
+    { title: 'Add preview', size: 'S', parent: 'COM-1', parent_group: 'Admin' },
+    { title: 'Add apply', size: 'M', parent: 'COM-1', parent_group: 'Admin' },
+  ];
+  const mockFetch = (value: unknown, status = 200) =>
+    vi.fn<typeof fetch>(async () => Response.json(value, { status }));
+
+  it('exposes the snake_case proposal and apply request types', () => {
+    expectTypeOf<ProposedSplitItem>().toEqualTypeOf<{
+      title: string;
+      size: string;
+      parent: string;
+      parent_group: string;
+    }>();
+    expectTypeOf<SplitApplyRequest['items']>().toEqualTypeOf<ProposedSplitItem[]>();
+  });
+
+  it('unwraps items, proposed items, and bare arrays, but not invalid envelopes', () => {
+    expect(unwrapSplitPreview({ items: proposed })).toBe(proposed);
+    expect(unwrapSplitPreview({ proposed })).toBe(proposed);
+    expect(unwrapSplitPreview(proposed)).toBe(proposed);
+    expect(unwrapSplitPreview({ items: [], proposed })).toEqual([]);
+    expect(unwrapSplitPreview({ items: false, proposed: {} })).toEqual([]);
+    expect(unwrapSplitPreview(null)).toEqual([]);
+  });
+
+  it.each([{ items: proposed }, { total: 1, split: 1, results: [], proposed }])(
+    'posts an authenticated preview request and unwraps %j',
+    async (payload) => {
+      const fetchImpl = mockFetch(payload);
+
+      await expect(fetchSplitPreview(fetchImpl)).resolves.toEqual(proposed);
+      expect(fetchImpl).toHaveBeenCalledWith('https://hestia.test/internal/grooming/split', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+      });
+    }
+  );
+
+  it('returns an empty preview when the successful response is not JSON', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response('not JSON'));
+
+    await expect(fetchSplitPreview(fetchImpl)).resolves.toEqual([]);
+  });
+
+  it('reports non-ok preview responses', async () => {
+    await expect(fetchSplitPreview(mockFetch({}, 503))).rejects.toThrow(
+      'Split preview failed: 503'
+    );
+  });
+
+  it('posts only accepted items and returns the apply result', async () => {
+    const accepted = proposed.slice(1);
+    const result = { identifiers: ['COM-2'], created_count: 1 };
+    const fetchImpl = mockFetch(result);
+
+    await expect(applySplitItems(accepted, fetchImpl)).resolves.toEqual(result);
+    expect(fetchImpl).toHaveBeenCalledWith('https://hestia.test/internal/grooming/split/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+      body: JSON.stringify({ items: accepted }),
+    });
+  });
+
+  it('returns an empty object when the apply response is not a record', async () => {
+    await expect(applySplitItems([], mockFetch([]))).resolves.toEqual({});
+  });
+
+  it('reports non-ok apply responses', async () => {
+    await expect(applySplitItems(proposed, mockFetch({}, 422))).rejects.toThrow(
+      'Split apply failed: 422'
+    );
   });
 });
 
