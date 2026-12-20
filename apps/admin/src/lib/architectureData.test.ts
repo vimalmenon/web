@@ -10,16 +10,32 @@ import {
 } from './architectureData';
 
 const expectedIds: Record<ArchitectureLayer, NodeId[]> = {
-  microservices: ['clio', 'atlas', 'athena', 'orpheus', 'iris', 'angelos', 'helios', 'hestia'],
+  microservices: [
+    'clio',
+    'atlas',
+    'athena',
+    'orpheus',
+    'iris',
+    'angelos',
+    'helios',
+    'hestia',
+    'mnemosyne',
+    'pythia',
+    'sophia',
+    'horae',
+    'agora',
+    'argus',
+    'kokoro',
+  ],
   infrastructure: ['traefik', 'argocd', 'authelia', 'cloudflare-tunnel'],
   external: ['s3', 'dynamodb', 'smtp'],
 };
 
 describe('architectureGraph', () => {
-  it('has 15 unique nodes', () => {
+  it('has 22 unique nodes', () => {
     const ids = architectureGraph.nodes.map((node) => node.id);
-    expect(ids).toHaveLength(15);
-    expect(new Set(ids).size).toBe(15);
+    expect(ids).toHaveLength(22);
+    expect(new Set(ids).size).toBe(22);
   });
 
   it('only connects defined nodes', () => {
@@ -60,6 +76,9 @@ describe('getEdgesFor', () => {
       { from: 'hestia', to: 'clio', label: 'persists data' },
       { from: 'traefik', to: 'hestia', label: 'routes to' },
       { from: 'argocd', to: 'hestia', label: 'deploys' },
+      { from: 'hestia', to: 'mnemosyne', label: 'reads & writes stories' },
+      { from: 'hestia', to: 'pythia', label: 'generates text' },
+      { from: 'sophia', to: 'hestia', label: 'proxies to' },
     ]);
   });
 });

@@ -1,7 +1,21 @@
 export type ArchitectureLayer = 'microservices' | 'infrastructure' | 'external';
 
 export type ServiceId =
-  'clio' | 'atlas' | 'athena' | 'orpheus' | 'iris' | 'angelos' | 'helios' | 'hestia';
+  | 'clio'
+  | 'atlas'
+  | 'athena'
+  | 'orpheus'
+  | 'iris'
+  | 'angelos'
+  | 'helios'
+  | 'hestia'
+  | 'mnemosyne'
+  | 'pythia'
+  | 'sophia'
+  | 'horae'
+  | 'agora'
+  | 'argus'
+  | 'kokoro';
 export type InfrastructureId = 'traefik' | 'argocd' | 'authelia' | 'cloudflare-tunnel';
 export type ExternalId = 's3' | 'dynamodb' | 'smtp';
 export type NodeId = ServiceId | InfrastructureId | ExternalId;
@@ -85,6 +99,56 @@ export const architectureGraph: ArchitectureGraph = {
       href: '/wiki',
     },
     {
+      id: 'mnemosyne',
+      label: 'Mnemosyne',
+      layer: 'microservices',
+      description:
+        'Issue store (SQLite on NFS) — stories, QA verdicts and the backlog source of truth',
+      href: '/wiki',
+    },
+    {
+      id: 'pythia',
+      label: 'Pythia',
+      layer: 'microservices',
+      description: 'Lead oracle and LLM text generation (pythia-api)',
+      href: '/wiki',
+    },
+    {
+      id: 'sophia',
+      label: 'Sophia',
+      layer: 'microservices',
+      description: 'Knowledge assistant Q&A — legacy /ask API proxy forwarding to Hestia',
+      href: '/wiki',
+    },
+    {
+      id: 'horae',
+      label: 'Horae',
+      layer: 'microservices',
+      description: 'Cron-job registry — scheduled job definitions and cron validation',
+      href: '/wiki',
+    },
+    {
+      id: 'agora',
+      label: 'Agora',
+      layer: 'microservices',
+      description: 'Authenticated API gateway in front of every upstream (not deployed yet)',
+      href: '/wiki',
+    },
+    {
+      id: 'argus',
+      label: 'Argus',
+      layer: 'microservices',
+      description: 'Screenshot library (UX Designer) — images in Atlas S3, metadata in Clio',
+      href: '/wiki',
+    },
+    {
+      id: 'kokoro',
+      label: 'Kokoro',
+      layer: 'microservices',
+      description: 'Self-hosted text-to-speech service (not deployed yet)',
+      href: '/wiki',
+    },
+    {
       id: 'traefik',
       label: 'Traefik',
       layer: 'infrastructure',
@@ -150,6 +214,16 @@ export const architectureGraph: ArchitectureGraph = {
     { from: 'traefik', to: 'angelos', label: 'routes to' },
     { from: 'argocd', to: 'helios', label: 'deploys' },
     { from: 'argocd', to: 'hestia', label: 'deploys' },
+    { from: 'traefik', to: 'mnemosyne', label: 'routes to' },
+    { from: 'hestia', to: 'mnemosyne', label: 'reads & writes stories' },
+    { from: 'hestia', to: 'pythia', label: 'generates text' },
+    { from: 'mnemosyne', to: 'clio', label: 'backlog snapshot' },
+    { from: 'pythia', to: 'clio', label: 'leads & scores' },
+    { from: 'horae', to: 'clio', label: 'cron-job registry' },
+    { from: 'argus', to: 'clio', label: 'screenshot metadata' },
+    { from: 'argus', to: 'atlas', label: 'screenshot images' },
+    { from: 'sophia', to: 'hestia', label: 'proxies to' },
+    { from: 'agora', to: 'clio', label: 'proxies upstream' },
   ],
 };
 
