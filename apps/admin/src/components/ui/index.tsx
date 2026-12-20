@@ -144,23 +144,27 @@ export function ErrorNote({
 
 export function EmptyNote({
   children,
+  action,
   actions,
 }: {
   children: React.ReactNode;
+  action?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
-  const Tag = actions === undefined ? 'p' : 'div';
+  const hasSlot = action !== undefined || actions !== undefined;
+  const Tag = hasSlot ? 'div' : 'p';
 
   return (
     <Tag
       role="status"
       className={`break-words rounded-card border border-dashed border-border bg-surface text-center text-sm text-muted ${
-        actions === undefined ? 'p-8' : 'p-4 sm:p-8'
+        hasSlot ? 'p-4 sm:p-8' : 'p-8'
       }`}
     >
       {children}
-      {actions !== undefined && (
+      {hasSlot && (
         <span className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
+          {action}
           {actions}
         </span>
       )}
