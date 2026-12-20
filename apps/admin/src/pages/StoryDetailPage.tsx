@@ -66,9 +66,9 @@ export default function StoryDetailPage() {
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
       )}
       {story ? (
-        <div className="space-y-4">
+        <div className="space-y-4" data-lifecycle-target="story-details" tabIndex={-1}>
           <Card className="space-y-3 break-words">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" data-lifecycle-target="state" tabIndex={-1}>
               <Badge tone={STATE_TONE[story.state ?? '']} size="md">
                 {story.state ?? 'No state'}
               </Badge>
@@ -78,7 +78,7 @@ export default function StoryDetailPage() {
             </div>
             <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
               {story.parent && (
-                <div>
+                <div data-lifecycle-target="parent" tabIndex={-1}>
                   <dt className="text-muted">Main story</dt>
                   <dd>{story.parent}</dd>
                 </div>
@@ -90,7 +90,7 @@ export default function StoryDetailPage() {
                 </div>
               )}
               {story.created_by && (
-                <div>
+                <div data-lifecycle-target="created_by" tabIndex={-1}>
                   <dt className="text-muted">Created by</dt>
                   <dd>{story.created_by}</dd>
                 </div>

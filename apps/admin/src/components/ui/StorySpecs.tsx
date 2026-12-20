@@ -65,7 +65,11 @@ export function StorySpecs({
   ) : null;
 
   return (
-    <section className="rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4">
+    <section
+      className="rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4"
+      data-lifecycle-target="acceptance_criteria"
+      tabIndex={-1}
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Story specs</h4>
         {!loading && !readOnly && onSave && (
