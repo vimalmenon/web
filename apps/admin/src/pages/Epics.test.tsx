@@ -299,3 +299,57 @@ it('shows a filtered empty state and restores epics after clearing filters', asy
   expect(epicButtons()).toEqual(['COM-101', 'COM-102', 'COM-103']);
   expect(screen.getByText('Active filters: 0')).toBeInTheDocument();
 });
+
+it('shows four hidden skeleton rows and keeps the result count quiet while loading', () => {
+  vi.mocked(getBacklog).mockReturnValueOnce(new Promise(() => {}));
+  renderPage();
+
+  const loading = screen.getByRole('status', { name: 'Loading' });
+  expect(loading).toContainElement(screen.getByText('Loading'));
+  expect(loading.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(4);
+  const refresh = screen.getByRole('button', { name: 'Refresh' });
+  expect(refresh).toBeDisabled();
+  expect(refresh).toHaveAttribute('aria-busy', 'true');
+  expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+});
+
+it('shows the backlog empty note without a clear action even with an active filter', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic]);
+  renderPage('/stories/epics?state=Done');
+
+  expect(await screen.findByText(/^No main stories with sub-stories yet/)).toHaveAttribute(
+    'role',
+    'status'
+  );
+  expect(screen.getByText('Active filters: 1')).toBeInTheDocument();
+  expect(screen.getByText('Showing 0 of 0 epics')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+});
+
+it('clears filters from the no-match status without removing the source query', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic, child, otherEpic, otherChild]);
+  renderPage('/stories/epics?source=backlog&state=Blocked');
+
+  const note = await screen.findByText('No epics match the current filters.');
+  expect(note).toHaveAttribute('role', 'status');
+  const count = screen.getByText('Showing 0 of 2 epics');
+  expect(count).toHaveAttribute('role', 'status');
+  expect(count).toHaveAttribute('aria-live', 'polite');
+  expect(count).toHaveAttribute('aria-atomic', 'true');
+
+  fireEvent.click(within(note).getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByText('Showing 2 of 2 epics')).toBeInTheDocument();
+  expect(screen.getByLabelText('Current search')).toHaveTextContent(/^\?source=backlog$/);
+  expect(screen.getByText('Active filters: 0')).toBeInTheDocument();
+});
+
+it('politely announces the result and active filter counts on an unfiltered load', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic, child, otherEpic, otherChild]);
+  renderPage();
+
+  const count = await screen.findByText('Showing 2 of 2 epics');
+  expect(count).toHaveAttribute('role', 'status');
+  expect(count).toHaveAttribute('aria-live', 'polite');
+  expect(count).toHaveAttribute('aria-atomic', 'true');
+  expect(screen.getByText('Active filters: 0')).toHaveAttribute('aria-live', 'polite');
+});
