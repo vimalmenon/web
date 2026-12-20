@@ -91,6 +91,23 @@ describe('BackupsPage', () => {
     expect(legacy.queryByRole('link', { name: 'Download Legacy' })).toBeNull();
   });
 
+  it('does not use fixed pixel width classes in the loaded layout', async () => {
+    const { container } = render(<BackupsPage />);
+    await screen.findByRole('table');
+
+    const fixedWidth = /(?:^|\s)-?(?:w|min-w|max-w|basis)-\[\d+(?:\.\d+)?px\]/;
+    for (const element of container.querySelectorAll('[class]')) {
+      expect(element.getAttribute('class')).not.toMatch(fixedWidth);
+    }
+  });
+
+  it('wraps the backup history table in a horizontal scroll container', async () => {
+    render(<BackupsPage />);
+
+    const table = await screen.findByRole('table');
+    expect(table.parentElement?.closest('.overflow-x-auto')).toBeTruthy();
+  });
+
   it('disables the trigger while the backup is starting and reloads after success', async () => {
     const request = deferred<BackupHistoryItem>();
     const newBackup = { id: 'b2', name: 'On demand' };
