@@ -59,6 +59,8 @@ type ProductOwnerDataContextValue = {
   setBacklogFilter: Dispatch<SetStateAction<BacklogFilter>>;
   priorityFilter: 'all' | number;
   setPriorityFilter: Dispatch<SetStateAction<'all' | number>>;
+  profileFilter: string;
+  setProfileFilter: Dispatch<SetStateAction<string>>;
   view: BacklogView;
   setView: Dispatch<SetStateAction<BacklogView>>;
   page: number;
@@ -91,6 +93,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [backlogFilter, setBacklogFilter] = useState<BacklogFilter>('active');
   const [priorityFilter, setPriorityFilter] = useState<'all' | number>('all');
+  const [profileFilter, setProfileFilter] = useState<string>('all');
   const [view, setView] = useState<BacklogView>('list');
   const [page, setPage] = useState(0);
   const backlogRequest = useRef<Promise<void> | null>(null);
@@ -156,6 +159,8 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
       setBacklogFilter,
       priorityFilter,
       setPriorityFilter,
+      profileFilter,
+      setProfileFilter,
       view,
       setView,
       page,
@@ -173,6 +178,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
       expandedId,
       backlogFilter,
       priorityFilter,
+      profileFilter,
       view,
       page,
       refreshBacklog,

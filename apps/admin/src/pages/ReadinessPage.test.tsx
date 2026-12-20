@@ -11,6 +11,7 @@ vi.mock('../lib/helios', () => ({
 }));
 
 vi.mock('../lib/po', () => ({
+  storyProfile: () => null,
   DONE_STATES: new Set(['Done', 'Canceled']),
   STATE_TONE: {},
   PRIORITY_TONE: {},

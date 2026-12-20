@@ -50,7 +50,14 @@ import {
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
 import { toSpecDraft } from '../components/ui/StorySpecs';
-import { DONE_STATES, INTAKE_STATES, STATE_TONE } from '../lib/po';
+import {
+  DEFAULT_STORY_PROFILE,
+  DONE_STATES,
+  INTAKE_STATES,
+  PROFILE_OPTIONS,
+  STATE_TONE,
+  matchesProfileFilter,
+} from '../lib/po';
 import { resolveAcceptanceCriteria } from '../lib/qa';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import {
@@ -58,6 +65,11 @@ import {
   useProductOwnerData,
   type BacklogFilter,
 } from '../context/ProductOwnerDataContext';
+
+const PROFILE_FILTERS: { value: string; label: string }[] = [
+  { value: 'all', label: 'All' },
+  ...PROFILE_OPTIONS,
+];
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -356,6 +368,8 @@ export default function BacklogPage() {
     setBacklogFilter,
     priorityFilter,
     setPriorityFilter,
+    profileFilter,
+    setProfileFilter,
     view,
     setView,
     page,
@@ -414,6 +428,7 @@ export default function BacklogPage() {
   const [intakePriority, setIntakePriority] = useState(3);
   const [intakeEpic, setIntakeEpic] = useState('');
   const [intakeState, setIntakeState] = useState('Backlog');
+  const [intakeProfile, setIntakeProfile] = useState(DEFAULT_STORY_PROFILE);
   const [submittingIntake, setSubmittingIntake] = useState(false);
   const [duplicateSuggestions, setDuplicateSuggestions] = useState<DuplicateSuggestion[]>([]);
   const [checkingDuplicates, setCheckingDuplicates] = useState(false);
@@ -474,6 +489,7 @@ export default function BacklogPage() {
     setTicketSearch('');
     setBacklogFilter(filter);
     setPriorityFilter('all');
+    setProfileFilter('all');
     setView('list');
     setPage(Math.floor(index / PAGE_SIZE));
     setExpandedId(targetId);
@@ -484,6 +500,7 @@ export default function BacklogPage() {
     targetId,
     setBacklogFilter,
     setPriorityFilter,
+    setProfileFilter,
     setView,
     setPage,
     setExpandedId,
@@ -709,6 +726,7 @@ export default function BacklogPage() {
         priority: intakePriority,
         parent: intakeEpic || null,
         state: intakeState,
+        profile: intakeProfile,
       });
       setIntakeTitle('');
       setIntakeDescription('');
@@ -717,6 +735,7 @@ export default function BacklogPage() {
       setIntakePriority(3);
       setIntakeEpic('');
       setIntakeState('Backlog');
+      setIntakeProfile(DEFAULT_STORY_PROFILE);
       setIntakeOpen(false);
       await refreshBacklog();
     } catch {
@@ -813,6 +832,7 @@ export default function BacklogPage() {
   const hasActiveFilters =
     ticketSearch.trim() !== '' ||
     priorityFilter !== 'all' ||
+    profileFilter !== 'all' ||
     (backlogFilter !== 'active' && backlogFilter !== 'all');
   const emptyState = (
     <BacklogEmptyState
@@ -820,6 +840,7 @@ export default function BacklogPage() {
       onClearFilters={() => {
         setTicketSearch('');
         setPriorityFilter('all');
+        setProfileFilter('all');
         setBacklogFilter('active');
       }}
       onRunGrooming={() => navigate('/stories/readiness')}
@@ -835,6 +856,7 @@ export default function BacklogPage() {
   const matchesFilters = (item: MainStoryChild) => {
     if (!matchesBacklogFilter(item, backlogFilter)) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
+    if (!matchesProfileFilter(item, profileFilter)) return false;
     if (
       !item.identifier
         .toLowerCase()
@@ -1480,6 +1502,20 @@ export default function BacklogPage() {
                   </select>
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+                  Profile
+                  <select
+                    value={intakeProfile}
+                    onChange={(event) => setIntakeProfile(event.target.value)}
+                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
+                  >
+                    {PROFILE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Status
                   <select
                     value={intakeState}
@@ -1580,6 +1616,8 @@ export default function BacklogPage() {
                 Status: {STATUS_FILTERS.find((option) => option.value === backlogFilter)?.label}
                 {' · '}Priority:{' '}
                 {PRIORITY_FILTERS.find((option) => option.value === priorityFilter)?.label}
+                {' · '}Profile:{' '}
+                {PROFILE_FILTERS.find((option) => option.value === profileFilter)?.label}
               </span>
               <span aria-live="polite" aria-atomic="true" className="shrink-0 text-xs text-muted">
                 {filteredBacklog.length} of {backlog.length}
@@ -1590,7 +1628,7 @@ export default function BacklogPage() {
                 className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            <div className="mt-3 grid gap-3 lg:grid-cols-3">
               <div className="min-w-0">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Status
@@ -1618,6 +1656,22 @@ export default function BacklogPage() {
                   value={priorityFilter}
                   onValueChange={(value) => {
                     setPriorityFilter(value);
+                    setPage(0);
+                  }}
+                  scrollable
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Profile
+                </p>
+                <Tabs
+                  aria-label="Backlog profile"
+                  options={PROFILE_FILTERS}
+                  value={profileFilter}
+                  onValueChange={(value) => {
+                    setProfileFilter(value);
                     setPage(0);
                   }}
                   scrollable

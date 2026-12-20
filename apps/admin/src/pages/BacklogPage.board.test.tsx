@@ -80,6 +80,8 @@ function makeCtx(
     setBacklogFilter: vi.fn(),
     priorityFilter: overrides.priorityFilter ?? 'all',
     setPriorityFilter: vi.fn(),
+    profileFilter: 'all',
+    setProfileFilter: vi.fn(),
     view: overrides.view ?? 'list',
     setView: vi.fn(),
     page: overrides.page ?? 0,

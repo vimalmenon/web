@@ -21,6 +21,7 @@ import {
   suggestNext,
   suggestStory,
 } from '../lib/helios';
+import { DEFAULT_STORY_PROFILE, PROFILE_OPTIONS } from '../lib/po';
 import type {
   CreatedStory,
   FocusSuggestion,
@@ -87,6 +88,7 @@ export default function CreateStoryPage() {
   const [loadingStory, setLoadingStory] = useState(false);
   const [addingStory, setAddingStory] = useState(false);
   const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
+  const [profile, setProfile] = useState(DEFAULT_STORY_PROFILE);
   const [draftDescription, setDraftDescription] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [error, setError] = useState(false);
@@ -223,12 +225,14 @@ export default function CreateStoryPage() {
         suggestedStory.title,
         draftDescription,
         suggestedStory.priority ?? undefined,
-        acceptanceCriteria.trim()
+        acceptanceCriteria.trim(),
+        profile
       );
       setAddedStory({ identifier: created.identifier, title: suggestedStory.title });
       setSuggestedStory(null);
       setDraftDescription('');
       setAcceptanceCriteria('');
+      setProfile(DEFAULT_STORY_PROFILE);
     } catch {
       setError(true);
     } finally {
@@ -776,6 +780,21 @@ export default function CreateStoryPage() {
                 rows={3}
                 className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               />
+              <label htmlFor="story-profile" className="mt-3 block text-xs font-medium text-muted">
+                Profile
+              </label>
+              <select
+                id="story-profile"
+                value={profile}
+                onChange={(event) => setProfile(event.target.value)}
+                className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+              >
+                {PROFILE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               <StoryLinterPanel
                 className="mt-4"
                 draft={{

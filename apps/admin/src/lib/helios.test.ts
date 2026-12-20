@@ -32,7 +32,9 @@ describe('getStoryStructureCompliance', () => {
     await expect(getStoryStructureCompliance()).resolves.toEqual(response);
     expect(fetchMock).toHaveBeenCalledWith(
       `${SOPHIA_BASE}/po/story-structure/compliance`,
-      expect.objectContaining({ headers: expect.objectContaining({ 'Content-Type': 'application/json' }) })
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+      })
     );
   });
 
@@ -154,6 +156,7 @@ describe('suggestNext', () => {
     await createStoryIntake({
       ...fields,
       acceptanceCriteria: 'Given a draft, verify the saved criteria.',
+      profile: 'vimalmenon',
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
@@ -162,7 +165,37 @@ describe('suggestNext', () => {
         method: 'POST',
         body: JSON.stringify({
           ...fields,
+          profile: 'vimalmenon',
           acceptance_criteria: 'Given a draft, verify the saved criteria.',
+        }),
+      })
+    );
+  });
+
+  it('defaults the intake payload profile to admin', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ identifier: 'COM-2', url: null }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await createStoryIntake({
+      title: 'Story',
+      description: 'Details',
+      priority: 3,
+      parent: null,
+      state: 'Backlog',
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/create-story`,
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          title: 'Story',
+          description: 'Details',
+          priority: 3,
+          parent: null,
+          state: 'Backlog',
+          profile: 'admin',
+          acceptance_criteria: '',
         }),
       })
     );
@@ -297,7 +330,9 @@ describe('getBurndown', () => {
     });
     expect(fetchMock).toHaveBeenCalledWith(
       `${SOPHIA_BASE}/po/burndown`,
-      expect.objectContaining({ headers: expect.objectContaining({ 'Content-Type': 'application/json' }) })
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+      })
     );
   });
 });
