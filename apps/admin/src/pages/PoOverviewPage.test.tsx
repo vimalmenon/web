@@ -142,7 +142,7 @@ describe('PoOverviewPage', () => {
 
     const heading = screen.getByRole('heading', { name: 'Overview', level: 1 });
     expect(heading.tagName).toBe('H1');
-    const header = heading.closest('div.mb-4');
+    const header = heading.closest('header.mb-4');
     expect(header).not.toBeNull();
     expect(header?.contains(screen.getByText("What's shipped per product area."))).toBe(true);
     expect(header?.contains(screen.getByRole('img', { name: 'Product Owner portrait' }))).toBe(
