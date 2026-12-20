@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
-import LifecycleChecklist from '../components/LifecycleChecklist';
 import { getStorySpecs, type BacklogItem } from '../lib/helios';
 import StoryDetailPage from './StoryDetailPage';
 
@@ -56,7 +55,6 @@ it('exposes story fix targets and focuses editable acceptance criteria without c
       <Routes>
         <Route path="/stories/:identifier" element={<StoryDetailPage />} />
       </Routes>
-      <LifecycleChecklist story={story} />
     </MemoryRouter>
   );
 
