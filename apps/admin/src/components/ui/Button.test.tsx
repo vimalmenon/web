@@ -19,6 +19,23 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('activates the native button with Enter and Space after tabbing to it', async () => {
+    const onClick = vi.fn();
+    render(<Button onClick={onClick}>Save</Button>);
+
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.tagName).toBe('BUTTON');
+
+    const user = userEvent.setup();
+    await user.tab();
+    expect(document.activeElement).toBe(button);
+
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
   it('renders an anchor element with the same styling when href is passed', async () => {
     const onClick = vi.fn();
     render(
