@@ -56,15 +56,50 @@ const derivedChild = makeItem('COM-5', { title: 'Derived child', parent: 'COM-4'
 const derivedByFlag = makeItem('COM-6', { title: 'Derived epic by flag', derived: true });
 const derivedFlagChild = makeItem('COM-7', { title: 'Derived flag child', parent: 'COM-6' });
 
+const recentIso = new Date(Date.now() - 2 * 86_400_000).toISOString();
+const oldIso = '2020-01-01T00:00:00.000Z';
+const filteredItems = [
+  makeItem('COM-101', {
+    title: 'Recent done epic',
+    state: 'Done',
+    priority: 1,
+    created_at: recentIso,
+  }),
+  makeItem('COM-111', { parent: 'COM-101', created_at: recentIso }),
+  makeItem('COM-102', {
+    title: 'Old done epic',
+    state: 'Done',
+    priority: 2,
+    created_at: oldIso,
+  }),
+  makeItem('COM-112', { parent: 'COM-102', created_at: oldIso }),
+  makeItem('COM-103', {
+    title: 'Recent active epic',
+    state: 'In Progress',
+    priority: 3,
+    created_at: recentIso,
+  }),
+  makeItem('COM-113', { parent: 'COM-103', created_at: recentIso }),
+];
+const epicButtons = () =>
+  screen
+    .queryAllByRole('button', { name: /^COM-\d+:/ })
+    .map((button) => button.textContent?.split(':', 1)[0]);
+
 function LocationProbe() {
   return <output aria-label="Current path">{useLocation().pathname}</output>;
 }
 
-function renderPage() {
+function SearchProbe() {
+  return <output aria-label="Current search">{useLocation().search}</output>;
+}
+
+function renderPage(path = '/stories/epics') {
   render(
-    <MemoryRouter initialEntries={['/stories/epics']}>
+    <MemoryRouter initialEntries={[path]}>
       <Epics />
       <LocationProbe />
+      <SearchProbe />
     </MemoryRouter>
   );
 }
@@ -161,4 +196,106 @@ it('retries an error to the empty state, then loads epics on refresh', async () 
   fireEvent.click(refresh);
   expect(await screen.findByRole('button', { name: /COM-1: First epic/ })).toBeInTheDocument();
   expect(getBacklog).toHaveBeenCalledTimes(3);
+});
+
+it('shows the empty state when only derived epics exist', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([derivedByFlag, derivedFlagChild]);
+  renderPage();
+
+  expect(await screen.findByText(/^No main stories with sub-stories yet/)).toBeInTheDocument();
+  expect(epicButtons()).toEqual([]);
+});
+
+it('composes state and date filters on the epics list', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce(filteredItems);
+  renderPage();
+  await screen.findByRole('button', { name: /^COM-101:/ });
+
+  const state = screen.getByRole('combobox', { name: 'State' });
+  const date = screen.getByRole('combobox', { name: 'Date range' });
+  const search = screen.getByLabelText('Current search');
+  expect(epicButtons()).toEqual(['COM-101', 'COM-102', 'COM-103']);
+
+  fireEvent.change(state, { target: { value: 'Done' } });
+  expect(epicButtons()).toEqual(['COM-101', 'COM-102']);
+  expect(screen.getByText('Active filters: 1')).toBeInTheDocument();
+
+  fireEvent.change(date, { target: { value: 'last7' } });
+  expect(epicButtons()).toEqual(['COM-101']);
+  expect(screen.getByText('Active filters: 2')).toBeInTheDocument();
+  expect(search.textContent).toBe('?state=Done&date=last7');
+
+  fireEvent.change(state, { target: { value: 'all' } });
+  expect(epicButtons()).toEqual(['COM-101', 'COM-103']);
+  expect(screen.getByText('Active filters: 1')).toBeInTheDocument();
+
+  fireEvent.change(date, { target: { value: 'all' } });
+  expect(epicButtons()).toEqual(['COM-101', 'COM-102', 'COM-103']);
+  expect(screen.getByText('Active filters: 0')).toBeInTheDocument();
+  expect(search.textContent).toBe('');
+});
+
+it('round-trips state and custom date params through the URL', async () => {
+  const customItems = [
+    makeItem('COM-201', {
+      title: 'In range done epic',
+      state: 'Done',
+      created_at: '2026-12-05T00:00:00Z',
+    }),
+    makeItem('COM-211', { parent: 'COM-201', created_at: '2026-12-05T00:00:00Z' }),
+    makeItem('COM-202', {
+      title: 'In range active epic',
+      state: 'In Progress',
+      created_at: '2026-12-05T00:00:00Z',
+    }),
+    makeItem('COM-212', { parent: 'COM-202', created_at: '2026-12-05T00:00:00Z' }),
+    makeItem('COM-203', {
+      title: 'Out of range done epic',
+      state: 'Done',
+      created_at: '2026-11-30T00:00:00Z',
+    }),
+    makeItem('COM-213', { parent: 'COM-203', created_at: '2026-11-30T00:00:00Z' }),
+  ];
+  vi.mocked(getBacklog).mockResolvedValueOnce(customItems);
+  renderPage('/stories/epics?state=Done&date=custom&from=2026-12-01&to=2026-12-10');
+  await screen.findByRole('button', { name: /^COM-201:/ });
+
+  const state = screen.getByRole('combobox', { name: 'State' });
+  const date = screen.getByRole('combobox', { name: 'Date range' });
+  const search = screen.getByLabelText('Current search');
+  expect(state).toHaveValue('Done');
+  expect(date).toHaveValue('custom');
+  expect(screen.getByLabelText('From')).toHaveValue('2026-12-01');
+  expect(screen.getByLabelText('To')).toHaveValue('2026-12-10');
+  expect(epicButtons()).toEqual(['COM-201']);
+  expect(screen.getByText('Active filters: 2')).toBeInTheDocument();
+
+  fireEvent.change(state, { target: { value: 'all' } });
+  expect(search.textContent).toBe('?date=custom&from=2026-12-01&to=2026-12-10');
+  expect(epicButtons()).toEqual(['COM-201', 'COM-202']);
+
+  fireEvent.change(date, { target: { value: 'last30' } });
+  expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('To')).not.toBeInTheDocument();
+  expect(search.textContent).toBe('?date=last30');
+});
+
+it('shows a filtered empty state and restores epics after clearing filters', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce(
+    filteredItems.map((item) => ({ ...item, created_at: oldIso }))
+  );
+  renderPage();
+  await screen.findByRole('button', { name: /^COM-101:/ });
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'State' }), { target: { value: 'Done' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Date range' }), {
+    target: { value: 'last7' },
+  });
+  expect(screen.getByText('No epics match the current filters.')).toBeInTheDocument();
+  expect(epicButtons()).toEqual([]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.queryByText('No epics match the current filters.')).not.toBeInTheDocument();
+  expect(epicButtons()).toEqual(['COM-101', 'COM-102', 'COM-103']);
+  expect(screen.getByText('Active filters: 0')).toBeInTheDocument();
 });
