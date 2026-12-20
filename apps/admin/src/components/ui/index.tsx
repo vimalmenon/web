@@ -183,7 +183,7 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
         {avatar}
         <div className="min-w-0">
@@ -192,7 +192,7 @@ export function PageHeader({
         </div>
       </div>
       {actions}
-    </div>
+    </header>
   );
 }
 
