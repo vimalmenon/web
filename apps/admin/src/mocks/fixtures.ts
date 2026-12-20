@@ -3,6 +3,7 @@ import type {
   AlertRoutingTier,
   Anomaly,
   BacklogItem,
+  Burndown,
   CaptureSourceStatus,
   CodeAnalysis,
   CodeSuggestion,
@@ -23,6 +24,7 @@ import type {
   UxSuggestion,
   WikiArticle,
 } from '../lib/helios';
+import { addIsoDays } from '../lib/burndownWindow';
 import { DONE_STATES } from '../lib/po';
 import type {
   Guideline,
@@ -322,6 +324,25 @@ export const readiness: Readiness = {
     },
   ],
   summary: { total: 3, ready: 1, needs_work: 2 },
+};
+
+export const burndown: Burndown = {
+  empty: false,
+  start: '2026-11-21',
+  end: '2026-12-20',
+  total: 12,
+  remaining: 5,
+  completed: 7,
+  projected_days_to_finish: 6,
+  projected_finish_date: '2026-12-26',
+  rate_basis: 'last_7_days',
+  points: Array.from({ length: 30 }, (_, day) => ({
+    date: addIsoDays('2026-11-21', day),
+    remaining: 12 - Math.floor(day / 4),
+    ideal: 12 * (1 - day / 29),
+    created: day === 0 ? 12 : 0,
+    finished: day > 0 && day % 4 === 0 ? 1 : 0,
+  })),
 };
 
 export const traceability: Traceability = {

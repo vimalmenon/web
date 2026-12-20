@@ -66,6 +66,7 @@ export const handlers = [
   ),
   http.get(`${API_BASE}/po/roadmap`, () => HttpResponse.json(fixtures.roadmap)),
   http.get(`${API_BASE}/po/readiness`, () => HttpResponse.json(fixtures.readiness)),
+  http.get(`${API_BASE}/po/burndown`, () => HttpResponse.json(fixtures.burndown)),
   http.get(`${API_BASE}/po/traceability`, () => HttpResponse.json(fixtures.traceability)),
   http.get(`${API_BASE}/po/specs`, () => HttpResponse.json([...storySpecs.values()])),
   http.get(`${API_BASE}/po/focus`, () => HttpResponse.json({ focus: fixtures.focus })),
