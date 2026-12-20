@@ -247,7 +247,8 @@ describe('StoriesGroomingPage grooming pass summary', () => {
       ).toBeTruthy()
     );
     expect(screen.getByRole('alert')).toBeTruthy();
-    expect(screen.getByText(/Follow-up:/)).toBeTruthy();
+    const followUp = screen.getByRole('status');
+    expect(within(followUp).getByText(/Follow-up:/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
     expect(screen.getByText('Story COM-G1')).toBeTruthy();
     expect(screen.getByText('1 story in Grooming')).toBeTruthy();
@@ -265,7 +266,9 @@ describe('StoriesGroomingPage grooming pass summary', () => {
       ).toBeTruthy()
     );
     expect(screen.getByRole('alert')).toBeTruthy();
-    expect(screen.getByText(/Follow-up:/)).toBeTruthy();
+    const followUp = screen.getByRole('status');
+    expect(within(followUp).getByText(/Follow-up:/)).toBeTruthy();
+    expect(followUp.className).toContain('border-dashed');
     expect(screen.queryByRole('region', { name: 'Latest grooming pass summary' })).toBeNull();
     expect(screen.getByText('Story COM-G1')).toBeTruthy();
   });

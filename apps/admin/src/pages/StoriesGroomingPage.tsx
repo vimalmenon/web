@@ -95,10 +95,12 @@ export function StoriesGroomingPage() {
             Grooming pass summary unavailable
             {error ? ' (status endpoint error)' : ' (no pass reported yet)'}.
           </ErrorNote>
-          <p className="mb-3 text-sm text-muted">
-            Follow-up: check the hestia grooming status endpoint and rerun the grooming pass to
-            populate promoted, flagged, and split counts.
-          </p>
+          <div className="mb-3">
+            <EmptyNote>
+              Follow-up: check the hestia grooming status endpoint and rerun the grooming pass to
+              populate promoted, flagged, and split counts.
+            </EmptyNote>
+          </div>
         </>
       )}
       <p className="mb-4 text-sm text-muted" aria-live="polite">
