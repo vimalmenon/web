@@ -19,6 +19,7 @@ import {
   ErrorNote,
   Input,
   PageHeader,
+  Skeleton,
   type Tone,
 } from '../components/ui';
 import DesignWikiSection from '../components/DesignWikiSection';
@@ -654,7 +655,9 @@ export default function ScreenshotsPage() {
               // prettier-ignore
               <img src={imageUrl} alt="Screenshot" className="max-h-[70vh] w-full rounded object-contain" />
             ) : (
-              <p className="p-4 text-sm text-muted">Loading…</p>
+              <div className="p-4">
+                <Skeleton rows={1} label="Loading screenshot" />
+              </div>
             )}
           </div>
         </div>

@@ -109,6 +109,25 @@ describe('ScreenshotsPage', () => {
     expect(await screen.findByRole('img', { name: 'Screenshot' })).toBeTruthy();
   });
 
+  it('shows the shared Skeleton while the screenshot image loads, then the image', async () => {
+    let resolveImage!: (value: string) => void;
+    vi.mocked(getScreenshotImage).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveImage = resolve;
+      })
+    );
+    render(<ScreenshotsPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'View' }));
+
+    const skeleton = screen.getByRole('status', { name: 'Loading screenshot' });
+    expect(skeleton.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByText('Loading…')).toBeNull();
+
+    resolveImage('blob:fake-image');
+    expect(await screen.findByRole('img', { name: 'Screenshot' })).toBeTruthy();
+  });
+
   it('deletes a screenshot after confirmation', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<ScreenshotsPage />);
