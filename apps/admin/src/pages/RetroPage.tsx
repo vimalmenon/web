@@ -93,7 +93,9 @@ export default function RetroPage() {
               (Number.isFinite(timestamp)
                 ? new Date(timestamp).toISOString().slice(0, 10)
                 : story.title);
-            const { metrics, wentWell, wentWrong } = parseRetroDescription(story.description);
+            const { metrics, wentWell, wentWrong } = parseRetroDescription(
+              story.description ?? null
+            );
 
             return (
               <Card as="li" key={story.identifier} className="space-y-4">

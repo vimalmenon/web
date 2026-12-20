@@ -162,6 +162,64 @@ it('expands and collapses sub-stories in place without navigating', async () => 
   expect(path).toHaveTextContent('/stories/epics');
 });
 
+it('derives main epics and sub-stories from the lean /po/backlog payload', async () => {
+  const leanFields = {
+    labels: ['profile:admin'],
+    created_at: recentIso,
+    created_by: null,
+    started_at: null,
+    completed_at: null,
+    grooming_started_at: null,
+    grooming_completed_at: null,
+    assignee: null,
+    url: null,
+  };
+  const children = [
+    ['COM-6758', 'Add pure epic list helpers', 'Done', 1],
+    ['COM-6759', 'Render only main epics', 'Done', 1],
+    ['COM-6760', 'Add state and date filter bar', 'In Progress', 2],
+    ['COM-6761', 'Add explicit loading, empty and error states', 'Ready', 2],
+    ['COM-6762', 'Add Epics screen component tests', 'Ready', 3],
+  ] as const;
+  vi.mocked(getBacklog).mockResolvedValueOnce([
+    {
+      ...leanFields,
+      identifier: 'COM-6682',
+      title: 'Admin Epics screen',
+      state: 'Grooming',
+      priority: 1,
+      parent: null,
+    },
+    ...children.map(([identifier, title, state, priority]) => ({
+      ...leanFields,
+      identifier,
+      title,
+      state,
+      priority,
+      parent: 'COM-6682',
+    })),
+  ]);
+  renderPage();
+
+  const button = await screen.findByRole('button', { name: /COM-6682: Admin Epics screen/ });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  for (const [identifier, title] of children) {
+    expect(screen.queryByText(title)).not.toBeInTheDocument();
+    expect(screen.queryByText(identifier)).not.toBeInTheDocument();
+  }
+
+  fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  for (const [identifier, title] of children) {
+    const titleElement = screen.getByText(title);
+    const identifierElement = screen.getByText(identifier);
+    expect(titleElement).toBeVisible();
+    expect(identifierElement).toBeVisible();
+    expect(titleElement.closest('li')).toContainElement(identifierElement);
+  }
+  expect(epicButtons()).toEqual(['COM-6682']);
+});
+
 it('unwraps a FastAPI ListResponse items payload', async () => {
   vi.mocked(getBacklog).mockResolvedValueOnce({ items: [mainEpic, child] } as never);
   renderPage();

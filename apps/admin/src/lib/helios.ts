@@ -190,7 +190,7 @@ export interface BacklogItem {
   assignee: string | null;
   parent: string | null;
   url: string | null;
-  description: string | null;
+  description?: string | null;
   created_at?: string | null;
   created_by?: string | null;
   started_at?: string | null;
