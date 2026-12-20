@@ -25,6 +25,8 @@ import {
   transitionStory,
 } from '../lib/helios';
 import StoryQaReviewQueuePage from './StoryQaReviewQueuePage';
+import { unwrapListResponse } from '../lib/api';
+import { matchesProfileFilter } from '../lib/po';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
 let visibilityState: DocumentVisibilityState = 'visible';
@@ -92,6 +94,7 @@ vi.mock('../lib/helios', () => ({
 
 vi.mock('../lib/po', async (importOriginal) => ({
   storyProfile: (await importOriginal<typeof import('../lib/po')>()).storyProfile,
+  matchesProfileFilter: (await importOriginal<typeof import('../lib/po')>()).matchesProfileFilter,
   DONE_STATES: new Set(['Done', 'Canceled']),
   INTAKE_STATES: [
     'Backlog',
@@ -114,7 +117,6 @@ vi.mock('../lib/po', async (importOriginal) => ({
     { value: 'vimalmenon', label: 'Vimalmenon' },
   ],
   DEFAULT_STORY_PROFILE: 'admin',
-  matchesProfileFilter: () => true,
 }));
 
 const todoStory = (identifier: string): BacklogItem => ({
@@ -168,6 +170,7 @@ function makeCtx(
     loadingBacklog?: boolean;
     page?: number;
     priorityFilter?: 'all' | number;
+    profileFilter?: string;
     view?: 'list' | 'board' | 'grouped';
   } = {}
 ) {
@@ -188,7 +191,7 @@ function makeCtx(
     setBacklogFilter: vi.fn(),
     priorityFilter: overrides.priorityFilter ?? 'all',
     setPriorityFilter: vi.fn(),
-    profileFilter: 'all',
+    profileFilter: overrides.profileFilter ?? 'all',
     setProfileFilter: vi.fn(),
     view: overrides.view ?? 'list',
     setView: vi.fn(),
@@ -570,6 +573,36 @@ describe('BacklogPage filters', () => {
 
     expect(context.setProfileFilter).toHaveBeenCalledWith('vimalmenon');
     expect(context.setPage).toHaveBeenCalledWith(0);
+  });
+
+  it('filters stories by profile:* label and hides stories with other profiles', () => {
+    ctx.current = makeCtx({
+      profileFilter: 'ops',
+      backlog: [
+        { ...todoStory('COM-1'), title: 'Ops story', labels: ['profile:ops'] },
+        { ...todoStory('COM-2'), title: 'Design story', labels: ['profile:design'] },
+        { ...todoStory('COM-3'), title: 'Unlabelled story', labels: ['Backend'] },
+      ],
+    });
+    renderPage();
+
+    expect(screen.getByText('Ops story')).toBeTruthy();
+    expect(screen.queryByText('Design story')).toBeNull();
+    expect(screen.queryByText('Unlabelled story')).toBeNull();
+  });
+
+  it('unwraps a ListResponse {items:[...]} before filtering by profile label', () => {
+    const payload = {
+      items: [
+        { ...todoStory('COM-1'), labels: ['profile:ops'] },
+        { ...todoStory('COM-2'), labels: ['profile:design'] },
+      ],
+    };
+    const unwrapped = unwrapListResponse<BacklogItem>(payload);
+    expect(unwrapped.map((item) => item.identifier)).toEqual(['COM-1', 'COM-2']);
+    expect(
+      unwrapped.filter((item) => matchesProfileFilter(item, 'ops')).map((item) => item.identifier)
+    ).toEqual(['COM-1']);
   });
 
   it('renders and selects the Ready status filter', () => {

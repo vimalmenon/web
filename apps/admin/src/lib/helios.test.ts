@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
+import { matchesProfileFilter } from './po';
 import {
   API_BASE,
   createStoryIntake,
@@ -52,6 +53,23 @@ describe('getStoryStructureCompliance', () => {
 });
 
 describe('getBacklog', () => {
+  it('unwraps ListResponse items before profile filtering', async () => {
+    const items = [
+      { identifier: 'COM-1', labels: ['profile:ops'] },
+      { identifier: 'COM-2', labels: ['profile:design'] },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ items }), { status: 200 }))
+    );
+
+    const unwrapped = await getBacklog();
+
+    expect(
+      unwrapped.filter((item) => matchesProfileFilter(item, 'ops')).map((item) => item.identifier)
+    ).toEqual(['COM-1']);
+  });
+
   it('unwraps the items array', async () => {
     const items = [{ identifier: 'COM-1' }];
     vi.stubGlobal(
