@@ -94,17 +94,10 @@ export default function WikiPage() {
             <div className="space-y-2">
               {articles.map((item) => (
                 <Card key={item.id} className={selectedId === item.id ? 'border-primary' : ''}>
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className="cursor-pointer"
+                  <button
+                    type="button"
+                    className="w-full cursor-pointer text-left"
                     onClick={() => void selectArticle(item.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        void selectArticle(item.id);
-                      }
-                    }}
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 break-words">
@@ -117,7 +110,7 @@ export default function WikiPage() {
                         ))}
                       </div>
                     </div>
-                  </div>
+                  </button>
                 </Card>
               ))}
             </div>
