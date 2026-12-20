@@ -17,7 +17,9 @@
     "lint:responsive": "node scripts/responsive-lint.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:coverage:scoped": "vitest run --coverage --coverage.include=src/components/ui/StoryRow.tsx --coverage.include=src/lib/hubKnowledge.ts --coverage.include=src/pages/AgentDetail.tsx --coverage.include=src/pages/RetroPage.tsx --coverage.include=src/pages/StoryDetailPage.tsx",
+    "coverage:scoped": "vitest run --coverage --coverage.include=src/components/ui/StoryRow.tsx --coverage.include=src/lib/hubKnowledge.ts --coverage.include=src/pages/AgentDetail.tsx --coverage.include=src/pages/RetroPage.tsx --coverage.include=src/pages/StoryDetailPage.tsx"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
