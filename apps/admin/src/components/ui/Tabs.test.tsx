@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TabLinks, Tabs } from './Tabs';
@@ -27,12 +28,16 @@ describe('Tabs', () => {
   it('renders the tablist and marks the active tab', () => {
     renderTabs('one');
 
+    const activeTab = screen.getByRole('tab', { name: 'One' });
+    const inactiveTab = screen.getByRole('tab', { name: 'Two' });
     expect(screen.getByRole('tablist')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'One' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Two' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Three' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'One' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tab', { name: 'Two' }).getAttribute('aria-selected')).toBe('false');
+    expect(activeTab.getAttribute('aria-current')).toBe('true');
+    expect(activeTab.getAttribute('aria-selected')).toBe('true');
+    expect(inactiveTab.hasAttribute('aria-current')).toBe(false);
+    expect(inactiveTab.getAttribute('aria-selected')).toBe('false');
+    expect(activeTab.classList.contains('min-h-11')).toBe(true);
+    expect(activeTab.classList.contains('focus-visible:outline-primary')).toBe(true);
   });
 
   it('calls onValueChange when a tab is clicked', () => {
@@ -44,11 +49,22 @@ describe('Tabs', () => {
   });
 
   it('moves forward with ArrowRight', () => {
-    const onValueChange = renderTabs('two');
+    function ExampleTabs() {
+      const [value, setValue] = useState('two');
+      return (
+        <Tabs options={options} value={value} onValueChange={setValue} aria-label="Example tabs" />
+      );
+    }
+    render(<ExampleTabs />);
 
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Two' }), { key: 'ArrowRight' });
+    const previousTab = screen.getByRole('tab', { name: 'Two', selected: true });
+    fireEvent.keyDown(previousTab, { key: 'ArrowRight' });
 
-    expect(onValueChange).toHaveBeenCalledWith('three');
+    const selectedTab = screen.getByRole('tab', { name: 'Three', selected: true });
+    expect(selectedTab.getAttribute('aria-current')).toBe('true');
+    expect(selectedTab.tabIndex).toBe(0);
+    expect(previousTab.hasAttribute('aria-current')).toBe(false);
+    expect(previousTab.tabIndex).toBe(-1);
   });
 
   it('wraps ArrowRight from the last tab to the first', () => {

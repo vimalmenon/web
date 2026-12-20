@@ -512,6 +512,24 @@ describe('BacklogPage filters', () => {
     expect(details?.open).toBe(false);
   });
 
+  it('wraps filter chips without scrolling and marks the selected status', () => {
+    ctx.current = makeCtx({ backlogFilter: 'todo' });
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    for (const name of ['Backlog status', 'Backlog priority', 'Backlog profile']) {
+      const tablist = screen.getByRole('tablist', { name });
+      expect(tablist.classList.contains('flex-wrap')).toBe(true);
+      expect(tablist.classList.contains('overflow-x-auto')).toBe(false);
+      for (const chip of within(tablist).getAllByRole('tab')) {
+        expect(chip.classList.contains('min-h-11')).toBe(true);
+      }
+    }
+    const statusTabs = screen.getByRole('tablist', { name: 'Backlog status' });
+    const selected = within(statusTabs).getByRole('tab', { name: 'Todo', selected: true });
+    expect(selected.getAttribute('aria-current')).toBe('true');
+  });
+
   it('renders and selects the Ready status filter', () => {
     const context = makeCtx({ backlogFilter: 'active' });
     ctx.current = context;
