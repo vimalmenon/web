@@ -86,13 +86,17 @@ API. It is a separate workspace from the static Next.js exports:
   `apps/admin/dist/`.
 - `npm run tsc:admin` runs the TypeScript check without building.
 
-See [apps/admin/README.md](./apps/admin/README.md) for Admin development and
-deployment details.
+See [apps/admin/README.md](./apps/admin/README.md) for mock/demo mode, the PWA
+offline shell, and the UI component-reuse checklist.
 
 The dashboard image is built for ARM64 and published to GHCR at
-`ghcr.io/vimalmenon/web-admin:<commit-sha>`. The Hestia API key is not bundled:
-the nginx container substitutes `HESTIA_API_KEY` and `HESTIA_UPSTREAM` at startup
-and proxies same-origin `/admin-api/` requests to Hestia.
+`ghcr.io/vimalmenon/web-admin:<commit-sha>`. nginx serves only the static
+bundle (PWA caching plus an SPA fallback) and does no backend proxying: the app
+calls the Hestia API directly at `https://hestia.completeautomate.com`
+(CORS-enabled server-side) and authenticates with Cognito. The only build-time
+configuration is the public `VITE_COGNITO_*` SPA metadata (user pool ID, public
+app client ID, sign-in domain) passed as Docker build args — no secret is baked
+into the image.
 
 The CI workflow lints, type-checks, and builds the admin app on every relevant change.
 The `Admin image` workflow builds and publishes a new image when files under
@@ -100,8 +104,9 @@ The `Admin image` workflow builds and publishes a new image when files under
 
 ## Visual regression tests
 
-Playwright captures full-page screenshots of both built homepages and compares them
-with the committed baselines in `tests/visual/homepage.spec.ts-snapshots/`.
+Playwright captures full-page screenshots of both built homepages plus the
+vimalmenon contact page and compares them with the committed baselines in
+`tests/visual/homepage.spec.ts-snapshots/`.
 
 **A baseline is only valid on the machine that produced it.** CI runs these on
 `ubuntu-latest`, and the committed `-linux` baselines were generated on that same
@@ -140,7 +145,7 @@ visual changes.
 | -------------------------------------------------------------------- | -------------------------------------------------------- |
 | [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md)             | portfolio routes, deploy target, CV build                |
 | [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech                          |
-| [`apps/admin/README.md`](apps/admin/README.md)                       | local development, lint/type-check/build, deployment     |
+| [`apps/admin/README.md`](apps/admin/README.md)                       | demo/mock mode, offline service worker, UI component reuse |
 | [`packages/shell/README.md`](packages/shell/README.md)               | exported components, props contract, adding a third site |
 | [`packages/theme/README.md`](packages/theme/README.md)               | shared CSS tokens and why the import is relative         |
 
