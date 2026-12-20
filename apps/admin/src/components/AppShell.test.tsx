@@ -62,6 +62,27 @@ describe('AppShell', () => {
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   });
 
+  it('renders no div elements with click handlers as interactive controls', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <AppShell>
+          <div>child</div>
+        </AppShell>
+      </MemoryRouter>
+    );
+    const interactiveRole =
+      /^(button|link|menuitem|menuitemcheckbox|menuitemradio|tab|option|checkbox|radio|switch)$/;
+    const controls = Array.from(container.querySelectorAll('div')).filter((element) => {
+      const tabIndex = element.getAttribute('tabindex')?.trim() ?? '';
+      return (
+        element.hasAttribute('onclick') ||
+        interactiveRole.test(element.getAttribute('role') ?? '') ||
+        (/^[+-]?\d+$/.test(tabIndex) && Number(tabIndex) >= 0)
+      );
+    });
+    expect(controls).toEqual([]);
+  });
+
   it('gives every icon-only button an accessible name via ARIA', () => {
     renderShell('/stories');
     const buttons = screen.getAllByRole('button');
