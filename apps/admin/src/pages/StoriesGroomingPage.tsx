@@ -74,7 +74,7 @@ export function StoriesGroomingPage() {
           <h2 className="mb-2 break-words wrap-anywhere text-sm font-semibold text-foreground">
             Latest grooming pass
           </h2>
-          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <dt className="text-xs text-muted">Promoted</dt>
               <dd className="text-lg font-semibold text-foreground">{status.promoted}</dd>
