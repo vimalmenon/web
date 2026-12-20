@@ -1,6 +1,6 @@
 import { GitBranch, Info, LayoutGrid, Map, ScanSearch, Target } from 'lucide-react';
 import { useState } from 'react';
-import { TabLinks } from './Tabs';
+import { TabLinks } from './index';
 
 export function PONav() {
   const [expanded, setExpanded] = useState(true);
