@@ -81,7 +81,7 @@ describe('Button', () => {
     expect(button.className).toMatch(/(?:^|\s)(min-h-11|min-w-11)(?:\s|$)/);
   });
 
-  it('gives an icon-only button an accessible name, 44px target, and focus outline', () => {
+  it('gives an icon-only button an accessible name, 44px target, and focus ring', () => {
     render(
       <Button iconOnly aria-label="Refresh queue" onClick={vi.fn()}>
         <span aria-hidden="true">R</span>
@@ -96,9 +96,10 @@ describe('Button', () => {
         'min-h-11',
         'min-w-11',
         'justify-center',
-        'focus-visible:outline-2',
-        'focus-visible:outline-offset-2',
-        'focus-visible:outline-primary',
+        'focus-visible:outline-none',
+        'focus-visible:ring-2',
+        'focus-visible:ring-primary',
+        'focus-visible:ring-offset-2',
       ])
     );
   });

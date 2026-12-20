@@ -185,16 +185,13 @@ describe('ScopeProfileTimeline', () => {
     render(<ScopeProfileTimeline profile={profile} onClose={onClose} />);
     await screen.findByRole('heading', { name: 'Change history — Admin' });
 
-    const controls = [
-      ...screen.getAllByRole('link'),
-      screen.getByRole('button', { name: 'Close history' }),
-    ];
-    for (const control of controls) {
+    const links = screen.getAllByRole('link');
+    const close = screen.getByRole('button', { name: 'Close history' });
+    for (const control of [...links, close]) {
       expect(control.getAttribute('tabindex')).not.toBe('-1');
-      expect(control.className).toContain('focus-visible:outline-2');
+      expect(control.className).toMatch(/focus-visible:(outline|ring)-2/);
     }
-    expect(screen.getByRole('button', { name: 'Close history' }).getAttribute('type')).toBe(
-      'button'
-    );
+    expect(close.className).toContain('focus-visible:ring-2');
+    expect(close.getAttribute('type')).toBe('button');
   });
 });
