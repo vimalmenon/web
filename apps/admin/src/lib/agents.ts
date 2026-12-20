@@ -70,6 +70,7 @@ export const AGENTS: readonly Agent[] = [
     services: [sophia, hestia],
     reportsTo: 'oracle',
     initials: 'AS',
+    avatar: '/avatars/sophia.jpg',
   },
   {
     id: 'product-owner',

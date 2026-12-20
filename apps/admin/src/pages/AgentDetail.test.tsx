@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -43,6 +43,18 @@ describe('AgentDetail', () => {
     expect(screen.getByText('Responsibilities')).toBeTruthy();
     expect(screen.getByText('Capabilities')).toBeTruthy();
     expect(screen.getByText('Mapped services')).toBeTruthy();
+  });
+
+  it("renders Sophia's portrait and falls back to initials on image error", () => {
+    renderAgentDetail('/agents/sophia');
+
+    const image = screen.getByRole('img', { name: 'Ask Sophia avatar' });
+    expect(image.tagName).toBe('IMG');
+    expect(image.getAttribute('src')).toBe('/avatars/sophia.jpg');
+
+    fireEvent.error(image);
+
+    expect(screen.getByText('AS')).toBeTruthy();
   });
 
   it('links back to the org chart with a mobile touch target and visible focus', () => {

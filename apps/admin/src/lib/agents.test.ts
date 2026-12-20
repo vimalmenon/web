@@ -86,6 +86,8 @@ describe('AGENTS', () => {
     expect(AGENTS.find(({ id }) => id === 'sophia')).toMatchObject({
       role: 'Knowledge Assistant',
       reportsTo: 'oracle',
+      avatar: '/avatars/sophia.jpg',
+      initials: 'AS',
     });
     expect(AGENTS.find(({ id }) => id === 'quality-analyst')).toMatchObject({
       reportsTo: 'product-owner',
