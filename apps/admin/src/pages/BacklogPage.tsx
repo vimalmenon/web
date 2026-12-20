@@ -181,8 +181,8 @@ function DependencyBadges({
   );
 }
 
-function GapFlags({ item }: { item: BacklogItem }) {
-  const gaps = storyGaps(item);
+function GapFlags({ item: { priority, description } }: { item: BacklogItem }) {
+  const gaps = storyGaps({ priority, description });
   if (!needsAttention(gaps)) return null;
 
   return (
@@ -921,10 +921,12 @@ export default function BacklogPage() {
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
     const inReview = item.state === 'In Review';
+    const liveDescription =
+      qaSnapshot?.identifier === item.identifier ? qaSnapshot.description : undefined;
     const description =
-      inReview && qaSnapshot?.identifier === item.identifier && qaSnapshot.description !== undefined
-        ? qaSnapshot.description
-        : item.description;
+      inReview && liveDescription !== undefined
+        ? liveDescription
+        : item.description || liveDescription || null;
     const resolvedCriteria = resolveAcceptanceCriteria(description, specDraft.acceptance_criteria);
     const hasAcceptanceCriteria = Boolean(resolvedCriteria.criteria);
     const isDeletable = item.deletable === true;
@@ -1867,7 +1869,9 @@ export default function BacklogPage() {
               <p className="text-sm text-muted">
                 {
                   backlog.filter(
-                    (item) => !DONE_STATES.has(item.state ?? '') && needsAttention(storyGaps(item))
+                    ({ state, priority, description }) =>
+                      !DONE_STATES.has(state ?? '') &&
+                      needsAttention(storyGaps({ priority, description }))
                   ).length
                 }{' '}
                 of {backlog.filter((item) => !DONE_STATES.has(item.state ?? '')).length} active

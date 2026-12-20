@@ -1289,6 +1289,22 @@ describe('BacklogPage QA review', () => {
     return context;
   }
 
+  it('shows the on-demand description for an expanded lean backlog story', async () => {
+    ctx.current = makeCtx({
+      backlog: [{ ...story('COM-1', 'In Progress', 'Lean backlog story'), description: undefined }],
+      expandedId: 'COM-1',
+    });
+    vi.mocked(getStorySpecs).mockResolvedValueOnce({
+      ...emptySpecs,
+      qa_story_description: 'Fetched on demand description',
+    });
+
+    renderPage();
+
+    expect(await screen.findByText('Fetched on demand description')).toBeTruthy();
+    expect(screen.queryByText('No description.')).toBeNull();
+  });
+
   it('blocks submission without acceptance criteria', async () => {
     renderStory('In Progress');
     await screen.findByLabelText('Acceptance criteria');
