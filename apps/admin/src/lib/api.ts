@@ -191,6 +191,82 @@ export function unwrapListResponse<T>(value: unknown): T[] {
   return [];
 }
 
+export interface ProposedSplitItem {
+  title: string;
+  size: string;
+  parent: string;
+  parent_group: string;
+}
+
+export type SplitProposalItem = ProposedSplitItem;
+
+export interface SplitPreviewResponse {
+  proposed?: ProposedSplitItem[];
+  items?: ProposedSplitItem[];
+  total?: number;
+  split?: number;
+  results?: unknown[];
+  error?: string;
+}
+
+export type SplitPassResponse = SplitPreviewResponse;
+
+export interface SplitApplyRequest {
+  items: ProposedSplitItem[];
+}
+
+export interface SplitApplyResponse {
+  created?: unknown[];
+  identifiers?: string[];
+  created_count?: number;
+  skipped?: unknown[];
+  [key: string]: unknown;
+}
+
+export function unwrapSplitPreview(value: unknown): ProposedSplitItem[] {
+  if (isRecord(value) && !Array.isArray(value.items) && Array.isArray(value.proposed)) {
+    return unwrapList<ProposedSplitItem>(value.proposed);
+  }
+  return unwrapList<ProposedSplitItem>(value);
+}
+
+export async function fetchSplitPreview(
+  fetchImpl: typeof fetch = fetch
+): Promise<ProposedSplitItem[]> {
+  const resp = await fetchImpl(`${API_BASE}/internal/grooming/split`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Split preview failed: ${resp.status}`);
+  return unwrapSplitPreview(await resp.json().catch(() => ({})));
+}
+
+export async function applySplitItems(
+  items: readonly ProposedSplitItem[],
+  fetchImpl: typeof fetch = fetch
+): Promise<SplitApplyResponse> {
+  const body: SplitApplyRequest = { items: [...items] };
+  const resp = await fetchImpl(`${API_BASE}/internal/grooming/split/apply`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(body),
+  });
+  if (!resp.ok) throw new Error(`Split apply failed: ${resp.status}`);
+  const payload: unknown = await resp.json().catch(() => ({}));
+  return isRecord(payload) ? payload : {};
+}
+
+export {
+  applySplitItems as applyAcceptedSplitItems,
+  applySplitItems as applySplitProposal,
+  applySplitItems as applySplitSelection,
+  fetchSplitPreview as getSplitPreview,
+  fetchSplitPreview as listSplitPreview,
+  fetchSplitPreview as previewSplitPass,
+  unwrapSplitPreview as splitPreviewItems,
+  unwrapSplitPreview as unwrapSplitPassPreview,
+};
+
 /** Unwrap a story-state response that may be wrapped in a *ListResponse `{items:[...]}` shape. */
 export function unwrapStoryState(value: unknown, identifier?: string): StoryAnswerState | null {
   if (Array.isArray(value)) {
