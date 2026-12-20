@@ -94,7 +94,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Add item' })).toBeTruthy();
   });
 
-  it('gives icon-only buttons a centered 44px target and a visible focus outline', () => {
+  it('gives icon-only buttons a centered 44px target and a visible focus ring', () => {
     render(
       <Button iconOnly aria-label="Add item">
         <span aria-hidden="true">+</span>
@@ -107,12 +107,28 @@ describe('Button', () => {
         'justify-center',
         'min-h-11',
         'min-w-11',
-        'focus-visible:outline-2',
-        'focus-visible:outline-offset-2',
-        'focus-visible:outline-primary',
+        'focus-visible:outline-none',
+        'focus-visible:ring-2',
+        'focus-visible:ring-primary',
+        'focus-visible:ring-offset-2',
       ])
     );
     expect(button.getAttribute('aria-label')).toBe('Add item');
+  });
+
+  it('renders icon-only focus-visible ring classes and provided aria-label', () => {
+    render(
+      <Button iconOnly aria-label="Close navigation">
+        <span aria-hidden="true">×</span>
+      </Button>
+    );
+
+    const button = screen.getByRole('button', { name: 'Close navigation' });
+    expect(button.classList.contains('min-h-11')).toBe(true);
+    expect(button.classList.contains('min-w-11')).toBe(true);
+    expect(button.classList.contains('focus-visible:ring-2')).toBe(true);
+    expect(button.classList.contains('focus-visible:ring-offset-2')).toBe(true);
+    expect(button.getAttribute('aria-label')).toBe('Close navigation');
   });
 
   it('requires aria-label on icon-only Button at the type level', () => {
