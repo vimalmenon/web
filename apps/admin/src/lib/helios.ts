@@ -18,11 +18,32 @@ export const API_BASE = 'https://hestia.completeautomate.com';
 export const SOPHIA_BASE = 'https://hestia.completeautomate.com';
 
 /**
+ * Generate a per-request correlation ID so a failing request can be traced
+ * from the browser through every downstream hop (Hestia → Clio/Mnemosyne/
+ * Pythia/…). The backend echoes it and logs it at each hop under
+ * `correlation_id`.
+ */
+function newCorrelationId(): string {
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+  // Non-secure contexts (plain-http dev) lack randomUUID — fall back to a v4 UUID.
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+/**
  * Build headers for a Hestia request, including the Cognito access token as a
- * Bearer credential.
+ * Bearer credential and a per-request X-Correlation-ID for end-to-end tracing.
  */
 export async function apiHeaders(extra?: Record<string, string>): Promise<Record<string, string>> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Correlation-ID': newCorrelationId(),
+  };
   try {
     const session = await fetchAuthSession();
     const token = session.tokens?.accessToken?.toString();
