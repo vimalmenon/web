@@ -42,11 +42,11 @@ import {
   EmptyNote,
   ErrorNote,
   PageHeader,
+  Select,
   Skeleton,
   StoriesNav,
   StoryRow,
   StorySpecs,
-  Select,
   Tabs,
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
@@ -58,6 +58,7 @@ import {
   PROFILE_OPTIONS,
   STATE_TONE,
   matchesProfileFilter,
+  storyProfile,
 } from '../lib/po';
 import { resolveAcceptanceCriteria } from '../lib/qa';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
@@ -1345,6 +1346,14 @@ export default function BacklogPage() {
     );
   };
 
+  const profileOptions = [...PROFILE_FILTERS];
+  for (const item of backlog) {
+    const value = storyProfile(item.labels);
+    if (value && !profileOptions.some((option) => option.value === value)) {
+      profileOptions.push({ value, label: value.charAt(0).toUpperCase() + value.slice(1) });
+    }
+  }
+
   return (
     <div className="mx-auto w-full">
       <StoriesNav />
@@ -1613,7 +1622,7 @@ export default function BacklogPage() {
                 {' · '}Priority:{' '}
                 {PRIORITY_FILTERS.find((option) => option.value === priorityFilter)?.label}
                 {' · '}Profile:{' '}
-                {PROFILE_FILTERS.find((option) => option.value === profileFilter)?.label}
+                {profileOptions.find((option) => option.value === profileFilter)?.label}
               </span>
               <span aria-live="polite" aria-atomic="true" className="shrink-0 text-xs text-muted">
                 {filteredBacklog.length} of {backlog.length}
@@ -1656,21 +1665,21 @@ export default function BacklogPage() {
                   wrap
                 />
               </div>
-              <div className="min-w-0">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <fieldset className="min-w-0">
+                <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Profile
-                </p>
-                <Tabs
+                </legend>
+                <Select
                   aria-label="Backlog profile"
-                  options={PROFILE_FILTERS}
                   value={profileFilter}
-                  onValueChange={(value) => {
+                  options={profileOptions}
+                  onChange={(value) => {
                     setProfileFilter(value);
                     setPage(0);
                   }}
-                  wrap
+                  className="w-full sm:w-auto"
                 />
-              </div>
+              </fieldset>
             </div>
           </details>
           <div className="mt-4">

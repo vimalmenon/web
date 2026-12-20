@@ -90,7 +90,8 @@ vi.mock('../lib/helios', () => ({
   updatePriority: vi.fn(),
 }));
 
-vi.mock('../lib/po', () => ({
+vi.mock('../lib/po', async (importOriginal) => ({
+  storyProfile: (await importOriginal<typeof import('../lib/po')>()).storyProfile,
   DONE_STATES: new Set(['Done', 'Canceled']),
   INTAKE_STATES: [
     'Backlog',
@@ -114,7 +115,6 @@ vi.mock('../lib/po', () => ({
   ],
   DEFAULT_STORY_PROFILE: 'admin',
   matchesProfileFilter: () => true,
-  storyProfile: () => null,
 }));
 
 const todoStory = (identifier: string): BacklogItem => ({
@@ -517,7 +517,7 @@ describe('BacklogPage filters', () => {
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
-    for (const name of ['Backlog status', 'Backlog priority', 'Backlog profile']) {
+    for (const name of ['Backlog status', 'Backlog priority']) {
       const tablist = screen.getByRole('tablist', { name });
       expect(tablist.classList.contains('flex-wrap')).toBe(true);
       expect(tablist.classList.contains('overflow-x-auto')).toBe(false);
@@ -528,6 +528,48 @@ describe('BacklogPage filters', () => {
     const statusTabs = screen.getByRole('tablist', { name: 'Backlog status' });
     const selected = within(statusTabs).getByRole('tab', { name: 'Todo', selected: true });
     expect(selected.getAttribute('aria-current')).toBe('true');
+  });
+
+  it('groups the responsive profile select and lists built-in and discovered profiles in order', () => {
+    ctx.current = makeCtx({
+      backlog: [
+        { ...todoStory('COM-1'), labels: ['profile:ops'] },
+        { ...todoStory('COM-2'), labels: ['profile:design'] },
+        { ...todoStory('COM-3'), labels: ['profile:ops'] },
+        { ...todoStory('COM-4'), labels: ['profile:admin'] },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole('combobox', { name: 'Backlog profile' });
+    const fieldset = select.closest('fieldset');
+    expect(fieldset).toBe(screen.getByRole('group', { name: 'Profile' }));
+    expect(fieldset?.querySelector('legend')?.textContent).toBe('Profile');
+    expect([...select.classList]).toEqual(
+      expect.arrayContaining(['min-h-11', 'w-full', 'sm:w-auto'])
+    );
+    expect(select.className).not.toMatch(/(?:^|[\s:])(?:w|min-w|max-w|basis)-\[\d+(?:\.\d+)?px\]/);
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    ).toEqual(['All', 'Admin', 'Completeautomate', 'Vimalmenon', 'Ops', 'Design']);
+  });
+
+  it('sets the profile filter and resets pagination when the selection changes', () => {
+    const context = makeCtx({ page: 2 });
+    ctx.current = context;
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    context.setPage.mockClear();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog profile' }), {
+      target: { value: 'vimalmenon' },
+    });
+
+    expect(context.setProfileFilter).toHaveBeenCalledWith('vimalmenon');
+    expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
   it('renders and selects the Ready status filter', () => {
