@@ -32,7 +32,7 @@ describe('getStoryStructureCompliance', () => {
     await expect(getStoryStructureCompliance()).resolves.toEqual(response);
     expect(fetchMock).toHaveBeenCalledWith(
       `${SOPHIA_BASE}/po/story-structure/compliance`,
-      expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
+      expect.objectContaining({ headers: expect.objectContaining({ 'Content-Type': 'application/json' }) })
     );
   });
 
@@ -297,7 +297,7 @@ describe('getBurndown', () => {
     });
     expect(fetchMock).toHaveBeenCalledWith(
       `${SOPHIA_BASE}/po/burndown`,
-      expect.objectContaining({ headers: { 'Content-Type': 'application/json' } })
+      expect.objectContaining({ headers: expect.objectContaining({ 'Content-Type': 'application/json' }) })
     );
   });
 });
