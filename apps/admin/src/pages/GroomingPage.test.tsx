@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { fetchSplitPreview } from '../lib/api';
+import { applySplitItems, fetchSplitPreview } from '../lib/api';
 import type { BacklogItem } from '../lib/helios';
 import GroomingPage from './GroomingPage';
 
@@ -26,9 +26,12 @@ vi.mock('../lib/helios', async (importOriginal) => {
 });
 
 const previewMock = vi.mocked(fetchSplitPreview);
+const applyMock = vi.mocked(applySplitItems);
 beforeEach(() => {
   previewMock.mockReset();
   previewMock.mockResolvedValue([]);
+  applyMock.mockReset();
+  applyMock.mockResolvedValue({ created: ['COM-2'] });
 });
 afterEach(cleanup);
 
@@ -103,6 +106,85 @@ it.each([
     }
   }
 );
+
+const firstItem = { title: 'First child', size: 'S', parent: 'COM-1', parent_group: 'Epic A' };
+const secondItem = { title: 'Second child', size: 'M', parent: 'COM-1', parent_group: 'Epic B' };
+const items = [firstItem, secondItem];
+
+it('renders proposed titles, sizes, and parent grouping labels', async () => {
+  previewMock.mockResolvedValue(items);
+  const preview = renderPage();
+
+  await preview.findByText('Proposed split: 2 sub-stories');
+  const cards = preview.getAllByRole('listitem');
+  expect(cards).toHaveLength(2);
+  for (const [index, item] of items.entries()) {
+    const card = within(cards[index]);
+    expect(card.getByRole('heading', { level: 3, name: item.title })).toBeTruthy();
+    expect(card.getByText(item.size)).toBeTruthy();
+    expect(card.getByText(`Parent group: ${item.parent_group}`)).toBeTruthy();
+  }
+});
+
+it('updates per-item accept/reject toggles and Accepted/Rejected badges', async () => {
+  previewMock.mockResolvedValue([firstItem, { ...secondItem, parent_group: 'Epic A' }]);
+  const preview = renderPage();
+
+  await preview.findByText('Proposed split: 2 sub-stories');
+  const [firstCard, secondCard] = preview.getAllByRole('listitem');
+  const first = within(firstCard);
+  const accept = first.getByRole('button', { name: 'Accept First child' });
+  const reject = first.getByRole('button', { name: 'Reject First child' });
+  expect(accept.getAttribute('aria-pressed')).toBe('true');
+  expect(reject.getAttribute('aria-pressed')).toBe('false');
+  expect(first.getByText('Accepted')).toBeTruthy();
+  expect(first.queryByText('Rejected')).toBeNull();
+
+  fireEvent.click(reject);
+  expect(accept.getAttribute('aria-pressed')).toBe('false');
+  expect(reject.getAttribute('aria-pressed')).toBe('true');
+  expect(first.getByText('Rejected')).toBeTruthy();
+  expect(first.queryByText('Accepted')).toBeNull();
+  expect(within(secondCard).getByText('Accepted')).toBeTruthy();
+  for (const toggle of [accept, reject]) {
+    expect([...toggle.classList]).toEqual(expect.arrayContaining(['min-h-11', 'min-w-11']));
+  }
+
+  fireEvent.click(accept);
+  expect(accept.getAttribute('aria-pressed')).toBe('true');
+  expect(reject.getAttribute('aria-pressed')).toBe('false');
+  expect(first.getByText('Accepted')).toBeTruthy();
+  expect(first.queryByText('Rejected')).toBeNull();
+});
+
+it('Apply all invokes applySplitItems with all proposed items and announces result', async () => {
+  previewMock.mockResolvedValue(items);
+  const preview = renderPage();
+
+  await preview.findByText('Proposed split: 2 sub-stories');
+  fireEvent.click(preview.getByRole('button', { name: 'Apply all' }));
+
+  await waitFor(() => expect(applyMock).toHaveBeenCalledTimes(1));
+  expect(applyMock).toHaveBeenCalledWith(items);
+  expect(
+    await preview.findByText('Applied 1 sub-story - COM-2.', {
+      selector: 'p[aria-live="polite"]',
+    })
+  ).toBeTruthy();
+});
+
+it('Apply selected invokes applySplitItems with only accepted items after rejection', async () => {
+  previewMock.mockResolvedValue(items);
+  const preview = renderPage();
+
+  await preview.findByText('Proposed split: 2 sub-stories');
+  fireEvent.click(preview.getByRole('button', { name: 'Reject Second child' }));
+  fireEvent.click(preview.getByRole('button', { name: 'Apply selected' }));
+
+  await waitFor(() => expect(applyMock).toHaveBeenCalledTimes(1));
+  expect(applyMock).toHaveBeenCalledWith([firstItem]);
+  expect(await preview.findByText('Applied 1 sub-story - COM-2.')).toBeTruthy();
+});
 
 it('shows an alert on preview failure and reloads on Retry', async () => {
   previewMock
