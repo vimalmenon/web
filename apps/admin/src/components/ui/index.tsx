@@ -259,7 +259,7 @@ export function Skeleton({
   ariaLabel?: string;
 }) {
   const placeholders = Array.from({ length: rows }, (_, i) => (
-    <div key={i} className="h-10 animate-pulse rounded bg-muted/70" />
+    <div key={i} aria-hidden="true" className="h-10 animate-pulse rounded bg-muted/70" />
   ));
 
   if (decorative === true) {
