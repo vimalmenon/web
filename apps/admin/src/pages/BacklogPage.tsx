@@ -46,6 +46,7 @@ import {
   StoriesNav,
   StoryRow,
   StorySpecs,
+  Select,
   Tabs,
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
@@ -1501,20 +1502,15 @@ export default function BacklogPage() {
                     ))}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+                <div className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Profile
-                  <select
+                  <Select
+                    aria-label="Profile"
                     value={intakeProfile}
-                    onChange={(event) => setIntakeProfile(event.target.value)}
-                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
-                  >
-                    {PROFILE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={setIntakeProfile}
+                    options={PROFILE_OPTIONS}
+                  />
+                </div>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Status
                   <select

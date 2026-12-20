@@ -43,6 +43,7 @@ import {
   Skeleton,
   StoryRow,
   Textarea,
+  Select,
   Tabs,
 } from '../components/ui';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
@@ -780,21 +781,14 @@ export default function CreateStoryPage() {
                 rows={3}
                 className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               />
-              <label htmlFor="story-profile" className="mt-3 block text-xs font-medium text-muted">
-                Profile
-              </label>
-              <select
-                id="story-profile"
+              <span className="mt-3 block text-xs font-medium text-muted">Profile</span>
+              <Select
+                aria-label="Story profile"
                 value={profile}
-                onChange={(event) => setProfile(event.target.value)}
-                className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-              >
-                {PROFILE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                onChange={setProfile}
+                options={PROFILE_OPTIONS}
+                className="mt-1 w-full"
+              />
               <StoryLinterPanel
                 className="mt-4"
                 draft={{
