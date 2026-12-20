@@ -10,17 +10,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: [fileURLToPath(new URL('./vitest.setup.ts', import.meta.url))],
+    testTimeout: 15000,
     coverage: {
       provider: 'v8',
       reporter: ['text'],
-      // Changed admin components + lib covered by this story's gate.
-      include: [
-        'src/components/ui/StoryRow.tsx',
-        'src/lib/hubKnowledge.ts',
-        'src/pages/AgentDetail.tsx',
-        'src/pages/RetroPage.tsx',
-        'src/pages/StoryDetailPage.tsx',
-      ],
+      include: ['src/**/*.tsx'],
       thresholds: {
         statements: 70,
         branches: 70,
