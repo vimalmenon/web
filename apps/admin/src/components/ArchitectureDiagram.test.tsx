@@ -37,19 +37,35 @@ function pointer(
 }
 
 describe('ArchitectureDiagram', () => {
-  it('renders semantic layers, all 15 clickable nodes and connections', () => {
+  it('renders semantic layers, all 22 clickable nodes and connections', () => {
     renderDiagram();
 
     expect(screen.getByRole('heading', { level: 2, name: 'Architecture diagram' })).toBeTruthy();
     expect(
       screen.getByRole('navigation', { name: 'Architecture diagram zoom controls' })
     ).toBeTruthy();
-    expect(screen.getAllByRole('link')).toHaveLength(15);
+    expect(screen.getAllByRole('link')).toHaveLength(22);
 
     const layers = [
       [
         'Microservices',
-        ['Clio', 'Atlas', 'Athena', 'Orpheus', 'Iris', 'Angelos', 'Helios', 'Hestia'],
+        [
+          'Clio',
+          'Atlas',
+          'Athena',
+          'Orpheus',
+          'Iris',
+          'Angelos',
+          'Helios',
+          'Hestia',
+          'Mnemosyne',
+          'Pythia',
+          'Sophia',
+          'Horae',
+          'Agora',
+          'Argus',
+          'Kokoro',
+        ],
       ],
       ['Infrastructure', ['Traefik', 'ArgoCD', 'Authelia', 'Cloudflare Tunnel']],
       ['External integrations', ['S3', 'DynamoDB', 'SMTP']],
@@ -75,7 +91,7 @@ describe('ArchitectureDiagram', () => {
 
     expect(screen.getByRole('heading', { level: 3, name: 'Connections' })).toBeTruthy();
     const connections = within(screen.getByRole('list', { name: 'Architecture connections' }));
-    expect(connections.getAllByRole('listitem')).toHaveLength(15);
+    expect(connections.getAllByRole('listitem')).toHaveLength(25);
     const connection = connections.getByText('(calls API)').closest('li');
     expect(connection?.textContent).toBe('Helios→connects toHestia(calls API)');
   });

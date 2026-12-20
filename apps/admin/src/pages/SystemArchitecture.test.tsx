@@ -31,7 +31,7 @@ describe('SystemArchitecture', () => {
 
     const microservices = screen.getByRole('list', { name: 'Microservices nodes' });
     const cards = within(microservices).getAllByRole('listitem');
-    expect(cards.length).toBe(8);
+    expect(cards.length).toBe(15);
 
     const firstCard = cards[0];
     expect(firstCard.className).toContain('rounded-card');
@@ -43,10 +43,10 @@ describe('SystemArchitecture', () => {
     expect(within(firstCard).getByRole('heading', { level: 4, name: 'Clio' })).toBeTruthy();
 
     const layerBadges = within(microservices).getAllByText('Microservices');
-    expect(layerBadges.length).toBeGreaterThanOrEqual(8);
+    expect(layerBadges.length).toBeGreaterThanOrEqual(15);
     expect(layerBadges[0].tagName).toBe('SPAN');
     expect(layerBadges[0].className).toContain('rounded-full');
-    expect(screen.getByText('8 nodes')).toBeTruthy();
+    expect(screen.getByText('15 nodes')).toBeTruthy();
     expect(screen.getByText('4 nodes')).toBeTruthy();
     expect(screen.getByText('3 nodes')).toBeTruthy();
   });
