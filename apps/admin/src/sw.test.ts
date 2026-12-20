@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 /**
- * The admin service worker (src/sw.js) is a build-time template: vite.config.ts
+ * The admin service worker (src/service-worker.template.js) is a build-time
+ * template: vite.config.ts
  * injects the precache manifest and build version and emits /sw.js. These tests
  * run the template against a fake Cache Storage + fetch so the offline shell
  * behaviour is pinned without a browser.
@@ -15,7 +16,10 @@ import { describe, expect, it, vi } from 'vitest';
 const ORIGIN = 'https://admin.example.test';
 const VERSION = 'testbuild';
 const CACHE_NAME = `admin-shell-${VERSION}`;
-const SW_SOURCE = readFileSync(fileURLToPath(new URL('./sw.js', import.meta.url)), 'utf8');
+const SW_SOURCE = readFileSync(
+  fileURLToPath(new URL('./service-worker.template.js', import.meta.url)),
+  'utf8'
+);
 
 const MANIFEST = [
   '/index.html',

@@ -31,7 +31,9 @@ conflict with the mock worker in development.
 
 ## Offline shell
 
-`src/sw.js` is the service-worker template. At build time
+`src/service-worker.template.js` is the service-worker template (it must not be
+named `sw.js` — `src/main.tsx` does `import './sw'`, and Vite would resolve that
+to a `sw.js` before `sw.ts` and bundle the template into the app). At build time
 `vite.config.ts` (plugin `admin-pwa-service-worker`) injects the build
 version and the precache manifest — every content-hashed chunk Rollup emitted
 plus the shell files from `public/` — and emits `dist/sw.js`. There is no

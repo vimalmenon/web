@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-const SW_TEMPLATE = fileURLToPath(new URL('./src/sw.js', import.meta.url));
+const SW_TEMPLATE = fileURLToPath(new URL('./src/service-worker.template.js', import.meta.url));
 
 // Files served from public/ (copied verbatim, so absent from the Rollup
 // bundle) that still belong in the precache: the shell must paint offline.
@@ -23,7 +23,8 @@ const PUBLIC_PRECACHE = [
 ];
 
 /**
- * Emits dist/sw.js from src/sw.js with the real build version and the full
+ * Emits dist/sw.js from src/service-worker.template.js with the real build
+ * version and the full
  * precache manifest (every content-hashed chunk the build produced).
  */
 function pwaServiceWorker(): Plugin {
