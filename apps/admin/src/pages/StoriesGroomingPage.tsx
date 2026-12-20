@@ -11,8 +11,15 @@ import {
   StoryRow,
 } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
+import { fetchSplitPreview, type ProposedSplitItem } from '../lib/api';
 import { getGroomingStatus, type GroomingStatusSummary } from '../lib/helios';
 import { STATE_TONE } from '../lib/po';
+
+export const SMALL_SCOPE_THRESHOLD = 5;
+export const SPLIT_PREVIEW_WARNING_THRESHOLD = SMALL_SCOPE_THRESHOLD;
+
+type SplitPreview =
+  { status: 'loading' | 'error' } | { status: 'ready'; proposed: ProposedSplitItem[] };
 
 function hasValidGroomingStatus(
   status: GroomingStatusSummary | null
@@ -33,6 +40,9 @@ export function StoriesGroomingPage() {
   const [status, setStatus] = useState<GroomingStatusSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [preview, setPreview] = useState<SplitPreview>({ status: 'loading' });
+  const [previewRetry, setPreviewRetry] = useState(0);
+  const proposed = preview.status === 'ready' ? preview.proposed : [];
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +64,21 @@ export function StoriesGroomingPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchSplitPreview().then(
+      (items) => {
+        if (!cancelled) setPreview({ status: 'ready', proposed: items });
+      },
+      () => {
+        if (!cancelled) setPreview({ status: 'error' });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [previewRetry]);
 
   return (
     <div className="mx-auto min-w-0 w-full max-w-full">
@@ -146,6 +171,53 @@ export function StoriesGroomingPage() {
           ))}
         </ul>
       )}
+      <section aria-labelledby="split-preview-heading" className="mt-6 min-w-0">
+        <header className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 break-words">
+          <h2 id="split-preview-heading" className="min-w-0 text-base font-semibold">
+            Proposed split preview
+          </h2>
+          {preview.status === 'ready' && (
+            <Badge tone={proposed.length > SMALL_SCOPE_THRESHOLD ? 'warning' : 'neutral'} wrap>
+              Proposed split: {proposed.length}{' '}
+              {proposed.length === 1 ? 'sub-story' : 'sub-stories'}
+            </Badge>
+          )}
+        </header>
+        {preview.status === 'loading' ? (
+          <Card>
+            <Skeleton rows={3} label="Loading split preview" />
+          </Card>
+        ) : preview.status === 'error' ? (
+          <ErrorNote
+            onRetry={() => {
+              setPreview({ status: 'loading' });
+              setPreviewRetry((retry) => retry + 1);
+            }}
+          >
+            Could not load split preview.
+          </ErrorNote>
+        ) : proposed.length === 0 ? (
+          <EmptyNote>No proposed splits right now.</EmptyNote>
+        ) : (
+          <ul className="grid grid-cols-1 gap-3">
+            {proposed.map((item, index) => (
+              <Card as="li" key={index} className="min-w-0 break-words space-y-2">
+                <div className="flex items-start gap-2">
+                  <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
+                    {item.title}
+                  </h3>
+                  <Badge tone="info" size="md">
+                    {item.size}
+                  </Badge>
+                </div>
+                <p className="min-w-0 break-words text-sm text-muted">
+                  Parent group: {item.parent_group}
+                </p>
+              </Card>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

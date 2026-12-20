@@ -15,6 +15,8 @@ const state = {
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
 
+vi.mock('../lib/api', () => ({ fetchSplitPreview: vi.fn().mockResolvedValue([]) }));
+
 vi.mock('../lib/helios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/helios')>();
   return { ...actual, getGroomingStatus: (...args: unknown[]) => getGroomingStatus(...args) };
