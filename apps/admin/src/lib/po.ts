@@ -1,3 +1,7 @@
+import { DONE_STATES, STORY_STATE, STORY_STATES, type StoryState } from './storyStates';
+
+export { DONE_STATES, STORY_STATES, type StoryState } from './storyStates';
+
 export const PRIORITY_TONE: Record<number, 'danger' | 'warning' | 'success' | 'neutral'> = {
   1: 'danger',
   2: 'warning',
@@ -8,25 +12,6 @@ export const PRIORITY_TONE: Record<number, 'danger' | 'warning' | 'success' | 'n
 export function priorityLabel(p: number | null): string {
   return { 0: 'None', 1: 'Urgent', 2: 'High', 3: 'Medium', 4: 'Low' }[p ?? 0] ?? '?';
 }
-
-export const DONE_STATES = new Set(['Done', 'Canceled', 'Archived', 'Duplicate']);
-
-export const STORY_STATES = [
-  'Backlog',
-  'Todo',
-  'Pending',
-  'Grooming',
-  'Ready',
-  'In Progress',
-  'In Review',
-  'Blocked',
-  'Done',
-  'Canceled',
-  'Duplicate',
-  'Archived',
-] as const;
-
-export type StoryState = (typeof STORY_STATES)[number];
 
 // Non-terminal states a story can be created into via the intake form.
 export const INTAKE_STATES: readonly StoryState[] = STORY_STATES.filter(
@@ -58,18 +43,18 @@ export const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' |
 export type StateTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
 
 export const STATE_TONE: Record<string, StateTone> = {
-  Backlog: 'neutral',
-  Pending: 'warning',
-  Todo: 'neutral',
-  Grooming: 'info',
-  Ready: 'success',
-  'In Progress': 'info',
-  'In Review': 'warning',
-  Blocked: 'danger',
-  Done: 'primary',
-  Canceled: 'neutral',
-  Duplicate: 'neutral',
-  Archived: 'neutral',
+  [STORY_STATE.BACKLOG]: 'neutral',
+  [STORY_STATE.PENDING]: 'warning',
+  [STORY_STATE.TODO]: 'neutral',
+  [STORY_STATE.GROOMING]: 'info',
+  [STORY_STATE.READY]: 'success',
+  [STORY_STATE.IN_PROGRESS]: 'info',
+  [STORY_STATE.IN_REVIEW]: 'warning',
+  [STORY_STATE.BLOCKED]: 'danger',
+  [STORY_STATE.DONE]: 'primary',
+  [STORY_STATE.CANCELED]: 'neutral',
+  [STORY_STATE.DUPLICATE]: 'neutral',
+  [STORY_STATE.ARCHIVED]: 'neutral',
 };
 
 export type AgentType = 'homelab' | 'macbook' | 'other';
