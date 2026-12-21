@@ -154,6 +154,7 @@ it('every ui stub imports shared components from the barrel and defines no local
   }
 
   expect(barrelImportsByFile).toEqual({
+    'Card.tsx': ['Card'],
     'DataTable.tsx': ['EmptyNote', 'ErrorNote', 'Skeleton'],
     'KpiStrip.tsx': ['Card'],
     'PONav.tsx': ['TabLinks'],
