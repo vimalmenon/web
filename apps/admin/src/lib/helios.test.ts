@@ -13,10 +13,13 @@ import {
   getLeadStageCounts,
   getMainStories,
   getStoryStructureCompliance,
+  optimisticPickUpItems,
+  pickUpStory,
   qaReview,
   SOPHIA_BASE,
   suggestNext,
   transitionStory,
+  type BacklogItem,
 } from './helios';
 
 afterEach(() => {
@@ -352,6 +355,109 @@ describe('transitionStory', () => {
     await expect(transitionStory('COM-1', 'In Progress')).rejects.toThrow(
       'Story transition failed: 409'
     );
+  });
+});
+
+describe('pickUpStory', () => {
+  const pending: BacklogItem = {
+    identifier: 'COM-1',
+    title: 'Pending story',
+    state: 'Pending',
+    priority: null,
+    assignee: null,
+    parent: null,
+    url: null,
+    labels: [],
+  };
+  const other = { ...pending, identifier: 'COM-2', state: 'Ready' };
+  const previous = [pending, other];
+  const todo = { ...pending, state: 'Todo' };
+
+  it('updates only the matching story without mutating the previous backlog', () => {
+    const items = optimisticPickUpItems(previous, 'COM-1');
+
+    expect(items).toEqual([todo, other]);
+    expect(items[1]).toBe(other);
+    expect(previous[0].state).toBe('Pending');
+  });
+
+  it('sets Todo immediately and delegates the POST without rolling back on success', async () => {
+    const response = { identifier: 'COM-1', state: 'Todo' };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(response));
+    vi.stubGlobal('fetch', fetchMock);
+    const state = { getBacklog: vi.fn(() => previous), setBacklog: vi.fn() };
+
+    const result = pickUpStory('COM-1', { state });
+    expect(state.setBacklog).toHaveBeenCalledExactlyOnceWith([todo, other]);
+
+    await expect(result).resolves.toEqual({ ok: true, ...response });
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      `${SOPHIA_BASE}/po/story/COM-1/transition`,
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ state: 'Todo' }) })
+    );
+    expect(state.setBacklog).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      status: 409,
+      response: () => Response.json({ detail: ' story is not ready ' }, { status: 409 }),
+      error: 'story is not ready',
+    },
+    {
+      status: 500,
+      response: () => new Response('not json', { status: 500 }),
+      error: 'Could not move this story to Todo. Please try again.',
+    },
+  ])('rolls back and returns a useful message on HTTP $status', async ({ response, error }) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response()));
+    const state = {
+      getBacklog: () => previous,
+      setBacklog: vi.fn<(items: BacklogItem[]) => void>(),
+    };
+
+    await expect(pickUpStory('COM-1', { state })).resolves.toEqual({
+      ok: false,
+      identifier: 'COM-1',
+      state: 'Todo',
+      error,
+    });
+    expect(state.setBacklog).toHaveBeenCalledTimes(2);
+    expect(state.setBacklog).toHaveBeenNthCalledWith(1, [todo, other]);
+    expect(state.setBacklog).toHaveBeenNthCalledWith(2, previous);
+    const [optimistic, restored] = state.setBacklog.mock.calls.map(([items]) =>
+      items.filter((item) => item.state === 'Todo').map((item) => item.identifier)
+    );
+    expect(optimistic).toEqual(['COM-1']);
+    expect(restored).toEqual([]);
+  });
+
+  it('reconciles a different server state against the current backlog', async () => {
+    const state = {
+      getBacklog: vi.fn().mockReturnValueOnce(previous).mockReturnValueOnce([todo]),
+      setBacklog: vi.fn(),
+    };
+    const transition = vi.fn().mockResolvedValue({ identifier: 'COM-1', state: 'Ready' });
+
+    await expect(pickUpStory('COM-1', { state, transition })).resolves.toEqual({
+      ok: true,
+      identifier: 'COM-1',
+      state: 'Ready',
+    });
+    expect(transition).toHaveBeenCalledExactlyOnceWith('COM-1', 'Todo');
+    expect(state.setBacklog).toHaveBeenCalledTimes(2);
+    expect(state.setBacklog).toHaveBeenNthCalledWith(1, [todo, other]);
+    expect(state.setBacklog).toHaveBeenNthCalledWith(2, [{ ...pending, state: 'Ready' }]);
+  });
+
+  it('works without a state adapter and falls back to the requested identifier and state', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({})));
+
+    await expect(pickUpStory('COM-1')).resolves.toEqual({
+      ok: true,
+      identifier: 'COM-1',
+      state: 'Todo',
+    });
   });
 });
 

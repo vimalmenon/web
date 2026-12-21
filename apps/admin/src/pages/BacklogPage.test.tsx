@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -75,32 +76,39 @@ vi.mock('../context/ProductOwnerDataContext', async (importOriginal) => {
   };
 });
 
-vi.mock('../lib/helios', () => ({
-  checkDuplicateStories: vi.fn(),
-  createStoryIntake: vi.fn(),
-  deleteStory: vi.fn(),
-  getAllStorySpecs: vi.fn().mockResolvedValue([]),
-  getBacklog: vi.fn(),
-  getBurndown: vi.fn().mockResolvedValue({
-    empty: true,
-    remaining: 0,
-    total: 0,
-    points: [],
-    start: null,
-    end: null,
-    completed: 0,
-  }),
-  getMainStories: vi.fn(),
-  getStorySpecs: vi.fn(),
-  pickMainStory: vi.fn(),
-  pickStory: vi.fn(),
-  qaReview: vi.fn(),
-  reorderStory: vi.fn(),
-  setStorySpecs: vi.fn(),
-  suggestNext: vi.fn(),
-  transitionStory: vi.fn(),
-  updatePriority: vi.fn(),
-}));
+vi.mock('../lib/helios', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/helios')>();
+  const transitionStory = vi.fn<typeof actual.transitionStory>();
+  const pickUpStory: typeof actual.pickUpStory = (identifier, options) =>
+    actual.pickUpStory(identifier, { ...options, transition: transitionStory });
+  return {
+    checkDuplicateStories: vi.fn(),
+    createStoryIntake: vi.fn(),
+    deleteStory: vi.fn(),
+    getAllStorySpecs: vi.fn().mockResolvedValue([]),
+    getBacklog: vi.fn(),
+    getBurndown: vi.fn().mockResolvedValue({
+      empty: true,
+      remaining: 0,
+      total: 0,
+      points: [],
+      start: null,
+      end: null,
+      completed: 0,
+    }),
+    getMainStories: vi.fn(),
+    getStorySpecs: vi.fn(),
+    pickMainStory: vi.fn(),
+    pickStory: vi.fn(),
+    pickUpStory,
+    qaReview: vi.fn(),
+    reorderStory: vi.fn(),
+    setStorySpecs: vi.fn(),
+    suggestNext: vi.fn(),
+    transitionStory,
+    updatePriority: vi.fn(),
+  };
+});
 
 vi.mock('../lib/po', async (importOriginal) => ({
   storyProfile: (await importOriginal<typeof import('../lib/po')>()).storyProfile,
@@ -265,6 +273,9 @@ beforeEach(() => {
   vi.mocked(getMainStories).mockResolvedValue([]);
   vi.mocked(getStorySpecs).mockResolvedValue(emptySpecs);
   vi.mocked(suggestNext).mockResolvedValue({ recommendation: '', backlog: [], focus_mapped: true });
+  vi.mocked(transitionStory)
+    .mockReset()
+    .mockImplementation(async (identifier, state) => ({ identifier, state }));
 });
 
 afterEach(() => {
@@ -2591,7 +2602,7 @@ describe('BacklogPage state-gating (COM-868)', () => {
     await Promise.resolve();
 
     expect(transitionStory).toHaveBeenCalledWith('COM-P', 'Todo');
-    expect(screen.getAllByRole('button', { name: '…' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Picking up…' })).toBeDisabled();
   });
 
   it('Pick this now shows the Picking… in-flight label', async () => {
@@ -2608,6 +2619,78 @@ describe('BacklogPage state-gating (COM-868)', () => {
     await Promise.resolve();
 
     expect(screen.getByRole('button', { name: 'Picking…' })).toBeTruthy();
+  });
+});
+
+describe('BacklogPage COM-962 pick up now', () => {
+  function StatefulPickUpPage() {
+    const [baseContext] = useState(() => makeCtx());
+    const [backlog, setBacklog] = useState(() => [
+      story('COM-P', 'Pending', 'Pending story'),
+      todoStory('COM-T'),
+    ]);
+    const [backlogFilter, setBacklogFilter] = useState<BacklogFilter>('active');
+    const [expandedId, setExpandedId] = useState<string | null>('COM-P');
+    ctx.current = {
+      ...baseContext,
+      backlog,
+      setBacklog,
+      backlogFilter,
+      setBacklogFilter,
+      expandedId,
+      setExpandedId,
+    };
+    return <BacklogPage />;
+  }
+
+  function renderPickUpPage() {
+    render(
+      <MemoryRouter>
+        <StatefulPickUpPage />
+      </MemoryRouter>
+    );
+  }
+
+  function showTodo() {
+    const tabs = screen.getByRole('tablist', { name: 'Backlog status' });
+    fireEvent.click(within(tabs).getByRole('tab', { name: 'Todo' }));
+  }
+
+  it('shows the optimistic Todo while saving and announces success', async () => {
+    const transition = deferred<Awaited<ReturnType<typeof transitionStory>>>();
+    vi.mocked(transitionStory).mockReturnValueOnce(transition.promise);
+    renderPickUpPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mark todo' }));
+    expect(transitionStory).toHaveBeenCalledExactlyOnceWith('COM-P', 'Todo');
+    expect(screen.getByRole('button', { name: 'Picking up…' })).toBeDisabled();
+    showTodo();
+    expect(screen.getByText('Pending story')).toBeVisible();
+
+    await act(async () => transition.resolve({ identifier: 'COM-P', state: 'Todo' }));
+    expect(screen.getByText('Moved COM-P to Todo.')).toHaveAttribute('role', 'status');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Pending story')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Picking up…' })).toBeNull();
+  });
+
+  it('restores Pending and shows a dismissible error if the transition fails', async () => {
+    vi.mocked(transitionStory).mockRejectedValueOnce(new Error('Story transition failed: 500'));
+    renderPickUpPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mark todo' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not move this story to Todo. Please try again.'
+    );
+    expect(screen.getByText('Pending story')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Mark todo' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    showTodo();
+    expect(screen.queryByText('Pending story')).toBeNull();
+    expect(screen.getByText('A Todo story')).toBeVisible();
   });
 });
 

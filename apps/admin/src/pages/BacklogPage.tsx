@@ -17,6 +17,7 @@ import {
   getStorySpecs,
   pickMainStory,
   pickStory,
+  pickUpStory,
   qaReview,
   reorderStory,
   setStorySpecs,
@@ -433,6 +434,9 @@ export default function BacklogPage() {
   const [triageFilter, setTriageFilter] = useState('all');
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
+  const [pickingUpId, setPickingUpId] = useState<string | null>(null);
+  const [pickUpError, setPickUpError] = useState<string | null>(null);
+  const [pickUpNotice, setPickUpNotice] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -672,13 +676,28 @@ export default function BacklogPage() {
     setRetiring(identifier);
     setError(false);
     try {
-      await transitionStory(identifier, state);
+      if (state === 'Todo') {
+        setPickingUpId(identifier);
+        setPickUpError(null);
+        setPickUpNotice(null);
+        const result = await pickUpStory(identifier, {
+          state: { getBacklog: () => backlog, setBacklog },
+        });
+        if (!result.ok) {
+          setPickUpError(result.error);
+          return;
+        }
+        setPickUpNotice(`Moved ${result.identifier} to Todo.`);
+      } else {
+        await transitionStory(identifier, state);
+      }
       setExpandedId(null);
       await refreshBacklog();
       void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
+      if (state === 'Todo') setPickingUpId(null);
       setRetiring(null);
     }
   };
@@ -1052,6 +1071,7 @@ export default function BacklogPage() {
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
     const inReview = item.state === 'In Review';
+    const pickingUp = pickingUpId === item.identifier;
     const liveDescription =
       qaSnapshot?.identifier === item.identifier ? qaSnapshot.description : undefined;
     const description =
@@ -1313,15 +1333,16 @@ export default function BacklogPage() {
                     {retiring === item.identifier ? '…' : 'Unblock'}
                   </Button>
                 )}
-                {item.state === 'Pending' && (
+                {(item.state === 'Pending' || (item.state === 'Todo' && pickingUp)) && (
                   <Button
                     variant="outline"
-                    size="sm"
-                    className="w-full sm:w-auto"
+                    size="md"
+                    className="min-h-11! w-full sm:w-auto"
                     onClick={() => void onTransition(item.identifier, 'Todo')}
-                    disabled={retiring === item.identifier}
+                    disabled={pickingUp || retiring === item.identifier}
+                    aria-busy={pickingUp}
                   >
-                    {retiring === item.identifier ? '…' : 'Mark todo'}
+                    {pickingUp ? 'Picking up…' : 'Mark todo'}
                   </Button>
                 )}
                 {(item.state === 'Backlog' ||
@@ -1658,6 +1679,25 @@ export default function BacklogPage() {
         <ErrorNote onRetry={() => void refreshBacklog()}>
           Could not reach the product-owner backend.
         </ErrorNote>
+      )}
+
+      {pickUpError && (
+        <div className="mb-4 flex min-w-0 flex-col gap-2">
+          <ErrorNote>{pickUpError}</ErrorNote>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-11! w-full sm:w-auto self-start"
+            onClick={() => setPickUpError(null)}
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
+      {pickUpNotice && (
+        <p role="status" className="mb-4 min-w-0 break-words text-sm text-muted">
+          {pickUpNotice}
+        </p>
       )}
 
       <section className="mt-6">
