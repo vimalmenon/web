@@ -147,21 +147,23 @@ export function EmptyNote({
   action,
   actions,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   action?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   const hasSlot = action !== undefined || actions !== undefined;
   const Tag = hasSlot ? 'div' : 'p';
+  const hasMessage = children != null && (typeof children !== 'string' || children.trim() !== '');
 
   return (
     <Tag
       role="status"
+      aria-live="polite"
       className={`break-words rounded-card border border-dashed border-border bg-surface text-center text-sm text-muted ${
         hasSlot ? 'p-4 sm:p-8' : 'p-8'
       }`}
     >
-      {children}
+      {hasMessage ? children : 'Nothing here yet.'}
       {hasSlot && (
         <span className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
           {action}
