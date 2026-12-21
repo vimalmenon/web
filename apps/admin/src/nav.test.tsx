@@ -28,7 +28,7 @@ const nav = buildNav('AI Team');
 const hubChildren = OBSERVABILITY_HUB.children;
 
 function stripQuery(to: string) {
-  return to.split('?')[0];
+  return to.split(/[?#]/)[0];
 }
 
 function keepPaths(navGroup: string) {
@@ -156,28 +156,34 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/product-owner/backlog',
       '/product-owner/create',
       '/product-owner/readiness',
+      '/product-owner/roadmap',
+      '/product-owner/traceability',
+      '/product-owner/coverage',
+      '/product-owner/focus',
       '/stories',
     ])
   );
   expect(new Set(redirects.map(({ path }) => path))).toEqual(
     new Set(ROUTE_REDIRECTS.map(({ from }) => from))
   );
+  expect(redirects).toHaveLength(ROUTE_REDIRECTS.length);
   for (const { path, target } of redirects) {
     expect(ROUTE_REDIRECT_TABLE[path], path).toBe(target);
-    expect(liveRoutes).toContain(stripQuery(target));
+    let destination = stripQuery(target);
+    const visited = new Set([path]);
+    while (Object.prototype.hasOwnProperty.call(ROUTE_REDIRECT_TABLE, destination)) {
+      expect(visited, `Redirect cycle from ${path} via ${destination}`).not.toContain(destination);
+      visited.add(destination);
+      destination = stripQuery(ROUTE_REDIRECT_TABLE[destination]);
+    }
+    expect(liveRoutes).toContain(destination);
   }
   for (const { path, classification } of epicRoutes) {
     if (classification === 'keep') expect(liveRoutes).toContain(path);
   }
 
   expect(keepPaths('Product Owner')).toEqual(
-    new Set([
-      '/product-owner/overview',
-      '/product-owner/coverage',
-      '/product-owner/focus',
-      '/product-owner/roadmap',
-      '/product-owner/traceability',
-    ])
+    new Set(['/product-owner/overview', '/product-owner/epics'])
   );
   expect(keepPaths('Stories')).toEqual(
     new Set([

@@ -1,4 +1,4 @@
-import { GitBranch, Info, LayoutGrid, Map, ScanSearch, Target } from 'lucide-react';
+import { ClipboardList, FilePlus, Info, Layers3, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import { TabLinks } from './index';
 
@@ -6,10 +6,9 @@ export function PONav() {
   const [expanded, setExpanded] = useState(true);
   const tabs = [
     { label: 'Overview', to: '/product-owner/overview', icon: LayoutGrid },
-    { label: 'Coverage', to: '/product-owner/coverage', icon: ScanSearch },
-    { label: 'Focus', to: '/product-owner/focus', icon: Target },
-    { label: 'Roadmap', to: '/product-owner/roadmap', icon: Map },
-    { label: 'Traceability', to: '/product-owner/traceability', icon: GitBranch },
+    { label: 'Epics', to: '/product-owner/epics', icon: Layers3 },
+    { label: 'Backlog', to: '/stories/backlog', icon: ClipboardList },
+    { label: 'Create', to: '/stories/create', icon: FilePlus },
     { label: 'About', to: '/about', icon: Info },
   ];
 

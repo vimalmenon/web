@@ -2,14 +2,14 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
+import { ROUTE_REDIRECT_TABLE } from '../../routes/redirects';
 import { PONav } from './PONav';
 
 const pages = [
   ['/product-owner/overview', 'Overview'],
-  ['/product-owner/coverage', 'Coverage'],
-  ['/product-owner/focus', 'Focus'],
-  ['/product-owner/roadmap', 'Roadmap'],
-  ['/product-owner/traceability', 'Traceability'],
+  ['/product-owner/epics', 'Epics'],
+  ['/stories/backlog', 'Backlog'],
+  ['/stories/create', 'Create'],
   ['/about', 'About'],
 ];
 
@@ -95,10 +95,10 @@ describe('PONav', () => {
     expect(navigation.classList.contains('overflow-x-auto')).toBe(true);
   });
 
-  it('keeps Coverage current with query parameters', () => {
-    const navigation = renderNav('/product-owner/coverage?filter=gaps');
+  it('keeps Epics current with query parameters', () => {
+    const navigation = renderNav('/product-owner/epics?tab=plan');
     expect(within(navigation).getAllByRole('link', { current: 'page' })).toEqual([
-      within(navigation).getByRole('link', { name: 'Coverage' }),
+      within(navigation).getByRole('link', { name: 'Epics' }),
     ]);
   });
 
@@ -116,12 +116,16 @@ describe('PONav', () => {
     expect(about.getAttribute('aria-current')).toBe('page');
   });
 
-  it('links to six distinct absolute routes', () => {
+  it('links to Epics and four other distinct live routes without redirects', () => {
     const navigation = renderNav('/product-owner/overview');
+    expect(within(navigation).getByRole('link', { name: 'Epics' }).getAttribute('href')).toBe(
+      '/product-owner/epics'
+    );
     const hrefs = within(navigation)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs).toHaveLength(6);
+    expect(hrefs).toHaveLength(5);
     expect(new Set(hrefs)).toEqual(new Set(pages.map(([path]) => path)));
+    for (const href of hrefs) expect(ROUTE_REDIRECT_TABLE).not.toHaveProperty(href ?? '');
   });
 });

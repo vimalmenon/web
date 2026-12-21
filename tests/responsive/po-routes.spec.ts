@@ -7,6 +7,11 @@ const ROUTES = [
   { name: "about", path: "/about" },
   { name: "agents", path: "/agents" },
   { name: "overview", path: "/product-owner/overview" },
+  {
+    heading: "Epics & main stories",
+    name: "po-epics",
+    path: "/product-owner/epics",
+  },
   { name: "create", path: "/stories/create" },
   { name: "backlog", path: "/stories/backlog" },
   { name: "readiness", path: "/stories/readiness" },

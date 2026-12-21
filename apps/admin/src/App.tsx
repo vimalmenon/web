@@ -26,8 +26,6 @@ import Agents from './pages/Agents';
 import FeaturesPage from './pages/FeaturesPage';
 import CreateStoryPage from './pages/CreateStoryPage';
 import PoOverviewPage from './pages/PoOverviewPage';
-import RoadmapPage from './pages/RoadmapPage';
-import TraceabilityPage from './pages/TraceabilityPage';
 import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
 import RetroPage from './pages/RetroPage';
@@ -35,8 +33,6 @@ import Epics from './pages/Epics';
 import StoriesGroomingPage from './pages/StoriesGroomingPage';
 import StoryDetailPage from './pages/StoryDetailPage';
 import StoryQaReviewQueuePage from './pages/StoryQaReviewQueuePage';
-import CoverageGapsPage from './pages/CoverageGapsPage';
-import ProductOwnerFocusPage from './pages/ProductOwnerFocusPage';
 import AnomaliesPage from './pages/AnomaliesPage';
 import ReleaseNotesPage from './pages/ReleaseNotesPage';
 import LogExplorerPage from './pages/LogExplorerPage';
@@ -101,10 +97,7 @@ function AuthenticatedApp() {
         <Route path="/agents" element={<Agents />} />
         <Route path="/agents/:id" element={<AgentDetail />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
-        <Route path="/product-owner/roadmap" element={<RoadmapPage />} />
-        <Route path="/product-owner/traceability" element={<TraceabilityPage />} />
-        <Route path="/product-owner/coverage" element={<CoverageGapsPage />} />
-        <Route path="/product-owner/focus" element={<ProductOwnerFocusPage />} />
+        <Route path="/product-owner/epics" element={<Epics />} />
         <Route path="/stories/backlog" element={<BacklogPage />} />
         <Route path="/stories/create" element={<CreateStoryPage />} />
         <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
