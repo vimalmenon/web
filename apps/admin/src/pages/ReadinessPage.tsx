@@ -35,7 +35,7 @@ import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 
 export type BurndownPreset = 'default' | '7d' | 'custom';
 
-export default function ReadinessPage() {
+function ReadinessPage() {
   const navigate = useNavigate();
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [burndown, setBurndown] = useState<Burndown | null>(null);
@@ -666,3 +666,5 @@ function sortStories(a: ReadinessStory, b: ReadinessStory) {
   const priorityB = b.priority && b.priority > 0 ? b.priority : 999;
   return priorityA - priorityB || a.identifier.localeCompare(b.identifier);
 }
+
+export default ReadinessPage;
