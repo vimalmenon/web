@@ -32,6 +32,8 @@ describe('AgentDetail', () => {
   it.each([
     ['/agents/sophia', 'Ask Sophia', 'Reports to: Oracle'],
     ['/agents/oracle', 'Oracle', 'Reports to no one'],
+    ['/agents/seo', 'SEO Agent', 'Reports to: Oracle'],
+    ['/agents/content-strategist', 'Content Strategist', 'Reports to: Oracle'],
   ])('renders metadata and reporting line at %s', (path, name, reportingLine) => {
     renderAgentDetail(path);
 
@@ -43,6 +45,17 @@ describe('AgentDetail', () => {
     expect(screen.getByText('Responsibilities')).toBeTruthy();
     expect(screen.getByText('Capabilities')).toBeTruthy();
     expect(screen.getByText('Mapped services')).toBeTruthy();
+  });
+
+  it.each([
+    ['/agents/seo', 'SEO Agent', 'SA'],
+    ['/agents/content-strategist', 'Content Strategist', 'CS'],
+  ])('renders %s details with fallback initials', (path, name, initials) => {
+    renderAgentDetail(path);
+
+    const avatar = screen.getByRole('img', { name: `${name} avatar` });
+    expect(avatar.tagName).not.toBe('IMG');
+    expect(within(avatar).getByText(initials)).toBeTruthy();
   });
 
   it("renders Sophia's portrait and falls back to initials on image error", () => {
