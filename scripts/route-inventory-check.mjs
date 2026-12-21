@@ -114,6 +114,14 @@ export function validateInventory({ liveRoutes, redirects, manifest }) {
       });
     }
 
+    if (typeof entry.owner !== "string" || entry.owner.trim() === "") {
+      findings.push({
+        path: routePath,
+        field: "owner",
+        reason: "missing owner",
+      });
+    }
+
     const classification = entry.classification;
     if (typeof classification !== "string" || classification.trim() === "") {
       findings.push({
