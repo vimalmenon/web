@@ -2,9 +2,11 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   applySplitItems,
   fetchBackupHistory,
+  fetchLeadsPerMonthSeries,
   fetchSplitPreview,
   fetchUsers,
   listBackupHistory,
+  listSecrets,
   listUsers,
   submitAnswer,
   unwrapList,
@@ -27,6 +29,7 @@ import type {
   ProposedSplitItem,
   QAQuestionListResponse,
   RecentActivityListResponse,
+  SecretMetadata,
   SplitApplyRequest,
   StoryFeatureStoriesListResponse,
   SubmitAnswerPayload,
@@ -66,6 +69,35 @@ describe('admin list response types', () => {
     expectTypeOf<QAQuestionListResponse['items']>().toEqualTypeOf<QAQuestion[]>();
     expectTypeOf<ContentItemListResponse['items']>().toEqualTypeOf<ContentItem[]>();
   });
+
+  it('exposes unwrapped array return types for list clients', () => {
+    expectTypeOf<ReturnType<typeof listBackupHistory>>().toEqualTypeOf<
+      Promise<BackupHistoryItem[]>
+    >();
+    expectTypeOf<ReturnType<typeof listSecrets>>().toEqualTypeOf<Promise<SecretMetadata[]>>();
+    expectTypeOf<ReturnType<typeof listUsers>>().toEqualTypeOf<Promise<AdminUser[]>>();
+    expectTypeOf<ReturnType<typeof fetchLeadsPerMonthSeries>>().toEqualTypeOf<
+      Promise<{ month: string; count: number }[]>
+    >();
+  });
+});
+
+describe('fetchLeadsPerMonthSeries', () => {
+  const points = [{ month: '2026-12', count: 2 }];
+
+  it.each([
+    { label: 'top-level items array', payload: { items: points } },
+    { label: 'nested items envelope fallback', payload: { items: { items: points } } },
+    { label: 'leads_per_month envelope', payload: { leads_per_month: { items: points } } },
+  ])('returns a plain array for $label', async ({ payload }) => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json(payload));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await expect(fetchLeadsPerMonthSeries()).resolves.toEqual(points);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('unwrapListResponse', () => {
@@ -95,6 +127,11 @@ describe('unwrapListResponse', () => {
 
     it('falls back to the first story when the identifier is not present', () => {
       expect(unwrapStoryState({ items }, 'COM-3')).toBe(other);
+    });
+
+    it('preserves a direct story whose items field is not an array', () => {
+      const direct = { ...story, items: null };
+      expect(unwrapStoryState(direct)).toBe(direct);
     });
 
     it.each([{ value: null }, { value: 'invalid' }, { value: { items: [] } }, { value: [[]] }])(
@@ -225,6 +262,7 @@ describe('split pass', () => {
   it('unwraps items, proposed items, and bare arrays, but not invalid envelopes', () => {
     expect(unwrapSplitPreview({ items: proposed })).toBe(proposed);
     expect(unwrapSplitPreview({ proposed })).toBe(proposed);
+    expect(unwrapSplitPreview({ items: false, proposed })).toBe(proposed);
     expect(unwrapSplitPreview(proposed)).toBe(proposed);
     expect(unwrapSplitPreview({ items: [], proposed })).toEqual([]);
     expect(unwrapSplitPreview({ items: false, proposed: {} })).toEqual([]);
