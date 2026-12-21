@@ -202,12 +202,16 @@ export function Skeleton({
   ariaLabel?: string;
 }) {
   const placeholders = Array.from({ length: rows }, (_, i) => (
-    <div key={i} aria-hidden="true" className="h-10 animate-pulse rounded bg-muted/70" />
+    <div
+      key={i}
+      aria-hidden="true"
+      className="pointer-events-none select-none h-10 animate-pulse rounded bg-muted/70"
+    />
   ));
 
   if (decorative === true) {
     return (
-      <div className="space-y-2" aria-hidden="true">
+      <div className="space-y-2 pointer-events-none select-none" aria-hidden="true">
         {placeholders}
       </div>
     );
@@ -216,7 +220,7 @@ export function Skeleton({
   const accessibleLabel = label ?? ariaLabel ?? ariaLabelProp ?? 'Loading';
   return (
     <div
-      className="space-y-2"
+      className="space-y-2 pointer-events-none select-none"
       role="status"
       aria-label={accessibleLabel}
       aria-busy="true"
