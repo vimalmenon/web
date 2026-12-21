@@ -296,6 +296,39 @@ export interface RecentActivityItem {
   url?: string | null;
 }
 
+export type WipAgingSort = 'needs_attention' | 'age' | 'state';
+
+export interface WipAgingItem {
+  identifier: string;
+  title: string;
+  state: string;
+  priority: number | null;
+  url: string | null;
+  agent: string | null;
+  state_since: string | null;
+  state_since_source: string | null;
+  age_hours: number | null;
+  age_days: number | null;
+  threshold_hours: number;
+  needs_attention: boolean;
+}
+
+export interface WipAgingSummary {
+  total: number;
+  in_progress: number;
+  blocked: number;
+  needs_attention: number;
+  oldest_age_hours: number | null;
+}
+
+export interface WipAgingResponse {
+  generated_at: string;
+  thresholds: { in_progress_hours: number; blocked_hours: number };
+  sort: WipAgingSort;
+  items: WipAgingItem[];
+  summary: WipAgingSummary;
+}
+
 export interface CaptureSourceStatus {
   source: string;
   last_run: string | null;
@@ -338,6 +371,29 @@ export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[
   );
   if (!resp.ok) throw new Error(`Recent activity failed: ${resp.status}`);
   return unwrapListResponse<RecentActivityItem>(await resp.json());
+}
+
+export async function getWipAging(params?: {
+  inProgressHours?: number;
+  blockedHours?: number;
+  sort?: WipAgingSort;
+}): Promise<WipAgingResponse> {
+  const search = new URLSearchParams();
+  if (params?.inProgressHours !== undefined)
+    search.set('in_progress_hours', String(params.inProgressHours));
+  if (params?.blockedHours !== undefined) search.set('blocked_hours', String(params.blockedHours));
+  if (params?.sort !== undefined) search.set('sort', params.sort);
+  const query = search.size ? `?${search}` : '';
+  const resp = await fetch(`${SOPHIA_BASE}/po/wip-aging${query}`, { headers: await apiHeaders() });
+  if (!resp.ok) {
+    const body: unknown = await resp.json().catch(() => null);
+    const detail =
+      body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
+        ? body.detail
+        : null;
+    throw new Error(detail || `WIP aging failed: ${resp.status}`);
+  }
+  return (await resp.json()) as WipAgingResponse;
 }
 
 export interface GetBacklogOptions {
