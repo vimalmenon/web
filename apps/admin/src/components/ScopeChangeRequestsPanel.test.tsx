@@ -276,6 +276,22 @@ describe('ScopeChangeRequestsPanel', () => {
     ).toBeTruthy();
   });
 
+  it('shows escalation and time in state in the request list and detail', async () => {
+    const overdue = {
+      ...request('Submitted'),
+      escalation_flag: true,
+      time_in_state_seconds: 31 * 3600,
+    };
+    vi.mocked(listScopeChangeRequests).mockResolvedValue([overdue]);
+    vi.mocked(getScopeChangeRequest).mockResolvedValue(overdue);
+    render(<ScopeChangeRequestsPanel />);
+
+    const row = await screen.findByRole('button', { name: /request-Submitted.*Escalation/ });
+    expect(within(row).getByText('Time in state 1d 7h')).toBeTruthy();
+    expect(await screen.findAllByText('Escalation')).toHaveLength(2);
+    expect(screen.getAllByText('Time in state 1d 7h')).toHaveLength(2);
+  });
+
   it('renders impact warnings, allocation percentages, sprint capacity and rollups', async () => {
     vi.mocked(getScopeChangeImpact).mockResolvedValue({
       ...emptyImpact,

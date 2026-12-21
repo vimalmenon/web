@@ -16,6 +16,13 @@ import {
   type ScopeImpactPreview,
 } from '../lib/oracle';
 import {
+  ACTIVE_SCOPE_SLA_STATUSES,
+  formatSlaDuration,
+  getScopeChangeTimeInStateSeconds,
+  isScopeChangeOverdue,
+  normalizeScopeChangeStatus,
+} from '../lib/scopeChangeSla';
+import {
   Badge,
   Button,
   Card,
@@ -204,6 +211,38 @@ function IntakeFlags({
         </div>
       )}
     </section>
+  );
+}
+
+function RequestSla({
+  request,
+  detail = false,
+}: {
+  request: ScopeChangeRequestRecord;
+  detail?: boolean;
+}) {
+  const now = Date.now();
+  const seconds = getScopeChangeTimeInStateSeconds(request, now);
+  const overdue = isScopeChangeOverdue(request, now);
+  const active = ACTIVE_SCOPE_SLA_STATUSES.has(normalizeScopeChangeStatus(request.status));
+
+  return (
+    <>
+      {overdue ? (
+        <Badge tone="danger">Escalation</Badge>
+      ) : detail && active ? (
+        <Badge tone="info">SLA: On track</Badge>
+      ) : detail && request.sla_status === 'closed' ? (
+        <Badge>SLA: Closed</Badge>
+      ) : detail && request.sla_status === 'not_applicable' ? (
+        <Badge>SLA: Not applicable</Badge>
+      ) : null}
+      {(seconds > 0 || (detail && request.time_in_state_seconds === 0)) && (
+        <span className="break-words text-sm text-muted">
+          Time in state {formatSlaDuration(seconds)}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -578,6 +617,7 @@ export default function ScopeChangeRequestsPanel() {
                     )}
                     <span className="min-w-0 break-words font-medium">{request.id}</span>
                     <Badge tone={statusTone(request.status)}>{request.status}</Badge>
+                    <RequestSla request={request} />
                     {request.reviewer && (
                       <span className="break-words text-sm text-muted">{request.reviewer}</span>
                     )}
@@ -612,7 +652,10 @@ export default function ScopeChangeRequestsPanel() {
                     <p className="mt-1 break-words text-sm text-muted">{selected.note}</p>
                   )}
                 </div>
-                <Badge tone={statusTone(selected.status)}>{selected.status}</Badge>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Badge tone={statusTone(selected.status)}>{selected.status}</Badge>
+                  <RequestSla request={selected} detail />
+                </div>
               </div>
               <pre className="mt-3 max-h-40 min-w-0 overflow-y-auto whitespace-pre-wrap break-words rounded border border-border bg-surface-muted/30 p-3 text-sm text-foreground">
                 {selected.proposed_scope_text}

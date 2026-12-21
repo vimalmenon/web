@@ -6,6 +6,10 @@ import { getLatestDigest, type SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
 
+vi.mock('../lib/oracle', () => ({
+  listScopeChangeRequests: vi.fn().mockResolvedValue([]),
+}));
+
 vi.mock('../hooks/useSelfHealth', () => ({
   useSelfHealth: () => ({
     health: healthMock.current,
@@ -169,6 +173,12 @@ describe('DashboardPage self-monitoring', () => {
 });
 
 describe('DashboardPage', () => {
+  it('shows the scope change SLA card', async () => {
+    renderPage();
+    expect(screen.getByRole('heading', { name: 'Scope change SLA' })).toBeTruthy();
+    expect(await screen.findByText('No scope change requests yet.')).toBeTruthy();
+  });
+
   it('omits Active Work while retaining the lead pipeline and cluster nodes', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
       Response.json({

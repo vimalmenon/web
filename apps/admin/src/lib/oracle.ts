@@ -616,6 +616,22 @@ export interface ScopeChangeRequestRecord {
   linked_stories?: ScopeChangeLinkedStory[];
   duplicate_candidates?: ScopeChangeDuplicateCandidate[];
   conflicts?: ScopeChangeIntakeConflict[];
+  submitted_at?: string | null;
+  review_started_at?: string | null;
+  status_changed_at?: string | null;
+  time_in_state_seconds?: number;
+  time_in_state_hours?: number;
+  status_age_seconds?: number;
+  status_age_hours?: number;
+  state_durations_seconds?: Record<string, number>;
+  total_cycle_seconds?: number;
+  sla_hours?: number | null;
+  sla_due_at?: string | null;
+  sla_status?: 'not_applicable' | 'on_track' | 'overdue' | 'closed';
+  seconds_overdue?: number;
+  overdue?: boolean;
+  escalation_flag?: boolean;
+  escalated?: boolean;
 }
 
 export interface ScopeChangeLinkedStory {
