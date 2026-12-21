@@ -52,5 +52,7 @@ breaks the Turbopack build.
 
 ## Adding a third site
 
-Copy an app's `site.config.tsx`, point it at this shell, and add a `deploy` matrix entry
-in `.github/workflows/deploy.yml` plus a write deploy key on its Pages repo.
+Copy an app's `site.config.tsx` and point it at this shell. For automatic Pages
+publishing, add a matrix entry in `.github/workflows/deploy.yml` and a write deploy key
+for the Pages repo. For a container preview, use a dedicated image workflow and a
+homelab service.
