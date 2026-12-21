@@ -94,6 +94,11 @@ const STATUS_FILTERS = [
   { value: 'done', label: 'Done' },
 ] as const;
 
+const TRIAGE_FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'needs-triage', label: 'Needs triage' },
+] as const;
+
 const VIEW_OPTIONS = [
   { value: 'list', label: 'List' },
   { value: 'board', label: 'Board' },
@@ -183,12 +188,13 @@ function DependencyBadges({
   );
 }
 
-function GapFlags({ item: { priority, description } }: { item: BacklogItem }) {
-  const gaps = storyGaps({ priority, description });
+function GapFlags({ item: { parent, priority, description } }: { item: BacklogItem }) {
+  const gaps = storyGaps({ parent, priority, description });
   if (!needsAttention(gaps)) return null;
 
   return (
     <div className="flex flex-wrap gap-1.5">
+      {gaps.missingEpic && <Badge tone="warning">No epic</Badge>}
       {gaps.missingPriority && <Badge tone="warning">Missing priority</Badge>}
       {gaps.missingAcceptanceCriteria && <Badge tone="warning">Missing acceptance criteria</Badge>}
     </div>
@@ -415,6 +421,7 @@ export default function BacklogPage() {
   const [mainStoriesError, setMainStoriesError] = useState(false);
   const mainStoriesRequestId = useRef(0);
   const [epicFilter, setEpicFilter] = useState('all');
+  const [triageFilter, setTriageFilter] = useState('all');
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
@@ -880,11 +887,15 @@ export default function BacklogPage() {
     }
   }
 
+  const needsTriage = triageFilter === 'needs-triage';
+  const triageFilterLabel =
+    TRIAGE_FILTERS.find((option) => option.value === triageFilter)?.label ?? triageFilter;
   const hasActiveFilters =
     ticketSearch.trim() !== '' ||
     priorityFilter !== 'all' ||
     profileFilter !== 'all' ||
     epicFilter !== 'all' ||
+    needsTriage ||
     (backlogFilter !== 'active' && backlogFilter !== 'all');
   const activeFilters: { label: string; value: string }[] = [];
   if (backlogFilter !== 'active' && backlogFilter !== 'all') {
@@ -915,6 +926,9 @@ export default function BacklogPage() {
       value: epicFilterOptions.find((option) => option.value === epicFilter)?.label ?? epicFilter,
     });
   }
+  if (needsTriage) {
+    activeFilters.push({ label: 'Needs triage', value: 'On' });
+  }
   if (ticketSearch.trim() !== '') {
     activeFilters.push({ label: 'Search', value: ticketSearch.trim() });
   }
@@ -924,6 +938,7 @@ export default function BacklogPage() {
     setPriorityFilter('all');
     setProfileFilter('all');
     setEpicFilter('all');
+    setTriageFilter('all');
     setBacklogFilter('active');
     setPage(0);
     const params = new URLSearchParams(locationSearch);
@@ -950,8 +965,21 @@ export default function BacklogPage() {
     );
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
-  const matchesFilters = (item: MainStoryChild & { parent?: string | null }) => {
+  const matchesFilters = (
+    item: MainStoryChild & { parent?: string | null; description?: string | null }
+  ) => {
     if (!matchesBacklogFilter(item, backlogFilter)) return false;
+    if (needsTriage) {
+      const { parent, priority, description } = item;
+      const { missingEpic, missingPriority } = storyGaps({
+        parent,
+        priority,
+        description,
+      });
+      if (!matchesBacklogFilter(item, 'active') || (!missingEpic && !missingPriority)) {
+        return false;
+      }
+    }
     if (epicFilter !== 'all' && (item.parent ?? null) !== epicFilter) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     if (!matchesProfileFilter(item, profileFilter)) return false;
@@ -1712,6 +1740,7 @@ export default function BacklogPage() {
                 {profileOptions.find((option) => option.value === profileFilter)?.label}
                 {' · '}Epic:{' '}
                 {epicFilterOptions.find((option) => option.value === epicFilter)?.label}
+                {' · '}Needs triage: {triageFilterLabel}
               </span>
               <span aria-live="polite" aria-atomic="true" className="shrink-0 text-xs text-muted">
                 {filteredBacklog.length} of {backlog.length}
@@ -1722,7 +1751,7 @@ export default function BacklogPage() {
                 className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="mt-3 grid gap-3 lg:grid-cols-4">
+            <div className="mt-3 grid gap-3 lg:grid-cols-4 xl:grid-cols-5">
               <div className="min-w-0">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Status
@@ -1779,6 +1808,21 @@ export default function BacklogPage() {
                   options={epicFilterOptions}
                   onChange={(value) => {
                     setEpicFilter(value);
+                    setPage(0);
+                  }}
+                  className="w-full sm:w-auto"
+                />
+              </fieldset>
+              <fieldset className="min-w-0">
+                <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Needs triage
+                </legend>
+                <Select
+                  aria-label="Needs triage"
+                  value={triageFilter}
+                  options={TRIAGE_FILTERS}
+                  onChange={(value) => {
+                    setTriageFilter(value);
                     setPage(0);
                   }}
                   className="w-full sm:w-auto"
@@ -1977,13 +2021,13 @@ export default function BacklogPage() {
               <p className="text-sm text-muted">
                 {
                   backlog.filter(
-                    ({ state, priority, description }) =>
+                    ({ state, parent, priority, description }) =>
                       !DONE_STATES.has(state ?? '') &&
-                      needsAttention(storyGaps({ priority, description }))
+                      needsAttention(storyGaps({ parent, priority, description }))
                   ).length
                 }{' '}
                 of {backlog.filter((item) => !DONE_STATES.has(item.state ?? '')).length} active
-                stories need attention (missing priority or acceptance criteria)
+                stories need attention (missing epic, priority or acceptance criteria)
               </p>
               <div className="space-y-4">
                 {visibleMainStories.map((group) => (
