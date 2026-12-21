@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, {
   moveItemBefore,
@@ -218,6 +218,22 @@ function StatefulProfileFilterPage({ backlog }: { backlog: BacklogItem[] }) {
     setProfileFilter,
   };
   return <BacklogPage />;
+}
+
+function StatefulBacklogFiltersPage({ backlog }: { backlog: BacklogItem[] }) {
+  const [backlogFilter, setBacklogFilter] = useState<BacklogFilter>('active');
+  const [profileFilter, setProfileFilter] = useState('all');
+  ctx.current = {
+    ...makeCtx({ backlog, backlogFilter, profileFilter }),
+    setBacklogFilter,
+    setProfileFilter,
+  };
+  return <BacklogPage />;
+}
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
 }
 
 beforeAll(() => {
@@ -553,6 +569,121 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     expect(screen.getByText('Admin story')).toBeTruthy();
     expect(screen.queryByText(emptyMessage)).toBeNull();
     expect(select.value).toBe('all');
+  });
+
+  it('names active filters in text and Badges, wraps long values, and exposes a min-h-11 Clear filters button', async () => {
+    const longEpicId = 'EPIC-WITH-A-VERY-LONG-NAME-THAT-MUST-WRAP-ON-MOBILE-375PX';
+    const items: BacklogItem[] = [
+      {
+        ...todoStory(longEpicId),
+        title: 'Epic with long title for wrapping',
+        labels: ['profile:admin'],
+      },
+      {
+        ...todoStory('COM-2'),
+        title: 'Child story',
+        parent: longEpicId,
+        labels: ['profile:admin'],
+      },
+    ];
+    render(
+      <MemoryRouter>
+        <StatefulBacklogFiltersPage backlog={items} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByText('Filters'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog epic' }), {
+      target: { value: longEpicId },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog profile' }), {
+      target: { value: 'vimalmenon' },
+    });
+
+    const note = (
+      await screen.findByText('No stories match the current filter.')
+    ).closest<HTMLElement>('[role="status"]');
+    assert(note);
+    expect(note.getAttribute('role')).toBe('status');
+    expect(note.closest('section')?.getAttribute('aria-live')).toBe('polite');
+
+    const activeText = screen.getByText(/Active filters:/);
+    expect(activeText.textContent).toContain('Profile: Vimalmenon');
+    expect(activeText.textContent).toContain(`Epic: ${longEpicId}`);
+    expect(activeText.className).toContain('min-w-0');
+    expect(activeText.className).toContain('break-words');
+    expect(activeText.className).toContain('wrap-anywhere');
+
+    const profileBadge = screen.getByText('Profile: Vimalmenon');
+    expect(profileBadge.tagName).toBe('SPAN');
+    expect(profileBadge.className).toContain('min-w-0');
+    expect(profileBadge.className).toContain('whitespace-normal');
+    expect(profileBadge.className).toContain('break-words');
+
+    const longBadge = screen.getByText(`Epic: ${longEpicId} — Epic with long title for wrapping`);
+    expect(longBadge.className).toContain('min-w-0');
+    expect(longBadge.parentElement?.className).toContain('flex-wrap');
+    expect(longBadge.parentElement?.className).toContain('min-w-0');
+    expect(longBadge.parentElement?.className).toContain('break-words');
+
+    const clear = within(note).getByRole('button', { name: 'Clear filters' });
+    expect(clear.className).toContain('min-h-11');
+    expect(clear.className).toContain('w-full');
+    expect(clear.className).toContain('sm:w-auto');
+  });
+
+  it('Clear filters resets status, epic, and profile filters, restores rows, and drops URL status params', async () => {
+    const longEpicId = 'EPIC-WRAP-CHECK';
+    const items: BacklogItem[] = [
+      {
+        ...todoStory(longEpicId),
+        title: 'Epic with long title for wrapping',
+        labels: ['profile:admin'],
+      },
+      {
+        ...todoStory('COM-2'),
+        title: 'Child story',
+        parent: longEpicId,
+        labels: ['profile:admin'],
+      },
+    ];
+    render(
+      <MemoryRouter initialEntries={['/stories/backlog?status=done&story=COM-2']}>
+        <LocationProbe />
+        <StatefulBacklogFiltersPage backlog={items} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByText('Filters'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog epic' }), {
+      target: { value: longEpicId },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog profile' }), {
+      target: { value: 'admin' },
+    });
+
+    const emptyMessage = 'No stories match the current filter.';
+    const note = (await screen.findByText(emptyMessage)).closest<HTMLElement>('[role="status"]');
+    assert(note);
+    expect(screen.getByText(/Active filters:/).textContent).toContain('Status: Done');
+    expect(screen.queryByText('Child story')).toBeNull();
+
+    fireEvent.click(within(note).getByRole('button', { name: 'Clear filters' }));
+
+    await waitFor(() => expect(screen.queryByText(emptyMessage)).toBeNull());
+    expect(screen.getByText('Child story')).toBeTruthy();
+    expect(
+      (screen.getByRole('combobox', { name: 'Backlog profile' }) as HTMLSelectElement).value
+    ).toBe('all');
+    expect(
+      (screen.getByRole('combobox', { name: 'Backlog epic' }) as HTMLSelectElement).value
+    ).toBe('all');
+    expect(
+      within(screen.getByRole('tablist', { name: 'Backlog status' }))
+        .getByRole('tab', { name: 'Active' })
+        .getAttribute('aria-selected')
+    ).toBe('true');
+    expect(screen.getByTestId('location').textContent).toBe('/stories/backlog?story=COM-2');
   });
 });
 
@@ -1660,7 +1791,7 @@ describe('BacklogPage main story grouping', () => {
 
     const heading = await screen.findByRole('heading', { name: /Main A/ });
     const section = heading.closest('section')!;
-    expect(screen.getAllByText(/Main A/).length).toBe(1);
+    expect(screen.getAllByRole('heading', { name: /Main A/ }).length).toBe(1);
     expect(within(section).getByText('Started')).toBeTruthy();
     expect(within(section).getByText('1/2 done')).toBeTruthy();
 
