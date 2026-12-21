@@ -75,6 +75,12 @@ jobs:
         run: node --test scripts/page-shell-lint.test.mjs
       - name: Route inventory check admin
         run: node scripts/route-inventory-check.mjs
+      - name: Nav group coherence lint admin
+        run: node scripts/nav-group-lint.mjs
+      - name: Nav group coherence lint self-check
+        run: node scripts/nav-group-lint.mjs --selfcheck
+      - name: Nav group coherence lint tests
+        run: node --test scripts/nav-group-lint.test.mjs
       - name: Type-check admin
         run: npm run tsc -w @repo/admin
       - name: Test admin

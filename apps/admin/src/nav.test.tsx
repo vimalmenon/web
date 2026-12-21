@@ -50,6 +50,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Sophia & QA', '/sophia-qa'],
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
+    ['Analytics', '/analytics'],
   ]);
   expect(nav[7]).not.toHaveProperty('children');
 
@@ -80,6 +81,12 @@ it('links About to a live route', () => {
   const about = nav.find(({ text }) => text === 'About');
   expect(about?.to).toBe('/about');
   expect(liveRoutes).toContain(about?.to);
+});
+
+it('links Analytics to a live route', () => {
+  const analytics = nav.find(({ text }) => text === 'Analytics');
+  expect(analytics?.to).toBe('/analytics');
+  expect(liveRoutes).toContain(analytics?.to);
 });
 
 it('recognizes the Stories section including detail, but excludes similarly named paths', () => {

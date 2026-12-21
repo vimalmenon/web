@@ -6,6 +6,7 @@ import {
   Info,
   LayoutGrid,
   Library,
+  LineChart,
   MessageCircle,
   Users,
 } from 'lucide-react';
@@ -34,5 +35,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       to: OBSERVABILITY_HUB.to,
       children: OBSERVABILITY_HUB.children.map(({ text, to, icon }) => ({ text, to, icon })),
     },
+    { text: 'Analytics', to: '/analytics', icon: LineChart },
   ];
 }
