@@ -15,6 +15,7 @@ import {
   getProfilesDrift,
   getProfilesHealth,
   getProfileTimeline,
+  getScopeChangeImpact,
   getScopeProfileState,
   getScopeQuota,
   listAllocationProposals,
@@ -389,6 +390,36 @@ describe('Oracle scope profile client', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://focus.test/api/v1/oracle/scope/profiles/drift'
     );
+  });
+
+  it('getScopeChangeImpact GETs the impact preview', async () => {
+    const response = {
+      request_id: 'scr-1',
+      base_version: 2,
+      rollups: [],
+      intent_routes: [],
+      downstream_consumers: [],
+      allocation_impact: null,
+      active_sprint: null,
+      warnings: [],
+      computed_at: '2026-12-15T10:00:00Z',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getScopeChangeImpact('scr-1')).resolves.toEqual(response);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/change-requests/scr-1/impact'
+    );
+  });
+
+  it('getScopeChangeImpact throws on a non-ok response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 502 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getScopeChangeImpact('scr-1')).rejects.toThrow('502');
   });
 
   it('getProfilesHealth GETs the health response', async () => {
