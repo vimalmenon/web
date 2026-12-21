@@ -103,6 +103,7 @@ it('barrel exports the expected shared stub components', () => {
       'Card',
       'ClearableInput',
       'DataTable',
+      'DateInput',
       'EmptyNote',
       'ErrorNote',
       'Input',
@@ -157,7 +158,7 @@ it('every ui stub imports shared components from the barrel and defines no local
   expect(barrelImportsByFile).toEqual({
     'Button.tsx': ['Button'],
     'Card.tsx': ['Card'],
-    'DataTable.tsx': ['EmptyNote', 'ErrorNote', 'Skeleton'],
+    'DataTable.tsx': ['EmptyNote', 'ErrorNote', 'Select', 'Skeleton'],
     'KpiStrip.tsx': ['Card'],
     'PONav.tsx': ['TabLinks'],
     'ReadinessIndicator.tsx': ['Badge'],

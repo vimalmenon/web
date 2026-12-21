@@ -353,19 +353,20 @@ export function Skeleton({
   );
 }
 
+const FIELD_CLASSES =
+  'min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger';
+
 /** Standard text-entry control shared by admin forms. */
 export function Input({
   className = '',
   type = 'text',
   ...props
 }: React.ComponentPropsWithoutRef<'input'>) {
-  return (
-    <input
-      {...props}
-      type={type}
-      className={`min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
-    />
-  );
+  return <input {...props} type={type} className={`${FIELD_CLASSES} ${className}`} />;
+}
+
+export function DateInput(props: Omit<React.ComponentPropsWithoutRef<'input'>, 'type'>) {
+  return <Input {...props} type="date" />;
 }
 
 /** A text input with a built-in ✕ button that clears the value. */
@@ -422,27 +423,29 @@ export function ClearableInput({
 
 /** A native dropdown, styled to match the other inputs. Reusable across forms. */
 export function Select({
-  id,
   value,
   onChange,
   options,
   className = '',
-  'aria-label': ariaLabel,
+  ...props
 }: {
   id?: string;
+  disabled?: boolean;
   value: string;
   onChange: (value: string) => void;
   options: readonly (string | { value: string; label: string })[];
   className?: string;
   'aria-label'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+  'aria-labelledby'?: string;
 }) {
   return (
     <select
-      id={id}
+      {...props}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      aria-label={ariaLabel}
-      className={`min-h-11 rounded border border-border bg-surface px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary ${className}`}
+      className={`${FIELD_CLASSES} ${className}`}
     >
       {options.map((option) => {
         const value = typeof option === 'string' ? option : option.value;

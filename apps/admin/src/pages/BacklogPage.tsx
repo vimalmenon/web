@@ -83,6 +83,14 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 4, label: 'Low' },
 ];
 
+const PRIORITY_OPTIONS = [
+  { value: '0', label: 'None' },
+  { value: '1', label: 'Urgent' },
+  { value: '2', label: 'High' },
+  { value: '3', label: 'Medium' },
+  { value: '4', label: 'Low' },
+] as const;
+
 const STATUS_FILTERS = [
   { value: 'active', label: 'Active' },
   { value: 'todo', label: 'Todo' },
@@ -1270,21 +1278,13 @@ export default function BacklogPage() {
                   >
                     Priority
                   </label>
-                  <select
+                  <Select
                     id={`priority-${item.identifier}`}
-                    value={item.priority ?? 0}
-                    onChange={(event) =>
-                      void onPriorityChange(item.identifier, Number(event.target.value))
-                    }
+                    value={String(item.priority ?? 0)}
+                    onChange={(value) => void onPriorityChange(item.identifier, Number(value))}
                     disabled={updatingPriority === item.identifier}
-                    className="min-w-28 rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
-                  >
-                    <option value={0}>None</option>
-                    <option value={1}>Urgent</option>
-                    <option value={2}>High</option>
-                    <option value={3}>Medium</option>
-                    <option value={4}>Low</option>
-                  </select>
+                    options={PRIORITY_OPTIONS}
+                  />
                 </div>
                 {item.state !== 'In Progress' && item.state !== 'Blocked' && !inReview && (
                   <Button
@@ -1602,32 +1602,25 @@ export default function BacklogPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Priority
-                  <select
-                    value={intakePriority}
-                    onChange={(event) => setIntakePriority(Number(event.target.value))}
-                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
-                  >
-                    <option value={0}>None</option>
-                    <option value={1}>Urgent</option>
-                    <option value={2}>High</option>
-                    <option value={3}>Medium</option>
-                    <option value={4}>Low</option>
-                  </select>
+                  <Select
+                    value={String(intakePriority)}
+                    onChange={(value) => setIntakePriority(Number(value))}
+                    options={PRIORITY_OPTIONS}
+                  />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Epic
-                  <select
+                  <Select
                     value={intakeEpic}
-                    onChange={(event) => setIntakeEpic(event.target.value)}
-                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
-                  >
-                    <option value="">No epic</option>
-                    {epicOptions.map((epic) => (
-                      <option key={epic.identifier} value={epic.identifier}>
-                        {epic.identifier} — {epic.title}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setIntakeEpic}
+                    options={[
+                      { value: '', label: 'No epic' },
+                      ...epicOptions.map((epic) => ({
+                        value: epic.identifier,
+                        label: `${epic.identifier} — ${epic.title}`,
+                      })),
+                    ]}
+                  />
                 </label>
                 <div className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Profile
@@ -1640,17 +1633,7 @@ export default function BacklogPage() {
                 </div>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Status
-                  <select
-                    value={intakeState}
-                    onChange={(event) => setIntakeState(event.target.value)}
-                    className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
-                  >
-                    {INTAKE_STATES.map((state) => (
-                      <option key={state} value={state}>
-                        {state}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={intakeState} onChange={setIntakeState} options={INTAKE_STATES} />
                 </label>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">

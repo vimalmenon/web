@@ -11,10 +11,11 @@ const EXPECTED_COMPONENTS = [
   'EmptyNote',
   'ErrorNote',
   'Skeleton',
+  'DateInput',
 ] as const;
 
-it('exports all nine shared components from the ui barrel', () => {
-  expect(EXPECTED_COMPONENTS).toHaveLength(9);
+it('exports all ten shared components from the ui barrel', () => {
+  expect(EXPECTED_COMPONENTS).toHaveLength(10);
 
   for (const name of EXPECTED_COMPONENTS) {
     const component = ui[name];

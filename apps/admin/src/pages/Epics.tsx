@@ -5,9 +5,9 @@ import {
   Badge,
   Button,
   Card,
+  DateInput,
   EmptyNote,
   ErrorNote,
-  Input,
   PageHeader,
   Select,
   Skeleton,
@@ -208,9 +208,8 @@ export default function Epics() {
             <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
                 From
-                <Input
+                <DateInput
                   id="epic-date-from"
-                  type="date"
                   value={dateFrom}
                   onChange={(event) => onFromChange(event.target.value)}
                   className="w-full"
@@ -218,9 +217,8 @@ export default function Epics() {
               </label>
               <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
                 To
-                <Input
+                <DateInput
                   id="epic-date-to"
-                  type="date"
                   value={dateTo}
                   onChange={(event) => onToChange(event.target.value)}
                   className="w-full"
