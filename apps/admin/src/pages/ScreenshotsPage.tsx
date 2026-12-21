@@ -6,10 +6,15 @@ import {
   createStoryFromInput,
   deleteScreenshot,
   getScreenshotImage,
+  getScreenshotSuggestions,
   listScreenshots,
   suggestScreenshot,
 } from '../lib/helios';
-import type { DesignSuggestResponse, ScreenshotRecord } from '../lib/helios';
+import type {
+  CaptureSuggestionsResponse,
+  DesignSuggestResponse,
+  ScreenshotRecord,
+} from '../lib/helios';
 import { focusOracle } from '../lib/oracle';
 import {
   Badge,
@@ -19,6 +24,7 @@ import {
   ErrorNote,
   Input,
   PageHeader,
+  Select,
   Skeleton,
   type Tone,
 } from '../components/ui';
@@ -31,6 +37,18 @@ const WEBSITES = [
 ];
 
 const VIEWPORTS = ['desktop', 'mobile', 'tablet', '390x844'];
+
+const SCOPE_OPTIONS = [
+  { value: 'screen', label: 'Full screen' },
+  { value: 'component', label: 'Component only' },
+] as const;
+
+const CAPTURE_TONES: Record<string, Tone> = {
+  pending: 'warning',
+  running: 'info',
+  done: 'success',
+  failed: 'danger',
+};
 
 const SEVERITY_TONE: Record<string, Tone> = {
   high: 'danger',
@@ -49,8 +67,73 @@ const WIKI_BASE = 'https://wiki.completeautomate.com';
 type SuggestionAction =
   'creating' | 'created' | 'sending' | 'sent' | 'oracleSending' | 'oracleSent';
 
+function ScreenshotThumbnail({ item }: { item: ScreenshotRecord }) {
+  const { id, url } = item;
+  const label = item.scene || item.name;
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(null);
+    setFailed(false);
+    if (!url) return;
+
+    let active = true;
+    let objectUrl: string | undefined;
+    const revoke = () => {
+      if (objectUrl?.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(objectUrl);
+        } catch {
+          // Some environments do not support object URL cleanup.
+        }
+      }
+    };
+    void getScreenshotImage(id)
+      .then((image) => {
+        objectUrl = image;
+        if (active) setSrc(image);
+        else revoke();
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+
+    return () => {
+      active = false;
+      revoke();
+    };
+  }, [id, url]);
+
+  if (!url || failed) {
+    const message = url ? 'Preview unavailable' : 'No image';
+    return (
+      <div
+        className="flex h-20 w-full items-center justify-center rounded border border-dashed border-border bg-surface-muted/30 text-xs text-muted sm:w-28"
+        aria-label={`${message} for ${label}`}
+      >
+        {message}
+      </div>
+    );
+  }
+
+  if (!src) {
+    return (
+      <div className="h-20 w-full sm:w-28">
+        <Skeleton rows={1} label={`Loading thumbnail for ${label}`} />
+      </div>
+    );
+  }
+
+  return (
+    // prettier-ignore
+    <img src={src} alt={`${label} preview`} className="h-20 w-full rounded border border-border object-cover sm:w-28" onError={() => setFailed(true)} />
+  );
+}
+
 export default function ScreenshotsPage() {
   const [items, setItems] = useState<ScreenshotRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [scene, setScene] = useState('');
   const [website, setWebsite] = useState('admin');
   const [viewport, setViewport] = useState('');
@@ -63,7 +146,12 @@ export default function ScreenshotsPage() {
   const [fileName, setFileName] = useState('');
   const [saving, setSaving] = useState(false);
   const [suggesting, setSuggesting] = useState<string | null>(null);
-  const [suggestions, setSuggestions] = useState<Record<string, DesignSuggestResponse>>({});
+  const [suggestions, setSuggestions] = useState<
+    Record<
+      string,
+      DesignSuggestResponse & Partial<Pick<CaptureSuggestionsResponse, 'status' | 'error'>>
+    >
+  >({});
   const [suggestionActions, setSuggestionActions] = useState<
     Partial<Record<string, SuggestionAction>>
   >({});
@@ -73,16 +161,40 @@ export default function ScreenshotsPage() {
   const [imageError, setImageError] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
 
+  const loadPersistedSuggestions = useCallback(async (records: ScreenshotRecord[]) => {
+    const entries = await Promise.all(
+      records.map(async (item) => {
+        try {
+          return [item.id, await getScreenshotSuggestions(item.id)] as const;
+        } catch {
+          return [item.id, null] as const;
+        }
+      })
+    );
+    setSuggestions((current) => {
+      const next = { ...current };
+      for (const [id, result] of entries) {
+        if (result) next[id] = result;
+      }
+      return next;
+    });
+  }, []);
+
   const refresh = useCallback(
     async (filters: { page?: string; viewport?: string; since?: string } = {}) => {
+      setLoading(true);
+      setError(false);
       try {
-        setItems(await listScreenshots(filters));
-        setError(false);
+        const data = await listScreenshots(filters);
+        setItems(data);
+        void loadPersistedSuggestions(data);
       } catch {
         setError(true);
+      } finally {
+        setLoading(false);
       }
     },
-    []
+    [loadPersistedSuggestions]
   );
 
   useEffect(() => {
@@ -289,18 +401,13 @@ export default function ScreenshotsPage() {
             <label className="text-xs font-medium text-muted" htmlFor="website">
               Website
             </label>
-            <select
+            <Select
               id="website"
               value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-            >
-              {WEBSITES.map((w) => (
-                <option key={w.value} value={w.value}>
-                  {w.label}
-                </option>
-              ))}
-            </select>
+              onChange={setWebsite}
+              options={WEBSITES}
+              className="mt-1 w-full"
+            />
           </div>
           <div>
             <label className="text-xs font-medium text-muted" htmlFor="viewport">
@@ -319,7 +426,7 @@ export default function ScreenshotsPage() {
                   key={preset}
                   type="button"
                   onClick={() => setViewport(preset)}
-                  className="rounded border border-border px-2 py-0.5 text-xs text-muted hover:text-foreground"
+                  className="min-h-11 rounded border border-border px-3 text-xs text-muted hover:text-foreground"
                 >
                   {preset}
                 </button>
@@ -330,15 +437,13 @@ export default function ScreenshotsPage() {
             <label className="text-xs font-medium text-muted" htmlFor="scope">
               Capture scope
             </label>
-            <select
+            <Select
               id="scope"
               value={scope}
-              onChange={(e) => setScope(e.target.value)}
-              className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-            >
-              <option value="screen">Full screen</option>
-              <option value="component">Component only</option>
-            </select>
+              onChange={setScope}
+              options={SCOPE_OPTIONS}
+              className="mt-1 w-full"
+            />
           </div>
         </div>
 
@@ -398,19 +503,16 @@ export default function ScreenshotsPage() {
         </div>
 
         <div className="mb-3 flex flex-wrap gap-2">
-          <select
+          <Select
             aria-label="Filter by viewport"
             value={viewportFilter}
-            onChange={(e) => setViewportFilter(e.target.value)}
-            className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-          >
-            <option value="">All viewports</option>
-            {VIEWPORTS.map((preset) => (
-              <option key={preset} value={preset}>
-                {preset}
-              </option>
-            ))}
-          </select>
+            onChange={setViewportFilter}
+            options={[
+              { value: '', label: 'All viewports' },
+              ...VIEWPORTS.map((preset) => ({ value: preset, label: preset })),
+            ]}
+            className="w-full sm:w-auto"
+          />
           <Input
             aria-label="Filter by page"
             value={pageFilter}
@@ -425,85 +527,101 @@ export default function ScreenshotsPage() {
           />
         </div>
 
-        {items.length === 0 ? (
-          <EmptyNote>No screenshots yet.</EmptyNote>
+        {loading ? (
+          <Skeleton rows={3} label="Loading screenshots" />
+        ) : items.length === 0 ? (
+          !error && (
+            <EmptyNote>
+              No screenshots yet. Add a URL or upload an image above to create your first capture.
+            </EmptyNote>
+          )
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {items.map((item) => {
               const result = suggestions[item.id];
+              const captureStatus = item.capture_status ?? (item.url ? 'done' : null);
 
               return (
                 <li key={item.id} className="rounded border border-border bg-surface p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <ScreenshotThumbnail item={item} />
+                    <div className="min-w-0 flex-1">
+                      <p className="wrap-anywhere text-sm font-medium text-foreground">
                         {item.scene || item.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-muted">
+                      <p className="mt-0.5 wrap-anywhere text-xs text-muted">
                         {WEBSITES.find((w) => w.value === item.website)?.label ?? item.website}
                         {' · '}
                         {new Date(item.created_at).toLocaleString()}
-                        {item.viewport && (
-                          <span className="ml-2 rounded bg-muted/10 px-1.5 py-0.5 text-[10px]">
-                            {item.viewport}
-                          </span>
-                        )}
-                        {item.scope && (
-                          <span
-                            className={`ml-2 rounded px-1.5 py-0.5 text-[10px] ${
-                              item.scope === 'component'
-                                ? 'bg-amber-500/10 text-amber-700'
-                                : 'bg-muted/10'
-                            }`}
-                          >
-                            {item.scope === 'component' ? 'Component' : 'Full screen'}
-                          </span>
-                        )}
                       </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void suggest(item.id)}
-                        disabled={suggesting !== null}
-                      >
-                        {suggesting === item.id ? 'Reviewing…' : 'Review'}
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => void view(item)}>
-                        View
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => void remove(item.id)}
-                        disabled={deleting !== null}
-                      >
-                        {deleting === item.id ? 'Deleting…' : 'Delete'}
-                      </Button>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {item.viewport && <Badge wrap>{item.viewport}</Badge>}
+                        {item.scope && (
+                          <Badge tone={item.scope === 'component' ? 'warning' : 'neutral'} wrap>
+                            {item.scope === 'component' ? 'Component' : 'Full screen'}
+                          </Badge>
+                        )}
+                        {captureStatus && (
+                          <Badge tone={CAPTURE_TONES[captureStatus] ?? 'neutral'} wrap>
+                            Capture: {captureStatus}
+                          </Badge>
+                        )}
+                      </div>
+                      {item.capture_error && (
+                        <p role="alert" className="mt-1 break-words text-xs text-muted">
+                          Capture error: {item.capture_error}
+                        </p>
+                      )}
+                      {item.source_url && (
+                        <a
+                          href={item.source_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1 inline-flex min-h-11 max-w-full items-center gap-1 break-all text-xs text-primary hover:underline"
+                        >
+                          <ExternalLink aria-hidden className="h-3 w-3 shrink-0" />
+                          <span className="break-all">{item.source_url}</span>
+                        </a>
+                      )}
                     </div>
                   </div>
-
-                  {item.source_url && (
-                    <a
-                      href={item.source_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void suggest(item.id)}
+                      disabled={suggesting !== null}
                     >
-                      <ExternalLink aria-hidden className="h-3 w-3" />
-                      {item.source_url}
-                    </a>
-                  )}
+                      {suggesting === item.id ? 'Reviewing…' : 'Review'}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => void view(item)}>
+                      View
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void remove(item.id)}
+                      disabled={deleting !== null}
+                    >
+                      {deleting === item.id ? 'Deleting…' : 'Delete'}
+                    </Button>
+                  </div>
 
                   {result && (
-                    <div className="mt-3 space-y-2 border-t border-border pt-3">
+                    <div className="mt-3 space-y-2 wrap-anywhere border-t border-border pt-3">
+                      {result.error ? (
+                        <ErrorNote>Suggestions unavailable: {result.error}</ErrorNote>
+                      ) : result.suggestions.length === 0 ? (
+                        <p className="text-xs text-muted">
+                          No UI/UX suggestions for this capture yet.
+                        </p>
+                      ) : null}
                       {result.standards_article && (
                         <a
                           href={`${WIKI_BASE}/wiki/${result.standards_article}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          className="mt-1 inline-flex min-h-11 items-center gap-1 text-xs text-primary hover:underline"
                         >
                           <ExternalLink aria-hidden className="h-3 w-3" />
                           View design standards in the wiki
@@ -523,7 +641,7 @@ export default function ScreenshotsPage() {
                               <p className="text-xs font-semibold text-foreground">
                                 {suggestion.title}
                               </p>
-                              <Badge tone={SEVERITY_TONE[suggestion.severity] ?? 'neutral'}>
+                              <Badge tone={SEVERITY_TONE[suggestion.severity] ?? 'neutral'} wrap>
                                 {suggestion.severity}
                               </Badge>
                               {suggestion.component && (
