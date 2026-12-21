@@ -157,3 +157,15 @@ export const AGENT_ROUTES: Record<string, string> = AGENT_TOOLS.reduce<Record<st
   },
   { sophia: '/sophia-qa?section=sophia' }
 );
+
+export type AgentTool = (typeof AGENT_TOOLS)[number];
+
+export function agentToolsForAgent(agentId: string): readonly AgentTool[] {
+  return AGENT_TOOLS.filter((tool) => tool.id === agentId);
+}
+
+export function agentToolLabel(tool: Pick<AgentTool, 'id' | 'text'>): string {
+  if (tool.id === 'seo') return 'SEO suggestions';
+  if (tool.id === 'content-strategist') return 'Content Strategy suggestions';
+  return tool.text;
+}

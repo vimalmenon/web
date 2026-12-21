@@ -2,10 +2,12 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Avatar, Badge, Card, EmptyNote, PageHeader } from '../components/ui';
 import { AGENTS } from '../lib/agents';
+import { agentToolsForAgent, agentToolLabel } from '../nav/hubs';
 
 export default function AgentDetail() {
   const { id } = useParams();
   const agent = AGENTS.find((agent) => agent.id === id);
+  const tools = agent ? agentToolsForAgent(agent.id) : [];
   const reportsTo = agent?.reportsTo;
   const managerName = AGENTS.find((agent) => agent.id === reportsTo)?.name ?? reportsTo;
 
@@ -77,6 +79,30 @@ export default function AgentDetail() {
                   </li>
                 ))}
               </ul>
+            </Card>
+
+            <Card className="min-w-0 sm:col-span-2">
+              <h2 className="break-words font-semibold">Tools</h2>
+              {tools.length === 0 ? (
+                <EmptyNote>No tools registered for this agent.</EmptyNote>
+              ) : (
+                <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                  {tools.map((tool) => {
+                    const Icon = tool.icon;
+                    return (
+                      <li key={tool.id} className="min-w-0">
+                        <Link
+                          to={tool.to}
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+                        >
+                          <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                          <span className="break-words">{agentToolLabel(tool)}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </Card>
           </div>
         </>

@@ -169,6 +169,79 @@ describe('Agents', () => {
     }
   });
 
+  it('directory cards expose a sibling tool link without nested anchors', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    for (const anchor of container.querySelectorAll('a')) {
+      expect(anchor.querySelector('a')).toBeNull();
+    }
+
+    const [directory] = container.querySelectorAll<HTMLElement>('.grid');
+    for (const [id, agentName, toolLabel, href] of [
+      ['seo', 'SEO Agent', 'SEO suggestions', '/seo'],
+      [
+        'content-strategist',
+        'Content Strategist',
+        'Content Strategy suggestions',
+        '/content-strategy',
+      ],
+      ['oracle', 'Oracle', 'Oracle', '/oracle'],
+      ['marketing', 'Marketing', 'Marketing', '/leads'],
+      ['ux-designer', 'UX Designer', 'UX Designer', '/screenshots'],
+      ['code-analyst', 'Code Analyst (Apollo)', 'Code Analyst (Apollo)', '/code-analyst'],
+    ]) {
+      const detail = within(directory).getByRole('link', { name: `Open ${agentName}` });
+      const tool = screen.getByRole('link', { name: toolLabel });
+      expect(detail.getAttribute('href')).toBe(`/agents/${id}`);
+      expect(tool.getAttribute('href')).toBe(href);
+      expect(tool).not.toBe(detail);
+      expect(tool.parentElement).toBe(detail.parentElement);
+      expect(detail.contains(tool)).toBe(false);
+      expect(tool.contains(detail)).toBe(false);
+      expect(Array.from(tool.classList)).toEqual(
+        expect.arrayContaining([
+          'min-h-11',
+          'w-full',
+          'sm:w-auto',
+          'focus-visible:outline',
+          'focus-visible:outline-primary',
+          'focus-visible:outline-2',
+          'focus-visible:outline-offset-2',
+        ])
+      );
+      expect(detail.classList.contains('focus-visible:outline-primary')).toBe(true);
+    }
+
+    const sophia = screen.getByRole('link', { name: 'Open Ask Sophia' });
+    expect(within(sophia.parentElement!).getAllByRole('link')).toEqual([sophia]);
+  });
+
+  it.each(['SEO suggestions', 'Content Strategy suggestions'])(
+    'clicking the directory card link for %s opens the suggestion page',
+    async (name) => {
+      const user = userEvent.setup();
+      render(
+        <MemoryRouter initialEntries={['/agents']}>
+          <Routes>
+            <Route path="/agents" element={<Agents />} />
+            <Route path="/seo" element={<div>SEO suggestions page</div>} />
+            <Route
+              path="/content-strategy"
+              element={<div>Content Strategy suggestions page</div>}
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      await user.click(screen.getByRole('link', { name }));
+      expect(screen.getByText(`${name} page`)).toBeTruthy();
+    }
+  );
+
   it('links SEO and Content Strategy tool cards to their suggestion pages', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/agents']}>
