@@ -134,7 +134,8 @@ function parseAnalyticsSeries(value: unknown, fallbackLabel: string): AnalyticsS
 
 export async function fetchLeadsPerMonthSeries(): Promise<MonthlyLeadCount[]> {
   const body = await fetchAnalyticsBody();
-  return unwrapAnalyticsItems(body.leads_per_month ?? body.items).flatMap(
+  const { items } = body;
+  return unwrapAnalyticsItems(body.leads_per_month ?? (isRecord(items) ? items : body)).flatMap(
     (item) => parseMonthlyLeadCount(item) ?? []
   );
 }
@@ -224,8 +225,11 @@ export interface SplitApplyResponse {
 }
 
 export function unwrapSplitPreview(value: unknown): ProposedSplitItem[] {
-  if (isRecord(value) && !Array.isArray(value.items) && Array.isArray(value.proposed)) {
-    return unwrapList<ProposedSplitItem>(value.proposed);
+  if (isRecord(value)) {
+    const { items, proposed } = value;
+    if (!Array.isArray(items) && Array.isArray(proposed)) {
+      return unwrapList<ProposedSplitItem>(proposed);
+    }
   }
   return unwrapList<ProposedSplitItem>(value);
 }
@@ -276,10 +280,9 @@ export function unwrapStoryState(value: unknown, identifier?: string): StoryAnsw
     const chosen: unknown = match ?? value[0];
     return isRecord(chosen) ? chosen : null;
   }
-  if (isRecord(value) && Array.isArray(value.items)) {
-    return unwrapStoryState(value.items, identifier);
-  }
-  return isRecord(value) ? value : null;
+  if (!isRecord(value)) return null;
+  const { items } = value;
+  return Array.isArray(items) ? unwrapStoryState(items, identifier) : value;
 }
 
 /** Submit an answer to a blocked story question and return the refreshed story state. */
