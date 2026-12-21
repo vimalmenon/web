@@ -48,6 +48,7 @@ type ProductOwnerDataContextValue = {
   backlog: BacklogItem[];
   setBacklog: Dispatch<SetStateAction<BacklogItem[]>>;
   dependencyMaps: DependencyMaps;
+  dependenciesLoaded?: boolean;
   dates: Map<string, { started_at: string | null; completed_at: string | null }>;
   loadingBacklog: boolean;
   backlogLoadError: boolean;
@@ -77,6 +78,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
     blockedBy: new Map(),
     blocks: new Map(),
   });
+  const [dependenciesLoaded, setDependenciesLoaded] = useState(false);
   const dates = useMemo(() => {
     const map = new Map<string, { started_at: string | null; completed_at: string | null }>();
     for (const item of backlog) {
@@ -133,6 +135,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
         }
       }
       setDependencyMaps({ blockedBy, blocks });
+      setDependenciesLoaded(true);
     } catch {
       // Fail-soft: dependency flags simply don't render.
     }
@@ -148,6 +151,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
       backlog,
       setBacklog,
       dependencyMaps,
+      dependenciesLoaded,
       dates,
       loadingBacklog,
       backlogLoadError,
@@ -171,6 +175,7 @@ export function ProductOwnerDataProvider({ children }: Readonly<{ children: Reac
     [
       backlog,
       dependencyMaps,
+      dependenciesLoaded,
       dates,
       loadingBacklog,
       backlogLoadError,
