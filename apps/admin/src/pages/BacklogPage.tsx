@@ -17,6 +17,7 @@ import {
   getStorySpecs,
   pickMainStory,
   pickStory,
+  pickUpStory,
   qaReview,
   reorderStory,
   setStorySpecs,
@@ -64,6 +65,7 @@ import {
   type StoryState,
 } from '../lib/po';
 import { resolveAcceptanceCriteria } from '../lib/qa';
+import { summarizeDependencies, type DependencyStoryNode } from '../lib/dependencyReadiness';
 import { daysInState } from '../lib/storyAge';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import {
@@ -178,23 +180,56 @@ export function orderByPickup(stories: BacklogItem[], pickupOrder: string[]): Ba
 }
 
 function DependencyBadges({
-  identifier,
+  item,
   blockedBy,
   blocks,
+  storyById,
+  showStatus,
 }: {
-  identifier: string;
+  item: DependencyStoryNode;
   blockedBy: Map<string, string[]>;
   blocks: Map<string, string[]>;
+  storyById: Map<string, DependencyStoryNode>;
+  showStatus: boolean;
 }) {
-  const blocked = blockedBy.get(identifier);
-  const blocking = blocks.get(identifier);
-  if (!blocked?.length && !blocking?.length) return null;
+  const summary = summarizeDependencies(item, blockedBy, blocks, storyById);
+  const blocked = summary.blockedBy;
+  const blocking = summary.blocks;
+  const statusBadge =
+    showStatus && summary.status !== 'none' ? (
+      <Badge tone={summary.status === 'blocked' ? 'danger' : 'success'}>
+        {summary.status === 'blocked' ? STORY_STATE.BLOCKED : STORY_STATE.READY}
+      </Badge>
+    ) : null;
+  if (!statusBadge && !blocked.length && !blocking.length) return null;
+
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {blocked && blocked.length > 0 && (
-        <Badge tone="warning">Blocked by {blocked.join(', ')}</Badge>
+    <div
+      className="flex flex-wrap gap-1.5"
+      role="group"
+      aria-label={`Dependency readiness for ${item.identifier}`}
+    >
+      {statusBadge}
+      {blocked.length > 0 && (
+        <Badge tone="warning" wrap>
+          Blocked by {blocked.join(', ')}
+        </Badge>
       )}
-      {blocking && blocking.length > 0 && <Badge tone="info">Blocks {blocking.join(', ')}</Badge>}
+      {summary.crossEpicBlockedBy.length > 0 && (
+        <Badge tone="warning" wrap>
+          Cross-epic: {summary.crossEpicBlockedBy.join(', ')}
+        </Badge>
+      )}
+      {blocking.length > 0 && (
+        <Badge tone="info" wrap>
+          Blocks {blocking.join(', ')}
+        </Badge>
+      )}
+      {summary.crossEpicBlocks.length > 0 && (
+        <Badge tone="info" wrap>
+          Cross-epic blocks: {summary.crossEpicBlocks.join(', ')}
+        </Badge>
+      )}
     </div>
   );
 }
@@ -396,6 +431,7 @@ export default function BacklogPage() {
     backlog,
     setBacklog,
     dependencyMaps,
+    dependenciesLoaded,
     dates,
     loadingBacklog,
     error,
@@ -435,6 +471,9 @@ export default function BacklogPage() {
   const [triageFilter, setTriageFilter] = useState('all');
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
+  const [pickingUpId, setPickingUpId] = useState<string | null>(null);
+  const [pickUpError, setPickUpError] = useState<string | null>(null);
+  const [pickUpNotice, setPickUpNotice] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -674,13 +713,28 @@ export default function BacklogPage() {
     setRetiring(identifier);
     setError(false);
     try {
-      await transitionStory(identifier, state);
+      if (state === STORY_STATE.TODO) {
+        setPickingUpId(identifier);
+        setPickUpError(null);
+        setPickUpNotice(null);
+        const result = await pickUpStory(identifier, {
+          state: { getBacklog: () => backlog, setBacklog },
+        });
+        if (!result.ok) {
+          setPickUpError(result.error);
+          return;
+        }
+        setPickUpNotice(`Moved ${result.identifier} to ${STORY_STATE.TODO}.`);
+      } else {
+        await transitionStory(identifier, state);
+      }
       setExpandedId(null);
       await refreshBacklog();
       void loadSuggestNext();
     } catch {
       setError(true);
     } finally {
+      if (state === STORY_STATE.TODO) setPickingUpId(null);
       setRetiring(null);
     }
   };
@@ -1054,6 +1108,7 @@ export default function BacklogPage() {
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
     const inReview = item.state === STORY_STATE.IN_REVIEW;
+    const pickingUp = pickingUpId === item.identifier;
     const liveDescription =
       qaSnapshot?.identifier === item.identifier ? qaSnapshot.description : undefined;
     const description =
@@ -1318,15 +1373,17 @@ export default function BacklogPage() {
                     {retiring === item.identifier ? '…' : 'Unblock'}
                   </Button>
                 )}
-                {item.state === STORY_STATE.PENDING && (
+                {(item.state === STORY_STATE.PENDING ||
+                  (item.state === STORY_STATE.TODO && pickingUp)) && (
                   <Button
                     variant="outline"
-                    size="sm"
-                    className="w-full sm:w-auto"
+                    size="md"
+                    className="min-h-11! w-full sm:w-auto"
                     onClick={() => void onTransition(item.identifier, STORY_STATE.TODO)}
-                    disabled={retiring === item.identifier}
+                    disabled={pickingUp || retiring === item.identifier}
+                    aria-busy={pickingUp}
                   >
-                    {retiring === item.identifier ? '…' : 'Mark todo'}
+                    {pickingUp ? 'Picking up…' : 'Mark todo'}
                   </Button>
                 )}
                 {(item.state === STORY_STATE.BACKLOG ||
@@ -1463,9 +1520,11 @@ export default function BacklogPage() {
               </span>
             </button>
             <DependencyBadges
-              identifier={story.identifier}
+              item={item}
               blockedBy={dependencyMaps.blockedBy}
               blocks={dependencyMaps.blocks}
+              storyById={backlogById}
+              showStatus={dependenciesLoaded !== false}
             />
             <GapFlags item={item} />
             {expanded && renderExpandedStory(item)}
@@ -1671,6 +1730,25 @@ export default function BacklogPage() {
         <ErrorNote onRetry={() => void refreshBacklog()}>
           Could not reach the product-owner backend.
         </ErrorNote>
+      )}
+
+      {pickUpError && (
+        <div className="mb-4 flex min-w-0 flex-col gap-2">
+          <ErrorNote>{pickUpError}</ErrorNote>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-11! w-full sm:w-auto self-start"
+            onClick={() => setPickUpError(null)}
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
+      {pickUpNotice && (
+        <p role="status" className="mb-4 min-w-0 break-words text-sm text-muted">
+          {pickUpNotice}
+        </p>
       )}
 
       <section className="mt-6">
@@ -1999,9 +2077,11 @@ export default function BacklogPage() {
                               />
                             </button>
                             <DependencyBadges
-                              identifier={item.identifier}
+                              item={item}
                               blockedBy={dependencyMaps.blockedBy}
                               blocks={dependencyMaps.blocks}
+                              storyById={backlogById}
+                              showStatus={dependenciesLoaded !== false}
                             />
                             {expanded && renderExpandedStory(item)}
                           </li>
@@ -2176,9 +2256,11 @@ export default function BacklogPage() {
                       />
                     )}
                     <DependencyBadges
-                      identifier={item.identifier}
+                      item={item}
                       blockedBy={dependencyMaps.blockedBy}
                       blocks={dependencyMaps.blocks}
+                      storyById={backlogById}
+                      showStatus={dependenciesLoaded !== false}
                     />
                     <GapFlags item={item} />
                     {expanded && renderExpandedStory(item)}
