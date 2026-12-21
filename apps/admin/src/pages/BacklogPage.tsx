@@ -198,23 +198,23 @@ function MetaPill({ children }: { children: React.ReactNode }) {
 }
 
 function BacklogEmptyState({
-  hasActiveFilters,
+  activeFilters,
   onClearFilters,
   onRunGrooming,
   onOpenGenerator,
   onViewInProgress,
 }: {
-  hasActiveFilters: boolean;
+  activeFilters: { label: string; value: string }[];
   onClearFilters: () => void;
   onRunGrooming: () => void;
   onOpenGenerator: () => void;
   onViewInProgress: () => void;
 }) {
-  const actionClassName = 'min-h-11 w-full justify-center sm:min-h-11 sm:w-auto';
+  const actionClassName = 'min-h-11 w-full sm:w-auto';
 
   return (
     <section aria-live="polite" className="w-full max-w-full text-center">
-      {hasActiveFilters ? (
+      {activeFilters.length > 0 ? (
         <EmptyNote
           actions={
             <Button variant="outline" className={actionClassName} onClick={onClearFilters}>
@@ -222,7 +222,23 @@ function BacklogEmptyState({
             </Button>
           }
         >
-          No stories match the current filter.
+          <p className="min-w-0 break-words wrap-anywhere">No stories match the current filter.</p>
+          <p className="mt-2 min-w-0 break-words wrap-anywhere">
+            Active filters:{' '}
+            {activeFilters.map(({ label, value }) => `${label}: ${value}`).join(' · ')}
+          </p>
+          <div className="mt-2 flex min-w-0 flex-wrap items-center justify-center gap-2 break-words">
+            {activeFilters.map(({ label, value }) => (
+              <Badge
+                key={label}
+                tone="neutral"
+                wrap
+                className="min-w-0 whitespace-normal break-words"
+              >
+                {`${label}: ${value}`}
+              </Badge>
+            ))}
+          </div>
         </EmptyNote>
       ) : (
         <EmptyNote
@@ -351,7 +367,7 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
 
 export default function BacklogPage() {
   const navigate = useNavigate();
-  const { key: locationKey, search: locationSearch } = useLocation();
+  const { key: locationKey, pathname, search: locationSearch } = useLocation();
   const [searchParams] = useSearchParams();
   const statusParam = searchParams.get('status');
   const targetId = new URLSearchParams(locationSearch).get('story');
@@ -387,6 +403,7 @@ export default function BacklogPage() {
   const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
   const [mainStoriesError, setMainStoriesError] = useState(false);
   const mainStoriesRequestId = useRef(0);
+  const [epicFilter, setEpicFilter] = useState('all');
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
@@ -831,20 +848,87 @@ export default function BacklogPage() {
     }
   };
 
+  const epicIds = new Set(
+    backlog.map((item) => item.parent).filter((p): p is string => Boolean(p))
+  );
+  const epicOptions = backlog
+    .filter((item) => epicIds.has(item.identifier))
+    .sort((a, b) => a.identifier.localeCompare(b.identifier));
+  const epicFilterOptions = [
+    { value: 'all', label: 'All' },
+    ...epicOptions.map((epic) => ({
+      value: epic.identifier,
+      label: `${epic.identifier} — ${epic.title}`,
+    })),
+  ];
+  const profileOptions = [...PROFILE_FILTERS];
+  for (const item of backlog) {
+    const value = storyProfile(item.labels);
+    if (value && !profileOptions.some((option) => option.value === value)) {
+      profileOptions.push({ value, label: value.charAt(0).toUpperCase() + value.slice(1) });
+    }
+  }
+
   const hasActiveFilters =
     ticketSearch.trim() !== '' ||
     priorityFilter !== 'all' ||
     profileFilter !== 'all' ||
+    epicFilter !== 'all' ||
     (backlogFilter !== 'active' && backlogFilter !== 'all');
+
+  const activeFilters: { label: string; value: string }[] = [];
+  if (backlogFilter !== 'active' && backlogFilter !== 'all') {
+    activeFilters.push({
+      label: 'Status',
+      value:
+        STATUS_FILTERS.find((option) => option.value === backlogFilter)?.label ?? backlogFilter,
+    });
+  }
+  if (priorityFilter !== 'all') {
+    activeFilters.push({
+      label: 'Priority',
+      value:
+        PRIORITY_FILTERS.find((option) => option.value === priorityFilter)?.label ??
+        String(priorityFilter),
+    });
+  }
+  if (profileFilter !== 'all') {
+    activeFilters.push({
+      label: 'Profile',
+      value:
+        profileOptions.find((option) => option.value === profileFilter)?.label ?? profileFilter,
+    });
+  }
+  if (epicFilter !== 'all') {
+    activeFilters.push({
+      label: 'Epic',
+      value: epicFilterOptions.find((option) => option.value === epicFilter)?.label ?? epicFilter,
+    });
+  }
+  if (ticketSearch.trim() !== '') {
+    activeFilters.push({ label: 'Search', value: ticketSearch.trim() });
+  }
+
+  const clearFilters = () => {
+    setTicketSearch('');
+    setPriorityFilter('all');
+    setProfileFilter('all');
+    setEpicFilter('all');
+    setBacklogFilter('active');
+    setPage(0);
+    const params = new URLSearchParams(locationSearch);
+    const filterKeys = ['status', 'epic', 'priority', 'profile', 'q', 'search'];
+    if (filterKeys.some((key) => params.has(key))) {
+      for (const key of filterKeys) params.delete(key);
+      const next = params.toString();
+      navigate({ pathname, search: next ? `?${next}` : '' }, { replace: true });
+    }
+  };
+
   const emptyState = (
     <BacklogEmptyState
-      hasActiveFilters={hasActiveFilters}
-      onClearFilters={() => {
-        setTicketSearch('');
-        setPriorityFilter('all');
-        setProfileFilter('all');
-        setBacklogFilter('active');
-      }}
+      activeFilters={activeFilters}
+      onClearFilters={clearFilters}
       onRunGrooming={() => navigate('/stories/readiness')}
       onOpenGenerator={() => navigate('/stories/create')}
       onViewInProgress={() => {
@@ -855,8 +939,9 @@ export default function BacklogPage() {
   );
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
-  const matchesFilters = (item: MainStoryChild) => {
+  const matchesFilters = (item: MainStoryChild & { parent?: string | null }) => {
     if (!matchesBacklogFilter(item, backlogFilter)) return false;
+    if (epicFilter !== 'all' && (item.parent ?? null) !== epicFilter) return false;
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     if (!matchesProfileFilter(item, profileFilter)) return false;
     if (
@@ -903,20 +988,17 @@ export default function BacklogPage() {
   const shouldFilterGroups = hasActiveFilters || backlogFilter === 'active';
   const visibleMainStories = shouldFilterGroups
     ? mainStories.filter((group) => {
+        if (epicFilter !== 'all' && group.identifier !== epicFilter) return false;
         const parent = backlogById.get(group.identifier);
-        return (parent && matchesFilters(parent)) || group.children.some(matchesFilters);
+        return (
+          (parent && matchesFilters(parent)) ||
+          group.children.some((child) => matchesFilters({ ...child, parent: group.identifier }))
+        );
       })
     : mainStories;
   const standaloneStories = filteredBacklog.filter(
     (item) => item.parent === null && !groupedStoryIds.has(item.identifier)
   );
-
-  const epicIds = new Set(
-    backlog.map((item) => item.parent).filter((p): p is string => Boolean(p))
-  );
-  const epicOptions = backlog
-    .filter((item) => epicIds.has(item.identifier))
-    .sort((a, b) => a.identifier.localeCompare(b.identifier));
 
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
@@ -1348,14 +1430,6 @@ export default function BacklogPage() {
     );
   };
 
-  const profileOptions = [...PROFILE_FILTERS];
-  for (const item of backlog) {
-    const value = storyProfile(item.labels);
-    if (value && !profileOptions.some((option) => option.value === value)) {
-      profileOptions.push({ value, label: value.charAt(0).toUpperCase() + value.slice(1) });
-    }
-  }
-
   return (
     <div className="mx-auto w-full">
       <StoriesNav />
@@ -1625,6 +1699,8 @@ export default function BacklogPage() {
                 {PRIORITY_FILTERS.find((option) => option.value === priorityFilter)?.label}
                 {' · '}Profile:{' '}
                 {profileOptions.find((option) => option.value === profileFilter)?.label}
+                {' · '}Epic:{' '}
+                {epicFilterOptions.find((option) => option.value === epicFilter)?.label}
               </span>
               <span aria-live="polite" aria-atomic="true" className="shrink-0 text-xs text-muted">
                 {filteredBacklog.length} of {backlog.length}
@@ -1635,7 +1711,7 @@ export default function BacklogPage() {
                 className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="mt-3 grid gap-3 lg:grid-cols-3">
+            <div className="mt-3 grid gap-3 lg:grid-cols-4">
               <div className="min-w-0">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Status
@@ -1677,6 +1753,21 @@ export default function BacklogPage() {
                   options={profileOptions}
                   onChange={(value) => {
                     setProfileFilter(value);
+                    setPage(0);
+                  }}
+                  className="w-full sm:w-auto"
+                />
+              </fieldset>
+              <fieldset className="min-w-0">
+                <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Epic
+                </legend>
+                <Select
+                  aria-label="Backlog epic"
+                  value={epicFilter}
+                  options={epicFilterOptions}
+                  onChange={(value) => {
+                    setEpicFilter(value);
                     setPage(0);
                   }}
                   className="w-full sm:w-auto"
