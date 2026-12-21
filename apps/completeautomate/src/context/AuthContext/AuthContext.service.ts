@@ -2,8 +2,6 @@
 
 import { createContext, useContext } from 'react';
 
-import { notImplemented } from '@utility';
-
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */
 /* ------------------------------------------------------------------ */
@@ -33,16 +31,31 @@ export interface IAuthContext {
 /*  Fallback context                                                  */
 /* ------------------------------------------------------------------ */
 
-// Intentional fallback defaults; AuthContext.component.tsx supplies real values via Provider.
-const fallbackContext: IAuthContext = {
+export class AuthContextActionError extends Error {
+  constructor(
+    readonly action: string,
+    message = `AuthContext.${action} was called outside an AuthContext provider. Wrap the tree in <AuthContext> to enable authentication actions.`
+  ) {
+    super(message);
+    this.name = 'AuthContextActionError';
+  }
+}
+
+function unavailable(action: 'signIn' | 'signOut'): never {
+  const error = new AuthContextActionError(action);
+  console.warn(error.message);
+  throw error;
+}
+
+export const authContextFallback: IAuthContext = {
   configured: false,
   idToken: null,
   loading: false,
-  signIn: notImplemented,
-  signOut: notImplemented,
+  signIn: () => unavailable('signIn'),
+  signOut: () => unavailable('signOut'),
   user: null,
 };
 
-export const AuthContextProvider = createContext<IAuthContext>(fallbackContext);
+export const AuthContextProvider = createContext<IAuthContext>(authContextFallback);
 
 export const useAuthContext = (): IAuthContext => useContext<IAuthContext>(AuthContextProvider);
