@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import BacklogPage, {
+  buildEpicRollup,
   moveItemBefore,
   orderByPickup,
   resolveAcceptanceCriteria,
 } from './BacklogPage';
 import { ProductOwnerDataProvider, useProductOwnerData } from '../context/ProductOwnerDataContext';
-import type { BacklogFilter } from '../context/ProductOwnerDataContext';
+import type { BacklogFilter, BacklogView } from '../context/ProductOwnerDataContext';
 import type { BacklogItem, MainStoryGroup, NextSuggestion, StorySpecs } from '../lib/helios';
 import {
   checkDuplicateStories,
@@ -193,7 +194,7 @@ function makeCtx(
     page?: number;
     priorityFilter?: 'all' | number;
     profileFilter?: string;
-    view?: 'list' | 'board' | 'grouped';
+    view?: BacklogView;
   } = {}
 ) {
   return {
@@ -287,6 +288,124 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   setVisibility('visible');
+});
+
+describe('BacklogPage epic rollup view', () => {
+  const epicA = story('MAIN-A', 'Todo', 'First epic');
+  const childrenA = [
+    story('A-4', 'Blocked', 'Blocked story'),
+    story('A-2', 'In Progress', 'Current story'),
+    story('A-1', 'Done', 'Completed story'),
+    story('A-3', 'Grooming', 'Draft story'),
+  ].map((item) => ({ ...item, parent: epicA.identifier }));
+  const solo = todoStory('SOLO');
+
+  it('sorts epics and children, counts terminal states, and places standalone stories last', () => {
+    const items = [
+      story('MAIN-B', 'Todo', 'Second epic'),
+      { ...story('B-1', 'In Progress', 'Another story'), parent: 'MAIN-B' },
+      ...childrenA,
+      { ...story('A-6', 'Canceled', 'Canceled story'), parent: 'MAIN-A' },
+      { ...todoStory('A-5'), parent: 'MAIN-A' },
+      epicA,
+    ];
+    const groups = buildEpicRollup([...items, solo]);
+
+    expect(groups.map(({ identifier }) => identifier)).toEqual(['MAIN-A', 'MAIN-B', '']);
+    expect(groups[0]).toMatchObject({
+      title: 'First epic',
+      total: 6,
+      done: 2,
+      in_progress: 1,
+      grooming: 1,
+      blocked: 1,
+    });
+    expect(groups[0].children.map(({ identifier }) => identifier)).toEqual([
+      'A-1',
+      'A-2',
+      'A-3',
+      'A-4',
+      'A-5',
+      'A-6',
+    ]);
+    expect(groups[1]).toMatchObject({ title: 'Second epic', total: 1, in_progress: 1 });
+    expect(groups[2]).toMatchObject({
+      title: 'No epic',
+      total: 1,
+      children: [{ identifier: 'SOLO' }],
+    });
+    expect(buildEpicRollup(items).map(({ identifier }) => identifier)).toEqual([
+      'MAIN-A',
+      'MAIN-B',
+    ]);
+  });
+
+  it('uses the parent identifier when the epic is missing and excludes unidentified stories', () => {
+    const items = [
+      { ...todoStory('A-1'), parent: 'MISSING' },
+      { ...todoStory(''), parent: 'MISSING' },
+      { ...todoStory(''), parent: 'EMPTY' },
+      todoStory(''),
+    ];
+    expect(buildEpicRollup(items)).toMatchObject([
+      { identifier: 'EMPTY', title: 'EMPTY', total: 0, children: [] },
+      { identifier: 'MISSING', title: 'MISSING', total: 1, children: [{ identifier: 'A-1' }] },
+    ]);
+  });
+
+  it('shows full epic counts and children despite the active status filter and a search with no matches', async () => {
+    ctx.current = makeCtx({
+      view: 'epics',
+      backlogFilter: 'active',
+      backlog: [epicA, ...childrenA, solo],
+    });
+    renderPage();
+    await flushUpdates();
+
+    expect(screen.queryByText(/^Showing \d+-\d+ of \d+$/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search tickets' }), {
+      target: { value: 'no matches' },
+    });
+
+    const epic = within(screen.getByRole('region', { name: 'MAIN-A epic rollup' }));
+    expect(epic.getByRole('heading', { name: 'MAIN-A First epic' })).toBeVisible();
+    for (const text of ['Done: 1', 'In Progress: 1', 'Grooming: 1', 'Blocked: 1', '1/4 done']) {
+      expect(epic.getByText(text)).toBeVisible();
+    }
+    const progress = epic.getByRole('progressbar', { name: 'MAIN-A completion' });
+    expect(progress).toHaveAttribute('aria-valuenow', '1');
+    expect(progress).toHaveAttribute('aria-valuemax', '4');
+    for (const { identifier, title } of childrenA) {
+      expect(epic.getByText(identifier)).toBeVisible();
+      expect(epic.getByText(title)).toBeVisible();
+    }
+    expect(
+      within(screen.getByRole('region', { name: 'No epic rollup' })).getByText('SOLO')
+    ).toBeVisible();
+  });
+
+  it('shows the epic rollup empty state when the backlog is empty', async () => {
+    ctx.current = makeCtx({ view: 'epics', backlog: [] });
+    renderPage();
+    await flushUpdates();
+
+    expect(screen.getByText('No epic rollup data yet.')).toBeVisible();
+  });
+
+  it('opens the epic rollup from the URL', async () => {
+    ctx.current = null;
+    vi.mocked(getBacklog).mockResolvedValueOnce([epicA, ...childrenA]);
+    render(
+      <MemoryRouter initialEntries={['/stories/backlog?view=epics']}>
+        <ProductOwnerDataProvider>
+          <BacklogPage />
+        </ProductOwnerDataProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('region', { name: 'MAIN-A epic rollup' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'By epic' })).toHaveAttribute('aria-selected', 'true');
+  });
 });
 
 it('opens the selected QA story on its refreshed Backlog page', async () => {
@@ -923,6 +1042,7 @@ describe('BacklogPage filters', () => {
       ['Board', 'board'],
       ['By main story', 'grouped'],
       ['Readiness', 'readiness'],
+      ['By epic', 'epics'],
     ]) {
       const tab = within(viewTabs).getByRole('tab', { name: label });
       expect(tab.classList.contains('min-h-11')).toBe(true);

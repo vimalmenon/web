@@ -37,7 +37,7 @@ export function filterBacklog(backlog: BacklogItem[], filter: BacklogFilter): Ba
   return backlog.filter((item) => matchesBacklogFilter(item, filter));
 }
 
-export type BacklogView = 'list' | 'board' | 'grouped' | 'readiness';
+export type BacklogView = 'list' | 'board' | 'grouped' | 'readiness' | 'epics';
 
 type DependencyMaps = {
   blockedBy: Map<string, string[]>;

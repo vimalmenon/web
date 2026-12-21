@@ -60,6 +60,7 @@ import {
   PROFILE_OPTIONS,
   STATE_TONE,
   STORY_STATE,
+  getStoryStateTone,
   matchesProfileFilter,
   storyProfile,
   type StoryState,
@@ -117,6 +118,7 @@ const VIEW_OPTIONS = [
   { value: 'board', label: 'Board' },
   { value: 'grouped', label: 'By main story' },
   { value: 'readiness', label: 'Readiness' },
+  { value: 'epics', label: 'By epic' },
 ] as const;
 
 const PAGE_SIZE = 10;
@@ -177,6 +179,138 @@ export function orderByPickup(stories: BacklogItem[], pickupOrder: string[]): Ba
   const rest = stories.filter((item) => !index.has(item.identifier));
   picked.sort((a, b) => (index.get(a.identifier) ?? 0) - (index.get(b.identifier) ?? 0));
   return [...picked, ...rest];
+}
+
+export interface EpicRollupChild {
+  identifier: string;
+  title: string;
+  state: string | null;
+  priority: number | null;
+}
+
+export interface EpicRollupGroup {
+  identifier: string;
+  title: string;
+  total: number;
+  done: number;
+  in_progress: number;
+  grooming: number;
+  blocked: number;
+  children: EpicRollupChild[];
+}
+
+export function buildEpicRollup(items: BacklogItem[]): EpicRollupGroup[] {
+  const titles = new Map<string, string>();
+  const childrenByEpic = new Map<string, EpicRollupChild[]>();
+  const unparented: EpicRollupChild[] = [];
+
+  for (const { identifier, title, state, priority, parent } of items) {
+    if (identifier) titles.set(identifier, title);
+    const child = { identifier, title, state, priority };
+    if (parent) {
+      const children = childrenByEpic.get(parent) ?? [];
+      if (identifier) children.push(child);
+      childrenByEpic.set(parent, children);
+    } else if (identifier && parent == null) {
+      unparented.push(child);
+    }
+  }
+
+  const groups = [...childrenByEpic].sort(([a], [b]) => a.localeCompare(b));
+  const standalone = unparented.filter(({ identifier }) => !childrenByEpic.has(identifier));
+  if (standalone.length > 0) groups.push(['', standalone]);
+
+  return groups.map(([identifier, children]) => {
+    children.sort((a, b) => a.identifier.localeCompare(b.identifier));
+    return {
+      identifier,
+      title: identifier ? (titles.get(identifier) ?? identifier) : 'No epic',
+      total: children.length,
+      done: children.filter(({ state }) => DONE_STATES.has(state ?? '')).length,
+      in_progress: children.filter(({ state }) => state === STORY_STATE.IN_PROGRESS).length,
+      grooming: children.filter(({ state }) => state === STORY_STATE.GROOMING).length,
+      blocked: children.filter(({ state }) => state === STORY_STATE.BLOCKED).length,
+      children,
+    };
+  });
+}
+
+function EpicRollupView({ groups }: { groups: EpicRollupGroup[] }) {
+  if (groups.length === 0) return <EmptyNote>No epic rollup data yet.</EmptyNote>;
+
+  return (
+    <div className="grid gap-3 lg:grid-cols-2">
+      {groups.map((group) => (
+        <Card
+          key={group.identifier || 'no-epic'}
+          as="section"
+          aria-label={group.identifier ? `${group.identifier} epic rollup` : 'No epic rollup'}
+          className="min-w-0"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="break-words wrap-anywhere text-sm font-semibold text-foreground">
+              {group.identifier ? (
+                <>
+                  <strong>{group.identifier}</strong> {group.title}
+                </>
+              ) : (
+                <strong>No epic</strong>
+              )}
+            </h4>
+            <span className="text-xs text-muted">
+              {group.done}/{group.total} done
+            </span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Badge tone="success">
+              {STORY_STATE.DONE}: {group.done}
+            </Badge>
+            <Badge tone="info">
+              {STORY_STATE.IN_PROGRESS}: {group.in_progress}
+            </Badge>
+            <Badge tone="info">
+              {STORY_STATE.GROOMING}: {group.grooming}
+            </Badge>
+            <Badge tone="danger">
+              {STORY_STATE.BLOCKED}: {group.blocked}
+            </Badge>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={`${group.identifier || 'No epic'} completion`}
+            aria-valuemin={0}
+            aria-valuemax={group.total}
+            aria-valuenow={group.done}
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${group.total ? (group.done / group.total) * 100 : 0}%` }}
+            />
+          </div>
+          <ul className="mt-3 space-y-1">
+            {group.children.map((child) => (
+              <li
+                key={child.identifier}
+                className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span className="min-w-0 break-words wrap-anywhere text-sm">
+                  <strong>{child.identifier}</strong> {child.title}
+                </span>
+                <Badge
+                  tone={getStoryStateTone(child.state) ?? 'neutral'}
+                  wrap
+                  className="self-start sm:self-center"
+                >
+                  {child.state || 'Unknown'}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </div>
+  );
 }
 
 function DependencyBadges({
@@ -457,7 +591,7 @@ export default function BacklogPage() {
     setPage(0);
   }, [statusParam, setBacklogFilter, setPage]);
   useEffect(() => {
-    if (viewParam === 'readiness') setView('readiness');
+    if (viewParam === 'readiness' || viewParam === 'epics') setView(viewParam);
   }, [viewParam, setView]);
   useEffect(() => {
     if (view === 'readiness' && !loadingBacklog && locationHash === '#coverage') {
@@ -931,6 +1065,7 @@ export default function BacklogPage() {
     }
   };
 
+  const epicRollupGroups = view === 'epics' ? buildEpicRollup(backlog) : [];
   const epicIds = new Set(
     backlog.map((item) => item.parent).filter((p): p is string => Boolean(p))
   );
@@ -1933,7 +2068,7 @@ export default function BacklogPage() {
           </div>
         </div>
 
-        {view !== 'grouped' && filteredBacklog.length > 0 && (
+        {view !== 'grouped' && view !== 'epics' && filteredBacklog.length > 0 && (
           <div className="sticky bottom-0 z-10 mb-3 flex flex-col gap-2 rounded-card border-t border-border bg-white/95 px-3 py-2 pb-[env(safe-area-inset-bottom)] text-xs text-muted backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <span className="text-center font-medium sm:text-left">
               Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
@@ -1978,6 +2113,14 @@ export default function BacklogPage() {
             items={backlog}
             onMove={(identifier, state) => void onTransition(identifier, state)}
             moving={retiring !== null}
+          />
+        ) : view === 'epics' ? (
+          <EpicRollupView
+            groups={
+              epicFilter === 'all'
+                ? epicRollupGroups
+                : epicRollupGroups.filter((group) => group.identifier === epicFilter)
+            }
           />
         ) : view !== 'grouped' && search && filteredBacklog.length === 0 ? (
           emptyState
