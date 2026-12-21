@@ -8,7 +8,7 @@ import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '
 import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
 
-export default function TraceabilityPage() {
+export default function TraceabilityPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [traceability, setTraceability] = useState<Traceability | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -58,12 +58,14 @@ export default function TraceabilityPage() {
   }
 
   return (
-    <div className="mx-auto w-full">
-      <PONav />
-      <PageHeader
-        title="Traceability"
-        description="See how stories map to epics, blockers, and shared infrastructure."
-      />
+    <div className={embedded ? 'w-full min-w-0' : 'mx-auto w-full'}>
+      {!embedded && <PONav />}
+      {!embedded && (
+        <PageHeader
+          title="Traceability"
+          description="See how stories map to epics, blockers, and shared infrastructure."
+        />
+      )}
 
       {loading && !traceability ? (
         <Card className="mt-6">

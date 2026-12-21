@@ -8,7 +8,7 @@ const ROUTES = [
   { name: "agents", path: "/agents" },
   { name: "overview", path: "/product-owner/overview" },
   {
-    heading: "Epics & main stories",
+    heading: "Epics",
     name: "po-epics",
     path: "/product-owner/epics",
   },
@@ -522,4 +522,47 @@ test("COM-7062 backlog filtered empty state fits 375px with a 44px Clear filters
 
   await clearFilters.click();
   await expect(page.locator('[data-story-id="COM-7062"]')).toBeVisible();
+});
+
+test("COM-1135 epics Plan/Dependency toggle fits 375px with 44px tabs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/product-owner/epics");
+  await page.waitForSelector("#root *", { timeout: 15000 });
+
+  await expect(
+    page.getByRole("heading", { name: "Epics", exact: true }),
+  ).toBeVisible();
+  const tabs = page.getByRole("tablist", { name: "Epic views" });
+  const plan = tabs.getByRole("tab", { name: "Plan" });
+  const dependency = tabs.getByRole("tab", { name: "Dependency" });
+
+  await expect(plan).toHaveAttribute("aria-selected", "true");
+  const planTarget = await plan.boundingBox();
+  expect(planTarget?.height).toBeGreaterThanOrEqual(44);
+  expect(planTarget?.width).toBeGreaterThanOrEqual(44);
+
+  await dependency.click();
+  await expect(dependency).toHaveAttribute("aria-selected", "true");
+  const dependencyTarget = await dependency.boundingBox();
+  expect(dependencyTarget?.height).toBeGreaterThanOrEqual(44);
+  expect(dependencyTarget?.width).toBeGreaterThanOrEqual(44);
+  await expect(
+    page.getByRole("tabpanel", { name: "Dependency" }),
+  ).toBeVisible();
+  await expect(page.getByText("Dependency sequencing")).toBeVisible();
+
+  const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(
+    scrollWidth,
+    `COM-1135 epics screen overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
+  ).toBeLessThanOrEqual(clientWidth);
+
+  await plan.click();
+  await expect(plan).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel", { name: "Plan" })).toBeVisible();
 });

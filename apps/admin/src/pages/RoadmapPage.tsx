@@ -56,7 +56,7 @@ const BOARD_COLUMNS = [
   },
 ] as const;
 
-export default function RoadmapPage() {
+export default function RoadmapPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [loadingRoadmap, setLoadingRoadmap] = useState(false);
   const [syncingRoadmap, setSyncingRoadmap] = useState(false);
@@ -151,27 +151,30 @@ export default function RoadmapPage() {
     urgent: allStories.filter((story) => story.priority === 1 || story.priority === 2).length,
   };
 
+  const syncButton = (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => void onSyncRoadmap()}
+      disabled={syncingRoadmap}
+    >
+      <RefreshCw aria-hidden className={`h-3.5 w-3.5 ${syncingRoadmap ? 'animate-spin' : ''}`} />
+      {syncingRoadmap ? 'Syncing…' : 'Sync to wiki'}
+    </Button>
+  );
+
   return (
-    <div className="mx-auto w-full">
-      <PONav />
-      <PageHeader
-        title="Roadmap"
-        description="Track progress by epic and focus the next product work."
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void onSyncRoadmap()}
-            disabled={syncingRoadmap}
-          >
-            <RefreshCw
-              aria-hidden
-              className={`h-3.5 w-3.5 ${syncingRoadmap ? 'animate-spin' : ''}`}
-            />
-            {syncingRoadmap ? 'Syncing…' : 'Sync to wiki'}
-          </Button>
-        }
-      />
+    <div className={embedded ? 'w-full min-w-0' : 'mx-auto w-full'}>
+      {!embedded && <PONav />}
+      {!embedded ? (
+        <PageHeader
+          title="Roadmap"
+          description="Track progress by epic and focus the next product work."
+          actions={syncButton}
+        />
+      ) : (
+        <div className="mb-3 flex justify-end">{syncButton}</div>
+      )}
 
       {error && (
         <ErrorNote onRetry={() => void refreshRoadmap()}>
