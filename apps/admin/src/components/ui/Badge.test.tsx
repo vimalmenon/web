@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Badge } from './index';
 import { Badge as uiBadge } from './index';
+import { Badge as StubBadge } from './Badge';
 
 afterEach(cleanup);
 
@@ -13,6 +14,10 @@ describe('Badge semantic element and barrel export', () => {
     expect(badge.tagName).toBe('SPAN');
     expect(badge.textContent).toBe('Grooming');
     expect(Badge).toBe(uiBadge);
+  });
+
+  it('re-exports the barrel Badge from the stub', () => {
+    expect(StubBadge).toBe(Badge);
   });
 });
 
