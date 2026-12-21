@@ -281,12 +281,14 @@ export function ClearableInput({
 
 /** A native dropdown, styled to match the other inputs. Reusable across forms. */
 export function Select({
+  id,
   value,
   onChange,
   options,
   className = '',
   'aria-label': ariaLabel,
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   options: readonly (string | { value: string; label: string })[];
@@ -295,6 +297,7 @@ export function Select({
 }) {
   return (
     <select
+      id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={ariaLabel}

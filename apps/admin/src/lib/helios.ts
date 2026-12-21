@@ -1914,6 +1914,9 @@ export interface ScreenshotRecord {
   viewport: string;
   scope: string;
   created_at: string;
+  capture_status?: string | null;
+  capture_error?: string | null;
+  capture_job?: string | null;
 }
 
 /** Input to add a screenshot: an uploaded image (base64) or a reference URL. */
@@ -2047,6 +2050,28 @@ export interface DesignSuggestResponse {
   standards_article: string;
   suggestions: DesignSuggestion[];
   warnings: string[];
+}
+
+export interface CaptureSuggestionsResponse {
+  screenshot_id: string;
+  status: string;
+  suggestions: DesignSuggestion[];
+  error: string | null;
+  warnings: string[];
+  standards_article: string;
+  persisted: boolean;
+  persist_error: string | null;
+}
+
+export async function getScreenshotSuggestions(
+  id: string
+): Promise<CaptureSuggestionsResponse | null> {
+  const resp = await fetch(`${API_BASE}/api/v1/screenshots/${encodeURIComponent(id)}/suggestions`, {
+    headers: await apiHeaders(),
+  });
+  if (resp.status === 404) return null;
+  if (!resp.ok) throw new Error(`Screenshot suggestions failed: ${resp.status}`);
+  return (await resp.json()) as CaptureSuggestionsResponse;
 }
 
 export async function suggestScreenshot(id: string): Promise<DesignSuggestResponse> {
