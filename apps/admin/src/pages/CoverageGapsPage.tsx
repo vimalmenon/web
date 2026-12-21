@@ -8,6 +8,7 @@ import {
   ErrorNote,
   PageHeader,
   PONav,
+  Select,
   Skeleton,
 } from '../components/ui';
 import { assignStoryToEpic, getCoverageGaps } from '../lib/helios';
@@ -277,26 +278,27 @@ function CoverageSection({
                         htmlFor={`assign-${item.identifier}`}
                         className="sr-only"
                       >{`Assign ${item.identifier} to epic`}</label>
-                      <select
+                      <Select
                         id={`assign-${item.identifier}`}
+                        aria-label={`Assign ${item.identifier} to epic`}
                         value={pendingAssignments[item.identifier] ?? ''}
                         disabled={assigningId === item.identifier}
-                        aria-busy={assigningId === item.identifier}
-                        onChange={(event) => {
-                          const epicIdentifier = event.target.value;
-                          if (epicIdentifier) onAssign(item.identifier, epicIdentifier);
+                        onChange={(value) => {
+                          if (value) onAssign(item.identifier, value);
                         }}
-                        className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                      >
-                        <option value="">
-                          {assigningId === item.identifier ? 'Assigning…' : 'Assign to epic…'}
-                        </option>
-                        {epics.map((epic) => (
-                          <option key={epic.identifier} value={epic.identifier}>
-                            {epic.identifier} — {epic.title}
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          {
+                            value: '',
+                            label:
+                              assigningId === item.identifier ? 'Assigning…' : 'Assign to epic…',
+                          },
+                          ...epics.map((epic) => ({
+                            value: epic.identifier,
+                            label: `${epic.identifier} — ${epic.title}`,
+                          })),
+                        ]}
+                        className="w-full min-w-0"
+                      />
                       {assignErrors[item.identifier] && (
                         <div role="alert" className="mt-2 min-w-0">
                           <p className="break-words text-xs text-danger">
