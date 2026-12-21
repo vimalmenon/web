@@ -45,6 +45,7 @@ import ObservabilityHubPage from './pages/ObservabilityHubPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import CodeAnalystPage from './pages/CodeAnalystPage';
+import SiteSuggestionsPage from './pages/SiteSuggestionsPage';
 import WikiPage from './pages/WikiPage';
 import KnowledgeHubPage from './pages/KnowledgeHubPage';
 
@@ -118,6 +119,11 @@ function AuthenticatedApp() {
         <Route path="/screenshots" element={<ScreenshotsPage />} />
         <Route path="/oracle" element={<OraclePage />} />
         <Route path="/code-analyst" element={<CodeAnalystPage />} />
+        <Route path="/seo" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
+        <Route
+          path="/content-strategy"
+          element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}
+        />
         <Route path="/wiki" element={<WikiPage />} />
         <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />

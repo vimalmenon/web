@@ -98,6 +98,8 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
     ['blog-writer', 'Blog Writer', '/agents?tab=blog-writer'],
     ['youtube-script', 'YouTube Script', '/agents?tab=youtube-script'],
     ['marketing', 'Marketing', '/leads'],
+    ['seo', 'SEO', '/seo'],
+    ['content-strategist', 'Content Strategy', '/content-strategy'],
   ]);
   expect(AGENT_ROUTES).toEqual({
     ...Object.fromEntries(AGENT_TOOLS.map(({ id, to }) => [id, to])),
@@ -111,7 +113,16 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
 
   const aiTeamPaths = keepPaths('AI Team');
   expect(aiTeamPaths).toEqual(
-    new Set(['/agents', '/agents/:id', '/code-analyst', '/oracle', '/screenshots', '/sophia-qa'])
+    new Set([
+      '/agents',
+      '/agents/:id',
+      '/code-analyst',
+      '/content-strategy',
+      '/oracle',
+      '/screenshots',
+      '/seo',
+      '/sophia-qa',
+    ])
   );
   for (const to of aiTeamPaths) {
     expect(reachable).toContain(to);
