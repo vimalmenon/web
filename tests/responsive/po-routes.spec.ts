@@ -458,3 +458,63 @@ test("COM-7056 lifecycle fix buttons fit the mobile story detail page", async ({
     `/stories/COM-7056 overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
   ).toBeLessThanOrEqual(clientWidth);
 });
+
+test("COM-7062 backlog filtered empty state fits 375px with a 44px Clear filters target", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 812, width: 375 });
+  await page.addInitScript(() => {
+    const fetchApi = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const { pathname } = new URL(
+        input instanceof Request ? input.url : input,
+        location.href,
+      );
+      if (pathname === "/po/backlog") {
+        return Response.json({
+          items: [
+            {
+              assignee: null,
+              description: "Story used to verify filtered empty state layout.",
+              identifier: "COM-7062",
+              labels: ["profile:admin"],
+              parent: null,
+              priority: 3,
+              state: "Backlog",
+              title: "Filtered empty state responsive check",
+              url: null,
+            },
+          ],
+        });
+      }
+      return fetchApi(input, init);
+    };
+  });
+
+  await page.goto("/stories/backlog");
+  const search = page.getByRole("textbox", { name: "Search tickets" });
+  await expect(search).toBeVisible({ timeout: 15000 });
+  await search.fill(`no-such-story-filter-${"zzzzzzzzzz".repeat(8)}`);
+
+  const emptyNote = page.getByRole("status").filter({
+    hasText: "No stories match the current filter.",
+  });
+  await expect(emptyNote).toBeVisible();
+  const clearFilters = emptyNote.getByRole("button", { name: "Clear filters" });
+  await expect(clearFilters).toBeVisible();
+  const target = await clearFilters.boundingBox();
+  expect(target?.width).toBeGreaterThanOrEqual(44);
+  expect(target?.height).toBeGreaterThanOrEqual(44);
+
+  const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(
+    scrollWidth,
+    `COM-7062 filtered empty state overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
+  ).toBeLessThanOrEqual(clientWidth);
+
+  await clearFilters.click();
+  await expect(page.locator('[data-story-id="COM-7062"]')).toBeVisible();
+});
