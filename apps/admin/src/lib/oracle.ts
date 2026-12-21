@@ -613,6 +613,87 @@ export interface ScopeChangeTransitionResponse {
   error: string | null;
 }
 
+export interface ScopeImpactRollup {
+  feature: string;
+  done: number;
+  total: number;
+  affected_story_ids: string[];
+  effect: string;
+}
+
+export interface ScopeImpactRoute {
+  key: string;
+  label: string;
+  affected: boolean;
+  reason: string;
+}
+
+export interface ScopeImpactConsumer {
+  name: string;
+  affected: boolean;
+  reason: string;
+}
+
+export interface ScopeImpactAllocationProfile {
+  name: string;
+  target_pct: number;
+  current_count: number;
+  current_pct: number;
+  affected_count: number;
+  projected_count: number;
+  projected_pct: number;
+  delta_pct: number;
+  over_allocated: boolean;
+}
+
+export interface ScopeImpactAllocation {
+  total_active_stories: number;
+  untagged_active_count: number;
+  projected_active_stories: number;
+  untagged_projected_count: number;
+  profiles: ScopeImpactAllocationProfile[];
+}
+
+export interface ScopeImpactActiveSprint {
+  total_stories: number;
+  affected_count: number;
+  affected_story_ids: string[];
+  remaining_capacity: number;
+  capacity_after_pct: number;
+  states: Record<string, number>;
+}
+
+export interface ScopeImpactWarning {
+  kind: string;
+  message: string;
+  feature: string | null;
+  profile: string | null;
+  story_ids: string[];
+  target_pct: number | null;
+  projected_pct: number | null;
+}
+
+export interface ScopeImpactPreview {
+  request_id: string;
+  base_version: number;
+  rollups: ScopeImpactRollup[];
+  intent_routes: ScopeImpactRoute[];
+  downstream_consumers: ScopeImpactConsumer[];
+  allocation_impact: ScopeImpactAllocation | null;
+  active_sprint: ScopeImpactActiveSprint | null;
+  warnings: ScopeImpactWarning[];
+  computed_at: string;
+}
+
+export async function getScopeChangeImpact(id: string): Promise<ScopeImpactPreview> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/${encodeURIComponent(id)}/impact`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Scope change impact fetch failed: ${resp.status}`);
+  return (await resp.json()) as ScopeImpactPreview;
+}
+
 export class ScopeTransitionError extends Error {
   status: number;
   allowedTransitions: string[];
