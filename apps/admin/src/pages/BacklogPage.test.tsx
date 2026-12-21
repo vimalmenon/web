@@ -175,6 +175,11 @@ function makeCtx(
   overrides: {
     backlog?: BacklogItem[];
     backlogFilter?: BacklogFilter;
+    dependencyMaps?: {
+      blockedBy: Map<string, string[]>;
+      blocks: Map<string, string[]>;
+    };
+    dependenciesLoaded?: boolean;
     error?: boolean;
     expandedId?: string | null;
     loadingBacklog?: boolean;
@@ -187,10 +192,11 @@ function makeCtx(
   return {
     backlog: overrides.backlog ?? [],
     setBacklog: vi.fn(),
-    dependencyMaps: {
+    dependencyMaps: overrides.dependencyMaps ?? {
       blockedBy: new Map(),
       blocks: new Map(),
     },
+    dependenciesLoaded: overrides.dependenciesLoaded ?? true,
     dates: new Map(),
     loadingBacklog: overrides.loadingBacklog ?? false,
     error: overrides.error ?? false,
@@ -3339,6 +3345,79 @@ describe('BacklogPage status deep link', () => {
       within(statusGroup).getByRole('tab', { name: 'Done' }).getAttribute('aria-selected')
     ).toBe('false');
     expect(screen.getByText(/Status: Active/)).toBeTruthy();
+  });
+});
+
+describe('BacklogPage story dependency and readiness indicators (COM-637)', () => {
+  const dependencyGroup = (identifier: string) =>
+    within(screen.getByRole('group', { name: `Dependency readiness for ${identifier}` }));
+
+  it('shows Ready for an unblocked story and Blocked plus cross-epic links for blocked stories', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        { ...story('COM-234', 'Todo', 'Shared foundation'), parent: 'EPIC-A' },
+        { ...story('COM-127', 'Todo', 'First dependent'), parent: 'EPIC-B' },
+        { ...story('COM-128', 'Todo', 'Second dependent'), parent: 'EPIC-B' },
+        { ...story('COM-129', 'Todo', 'Third dependent'), parent: 'EPIC-C' },
+        { ...story('COM-999', 'Todo', 'Independent story'), parent: 'EPIC-B' },
+      ],
+      dependencyMaps: {
+        blockedBy: new Map([
+          ['COM-127', ['COM-234']],
+          ['COM-128', ['COM-234']],
+          ['COM-129', ['COM-234']],
+        ]),
+        blocks: new Map([['COM-234', ['COM-127', 'COM-128', 'COM-129']]]),
+      },
+    });
+    renderPage();
+
+    const parent = dependencyGroup('COM-234');
+    expect(parent.getByText('Ready')).toBeTruthy();
+    expect(parent.getByText('Blocks COM-127, COM-128, COM-129')).toBeTruthy();
+    expect(parent.getByText('Cross-epic blocks: COM-127, COM-128, COM-129')).toBeTruthy();
+
+    const dependent = dependencyGroup('COM-127');
+    expect(dependent.getByText('Blocked')).toBeTruthy();
+    expect(dependent.getByText('Blocked by COM-234')).toBeTruthy();
+    expect(dependent.getByText('Cross-epic: COM-234')).toBeTruthy();
+
+    expect(dependencyGroup('COM-999').getByText('Ready')).toBeTruthy();
+    expect(
+      screen.queryByRole('group', { name: 'Dependency readiness for COM-127' })?.textContent
+    ).not.toContain('COM-999');
+  });
+
+  it('shows Ready when all blockers are done', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        { ...story('COM-234', 'Done', 'Finished foundation'), parent: 'EPIC-A' },
+        { ...story('COM-127', 'Todo', 'Unblocked dependent'), parent: 'EPIC-B' },
+      ],
+      dependencyMaps: {
+        blockedBy: new Map([['COM-127', ['COM-234']]]),
+        blocks: new Map([['COM-234', ['COM-127']]]),
+      },
+    });
+    renderPage();
+
+    const dependent = dependencyGroup('COM-127');
+    expect(dependent.getByText('Ready')).toBeTruthy();
+    expect(dependent.getByText('Blocked by COM-234')).toBeTruthy();
+    expect(dependent.queryByText('Blocked')).toBeNull();
+  });
+
+  it('hides dependency readiness until dependencies have loaded', () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [{ ...story('COM-1', 'Todo', 'Pending dependency load'), parent: 'EPIC-A' }],
+      dependenciesLoaded: false,
+    });
+    renderPage();
+
+    expect(screen.queryByRole('group', { name: 'Dependency readiness for COM-1' })).toBeNull();
   });
 });
 
