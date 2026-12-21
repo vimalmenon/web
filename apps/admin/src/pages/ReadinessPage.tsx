@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
   Card,
+  DateInput,
   EmptyNote,
   ErrorNote,
   PageHeader,
@@ -420,16 +421,15 @@ export function BurndownCard({
           >
             Start date
           </label>
-          <input
+          <DateInput
             id="burndown-start"
-            type="date"
             min={minStart}
             max={todayIso}
             value={pendingStart}
             onChange={(event) => onStartChange(event.target.value)}
             aria-invalid={startError ? true : undefined}
             aria-describedby={startError ? 'burndown-start-error' : undefined}
-            className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+            className="w-full min-w-0 sm:w-auto"
           />
         </div>
         <Button

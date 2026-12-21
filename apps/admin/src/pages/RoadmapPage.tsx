@@ -22,6 +22,7 @@ import {
   ErrorNote,
   PageHeader,
   PONav,
+  Select,
   Skeleton,
   Tabs,
 } from '../components/ui';
@@ -223,40 +224,36 @@ export default function RoadmapPage({ embedded = false }: { embedded?: boolean }
                 />
               </div>
             </div>
-            <select
+            <Select
               aria-label="Filter by roadmap status"
               value={stateFilter}
-              onChange={(event) => setStateFilter(event.target.value as StateFilter)}
-              className="min-h-10 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-            >
-              <option value="all">All statuses</option>
-              <option value="active">Not completed</option>
-              <option value="in-progress">In progress</option>
-              <option value="done">Completed</option>
-            </select>
-            <select
+              onChange={(value) => setStateFilter(value as StateFilter)}
+              options={[
+                { value: 'all', label: 'All statuses' },
+                { value: 'active', label: 'Not completed' },
+                { value: 'in-progress', label: 'In progress' },
+                { value: 'done', label: 'Completed' },
+              ]}
+            />
+            <Select
               aria-label="Filter by roadmap priority"
               value={priorityFilter}
-              onChange={(event) => setPriorityFilter(event.target.value as PriorityFilter)}
-              className="min-h-10 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-            >
-              <option value="all">All priorities</option>
-              <option value="urgent">Urgent</option>
-              <option value="high">Urgent + high</option>
-            </select>
-            <select
+              onChange={(value) => setPriorityFilter(value as PriorityFilter)}
+              options={[
+                { value: 'all', label: 'All priorities' },
+                { value: 'urgent', label: 'Urgent' },
+                { value: 'high', label: 'Urgent + high' },
+              ]}
+            />
+            <Select
               aria-label="Filter by epic"
               value={epicFilter}
-              onChange={(event) => setEpicFilter(event.target.value)}
-              className="min-h-10 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-            >
-              <option value="all">All epics</option>
-              {roadmap.epics.map((epic) => (
-                <option key={epic.identifier} value={epic.identifier}>
-                  {epic.title}
-                </option>
-              ))}
-            </select>
+              onChange={setEpicFilter}
+              options={[
+                { value: 'all', label: 'All epics' },
+                ...roadmap.epics.map((epic) => ({ value: epic.identifier, label: epic.title })),
+              ]}
+            />
             <span className="ml-auto text-xs text-muted">
               {visibleCount} of {allStories.length} stories
             </span>

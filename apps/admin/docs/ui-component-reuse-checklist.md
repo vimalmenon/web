@@ -38,6 +38,7 @@ This mandatory checklist codifies `gl-reusability` and
 | `EmptyNote`                    | Explain a missing or empty result with `children`; pair with distinct loading and error states.                                                           |                                                                         |
 | `Skeleton`                     | Show loading placeholders; set `rows` to fit the content.                                                                                                 |                                                                         |
 | `ClearableInput`               | Use for controlled single-line filters or search with built-in clearing and accessible labeling.                                                          | [FormControls.test.tsx](../src/components/ui/FormControls.test.tsx)     |
+| `DateInput`                    | Use for native date fields with shared `Input` styling and native date constraints.                                                                       | [FormControls.test.tsx](../src/components/ui/FormControls.test.tsx)     |
 | `Select`                       | Use for controlled native single-choice dropdowns with string or `{ value, label }` options.                                                              | [FormControls.test.tsx](../src/components/ui/FormControls.test.tsx)     |
 
 New admin pages must use `AdminPageShell` (or `PageShell`) and pass

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EmptyNote, ErrorNote, Input, Skeleton } from '../components/ui';
+import { EmptyNote, ErrorNote, Input, Select, Skeleton } from '../components/ui';
 import { askSophiaLogs, queryLogs } from '../lib/helios';
 import type { LogEntry } from '../lib/helios';
 
@@ -90,18 +90,14 @@ export default function LogExplorerPage() {
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-muted">
           Service
-          <select
+          <Select
             value={service}
-            onChange={(e) => setService(e.target.value)}
-            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-          >
-            <option value="">All services</option>
-            {LOG_SERVICES.map((s) => (
-              <option key={s} value={s}>
-                {capitalize(s)}
-              </option>
-            ))}
-          </select>
+            onChange={setService}
+            options={[
+              { value: '', label: 'All services' },
+              ...LOG_SERVICES.map((s) => ({ value: s, label: capitalize(s) })),
+            ]}
+          />
         </label>
 
         <label className="flex flex-col gap-1 text-xs text-muted">
@@ -119,17 +115,11 @@ export default function LogExplorerPage() {
 
         <label className="flex flex-col gap-1 text-xs text-muted">
           Time range
-          <select
-            value={since}
-            onChange={(e) => setSince(Number(e.target.value))}
-            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-          >
-            {TIME_RANGES.map((t) => (
-              <option key={t.minutes} value={t.minutes}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={String(since)}
+            onChange={(value) => setSince(Number(value))}
+            options={TIME_RANGES.map((t) => ({ value: String(t.minutes), label: t.label }))}
+          />
         </label>
 
         <button

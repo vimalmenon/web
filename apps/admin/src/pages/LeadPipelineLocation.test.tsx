@@ -74,13 +74,21 @@ it('lists the states available on lead detail', () => {
 });
 
 it('keeps both lead routes in the Workspace route inventory', () => {
-  const { routes }: { routes: { path: string; navGroup: string; classification: string }[] } =
-    JSON.parse(fs.readFileSync(path.join(pagesDir, '../../route-inventory.json'), 'utf8'));
+  const {
+    routes,
+  }: {
+    routes: { path: string; navGroup: string; classification: string; owner: string }[];
+  } = JSON.parse(fs.readFileSync(path.join(pagesDir, '../../route-inventory.json'), 'utf8'));
 
   expect(routes).toEqual(
     expect.arrayContaining([
-      { path: '/leads', navGroup: 'Workspace', classification: 'keep' },
-      { path: '/leads/:leadId', navGroup: 'Workspace', classification: 'keep' },
+      { path: '/leads', navGroup: 'Workspace', classification: 'keep', owner: 'Workspace' },
+      {
+        path: '/leads/:leadId',
+        navGroup: 'Workspace',
+        classification: 'keep',
+        owner: 'Workspace',
+      },
     ])
   );
   expect(routes.map((route) => route.path).filter((route) => missingView.test(route))).toEqual([]);

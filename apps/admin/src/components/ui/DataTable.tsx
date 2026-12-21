@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { EmptyNote, ErrorNote, Skeleton } from './index';
+import { EmptyNote, ErrorNote, Select, Skeleton } from './index';
 
 export interface Column<T> {
   key: string;
@@ -116,20 +116,14 @@ export default function DataTable<T>({
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <label className="flex items-center gap-1">
             Rows
-            <select
-              className="min-h-11 rounded border border-border bg-surface px-1.5 py-1 text-xs"
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
+            <Select
+              value={String(pageSize)}
+              onChange={(value) => {
+                setPageSize(Number(value));
                 setPage(0);
               }}
-            >
-              {pageSizeOptions.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
+              options={pageSizeOptions.map(String)}
+            />
           </label>
           <button
             className="w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto"

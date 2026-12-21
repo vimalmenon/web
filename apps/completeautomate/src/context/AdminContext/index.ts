@@ -1,5 +1,7 @@
 export * from './AdminContext.component';
 export {
+  AdminContextActionError,
+  adminContextDefaults,
   useAdminHelper,
   useJobsHelper,
   usePromptsHelper,
