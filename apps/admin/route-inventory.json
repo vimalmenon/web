@@ -1,141 +1,357 @@
 {
   "schemaVersion": 1,
   "routes": [
-    { "path": "/", "navGroup": "Overview", "classification": "keep" },
-    { "path": "/about", "navGroup": "Overview", "classification": "keep" },
-    { "path": "/activity", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/agents", "navGroup": "AI Team", "classification": "keep" },
-    { "path": "/agents/:id", "navGroup": "AI Team", "classification": "keep" },
+    {
+      "path": "/",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
+    },
+    {
+      "path": "/about",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
+    },
+    {
+      "path": "/activity",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/agents",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/agents/:id",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
     {
       "path": "/agents/org-chart",
       "navGroup": "AI Team",
       "classification": "redirect",
-      "target": "/agents?tab=org-chart"
+      "target": "/agents?tab=org-chart",
+      "owner": "AI Team"
     },
-    { "path": "/alerts", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/analytics", "navGroup": "Overview", "classification": "keep" },
-    { "path": "/anomalies", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/architecture", "navGroup": "Observability", "classification": "keep" },
+    {
+      "path": "/alerts",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/analytics",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
+    },
+    {
+      "path": "/anomalies",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/architecture",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
     {
       "path": "/ask",
       "navGroup": "AI Team",
       "classification": "redirect",
-      "target": "/sophia-qa?section=sophia"
+      "target": "/sophia-qa?section=sophia",
+      "owner": "AI Team"
     },
     {
       "path": "/blog-writer",
       "navGroup": "AI Team",
       "classification": "redirect",
-      "target": "/agents?tab=blog-writer"
+      "target": "/agents?tab=blog-writer",
+      "owner": "AI Team"
     },
-    { "path": "/code-analyst", "navGroup": "AI Team", "classification": "keep" },
-    { "path": "/content-strategy", "navGroup": "AI Team", "classification": "keep" },
-    { "path": "/features", "navGroup": "Overview", "classification": "keep" },
-    { "path": "/knowledge-hub", "navGroup": "Overview", "classification": "keep" },
-    { "path": "/leads", "navGroup": "Workspace", "classification": "keep" },
-    { "path": "/leads/:leadId", "navGroup": "Workspace", "classification": "keep" },
-    { "path": "/logs", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/messages", "navGroup": "Workspace", "classification": "keep" },
-    { "path": "/messages/:messageId", "navGroup": "Workspace", "classification": "keep" },
-    { "path": "/metrics", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/notifications", "navGroup": "Workspace", "classification": "keep" },
-    { "path": "/observability", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/oracle", "navGroup": "AI Team", "classification": "keep" },
-    { "path": "/portfolio", "navGroup": "Workspace", "classification": "keep" },
+    {
+      "path": "/code-analyst",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/content-strategy",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/features",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
+    },
+    {
+      "path": "/knowledge-hub",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
+    },
+    {
+      "path": "/leads",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/leads/:leadId",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/logs",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/messages",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/messages/:messageId",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/metrics",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/notifications",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/observability",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/oracle",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/portfolio",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
     {
       "path": "/product-owner",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/overview"
+      "target": "/product-owner/overview",
+      "owner": "Product Owner"
     },
     {
       "path": "/product-owner/backlog",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/stories/backlog"
+      "target": "/stories/backlog",
+      "owner": "Product Owner"
     },
     {
       "path": "/product-owner/coverage",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/backlog?view=readiness#coverage"
+      "target": "/product-owner/backlog?view=readiness#coverage",
+      "owner": "Product Owner"
     },
     {
       "path": "/product-owner/create",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/stories/create"
+      "target": "/stories/create",
+      "owner": "Product Owner"
     },
-    { "path": "/product-owner/epics", "navGroup": "Product Owner", "classification": "keep" },
+    {
+      "path": "/product-owner/epics",
+      "navGroup": "Product Owner",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
     {
       "path": "/product-owner/focus",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/create#focus"
+      "target": "/product-owner/create#focus",
+      "owner": "Product Owner"
     },
-    { "path": "/product-owner/overview", "navGroup": "Product Owner", "classification": "keep" },
+    {
+      "path": "/product-owner/overview",
+      "navGroup": "Product Owner",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
     {
       "path": "/product-owner/readiness",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/backlog?view=readiness"
+      "target": "/product-owner/backlog?view=readiness",
+      "owner": "Product Owner"
     },
     {
       "path": "/product-owner/roadmap",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/epics?tab=plan"
+      "target": "/product-owner/epics?tab=plan",
+      "owner": "Product Owner"
     },
     {
       "path": "/product-owner/traceability",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/epics?tab=dependency"
+      "target": "/product-owner/epics?tab=dependency",
+      "owner": "Product Owner"
     },
     {
       "path": "/qa",
       "navGroup": "AI Team",
       "classification": "redirect",
-      "target": "/sophia-qa?section=qa"
+      "target": "/sophia-qa?section=qa",
+      "owner": "AI Team"
     },
-    { "path": "/release-notes", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/schedules", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/screenshots", "navGroup": "AI Team", "classification": "keep" },
-    { "path": "/seo", "navGroup": "AI Team", "classification": "keep" },
-    { "path": "/sophia-qa", "navGroup": "AI Team", "classification": "keep" },
+    {
+      "path": "/release-notes",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/schedules",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/screenshots",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/seo",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/sophia-qa",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
     {
       "path": "/services",
       "navGroup": "Observability",
       "classification": "redirect",
-      "target": "/architecture"
+      "target": "/architecture",
+      "owner": "Observability"
     },
     {
       "path": "/stories",
       "navGroup": "Stories",
       "classification": "redirect",
-      "target": "/stories/backlog"
+      "target": "/stories/backlog",
+      "owner": "Product Owner"
     },
-    { "path": "/stories/backlog", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/create", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/epics", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/grooming", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/qa-review", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/readiness", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/retro", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/stories/:identifier", "navGroup": "Stories", "classification": "keep" },
-    { "path": "/system", "navGroup": "Observability", "classification": "keep" },
-    { "path": "/wiki", "navGroup": "Overview", "classification": "keep" },
+    {
+      "path": "/stories/backlog",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/create",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/epics",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/grooming",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/qa-review",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/readiness",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/retro",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/stories/:identifier",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/system",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/wiki",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
+    },
     {
       "path": "/workflow-steps",
       "navGroup": "AI Team",
       "classification": "redirect",
-      "target": "/agents?tab=youtube-script"
+      "target": "/agents?tab=youtube-script",
+      "owner": "AI Team"
     },
     {
       "path": "/youtube-script",
       "navGroup": "AI Team",
       "classification": "redirect",
-      "target": "/agents?tab=youtube-script"
+      "target": "/agents?tab=youtube-script",
+      "owner": "AI Team"
     }
   ]
 }

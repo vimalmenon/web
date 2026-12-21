@@ -75,9 +75,21 @@ const redirects = [
 const liveRoutes = ['/'];
 const validManifest = {
   routes: [
-    { path: '/', navGroup: 'Overview', classification: 'keep' },
-    { path: '/old', navGroup: 'Overview', classification: 'redirect', target: '/new' },
-    { path: '/legacy', navGroup: 'Overview', classification: 'redirect', target: '/new?tab=x' },
+    { path: '/', navGroup: 'Overview', classification: 'keep', owner: 'Admin Platform' },
+    {
+      path: '/old',
+      navGroup: 'Overview',
+      classification: 'redirect',
+      target: '/new',
+      owner: 'Admin Platform',
+    },
+    {
+      path: '/legacy',
+      navGroup: 'Overview',
+      classification: 'redirect',
+      target: '/new?tab=x',
+      owner: 'Admin Platform',
+    },
   ],
 };
 
@@ -140,6 +152,20 @@ describe('validateInventory', () => {
     );
   });
 
+  it('requires a non-empty string owner for every manifest entry', () => {
+    for (const owner of [undefined, '', '   ', 42]) {
+      const entry = {
+        path: '/x',
+        navGroup: 'X',
+        classification: 'keep',
+        ...(owner === undefined ? {} : { owner }),
+      };
+      expect(findingsFor([entry])).toEqual(
+        expect.arrayContaining([{ path: '/x', field: 'owner', reason: 'missing owner' }])
+      );
+    }
+  });
+
   it('sorts and formats findings deterministically', () => {
     const findings = findingsFor([
       { path: '/z', navGroup: 'X', classification: 'weird' },
@@ -169,9 +195,20 @@ describe('runCheck and CLI', () => {
   it('checks temporary fixtures for pass and failure modes', () => {
     const paths = writeFixture({
       routes: [
-        { path: '/', navGroup: 'Overview', classification: 'keep' },
-        { path: '/new-page', navGroup: 'Overview', classification: 'keep' },
-        { path: '/old', navGroup: 'Overview', classification: 'redirect', target: '/new' },
+        { path: '/', navGroup: 'Overview', classification: 'keep', owner: 'Admin Platform' },
+        {
+          path: '/new-page',
+          navGroup: 'Overview',
+          classification: 'keep',
+          owner: 'Admin Platform',
+        },
+        {
+          path: '/old',
+          navGroup: 'Overview',
+          classification: 'redirect',
+          target: '/new',
+          owner: 'Admin Platform',
+        },
       ],
     });
     const pass = runCheck(paths);
@@ -196,9 +233,20 @@ describe('runCheck and CLI', () => {
   it('returns real CLI exit codes for fixture and committed checks', () => {
     const paths = writeFixture({
       routes: [
-        { path: '/', navGroup: 'Overview', classification: 'keep' },
-        { path: '/new-page', navGroup: 'Overview', classification: 'keep' },
-        { path: '/old', navGroup: 'Overview', classification: 'redirect', target: '/new' },
+        { path: '/', navGroup: 'Overview', classification: 'keep', owner: 'Admin Platform' },
+        {
+          path: '/new-page',
+          navGroup: 'Overview',
+          classification: 'keep',
+          owner: 'Admin Platform',
+        },
+        {
+          path: '/old',
+          navGroup: 'Overview',
+          classification: 'redirect',
+          target: '/new',
+          owner: 'Admin Platform',
+        },
       ],
     });
     const pass = spawnSync(
@@ -240,6 +288,49 @@ describe('runCheck and CLI', () => {
     });
     expect(committed.status).toBe(0);
     expect(committed.stdout).toMatch(/Route inventory check passed: \d+ routes classified/);
+  });
+
+  it('keeps the living route-inventory document in sync with the manifest', () => {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(repoRoot, 'apps/admin/route-inventory.json'), 'utf8')
+    ) as {
+      routes: {
+        path: string;
+        navGroup: string;
+        classification: string;
+        owner: string;
+        target?: string;
+      }[];
+    };
+    const doc = fs.readFileSync(path.join(repoRoot, 'apps/admin/docs/route-inventory.md'), 'utf8');
+
+    expect(doc).toContain('COM-908');
+    expect(doc).toContain('../route-inventory.json');
+    expect(doc).toContain('../../../scripts/route-inventory-check.mjs');
+    for (const classification of ['keep', 'merge', 'redirect', 'retire']) {
+      expect(doc).toContain(`\`${classification}\``);
+    }
+
+    const inventorySection = doc.split('## Inventory')[1] ?? '';
+    const rows = inventorySection
+      .split('\n')
+      .filter((line: string) => line.startsWith('| `'))
+      .map((line: string) =>
+        line
+          .split('|')
+          .slice(1, -1)
+          .map((cell: string) => cell.trim().replace(/^`|`$/g, ''))
+      );
+
+    const expected = manifest.routes.map((entry) => [
+      entry.path,
+      entry.navGroup,
+      entry.classification,
+      entry.owner,
+      entry.target ?? (entry.classification === 'retire' ? '—' : entry.path),
+    ]);
+    expect(rows).toEqual(expected);
+    expect(new Set(rows.map((row: string[]) => row[0])).size).toBe(rows.length);
   });
 
   it('anchors the committed manifest to the live route sources', () => {
