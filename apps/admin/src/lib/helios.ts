@@ -1123,6 +1123,59 @@ export async function transitionStory(
   return (await resp.json()) as { identifier: string; state: string };
 }
 
+export interface PickUpStoryStateAdapter {
+  getBacklog: () => BacklogItem[];
+  setBacklog: (items: BacklogItem[]) => void;
+}
+
+export interface PickUpStoryOptions {
+  state?: PickUpStoryStateAdapter;
+  /** Test/injection override; defaults to transitionStory. */
+  transition?: (
+    identifier: string,
+    state: string
+  ) => Promise<{ identifier: string; state: string }>;
+}
+
+export type PickUpStoryResult =
+  | { ok: true; identifier: string; state: string }
+  | { ok: false; identifier: string; state: 'Todo'; error: string };
+
+export function optimisticPickUpItems(items: BacklogItem[], identifier: string): BacklogItem[] {
+  return items.map((item) => (item.identifier === identifier ? { ...item, state: 'Todo' } : item));
+}
+
+export async function pickUpStory(
+  identifier: string,
+  options: PickUpStoryOptions = {}
+): Promise<PickUpStoryResult> {
+  const adapter = options.state;
+  const previous = adapter?.getBacklog() ?? [];
+  adapter?.setBacklog(optimisticPickUpItems(previous, identifier));
+
+  const transition = options.transition ?? transitionStory;
+  try {
+    const response = await transition(identifier, 'Todo');
+    const state = response.state || 'Todo';
+    if (adapter && state !== 'Todo') {
+      adapter.setBacklog(
+        adapter
+          .getBacklog()
+          .map((item) => (item.identifier === identifier ? { ...item, state } : item))
+      );
+    }
+    return { ok: true, identifier: response.identifier || identifier, state };
+  } catch (cause) {
+    adapter?.setBacklog(previous);
+    const detail = cause instanceof Error ? cause.message.trim() : '';
+    const error =
+      detail && !/^Story transition failed: \d+$/.test(detail)
+        ? detail
+        : 'Could not move this story to Todo. Please try again.';
+    return { ok: false, identifier, state: 'Todo', error };
+  }
+}
+
 export interface BlockedQuestionOption {
   label: string;
   recommended?: boolean;
