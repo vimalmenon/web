@@ -67,6 +67,12 @@ jobs:
         run: node scripts/responsive-lint.mjs --selfcheck
       - name: Accessibility lint admin
         run: node scripts/accessibility-lint.mjs
+      - name: Page shell lint admin
+        run: node scripts/page-shell-lint.mjs
+      - name: Page shell lint self-check
+        run: node scripts/page-shell-lint.mjs --selfcheck
+      - name: Page shell lint tests
+        run: node --test scripts/page-shell-lint.test.mjs
       - name: Route inventory check admin
         run: node scripts/route-inventory-check.mjs
       - name: Type-check admin

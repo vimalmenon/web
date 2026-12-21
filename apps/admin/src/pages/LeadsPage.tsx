@@ -4,15 +4,7 @@ import { Mail, RefreshCw } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime, LEAD_SOURCES, sourceIcon } from '../lib/helios';
 import type { Lead } from '../lib/types';
-import {
-  Badge,
-  Button,
-  EmptyNote,
-  PageHeader,
-  RelatedLinks,
-  Select,
-  type Tone,
-} from '../components/ui';
+import { AdminPageShell, Badge, Button, EmptyNote, Select, type Tone } from '../components/ui';
 import DataTable, { type Column } from '../components/ui/DataTable';
 
 /** Score reads the same way the old outlined Chip did: hot, warm, cold. */
@@ -134,19 +126,17 @@ export function LeadsPage() {
   ];
 
   return (
-    <div className="min-w-0 w-full max-w-full">
-      <PageHeader
-        title="Pipeline"
-        description="Every signal the scouts have picked up, newest first."
-        actions={
-          <Button variant="outline" size="sm" onClick={fetchLeads}>
-            <RefreshCw aria-hidden className="h-4 w-4" />
-            Refresh
-          </Button>
-        }
-      />
-      <RelatedLinks links={[{ to: '/messages', label: 'Messages', icon: Mail }]} />
-
+    <AdminPageShell
+      title="Pipeline"
+      description="Every signal the scouts have picked up, newest first."
+      actions={
+        <Button variant="outline" size="sm" onClick={fetchLeads}>
+          <RefreshCw aria-hidden className="h-4 w-4" />
+          Refresh
+        </Button>
+      }
+      relatedLinks={[{ to: '/messages', label: 'Messages', icon: Mail }]}
+    >
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-col gap-1 text-xs text-muted sm:min-w-40">
           Source
@@ -176,6 +166,6 @@ export function LeadsPage() {
           pageSizeOptions={[10, 20, 50]}
         />
       )}
-    </div>
+    </AdminPageShell>
   );
 }

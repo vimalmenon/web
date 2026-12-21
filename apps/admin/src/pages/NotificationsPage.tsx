@@ -11,14 +11,13 @@ import {
 } from '../lib/helios';
 import type { NotificationRecord } from '../lib/helios';
 import {
+  AdminPageShell,
   Badge,
   Button,
   Card,
   ClearableInput,
   EmptyNote,
   ErrorNote,
-  PageHeader,
-  RelatedLinks,
   Skeleton,
   Tabs,
 } from '../components/ui';
@@ -125,13 +124,12 @@ export default function NotificationsPage() {
     : null;
 
   return (
-    <div className="mx-auto w-full">
-      <PageHeader
-        title="Your notifications"
-        description="Opt in to receive push notifications from the admin console on this device."
-      />
-      <RelatedLinks links={[{ to: '/alerts', label: 'System alerts', icon: Bell }]} />
-
+    <AdminPageShell
+      className="mx-auto w-full"
+      title="Your notifications"
+      description="Opt in to receive push notifications from the admin console on this device."
+      relatedLinks={[{ to: '/alerts', label: 'System alerts', icon: Bell }]}
+    >
       {error && <ErrorNote>{error}</ErrorNote>}
 
       <Tabs
@@ -367,6 +365,6 @@ export default function NotificationsPage() {
           )}
         </Card>
       )}
-    </div>
+    </AdminPageShell>
   );
 }

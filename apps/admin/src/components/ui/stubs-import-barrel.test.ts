@@ -95,6 +95,7 @@ function barrelImportNames(source: string): string[] {
 it('barrel exports the expected shared stub components', () => {
   expect(sharedNames).toEqual(
     [
+      'AdminPageShell',
       'Avatar',
       'Badge',
       'Breadcrumb',

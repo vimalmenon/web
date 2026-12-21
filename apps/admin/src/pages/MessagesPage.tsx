@@ -3,7 +3,7 @@ import { EyeOff, RefreshCw, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime, formatDate } from '../lib/helios';
 import type { Message } from '../lib/types';
-import { Button, PageHeader, RelatedLinks } from '../components/ui';
+import { AdminPageShell, Button } from '../components/ui';
 import DataTable, { type Column } from '../components/ui/DataTable';
 
 interface MessageRow {
@@ -111,19 +111,17 @@ export function MessagesPage() {
   }));
 
   return (
-    <div className="min-w-0 w-full max-w-full">
-      <PageHeader
-        title="Inbox"
-        description="Everything sent through the contact form."
-        actions={
-          <Button variant="outline" size="sm" onClick={fetchMessages}>
-            <RefreshCw aria-hidden className="h-4 w-4" />
-            Refresh
-          </Button>
-        }
-      />
-      <RelatedLinks links={[{ to: '/leads', label: 'Leads', icon: Target }]} />
-
+    <AdminPageShell
+      title="Inbox"
+      description="Everything sent through the contact form."
+      actions={
+        <Button variant="outline" size="sm" onClick={fetchMessages}>
+          <RefreshCw aria-hidden className="h-4 w-4" />
+          Refresh
+        </Button>
+      }
+      relatedLinks={[{ to: '/leads', label: 'Leads', icon: Target }]}
+    >
       <DataTable
         columns={columns}
         rows={rows}
@@ -136,6 +134,6 @@ export function MessagesPage() {
         initialPageSize={20}
         pageSizeOptions={[10, 20, 50]}
       />
-    </div>
+    </AdminPageShell>
   );
 }
