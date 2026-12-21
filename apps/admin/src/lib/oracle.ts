@@ -577,6 +577,26 @@ export async function getScopeAuditEvents(limit = 50): Promise<ScopeAuditEvent[]
 export type ScopeChangeStatus =
   'Draft' | 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Withdrawn';
 
+export interface ScopeChangeDuplicateCandidate {
+  request_id: string;
+  status: string;
+  similarity: number;
+  reasons: string[];
+  shared_in_scope: string[];
+  shared_out_of_scope: string[];
+}
+
+export interface ScopeChangeIntakeConflict {
+  kind: string;
+  message: string;
+  request_id?: string | null;
+  entry?: string | null;
+  field?: string | null;
+  other_field?: string | null;
+  feature?: string | null;
+  story_ids?: string[];
+}
+
 export interface ScopeChangeRequestRecord {
   id: string;
   status: ScopeChangeStatus | string;
@@ -594,6 +614,8 @@ export interface ScopeChangeRequestRecord {
   created_at?: string;
   updated_at?: string;
   linked_stories?: ScopeChangeLinkedStory[];
+  duplicate_candidates?: ScopeChangeDuplicateCandidate[];
+  conflicts?: ScopeChangeIntakeConflict[];
 }
 
 export interface ScopeChangeLinkedStory {

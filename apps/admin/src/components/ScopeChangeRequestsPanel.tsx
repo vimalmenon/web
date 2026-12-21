@@ -7,6 +7,8 @@ import {
   listScopeChangeRequests,
   ScopeTransitionError,
   transitionScopeChangeRequest,
+  type ScopeChangeDuplicateCandidate,
+  type ScopeChangeIntakeConflict,
   type ScopeChangeLinkedStory,
   type ScopeChangeRequestRecord,
   type ScopeChangeStoryInput,
@@ -108,6 +110,100 @@ function LinkedStories({ stories }: { stories: ScopeChangeLinkedStory[] }) {
         </ul>
       )}
     </Card>
+  );
+}
+
+function IntakeFlags({
+  duplicates,
+  conflicts,
+}: {
+  duplicates: ScopeChangeDuplicateCandidate[];
+  conflicts: ScopeChangeIntakeConflict[];
+}) {
+  return (
+    <section aria-label="Intake flags" className="mt-4 min-w-0 rounded border border-border p-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <h4 className="break-words text-base font-semibold">Intake flags</h4>
+        {duplicates.length > 0 && (
+          <Badge tone="warning" wrap>
+            {duplicates.length} possible duplicate{duplicates.length === 1 ? '' : 's'}
+          </Badge>
+        )}
+        {conflicts.length > 0 && (
+          <Badge tone="danger" wrap>
+            {conflicts.length} conflict{conflicts.length === 1 ? '' : 's'}
+          </Badge>
+        )}
+      </div>
+      {duplicates.length === 0 && conflicts.length === 0 ? (
+        <p className="mt-1 break-words text-sm text-muted">
+          No likely duplicates or conflicting scope detected on intake.
+        </p>
+      ) : (
+        <div className="mt-2 space-y-3">
+          {duplicates.length > 0 && (
+            <div className="min-w-0">
+              <h5 className="break-words text-sm font-semibold">Possible duplicates</h5>
+              <ul className="mt-1 space-y-2">
+                {duplicates.map((candidate) => (
+                  <li
+                    key={candidate.request_id}
+                    className="min-w-0 rounded border border-border bg-surface-muted/30 p-2 text-sm"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="break-words font-medium">{candidate.request_id}</span>
+                      <Badge tone="warning" wrap>
+                        {Math.round(candidate.similarity * 100)}% similar
+                      </Badge>
+                      <span className="break-words text-xs text-muted">{candidate.status}</span>
+                    </div>
+                    <p className="mt-1 break-words text-xs text-muted">
+                      {candidate.reasons.join(', ')}
+                    </p>
+                    {(candidate.shared_in_scope.length > 0 ||
+                      candidate.shared_out_of_scope.length > 0) && (
+                      <p className="mt-1 break-words wrap-anywhere text-xs text-muted">
+                        Shared in scope:{' '}
+                        {candidate.shared_in_scope.length > 0
+                          ? candidate.shared_in_scope.join(', ')
+                          : 'none'}{' '}
+                        · Shared out of scope:{' '}
+                        {candidate.shared_out_of_scope.length > 0
+                          ? candidate.shared_out_of_scope.join(', ')
+                          : 'none'}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {conflicts.length > 0 && (
+            <div className="min-w-0">
+              <h5 className="break-words text-sm font-semibold">Conflicting scope</h5>
+              <ul className="mt-1 space-y-2">
+                {conflicts.map((conflict, index) => (
+                  <li
+                    key={`${conflict.kind}:${conflict.request_id ?? ''}:${conflict.feature ?? ''}:${conflict.entry ?? ''}:${index}`}
+                    className="flex min-w-0 flex-wrap items-start gap-2 rounded border border-border bg-surface-muted/30 p-2 text-sm"
+                  >
+                    <Badge
+                      tone={conflict.kind === 'active_story_conflict' ? 'warning' : 'danger'}
+                      wrap
+                    >
+                      {conflict.kind === 'active_story_conflict'
+                        ? 'Active story conflict'
+                        : 'Open request conflict'}
+                    </Badge>
+                    <span className="min-w-0 break-words wrap-anywhere">{conflict.message}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -524,6 +620,13 @@ export default function ScopeChangeRequestsPanel() {
               <p className="mt-3 break-words text-sm">
                 Reviewer: {selected.reviewer || 'Not assigned'}
               </p>
+              {(Array.isArray(selected.duplicate_candidates) ||
+                Array.isArray(selected.conflicts)) && (
+                <IntakeFlags
+                  duplicates={selected.duplicate_candidates ?? []}
+                  conflicts={selected.conflicts ?? []}
+                />
+              )}
               <ImpactPreview
                 impact={impact}
                 loading={loadingImpact}
