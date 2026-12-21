@@ -15,6 +15,8 @@ describe('Skeleton', () => {
 
     const skeleton = container.firstElementChild;
     expect(skeleton?.getAttribute('aria-hidden')).toBe('true');
+    expect(skeleton?.classList.contains('pointer-events-none')).toBe(true);
+    expect(skeleton?.classList.contains('select-none')).toBe(true);
     expect(screen.queryByRole('status', { hidden: true })).toBeNull();
     expect(screen.queryByText('Loading')).toBeNull();
     expect(skeleton?.querySelectorAll('.animate-pulse')).toHaveLength(2);
@@ -27,6 +29,8 @@ describe('Skeleton', () => {
     render(<Skeleton rows={4} label={label} />);
 
     const status = screen.getByRole('status', { name: label });
+    expect(status.classList.contains('pointer-events-none')).toBe(true);
+    expect(status.classList.contains('select-none')).toBe(true);
     expect(status.getAttribute('aria-label')).toBe(label);
     expect(status.getAttribute('aria-busy')).toBe('true');
     expect(status.getAttribute('aria-live')).toBe('polite');
@@ -34,6 +38,8 @@ describe('Skeleton', () => {
     expect(placeholders).toHaveLength(4);
     placeholders.forEach((placeholder) => {
       expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+      expect(placeholder.classList.contains('pointer-events-none')).toBe(true);
+      expect(placeholder.classList.contains('select-none')).toBe(true);
     });
     expect(within(status).getByText(label, { selector: 'span.sr-only' })).toBeTruthy();
     expect(status.getAttribute('aria-hidden')).toBeNull();
@@ -58,5 +64,18 @@ describe('Skeleton', () => {
     placeholders.forEach((placeholder) => {
       expect(placeholder.className).not.toMatch(/w-\[[0-9]+px\]/);
     });
+  });
+
+  it('does not render focusable elements or tabindex attributes', () => {
+    const { container } = render(
+      <>
+        <Skeleton />
+        <Skeleton decorative />
+      </>
+    );
+
+    expect(
+      container.querySelectorAll('button, a, link, input, select, textarea, [tabindex]')
+    ).toHaveLength(0);
   });
 });
