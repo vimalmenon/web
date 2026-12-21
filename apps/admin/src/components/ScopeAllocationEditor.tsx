@@ -13,6 +13,8 @@ const ALLOCATION_FIELDS = [
   { key: 'vimalmenon', label: 'Vimal Menon' },
   { key: 'completeautomate', label: 'Complete Automate' },
 ] as const;
+const MIN_ALLOCATION = 10;
+const MAX_SWING = 10;
 
 function toInputValues(allocations: ScopeAllocations): Record<string, string> {
   return Object.fromEntries(
@@ -23,7 +25,7 @@ function toInputValues(allocations: ScopeAllocations): Record<string, string> {
 function parseAllocation(value: string): number | null {
   if (!value.trim()) return null;
   const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 100 ? parsed : null;
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 100 ? parsed : null;
 }
 
 export default function ScopeAllocationEditor({
@@ -44,8 +46,25 @@ export default function ScopeAllocationEditor({
     ALLOCATION_FIELDS.map(({ key }) => [key, parseAllocation(values[key] ?? '')])
   ) as Record<string, number | null>;
   const total = ALLOCATION_FIELDS.reduce((sum, { key }) => sum + (parsedValues[key] ?? 0), 0);
-  const allValid =
+  const fieldErrors = Object.fromEntries(
+    ALLOCATION_FIELDS.map(({ key }) => {
+      const value = parsedValues[key];
+      const stored = allocations[key];
+      let message = '';
+      if (value === null) {
+        message = 'Enter a whole number from 10 to 100.';
+      } else if (value < MIN_ALLOCATION) {
+        message = `Minimum 10% per profile — entered ${value}%.`;
+      } else if (typeof stored === 'number' && Math.abs(value - stored) > MAX_SWING) {
+        message = `Max 10-point swing per save — stored ${stored}%, entered ${value}%.`;
+      }
+      return [key, message];
+    })
+  ) as Record<string, string>;
+  const hasFieldErrors = ALLOCATION_FIELDS.some(({ key }) => fieldErrors[key] !== '');
+  const sumValid =
     ALLOCATION_FIELDS.every(({ key }) => parsedValues[key] !== null) && total === 100;
+  const allValid = !hasFieldErrors && sumValid;
   const unchanged = ALLOCATION_FIELDS.every(({ key }) => parsedValues[key] === allocations[key]);
 
   const save = async () => {
@@ -76,37 +95,73 @@ export default function ScopeAllocationEditor({
       <p className="mt-1 break-words text-sm text-muted">
         Adjust the share of stories each profile receives. Must total 100.
       </p>
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {ALLOCATION_FIELDS.map(({ key, label }) => (
-          <label key={key} className="min-w-0 text-sm font-medium">
-            <span className="break-words">{label}</span>
-            {isAdmin ? (
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100}
-                step={1}
-                value={values[key] ?? ''}
-                onChange={(event) => {
-                  setValues((current) => ({ ...current, [key]: event.target.value }));
-                  setSaved(false);
-                }}
-                className="mt-1 w-full"
-              />
-            ) : (
-              <span className="mt-1 block break-words text-sm text-muted">
-                {allocations[key] ?? '—'}
-              </span>
-            )}
-          </label>
-        ))}
+      <p className="mt-1 break-words text-xs text-muted">
+        Each profile must be at least 10%, each value can change by at most 10 points from its
+        stored allocation per save, and all three values must total 100.
+      </p>
+      <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
+        {ALLOCATION_FIELDS.map(({ key, label }) => {
+          const id = `scope-allocation-${key}`;
+          const hintId = `${id}-hint`;
+          const errorId = `${id}-error`;
+          const fieldError = fieldErrors[key];
+
+          return (
+            <div key={key} className="min-w-0">
+              <label htmlFor={id} className="block break-words text-sm font-medium">
+                {label}
+              </label>
+              {isAdmin ? (
+                <>
+                  <Input
+                    id={id}
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_ALLOCATION}
+                    max={100}
+                    step={1}
+                    value={values[key] ?? ''}
+                    aria-describedby={`${hintId}${fieldError ? ` ${errorId}` : ''}`}
+                    aria-invalid={fieldError ? true : undefined}
+                    onChange={(event) => {
+                      setValues((current) => ({ ...current, [key]: event.target.value }));
+                      setSaved(false);
+                    }}
+                    className="mt-1 min-h-11 w-full"
+                  />
+                  <p id={hintId} className="mt-1 break-words text-xs text-muted">
+                    {`Minimum 10% per profile · Max 10-point change from stored ${allocations[key]}% per save · All three profiles must total 100.`}
+                  </p>
+                  {fieldError && (
+                    <p id={errorId} className="mt-1 break-words text-xs font-medium text-danger">
+                      {fieldError}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <span className="mt-1 block break-words text-sm text-muted">
+                  {allocations[key] ?? '—'}
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <Badge tone={allValid ? 'success' : 'warning'}>
-          {`Total: ${total} / 100`}
-          {!allValid && ' — must equal 100'}
-        </Badge>
+      <div className="mt-3 flex min-w-0 flex-wrap items-center gap-3">
+        <div
+          role="status"
+          aria-live="polite"
+          id="scope-allocation-total-rule"
+          className="flex min-w-0 flex-wrap items-center gap-2"
+        >
+          <Badge tone={sumValid ? 'success' : 'warning'} wrap>
+            {`Total: ${total} / 100`}
+            {!sumValid && ' — must equal 100'}
+          </Badge>
+          <span className="min-w-0 break-words text-xs text-muted">
+            {`The three profiles must total 100 (currently ${total}).`}
+          </span>
+        </div>
         {isAdmin && (
           <Button
             variant="primary"
