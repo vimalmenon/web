@@ -2,14 +2,17 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ScopeChangeRequestsPanel from './ScopeChangeRequestsPanel';
 import {
+  createScopeChangeStories,
   getScopeChangeDecisions,
   getScopeChangeRequest,
   listScopeChangeRequests,
   ScopeTransitionError,
   transitionScopeChangeRequest,
+  type ScopeChangeRequestRecord,
 } from '../lib/oracle';
 
 vi.mock('../lib/oracle', () => ({
+  createScopeChangeStories: vi.fn(),
   getScopeChangeDecisions: vi.fn(),
   getScopeChangeRequest: vi.fn(),
   listScopeChangeRequests: vi.fn(),
@@ -17,7 +20,11 @@ vi.mock('../lib/oracle', () => ({
   transitionScopeChangeRequest: vi.fn(),
 }));
 
-const request = (status: string, reviewer: string | null = null) => ({
+const request = (
+  status: string,
+  reviewer: string | null = null,
+  extra: Partial<ScopeChangeRequestRecord> = {}
+): ScopeChangeRequestRecord => ({
   id: `request-${status}`,
   status,
   requested_by: 'owner',
@@ -31,7 +38,14 @@ const request = (status: string, reviewer: string | null = null) => ({
   reviewed_at: null,
   review_note: null,
   applied_version: null,
+  ...extra,
 });
+
+function renderRequest(record: ScopeChangeRequestRecord) {
+  vi.mocked(listScopeChangeRequests).mockResolvedValueOnce([record]);
+  vi.mocked(getScopeChangeRequest).mockResolvedValueOnce(record);
+  render(<ScopeChangeRequestsPanel />);
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -40,6 +54,10 @@ beforeEach(() => {
     request(id.includes('Under') ? 'Under Review' : 'Draft')
   );
   vi.mocked(getScopeChangeDecisions).mockResolvedValue([]);
+  vi.mocked(createScopeChangeStories).mockResolvedValue({
+    request: request('Approved'),
+    created: [],
+  });
   vi.mocked(transitionScopeChangeRequest).mockResolvedValue({
     request: request('Submitted'),
     decision: null,
@@ -50,6 +68,119 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ScopeChangeRequestsPanel', () => {
+  it('shows linked stories with internal fallbacks and external links', async () => {
+    renderRequest(
+      request('Approved', null, {
+        linked_stories: [
+          { identifier: 'COM-8001', title: 'Follow-up scope work', url: null, priority: 2 },
+          {
+            identifier: 'COM-8002',
+            title: 'External story',
+            url: 'https://example.com/COM-8002',
+            priority: 3,
+          },
+        ],
+      })
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Linked stories' })).toBeTruthy();
+    expect(screen.getByText('2 linked')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'COM-8001' }).getAttribute('href')).toBe(
+      '/stories/COM-8001'
+    );
+    expect(screen.getByRole('link', { name: 'COM-8002' }).getAttribute('href')).toBe(
+      'https://example.com/COM-8002'
+    );
+    expect(screen.getByText('Follow-up scope work')).toBeTruthy();
+    expect(screen.getByText('External story')).toBeTruthy();
+    expect(screen.getByText('P2')).toBeTruthy();
+  });
+
+  it.each(['Draft', 'Submitted', 'Rejected'])(
+    'does not offer story creation for %s requests',
+    async (status) => {
+      renderRequest(request(status));
+      await screen.findByRole('heading', { name: `request-${status}` });
+      expect(screen.queryByRole('heading', { name: 'Create backlog stories' })).toBeNull();
+    }
+  );
+
+  it.each(['Approved', 'approved'])(
+    'enables story creation for %s only after a nonblank title',
+    async (status) => {
+      renderRequest(request(status));
+      expect(await screen.findByRole('heading', { name: 'Create backlog stories' })).toBeTruthy();
+      expect(screen.getByText('No linked stories yet.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Add another story' })).toBeTruthy();
+      const submit = screen.getByRole('button', { name: 'Create backlog stories' });
+      expect(submit.hasAttribute('disabled')).toBe(true);
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: '  ' } });
+      expect(submit.hasAttribute('disabled')).toBe(true);
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Follow-up' } });
+      expect(submit.hasAttribute('disabled')).toBe(false);
+    }
+  );
+
+  it('submits multiple drafts and shows the updated links without reloading', async () => {
+    const approved = request('Approved');
+    const created = [
+      { identifier: 'COM-9000', title: 'Story one', priority: 2 },
+      { identifier: 'COM-9001', title: 'Story two', priority: 4 },
+    ];
+    vi.mocked(createScopeChangeStories).mockResolvedValueOnce({
+      request: { ...approved, linked_stories: created },
+      created,
+    });
+    renderRequest(approved);
+
+    fireEvent.change(await screen.findByLabelText('Title'), { target: { value: ' Story one ' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: ' First desc ' } });
+    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add another story' }));
+    const submit = screen.getByRole('button', { name: 'Create backlog stories' });
+    expect(submit.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(screen.getAllByLabelText('Title')[1], { target: { value: 'Story two' } });
+    fireEvent.change(screen.getAllByLabelText('Priority')[1], { target: { value: '4' } });
+    fireEvent.click(submit);
+
+    expect(createScopeChangeStories).toHaveBeenCalledWith(approved.id, [
+      { title: 'Story one', description: 'First desc', priority: 2 },
+      { title: 'Story two', description: '', priority: 4 },
+    ]);
+    for (const story of created) {
+      expect(await screen.findByRole('link', { name: story.identifier })).toBeTruthy();
+      expect(screen.getByText(story.title)).toBeTruthy();
+    }
+    expect(screen.queryByRole('heading', { name: 'Story 2' })).toBeNull();
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('Priority') as HTMLSelectElement).value).toBe('3');
+    expect(getScopeChangeRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes an extra draft while keeping one row', async () => {
+    renderRequest(request('Approved'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add another story' }));
+    expect(screen.getByRole('heading', { name: 'Story 2' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove story 2' }));
+    expect(screen.getByRole('heading', { name: 'Story 1' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Story 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /remove story/i })).toBeNull();
+  });
+
+  it('shows the creation error and preserves the draft for retry', async () => {
+    const message = 'Scope change request must be Approved before creating stories';
+    vi.mocked(createScopeChangeStories).mockRejectedValueOnce(new Error(message));
+    renderRequest(request('Approved'));
+    fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Follow-up' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create backlog stories' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain(message);
+    expect(screen.getByDisplayValue('Follow-up')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Create backlog stories' }).hasAttribute('disabled')
+    ).toBe(false);
+  });
+
   it('shows empty and list errors with retry', async () => {
     vi.mocked(listScopeChangeRequests).mockResolvedValueOnce([]);
     const { unmount } = render(<ScopeChangeRequestsPanel />);
