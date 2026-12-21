@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchAuthSession } from 'aws-amplify/auth';
 
 vi.mock('aws-amplify/auth', () => ({
   fetchAuthSession: vi.fn().mockRejectedValue(new Error('none')),
@@ -6,6 +7,7 @@ vi.mock('aws-amplify/auth', () => ({
 
 import {
   API_BASE,
+  createScopeChangeStories,
   getScopeChangeDecisions,
   getScopeChangeRequest,
   listScopeChangeRequests,
@@ -21,6 +23,53 @@ afterEach(() => {
 beforeEach(() => vi.stubGlobal('fetch', vi.fn()));
 
 describe('scope change lifecycle API', () => {
+  it('posts stories with auth and returns the updated request and created stories', async () => {
+    vi.mocked(fetchAuthSession).mockResolvedValueOnce({
+      tokens: { accessToken: { payload: {}, toString: () => 'test-access-token' } },
+    });
+    const stories = [{ title: 'Follow-up', priority: 2 }];
+    const linked = [{ identifier: 'COM-8001', ...stories[0] }];
+    const response = { request: { id: 'a/b', linked_stories: linked }, created: linked };
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(response));
+
+    await expect(createScopeChangeStories('a/b', stories)).resolves.toEqual(response);
+    expect(fetch).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/oracle/scope/change-requests/a%2Fb/stories`,
+      {
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-access-token',
+        }),
+        body: JSON.stringify({ stories }),
+      }
+    );
+    expect(new Headers(vi.mocked(fetch).mock.calls[0][1]?.headers).get('Content-Type')).toBe(
+      'application/json'
+    );
+
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ request: response.request }));
+    await expect(createScopeChangeStories('a/b', stories)).resolves.toEqual({
+      request: response.request,
+      created: [],
+    });
+  });
+
+  it.each([
+    [400, JSON.stringify({ detail: 'Approval required' }), 'Approval required'],
+    [422, JSON.stringify({ detail: { message: 'Invalid title' } }), 'Invalid title'],
+    [502, 'not json', 'Scope change story creation failed: 502'],
+  ])('reports story creation errors (HTTP %i)', async (status, body, message) => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { status }));
+    await expect(createScopeChangeStories('r1', [{ title: 'Follow-up' }])).rejects.toThrow(message);
+  });
+
+  it('rejects a story creation response missing the updated request', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ created: [] }));
+    await expect(createScopeChangeStories('r1', [{ title: 'Follow-up' }])).rejects.toThrow(
+      'Invalid scope change story creation response.'
+    );
+  });
+
   it('unwraps request lists and defaults missing items', async () => {
     const fetchMock = vi.mocked(fetch);
     fetchMock.mockResolvedValueOnce(

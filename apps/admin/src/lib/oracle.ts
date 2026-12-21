@@ -613,8 +613,68 @@ export interface ScopeChangeRequestRecord {
   applied_version: number | null;
   created_at?: string;
   updated_at?: string;
+  linked_stories?: ScopeChangeLinkedStory[];
   duplicate_candidates?: ScopeChangeDuplicateCandidate[];
   conflicts?: ScopeChangeIntakeConflict[];
+}
+
+export interface ScopeChangeLinkedStory {
+  identifier: string;
+  title?: string;
+  url?: string | null;
+  priority?: number;
+  created_at?: string;
+}
+
+export interface ScopeChangeStoryInput {
+  title: string;
+  description?: string;
+  priority?: number;
+  acceptance_criteria?: string;
+  parent?: string | null;
+}
+
+export interface ScopeChangeStoryConversionResponse {
+  request: ScopeChangeRequestRecord;
+  created: ScopeChangeLinkedStory[];
+}
+
+export async function createScopeChangeStories(
+  id: string,
+  stories: ScopeChangeStoryInput[]
+): Promise<ScopeChangeStoryConversionResponse> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/${encodeURIComponent(id)}/stories`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+      body: JSON.stringify({ stories }),
+    }
+  );
+  if (!resp.ok) {
+    let detail: unknown;
+    try {
+      detail = (await resp.json()).detail;
+    } catch {
+      detail = null;
+    }
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : detail &&
+            typeof detail === 'object' &&
+            'message' in detail &&
+            typeof detail.message === 'string'
+          ? detail.message
+          : `Scope change story creation failed: ${resp.status}`;
+    throw new Error(message);
+  }
+  const data = (await resp.json()) as Partial<ScopeChangeStoryConversionResponse>;
+  if (data?.request?.id !== id) throw new Error('Invalid scope change story creation response.');
+  return {
+    request: data.request,
+    created: Array.isArray(data.created) ? data.created : [],
+  };
 }
 
 export interface ScopeDecisionRecord {

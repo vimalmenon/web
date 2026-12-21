@@ -1,10 +1,13 @@
 import { http, HttpResponse } from 'msw';
 import { API_BASE } from '../lib/helios';
 import type { setStorySpecs, StorySpecs } from '../lib/helios';
+import type { ScopeChangeStoryInput } from '../lib/oracle';
 import * as fixtures from './fixtures';
 
 const storySpecsPath = `${API_BASE}/po/story/:identifier/specs`;
 const storySpecs = new Map(fixtures.storySpecs.map((specs) => [specs.identifier, specs]));
+const scopeChangeRequests = [...fixtures.scopeChangeRequests];
+let nextScopeStoryId = 9000;
 
 function getMockStorySpecs(identifier: string): StorySpecs | undefined {
   const saved = storySpecs.get(identifier);
@@ -100,10 +103,10 @@ export const handlers = [
     HttpResponse.json({ items: fixtures.guidelines })
   ),
   http.get(`${API_BASE}/api/v1/oracle/scope/change-requests`, () =>
-    HttpResponse.json({ items: fixtures.scopeChangeRequests })
+    HttpResponse.json({ items: scopeChangeRequests })
   ),
   http.get(`${API_BASE}/api/v1/oracle/scope/change-requests/:id`, ({ params }) => {
-    const request = fixtures.scopeChangeRequests.find((item) => item.id === params.id);
+    const request = scopeChangeRequests.find((item) => item.id === params.id);
     return request
       ? HttpResponse.json(request)
       : HttpResponse.json({ error: 'not found' }, { status: 404 });
@@ -115,10 +118,40 @@ export const handlers = [
     })
   ),
   http.post(`${API_BASE}/api/v1/oracle/scope/change-requests/:id/transition`, ({ params }) => {
-    const current = fixtures.scopeChangeRequests.find((item) => item.id === params.id);
+    const current = scopeChangeRequests.find((item) => item.id === params.id);
     if (!current) return HttpResponse.json({ error: 'not found' }, { status: 404 });
     return HttpResponse.json({ request: current, decision: null, applied: true, error: null });
   }),
+  http.post<{ id: string }, { stories: ScopeChangeStoryInput[] }>(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/:id/stories`,
+    async ({ params, request }) => {
+      const index = scopeChangeRequests.findIndex((item) => item.id === params.id);
+      const current = scopeChangeRequests[index];
+      if (!current)
+        return HttpResponse.json({ detail: 'Scope change request not found' }, { status: 404 });
+      if (current.status !== 'Approved' && current.status !== 'approved') {
+        return HttpResponse.json(
+          { detail: 'Scope change request must be Approved before creating stories' },
+          { status: 400 }
+        );
+      }
+      const { stories } = await request.json();
+      const created_at = new Date().toISOString();
+      const created = stories.map(({ title, priority = 3 }) => ({
+        identifier: `COM-${nextScopeStoryId++}`,
+        title,
+        url: null,
+        priority,
+        created_at,
+      }));
+      const updated = {
+        ...current,
+        linked_stories: [...(current.linked_stories ?? []), ...created],
+      };
+      scopeChangeRequests[index] = updated;
+      return HttpResponse.json({ request: updated, created });
+    }
+  ),
   http.get(`${API_BASE}/push/history`, () => HttpResponse.json({ items: fixtures.notifications })),
   http.get(`${API_BASE}/api/v1/screenshots`, () =>
     HttpResponse.json({ items: fixtures.screenshots })

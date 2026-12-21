@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  createScopeChangeStories,
   getScopeChangeDecisions,
   getScopeChangeImpact,
   getScopeChangeRequest,
@@ -8,11 +9,24 @@ import {
   transitionScopeChangeRequest,
   type ScopeChangeDuplicateCandidate,
   type ScopeChangeIntakeConflict,
+  type ScopeChangeLinkedStory,
   type ScopeChangeRequestRecord,
+  type ScopeChangeStoryInput,
   type ScopeDecisionRecord,
   type ScopeImpactPreview,
 } from '../lib/oracle';
-import { Badge, Button, Card, EmptyNote, ErrorNote, Input, Skeleton, type Tone } from './ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  Input,
+  Select,
+  Skeleton,
+  Textarea,
+  type Tone,
+} from './ui';
 import ScopeDecisionTimeline from './ScopeDecisionTimeline';
 
 const transitions: Record<
@@ -43,6 +57,60 @@ function statusTone(status: string): Tone {
   if (status === 'Under Review') return 'warning';
   if (status === 'Submitted') return 'info';
   return 'neutral';
+}
+
+type StoryDraft = { key: number; title: string; description: string; priority: number };
+
+const newStoryDraft = (key: number): StoryDraft => ({
+  key,
+  title: '',
+  description: '',
+  priority: 3,
+});
+
+const priorityOptions = [
+  { value: '1', label: '1 — Urgent' },
+  { value: '2', label: '2 — High' },
+  { value: '3', label: '3 — Medium' },
+  { value: '4', label: '4 — Low' },
+];
+
+function LinkedStories({ stories }: { stories: ScopeChangeLinkedStory[] }) {
+  return (
+    <Card className="min-w-0">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-base font-semibold">Linked stories</h3>
+        <Badge>{stories.length} linked</Badge>
+      </div>
+      {stories.length === 0 ? (
+        <div className="mt-3">
+          <EmptyNote>No linked stories yet.</EmptyNote>
+        </div>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {stories.map((story) => (
+            <li
+              key={story.identifier}
+              className="min-w-0 rounded border border-border bg-surface-muted/30 p-3"
+            >
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <a
+                  href={story.url || `/stories/${encodeURIComponent(story.identifier)}`}
+                  className="min-w-0 break-words font-medium text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {story.identifier}
+                </a>
+                {typeof story.priority === 'number' && <Badge>P{story.priority}</Badge>}
+              </div>
+              {story.title && (
+                <p className="mt-1 break-words text-sm text-foreground">{story.title}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
 }
 
 function IntakeFlags({
@@ -319,6 +387,12 @@ export default function ScopeChangeRequestsPanel() {
   const [acting, setActing] = useState(false);
   const [reviewer, setReviewer] = useState('');
   const [rationale, setRationale] = useState('');
+  const storyKeyRef = useRef(0);
+  const [storyDrafts, setStoryDrafts] = useState(() => [newStoryDraft(0)]);
+  const [creatingStories, setCreatingStories] = useState(false);
+  const [storyError, setStoryError] = useState<string | null>(null);
+  const isApproved = selected?.status === 'Approved' || selected?.status === 'approved';
+  const storiesValid = storyDrafts.every((draft) => draft.title.trim().length > 0);
   const [impact, setImpact] = useState<ScopeImpactPreview | null>(null);
   const [loadingImpact, setLoadingImpact] = useState(false);
   const [impactError, setImpactError] = useState(false);
@@ -370,6 +444,8 @@ export default function ScopeChangeRequestsPanel() {
     setLoadingDetail(true);
     setDetailError(false);
     setActionError(null);
+    setStoryDrafts([newStoryDraft(++storyKeyRef.current)]);
+    setStoryError(null);
     setImpact(null);
     setImpactError(false);
     void loadImpact(id);
@@ -391,7 +467,7 @@ export default function ScopeChangeRequestsPanel() {
   }, []);
 
   const act = async (target: string) => {
-    if (!selected || acting) return;
+    if (!selected || acting || creatingStories) return;
     setActing(true);
     setActionError(null);
     try {
@@ -417,6 +493,44 @@ export default function ScopeChangeRequestsPanel() {
       );
     } finally {
       setActing(false);
+    }
+  };
+
+  const addStoryDraft = () => {
+    const draft = newStoryDraft(++storyKeyRef.current);
+    setStoryDrafts((drafts) => [...drafts, draft]);
+  };
+
+  const removeStoryDraft = (key: number) =>
+    setStoryDrafts((drafts) =>
+      drafts.length > 1 ? drafts.filter((draft) => draft.key !== key) : drafts
+    );
+
+  const updateStoryDraft = (key: number, fields: Partial<Omit<StoryDraft, 'key'>>) =>
+    setStoryDrafts((drafts) =>
+      drafts.map((draft) => (draft.key === key ? { ...draft, ...fields } : draft))
+    );
+
+  const submitStories = async () => {
+    if (!selected || !isApproved || !storiesValid || acting || creatingStories) return;
+    const stories: ScopeChangeStoryInput[] = storyDrafts.map((draft) => ({
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      priority: draft.priority,
+    }));
+    setCreatingStories(true);
+    setStoryError(null);
+    try {
+      const { request } = await createScopeChangeStories(selected.id, stories);
+      setSelected(request);
+      setStoryDrafts([newStoryDraft(++storyKeyRef.current)]);
+      setRequests(
+        (current) => current && current.map((item) => (item.id === request.id ? request : item))
+      );
+    } catch (error) {
+      setStoryError(error instanceof Error ? error.message : 'Could not create backlog stories.');
+    } finally {
+      setCreatingStories(false);
     }
   };
 
@@ -448,6 +562,7 @@ export default function ScopeChangeRequestsPanel() {
                 <button
                   type="button"
                   onClick={() => void selectRequest(request.id)}
+                  disabled={creatingStories}
                   aria-pressed={selectedId === request.id}
                   className={`min-h-11 w-full min-w-0 break-words rounded-lg border px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     selectedId === request.id
@@ -549,7 +664,7 @@ export default function ScopeChangeRequestsPanel() {
                       key={action.target}
                       variant={action.variant}
                       className="w-full sm:w-auto"
-                      disabled={acting || (needsReviewer && !selected.reviewer)}
+                      disabled={acting || creatingStories || (needsReviewer && !selected.reviewer)}
                       aria-describedby={
                         needsReviewer && !selected.reviewer
                           ? 'scope-change-reviewer-note'
@@ -585,6 +700,100 @@ export default function ScopeChangeRequestsPanel() {
                 </div>
               )}
             </Card>
+            {isApproved && (
+              <Card className="min-w-0">
+                <h3 className="break-words text-base font-semibold">Create backlog stories</h3>
+                <p className="mt-1 break-words text-sm text-muted">
+                  Create one or more backlog stories from this approved scope change. Each story
+                  links back to {selected.id}.
+                </p>
+                <fieldset disabled={creatingStories || acting} className="mt-3 min-w-0 space-y-3">
+                  {storyDrafts.map((draft, index) => (
+                    <div
+                      key={draft.key}
+                      className="min-w-0 space-y-2 rounded-lg border border-border bg-surface-muted/20 p-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-sm font-semibold">Story {index + 1}</h4>
+                        {storyDrafts.length > 1 && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            aria-label={`Remove story ${index + 1}`}
+                            onClick={() => removeStoryDraft(draft.key)}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                      <label
+                        htmlFor={`scope-story-title-${draft.key}`}
+                        className="block text-sm font-medium"
+                      >
+                        Title
+                      </label>
+                      <Input
+                        id={`scope-story-title-${draft.key}`}
+                        value={draft.title}
+                        onChange={(event) =>
+                          updateStoryDraft(draft.key, { title: event.target.value })
+                        }
+                        placeholder="Story title"
+                        className="w-full min-w-0"
+                      />
+                      <label
+                        htmlFor={`scope-story-description-${draft.key}`}
+                        className="block text-sm font-medium"
+                      >
+                        Description
+                      </label>
+                      <Textarea
+                        id={`scope-story-description-${draft.key}`}
+                        value={draft.description}
+                        onChange={(description) => updateStoryDraft(draft.key, { description })}
+                        placeholder="Description (optional)"
+                        className="py-2 pl-3"
+                      />
+                      <label
+                        htmlFor={`scope-story-priority-${draft.key}`}
+                        className="block text-sm font-medium"
+                      >
+                        Priority
+                      </label>
+                      <Select
+                        id={`scope-story-priority-${draft.key}`}
+                        value={String(draft.priority)}
+                        onChange={(priority) =>
+                          updateStoryDraft(draft.key, { priority: Number(priority) })
+                        }
+                        options={priorityOptions}
+                        className="w-full sm:w-auto"
+                      />
+                    </div>
+                  ))}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <Button variant="outline" className="w-full sm:w-auto" onClick={addStoryDraft}>
+                      Add another story
+                    </Button>
+                    <Button
+                      variant="primary"
+                      className="w-full sm:w-auto"
+                      disabled={!storiesValid || creatingStories || acting}
+                      onClick={() => void submitStories()}
+                    >
+                      {creatingStories ? 'Creating…' : 'Create backlog stories'}
+                    </Button>
+                  </div>
+                </fieldset>
+                {storyError && (
+                  <div className="mt-3">
+                    <ErrorNote>{storyError}</ErrorNote>
+                  </div>
+                )}
+              </Card>
+            )}
+            <LinkedStories stories={selected.linked_stories ?? []} />
             <ScopeDecisionTimeline
               decisions={decisions}
               loading={loadingDecisions}

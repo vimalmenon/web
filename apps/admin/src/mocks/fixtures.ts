@@ -836,6 +836,15 @@ export const scopeChangeRequests: ScopeChangeRequestRecord[] = [
     reviewed_at: timestamp,
     review_note: 'Looks good.',
     applied_version: 4,
+    linked_stories: [
+      {
+        identifier: 'COM-8001',
+        title: 'Approved scope follow-up',
+        url: null,
+        priority: 2,
+        created_at: timestamp,
+      },
+    ],
   },
 ];
 
