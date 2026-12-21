@@ -96,6 +96,55 @@ describe('ScopeChangeRequestsPanel', () => {
     expect(screen.getByText('Ready')).toBeTruthy();
   });
 
+  it('renders intake duplicate and conflict flags on a request', async () => {
+    const flagged = {
+      ...request('Draft'),
+      duplicate_candidates: [
+        {
+          request_id: 'scr-open',
+          status: 'Submitted',
+          similarity: 0.83,
+          reasons: ['overlapping_scope_entries'],
+          shared_in_scope: ['alpha', 'beta'],
+          shared_out_of_scope: ['z'],
+        },
+      ],
+      conflicts: [
+        {
+          kind: 'active_story_conflict',
+          message: "Changing scope for 'beta' conflicts with 1 active story: COM-1.",
+          feature: 'beta',
+          story_ids: ['COM-1'],
+        },
+      ],
+    };
+    vi.mocked(listScopeChangeRequests).mockResolvedValue([flagged]);
+    vi.mocked(getScopeChangeRequest).mockResolvedValue(flagged);
+    render(<ScopeChangeRequestsPanel />);
+
+    const flags = await screen.findByRole('region', { name: 'Intake flags' });
+    expect(within(flags).getByText('1 possible duplicate')).toBeTruthy();
+    expect(within(flags).getByText('1 conflict')).toBeTruthy();
+    expect(within(flags).getByText('scr-open')).toBeTruthy();
+    expect(within(flags).getByText('83% similar')).toBeTruthy();
+    expect(within(flags).getByText('overlapping_scope_entries')).toBeTruthy();
+    expect(within(flags).getByText(/Shared in scope: alpha, beta/)).toBeTruthy();
+    expect(within(flags).getByText('Active story conflict')).toBeTruthy();
+    expect(within(flags).getByText(/conflicts with 1 active story: COM-1/)).toBeTruthy();
+  });
+
+  it('shows clear intake flags when no duplicates or conflicts exist', async () => {
+    const clean = { ...request('Draft'), duplicate_candidates: [], conflicts: [] };
+    vi.mocked(listScopeChangeRequests).mockResolvedValue([clean]);
+    vi.mocked(getScopeChangeRequest).mockResolvedValue(clean);
+    render(<ScopeChangeRequestsPanel />);
+
+    const flags = await screen.findByRole('region', { name: 'Intake flags' });
+    expect(
+      within(flags).getByText('No likely duplicates or conflicting scope detected on intake.')
+    ).toBeTruthy();
+  });
+
   it('renders impact warnings, allocation percentages, sprint capacity and rollups', async () => {
     vi.mocked(getScopeChangeImpact).mockResolvedValue({
       ...emptyImpact,
