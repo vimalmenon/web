@@ -10,8 +10,20 @@ describe('EmptyNote', () => {
 
     const status = screen.getByRole('status');
     expect(status.tagName).toBe('P');
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
     expect(status.textContent).toBe('No stories match these filters.');
     expect(status.className).toContain('border-dashed');
+  });
+
+  it('renders fallback text when no message is supplied', () => {
+    const { rerender } = render(<EmptyNote />);
+    expect(screen.getByRole('status').textContent).toBe('Nothing here yet.');
+
+    for (const children of [null, '', '  ']) {
+      rerender(<EmptyNote>{children}</EmptyNote>);
+      expect(screen.getByRole('status').textContent).toBe('Nothing here yet.');
+    }
   });
 
   it('renders a status region with accessible actions when provided', () => {
