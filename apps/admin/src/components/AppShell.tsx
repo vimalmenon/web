@@ -18,6 +18,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [teamName, setTeamName] = useState(AI_TEAM_NAME);
   const { pathname } = useLocation();
   const { error: authError } = useAuth();
+  const isKnowledgeHub = Boolean(useMatch('/knowledge-hub'));
 
   useEffect(() => {
     let active = true;
@@ -113,12 +114,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
 
-        <main className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
-          <div className="mb-4">
-            <Breadcrumb items={navItems} />
+        {isKnowledgeHub ? (
+          <div className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
+            <div className="mb-4">
+              <Breadcrumb items={navItems} />
+            </div>
+            {children}
           </div>
-          {children}
-        </main>
+        ) : (
+          <main className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
+            <div className="mb-4">
+              <Breadcrumb items={navItems} />
+            </div>
+            {children}
+          </main>
+        )}
       </div>
     </div>
   );

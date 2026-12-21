@@ -45,14 +45,15 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Stories', '/stories/backlog'],
     ['Features', '/features'],
     ['Wiki', '/wiki'],
+    ['Knowledge Hub', '/knowledge-hub'],
     ['About', '/about'],
     ['Sophia & QA', '/sophia-qa'],
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
   ]);
-  expect(nav[6]).not.toHaveProperty('children');
+  expect(nav[7]).not.toHaveProperty('children');
 
-  const observability = nav[7];
+  const observability = nav[8];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
@@ -71,8 +72,8 @@ it('buildNav groups AI Team and Observability correctly', () => {
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
   const customNav = buildNav('Agent Ops');
-  expect(customNav[6]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[7]).toEqual(observability);
+  expect(customNav[7]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[8]).toEqual(observability);
 });
 
 it('links About to a live route', () => {
@@ -105,7 +106,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[6].to, '/agents/:id', ...toolPaths.map(stripQuery)];
+  const reachable = [nav[7].to, '/agents/:id', ...toolPaths.map(stripQuery)];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
@@ -208,7 +209,7 @@ it('all Epic 5 navigation routes are reachable', () => {
     ])
   );
   expect(keepPaths('Overview')).toEqual(
-    new Set(['/', '/about', '/analytics', '/features', '/wiki'])
+    new Set(['/', '/about', '/analytics', '/features', '/knowledge-hub', '/wiki'])
   );
 });
 
