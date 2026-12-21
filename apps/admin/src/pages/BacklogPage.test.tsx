@@ -81,6 +81,15 @@ vi.mock('../lib/helios', () => ({
   deleteStory: vi.fn(),
   getAllStorySpecs: vi.fn().mockResolvedValue([]),
   getBacklog: vi.fn(),
+  getBurndown: vi.fn().mockResolvedValue({
+    empty: true,
+    remaining: 0,
+    total: 0,
+    points: [],
+    start: null,
+    end: null,
+    completed: 0,
+  }),
   getMainStories: vi.fn(),
   getStorySpecs: vi.fn(),
   pickMainStory: vi.fn(),
@@ -897,6 +906,7 @@ describe('BacklogPage filters', () => {
       ['List', 'list'],
       ['Board', 'board'],
       ['By main story', 'grouped'],
+      ['Readiness', 'readiness'],
     ]) {
       const tab = within(viewTabs).getByRole('tab', { name: label });
       expect(tab.classList.contains('min-h-11')).toBe(true);
