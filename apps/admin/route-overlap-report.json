@@ -80,6 +80,25 @@
     },
     {
       "routes": [
+        "/features",
+        "/stories/create"
+      ],
+      "classifications": {
+        "/features": "keep",
+        "/stories/create": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "features.getFeatures"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/logs",
         "/sophia-qa"
       ],
@@ -132,7 +151,12 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
-        "helios.createStory"
+        "features.getFeatures",
+        "helios.createStory",
+        "oracle.activateFocusArea",
+        "oracle.clearActiveFocus",
+        "oracle.deleteFocusArea",
+        "oracle.listFocusAreas"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
