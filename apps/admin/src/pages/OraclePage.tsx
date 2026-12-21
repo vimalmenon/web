@@ -52,6 +52,7 @@ import {
   getKnowledge,
   getOracleFocus,
   getProfilesDrift,
+  getProfilesHealth,
   getScopeProfileState,
   getScopeQuota,
   listGuidelines,
@@ -77,6 +78,7 @@ import type {
   ScopeAllocations,
   ScopeProfile,
   ScopeProfileActivationPreview,
+  ScopeProfileHealthWarning,
   ScopeQuotaResponse,
 } from '../lib/oracle';
 
@@ -134,6 +136,9 @@ export default function OraclePage() {
 
   const [profiles, setProfiles] = useState<ScopeProfile[]>([]);
   const [driftedProfiles, setDriftedProfiles] = useState<Set<string>>(new Set());
+  const [healthWarnings, setHealthWarnings] = useState(
+    () => new Map<string, ScopeProfileHealthWarning[]>()
+  );
   const [activeProfile, setActiveProfile] = useState('');
   const [profilesLoading, setProfilesLoading] = useState(true);
   const [profileError, setProfileError] = useState('');
@@ -156,10 +161,20 @@ export default function OraclePage() {
   const [quota, setQuota] = useState<ScopeQuotaResponse | null>(null);
   const [quotaLoading, setQuotaLoading] = useState(true);
 
+  const loadHealth = async () => {
+    try {
+      const { profiles } = await getProfilesHealth();
+      setHealthWarnings(new Map(profiles.map(({ name, warnings }) => [name, warnings])));
+    } catch {
+      setHealthWarnings(new Map());
+    }
+  };
+
   const loadProfiles = async () => {
     setProfilesLoading(true);
     setProfileError('');
     setQuotaLoading(true);
+    void loadHealth();
     void getScopeQuota()
       .then((data) => setQuota(data))
       .catch(() => setQuota(null))
@@ -1142,6 +1157,7 @@ export default function OraclePage() {
                       const active = profile.name === activeProfile;
                       const switching = activatingProfile === profile.name;
                       const drifted = driftedProfiles.has(profile.name);
+                      const warnings = healthWarnings.get(profile.name) ?? [];
                       const qCount = profile.oracle_query_count ?? 0;
                       const pCount = profile.po_pick_count ?? 0;
                       const neverUsed = !profile.last_applied_at && qCount === 0 && pCount === 0;
@@ -1215,6 +1231,12 @@ export default function OraclePage() {
                               Scope drift
                             </Badge>
                           ) : null}
+                          {warnings.length > 0 && (
+                            <Badge tone="warning" wrap className="ml-3 mr-2 min-w-0">
+                              {warnings.length} health{' '}
+                              {warnings.length === 1 ? 'warning' : 'warnings'}
+                            </Badge>
+                          )}
                           <div className="basis-full px-3 pb-2 text-xs text-muted">
                             {neverUsed ? (
                               <span>Never used</span>
@@ -1254,6 +1276,21 @@ export default function OraclePage() {
                                 )}
                               </dd>
                             </dl>
+                          )}
+                          {warnings.length > 0 && (
+                            <ul
+                              aria-label={`Health warnings for ${profile.label || profile.name}`}
+                              className="min-w-0 basis-full list-disc py-2 pl-7 pr-3 text-sm"
+                            >
+                              {warnings.map(({ kind, reference, field, message }, index) => (
+                                <li
+                                  key={`${kind}:${reference}:${field}:${index}`}
+                                  className="break-words wrap-anywhere"
+                                >
+                                  {message}
+                                </li>
+                              ))}
+                            </ul>
                           )}
                         </div>
                       );
