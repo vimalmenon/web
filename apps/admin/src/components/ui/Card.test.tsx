@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { Card as StubCard } from './Card';
 import { Card } from './index';
 import { Card as uiCard } from './index';
 
@@ -8,6 +9,10 @@ afterEach(cleanup);
 const cardClasses = ['rounded-card', 'border', 'border-border', 'bg-surface', 'p-4'];
 
 describe('Card semantic container and barrel export', () => {
+  it('re-exports the shared Card from the stub module', () => {
+    expect(StubCard).toBe(Card);
+  });
+
   it('forwards children inside a section container and is exported from the ui barrel', () => {
     render(
       <Card>
