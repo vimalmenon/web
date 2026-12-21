@@ -321,7 +321,7 @@
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["helios.transitionStory"],
+      "sharedDataSources": ["helios.getBurndown", "helios.getReadiness", "helios.transitionStory"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
