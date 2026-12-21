@@ -1979,6 +1979,7 @@ describe('BacklogPage grooming gaps', () => {
         },
         {
           ...story('COM-CLEAN', 'Todo', 'Story without gaps'),
+          parent: 'COM-GAP',
           priority: 2,
           description: '## 2. Acceptance Criteria: yes',
         },
@@ -1992,6 +1993,20 @@ describe('BacklogPage grooming gaps', () => {
     expect(screen.getByText(/1 of 2/)).toBeTruthy();
   });
 
+  it('counts a missing epic alone in the grouped attention summary', () => {
+    ctx.current = makeCtx({
+      view: 'grouped',
+      backlog: [{ ...todoStory('COM-1'), description: 'Acceptance Criteria' }],
+    });
+    renderPage();
+
+    expect(
+      screen.getByText(
+        '1 of 1 active stories need attention (missing epic, priority or acceptance criteria)'
+      )
+    ).toBeTruthy();
+  });
+
   it('flags gaps in list view', () => {
     ctx.current = makeCtx({
       view: 'list',
@@ -2001,8 +2016,91 @@ describe('BacklogPage grooming gaps', () => {
 
     renderPage();
 
+    expect(screen.getByText('No epic')).toBeTruthy();
     expect(screen.getByText('Missing priority')).toBeTruthy();
     expect(screen.getByText('Missing acceptance criteria')).toBeTruthy();
+  });
+
+  it('shows No epic badge for a parent-less row but not for a parented row', () => {
+    ctx.current = makeCtx({
+      view: 'list',
+      backlogFilter: 'all',
+      backlog: [
+        {
+          ...todoStory('COM-NO-EPIC'),
+          title: 'Parentless story',
+          parent: null,
+          priority: 2,
+          description: '## Acceptance Criteria',
+        },
+        {
+          ...todoStory('COM-HAS-EPIC'),
+          title: 'Parented story',
+          parent: 'COM-1',
+          priority: 2,
+          description: '## Acceptance Criteria',
+        },
+      ],
+    });
+    renderPage();
+
+    expect(screen.getByText('No epic')).toBeTruthy();
+    const noEpicRow = screen.getByText('Parentless story').closest('li');
+    const parentedRow = screen.getByText('Parented story').closest('li');
+    assert(noEpicRow);
+    assert(parentedRow);
+    expect(within(noEpicRow).getByText('No epic')).toBeTruthy();
+    expect(within(parentedRow).queryByText('No epic')).toBeNull();
+  });
+
+  it('shows only active stories missing an epic or priority when triage is selected', () => {
+    const complete = { parent: 'COM-1', description: 'Acceptance Criteria' };
+    const backlog = [
+      { ...story('COM-2', 'Todo', 'Missing epic only'), ...complete, parent: null },
+      { ...story('COM-3', 'Ready', 'Missing priority only'), ...complete, priority: null },
+      { ...story('COM-4', 'Done', 'Done without an epic'), ...complete, parent: null },
+      { ...story('COM-5', 'Todo', 'Complete metadata'), ...complete },
+      { ...story('COM-6', 'Todo', 'Missing criteria only'), ...complete, description: '' },
+    ];
+    ctx.current = makeCtx({ backlog, backlogFilter: 'all' });
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Needs triage' });
+    expect(select.className).toContain('min-h-11');
+    expect(select.disabled).toBe(false);
+    fireEvent.change(select, { target: { value: 'needs-triage' } });
+
+    expect(screen.getByText(/Needs triage: Needs triage/)).toBeTruthy();
+    for (const { title } of backlog.slice(0, 2)) expect(screen.getByText(title)).toBeTruthy();
+    for (const { title } of backlog.slice(2)) expect(screen.queryByText(title)).toBeNull();
+
+    fireEvent.change(select, { target: { value: 'all' } });
+    for (const { title } of backlog) expect(screen.getByText(title)).toBeTruthy();
+    expect(select.value).toBe('all');
+  });
+
+  it('shows the filtered empty state and restores the list with Clear filters', async () => {
+    ctx.current = makeCtx({
+      backlog: [
+        { ...todoStory('COM-2'), parent: 'COM-1', priority: 2, description: 'Acceptance Criteria' },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Needs triage' });
+    fireEvent.change(select, { target: { value: 'needs-triage' } });
+
+    const emptyMessage = 'No stories match the current filter.';
+    const note = (await screen.findByText(emptyMessage)).closest<HTMLElement>('[role="status"]');
+    assert(note);
+    expect(screen.getByText(/Active filters:/).textContent).toContain('Needs triage: On');
+    fireEvent.click(within(note).getByRole('button', { name: 'Clear filters' }));
+
+    expect(select.value).toBe('all');
+    expect(screen.queryByText(emptyMessage)).toBeNull();
+    expect(screen.getByText('A Todo story')).toBeTruthy();
   });
 });
 
