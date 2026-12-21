@@ -14,8 +14,13 @@ import {
   createStoryFromInput,
   decide,
   decideNextStory,
+  formatDate,
   getFocus,
   getPoDigest,
+  getStoryTemplateAnalytics,
+  getStoryTemplates,
+  getStoryTemplateVersions,
+  recordStoryTemplateEdits,
   setFocus,
   suggestFocus,
   suggestImprovements,
@@ -30,6 +35,9 @@ import type {
   NextSuggestion,
   PoDigest,
   StoryDraft,
+  StoryTemplate,
+  StoryTemplateAnalyticsResponse,
+  StoryTemplateVersionSnapshot,
 } from '../lib/helios';
 import {
   Badge,
@@ -96,10 +104,92 @@ export default function CreateStoryPage() {
   const [profile, setProfile] = useState(DEFAULT_STORY_PROFILE);
   const [draftDescription, setDraftDescription] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
+  const [templates, setTemplates] = useState<StoryTemplate[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState('default');
+  const [templateAnalytics, setTemplateAnalytics] = useState<StoryTemplateAnalyticsResponse | null>(
+    null
+  );
+  const [templateAnalyticsLoading, setTemplateAnalyticsLoading] = useState(false);
+  const [templateAnalyticsLoaded, setTemplateAnalyticsLoaded] = useState(false);
+  const analyticsRequest = useRef(0);
+  const [versionsByTemplate, setVersionsByTemplate] = useState<
+    Record<string, StoryTemplateVersionSnapshot[]>
+  >({});
+  const [expandedVersions, setExpandedVersions] = useState<string | null>(null);
+  const [versionsLoading, setVersionsLoading] = useState<string | null>(null);
+  const [versionsError, setVersionsError] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const { featureFor } = useStoryFeatures();
   const { backlog, loadingBacklog, error: backlogError, refreshBacklog } = useProductOwnerData();
   const { map: readinessMap } = usePrerequisiteReadiness();
+  const selectedTemplate = templates.find((template) => template.id === selectedTemplateId);
+  const templateOptions = templates.length
+    ? templates.map(({ id, name, version }) => ({ value: id, label: `${name} (v${version})` }))
+    : [{ value: 'default', label: 'Default template' }];
+
+  const refreshTemplateAnalytics = useCallback(async () => {
+    const request = ++analyticsRequest.current;
+    setTemplateAnalyticsLoading(true);
+    try {
+      const result = await getStoryTemplateAnalytics();
+      if (
+        request === analyticsRequest.current &&
+        result &&
+        'items' in result &&
+        Array.isArray(result.items) &&
+        result.totals
+      ) {
+        setTemplateAnalytics(result);
+      }
+    } catch {
+      // Analytics is non-critical; keep the last result if refresh fails.
+    } finally {
+      if (request === analyticsRequest.current) {
+        setTemplateAnalyticsLoaded(true);
+        setTemplateAnalyticsLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+    void getStoryTemplates()
+      .then(({ items }) => {
+        if (ignore || !Array.isArray(items)) return;
+        setTemplates(items);
+        setSelectedTemplateId((id) =>
+          items.some((template) => template.id === id) ? id : (items[0]?.id ?? 'default')
+        );
+      })
+      .catch(() => {
+        // Keep the default template when the list is unavailable.
+      });
+    void refreshTemplateAnalytics();
+    return () => {
+      ignore = true;
+      analyticsRequest.current += 1;
+    };
+  }, [refreshTemplateAnalytics]);
+
+  const toggleTemplateVersions = async (templateId: string) => {
+    const cached = Array.isArray(versionsByTemplate[templateId]);
+    if (expandedVersions === templateId && cached) {
+      setExpandedVersions(null);
+      return;
+    }
+    setExpandedVersions(templateId);
+    setVersionsError(null);
+    if (cached) return;
+    setVersionsLoading(templateId);
+    try {
+      const { items } = await getStoryTemplateVersions(templateId);
+      setVersionsByTemplate((previous) => ({ ...previous, [templateId]: items }));
+    } catch {
+      setVersionsError('Could not load template versions. Try again.');
+    } finally {
+      setVersionsLoading(null);
+    }
+  };
 
   const refreshFocus = useCallback(async () => {
     try {
@@ -197,15 +287,23 @@ export default function CreateStoryPage() {
     }
   };
 
+  const resetStoryDraft = () => {
+    setSuggestedStory(null);
+    setDraftDescription('');
+    setAcceptanceCriteria('');
+    setProfile(DEFAULT_STORY_PROFILE);
+  };
+
   const onSuggestStory = async () => {
     setLoadingStory(true);
     setError(false);
-    setSuggestedStory(null);
+    resetStoryDraft();
     setAddedStory(null);
     try {
-      const result = await suggestStory();
-      setSuggestedStory(result);
+      const result = await suggestStory(selectedTemplateId);
+      setSuggestedStory({ ...result, template_id: result.template_id ?? selectedTemplateId });
       setDraftDescription(result.description ?? '');
+      void refreshTemplateAnalytics();
     } catch {
       setError(true);
     } finally {
@@ -230,6 +328,11 @@ export default function CreateStoryPage() {
 
   const onAddStory = async () => {
     if (!suggestedStory || !suggestedStory.title) return;
+    const criteria = acceptanceCriteria.trim();
+    const editedFields = [];
+    if (draftDescription !== (suggestedStory.description ?? '')) editedFields.push('description');
+    if (criteria) editedFields.push('acceptance_criteria');
+    if (profile !== DEFAULT_STORY_PROFILE) editedFields.push('profile');
     setAddingStory(true);
     setError(false);
     try {
@@ -237,14 +340,22 @@ export default function CreateStoryPage() {
         suggestedStory.title,
         draftDescription,
         suggestedStory.priority ?? undefined,
-        acceptanceCriteria.trim(),
+        criteria,
         profile
       );
+      if (editedFields.length) {
+        try {
+          await recordStoryTemplateEdits(
+            suggestedStory.template_id ?? selectedTemplateId,
+            editedFields
+          );
+        } catch (error) {
+          console.warn('Could not record story template edits', error);
+        }
+        void refreshTemplateAnalytics();
+      }
       setAddedStory({ identifier: created.identifier, title: suggestedStory.title });
-      setSuggestedStory(null);
-      setDraftDescription('');
-      setAcceptanceCriteria('');
-      setProfile(DEFAULT_STORY_PROFILE);
+      resetStoryDraft();
     } catch {
       setError(true);
     } finally {
@@ -289,9 +400,10 @@ export default function CreateStoryPage() {
     setCreating(true);
     setError(false);
     try {
-      const story = await createStoryFromInput(text);
+      const story = await createStoryFromInput(text, DEFAULT_STORY_PROFILE, selectedTemplateId);
       setCreatedStory(story);
       setIdeaInput('');
+      void refreshTemplateAnalytics();
     } catch {
       setError(true);
     } finally {
@@ -398,6 +510,27 @@ export default function CreateStoryPage() {
         </Card>
         <FocusManagement />
       </section>
+
+      <Card className="mt-6">
+        <h3 className="text-sm font-semibold">Story template</h3>
+        <label htmlFor="story-template" className="mt-2 block text-xs font-medium text-muted">
+          Template for generated stories
+        </label>
+        <Select
+          id="story-template"
+          aria-label="Story template"
+          value={selectedTemplateId}
+          onChange={setSelectedTemplateId}
+          options={templateOptions}
+          className="mt-1 w-full sm:w-auto"
+        />
+        {selectedTemplate && (
+          <p className="mt-2 break-words text-xs text-muted">
+            Version {selectedTemplate.version_id} · {selectedTemplate.history?.length ?? 0} prior
+            version(s)
+          </p>
+        )}
+      </Card>
 
       <Card className="mt-6">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -752,7 +885,7 @@ export default function CreateStoryPage() {
               variant="outline"
               size="sm"
               onClick={() => void onSuggestStory()}
-              disabled={loadingStory}
+              disabled={loadingStory || addingStory}
             >
               {loadingStory ? 'Thinking…' : 'Regenerate'}
             </Button>
@@ -834,7 +967,7 @@ export default function CreateStoryPage() {
                   variant="ghost"
                   size="sm"
                   className="w-full sm:w-auto"
-                  onClick={() => setSuggestedStory(null)}
+                  onClick={resetStoryDraft}
                   disabled={addingStory}
                 >
                   Discard
@@ -846,6 +979,101 @@ export default function CreateStoryPage() {
           )}
         </Card>
       )}
+
+      <Card className="mt-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="text-sm font-semibold">Story template analytics</h3>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+            onClick={() => void refreshTemplateAnalytics()}
+            disabled={templateAnalyticsLoading}
+          >
+            {templateAnalyticsLoading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        </div>
+        {!templateAnalyticsLoaded || (templateAnalyticsLoading && !templateAnalytics) ? (
+          <Skeleton rows={2} />
+        ) : templateAnalytics?.items.length ? (
+          <>
+            <p className="mt-2 text-sm text-muted">
+              {templateAnalytics.totals.uses} total use(s) ·{' '}
+              {templateAnalytics.totals.total_field_edits} field edit(s)
+            </p>
+            <ul className="mt-3 space-y-2">
+              {templateAnalytics.items.map((entry) => {
+                const expanded = expandedVersions === entry.id;
+                const cachedVersions = versionsByTemplate[entry.id];
+                const versions = Array.isArray(cachedVersions) ? cachedVersions : undefined;
+                const hideVersions = expanded && !!versions;
+                return (
+                  <li
+                    key={entry.id}
+                    className="min-w-0 rounded border border-border bg-surface-muted p-3"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="min-w-0 break-words text-sm font-medium">{entry.name}</span>
+                      <Badge tone="neutral">v{entry.version}</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-muted">
+                      {entry.uses} use(s) · {entry.total_field_edits} field edit(s)
+                    </p>
+                    {entry.most_edited_fields.length > 0 && (
+                      <p className="mt-1 break-words text-xs text-muted">
+                        Top edited fields:{' '}
+                        {entry.most_edited_fields
+                          .map(({ field, count }) => `${field} (${count})`)
+                          .join(', ')}
+                      </p>
+                    )}
+                    {entry.last_used_at && (
+                      <p className="mt-1 text-xs text-muted">
+                        Last used: {formatDate(entry.last_used_at)}
+                      </p>
+                    )}
+                    <Button
+                      aria-label={`${hideVersions ? 'Hide' : 'View'} versions for ${entry.name}`}
+                      aria-expanded={expanded}
+                      variant="outline"
+                      size="sm"
+                      className="mt-2 min-h-11 w-full sm:w-auto"
+                      onClick={() => void toggleTemplateVersions(entry.id)}
+                      disabled={versionsLoading !== null}
+                    >
+                      {hideVersions ? 'Hide versions' : 'Versions'}
+                    </Button>
+                    {expanded && (
+                      <>
+                        {versionsLoading === entry.id && <p role="status">Loading versions…</p>}
+                        {versionsError && <p role="alert">{versionsError}</p>}
+                        {versions &&
+                          (versions.length ? (
+                            <ul className="mt-2 space-y-1">
+                              {versions.map((version) => (
+                                <li
+                                  key={version.version_id}
+                                  className="flex flex-wrap items-center gap-2 text-xs"
+                                >
+                                  <span className="min-w-0 break-words">{version.version_id}</span>
+                                  {version.is_current && <Badge tone="neutral">Current</Badge>}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <EmptyNote>No versions available.</EmptyNote>
+                          ))}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : (
+          <EmptyNote>No template analytics yet.</EmptyNote>
+        )}
+      </Card>
     </div>
   );
 }

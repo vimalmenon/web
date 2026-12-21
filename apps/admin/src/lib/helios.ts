@@ -844,15 +844,124 @@ export async function getPoDigest(): Promise<PoDigest> {
   return (await resp.json()) as PoDigest;
 }
 
+export interface StoryTemplateHistoryEntry {
+  version: number;
+  version_id: string;
+  name: string;
+  description: string;
+  content: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface StoryTemplate extends StoryTemplateHistoryEntry {
+  id: string;
+  history?: StoryTemplateHistoryEntry[];
+  created_by?: string | null;
+}
+
+export interface StoryTemplateListResponse {
+  items: StoryTemplate[];
+  total: number;
+}
+
+export interface StoryTemplateVersionSnapshot extends StoryTemplateHistoryEntry {
+  is_current: boolean;
+}
+
+export interface StoryTemplateVersionsResponse {
+  template_id: string;
+  current_version: number;
+  current_version_id: string;
+  items: StoryTemplateVersionSnapshot[];
+}
+
+export interface StoryTemplateUsage {
+  id: string;
+  uses: number;
+  field_edit_counts: Record<string, number>;
+  total_field_edits: number;
+  last_used_at?: string | null;
+  last_edited_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface StoryTemplateAnalyticsEntry extends Omit<StoryTemplateUsage, 'updated_at'> {
+  name: string;
+  description: string;
+  version: number;
+  version_id: string;
+  most_edited_fields: { field: string; count: number }[];
+}
+
+export interface StoryTemplateAnalyticsResponse {
+  items: StoryTemplateAnalyticsEntry[];
+  total: number;
+  totals: { templates: number; uses: number; total_field_edits: number };
+  generated_at?: string | null;
+}
+
+async function storyTemplateRequest<T>(path: string, body?: object): Promise<T> {
+  const method = body ? 'POST' : 'GET';
+  const resp = await fetch(`${API_BASE}/api/v1/story-templates${path}`, {
+    method,
+    headers: await apiHeaders(),
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!resp.ok) throw new Error(`Story templates ${method} ${path || '/'} failed: ${resp.status}`);
+  return (await resp.json()) as T;
+}
+
+export function getStoryTemplates(): Promise<StoryTemplateListResponse> {
+  return storyTemplateRequest('');
+}
+
+export function getStoryTemplateAnalytics(
+  templateId?: string
+): Promise<StoryTemplateAnalyticsResponse | StoryTemplateAnalyticsEntry> {
+  return storyTemplateRequest(
+    templateId ? `/${encodeURIComponent(templateId)}/analytics` : '/analytics'
+  );
+}
+
+export function getStoryTemplateVersions(
+  templateId: string
+): Promise<StoryTemplateVersionsResponse> {
+  return storyTemplateRequest(`/${encodeURIComponent(templateId)}/versions`);
+}
+
+export function recordStoryTemplateUse(
+  templateId: string,
+  source = 'suggested_story',
+  count = 1
+): Promise<StoryTemplateUsage> {
+  return storyTemplateRequest(`/${encodeURIComponent(templateId)}/usage`, { source, count });
+}
+
+export function recordStoryTemplateEdits(
+  templateId: string,
+  fields: string[],
+  source = 'draft_edit'
+): Promise<StoryTemplateUsage> {
+  return storyTemplateRequest(`/${encodeURIComponent(templateId)}/edits`, { fields, source });
+}
+
+interface StoryTemplateMetadata {
+  template_id?: string | null;
+  template_version?: number | null;
+  template_version_id?: string | null;
+}
+
 /** Ask the AI product owner to propose a single new roadmap story. */
-export interface StoryDraft {
+export interface StoryDraft extends StoryTemplateMetadata {
   title: string;
   description: string;
   priority: number | null;
 }
 
-export async function suggestStory(): Promise<StoryDraft> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/suggest-story`, {
+export async function suggestStory(templateId?: string): Promise<StoryDraft> {
+  const query = templateId ? `?template_id=${encodeURIComponent(templateId)}` : '';
+  const resp = await fetch(`${SOPHIA_BASE}/po/suggest-story${query}`, {
     method: 'POST',
     headers: await apiHeaders(),
   });
@@ -935,7 +1044,7 @@ export async function checkDuplicateStories(
 }
 
 /** A story the AI product owner generated from free-form input. */
-export interface CreatedStory {
+export interface CreatedStory extends StoryTemplateMetadata {
   identifier: string;
   url: string | null;
   title: string;
@@ -946,12 +1055,13 @@ export interface CreatedStory {
 /** Give free-form input to the AI product owner; it drafts + creates a new story. */
 export async function createStoryFromInput(
   input: string,
-  profile = DEFAULT_STORY_PROFILE
+  profile = DEFAULT_STORY_PROFILE,
+  templateId?: string
 ): Promise<CreatedStory> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-from-input`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ input, profile }),
+    body: JSON.stringify({ input, profile, template_id: templateId ?? null }),
   });
   if (!resp.ok) throw new Error(`Create-from-input failed: ${resp.status}`);
   return (await resp.json()) as CreatedStory;
