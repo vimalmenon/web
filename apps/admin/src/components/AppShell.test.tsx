@@ -62,6 +62,17 @@ describe('AppShell', () => {
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   });
 
+  it('lets the Knowledge Hub own the main landmark', () => {
+    const navigation = renderShell('/knowledge-hub', <main aria-label="Knowledge Hub" />);
+
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('main', { name: 'Knowledge Hub' })).toBeTruthy();
+    expect(navigation.getByRole('link', { name: 'Knowledge Hub' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  });
+
   it('renders no div elements with click handlers as interactive controls', () => {
     const { container } = render(
       <MemoryRouter>

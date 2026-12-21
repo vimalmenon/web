@@ -46,6 +46,7 @@ import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import CodeAnalystPage from './pages/CodeAnalystPage';
 import WikiPage from './pages/WikiPage';
+import KnowledgeHubPage from './pages/KnowledgeHubPage';
 
 import AppShell from './components/AppShell';
 
@@ -118,6 +119,7 @@ function AuthenticatedApp() {
         <Route path="/oracle" element={<OraclePage />} />
         <Route path="/code-analyst" element={<CodeAnalystPage />} />
         <Route path="/wiki" element={<WikiPage />} />
+        <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

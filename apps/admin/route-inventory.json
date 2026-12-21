@@ -30,6 +30,7 @@
     },
     { "path": "/code-analyst", "navGroup": "AI Team", "classification": "keep" },
     { "path": "/features", "navGroup": "Overview", "classification": "keep" },
+    { "path": "/knowledge-hub", "navGroup": "Overview", "classification": "keep" },
     { "path": "/leads", "navGroup": "Workspace", "classification": "keep" },
     { "path": "/leads/:leadId", "navGroup": "Workspace", "classification": "keep" },
     { "path": "/logs", "navGroup": "Observability", "classification": "keep" },

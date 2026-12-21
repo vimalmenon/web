@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routesAnalyzed": 37,
+  "routesAnalyzed": 38,
   "overlapCandidates": [
     {
       "routes": ["/alerts", "/observability"],

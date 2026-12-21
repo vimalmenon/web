@@ -5,6 +5,7 @@ import {
   Home,
   Info,
   LayoutGrid,
+  Library,
   MessageCircle,
   Users,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'Stories', to: '/stories/backlog', icon: ClipboardList },
     { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Wiki', to: '/wiki', icon: BookOpen },
+    { text: 'Knowledge Hub', to: '/knowledge-hub', icon: Library },
     { text: 'About', to: '/about', icon: Info },
     { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },
