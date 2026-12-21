@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { type RelatedLink, RelatedLinks } from './RelatedLinks';
 
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
@@ -201,6 +202,43 @@ export function PageHeader({
     </header>
   );
 }
+
+export type AdminPageShellProps = {
+  title: string;
+  description?: string;
+  avatar?: ReactNode;
+  actions?: ReactNode;
+  /** Optional breadcrumb slot; AppShell already renders the global Breadcrumb for admin routes. */
+  breadcrumb?: ReactNode;
+  relatedLinks: RelatedLink[];
+  relatedLabel?: string;
+  children: ReactNode;
+  className?: string;
+};
+
+export function AdminPageShell({
+  actions,
+  avatar,
+  breadcrumb,
+  children,
+  className,
+  description,
+  relatedLabel,
+  relatedLinks,
+  title,
+}: AdminPageShellProps) {
+  return (
+    <div className={`min-w-0 w-full max-w-full ${className ?? ''}`.trim()}>
+      {breadcrumb}
+      <PageHeader title={title} description={description} avatar={avatar} actions={actions} />
+      <RelatedLinks links={relatedLinks} aria-label={relatedLabel} />
+      {children}
+    </div>
+  );
+}
+
+export const PageShell = AdminPageShell;
+export type PageShellProps = AdminPageShellProps;
 
 export function EmptyNote({
   children,

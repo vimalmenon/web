@@ -3,7 +3,7 @@ import type { PortfolioHolding } from '../hooks/usePortfolio';
 import { Network, RefreshCw } from 'lucide-react';
 import DataTable from '../components/ui/DataTable';
 import type { Column } from '../components/ui/DataTable';
-import { Button, Card, ErrorNote, PageHeader, RelatedLinks } from '../components/ui';
+import { AdminPageShell, Button, Card, ErrorNote } from '../components/ui';
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -130,10 +130,10 @@ export function PortfolioPage() {
   const holdings = data?.holdings ?? [];
 
   return (
-    <div>
-      <PageHeader title="Portfolio" />
-      <RelatedLinks links={[{ to: '/architecture', label: 'Architecture', icon: Network }]} />
-
+    <AdminPageShell
+      title="Portfolio"
+      relatedLinks={[{ to: '/architecture', label: 'Architecture', icon: Network }]}
+    >
       {error && (
         <div className="mb-4">
           <ErrorNote>{error}</ErrorNote>
@@ -184,6 +184,6 @@ export function PortfolioPage() {
         loading={loading}
         emptyLabel="No holdings in the portfolio yet."
       />
-    </div>
+    </AdminPageShell>
   );
 }

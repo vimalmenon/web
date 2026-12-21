@@ -30,6 +30,7 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.15",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-sort": "^4.0.0"
