@@ -7,11 +7,12 @@ import {
   Sparkles,
   Wand2,
 } from 'lucide-react';
+import { STORY_STATE } from '../../lib/po';
 import { TabLinks } from './index';
 
 const tabs = [
-  { label: 'Backlog', to: '/stories/backlog', icon: ClipboardList },
-  { label: 'Grooming', to: '/stories/grooming', icon: Sparkles },
+  { label: STORY_STATE.BACKLOG, to: '/stories/backlog', icon: ClipboardList },
+  { label: STORY_STATE.GROOMING, to: '/stories/grooming', icon: Sparkles },
   { label: 'Create Story', to: '/stories/create', icon: Wand2 },
   { label: 'QA Review', to: '/stories/qa-review', icon: ShieldCheck },
   { label: 'Epics', to: '/stories/epics', icon: Layers3 },

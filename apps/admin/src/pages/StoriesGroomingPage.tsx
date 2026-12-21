@@ -14,7 +14,7 @@ import {
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { applySplitItems, fetchSplitPreview, type ProposedSplitItem } from '../lib/api';
 import { getGroomingStatus, type GroomingStatusSummary } from '../lib/helios';
-import { STATE_TONE } from '../lib/po';
+import { STATE_TONE, STORY_STATE } from '../lib/po';
 
 export const SMALL_SCOPE_THRESHOLD = 5;
 export const SPLIT_PREVIEW_WARNING_THRESHOLD = SMALL_SCOPE_THRESHOLD;
@@ -37,8 +37,8 @@ function hasValidGroomingStatus(
 
 export function StoriesGroomingPage() {
   const { backlog, loadingBacklog, backlogLoadError, refreshBacklog } = useProductOwnerData();
-  const groomingStories = backlog.filter((story) => story.state === 'Grooming');
-  const countLabel = `${groomingStories.length} ${groomingStories.length === 1 ? 'story' : 'stories'} in Grooming`;
+  const groomingStories = backlog.filter((story) => story.state === STORY_STATE.GROOMING);
+  const countLabel = `${groomingStories.length} ${groomingStories.length === 1 ? 'story' : 'stories'} in ${STORY_STATE.GROOMING}`;
   const [status, setStatus] = useState<GroomingStatusSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -130,7 +130,7 @@ export function StoriesGroomingPage() {
     <div className="mx-auto min-w-0 w-full max-w-full">
       <StoriesNav />
       <PageHeader
-        title="Grooming"
+        title={STORY_STATE.GROOMING}
         description="Stories awaiting grooming before they are ready for planning."
       />
       {loading ? (
@@ -207,8 +207,8 @@ export function StoriesGroomingPage() {
                   groomingCompletedAt={story.grooming_completed_at}
                   agent={story.finished_by_agent ?? story.picked_by_agent}
                   left={
-                    <Badge tone={STATE_TONE['Grooming']} className="shrink-0">
-                      Grooming
+                    <Badge tone={STATE_TONE[STORY_STATE.GROOMING]} className="shrink-0">
+                      {STORY_STATE.GROOMING}
                     </Badge>
                   }
                 />

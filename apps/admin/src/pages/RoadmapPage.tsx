@@ -26,7 +26,7 @@ import {
   Skeleton,
   Tabs,
 } from '../components/ui';
-import { DONE_STATES, PRIORITY_TONE, priorityLabel } from '../lib/po';
+import { DONE_STATES, PRIORITY_TONE, STORY_STATE, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
 
 type RoadmapView = 'overview' | 'board' | 'list';
@@ -42,17 +42,18 @@ const VIEW_OPTIONS = [
 const BOARD_COLUMNS = [
   {
     key: 'todo',
-    title: 'Todo',
-    matches: (story: RoadmapStory) => !isDone(story.state) && story.state !== 'In Progress',
+    title: STORY_STATE.TODO,
+    matches: (story: RoadmapStory) =>
+      !isDone(story.state) && story.state !== STORY_STATE.IN_PROGRESS,
   },
   {
     key: 'in-progress',
-    title: 'In Progress',
-    matches: (story: RoadmapStory) => story.state === 'In Progress',
+    title: STORY_STATE.IN_PROGRESS,
+    matches: (story: RoadmapStory) => story.state === STORY_STATE.IN_PROGRESS,
   },
   {
     key: 'done',
-    title: 'Done',
+    title: STORY_STATE.DONE,
     matches: (story: RoadmapStory) => isDone(story.state),
   },
 ] as const;
@@ -147,7 +148,7 @@ export default function RoadmapPage({ embedded = false }: { embedded?: boolean }
   const summary = {
     epics: roadmap?.epics.length ?? 0,
     stories: allStories.length,
-    active: allStories.filter((story) => story.state === 'In Progress').length,
+    active: allStories.filter((story) => story.state === STORY_STATE.IN_PROGRESS).length,
     done: allStories.filter((story) => isDone(story.state)).length,
     urgent: allStories.filter((story) => story.priority === 1 || story.priority === 2).length,
   };
@@ -374,7 +375,7 @@ function EpicCard({
   onToggle: () => void;
 }) {
   const done = epic.stories.filter((story) => isDone(story.state)).length;
-  const active = epic.stories.filter((story) => story.state === 'In Progress').length;
+  const active = epic.stories.filter((story) => story.state === STORY_STATE.IN_PROGRESS).length;
   const progress = epic.stories.length === 0 ? 0 : Math.round((done / epic.stories.length) * 100);
   const highestPriority = Math.min(
     ...epic.stories
@@ -591,7 +592,7 @@ function matchesFilters(
     )}`.toLowerCase();
   if (query.trim() && !searchText.includes(query.trim().toLowerCase())) return false;
   if (state === 'active' && isDone(story.state)) return false;
-  if (state === 'in-progress' && story.state !== 'In Progress') return false;
+  if (state === 'in-progress' && story.state !== STORY_STATE.IN_PROGRESS) return false;
   if (state === 'done' && !isDone(story.state)) return false;
   if (priority === 'urgent' && story.priority !== 1) return false;
   if (priority === 'high' && story.priority !== 1 && story.priority !== 2) return false;
@@ -604,7 +605,7 @@ function isDone(state: string | null) {
 
 function stateTone(state: string): 'success' | 'info' | 'warning' | 'neutral' {
   if (DONE_STATES.has(state)) return 'success';
-  if (state === 'In Progress') return 'info';
-  if (state === 'Blocked') return 'warning';
+  if (state === STORY_STATE.IN_PROGRESS) return 'info';
+  if (state === STORY_STATE.BLOCKED) return 'warning';
   return 'neutral';
 }

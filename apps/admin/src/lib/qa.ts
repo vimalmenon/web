@@ -1,4 +1,5 @@
 import type { BacklogItem, StorySpecs } from './helios';
+import { STORY_STATE } from './po';
 
 export interface QaInboxItem {
   identifier: string;
@@ -78,7 +79,7 @@ function timestamp(value: string | null | undefined): number | null {
 export function deriveQa(backlog: BacklogItem[], specs: StorySpecs[]): QaDerived {
   const specsById = new Map(specs.map((spec) => [spec.identifier, spec]));
   const inbox = backlog
-    .filter((item) => item.state === 'In Review')
+    .filter((item) => item.state === STORY_STATE.IN_REVIEW)
     .map((item) => {
       const spec = specsById.get(item.identifier);
       return {

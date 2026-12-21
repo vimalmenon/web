@@ -1,4 +1,5 @@
 import type { BacklogItem } from './helios';
+import { STORY_STATE } from './po';
 
 export const DEFAULT_AGING_THRESHOLD_DAYS = 14;
 const MS_PER_DAY = 86_400_000;
@@ -7,11 +8,11 @@ type AgeTimestampField =
 type AgeItem = Partial<Pick<BacklogItem, 'state' | AgeTimestampField>>;
 
 const STATE_TIMESTAMP_FIELDS: Record<string, readonly AgeTimestampField[]> = {
-  Backlog: ['created_at'],
-  Grooming: ['grooming_started_at', 'created_at'],
-  'In Progress': ['started_at', 'picked_at'],
-  'In Review': ['started_at'],
-  Done: ['completed_at'],
+  [STORY_STATE.BACKLOG]: ['created_at'],
+  [STORY_STATE.GROOMING]: ['grooming_started_at', 'created_at'],
+  [STORY_STATE.IN_PROGRESS]: ['started_at', 'picked_at'],
+  [STORY_STATE.IN_REVIEW]: ['started_at'],
+  [STORY_STATE.DONE]: ['completed_at'],
 };
 
 function parseTimestamp(value: string | null | undefined): number | null {

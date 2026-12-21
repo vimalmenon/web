@@ -25,7 +25,7 @@ import type {
   WikiArticle,
 } from '../lib/helios';
 import { addIsoDays } from '../lib/burndownWindow';
-import { DONE_STATES } from '../lib/po';
+import { DONE_STATES, STORY_STATE } from '../lib/po';
 import type {
   Guideline,
   OracleDecision,
@@ -42,7 +42,7 @@ export const recentActivity: RecentActivityItem[] = [
   {
     identifier: 'COM-978',
     title: 'Record pickup timestamps',
-    state: 'Done',
+    state: STORY_STATE.DONE,
     priority: 3,
     picked_at: '2026-12-16T11:40:00Z',
     finished_at: '2026-12-16T11:55:00Z',
@@ -54,7 +54,7 @@ export const recentActivity: RecentActivityItem[] = [
   {
     identifier: 'COM-979',
     title: 'Make it easier to review long Product Owner story titles on a narrow mobile screen',
-    state: 'In Progress',
+    state: STORY_STATE.IN_PROGRESS,
     picked_at: '2026-12-16T12:15:00Z',
     finished_at: null,
     picked_by_agent: 'homelab',
@@ -106,7 +106,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-101',
     title: 'Add mock API mode for admin demos',
-    state: 'In Progress',
+    state: STORY_STATE.IN_PROGRESS,
     priority: 1,
     assignee: 'Maya Chen',
     parent: 'COM-90',
@@ -120,7 +120,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-102',
     title: 'Add service health trend cards',
-    state: 'Todo',
+    state: STORY_STATE.TODO,
     priority: 2,
     assignee: 'Noah Patel',
     parent: 'COM-90',
@@ -134,7 +134,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-103',
     title: 'Document incident response ownership',
-    state: 'Backlog',
+    state: STORY_STATE.BACKLOG,
     priority: 3,
     assignee: null,
     parent: null,
@@ -148,7 +148,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-104',
     title: 'Rotate staging webhook credentials',
-    state: 'Blocked',
+    state: STORY_STATE.BLOCKED,
     priority: 1,
     assignee: 'Eli Brooks',
     parent: 'COM-91',
@@ -162,7 +162,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-105',
     title: 'Polish portfolio empty state',
-    state: 'Done',
+    state: STORY_STATE.DONE,
     priority: 4,
     assignee: 'Maya Chen',
     parent: null,
@@ -176,7 +176,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-106',
     title: 'Review dormant alert routes',
-    state: 'Todo',
+    state: STORY_STATE.TODO,
     priority: null,
     assignee: 'Priya Shah',
     parent: 'COM-92',
@@ -190,7 +190,7 @@ export const backlog: BacklogItem[] = [
   {
     identifier: 'COM-107',
     title: 'Consolidate release note sources',
-    state: 'Backlog',
+    state: STORY_STATE.BACKLOG,
     priority: 2,
     assignee: null,
     parent: 'COM-92',
@@ -226,7 +226,7 @@ export const roadmap: Roadmap = {
           identifier: 'COM-101',
           title: 'Add mock API mode for admin demos',
           priority: 1,
-          state: 'In Progress',
+          state: STORY_STATE.IN_PROGRESS,
           labels: ['admin', 'developer-experience'],
           description: 'Provide deterministic local data for stakeholder walkthroughs.',
         },
@@ -234,7 +234,7 @@ export const roadmap: Roadmap = {
           identifier: 'COM-102',
           title: 'Add service health trend cards',
           priority: 2,
-          state: 'Todo',
+          state: STORY_STATE.TODO,
           labels: ['observability'],
           description: 'Show recent uptime and restart history for each service.',
         },
@@ -248,7 +248,7 @@ export const roadmap: Roadmap = {
           identifier: 'COM-106',
           title: 'Review dormant alert routes',
           priority: null,
-          state: 'Todo',
+          state: STORY_STATE.TODO,
           labels: [],
           description: 'Confirm that low-priority notifications remain informational only.',
         },
@@ -260,7 +260,7 @@ export const roadmap: Roadmap = {
       identifier: 'COM-105',
       title: 'Polish portfolio empty state',
       priority: 4,
-      state: 'Done',
+      state: STORY_STATE.DONE,
       labels: ['frontend', 'portfolio'],
       description: 'Clarify the difference between unavailable market data and an empty account.',
     },
@@ -280,7 +280,9 @@ export const mainStories: MainStoryGroup[] = [
     children,
     started: children.some(
       ({ state }) =>
-        state === 'In Progress' || state === 'In Review' || DONE_STATES.has(state ?? '')
+        state === STORY_STATE.IN_PROGRESS ||
+        state === STORY_STATE.IN_REVIEW ||
+        DONE_STATES.has(state ?? '')
     ),
     total_children: children.length,
     done_children: children.filter(({ state }) => DONE_STATES.has(state ?? '')).length,
@@ -292,7 +294,7 @@ export const readiness: Readiness = {
     {
       identifier: 'COM-101',
       title: 'Add mock API mode for admin demos',
-      state: 'In Progress',
+      state: STORY_STATE.IN_PROGRESS,
       priority: 1,
       missing_sections: [],
       parent: 'COM-90',
@@ -303,7 +305,7 @@ export const readiness: Readiness = {
     {
       identifier: 'COM-104',
       title: 'Rotate staging webhook credentials',
-      state: 'Blocked',
+      state: STORY_STATE.BLOCKED,
       priority: 1,
       missing_sections: ['test notes', 'acceptance criteria'],
       parent: 'COM-91',
@@ -314,7 +316,7 @@ export const readiness: Readiness = {
     {
       identifier: 'COM-103',
       title: 'Document incident response ownership',
-      state: 'Backlog',
+      state: STORY_STATE.BACKLOG,
       priority: 3,
       missing_sections: ['parent epic', 'acceptance criteria'],
       parent: null,
@@ -355,7 +357,7 @@ export const traceability: Traceability = {
           identifier: 'COM-101',
           title: 'Add mock API mode for admin demos',
           priority: 1,
-          state: 'In Progress',
+          state: STORY_STATE.IN_PROGRESS,
           labels: ['admin'],
           dependencies: [
             {
@@ -369,7 +371,7 @@ export const traceability: Traceability = {
           identifier: 'COM-102',
           title: 'Add service health trend cards',
           priority: 2,
-          state: 'Todo',
+          state: STORY_STATE.TODO,
           labels: ['observability'],
           dependencies: [],
         },
@@ -381,7 +383,7 @@ export const traceability: Traceability = {
       identifier: 'COM-103',
       title: 'Document incident response ownership',
       priority: 3,
-      state: 'Backlog',
+      state: STORY_STATE.BACKLOG,
       labels: ['docs'],
       dependencies: [],
     },

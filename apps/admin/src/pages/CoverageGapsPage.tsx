@@ -12,7 +12,7 @@ import {
 } from '../components/ui';
 import { getCoverageGaps } from '../lib/helios';
 import type { CoverageGapItem, CoverageGaps } from '../lib/helios';
-import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { PRIORITY_TONE, getStoryStateTone, priorityLabel } from '../lib/po';
 
 export default function CoverageGapsPage() {
   const [coverageGaps, setCoverageGaps] = useState<CoverageGaps | null>(null);
@@ -189,7 +189,7 @@ function CoverageSection({
                   </Badge>
                 )}
                 {item.state && (
-                  <Badge tone={STATE_TONE[item.state] ?? 'neutral'}>{item.state}</Badge>
+                  <Badge tone={getStoryStateTone(item.state) ?? 'neutral'}>{item.state}</Badge>
                 )}
               </div>
               <p className="mt-2 break-words text-sm font-medium text-foreground">{item.title}</p>

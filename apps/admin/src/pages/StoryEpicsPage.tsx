@@ -12,7 +12,7 @@ import {
 } from '../components/ui';
 import { getMainStories } from '../lib/helios';
 import type { MainStoryGroup } from '../lib/helios';
-import { STATE_TONE } from '../lib/po';
+import { STORY_STATE, getStoryStateTone } from '../lib/po';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
 
@@ -26,7 +26,7 @@ function epicStatus(group: MainStoryGroup): {
   label: string;
 } {
   if (group.total_children > 0 && group.done_children === group.total_children) {
-    return { tone: 'success', label: 'Done' };
+    return { tone: 'success', label: STORY_STATE.DONE };
   }
   return group.started
     ? { tone: 'primary', label: 'Started' }
@@ -113,7 +113,7 @@ export default function StoryEpicsPage() {
                         {child.identifier}: {child.title}
                       </span>
                     </Link>
-                    <Badge tone={STATE_TONE[child.state ?? '']} size="md">
+                    <Badge tone={getStoryStateTone(child.state)} size="md">
                       {child.state ?? 'No state'}
                     </Badge>
                   </li>

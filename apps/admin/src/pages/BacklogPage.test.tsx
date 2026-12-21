@@ -111,8 +111,7 @@ vi.mock('../lib/helios', async (importOriginal) => {
 });
 
 vi.mock('../lib/po', async (importOriginal) => ({
-  storyProfile: (await importOriginal<typeof import('../lib/po')>()).storyProfile,
-  matchesProfileFilter: (await importOriginal<typeof import('../lib/po')>()).matchesProfileFilter,
+  ...(await importOriginal<typeof import('../lib/po')>()),
   DONE_STATES: new Set(['Done', 'Canceled']),
   INTAKE_STATES: [
     'Backlog',

@@ -1,5 +1,5 @@
 import type { BacklogItem, CoverageGapItem, CoverageGaps, CoverageGapsSummary } from './helios';
-import { DONE_STATES } from './po';
+import { DONE_STATES, STORY_STATE } from './po';
 
 export interface BacklogReadinessColumns {
   backlog: BacklogItem[];
@@ -30,11 +30,15 @@ export function deriveBacklogReadiness(items: readonly BacklogItem[]): BacklogRe
       a.identifier.localeCompare(b.identifier)
   );
   const columns: BacklogReadinessColumns = {
-    backlog: active.filter((item) => ['Backlog', 'Todo', 'Pending'].includes(item.state ?? '')),
-    ready: active.filter((item) => item.state === 'Ready'),
-    inProgress: active.filter((item) => item.state === 'In Progress'),
-    inReview: active.filter((item) => item.state === 'In Review'),
-    blocked: active.filter((item) => item.state === 'Blocked'),
+    backlog: active.filter((item) =>
+      [STORY_STATE.BACKLOG, STORY_STATE.TODO, STORY_STATE.PENDING].some(
+        (state) => state === item.state
+      )
+    ),
+    ready: active.filter((item) => item.state === STORY_STATE.READY),
+    inProgress: active.filter((item) => item.state === STORY_STATE.IN_PROGRESS),
+    inReview: active.filter((item) => item.state === STORY_STATE.IN_REVIEW),
+    blocked: active.filter((item) => item.state === STORY_STATE.BLOCKED),
   };
   return {
     summary: {

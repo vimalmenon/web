@@ -32,7 +32,7 @@ import {
   sevenDayWindow,
   validateBurndownStart,
 } from '../lib/burndownWindow';
-import { PRIORITY_TONE, priorityLabel } from '../lib/po';
+import { PRIORITY_TONE, STORY_STATE, priorityLabel } from '../lib/po';
 
 export type BurndownPreset = 'default' | '7d' | 'custom';
 
@@ -211,62 +211,64 @@ function ReadinessPage() {
             <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
               {[
                 {
-                  name: 'Backlog',
+                  name: STORY_STATE.BACKLOG,
                   matches: (story: ReadinessStory) =>
-                    ['Backlog', 'Todo', 'Pending'].includes(story.state ?? ''),
+                    [STORY_STATE.BACKLOG, STORY_STATE.TODO, STORY_STATE.PENDING].some(
+                      (state) => state === story.state
+                    ),
                   actions: (identifier: string): StoryAction[] => [
                     {
                       label: 'Mark ready',
                       icon: ArrowRight,
-                      onClick: () => void onMove(identifier, 'Ready'),
+                      onClick: () => void onMove(identifier, STORY_STATE.READY),
                     },
                   ],
                 },
                 {
-                  name: 'Ready',
-                  matches: (story: ReadinessStory) => story.state === 'Ready',
+                  name: STORY_STATE.READY,
+                  matches: (story: ReadinessStory) => story.state === STORY_STATE.READY,
                   actions: (identifier: string): StoryAction[] => [
                     {
                       label: 'Start working',
                       icon: Play,
-                      onClick: () => void onMove(identifier, 'In Progress'),
+                      onClick: () => void onMove(identifier, STORY_STATE.IN_PROGRESS),
                     },
                     {
                       label: 'Block',
                       icon: Ban,
-                      onClick: () => void onMove(identifier, 'Blocked'),
+                      onClick: () => void onMove(identifier, STORY_STATE.BLOCKED),
                     },
                   ],
                 },
                 {
-                  name: 'In Progress',
-                  matches: (story: ReadinessStory) => story.state === 'In Progress',
+                  name: STORY_STATE.IN_PROGRESS,
+                  matches: (story: ReadinessStory) => story.state === STORY_STATE.IN_PROGRESS,
                   actions: (identifier: string): StoryAction[] => [
                     {
                       label: 'Block',
                       icon: Ban,
-                      onClick: () => void onMove(identifier, 'Blocked'),
+                      onClick: () => void onMove(identifier, STORY_STATE.BLOCKED),
                     },
                     {
                       label: 'Submit for review',
                       icon: ArrowRight,
-                      onClick: () => void onMove(identifier, 'In Review'),
+                      onClick: () => void onMove(identifier, STORY_STATE.IN_REVIEW),
                     },
                   ],
                 },
                 {
-                  name: 'In Review',
-                  matches: (story: ReadinessStory) => story.state === 'In Review',
+                  name: STORY_STATE.IN_REVIEW,
+                  matches: (story: ReadinessStory) => story.state === STORY_STATE.IN_REVIEW,
                   actions: () => [],
                 },
                 {
-                  name: 'Blocked',
-                  matches: (story: ReadinessStory) => story.state === 'Blocked',
+                  name: STORY_STATE.BLOCKED,
+                  matches: (story: ReadinessStory) => story.state === STORY_STATE.BLOCKED,
                   actions: (identifier: string): StoryAction[] => [
                     {
                       label: 'Unblock',
                       icon: RotateCcw,
-                      onClick: () => void onMove(identifier, 'Ready'),
+                      onClick: () => void onMove(identifier, STORY_STATE.READY),
                     },
                   ],
                 },

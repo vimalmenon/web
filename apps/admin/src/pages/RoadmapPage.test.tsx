@@ -10,7 +10,8 @@ vi.mock('../lib/helios', () => ({
   syncRoadmap: vi.fn(),
 }));
 
-vi.mock('../lib/po', () => ({
+vi.mock('../lib/po', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/po')>()),
   storyProfile: () => null,
   DONE_STATES: new Set(['Done', 'Canceled']),
   STATE_TONE: {},

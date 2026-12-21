@@ -25,7 +25,7 @@ import {
 } from '../lib/epics';
 import { getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
-import { STATE_TONE } from '../lib/po';
+import { STORY_STATE, getStoryStateTone } from '../lib/po';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
 const DATE_PRESETS = [
@@ -151,8 +151,8 @@ export default function Epics() {
   const stateOptions = [
     ...new Set([
       'all',
-      'In Progress',
-      'Done',
+      STORY_STATE.IN_PROGRESS,
+      STORY_STATE.DONE,
       ...EPIC_STATES.filter((state) => presentStates.has(state.toLowerCase())),
       stateFilter,
     ]),
@@ -277,7 +277,7 @@ export default function Epics() {
                     {epic.identifier}: {epic.title}
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <Badge tone={STATE_TONE[epic.state ?? ''] ?? 'neutral'} size="md">
+                    <Badge tone={getStoryStateTone(epic.state) ?? 'neutral'} size="md">
                       {epic.state ?? 'No state'}
                     </Badge>
                     <ChevronRight

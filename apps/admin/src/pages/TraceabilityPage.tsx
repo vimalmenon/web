@@ -5,7 +5,7 @@ import type { Traceability, TraceabilityStory } from '../lib/helios';
 import { analyzeDependencyMap } from '../lib/traceabilityChains';
 import EpicInfrastructureMap from '../components/EpicInfrastructureMap';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
-import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { PRIORITY_TONE, getStoryStateTone, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
 
 export default function TraceabilityPage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -397,7 +397,9 @@ function StoryRow({
               {priorityLabel(story.priority)}
             </Badge>
           )}
-          {story.state && <Badge tone={STATE_TONE[story.state] ?? 'neutral'}>{story.state}</Badge>}
+          {story.state && (
+            <Badge tone={getStoryStateTone(story.state) ?? 'neutral'}>{story.state}</Badge>
+          )}
         </div>
       </div>
 

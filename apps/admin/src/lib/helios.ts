@@ -1,6 +1,6 @@
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { unwrapListResponse } from './api';
-import { DEFAULT_STORY_PROFILE } from './po';
+import { DEFAULT_STORY_PROFILE, STORY_STATE } from './po';
 import type { ViewState } from './types';
 
 /**
@@ -1053,7 +1053,7 @@ export async function qaReview(
   input: QAReviewInput
 ): Promise<{
   identifier: string;
-  state: 'Done' | 'In Progress';
+  state: typeof STORY_STATE.DONE | typeof STORY_STATE.IN_PROGRESS;
   verdict: QAReviewInput['verdict'];
   findings: string;
   evidence: string[];

@@ -13,7 +13,7 @@ import {
 
 import { getAllStorySpecs, getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
-import { DONE_STATES, type BacklogFilter } from '../lib/po';
+import { DONE_STATES, STORY_STATE, type BacklogFilter } from '../lib/po';
 
 export type { BacklogFilter };
 
@@ -23,12 +23,12 @@ export function matchesBacklogFilter(
 ): boolean {
   const done = DONE_STATES.has(item.state ?? '');
   if (filter === 'active') return !done;
-  if (filter === 'todo') return item.state === 'Todo';
-  if (filter === 'grooming') return item.state === 'Grooming';
-  if (filter === 'ready') return item.state === 'Ready';
-  if (filter === 'inprogress') return item.state === 'In Progress';
-  if (filter === 'inreview') return item.state === 'In Review';
-  if (filter === 'blocked') return item.state === 'Blocked';
+  if (filter === 'todo') return item.state === STORY_STATE.TODO;
+  if (filter === 'grooming') return item.state === STORY_STATE.GROOMING;
+  if (filter === 'ready') return item.state === STORY_STATE.READY;
+  if (filter === 'inprogress') return item.state === STORY_STATE.IN_PROGRESS;
+  if (filter === 'inreview') return item.state === STORY_STATE.IN_REVIEW;
+  if (filter === 'blocked') return item.state === STORY_STATE.BLOCKED;
   if (filter === 'done') return done;
   return true;
 }

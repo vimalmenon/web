@@ -18,7 +18,13 @@ import type { StorySpecValues } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { submitAnswer, type SubmitAnswerResult } from '../lib/api';
 import { getStorySpecs, setStorySpecs, type BlockedQuestion } from '../lib/helios';
-import { DONE_STATES, PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import {
+  DONE_STATES,
+  PRIORITY_TONE,
+  STORY_STATE,
+  getStoryStateTone,
+  priorityLabel,
+} from '../lib/po';
 
 export default function StoryDetailPage() {
   const { identifier } = useParams();
@@ -70,7 +76,7 @@ export default function StoryDetailPage() {
         <div className="space-y-4" data-lifecycle-target="story-details" tabIndex={-1}>
           <Card className="space-y-3 break-words">
             <div className="flex flex-wrap gap-2" data-lifecycle-target="state" tabIndex={-1}>
-              <Badge tone={STATE_TONE[story.state ?? '']} size="md">
+              <Badge tone={getStoryStateTone(story.state)} size="md">
                 {story.state ?? 'No state'}
               </Badge>
               <Badge tone={PRIORITY_TONE[story.priority ?? 0]} size="md">
@@ -119,7 +125,7 @@ export default function StoryDetailPage() {
             readOnly={
               checking ||
               backlogLoadError ||
-              story.state === 'In Review' ||
+              story.state === STORY_STATE.IN_REVIEW ||
               DONE_STATES.has(story.state ?? '')
             }
             loadDependencies={loadDependencies}
