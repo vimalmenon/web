@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Navigate, Route } from 'react-router-dom';
+import { Navigate, Route, useLocation } from 'react-router-dom';
 
 export type RouteRedirect = { from: string; to: string; description: string };
 
@@ -43,8 +43,28 @@ export const ROUTE_REDIRECTS: readonly RouteRedirect[] = [
   },
   {
     from: '/product-owner/readiness',
-    to: '/stories/readiness',
-    description: 'Readiness moved to Stories',
+    to: '/product-owner/backlog?view=readiness',
+    description: 'Readiness folded into the Backlog readiness view',
+  },
+  {
+    from: '/product-owner/roadmap',
+    to: '/product-owner/epics?tab=plan',
+    description: 'Roadmap merged into the Epics Plan tab',
+  },
+  {
+    from: '/product-owner/traceability',
+    to: '/product-owner/epics?tab=dependency',
+    description: 'Traceability merged into the Epics Dependency tab',
+  },
+  {
+    from: '/product-owner/coverage',
+    to: '/product-owner/backlog?view=readiness#coverage',
+    description: 'Coverage gaps folded into the Backlog readiness view',
+  },
+  {
+    from: '/product-owner/focus',
+    to: '/product-owner/create#focus',
+    description: 'Focus folded into the Create story focus panel',
   },
   { from: '/stories', to: '/stories/backlog', description: 'Stories opens on Backlog' },
   {
@@ -69,8 +89,23 @@ export function getRedirectTarget(pathname: string): string | null {
   return ROUTE_REDIRECT_TABLE[normalized] ?? null;
 }
 
+function PreserveLocationRedirect({ to }: { to: string }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search}${location.hash}`} replace />;
+}
+
 export function buildRedirectRoutes(): ReactElement[] {
   return ROUTE_REDIRECTS.map(({ from, to }) => (
-    <Route key={from} path={from} element={<Navigate to={to} replace />} />
+    <Route
+      key={from}
+      path={from}
+      element={
+        from === '/product-owner/backlog' || from === '/product-owner/create' ? (
+          <PreserveLocationRedirect to={to} />
+        ) : (
+          <Navigate to={to} replace />
+        )
+      }
+    />
   ));
 }

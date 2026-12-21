@@ -52,26 +52,43 @@
       "classification": "redirect",
       "target": "/stories/backlog"
     },
-    { "path": "/product-owner/coverage", "navGroup": "Product Owner", "classification": "keep" },
+    {
+      "path": "/product-owner/coverage",
+      "navGroup": "Product Owner",
+      "classification": "redirect",
+      "target": "/product-owner/backlog?view=readiness#coverage"
+    },
     {
       "path": "/product-owner/create",
       "navGroup": "Product Owner",
       "classification": "redirect",
       "target": "/stories/create"
     },
-    { "path": "/product-owner/focus", "navGroup": "Product Owner", "classification": "keep" },
+    { "path": "/product-owner/epics", "navGroup": "Product Owner", "classification": "keep" },
+    {
+      "path": "/product-owner/focus",
+      "navGroup": "Product Owner",
+      "classification": "redirect",
+      "target": "/product-owner/create#focus"
+    },
     { "path": "/product-owner/overview", "navGroup": "Product Owner", "classification": "keep" },
     {
       "path": "/product-owner/readiness",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/stories/readiness"
+      "target": "/product-owner/backlog?view=readiness"
     },
-    { "path": "/product-owner/roadmap", "navGroup": "Product Owner", "classification": "keep" },
+    {
+      "path": "/product-owner/roadmap",
+      "navGroup": "Product Owner",
+      "classification": "redirect",
+      "target": "/product-owner/epics?tab=plan"
+    },
     {
       "path": "/product-owner/traceability",
       "navGroup": "Product Owner",
-      "classification": "keep"
+      "classification": "redirect",
+      "target": "/product-owner/epics?tab=dependency"
     },
     {
       "path": "/qa",

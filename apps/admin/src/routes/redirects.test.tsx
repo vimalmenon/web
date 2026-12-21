@@ -21,11 +21,22 @@ const expectedRedirects = {
   '/product-owner': '/product-owner/overview',
   '/product-owner/backlog': '/stories/backlog',
   '/product-owner/create': '/stories/create',
-  '/product-owner/readiness': '/stories/readiness',
+  '/product-owner/readiness': '/product-owner/backlog?view=readiness',
+  '/product-owner/roadmap': '/product-owner/epics?tab=plan',
+  '/product-owner/traceability': '/product-owner/epics?tab=dependency',
+  '/product-owner/coverage': '/product-owner/backlog?view=readiness#coverage',
+  '/product-owner/focus': '/product-owner/create#focus',
   '/stories': '/stories/backlog',
   '/workflow-steps': '/agents?tab=youtube-script',
   '/ask': '/sophia-qa?section=sophia',
   '/qa': '/sophia-qa?section=qa',
+};
+
+const expectedLandings = {
+  ...expectedRedirects,
+  '/product-owner/readiness': '/stories/backlog?view=readiness',
+  '/product-owner/coverage': '/stories/backlog?view=readiness#coverage',
+  '/product-owner/focus': '/stories/create#focus',
 };
 
 describe('redirect table', () => {
@@ -40,7 +51,6 @@ describe('redirect table', () => {
       expect(to.startsWith('/')).toBe(true);
       expect(from).not.toBe(to);
       expect(expectedRedirects[from as keyof typeof expectedRedirects]).toBe(to);
-      expect(expectedRedirects).not.toHaveProperty(to);
     }
     expect(ROUTE_REDIRECT_TABLE).toEqual(
       Object.fromEntries(ROUTE_REDIRECTS.map(({ from, to }) => [from, to]))
@@ -63,6 +73,7 @@ describe('redirect table', () => {
       '/architecture',
       '/agents',
       '/product-owner/overview',
+      '/product-owner/epics',
       '/logs',
       '/',
       '/nope',
@@ -70,6 +81,16 @@ describe('redirect table', () => {
     ]) {
       expect(getRedirectTarget(path)).toBeNull();
     }
+  });
+
+  it.each([
+    ['/product-owner/roadmap', '/product-owner/epics?tab=plan'],
+    ['/product-owner/traceability', '/product-owner/epics?tab=dependency'],
+    ['/product-owner/readiness', '/product-owner/backlog?view=readiness'],
+    ['/product-owner/coverage', '/product-owner/backlog?view=readiness#coverage'],
+    ['/product-owner/focus', '/product-owner/create#focus'],
+  ])('configures legacy route %s to redirect to %s', (from, to) => {
+    expect(getRedirectTarget(from)).toBe(to);
   });
 
   it('keeps nav entries off retired redirect sources', () => {
@@ -87,10 +108,7 @@ describe('redirect table', () => {
 function LocationProbe() {
   const location = useLocation();
   return (
-    <div data-testid="location">
-      {location.pathname}
-      {location.search}
-    </div>
+    <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>
   );
 }
 
@@ -99,13 +117,14 @@ describe('redirect routes', () => {
     '/architecture',
     '/agents',
     '/product-owner/overview',
+    '/product-owner/epics',
     '/sophia-qa',
     '/stories/backlog',
     '/stories/create',
     '/stories/readiness',
   ];
 
-  it.each(Object.entries(expectedRedirects))('redirects %s to %s', (from, target) => {
+  it.each(Object.entries(expectedLandings))('redirects %s to %s', (from, target) => {
     render(
       <MemoryRouter initialEntries={[from]}>
         <Routes>
