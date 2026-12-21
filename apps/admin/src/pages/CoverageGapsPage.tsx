@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, GitBranch, Layers3, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Clock, GitBranch, Layers3, RefreshCw } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -8,16 +8,20 @@ import {
   ErrorNote,
   PageHeader,
   PONav,
+  Select,
   Skeleton,
 } from '../components/ui';
-import { getCoverageGaps } from '../lib/helios';
-import type { CoverageGapItem, CoverageGaps } from '../lib/helios';
+import { assignStoryToEpic, getCoverageGaps } from '../lib/helios';
+import type { CoverageEpicOption, CoverageGapItem, CoverageGaps } from '../lib/helios';
 import { PRIORITY_TONE, getStoryStateTone, priorityLabel } from '../lib/po';
 
 export default function CoverageGapsPage() {
   const [coverageGaps, setCoverageGaps] = useState<CoverageGaps | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [pendingAssignments, setPendingAssignments] = useState<Record<string, string>>({});
+  const [assigningId, setAssigningId] = useState<string | null>(null);
+  const [assignErrors, setAssignErrors] = useState<Record<string, string>>({});
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -35,10 +39,46 @@ export default function CoverageGapsPage() {
     void refresh();
   }, [refresh]);
 
+  const assign = useCallback(
+    async (identifier: string, epicIdentifier: string) => {
+      setPendingAssignments((previous) => ({
+        ...previous,
+        [identifier]: epicIdentifier,
+      }));
+      setAssigningId(identifier);
+      setAssignErrors((previous) => {
+        const next = { ...previous };
+        delete next[identifier];
+        return next;
+      });
+      try {
+        await assignStoryToEpic(identifier, epicIdentifier);
+        setPendingAssignments((previous) => {
+          const next = { ...previous };
+          delete next[identifier];
+          return next;
+        });
+        await refresh();
+      } catch (err) {
+        setAssignErrors((previous) => ({
+          ...previous,
+          [identifier]:
+            err instanceof Error && err.message ? err.message : 'Could not assign story.',
+        }));
+      } finally {
+        setAssigningId(null);
+      }
+    },
+    [refresh]
+  );
+
+  const staleEpics = coverageGaps?.stale_epics ?? [];
+  const epicOptions = coverageGaps?.epics ?? [];
   const hasGaps =
     coverageGaps !== null &&
     (coverageGaps.orphans.length > 0 ||
       coverageGaps.empty_epics.length > 0 ||
+      staleEpics.length > 0 ||
       coverageGaps.epics_missing_ac.length > 0);
 
   return (
@@ -46,7 +86,7 @@ export default function CoverageGapsPage() {
       <PONav />
       <PageHeader
         title="Coverage gaps"
-        description="Epic-coverage gaps — stories with no epic, epics with no stories, and epics missing acceptance criteria."
+        description="Epic-coverage gaps — stories with no epic, epics with no or stale child stories, and epics missing acceptance criteria."
         actions={
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button
@@ -75,7 +115,7 @@ export default function CoverageGapsPage() {
         </Card>
       ) : coverageGaps ? (
         <>
-          <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <SummaryCard
               label="No epic"
               value={coverageGaps.summary.orphans}
@@ -89,6 +129,12 @@ export default function CoverageGapsPage() {
               tone="neutral"
             />
             <SummaryCard
+              label="Stale epics"
+              value={coverageGaps.summary.stale_epics ?? staleEpics.length}
+              icon={Clock}
+              tone="warning"
+            />
+            <SummaryCard
               label="Missing AC"
               value={coverageGaps.summary.epics_missing_ac}
               icon={AlertTriangle}
@@ -99,21 +145,31 @@ export default function CoverageGapsPage() {
           {!hasGaps ? (
             <div className="mt-3">
               <EmptyNote>
-                No coverage gaps — every story has an epic, every epic has stories, and every epic
-                has acceptance criteria.
+                No coverage gaps — every story has an epic, every epic has active recent stories,
+                and every epic has acceptance criteria.
               </EmptyNote>
             </div>
           ) : (
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <CoverageSection
                 title="Stories with no epic"
                 items={coverageGaps.orphans}
                 count={coverageGaps.summary.orphans}
+                epics={epicOptions}
+                assigningId={assigningId}
+                pendingAssignments={pendingAssignments}
+                assignErrors={assignErrors}
+                onAssign={(identifier, epicIdentifier) => void assign(identifier, epicIdentifier)}
               />
               <CoverageSection
                 title="Epics with no stories"
                 items={coverageGaps.empty_epics}
                 count={coverageGaps.summary.empty_epics}
+              />
+              <CoverageSection
+                title="Epics with stale child stories"
+                items={staleEpics}
+                count={coverageGaps.summary.stale_epics ?? staleEpics.length}
               />
               <CoverageSection
                 title="Epics missing acceptance criteria"
@@ -162,10 +218,20 @@ function CoverageSection({
   title,
   items,
   count,
+  epics = [],
+  assigningId = null,
+  pendingAssignments = {},
+  assignErrors = {},
+  onAssign,
 }: {
   title: string;
   items: CoverageGapItem[];
   count: number;
+  epics?: CoverageEpicOption[];
+  assigningId?: string | null;
+  pendingAssignments?: Record<string, string>;
+  assignErrors?: Record<string, string>;
+  onAssign?: (identifier: string, epicIdentifier: string) => void;
 }) {
   return (
     <Card as="section">
@@ -203,6 +269,61 @@ function CoverageSection({
                 >
                   Open in Linear
                 </a>
+              )}
+              {onAssign && (
+                <div className="mt-3 min-w-0">
+                  {epics.length > 0 ? (
+                    <>
+                      <label
+                        htmlFor={`assign-${item.identifier}`}
+                        className="sr-only"
+                      >{`Assign ${item.identifier} to epic`}</label>
+                      <Select
+                        id={`assign-${item.identifier}`}
+                        aria-label={`Assign ${item.identifier} to epic`}
+                        value={pendingAssignments[item.identifier] ?? ''}
+                        disabled={assigningId === item.identifier}
+                        onChange={(value) => {
+                          if (value) onAssign(item.identifier, value);
+                        }}
+                        options={[
+                          {
+                            value: '',
+                            label:
+                              assigningId === item.identifier ? 'Assigning…' : 'Assign to epic…',
+                          },
+                          ...epics.map((epic) => ({
+                            value: epic.identifier,
+                            label: `${epic.identifier} — ${epic.title}`,
+                          })),
+                        ]}
+                        className="w-full min-w-0"
+                      />
+                      {assignErrors[item.identifier] && (
+                        <div role="alert" className="mt-2 min-w-0">
+                          <p className="break-words text-xs text-danger">
+                            Could not assign {item.identifier}: {assignErrors[item.identifier]}
+                          </p>
+                          {pendingAssignments[item.identifier] && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="mt-2 w-full sm:w-auto"
+                              onClick={() =>
+                                onAssign(item.identifier, pendingAssignments[item.identifier])
+                              }
+                              disabled={assigningId === item.identifier}
+                            >
+                              Retry assignment
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted">No epics available to assign.</p>
+                  )}
+                </div>
               )}
             </li>
           ))}

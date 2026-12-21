@@ -5,9 +5,11 @@ vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 import { matchesProfileFilter } from './po';
 import {
   API_BASE,
+  assignStoryToEpic,
   createStoryIntake,
   getBacklog,
   getBurndown,
+  getCoverageGaps,
   getGroomingStatus,
   getGroomingStatusList,
   getLeadStageCounts,
@@ -612,5 +614,78 @@ describe('getGroomingStatus', () => {
   it('throws on an unsuccessful response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 404 })));
     await expect(getGroomingStatus()).rejects.toThrow('Grooming status failed: 404');
+  });
+});
+
+describe('getCoverageGaps and assignStoryToEpic', () => {
+  it('returns stale epics and available epic targets from coverage gaps', async () => {
+    const body = {
+      orphans: [],
+      empty_epics: [],
+      stale_epics: [
+        {
+          identifier: 'COM-1',
+          title: 'Stale epic',
+          state: 'Todo',
+          priority: 1,
+          url: null,
+          detail: 'stale child stories (last activity 2025-12-01)',
+        },
+      ],
+      epics_missing_ac: [],
+      epics: [{ identifier: 'COM-1', title: 'Stale epic', state: 'Todo', priority: 1 }],
+      summary: { orphans: 0, empty_epics: 0, stale_epics: 1, epics_missing_ac: 0, total: 1 },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getCoverageGaps()).resolves.toEqual(body);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/coverage-gaps`,
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+      })
+    );
+  });
+
+  it('POSTs the encoded story id and epic body when assigning', async () => {
+    const response = { identifier: 'COM 1/x', epic_identifier: 'COM-10' };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(assignStoryToEpic('COM 1/x', 'COM-10')).resolves.toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/stories/COM%201%2Fx/assign-epic`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ epic_identifier: 'COM-10' }),
+      })
+    );
+  });
+
+  it('surfaces the server detail when assignment fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ detail: 'target is not a recognized epic: COM-11' }), {
+          status: 400,
+        })
+      )
+    );
+
+    await expect(assignStoryToEpic('COM-1', 'COM-11')).rejects.toThrow(
+      'target is not a recognized epic: COM-11'
+    );
+  });
+
+  it('falls back to the status when assignment error body has no detail', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('not-json', { status: 502 })));
+
+    await expect(assignStoryToEpic('COM-1', 'COM-10')).rejects.toThrow('Assign epic failed: 502');
   });
 });

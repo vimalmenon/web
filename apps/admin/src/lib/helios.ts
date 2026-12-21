@@ -669,9 +669,17 @@ export interface CoverageGapItem {
   detail?: string | null;
 }
 
+export interface CoverageEpicOption {
+  identifier: string;
+  title: string;
+  state: string | null;
+  priority: number | null;
+}
+
 export interface CoverageGapsSummary {
   orphans: number;
   empty_epics: number;
+  stale_epics?: number;
   epics_missing_ac: number;
   total: number;
 }
@@ -679,8 +687,15 @@ export interface CoverageGapsSummary {
 export interface CoverageGaps {
   orphans: CoverageGapItem[];
   empty_epics: CoverageGapItem[];
+  stale_epics?: CoverageGapItem[];
   epics_missing_ac: CoverageGapItem[];
+  epics?: CoverageEpicOption[];
   summary: CoverageGapsSummary;
+}
+
+export interface AssignStoryToEpicResponse {
+  identifier: string;
+  epic_identifier: string;
 }
 
 export interface ReadinessChecklistItem {
@@ -727,11 +742,40 @@ export async function getReadiness(): Promise<Readiness> {
   return (await resp.json()) as Readiness;
 }
 
-/** Read epic coverage gaps (orphans, empty epics, epics missing AC) from /po/coverage-gaps. */
+/** Read epic coverage gaps (orphans, empty/stale epics, epics missing AC) from /po/coverage-gaps. */
 export async function getCoverageGaps(): Promise<CoverageGaps> {
   const resp = await fetch(`${SOPHIA_BASE}/po/coverage-gaps`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Coverage gaps failed: ${resp.status}`);
   return (await resp.json()) as CoverageGaps;
+}
+
+/** Assign an active orphan story to a recognized top-level epic. */
+export async function assignStoryToEpic(
+  identifier: string,
+  epicIdentifier: string
+): Promise<AssignStoryToEpicResponse> {
+  const resp = await fetch(
+    `${SOPHIA_BASE}/po/stories/${encodeURIComponent(identifier)}/assign-epic`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+      body: JSON.stringify({ epic_identifier: epicIdentifier }),
+    }
+  );
+  if (!resp.ok) {
+    let detail = '';
+    try {
+      const body: unknown = await resp.json();
+      if (body && typeof body === 'object' && 'detail' in body) {
+        const value = (body as { detail?: unknown }).detail;
+        if (typeof value === 'string') detail = value.trim();
+      }
+    } catch {
+      // Ignore unparseable error bodies and fall back to the status message.
+    }
+    throw new Error(detail || `Assign epic failed: ${resp.status}`);
+  }
+  return (await resp.json()) as AssignStoryToEpicResponse;
 }
 
 /** Read story-structure compliance counters (fail-soft: 'unknown' on non-200/network error). */
