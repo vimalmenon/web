@@ -1,5 +1,6 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import CreateStoryPage from './CreateStoryPage';
 import {
@@ -8,12 +9,18 @@ import {
   getAllStorySpecs,
   getBacklog,
   getFocus,
+  getReadiness,
+  setFocus,
+  suggestFocus,
   suggestNext,
   suggestStory,
 } from '../lib/helios';
 import { ProductOwnerDataProvider } from '../context/ProductOwnerDataContext';
+import { getFeatures } from '../lib/features';
+import { listFocusAreas } from '../lib/oracle';
 import { lintStoryDraft } from '../lib/storyLinter';
 import type { StoryLintResult } from '../lib/storyLinter';
+import { buildRedirectRoutes } from '../routes/redirects';
 
 vi.mock('../lib/helios', () => ({
   createStory: vi.fn(),
@@ -24,6 +31,7 @@ vi.mock('../lib/helios', () => ({
   getBacklog: vi.fn(),
   getFocus: vi.fn(),
   getPoDigest: vi.fn(),
+  getReadiness: vi.fn(),
   setFocus: vi.fn(),
   suggestFocus: vi.fn(),
   suggestImprovements: vi.fn(),
@@ -43,6 +51,18 @@ vi.mock('../lib/storyFeatures', () => ({
     error: false,
     featureFor: () => null,
   }),
+}));
+
+vi.mock('../lib/oracle', () => ({
+  listFocusAreas: vi.fn(),
+  addFocusArea: vi.fn(),
+  activateFocusArea: vi.fn(),
+  deleteFocusArea: vi.fn(),
+  clearActiveFocus: vi.fn(),
+}));
+
+vi.mock('../lib/features', () => ({
+  getFeatures: vi.fn(),
 }));
 
 const emptySuggestion = {
@@ -84,7 +104,17 @@ beforeEach(() => {
   vi.mocked(getFocus).mockResolvedValue(null);
   vi.mocked(getBacklog).mockResolvedValue([]);
   vi.mocked(getAllStorySpecs).mockResolvedValue([]);
+  vi.mocked(getReadiness).mockResolvedValue({
+    stories: [],
+    summary: { total: 0, ready: 0, needs_work: 0 },
+  });
   vi.mocked(lintStoryDraft).mockReturnValue(conformantResult);
+  vi.mocked(listFocusAreas).mockResolvedValue({
+    focuses: ['Feature A'],
+    active: 'Feature A',
+    features: {},
+  });
+  vi.mocked(getFeatures).mockResolvedValue([]);
 });
 
 const conformantResult: StoryLintResult = {
@@ -153,7 +183,102 @@ function renderPage() {
   );
 }
 
+function LocationProbe() {
+  const { pathname, search, hash } = useLocation();
+  return <div data-testid="location">{`${pathname}${search}${hash}`}</div>;
+}
+
 describe('CreateStoryPage', () => {
+  it('renders the existing focus controls and category management in the inline panel', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    renderPage();
+
+    const panel = screen.getByRole('region', { name: 'Focus areas' });
+    expect(panel).toHaveAttribute('id', 'focus');
+    const focusPanel = within(panel);
+    expect(focusPanel.getByRole('heading', { name: 'Focus areas', level: 2 })).toBeVisible();
+    expect(focusPanel.getByRole('button', { name: 'Suggest' })).toBeVisible();
+    expect(focusPanel.getByRole('textbox', { name: 'Product owner focus' })).toBeVisible();
+    expect(focusPanel.getByRole('heading', { name: 'Focus areas (categories)' })).toBeVisible();
+    expect(focusPanel.getByRole('textbox', { name: 'Focus area name' })).toBeVisible();
+    expect(
+      await focusPanel.findByRole('button', { name: 'Feature A', pressed: true })
+    ).toBeVisible();
+  });
+
+  it('can apply a suggestion, set a custom focus, and clear it alongside category management', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(suggestFocus).mockResolvedValueOnce({
+      focus: 'Backup hardening',
+      reasoning: 'Reduce recovery time.',
+    });
+    vi.mocked(setFocus)
+      .mockResolvedValueOnce('Backup hardening')
+      .mockResolvedValueOnce('Admin PWA')
+      .mockResolvedValueOnce(null);
+    renderPage();
+
+    const panel = within(screen.getByRole('region', { name: 'Focus areas' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Suggest' }));
+    expect(await panel.findByText('Reduce recovery time.')).toBeVisible();
+    fireEvent.click(panel.getByRole('button', { name: 'Apply this focus' }));
+    expect(await panel.findByText(/current focus/)).toBeVisible();
+    expect(setFocus).toHaveBeenLastCalledWith('Backup hardening');
+
+    fireEvent.change(panel.getByRole('textbox', { name: 'Product owner focus' }), {
+      target: { value: ' Admin PWA ' },
+    });
+    fireEvent.keyDown(panel.getByRole('textbox', { name: 'Product owner focus' }), {
+      key: 'Enter',
+    });
+    expect(await panel.findByText('Admin PWA')).toBeVisible();
+    expect(setFocus).toHaveBeenLastCalledWith('Admin PWA');
+
+    fireEvent.click(panel.getByRole('button', { name: 'Clear' }));
+    expect(await panel.findByText(/No focus set/)).toBeVisible();
+    expect(setFocus).toHaveBeenLastCalledWith('');
+    expect(panel.getByRole('button', { name: 'Feature A', pressed: true })).toBeVisible();
+  });
+
+  it('follows the legacy focus redirect and scrolls to the inline panel', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    const prototype = HTMLElement.prototype;
+    const original = Object.getOwnPropertyDescriptor(prototype, 'scrollIntoView');
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    });
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/product-owner/focus']}>
+          <Routes>
+            {buildRedirectRoutes()}
+            <Route
+              path="/stories/create"
+              element={
+                <ProductOwnerDataProvider>
+                  <CreateStoryPage />
+                  <LocationProbe />
+                </ProductOwnerDataProvider>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      expect(await screen.findByTestId('location')).toHaveTextContent(/^\/stories\/create#focus$/);
+      const panel = screen.getByRole('region', { name: 'Focus areas' });
+      expect(panel).toBeVisible();
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+      expect(scrollIntoView.mock.contexts).toContain(panel);
+    } finally {
+      if (original) Object.defineProperty(prototype, 'scrollIntoView', original);
+      else Reflect.deleteProperty(prototype, 'scrollIntoView');
+    }
+  });
+
   it('marks Create Story current in the story workspace navigation', async () => {
     vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
     renderPage();
@@ -278,10 +403,11 @@ describe('CreateStoryPage', () => {
     }
   );
 
-  it('shows loading skeleton while the next-story suggestion is pending', () => {
+  it('shows loading skeleton while the next-story suggestion is pending', async () => {
     vi.mocked(suggestNext).mockReturnValue(new Promise(() => {}));
     renderPage();
 
+    await screen.findByRole('button', { name: 'Feature A', pressed: true });
     expect(screen.getByText('Loading')).toBeTruthy();
     expect(screen.queryByText('Why this pick:')).toBeNull();
   });
