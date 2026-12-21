@@ -88,6 +88,31 @@ describe('LifecycleChecklist', () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it('keeps all six fix buttons keyboard-focusable in gate order', () => {
+    const gates = fixCases.map(([label, fixTarget]) => ({
+      key: fixTarget,
+      label,
+      passed: false,
+      fixTarget,
+    }));
+    render(<LifecycleChecklist gates={gates} />);
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(6);
+    const buttons = screen.getAllByRole<HTMLButtonElement>('button');
+    expect(buttons).toHaveLength(6);
+    const labels = buttons.map((button) => button.getAttribute('aria-label'));
+    expect(labels).toEqual(fixCases.map(([, , fixLabel]) => fixLabel));
+    expect(new Set(labels).size).toBe(6);
+
+    for (const button of buttons) {
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.disabled).toBe(false);
+      expect(button.tabIndex).toBe(0);
+      button.focus();
+      expect(document.activeElement).toBe(button);
+    }
+  });
+
   it('focuses the acceptance criteria textarea by field id without navigating', () => {
     const onFix = vi.fn();
     const { container } = render(
