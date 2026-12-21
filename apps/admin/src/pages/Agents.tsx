@@ -14,7 +14,7 @@ import {
 } from '../components/ui';
 import { AGENTS, buildTree, type Agent } from '../lib/agents';
 import { unwrapListResponse } from '../lib/api';
-import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
+import { AGENT_ROUTES, AGENT_TOOLS, agentToolsForAgent, agentToolLabel } from '../nav/hubs';
 import BlogWriterPage from './BlogWriterPage';
 import ScriptWriterPage from './ScriptWriterPage';
 
@@ -102,13 +102,12 @@ export default function Agents({
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {agents.map((agent) => (
-                  <Link
-                    key={agent.id}
-                    to={`/agents/${agent.id}`}
-                    aria-label={`Open ${agent.name}`}
-                    className="group block min-w-0 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">
+                  <Card key={agent.id} className="flex h-full min-w-0 flex-col gap-2">
+                    <Link
+                      to={`/agents/${agent.id}`}
+                      aria-label={`Open ${agent.name}`}
+                      className="group flex min-w-0 flex-1 flex-col gap-2 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
                       <div className="flex min-w-0 items-center gap-2">
                         <Avatar
                           src={agent.avatar}
@@ -125,8 +124,21 @@ export default function Agents({
                       <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
                         Open details
                       </span>
-                    </Card>
-                  </Link>
+                    </Link>
+                    {agentToolsForAgent(agent.id).map((tool) => {
+                      const Icon = tool.icon;
+                      return (
+                        <Link
+                          key={tool.id}
+                          to={tool.to}
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+                        >
+                          <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                          <span className="break-words">{agentToolLabel(tool)}</span>
+                        </Link>
+                      );
+                    })}
+                  </Card>
                 ))}
               </div>
             )}

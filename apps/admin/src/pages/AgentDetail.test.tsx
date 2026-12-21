@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import AgentDetail from './AgentDetail';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
+import { AGENT_TOOLS } from '../nav/hubs';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -45,6 +46,44 @@ describe('AgentDetail', () => {
     expect(screen.getByText('Responsibilities')).toBeTruthy();
     expect(screen.getByText('Capabilities')).toBeTruthy();
     expect(screen.getByText('Mapped services')).toBeTruthy();
+  });
+
+  it.each(AGENT_TOOLS)('links $id to its tool from the Tools card', ({ id, text, to }) => {
+    const suggestions: Partial<Record<string, [string, string]>> = {
+      seo: ['SEO suggestions', '/seo'],
+      'content-strategist': ['Content Strategy suggestions', '/content-strategy'],
+    };
+    const [name, href] = suggestions[id] ?? [text, to];
+    renderAgentDetail(`/agents/${id}`);
+
+    const tools = screen.getByRole('heading', { name: 'Tools', level: 2 }).closest('section')!;
+    const link = within(tools).getByRole('link', { name });
+    expect(link.getAttribute('href')).toBe(href);
+    expect(Array.from(link.classList)).toEqual(
+      expect.arrayContaining([
+        'min-h-11',
+        'w-full',
+        'sm:w-auto',
+        'focus-visible:outline',
+        'focus-visible:outline-primary',
+        'focus-visible:outline-2',
+        'focus-visible:outline-offset-2',
+      ])
+    );
+  });
+
+  it('renders the Tools empty state for an agent without a tool', () => {
+    renderAgentDetail('/agents/sophia');
+
+    const tools = screen.getByRole('heading', { name: 'Tools', level: 2 }).closest('section')!;
+    expect(within(tools).getByRole('status').textContent).toBe(
+      'No tools registered for this agent.'
+    );
+    expect(within(tools).queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('link', { name: /suggestions/i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Org chart' }).getAttribute('href')).toBe(
+      '/agents?tab=org-chart'
+    );
   });
 
   it.each([
