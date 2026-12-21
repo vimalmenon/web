@@ -87,11 +87,11 @@ describe('Button', () => {
   it('keeps its minimum height and switches from full width to auto at sm', () => {
     render(<Button>Save</Button>);
 
-    const { className } = screen.getByRole('button', { name: 'Save' });
-    expect(className.includes('min-h-11')).toBe(true);
-    expect(className.includes('sm:min-h-0')).toBe(false);
-    expect(className.includes('w-full')).toBe(true);
-    expect(className.includes('sm:w-auto')).toBe(true);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.classList.contains('min-h-11')).toBe(true);
+    expect(button.classList.contains('w-full')).toBe(true);
+    expect(button.classList.contains('sm:w-auto')).toBe(true);
+    expect(button.classList.contains('sm:min-h-0')).toBe(false);
   });
 
   it('preserves the small size and primary variant classes', () => {
