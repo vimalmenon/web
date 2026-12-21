@@ -24,6 +24,23 @@ describe('Skeleton', () => {
     expect(skeleton?.getAttribute('aria-live')).toBeNull();
   });
 
+  it('exposes no focusable elements in decorative and loading states', () => {
+    const focusableSelector =
+      'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const { container } = render(<Skeleton rows={2} decorative />);
+    const decorative = container.firstElementChild as HTMLElement;
+    expect(decorative.getAttribute('aria-hidden')).toBe('true');
+    expect(decorative.querySelectorAll(focusableSelector)).toHaveLength(0);
+    expect(decorative.querySelectorAll('.animate-pulse')).toHaveLength(2);
+
+    cleanup();
+    render(<Skeleton />);
+    const status = screen.getByRole('status', { name: 'Loading' });
+    expect(status.querySelectorAll(focusableSelector)).toHaveLength(0);
+    expect(status.getAttribute('aria-hidden')).toBeNull();
+    expect(status.querySelectorAll('.animate-pulse')).toHaveLength(3);
+  });
+
   it('exposes a custom loading label', () => {
     const label = 'Loading compliance results';
     render(<Skeleton rows={4} label={label} />);
