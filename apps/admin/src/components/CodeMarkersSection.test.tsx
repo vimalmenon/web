@@ -1,8 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listCodeMarkers } from '../lib/helios';
 import type { CodeMarkerScan } from '../lib/helios';
-import CodeMarkersSection, { groupMarkersByRepo } from './CodeMarkersSection';
+import CodeMarkersSection, {
+  deriveMarkerCounts,
+  groupFindingsByMarker,
+  groupMarkersByRepo,
+} from './CodeMarkersSection';
 
 vi.mock('../lib/helios', () => ({
   listCodeMarkers: vi.fn(),
@@ -49,6 +53,13 @@ const populated: CodeMarkerScan = {
     },
   ],
   count: 3,
+  counts: {
+    real: 3,
+    suppressed: 2,
+    by_marker: { TODO: 1, FIXME: 1, HACK: 0, NotImplemented: 1 },
+    by_suppression: { noqa: 1, 'ts-ignore': 1, 'eslint-disable': 0, 'type: ignore': 0 },
+    by_repo: { 'micro-army': { real: 2, suppressed: 1 }, web: { real: 1, suppressed: 1 } },
+  },
 };
 
 describe('CodeMarkersSection', () => {
@@ -58,31 +69,59 @@ describe('CodeMarkersSection', () => {
 
   afterEach(cleanup);
 
-  it('renders sorted repos, findings, counts, and empty groups', async () => {
+  it('renders scan counts and findings in responsive cards and a scrollable table', async () => {
     vi.mocked(listCodeMarkers).mockResolvedValue(populated);
     render(<CodeMarkersSection />);
 
-    expect(
-      await screen.findByRole('heading', { name: 'Code markers & suppressions' })
-    ).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'micro-army' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'web' })).toBeTruthy();
-    expect(screen.getAllByRole('heading', { name: 'Code markers' })).toHaveLength(2);
-    expect(screen.getAllByRole('heading', { name: 'Suppressions' })).toHaveLength(2);
-    expect(screen.getAllByText('2 markers')).toHaveLength(2);
-    expect(screen.getAllByText('1 suppression')).toHaveLength(4);
-    for (const marker of ['TODO', 'FIXME', 'NotImplemented', 'noqa', 'ts-ignore']) {
-      expect(screen.getByText(marker)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Code markers & suppressions' })).toBeTruthy();
+    const totals = within(await screen.findByRole('group', { name: 'Marker scan totals' }));
+    expect(totals.getByText('3 real')).toBeTruthy();
+    expect(totals.getByText('2 suppressed')).toBeTruthy();
+    const counts = within(screen.getByRole('group', { name: 'Counts by marker' }));
+    for (const badge of [
+      'TODO: 1',
+      'FIXME: 1',
+      'HACK: 0',
+      'NotImplemented: 1',
+      'noqa: 1',
+      'ts-ignore: 1',
+      'eslint-disable: 0',
+      'type: ignore: 0',
+    ]) {
+      expect(counts.getByText(badge)).toBeTruthy();
     }
-    expect(screen.getByText('services/hestia/src/code_markers.py:12')).toBeTruthy();
-    expect(screen.getByText('# FIXME: finish this path')).toBeTruthy();
-    expect(screen.getByText('// @ts-ignore long suppression explanation')).toBeTruthy();
-    expect(screen.getByText('services/hestia/src/code_markers.py:12').className).toContain(
-      'break-all'
-    );
-    expect(screen.getByText('# FIXME: finish this path').closest('li')?.className).toContain(
-      'min-w-0'
-    );
+
+    const cardsContainer = screen.getByTestId('code-markers-cards');
+    const cards = within(cardsContainer);
+    expect(cardsContainer.classList.contains('md:hidden')).toBe(true);
+    expect(
+      cards.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
+    ).toEqual(['micro-army', 'web']);
+    expect(cards.getAllByRole('heading', { name: 'Code markers' })).toHaveLength(2);
+    expect(cards.getAllByRole('heading', { name: 'Suppressions' })).toHaveLength(2);
+    expect(cards.getAllByText('2 real')).toHaveLength(2);
+    expect(cards.getAllByText('1 suppressed')).toHaveLength(4);
+    for (const marker of ['TODO', 'FIXME', 'NotImplemented', 'noqa', 'ts-ignore']) {
+      expect(cards.getByText(marker).closest('h6')?.textContent).toBe(`${marker}(1)`);
+    }
+    const path = 'services/hestia/src/code_markers.py:12';
+    const snippet = '# FIXME: finish this path';
+    expect(cards.getByText('// @ts-ignore long suppression explanation')).toBeTruthy();
+    expect(cards.getByText(path).classList.contains('break-all')).toBe(true);
+    expect(cards.getByText(snippet).closest('li')?.classList.contains('min-w-0')).toBe(true);
+
+    const tableContainer = screen.getByTestId('code-markers-table');
+    expect([...tableContainer.classList]).toEqual(expect.arrayContaining(['hidden', 'md:block']));
+    const table = within(tableContainer).getByRole('table');
+    expect(table.closest('.overflow-x-auto')).not.toBeNull();
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((heading) => heading.textContent)
+    ).toEqual(['Type', 'Repo', 'Location', 'Snippet']);
+    const row = within(table).getByRole('row', { name: /FIXME micro-army/ });
+    expect(within(row).getByText(path)).toBeTruthy();
+    expect(within(row).getByText(snippet)).toBeTruthy();
   });
 
   it('renders loading state', async () => {
@@ -94,8 +133,11 @@ describe('CodeMarkersSection', () => {
     );
     render(<CodeMarkersSection />);
     expect(screen.getByText('Loading')).toBeTruthy();
+    const refresh = screen.getByRole<HTMLButtonElement>('button', { name: 'Refresh code markers' });
+    expect(refresh.disabled).toBe(true);
     resolve(populated);
-    expect(await screen.findByText('micro-army')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'micro-army' })).toBeTruthy();
+    expect(refresh.disabled).toBe(false);
   });
 
   it('renders an error and retries successfully', async () => {
@@ -106,7 +148,21 @@ describe('CodeMarkersSection', () => {
     );
     vi.mocked(listCodeMarkers).mockResolvedValueOnce(populated);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('micro-army')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'micro-army' })).toBeTruthy();
+  });
+
+  it('refreshes and surfaces an error instead of keeping stale results', async () => {
+    vi.mocked(listCodeMarkers)
+      .mockResolvedValueOnce(populated)
+      .mockRejectedValueOnce(new Error('failed'));
+    render(<CodeMarkersSection />);
+    expect(await screen.findByRole('table')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh code markers' }));
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Could not load code markers.'
+    );
+    expect(screen.queryByRole('table')).toBeNull();
   });
 
   it('shows an empty note for a missing group in a repo', async () => {
@@ -119,14 +175,68 @@ describe('CodeMarkersSection', () => {
     });
     render(<CodeMarkersSection />);
 
-    expect(await screen.findByText('No suppressions in this repo.')).toBeTruthy();
-    expect(screen.getByText('No code markers in this repo.')).toBeTruthy();
+    const cards = within(await screen.findByTestId('code-markers-cards'));
+    expect(cards.getByText('No suppressions in this repo.')).toBeTruthy();
+    expect(cards.getByText('No code markers in this repo.')).toBeTruthy();
   });
 
   it('renders the empty state', async () => {
-    vi.mocked(listCodeMarkers).mockResolvedValue({ items: [], suppressions: [], count: 0 });
+    vi.mocked(listCodeMarkers).mockResolvedValue({
+      items: [],
+      suppressions: [],
+      count: 0,
+      counts: { real: 0, suppressed: 0, by_marker: {}, by_suppression: {}, by_repo: {} },
+    });
     render(<CodeMarkersSection />);
     expect(await screen.findByText('No code markers or suppressions found.')).toBeTruthy();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('combines marker and repo filters in both views and clears them', async () => {
+    vi.mocked(listCodeMarkers).mockResolvedValue(populated);
+    render(<CodeMarkersSection />);
+    const marker = await screen.findByRole<HTMLSelectElement>('combobox', {
+      name: 'Filter by marker type',
+    });
+    const repo = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Filter by repo' });
+
+    fireEvent.change(marker, { target: { value: 'TODO' } });
+    const cards = within(screen.getByTestId('code-markers-cards'));
+    expect(
+      cards.getAllByRole('heading', { level: 6 }).map((heading) => heading.textContent)
+    ).toEqual(['TODO(1)']);
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2);
+    expect(within(screen.getByRole('table')).getByRole('cell', { name: 'TODO' })).toBeTruthy();
+
+    fireEvent.change(repo, { target: { value: 'micro-army' } });
+    fireEvent.change(marker, { target: { value: 'all' } });
+    expect(
+      cards.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
+    ).toEqual(['micro-army']);
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4);
+
+    fireEvent.change(marker, { target: { value: 'noqa' } });
+    expect(within(screen.getByRole('table')).getByRole('cell', { name: 'noqa' })).toBeTruthy();
+    fireEvent.change(repo, { target: { value: 'web' } });
+    expect(screen.getByText('No findings match the selected filters.')).toBeTruthy();
+    expect(screen.queryByTestId('code-markers-cards')).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect([marker.value, repo.value]).toEqual(['all', 'all']);
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(6);
+  });
+
+  it('derives scan totals and per-type counts for older responses', async () => {
+    const { items, suppressions, count } = populated;
+    vi.mocked(listCodeMarkers).mockResolvedValue({ items, suppressions, count });
+    render(<CodeMarkersSection />);
+    const totals = within(await screen.findByRole('group', { name: 'Marker scan totals' }));
+    expect(totals.getByText('3 real')).toBeTruthy();
+    expect(totals.getByText('2 suppressed')).toBeTruthy();
+    expect(screen.getByText('TODO: 1')).toBeTruthy();
+    expect(screen.getByText('noqa: 1')).toBeTruthy();
   });
 
   it('groups the repo union and sorts findings', () => {
@@ -137,11 +247,48 @@ describe('CodeMarkersSection', () => {
         { repo: 'z', file: 'a', line: 3, marker: 'FIXME', text: '' },
       ],
       suppressions: [{ repo: 'a', file: 'a', line: 1, marker: 'noqa', text: '' }],
-      count: 3,
     });
     expect(groups.map((group) => group.repo)).toEqual(['a', 'z']);
     expect(groups[0].markers).toHaveLength(1);
     expect(groups[0].suppressions).toHaveLength(1);
     expect(groups[1].markers.map((finding) => finding.file)).toEqual(['a', 'b']);
+  });
+
+  it('groups findings in marker order followed by unknown types alphabetically', () => {
+    const todo = populated.items[2];
+    const findings = [
+      { ...todo, file: 'z.py', line: 1, marker: 'Z' },
+      { ...todo, line: 9 },
+      { ...todo, file: 'a.py', line: 10 },
+      todo,
+      { ...todo, marker: 'A' },
+    ];
+    const groups = groupFindingsByMarker(findings, ['TODO', 'HACK']);
+    expect(groups.map(({ marker }) => marker)).toEqual(['TODO', 'A', 'Z']);
+    expect(groups[0].findings.map(({ file, line }) => `${file}:${line}`)).toEqual([
+      'a.py:10',
+      `${todo.file}:8`,
+      `${todo.file}:9`,
+    ]);
+    expect(groupFindingsByMarker(findings, []).map(({ marker }) => marker)).toEqual([
+      'A',
+      'TODO',
+      'Z',
+    ]);
+  });
+
+  it('derives counts by marker, suppression, and repo', () => {
+    expect(
+      deriveMarkerCounts({
+        items: [...populated.items, populated.items[2]],
+        suppressions: populated.suppressions,
+      })
+    ).toEqual({
+      real: 4,
+      suppressed: 2,
+      by_marker: { TODO: 2, FIXME: 1, NotImplemented: 1 },
+      by_suppression: { noqa: 1, 'ts-ignore': 1 },
+      by_repo: { 'micro-army': { real: 3, suppressed: 1 }, web: { real: 1, suppressed: 1 } },
+    });
   });
 });
