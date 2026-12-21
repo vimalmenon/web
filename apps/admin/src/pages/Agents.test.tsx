@@ -4,7 +4,7 @@ import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
-import { AGENT_TOOLS } from '../nav/hubs';
+import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 import { assertNoFixedWidths } from '../test-utils/responsiveClasses';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
@@ -19,6 +19,21 @@ vi.mock('../lib/workflowSteps', async (importOriginal) => ({
 
 afterEach(cleanup);
 
+const siteReviewAgents = [
+  {
+    id: 'seo',
+    name: 'SEO Agent',
+    initials: 'SA',
+    role: 'Reviews home.completeautomate.com and vimalmenon.com weekly and on demand, proposing search-visibility improvements',
+  },
+  {
+    id: 'content-strategist',
+    name: 'Content Strategist',
+    initials: 'CS',
+    role: 'Reviews site content weekly and on demand for message clarity, audience fit, page structure, CTA strength, and missing or duplicated topics',
+  },
+];
+
 describe('Agents', () => {
   it('renders the page heading and agent count', () => {
     render(
@@ -28,7 +43,7 @@ describe('Agents', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'AI Team' })).toBeTruthy();
-    expect(screen.getByText('10 agents')).toBeTruthy();
+    expect(screen.getByText('12 agents')).toBeTruthy();
   });
 
   it('lists every agent by name', () => {
@@ -49,6 +64,8 @@ describe('Agents', () => {
       'Blog Writer',
       'YouTube Script',
       'Marketing',
+      'SEO Agent',
+      'Content Strategist',
     ]) {
       expect(screen.getAllByText(name).length).toBeGreaterThan(0);
     }
@@ -71,8 +88,23 @@ describe('Agents', () => {
       '/avatars/oracle.jpg'
     );
 
-    for (const initials of ['CA', 'QA', 'UX', 'MK', 'BW', 'YT']) {
+    for (const initials of ['CA', 'QA', 'UX', 'MK', 'BW', 'YT', 'SA', 'CS']) {
       expect(screen.getAllByText(initials).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('renders SEO Agent and Content Strategist in the directory with roles and detail links', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    for (const { id, name, role, initials } of siteReviewAgents) {
+      const link = screen.getByRole('link', { name: `Open ${name}` });
+      expect(link.getAttribute('href')).toBe(`/agents/${id}`);
+      expect(within(link).getByText(role)).toBeTruthy();
+      expect(within(link).getByText(initials)).toBeTruthy();
     }
   });
 
@@ -134,6 +166,23 @@ describe('Agents', () => {
       expect(link.querySelector('h3')?.textContent).toBe(name);
       expect(within(link).queryByRole('link')).toBeNull();
       expect(within(link).queryByRole('button')).toBeNull();
+    }
+  });
+
+  it('links SEO and Content Strategy tool cards to their suggestion pages', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const [, tools] = container.querySelectorAll<HTMLElement>('.grid');
+    for (const [id, name, path] of [
+      ['seo', 'Open SEO', '/seo'],
+      ['content-strategist', 'Open Content Strategy', '/content-strategy'],
+    ]) {
+      expect(within(tools).getByRole('link', { name }).getAttribute('href')).toBe(path);
+      expect(AGENT_ROUTES[id]).toBe(path);
     }
   });
 
@@ -244,6 +293,25 @@ describe('Agents', () => {
       screen.getByText(/Apollo is the code analysis agent.*affected_files.*risk.*effort/)
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Show details for Apollo' })).toBeNull();
+  });
+
+  it('renders SEO Agent and Content Strategist in the org chart under Oracle with role text', () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    const oracle = screen.getByText('Oracle').closest('li');
+    for (const { name, role } of siteReviewAgents) {
+      const node = screen.getByText(name).closest('li')!;
+      expect(node.parentElement?.closest('li')).toBe(oracle);
+      expect(within(node).getByText(role)).toBeTruthy();
+      expect(within(node).getByRole('button', { name: `Show details for ${name}` })).toBeTruthy();
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show details for SEO Agent' }));
+    expect(screen.getByText('Crawl home.completeautomate.com and vimalmenon.com')).toBeTruthy();
   });
 
   it('switches to the blog writer view', () => {

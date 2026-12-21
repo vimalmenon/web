@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AGENT_ROUTES } from '../nav/hubs';
 
 vi.mock('./helios', () => ({
   API_BASE: 'https://focus.test',
@@ -26,6 +27,8 @@ describe('buildTree', () => {
       'sophia',
       'product-owner',
       'code-analyst',
+      'seo',
+      'content-strategist',
     ]);
     const sophia = oracle.children.find(({ agent }) => agent.id === 'sophia');
     expect(sophia?.children.map(({ agent }) => agent.id)).toEqual(['qa']);
@@ -69,7 +72,7 @@ describe('buildTree', () => {
 
 describe('AGENTS', () => {
   it('lists Apollo only as the Code Analyst', () => {
-    expect(AGENTS).toHaveLength(10);
+    expect(AGENTS).toHaveLength(12);
     expect(AGENTS.some(({ id }) => id === 'apollo')).toBe(false);
     expect(AGENTS.filter(({ id }) => id === 'code-analyst')).toMatchObject([
       {
@@ -106,6 +109,41 @@ describe('AGENTS', () => {
     });
   });
 
+  it('includes the SEO Agent and Content Strategist reporting to Oracle', () => {
+    for (const { id, name, initials, role } of [
+      {
+        id: 'seo',
+        name: 'SEO Agent',
+        initials: 'SA',
+        role: /reviews.*home\.completeautomate\.com.*vimalmenon\.com.*weekly.*on demand.*search-visibility/i,
+      },
+      {
+        id: 'content-strategist',
+        name: 'Content Strategist',
+        initials: 'CS',
+        role: /content.*weekly.*on demand.*message clarity.*audience fit.*page structure.*CTA.*missing.*duplicated topics/i,
+      },
+    ]) {
+      const agent = AGENTS.find((candidate) => candidate.id === id);
+      expect(agent).toMatchObject({
+        id,
+        name,
+        initials,
+        role: expect.stringMatching(role),
+        reportsTo: 'oracle',
+        services: [{ name: 'hestia' }, { name: 'pythia' }],
+      });
+      expect(agent?.responsibilities.length).toBeGreaterThan(0);
+      expect(agent?.capabilities.length).toBeGreaterThan(0);
+      expect(agent?.avatar).toBeUndefined();
+    }
+  });
+
+  it('exposes both new agents through AGENT_ROUTES', () => {
+    expect(AGENT_ROUTES.seo).toBe('/seo');
+    expect(AGENT_ROUTES['content-strategist']).toBe('/content-strategy');
+  });
+
   it('contains complete agent metadata', () => {
     for (const agent of AGENTS) {
       expect(agent.id).not.toBe('');
@@ -113,6 +151,8 @@ describe('AGENTS', () => {
       expect(agent.initials).not.toBe('');
       expect(agent.role).not.toBe('');
       expect(agent.responsibilities.length).toBeGreaterThan(0);
+      expect(agent.capabilities.length).toBeGreaterThan(0);
+      expect(agent.services.length).toBeGreaterThan(0);
     }
   });
 

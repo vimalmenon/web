@@ -171,6 +171,43 @@ export const AGENTS: readonly Agent[] = [
     reportsTo: 'sophia',
     initials: 'Q&A',
   },
+  {
+    id: 'seo',
+    name: 'SEO Agent',
+    role: 'Reviews home.completeautomate.com and vimalmenon.com weekly and on demand, proposing search-visibility improvements',
+    responsibilities: [
+      'Crawl home.completeautomate.com and vimalmenon.com',
+      'Audit titles, meta descriptions, headings, internal links and Open Graph tags',
+      'Propose prioritized search-visibility fixes as site suggestions',
+      'Turn approved suggestions into backlog stories for the Product Owner',
+    ],
+    capabilities: [
+      'Inspect crawled pages for SEO and intent signals',
+      'Rank suggestions by impact (high, medium, low)',
+      'Create a Mnemosyne story from a suggestion for the Product Owner',
+    ],
+    services: [hestia, pythia],
+    reportsTo: 'oracle',
+    initials: 'SA',
+  },
+  {
+    id: 'content-strategist',
+    name: 'Content Strategist',
+    role: 'Reviews site content weekly and on demand for message clarity, audience fit, page structure, CTA strength, and missing or duplicated topics',
+    responsibilities: [
+      'Review home.completeautomate.com and vimalmenon.com content weekly and on demand',
+      'Assess message clarity, audience fit, page structure and CTA strength',
+      'Identify missing or duplicated topics and propose content improvements',
+    ],
+    capabilities: [
+      'Turn crawl evidence into structured content suggestions',
+      'Prioritize recommendations by impact (high, medium, low)',
+      'Create a Mnemosyne story from a suggestion for the Product Owner',
+    ],
+    services: [hestia, pythia],
+    reportsTo: 'oracle',
+    initials: 'CS',
+  },
 ];
 
 export function buildTree(agents: readonly Agent[]): TreeNode[] {
