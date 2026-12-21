@@ -249,9 +249,9 @@ describe('runCheck and CLI', () => {
       fs.readFileSync(path.join(repoRoot, 'apps/admin/route-inventory.json'), 'utf8')
     );
     expect(manifest.schemaVersion).toBe(1);
-    expect(manifest.routes).toHaveLength(52);
+    expect(manifest.routes).toHaveLength(53);
     expect(
       execFileSync(nodeProcess.execPath, [scriptPath], { cwd: repoRoot, encoding: 'utf8' })
-    ).toMatch(/Route inventory check passed: 52 routes classified/);
+    ).toMatch(/Route inventory check passed: 53 routes classified/);
   });
 });

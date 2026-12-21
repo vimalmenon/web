@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routesAnalyzed": 40,
+  "routesAnalyzed": 37,
   "overlapCandidates": [
     {
       "routes": ["/alerts", "/observability"],
@@ -51,18 +51,6 @@
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
-      "routes": ["/features", "/product-owner/focus"],
-      "classifications": {
-        "/features": "keep",
-        "/product-owner/focus": "keep"
-      },
-      "reasons": ["shared-data-source"],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": ["features.getFeatures"],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
       "routes": ["/logs", "/sophia-qa"],
       "classifications": {
         "/logs": "keep",
@@ -72,24 +60,6 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": ["helios.askSophiaLogs"],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": ["/oracle", "/product-owner/focus"],
-      "classifications": {
-        "/oracle": "keep",
-        "/product-owner/focus": "keep"
-      },
-      "reasons": ["shared-data-source"],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "features.getFeatures",
-        "oracle.activateFocusArea",
-        "oracle.clearActiveFocus",
-        "oracle.deleteFocusArea",
-        "oracle.listFocusAreas"
-      ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
@@ -117,63 +87,87 @@
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
-      "routes": ["/product-owner/roadmap", "/product-owner/traceability"],
+      "routes": ["/product-owner/epics", "/stories/:identifier"],
       "classifications": {
-        "/product-owner/roadmap": "keep",
-        "/product-owner/traceability": "keep"
+        "/product-owner/epics": "keep",
+        "/stories/:identifier": "keep"
       },
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
-      "routes": ["/product-owner/roadmap", "/stories/backlog"],
+      "routes": ["/product-owner/epics", "/stories/backlog"],
       "classifications": {
-        "/product-owner/roadmap": "keep",
+        "/product-owner/epics": "keep",
         "/stories/backlog": "keep"
       },
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
-      "routes": ["/product-owner/roadmap", "/stories/create"],
+      "routes": ["/product-owner/epics", "/stories/create"],
       "classifications": {
-        "/product-owner/roadmap": "keep",
+        "/product-owner/epics": "keep",
         "/stories/create": "keep"
       },
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
-      "routes": ["/product-owner/traceability", "/stories/backlog"],
+      "routes": ["/product-owner/epics", "/stories/epics"],
       "classifications": {
-        "/product-owner/traceability": "keep",
-        "/stories/backlog": "keep"
+        "/product-owner/epics": "keep",
+        "/stories/epics": "keep"
+      },
+      "reasons": ["shared-heading", "shared-data-source"],
+      "sharedHeading": "Epics & main stories",
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["epics.applyFilters", "helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": ["/product-owner/epics", "/stories/grooming"],
+      "classifications": {
+        "/product-owner/epics": "keep",
+        "/stories/grooming": "keep"
       },
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
-      "routes": ["/product-owner/traceability", "/stories/create"],
+      "routes": ["/product-owner/epics", "/stories/qa-review"],
       "classifications": {
-        "/product-owner/traceability": "keep",
-        "/stories/create": "keep"
+        "/product-owner/epics": "keep",
+        "/stories/qa-review": "keep"
       },
       "reasons": ["shared-data-source"],
       "sharedHeading": null,
       "sharedKpiStrip": [],
-      "sharedDataSources": ["storyFeatures.useStoryFeatures"],
+      "sharedDataSources": ["helios.getBacklog"],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": ["/product-owner/epics", "/stories/retro"],
+      "classifications": {
+        "/product-owner/epics": "keep",
+        "/stories/retro": "keep"
+      },
+      "reasons": ["shared-data-source"],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": ["helios.getBacklog"],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
