@@ -18,7 +18,7 @@ import {
 import { isRollupStale, pctOf, toFeatureProgress } from '../lib/featureProgress';
 import { getRecentActivity, getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
 import type { RecentActivityItem, StoryFeatureStory, StoryFeaturesRollup } from '../lib/helios';
-import { STATE_TONE } from '../lib/po';
+import { getStoryStateTone } from '../lib/po';
 
 function relativeAge(iso: string | null): string {
   if (!iso) return '—';
@@ -140,7 +140,7 @@ function FeatureCard({
                       <span className="ml-2 break-words text-sm text-muted">{story.title}</span>
                     </div>
                     <Badge
-                      tone={STATE_TONE[story.state] ?? 'neutral'}
+                      tone={getStoryStateTone(story.state) ?? 'neutral'}
                       className="px-1.5 py-0 text-[10px] shrink-0"
                     >
                       {story.state}

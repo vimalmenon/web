@@ -1,44 +1,14 @@
-export const STORY_STATE = {
-  BACKLOG: 'Backlog',
-  TODO: 'Todo',
-  PENDING: 'Pending',
-  GROOMING: 'Grooming',
-  READY: 'Ready',
-  IN_PROGRESS: 'In Progress',
-  IN_REVIEW: 'In Review',
-  BLOCKED: 'Blocked',
-  DONE: 'Done',
-  CANCELED: 'Canceled',
-  DUPLICATE: 'Duplicate',
-  ARCHIVED: 'Archived',
-} as const;
+import { STORY_STATE, STORY_STATES, type StoryState } from './po';
 
-export const STORY_STATES = [
-  STORY_STATE.BACKLOG,
-  STORY_STATE.TODO,
-  STORY_STATE.PENDING,
-  STORY_STATE.GROOMING,
-  STORY_STATE.READY,
-  STORY_STATE.IN_PROGRESS,
-  STORY_STATE.IN_REVIEW,
-  STORY_STATE.BLOCKED,
-  STORY_STATE.DONE,
-  STORY_STATE.CANCELED,
-  STORY_STATE.DUPLICATE,
-  STORY_STATE.ARCHIVED,
-] as const;
-
-export const V2_STORY_STATES = STORY_STATES;
-export const LIFECYCLE_V2_STATES = STORY_STATES;
-export type StoryState = (typeof STORY_STATES)[number];
-
-export const DONE_STATES = new Set<string>([
-  STORY_STATE.DONE,
-  STORY_STATE.CANCELED,
-  STORY_STATE.ARCHIVED,
-  STORY_STATE.DUPLICATE,
-]);
-export const TERMINAL_STATES = DONE_STATES;
+export {
+  DONE_STATES,
+  LIFECYCLE_V2_STATES,
+  STORY_STATE,
+  STORY_STATES,
+  type StoryState,
+  TERMINAL_STATES,
+  V2_STORY_STATES,
+} from './po';
 
 export function normalizeStoryState(value: unknown): StoryState | null {
   if (typeof value !== 'string') return null;

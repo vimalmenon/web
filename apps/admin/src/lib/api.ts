@@ -12,6 +12,7 @@ import type {
   StoryFeatureStory,
   UxSuggestion,
 } from './helios';
+import { STORY_STATE } from './po';
 import type { Lead, Message } from './types';
 
 export type { AnalyticsResponse, AnalyticsSummary, MonthlyLeadCount } from './helios';
@@ -315,7 +316,7 @@ export async function submitAnswer(
   return {
     ...refreshed,
     identifier: typeof refreshed.identifier === 'string' ? refreshed.identifier : identifier,
-    state: typeof refreshed.state === 'string' ? refreshed.state : 'Todo',
+    state: typeof refreshed.state === 'string' ? refreshed.state : STORY_STATE.TODO,
   };
 }
 export interface BackupHistoryItem {

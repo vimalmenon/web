@@ -1,5 +1,6 @@
 import { ClipboardList, FilePlus, Info, Layers3, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
+import { STORY_STATE } from '../../lib/po';
 import { TabLinks } from './index';
 
 export function PONav() {
@@ -7,7 +8,7 @@ export function PONav() {
   const tabs = [
     { label: 'Overview', to: '/product-owner/overview', icon: LayoutGrid },
     { label: 'Epics', to: '/product-owner/epics', icon: Layers3 },
-    { label: 'Backlog', to: '/stories/backlog', icon: ClipboardList },
+    { label: STORY_STATE.BACKLOG, to: '/stories/backlog', icon: ClipboardList },
     { label: 'Create', to: '/stories/create', icon: FilePlus },
     { label: 'About', to: '/about', icon: Info },
   ];

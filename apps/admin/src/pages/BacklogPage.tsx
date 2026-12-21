@@ -58,8 +58,10 @@ import {
   INTAKE_STATES,
   PROFILE_OPTIONS,
   STATE_TONE,
+  STORY_STATE,
   matchesProfileFilter,
   storyProfile,
+  type StoryState,
 } from '../lib/po';
 import { resolveAcceptanceCriteria } from '../lib/qa';
 import { daysInState } from '../lib/storyAge';
@@ -85,14 +87,14 @@ const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
 
 const STATUS_FILTERS = [
   { value: 'active', label: 'Active' },
-  { value: 'todo', label: 'Todo' },
-  { value: 'grooming', label: 'Grooming' },
-  { value: 'ready', label: 'Ready' },
-  { value: 'inprogress', label: 'In Progress' },
-  { value: 'inreview', label: 'In Review' },
-  { value: 'blocked', label: 'Blocked' },
+  { value: 'todo', label: STORY_STATE.TODO },
+  { value: 'grooming', label: STORY_STATE.GROOMING },
+  { value: 'ready', label: STORY_STATE.READY },
+  { value: 'inprogress', label: STORY_STATE.IN_PROGRESS },
+  { value: 'inreview', label: STORY_STATE.IN_REVIEW },
+  { value: 'blocked', label: STORY_STATE.BLOCKED },
   { value: 'all', label: 'All' },
-  { value: 'done', label: 'Done' },
+  { value: 'done', label: STORY_STATE.DONE },
 ] as const;
 
 const TRIAGE_FILTERS = [
@@ -284,7 +286,7 @@ function rankingFactorLines(
   if (factors.ready) {
     lines.push({
       key: 'ready',
-      label: 'Ready',
+      label: STORY_STATE.READY,
       tone: 'success',
       text: 'Unblocked — ready and eligible for pickup',
     });
@@ -465,7 +467,7 @@ export default function BacklogPage() {
   const [intakeAcceptanceCriteria, setIntakeAcceptanceCriteria] = useState('');
   const [intakePriority, setIntakePriority] = useState(3);
   const [intakeEpic, setIntakeEpic] = useState('');
-  const [intakeState, setIntakeState] = useState('Backlog');
+  const [intakeState, setIntakeState] = useState<StoryState>(STORY_STATE.BACKLOG);
   const [intakeProfile, setIntakeProfile] = useState(DEFAULT_STORY_PROFILE);
   const [submittingIntake, setSubmittingIntake] = useState(false);
   const [duplicateSuggestions, setDuplicateSuggestions] = useState<DuplicateSuggestion[]>([]);
@@ -519,7 +521,7 @@ export default function BacklogPage() {
     const target = backlog.find((item) => item.identifier === targetId);
     if (!target) return;
 
-    const filter = target.state === 'In Review' ? 'inreview' : 'all';
+    const filter = target.state === STORY_STATE.IN_REVIEW ? 'inreview' : 'all';
     const index = backlog
       .filter((item) => matchesBacklogFilter(item, filter))
       .findIndex((item) => item.identifier === targetId);
@@ -738,7 +740,7 @@ export default function BacklogPage() {
     setError(false);
     try {
       setSpecDraft(toSpecDraft(await setStorySpecs(identifier, specDraft)));
-      await transitionStory(identifier, 'In Review');
+      await transitionStory(identifier, STORY_STATE.IN_REVIEW);
       setExpandedId(null);
       await refreshBacklog();
       void loadSuggestNext();
@@ -772,7 +774,7 @@ export default function BacklogPage() {
       setDuplicateSuggestions([]);
       setIntakePriority(3);
       setIntakeEpic('');
-      setIntakeState('Backlog');
+      setIntakeState(STORY_STATE.BACKLOG);
       setIntakeProfile(DEFAULT_STORY_PROFILE);
       setIntakeOpen(false);
       await refreshBacklog();
@@ -1043,7 +1045,7 @@ export default function BacklogPage() {
 
   const renderExpandedStory = (item: BacklogItem) => {
     const done = DONE_STATES.has(item.state ?? '');
-    const inReview = item.state === 'In Review';
+    const inReview = item.state === STORY_STATE.IN_REVIEW;
     const liveDescription =
       qaSnapshot?.identifier === item.identifier ? qaSnapshot.description : undefined;
     const description =
@@ -1055,7 +1057,7 @@ export default function BacklogPage() {
     const isDeletable = item.deletable === true;
     const retireExplanationId = `retire-help-${item.identifier}`;
     const retireSubject = item.state ? `${item.state} story` : 'This story';
-    const retireExplanation = `${retireSubject} cannot be retired. Only Backlog, Todo, or Ready leaf stories with a parent can be retired.`;
+    const retireExplanation = `${retireSubject} cannot be retired. Only ${STORY_STATE.BACKLOG}, ${STORY_STATE.TODO}, or ${STORY_STATE.READY} leaf stories with a parent can be retired.`;
 
     return (
       <div className="mt-3 space-y-3 border-t border-border pt-3">
@@ -1089,7 +1091,7 @@ export default function BacklogPage() {
               <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Quality Analyst findings
               </h4>
-              <Badge tone="danger">QA failed — returned to In Progress</Badge>
+              <Badge tone="danger">{`QA failed — returned to ${STORY_STATE.IN_PROGRESS}`}</Badge>
             </div>
             <p className="mt-2 whitespace-pre-wrap break-words text-sm">
               {qaFeedback.findings || 'No findings provided.'}
@@ -1125,7 +1127,7 @@ export default function BacklogPage() {
               <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Quality Analyst review
               </h4>
-              <Badge tone="warning">In Review</Badge>
+              <Badge tone="warning">{STORY_STATE.IN_REVIEW}</Badge>
             </div>
             {!loadingSpecs &&
               (!hasAcceptanceCriteria ? (
@@ -1135,17 +1137,18 @@ export default function BacklogPage() {
                     variant="outline"
                     size="sm"
                     className="min-h-11! w-full sm:w-auto"
-                    onClick={() => void onTransition(item.identifier, 'In Progress')}
+                    onClick={() => void onTransition(item.identifier, STORY_STATE.IN_PROGRESS)}
                     disabled={retiring === item.identifier}
                   >
-                    Return to In Progress to add criteria
+                    {`Return to ${STORY_STATE.IN_PROGRESS} to add criteria`}
                   </Button>
                 </>
               ) : (
                 <>
                   <p className="break-words text-sm leading-relaxed text-muted">
                     Verify each acceptance criterion against the linked test evidence, then sign off
-                    to Done or send the story back to In Progress with findings.
+                    to {STORY_STATE.DONE} or send the story back to {STORY_STATE.IN_PROGRESS} with
+                    findings.
                   </p>
                   {resolvedCriteria.source === 'legacy' && (
                     <div>
@@ -1202,7 +1205,7 @@ export default function BacklogPage() {
                         qaInvalidEvidence.length > 0
                       }
                     >
-                      {qaSubmitting ? 'Reviewing…' : 'Sign off & mark Done'}
+                      {qaSubmitting ? 'Reviewing…' : `Sign off & mark ${STORY_STATE.DONE}`}
                     </Button>
                     <Button
                       variant="outline"
@@ -1217,7 +1220,7 @@ export default function BacklogPage() {
                         !qaFindings.trim()
                       }
                     >
-                      {qaSubmitting ? 'Reviewing…' : 'Send back to In Progress'}
+                      {qaSubmitting ? 'Reviewing…' : `Send back to ${STORY_STATE.IN_PROGRESS}`}
                     </Button>
                   </div>
                   {qaFeedback?.verdict === 'fail' && (
@@ -1286,18 +1289,20 @@ export default function BacklogPage() {
                     <option value={4}>Low</option>
                   </select>
                 </div>
-                {item.state !== 'In Progress' && item.state !== 'Blocked' && !inReview && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    onClick={() => void onPickStory(item.identifier)}
-                    disabled={retiring === item.identifier}
-                  >
-                    {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
-                  </Button>
-                )}
-                {item.state === 'Blocked' && (
+                {item.state !== STORY_STATE.IN_PROGRESS &&
+                  item.state !== STORY_STATE.BLOCKED &&
+                  !inReview && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() => void onPickStory(item.identifier)}
+                      disabled={retiring === item.identifier}
+                    >
+                      {retiring === item.identifier ? 'Picking…' : 'Pick this now'}
+                    </Button>
+                  )}
+                {item.state === STORY_STATE.BLOCKED && (
                   <Button
                     variant="primary"
                     size="sm"
@@ -1305,7 +1310,7 @@ export default function BacklogPage() {
                     onClick={() =>
                       void onTransition(
                         item.identifier,
-                        preBlockState[item.identifier] ?? 'In Progress'
+                        preBlockState[item.identifier] ?? STORY_STATE.IN_PROGRESS
                       )
                     }
                     disabled={retiring === item.identifier}
@@ -1313,42 +1318,42 @@ export default function BacklogPage() {
                     {retiring === item.identifier ? '…' : 'Unblock'}
                   </Button>
                 )}
-                {item.state === 'Pending' && (
+                {item.state === STORY_STATE.PENDING && (
                   <Button
                     variant="outline"
                     size="sm"
                     className="w-full sm:w-auto"
-                    onClick={() => void onTransition(item.identifier, 'Todo')}
+                    onClick={() => void onTransition(item.identifier, STORY_STATE.TODO)}
                     disabled={retiring === item.identifier}
                   >
                     {retiring === item.identifier ? '…' : 'Mark todo'}
                   </Button>
                 )}
-                {(item.state === 'Backlog' ||
-                  item.state === 'Todo' ||
-                  item.state === 'Pending') && (
+                {(item.state === STORY_STATE.BACKLOG ||
+                  item.state === STORY_STATE.TODO ||
+                  item.state === STORY_STATE.PENDING) && (
                   <Button
                     variant="outline"
                     size="sm"
                     className="w-full sm:w-auto"
-                    onClick={() => void onTransition(item.identifier, 'Ready')}
+                    onClick={() => void onTransition(item.identifier, STORY_STATE.READY)}
                     disabled={retiring === item.identifier}
                   >
                     {retiring === item.identifier ? '…' : 'Mark ready'}
                   </Button>
                 )}
-                {(item.state === 'Backlog' || item.state === 'Todo') && (
+                {(item.state === STORY_STATE.BACKLOG || item.state === STORY_STATE.TODO) && (
                   <Button
                     variant="outline"
                     size="sm"
                     className="w-full sm:w-auto"
-                    onClick={() => void onTransition(item.identifier, 'Pending')}
+                    onClick={() => void onTransition(item.identifier, STORY_STATE.PENDING)}
                     disabled={retiring === item.identifier}
                   >
                     {retiring === item.identifier ? '…' : 'Mark pending'}
                   </Button>
                 )}
-                {(item.state === 'In Progress' || item.state === 'Ready') && (
+                {(item.state === STORY_STATE.IN_PROGRESS || item.state === STORY_STATE.READY) && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -1356,16 +1361,16 @@ export default function BacklogPage() {
                     onClick={() => {
                       setPreBlockState((prev) => ({
                         ...prev,
-                        [item.identifier]: item.state ?? 'In Progress',
+                        [item.identifier]: item.state ?? STORY_STATE.IN_PROGRESS,
                       }));
-                      void onTransition(item.identifier, 'Blocked');
+                      void onTransition(item.identifier, STORY_STATE.BLOCKED);
                     }}
                     disabled={retiring === item.identifier}
                   >
                     {retiring === item.identifier ? '…' : 'Block'}
                   </Button>
                 )}
-                {item.state === 'In Progress' && (
+                {item.state === STORY_STATE.IN_PROGRESS && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -1476,7 +1481,7 @@ export default function BacklogPage() {
     <div className="mx-auto w-full">
       <StoriesNav />
       <PageHeader
-        title="Backlog"
+        title={STORY_STATE.BACKLOG}
         description="Review, prioritize, enhance, and manage product-owner stories."
         actions={
           <Button
@@ -1642,7 +1647,11 @@ export default function BacklogPage() {
                   Status
                   <select
                     value={intakeState}
-                    onChange={(event) => setIntakeState(event.target.value)}
+                    onChange={(event) => {
+                      const state = INTAKE_STATES.find((value) => value === event.target.value);
+                      if (state !== undefined) setIntakeState(state);
+                      else console.warn('Invalid intake status:', event.target.value);
+                    }}
                     className="rounded border border-border bg-surface px-2 py-1.5 text-xs text-foreground"
                   >
                     {INTAKE_STATES.map((state) => (
@@ -1680,14 +1689,14 @@ export default function BacklogPage() {
       <section className="mt-6">
         <h3 className="mb-2 flex min-w-0 items-center gap-2 break-words wrap-anywhere text-sm font-semibold text-muted">
           <ClipboardList aria-hidden className="h-4 w-4 shrink-0" />
-          Backlog
+          {STORY_STATE.BACKLOG}
         </h3>
         <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="min-w-0 break-words wrap-anywhere text-sm font-semibold text-foreground">
             View
           </p>
           <Tabs
-            aria-label="Backlog view"
+            aria-label={`${STORY_STATE.BACKLOG} view`}
             options={VIEW_OPTIONS}
             value={view}
             onValueChange={(value) => {
@@ -1760,7 +1769,7 @@ export default function BacklogPage() {
                   Status
                 </p>
                 <Tabs
-                  aria-label="Backlog status"
+                  aria-label={`${STORY_STATE.BACKLOG} status`}
                   options={STATUS_FILTERS}
                   value={backlogFilter}
                   onValueChange={(value) => {
@@ -1776,7 +1785,7 @@ export default function BacklogPage() {
                   Priority
                 </p>
                 <Tabs
-                  aria-label="Backlog priority"
+                  aria-label={`${STORY_STATE.BACKLOG} priority`}
                   options={PRIORITY_FILTERS}
                   value={priorityFilter}
                   onValueChange={(value) => {
@@ -1791,7 +1800,7 @@ export default function BacklogPage() {
                   Profile
                 </legend>
                 <Select
-                  aria-label="Backlog profile"
+                  aria-label={`${STORY_STATE.BACKLOG} profile`}
                   value={profileFilter}
                   options={profileOptions}
                   onChange={(value) => {
@@ -1806,7 +1815,7 @@ export default function BacklogPage() {
                   Epic
                 </legend>
                 <Select
-                  aria-label="Backlog epic"
+                  aria-label={`${STORY_STATE.BACKLOG} epic`}
                   value={epicFilter}
                   options={epicFilterOptions}
                   onChange={(value) => {
@@ -1912,48 +1921,48 @@ export default function BacklogPage() {
             {(
               [
                 {
-                  name: 'Backlog',
-                  tone: STATE_TONE.Backlog,
-                  matches: (item: BacklogItem) => item.state === 'Backlog',
+                  name: STORY_STATE.BACKLOG,
+                  tone: STATE_TONE[STORY_STATE.BACKLOG],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.BACKLOG,
                 },
                 {
-                  name: 'Pending',
-                  tone: STATE_TONE.Pending,
-                  matches: (item: BacklogItem) => item.state === 'Pending',
+                  name: STORY_STATE.PENDING,
+                  tone: STATE_TONE[STORY_STATE.PENDING],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.PENDING,
                 },
                 {
-                  name: 'Todo',
-                  tone: STATE_TONE.Todo,
-                  matches: (item: BacklogItem) => item.state === 'Todo',
+                  name: STORY_STATE.TODO,
+                  tone: STATE_TONE[STORY_STATE.TODO],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.TODO,
                 },
                 {
-                  name: 'Grooming',
-                  tone: STATE_TONE.Grooming,
-                  matches: (item: BacklogItem) => item.state === 'Grooming',
+                  name: STORY_STATE.GROOMING,
+                  tone: STATE_TONE[STORY_STATE.GROOMING],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.GROOMING,
                 },
                 {
-                  name: 'Ready (marked manually)',
-                  tone: STATE_TONE.Ready,
-                  matches: (item: BacklogItem) => item.state === 'Ready',
+                  name: `${STORY_STATE.READY} (marked manually)`,
+                  tone: STATE_TONE[STORY_STATE.READY],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.READY,
                 },
                 {
-                  name: 'In Progress',
-                  tone: STATE_TONE['In Progress'],
-                  matches: (item: BacklogItem) => item.state === 'In Progress',
+                  name: STORY_STATE.IN_PROGRESS,
+                  tone: STATE_TONE[STORY_STATE.IN_PROGRESS],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.IN_PROGRESS,
                 },
                 {
-                  name: 'In Review',
-                  tone: STATE_TONE['In Review'],
-                  matches: (item: BacklogItem) => item.state === 'In Review',
+                  name: STORY_STATE.IN_REVIEW,
+                  tone: STATE_TONE[STORY_STATE.IN_REVIEW],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.IN_REVIEW,
                 },
                 {
-                  name: 'Blocked',
-                  tone: STATE_TONE.Blocked,
-                  matches: (item: BacklogItem) => item.state === 'Blocked',
+                  name: STORY_STATE.BLOCKED,
+                  tone: STATE_TONE[STORY_STATE.BLOCKED],
+                  matches: (item: BacklogItem) => item.state === STORY_STATE.BLOCKED,
                 },
                 {
-                  name: 'Done',
-                  tone: STATE_TONE.Done,
+                  name: STORY_STATE.DONE,
+                  tone: STATE_TONE[STORY_STATE.DONE],
                   matches: (item: BacklogItem) => DONE_STATES.has(item.state ?? ''),
                 },
               ] satisfies { name: string; tone: Tone; matches: (item: BacklogItem) => boolean }[]

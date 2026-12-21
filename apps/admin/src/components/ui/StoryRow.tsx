@@ -1,11 +1,12 @@
 import { AlertTriangle } from 'lucide-react';
 import {
   AGENT_TONE,
+  getStoryStateTone,
   PRIORITY_TONE,
   priorityLabel,
   SECTION_LABEL_TONE,
-  STATE_TONE,
   STORY_LABELS,
+  STORY_STATE,
   storyProfile,
   type AgentType,
 } from '../../lib/po';
@@ -95,7 +96,11 @@ export function StoryRow({
             </Badge>
           )}
           {state && (
-            <Badge wrap tone={STATE_TONE[state] ?? 'neutral'} className="px-1.5 py-0 text-[10px]">
+            <Badge
+              wrap
+              tone={getStoryStateTone(state) ?? 'neutral'}
+              className="px-1.5 py-0 text-[10px]"
+            >
               {state}
             </Badge>
           )}
@@ -104,9 +109,9 @@ export function StoryRow({
               <span className="min-w-0 break-words text-[11px] text-muted" title="Age unavailable">
                 {'—'}
               </span>
-            ) : ageState === 'Done' ? (
+            ) : ageState === STORY_STATE.DONE ? (
               <span className="min-w-0 break-words text-[11px] text-muted">
-                {`${ageDays}d in Done`}
+                {`${ageDays}d in ${STORY_STATE.DONE}`}
               </span>
             ) : (
               <span className="flex min-w-0 flex-wrap items-center gap-1 break-words">

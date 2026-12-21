@@ -20,7 +20,7 @@ import {
   type QAReviewInput,
   type StorySpecs,
 } from '../lib/helios';
-import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { PRIORITY_TONE, STATE_TONE, STORY_STATE, priorityLabel } from '../lib/po';
 import { deriveQa, resolveAcceptanceCriteria, validateVerdict } from '../lib/qa';
 
 const linkClass = 'inline-flex min-h-11 items-center text-sm text-primary underline';
@@ -104,7 +104,7 @@ export default function StoryQaReviewQueuePage() {
     },
   ];
   const stories = backlog
-    .filter((story) => story.state === 'In Review')
+    .filter((story) => story.state === STORY_STATE.IN_REVIEW)
     .sort(
       (a, b) =>
         (a.priority || Infinity) - (b.priority || Infinity) ||
@@ -191,7 +191,7 @@ export default function StoryQaReviewQueuePage() {
       <StoriesNav />
       <PageHeader
         title="QA Review"
-        description="Stories in In Review awaiting Quality Analyst sign-off."
+        description={`Stories in ${STORY_STATE.IN_REVIEW} awaiting Quality Analyst sign-off.`}
         actions={
           <Button
             className="min-h-11!"
@@ -253,8 +253,8 @@ export default function StoryQaReviewQueuePage() {
                     <span className="break-words">{story.title}</span>
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    <Badge tone={STATE_TONE['In Review']} size="md">
-                      In Review
+                    <Badge tone={STATE_TONE[STORY_STATE.IN_REVIEW]} size="md">
+                      {STORY_STATE.IN_REVIEW}
                     </Badge>
                     <Badge tone={PRIORITY_TONE[story.priority ?? 0]} size="md">
                       {priorityLabel(story.priority)}
@@ -297,7 +297,7 @@ export default function StoryQaReviewQueuePage() {
           })}
         </ul>
       )}
-      {selectedId !== null && selectedStory?.state === 'In Review' && (
+      {selectedId !== null && selectedStory?.state === STORY_STATE.IN_REVIEW && (
         <Card as="section" className="mt-4 min-w-0 space-y-3 break-words">
           <h3 className="font-semibold">{selectedId}</h3>
           {reviewSpecsError || selectedSpec?.qa_submission_token === null ? (

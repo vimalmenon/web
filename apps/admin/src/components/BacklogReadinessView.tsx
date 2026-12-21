@@ -13,7 +13,7 @@ import { Badge, Button, Card, EmptyNote } from './ui';
 import { deriveBacklogReadiness, deriveCoverageGaps } from '../lib/backlogInsights';
 import { localIsoDate } from '../lib/burndownWindow';
 import { getBurndown, type BacklogItem, type Burndown, type CoverageGapItem } from '../lib/helios';
-import { PRIORITY_TONE, STATE_TONE, priorityLabel } from '../lib/po';
+import { PRIORITY_TONE, STORY_STATE, getStoryStateTone, priorityLabel } from '../lib/po';
 import { BurndownCard, type BurndownPreset } from '../pages/ReadinessPage';
 
 export interface BacklogReadinessViewProps {
@@ -22,28 +22,31 @@ export interface BacklogReadinessViewProps {
   moving?: boolean;
 }
 
-const blockAction = { label: 'Block', icon: Ban, state: 'Blocked' };
+const blockAction = { label: 'Block', icon: Ban, state: STORY_STATE.BLOCKED };
 const columns = [
   {
     key: 'backlog',
-    name: 'Backlog',
-    actions: [{ label: 'Mark ready', icon: ArrowRight, state: 'Ready' }],
+    name: STORY_STATE.BACKLOG,
+    actions: [{ label: 'Mark ready', icon: ArrowRight, state: STORY_STATE.READY }],
   },
   {
     key: 'ready',
-    name: 'Ready',
-    actions: [{ label: 'Start working', icon: Play, state: 'In Progress' }, blockAction],
+    name: STORY_STATE.READY,
+    actions: [{ label: 'Start working', icon: Play, state: STORY_STATE.IN_PROGRESS }, blockAction],
   },
   {
     key: 'inProgress',
-    name: 'In Progress',
-    actions: [blockAction, { label: 'Submit for review', icon: ArrowRight, state: 'In Review' }],
+    name: STORY_STATE.IN_PROGRESS,
+    actions: [
+      blockAction,
+      { label: 'Submit for review', icon: ArrowRight, state: STORY_STATE.IN_REVIEW },
+    ],
   },
-  { key: 'inReview', name: 'In Review', actions: [] },
+  { key: 'inReview', name: STORY_STATE.IN_REVIEW, actions: [] },
   {
     key: 'blocked',
-    name: 'Blocked',
-    actions: [{ label: 'Unblock', icon: RotateCcw, state: 'Ready' }],
+    name: STORY_STATE.BLOCKED,
+    actions: [{ label: 'Unblock', icon: RotateCcw, state: STORY_STATE.READY }],
   },
 ] as const;
 
@@ -97,12 +100,12 @@ export function BacklogReadinessView({ items, onMove, moving }: BacklogReadiness
     <div className="min-w-0 max-w-full space-y-4" data-testid="backlog-readiness-view">
       <section aria-labelledby="backlog-readiness-heading">
         <h3 id="backlog-readiness-heading" className="mb-2 text-sm font-semibold text-foreground">
-          Ready vs blocked
+          {STORY_STATE.READY} vs blocked
         </h3>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <SummaryCard label="Total" value={lens.summary.total} icon={Layers3} />
-          <SummaryCard label="Ready" value={lens.summary.ready} icon={CheckCircle2} />
-          <SummaryCard label="Blocked" value={lens.summary.blocked} icon={Ban} />
+          <SummaryCard label={STORY_STATE.READY} value={lens.summary.ready} icon={CheckCircle2} />
+          <SummaryCard label={STORY_STATE.BLOCKED} value={lens.summary.blocked} icon={Ban} />
           <SummaryCard label="Needs work" value={lens.summary.needs_work} icon={AlertTriangle} />
         </div>
       </section>
@@ -141,10 +144,10 @@ export function BacklogReadinessView({ items, onMove, moving }: BacklogReadiness
                         <h5 className="text-sm font-semibold text-foreground">{item.title}</h5>
                         <div className="mt-2 flex flex-wrap gap-1">
                           <PriorityBadge priority={item.priority} />
-                          {item.state === 'Ready' ? (
-                            <Badge tone="success">Ready</Badge>
-                          ) : item.state === 'Blocked' ? (
-                            <Badge tone="danger">Blocked</Badge>
+                          {item.state === STORY_STATE.READY ? (
+                            <Badge tone="success">{STORY_STATE.READY}</Badge>
+                          ) : item.state === STORY_STATE.BLOCKED ? (
+                            <Badge tone="danger">{STORY_STATE.BLOCKED}</Badge>
                           ) : (
                             <Badge tone="warning">Needs work</Badge>
                           )}
@@ -265,7 +268,7 @@ function CoverageSection({ title, items }: { title: string; items: CoverageGapIt
                 </span>
                 {item.priority != null && <PriorityBadge priority={item.priority} />}
                 {item.state && (
-                  <Badge tone={STATE_TONE[item.state] ?? 'neutral'}>{item.state}</Badge>
+                  <Badge tone={getStoryStateTone(item.state) ?? 'neutral'}>{item.state}</Badge>
                 )}
               </div>
               <p className="mt-2 text-sm font-medium text-foreground">{item.title}</p>
