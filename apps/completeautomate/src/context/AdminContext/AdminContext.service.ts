@@ -23,7 +23,7 @@ import {
   IYouTubeChannel,
   IYouTubeVideo,
 } from '@types';
-import { ApiService, notImplemented } from '@utility';
+import { ApiService } from '@utility';
 
 import {
   IUseAdminHelper,
@@ -32,23 +32,51 @@ import {
   IUseYouTubeHelper,
 } from './AdminContext';
 
-// Intentional fallback defaults; AdminContext.component.tsx overrides these with useState setters via Provider.
-export const AdminContextProvider = React.createContext<IAdminContext>({
+export class AdminContextActionError extends Error {
+  constructor(
+    readonly action: string,
+    message = `AdminContext.${action} was called outside an AdminContext provider. Wrap the tree in <AdminContext> to enable admin state updates.`
+  ) {
+    super(message);
+    this.name = 'AdminContextActionError';
+  }
+}
+
+type AdminContextAction =
+  | 'setAlert'
+  | 'setChannels'
+  | 'setJobs'
+  | 'setLoading'
+  | 'setPrompts'
+  | 'setSelectedChannel'
+  | 'setVideos';
+
+function unavailableSetter<K extends AdminContextAction>(action: K): IAdminContext[K] {
+  return () => {
+    const error = new AdminContextActionError(action);
+    console.warn(error.message);
+    throw error;
+  };
+}
+
+export const adminContextDefaults: IAdminContext = {
   alert: null,
   channels: [],
   jobs: [],
   loading: false,
   prompts: [],
   selectedChannel: null,
-  setAlert: notImplemented,
-  setChannels: notImplemented,
-  setJobs: notImplemented,
-  setLoading: notImplemented,
-  setPrompts: notImplemented,
-  setSelectedChannel: notImplemented,
-  setVideos: notImplemented,
+  setAlert: unavailableSetter('setAlert'),
+  setChannels: unavailableSetter('setChannels'),
+  setJobs: unavailableSetter('setJobs'),
+  setLoading: unavailableSetter('setLoading'),
+  setPrompts: unavailableSetter('setPrompts'),
+  setSelectedChannel: unavailableSetter('setSelectedChannel'),
+  setVideos: unavailableSetter('setVideos'),
   videos: [],
-});
+};
+
+export const AdminContextProvider = React.createContext<IAdminContext>(adminContextDefaults);
 
 export const useAdminContext = (): IAdminContext =>
   React.useContext<IAdminContext>(AdminContextProvider);

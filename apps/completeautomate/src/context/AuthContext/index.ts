@@ -1,5 +1,10 @@
 export { AuthContext } from './AuthContext.component';
-export { AuthContextProvider, useAuthContext } from './AuthContext.service';
+export {
+  AuthContextActionError,
+  authContextFallback,
+  AuthContextProvider,
+  useAuthContext,
+} from './AuthContext.service';
 
 export type { IAuthContext, IAuthUser } from './AuthContext.service';
 
