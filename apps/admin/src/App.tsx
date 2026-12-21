@@ -30,6 +30,7 @@ import BacklogPage from './pages/BacklogPage';
 import ReadinessPage from './pages/ReadinessPage';
 import RetroPage from './pages/RetroPage';
 import Epics from './pages/Epics';
+import EpicsPage from './pages/product-owner/EpicsPage';
 import StoriesGroomingPage from './pages/StoriesGroomingPage';
 import StoryDetailPage from './pages/StoryDetailPage';
 import StoryQaReviewQueuePage from './pages/StoryQaReviewQueuePage';
@@ -97,7 +98,7 @@ function AuthenticatedApp() {
         <Route path="/agents" element={<Agents />} />
         <Route path="/agents/:id" element={<AgentDetail />} />
         <Route path="/product-owner/overview" element={<PoOverviewPage />} />
-        <Route path="/product-owner/epics" element={<Epics />} />
+        <Route path="/product-owner/epics" element={<EpicsPage />} />
         <Route path="/stories/backlog" element={<BacklogPage />} />
         <Route path="/stories/create" element={<CreateStoryPage />} />
         <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />

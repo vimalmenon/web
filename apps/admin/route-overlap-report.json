@@ -163,25 +163,6 @@
     {
       "routes": [
         "/product-owner/epics",
-        "/stories/:identifier"
-      ],
-      "classifications": {
-        "/product-owner/epics": "keep",
-        "/stories/:identifier": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "helios.getBacklog"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/product-owner/epics",
         "/stories/backlog"
       ],
       "classifications": {
@@ -194,7 +175,7 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
-        "helios.getBacklog"
+        "storyFeatures.useStoryFeatures"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
@@ -213,85 +194,7 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
-        "helios.getBacklog"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/product-owner/epics",
-        "/stories/epics"
-      ],
-      "classifications": {
-        "/product-owner/epics": "keep",
-        "/stories/epics": "keep"
-      },
-      "reasons": [
-        "shared-heading",
-        "shared-data-source"
-      ],
-      "sharedHeading": "Epics & main stories",
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "epics.applyFilters",
-        "helios.getBacklog"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/product-owner/epics",
-        "/stories/grooming"
-      ],
-      "classifications": {
-        "/product-owner/epics": "keep",
-        "/stories/grooming": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "helios.getBacklog"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/product-owner/epics",
-        "/stories/qa-review"
-      ],
-      "classifications": {
-        "/product-owner/epics": "keep",
-        "/stories/qa-review": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "helios.getBacklog"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/product-owner/epics",
-        "/stories/retro"
-      ],
-      "classifications": {
-        "/product-owner/epics": "keep",
-        "/stories/retro": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "helios.getBacklog"
+        "storyFeatures.useStoryFeatures"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
