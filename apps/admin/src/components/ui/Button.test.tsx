@@ -64,20 +64,20 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('exposes an accessible name via aria-label for icon-only usage and forwards aria-label to the anchor too', () => {
+  it('renders ariaLabel as aria-label on icon-only buttons and links', () => {
     render(
       <>
-        <Button iconOnly aria-label="Add item">
+        <Button iconOnly ariaLabel="Refresh">
           <span aria-hidden="true">+</span>
         </Button>
-        <Button href="/new" iconOnly aria-label="Create story">
+        <Button href="/new" iconOnly ariaLabel="Create story">
           <span aria-hidden="true">+</span>
         </Button>
       </>
     );
 
-    const button = screen.getByRole('button', { name: 'Add item' });
-    expect(button.getAttribute('aria-label')).toBe('Add item');
+    const button = screen.getByRole('button', { name: 'Refresh' });
+    expect(button.getAttribute('aria-label')).toBe('Refresh');
 
     const link = screen.getByRole('link', { name: 'Create story' });
     expect(link.getAttribute('aria-label')).toBe('Create story');
@@ -106,10 +106,17 @@ describe('Button', () => {
     expect(className.includes(' bg-primary ')).toBe(true);
   });
 
-  it('forwards the accessible name of an icon-only button', () => {
+  it('still forwards legacy aria-label on a non-icon-only button', () => {
+    render(<Button aria-label="Add item">Add</Button>);
+
+    const button = screen.getByRole('button', { name: 'Add item' });
+    expect(button.getAttribute('aria-label')).toBe('Add item');
+  });
+
+  it('prefers ariaLabel over legacy aria-label when both are provided', () => {
     render(
-      <Button aria-label="Add item">
-        <span aria-hidden="true">+</span>
+      <Button ariaLabel="Add item" aria-label="Legacy label">
+        Add
       </Button>
     );
 
@@ -118,7 +125,7 @@ describe('Button', () => {
 
   it('gives icon-only buttons a centered 44px target with a focus outline and ring', () => {
     render(
-      <Button iconOnly aria-label="Add item">
+      <Button iconOnly ariaLabel="Add item">
         <span aria-hidden="true">+</span>
       </Button>
     );
@@ -144,7 +151,7 @@ describe('Button', () => {
     { role: 'link', href: '/new' },
   ])('keeps the icon-only $role accessible and focus-visible', ({ role, href }) => {
     render(
-      <Button href={href} iconOnly aria-label="Add item">
+      <Button href={href} iconOnly ariaLabel="Add item">
         <span aria-hidden="true">+</span>
       </Button>
     );
@@ -163,21 +170,26 @@ describe('Button', () => {
     expect(within(control).getByText('+').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('requires aria-label on icon-only Button at the type level', () => {
-    // @ts-expect-error icon-only Button requires aria-label
+  it('requires ariaLabel only on icon-only Button at the type level', () => {
+    // @ts-expect-error icon-only Button requires ariaLabel
     const missingLabel: ButtonProps = {
       iconOnly: true,
       children: <span aria-hidden="true">+</span>,
     };
     expect(missingLabel.iconOnly).toBe(true);
 
-    // @ts-expect-error icon-only Button requires aria-label even when href is provided
+    // @ts-expect-error href and legacy aria-label do not satisfy the ariaLabel requirement
     const missingLinkLabel: ButtonProps = {
       iconOnly: true,
       href: '/x',
+      'aria-label': 'Add item',
       children: missingLabel.children,
     };
     expect(missingLinkLabel.iconOnly).toBe(true);
+
+    const textButton: ButtonProps = { children: 'Save' };
+    render(<Button {...textButton} />);
+    expect(screen.getByRole('button', { name: 'Save' }).getAttribute('aria-label')).toBeNull();
   });
 
   it('forwards the submit type to the native button', () => {

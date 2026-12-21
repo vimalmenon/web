@@ -69,6 +69,8 @@ type ButtonBaseProps = {
   disabled?: boolean;
   type?: 'button' | 'submit';
   className?: string;
+  ariaLabel?: string;
+  'aria-label'?: string;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
   'aria-pressed'?: boolean;
@@ -76,12 +78,13 @@ type ButtonBaseProps = {
 };
 
 export type ButtonProps =
-  | (ButtonBaseProps & { iconOnly: true; 'aria-label': string; children: ReactNode })
-  | (ButtonBaseProps & { iconOnly?: false; 'aria-label'?: string; children: ReactNode });
+  | (ButtonBaseProps & { iconOnly: true; ariaLabel: string; children: ReactNode })
+  | (ButtonBaseProps & { iconOnly?: false; ariaLabel?: string; children: ReactNode });
 
 /**
  * Shared button. Passing href renders an anchor with the same styling.
- * Icon-only buttons MUST set iconOnly and provide aria-label (type-enforced) so they keep an accessible name; decorative children should be aria-hidden.
+ * Icon-only buttons MUST set iconOnly and provide ariaLabel (type-enforced), which renders as aria-label.
+ * Decorative children should be aria-hidden.
  */
 export function Button({
   children,
@@ -93,12 +96,14 @@ export function Button({
   type = 'button',
   className = '',
   iconOnly = false,
-  'aria-label': ariaLabel,
+  ariaLabel,
+  'aria-label': ariaLabelProp,
   'aria-busy': ariaBusy,
   'aria-describedby': ariaDescribedBy,
   'aria-pressed': ariaPressed,
   title,
 }: ButtonProps) {
+  const accessibleLabel = ariaLabel ?? ariaLabelProp;
   const variants = {
     primary: 'bg-primary text-primary-foreground hover:bg-primary-dark',
     outline: 'border border-border bg-surface hover:bg-surface-muted',
@@ -112,7 +117,7 @@ export function Button({
       <a
         href={href}
         onClick={onClick}
-        aria-label={ariaLabel}
+        aria-label={accessibleLabel}
         aria-busy={ariaBusy}
         aria-describedby={ariaDescribedBy}
         aria-pressed={ariaPressed}
@@ -129,7 +134,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      aria-label={ariaLabel}
+      aria-label={accessibleLabel}
       aria-busy={ariaBusy}
       aria-describedby={ariaDescribedBy}
       aria-pressed={ariaPressed}
