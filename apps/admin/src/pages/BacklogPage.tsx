@@ -34,6 +34,7 @@ import type {
 } from '../lib/helios';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { DEFAULT_REFRESH_INTERVAL_MS, useAutoRefresh } from '../hooks/useAutoRefresh';
+import BacklogReadinessView from '../components/BacklogReadinessView';
 import {
   Badge,
   Button,
@@ -97,6 +98,7 @@ const VIEW_OPTIONS = [
   { value: 'list', label: 'List' },
   { value: 'board', label: 'Board' },
   { value: 'grouped', label: 'By main story' },
+  { value: 'readiness', label: 'Readiness' },
 ] as const;
 
 const PAGE_SIZE = 10;
@@ -367,9 +369,10 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
 
 export default function BacklogPage() {
   const navigate = useNavigate();
-  const { key: locationKey, pathname, search: locationSearch } = useLocation();
+  const { key: locationKey, pathname, search: locationSearch, hash: locationHash } = useLocation();
   const [searchParams] = useSearchParams();
   const statusParam = searchParams.get('status');
+  const viewParam = searchParams.get('view');
   const targetId = new URLSearchParams(locationSearch).get('story');
   const revealedLocation = useRef<string | undefined>(undefined);
   const {
@@ -400,6 +403,14 @@ export default function BacklogPage() {
     setBacklogFilter((matched?.value ?? 'active') as BacklogFilter);
     setPage(0);
   }, [statusParam, setBacklogFilter, setPage]);
+  useEffect(() => {
+    if (viewParam === 'readiness') setView('readiness');
+  }, [viewParam, setView]);
+  useEffect(() => {
+    if (view === 'readiness' && !loadingBacklog && locationHash === '#coverage') {
+      document.getElementById('coverage-gaps')?.scrollIntoView?.({ block: 'start' });
+    }
+  }, [view, loadingBacklog, locationHash]);
   const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
   const [mainStoriesError, setMainStoriesError] = useState(false);
   const mainStoriesRequestId = useRef(0);
@@ -1841,6 +1852,12 @@ export default function BacklogPage() {
 
         {loadingBacklog ? (
           <Skeleton rows={6} />
+        ) : view === 'readiness' ? (
+          <BacklogReadinessView
+            items={backlog}
+            onMove={(identifier, state) => void onTransition(identifier, state)}
+            moving={retiring !== null}
+          />
         ) : view !== 'grouped' && search && filteredBacklog.length === 0 ? (
           emptyState
         ) : view === 'board' ? (

@@ -14,7 +14,22 @@ const ROUTES = [
   },
   { name: "create", path: "/stories/create" },
   { name: "backlog", path: "/stories/backlog" },
+  {
+    heading: "Ready vs blocked",
+    name: "backlog-readiness",
+    path: "/stories/backlog?view=readiness",
+  },
   { name: "readiness", path: "/stories/readiness" },
+  {
+    heading: "Ready vs blocked",
+    name: "po-readiness-legacy",
+    path: "/product-owner/readiness",
+  },
+  {
+    heading: "Coverage gaps",
+    name: "po-coverage-legacy",
+    path: "/product-owner/coverage",
+  },
   { heading: "QA Review", name: "qa-review", path: "/stories/qa-review" },
   { heading: "Epics & main stories", name: "epics", path: "/stories/epics" },
   {

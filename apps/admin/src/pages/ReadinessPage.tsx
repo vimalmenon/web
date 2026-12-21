@@ -33,7 +33,7 @@ import {
 } from '../lib/burndownWindow';
 import { PRIORITY_TONE, priorityLabel } from '../lib/po';
 
-type BurndownPreset = 'default' | '7d' | 'custom';
+export type BurndownPreset = 'default' | '7d' | 'custom';
 
 export default function ReadinessPage() {
   const navigate = useNavigate();
@@ -338,7 +338,7 @@ function SummaryCard({
   );
 }
 
-function BurndownCard({
+export function BurndownCard({
   burndown,
   loading,
   error,
