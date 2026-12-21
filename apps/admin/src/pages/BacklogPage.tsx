@@ -256,10 +256,10 @@ function BacklogEmptyState({
             </>
           }
         >
-          <h3 className="text-base sm:text-lg font-semibold">No unstarted stories</h3>
+          <h3 className="text-base sm:text-lg font-semibold">No stories yet</h3>
           <p className="text-sm leading-relaxed text-muted">
-            There are no active stories in the backlog yet. Run the grooming pass to break down
-            work, or open the story generator to create one.
+            Create or import a story with the story generator to get started, or run the grooming
+            pass to break down existing work.
           </p>
         </EmptyNote>
       )}
@@ -875,7 +875,6 @@ export default function BacklogPage() {
     profileFilter !== 'all' ||
     epicFilter !== 'all' ||
     (backlogFilter !== 'active' && backlogFilter !== 'all');
-
   const activeFilters: { label: string; value: string }[] = [];
   if (backlogFilter !== 'active' && backlogFilter !== 'all') {
     activeFilters.push({
@@ -925,18 +924,19 @@ export default function BacklogPage() {
     }
   };
 
-  const emptyState = (
-    <BacklogEmptyState
-      activeFilters={activeFilters}
-      onClearFilters={clearFilters}
-      onRunGrooming={() => navigate('/stories/readiness')}
-      onOpenGenerator={() => navigate('/stories/create')}
-      onViewInProgress={() => {
-        setBacklogFilter('inprogress');
-        setPage(0);
-      }}
-    />
-  );
+  const emptyState =
+    error || mainStoriesError ? null : (
+      <BacklogEmptyState
+        activeFilters={activeFilters}
+        onClearFilters={clearFilters}
+        onRunGrooming={() => navigate('/stories/readiness')}
+        onOpenGenerator={() => navigate('/stories/create')}
+        onViewInProgress={() => {
+          setBacklogFilter('inprogress');
+          setPage(0);
+        }}
+      />
+    );
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
   const matchesFilters = (item: MainStoryChild & { parent?: string | null }) => {

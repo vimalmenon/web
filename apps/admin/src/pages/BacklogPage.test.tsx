@@ -2911,7 +2911,7 @@ describe('BacklogPage empty states', () => {
     renderPage();
 
     expect(screen.getByText('Loading')).toBeTruthy();
-    expect(screen.queryByText('No unstarted stories')).toBeNull();
+    expect(screen.queryByText('No stories yet')).toBeNull();
     expect(screen.queryByText('No stories match the current filter.')).toBeNull();
   });
 
@@ -2934,11 +2934,11 @@ describe('BacklogPage empty states', () => {
     expect(screen.queryByRole('button', { name: 'Clear Search tickets' })).toBeNull();
   });
 
-  it('shows backlog actions when there are no unstarted stories', () => {
+  it('shows backlog actions when there are no stories yet', () => {
     ctx.current = makeCtx({ backlog: [] });
     renderPage();
 
-    expect(screen.getByText('No unstarted stories')).toBeTruthy();
+    expect(screen.getByText('No stories yet')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Run grooming pass' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open story generator' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'View in-progress stories' })).toBeTruthy();
@@ -3032,18 +3032,21 @@ describe('why this story is next', () => {
 });
 
 describe('BacklogPage states and top-20 rows (COM-1734)', () => {
-  it('renders EmptyNote in the empty state', async () => {
+  it('renders shared EmptyNote with create or import guidance for an unfiltered empty backlog', async () => {
     ctx.current = makeCtx({ backlog: [] });
     renderPage();
     await flushUpdates();
 
     const note = screen
-      .getByText('No unstarted stories')
-      .closest('.border-dashed') as HTMLElement | null;
-    expect(note).not.toBeNull();
-    expect(within(note!).getByRole('button', { name: 'Run grooming pass' })).toBeTruthy();
-    expect(within(note!).getByRole('button', { name: 'Open story generator' })).toBeTruthy();
-    expect(within(note!).getByRole('button', { name: 'View in-progress stories' })).toBeTruthy();
+      .getByRole('heading', { level: 3, name: 'No stories yet' })
+      .closest<HTMLElement>('.border-dashed');
+    assert(note);
+    expect(
+      within(note).getByText(/Create or import a story with the story generator/)
+    ).toBeTruthy();
+    expect(within(note).getByRole('button', { name: 'Run grooming pass' })).toBeTruthy();
+    expect(within(note).getByRole('button', { name: 'Open story generator' })).toBeTruthy();
+    expect(within(note).getByRole('button', { name: 'View in-progress stories' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByText('Loading')).toBeNull();
   });
@@ -3060,22 +3063,45 @@ describe('BacklogPage states and top-20 rows (COM-1734)', () => {
     const loading = screen.getByText('Loading');
     expect(loading.classList.contains('sr-only')).toBe(true);
     expect(busy?.contains(loading)).toBe(true);
-    expect(screen.queryByText('No unstarted stories')).toBeNull();
+    expect(screen.queryByText('No stories yet')).toBeNull();
   });
 
-  it('renders ErrorNote in the error state', async () => {
-    const context = makeCtx({ backlog: [], error: true });
-    ctx.current = context;
+  it.each([
+    { backlogFilter: 'active', error: true },
+    { backlogFilter: 'todo', error: true },
+    { backlogFilter: 'active', error: false },
+  ] as const)(
+    'renders ErrorNote instead of EmptyNote with filter $backlogFilter and backlog error $error',
+    async ({ backlogFilter, error }) => {
+      if (!error)
+        vi.mocked(getMainStories).mockRejectedValueOnce(new Error('Grouping unavailable'));
+      const context = makeCtx({ backlog: [], backlogFilter, error });
+      ctx.current = context;
+      renderPage();
+      await flushUpdates();
+
+      const alert = screen.getByRole('alert');
+      expect(alert.textContent).toContain('Could not reach the product-owner backend.');
+      const retry = within(alert).getByRole('button', { name: 'Retry' });
+      expect(retry).toBeTruthy();
+      fireEvent.click(retry);
+      expect(context.refreshBacklog).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText('Loading')).toBeNull();
+      expect(screen.queryByText('No stories yet')).toBeNull();
+      expect(screen.queryByText('No stories match the current filter.')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+    }
+  );
+
+  it('keeps existing backlog rows visible in the error state', async () => {
+    ctx.current = makeCtx({ backlog: [story('COM-1', 'Todo', 'Existing story')], error: true });
     renderPage();
     await flushUpdates();
 
-    const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('Could not reach the product-owner backend.');
-    const retry = within(alert).getByRole('button', { name: 'Retry' });
-    expect(retry).toBeTruthy();
-    fireEvent.click(retry);
-    expect(context.refreshBacklog).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Loading')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Could not reach the product-owner backend.'
+    );
+    expect(screen.getByText('Existing story')).toBeTruthy();
   });
 
   it('renders the top 20 ranked rows with their titles, rank badges and pick actions', async () => {
