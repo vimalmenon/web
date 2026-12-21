@@ -125,7 +125,7 @@ describe('CodeAnalystPage', () => {
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Standards' }));
     expect(await screen.findByText('Code markers & suppressions')).toBeTruthy();
-    expect(screen.getByText('micro-army')).toBeTruthy();
-    expect(screen.getByText('TODO')).toBeTruthy();
+    expect(screen.getAllByText('micro-army').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('TODO').length).toBeGreaterThan(0);
   });
 });

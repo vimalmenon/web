@@ -47,4 +47,34 @@ describe('listCodeMarkers', () => {
 
     await expect(listCodeMarkers()).rejects.toThrow('Code markers scan failed: 502');
   });
+
+  it('preserves backend counts and normalizes missing count fields', async () => {
+    const scan = {
+      items: [{ repo: 'web', file: 'x.ts', line: 12, marker: 'TODO', text: '// TODO' }],
+      suppressions: [
+        { repo: 'web', file: 'x.ts', line: 5, marker: 'ts-ignore', text: '// @ts-ignore' },
+      ],
+      count: 1,
+    };
+    const counts = {
+      real: 3,
+      suppressed: 2,
+      by_marker: { TODO: 3 },
+      by_suppression: { 'ts-ignore': 2 },
+      by_repo: { web: { real: 3, suppressed: 2 } },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...scan, counts })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...scan, counts: {} })))
+      .mockResolvedValueOnce(new Response(JSON.stringify(scan)));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(listCodeMarkers()).resolves.toEqual({ ...scan, counts });
+    await expect(listCodeMarkers()).resolves.toEqual({
+      ...scan,
+      counts: { real: 1, suppressed: 1, by_marker: {}, by_suppression: {}, by_repo: {} },
+    });
+    expect((await listCodeMarkers()).counts).toBeUndefined();
+  });
 });

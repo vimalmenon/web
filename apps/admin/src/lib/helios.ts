@@ -1704,10 +1704,24 @@ export interface CodeMarkerFinding {
   text: string;
 }
 
+export interface CodeMarkerRepoCounts {
+  real: number;
+  suppressed: number;
+}
+
+export interface CodeMarkerCounts {
+  real: number;
+  suppressed: number;
+  by_marker: Record<string, number>;
+  by_suppression: Record<string, number>;
+  by_repo: Record<string, CodeMarkerRepoCounts>;
+}
+
 export interface CodeMarkerScan {
   items: CodeMarkerFinding[];
   suppressions: CodeMarkerFinding[];
   count: number;
+  counts?: CodeMarkerCounts;
 }
 
 export async function listCodeMarkers(): Promise<CodeMarkerScan> {
@@ -1715,11 +1729,25 @@ export async function listCodeMarkers(): Promise<CodeMarkerScan> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Code markers scan failed: ${resp.status}`);
-  const data = (await resp.json()) as Partial<CodeMarkerScan>;
+  const data = (await resp.json()) as Partial<Omit<CodeMarkerScan, 'counts'>> & {
+    counts?: Partial<CodeMarkerCounts>;
+  };
+  const rawCounts = data.counts;
+  const counts =
+    rawCounts && typeof rawCounts === 'object'
+      ? {
+          real: rawCounts.real ?? data.items?.length ?? 0,
+          suppressed: rawCounts.suppressed ?? data.suppressions?.length ?? 0,
+          by_marker: rawCounts.by_marker ?? {},
+          by_suppression: rawCounts.by_suppression ?? {},
+          by_repo: rawCounts.by_repo ?? {},
+        }
+      : undefined;
   return {
     items: data.items ?? [],
     suppressions: data.suppressions ?? [],
     count: data.count ?? data.items?.length ?? 0,
+    ...(counts ? { counts } : {}),
   };
 }
 
