@@ -14,8 +14,10 @@ import {
   getStoryFeaturesRollup,
   getStoryStructureCompliance,
   getUxSuggestions,
+  getWipAging,
   type RecentActivityItem,
   type StoryFeaturesRollup,
+  type WipAgingResponse,
 } from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
@@ -26,6 +28,7 @@ vi.mock('../lib/helios', () => ({
   getStoryFeaturesRollup: vi.fn(),
   getStoryStructureCompliance: vi.fn(),
   getUxSuggestions: vi.fn(),
+  getWipAging: vi.fn(),
 }));
 
 const standardRollup: StoryFeaturesRollup = {
@@ -48,6 +51,14 @@ const standardRollup: StoryFeaturesRollup = {
   unclassified_count: 1,
 };
 
+const emptyAging: WipAgingResponse = {
+  generated_at: '2026-12-22T12:00:00Z',
+  thresholds: { in_progress_hours: 48, blocked_hours: 24 },
+  sort: 'needs_attention',
+  items: [],
+  summary: { total: 0, in_progress: 0, blocked: 0, needs_attention: 0, oldest_age_hours: null },
+};
+
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -68,6 +79,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getCaptureStatus).mockResolvedValue([]);
   vi.mocked(getRecentActivity).mockResolvedValue([]);
+  vi.mocked(getWipAging).mockResolvedValue(emptyAging);
   vi.mocked(getUxSuggestions).mockResolvedValue([]);
   vi.mocked(createStoryFromUxSuggestion).mockImplementation(async (id) => ({
     identifier: 'COM-900',
@@ -103,6 +115,7 @@ describe('PoOverviewPage', () => {
     );
 
     await screen.findByText('No stories picked or finished yet.');
+    await screen.findByText('No In Progress or Blocked stories.');
 
     const loading = screen.getByText('Loading');
     expect(loading.classList.contains('sr-only')).toBe(true);
@@ -309,6 +322,128 @@ describe('PoOverviewPage', () => {
     expect(featureCatalog.classList.contains('min-h-11')).toBe(true);
 
     await screen.findByText('1 of 2 complete');
+  });
+});
+
+describe('PoOverviewPage WIP aging', () => {
+  it('shows WIP aging items with ages, thresholds and needs-attention badges', async () => {
+    const stateSince = '2026-12-21T06:00:00Z';
+    vi.mocked(getWipAging).mockResolvedValue({
+      ...emptyAging,
+      items: [
+        {
+          identifier: 'COM-201',
+          title: 'Waiting on review',
+          state: 'Blocked',
+          priority: 2,
+          url: null,
+          agent: 'homelab',
+          state_since: stateSince,
+          state_since_source: 'history',
+          age_hours: 30,
+          age_days: 1.25,
+          threshold_hours: 24,
+          needs_attention: true,
+        },
+        {
+          identifier: 'COM-202',
+          title: 'Building the report',
+          state: 'In Progress',
+          priority: null,
+          url: null,
+          agent: null,
+          state_since: '2026-12-22T07:00:00Z',
+          state_since_source: 'started_at',
+          age_hours: 5,
+          age_days: 0.21,
+          threshold_hours: 48,
+          needs_attention: false,
+        },
+      ],
+      summary: { total: 2, in_progress: 1, blocked: 1, needs_attention: 1, oldest_age_hours: 30 },
+    });
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'WIP & blocked aging' })).toBeTruthy();
+    expect(
+      await screen.findByText(
+        '2 active stories · 1 In Progress · 1 Blocked · 1 need attention · Oldest 30h'
+      )
+    ).toBeTruthy();
+    expect(screen.getByText('Thresholds: In Progress 48h · Blocked 24h')).toBeTruthy();
+    const blocked = within(screen.getByRole('group', { name: /COM-201 — Waiting on review/ }));
+    expect(blocked.getByText('In state for 1.25d (30h)')).toBeTruthy();
+    expect(blocked.getByText('Needs attention')).toBeTruthy();
+    expect(blocked.getByText('Threshold 24h')).toBeTruthy();
+    expect(blocked.getByText(stateSince).getAttribute('datetime')).toBe(stateSince);
+    expect(blocked.getByText(/Source: history/)).toBeTruthy();
+    const inProgress = within(screen.getByRole('group', { name: /COM-202 — Building the report/ }));
+    expect(inProgress.getByText('In state for 0.21d (5h)')).toBeTruthy();
+    expect(inProgress.getByText('On track')).toBeTruthy();
+    expect(inProgress.getByText('Threshold 48h')).toBeTruthy();
+    expect(getWipAging).toHaveBeenCalledWith({
+      inProgressHours: 48,
+      blockedHours: 24,
+      sort: 'needs_attention',
+    });
+  });
+
+  it('applies configurable thresholds and sort without using invalid or unapplied edits', async () => {
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    const report = within(screen.getByRole('region', { name: 'WIP & blocked aging' }));
+    await report.findByText('No In Progress or Blocked stories.');
+    const inProgress = report.getByLabelText('In Progress threshold (hours)');
+    const blocked = report.getByLabelText('Blocked threshold (hours)');
+    const apply = report.getByRole('button', { name: 'Apply thresholds' });
+    fireEvent.change(inProgress, { target: { value: '2' } });
+    fireEvent.change(blocked, { target: { value: '1.5' } });
+    fireEvent.click(apply);
+    const thresholds = { inProgressHours: 2, blockedHours: 1.5 };
+    await waitFor(() =>
+      expect(getWipAging).toHaveBeenLastCalledWith({ ...thresholds, sort: 'needs_attention' })
+    );
+
+    fireEvent.change(inProgress, { target: { value: '3' } });
+    fireEvent.change(report.getByLabelText('Aging sort'), { target: { value: 'age' } });
+    await waitFor(() =>
+      expect(getWipAging).toHaveBeenLastCalledWith({ ...thresholds, sort: 'age' })
+    );
+
+    fireEvent.change(inProgress, { target: { value: '-1' } });
+    fireEvent.click(apply);
+    expect(report.getByRole('alert').textContent).toBe(
+      'Enter thresholds between 0 and 8760 hours.'
+    );
+    expect(getWipAging).toHaveBeenCalledTimes(3);
+
+    await report.findByText('No In Progress or Blocked stories.');
+    fireEvent.click(report.getByRole('button', { name: 'Refresh aging' }));
+    expect(getWipAging).toHaveBeenLastCalledWith({ ...thresholds, sort: 'age' });
+    await report.findByText('No In Progress or Blocked stories.');
+  });
+
+  it('retries a failed WIP aging report and shows the empty state', async () => {
+    vi.mocked(getWipAging).mockRejectedValueOnce(new Error('WIP aging failed: 502'));
+    render(
+      <MemoryRouter>
+        <PoOverviewPage />
+      </MemoryRouter>
+    );
+
+    const report = within(screen.getByRole('region', { name: 'WIP & blocked aging' }));
+    expect(await report.findByText('Could not load the WIP aging report.')).toBeTruthy();
+    fireEvent.click(report.getByRole('button', { name: 'Retry' }));
+    expect(await report.findByText('No In Progress or Blocked stories.')).toBeTruthy();
+    expect(getWipAging).toHaveBeenCalledTimes(2);
   });
 });
 

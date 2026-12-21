@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import CaptureStatusPanel from '../components/CaptureStatusPanel';
@@ -10,15 +10,31 @@ import {
   Card,
   EmptyNote,
   ErrorNote,
+  Input,
   PageHeader,
   PONav,
+  Select,
   Skeleton,
   StoryRow,
 } from '../components/ui';
 import { isRollupStale, pctOf, toFeatureProgress } from '../lib/featureProgress';
-import { getRecentActivity, getStoryFeatureStories, getStoryFeaturesRollup } from '../lib/helios';
-import type { RecentActivityItem, StoryFeatureStory, StoryFeaturesRollup } from '../lib/helios';
+import {
+  getRecentActivity,
+  getStoryFeatureStories,
+  getStoryFeaturesRollup,
+  getWipAging,
+} from '../lib/helios';
+import type {
+  RecentActivityItem,
+  StoryFeatureStory,
+  StoryFeaturesRollup,
+  WipAgingResponse,
+  WipAgingSort,
+} from '../lib/helios';
 import { getStoryStateTone } from '../lib/po';
+
+const DEFAULT_AGING_THRESHOLDS = { inProgressHours: 48, blockedHours: 24 };
+const DEFAULT_AGING_SORT: WipAgingSort = 'needs_attention';
 
 function relativeAge(iso: string | null): string {
   if (!iso) return '—';
@@ -167,6 +183,17 @@ export default function PoOverviewPage() {
   const [recent, setRecent] = useState<
     { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: RecentActivityItem[] }
   >({ status: 'loading' });
+  const [aging, setAging] = useState<
+    { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: WipAgingResponse }
+  >({ status: 'loading' });
+  const [agingInProgress, setAgingInProgress] = useState(
+    String(DEFAULT_AGING_THRESHOLDS.inProgressHours)
+  );
+  const [agingBlocked, setAgingBlocked] = useState(String(DEFAULT_AGING_THRESHOLDS.blockedHours));
+  const [agingThresholds, setAgingThresholds] = useState(DEFAULT_AGING_THRESHOLDS);
+  const [agingSort, setAgingSort] = useState<WipAgingSort>(DEFAULT_AGING_SORT);
+  const [agingThresholdError, setAgingThresholdError] = useState<string | null>(null);
+  const agingRequest = useRef(0);
 
   const load = useCallback(async (isRefresh: boolean) => {
     if (isRefresh) {
@@ -212,6 +239,53 @@ export default function PoOverviewPage() {
     void loadRecent();
   }, [loadRecent]);
 
+  const loadAging = useCallback(
+    async (thresholds = DEFAULT_AGING_THRESHOLDS, sort: WipAgingSort = DEFAULT_AGING_SORT) => {
+      const request = ++agingRequest.current;
+      setAging({ status: 'loading' });
+      try {
+        const data = await getWipAging({ ...thresholds, sort });
+        if (request === agingRequest.current) setAging({ status: 'ready', data });
+      } catch {
+        if (request === agingRequest.current) setAging({ status: 'error' });
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    void loadAging();
+  }, [loadAging]);
+
+  const refreshAging = () => void loadAging(agingThresholds, agingSort);
+
+  const onApplyAgingThresholds = () => {
+    const thresholds = {
+      inProgressHours: Number(agingInProgress),
+      blockedHours: Number(agingBlocked),
+    };
+    if (
+      !agingInProgress.trim() ||
+      !agingBlocked.trim() ||
+      !Object.values(thresholds).every(
+        (hours) => Number.isFinite(hours) && hours >= 0 && hours <= 8760
+      )
+    ) {
+      setAgingThresholdError('Enter thresholds between 0 and 8760 hours.');
+      return;
+    }
+    setAgingThresholdError(null);
+    setAgingThresholds(thresholds);
+    void loadAging(thresholds, agingSort);
+  };
+
+  const onAgingSortChange = (value: string) => {
+    if (value === 'needs_attention' || value === 'age' || value === 'state') {
+      setAgingSort(value);
+      void loadAging(agingThresholds, value);
+    }
+  };
+
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(interval);
@@ -222,6 +296,7 @@ export default function PoOverviewPage() {
   const featureProgress = rollup
     ? toFeatureProgress(rollup.features).filter((f) => f.total > 0)
     : [];
+  const agingSummary = aging.status === 'ready' ? aging.data.summary : null;
 
   return (
     <div className="mx-auto w-full">
@@ -325,6 +400,182 @@ export default function PoOverviewPage() {
         </>
       ) : null}
       <ComplianceSummary />
+      <section className="mt-6" aria-labelledby="wip-aging-heading">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="wip-aging-heading" className="text-lg font-semibold sm:text-xl">
+            WIP &amp; blocked aging
+          </h2>
+          <Button size="sm" onClick={refreshAging} disabled={aging.status === 'loading'}>
+            Refresh aging
+          </Button>
+        </div>
+        <Card className="mt-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+            <label
+              htmlFor="aging-in-progress-hours"
+              className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted"
+            >
+              In Progress threshold (hours)
+              <Input
+                id="aging-in-progress-hours"
+                type="number"
+                min={0}
+                max={8760}
+                step="any"
+                value={agingInProgress}
+                onChange={(event) => setAgingInProgress(event.target.value)}
+                className="w-full"
+              />
+            </label>
+            <label
+              htmlFor="aging-blocked-hours"
+              className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted"
+            >
+              Blocked threshold (hours)
+              <Input
+                id="aging-blocked-hours"
+                type="number"
+                min={0}
+                max={8760}
+                step="any"
+                value={agingBlocked}
+                onChange={(event) => setAgingBlocked(event.target.value)}
+                className="w-full"
+              />
+            </label>
+            <Button variant="primary" size="sm" onClick={onApplyAgingThresholds}>
+              Apply thresholds
+            </Button>
+            <label
+              htmlFor="aging-sort"
+              className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted"
+            >
+              Sort
+              <Select
+                id="aging-sort"
+                aria-label="Aging sort"
+                value={agingSort}
+                onChange={onAgingSortChange}
+                options={[
+                  { value: 'needs_attention', label: 'Needs attention first' },
+                  { value: 'age', label: 'Longest age first' },
+                  { value: 'state', label: 'By state' },
+                ]}
+                className="w-full"
+              />
+            </label>
+          </div>
+          {agingThresholdError && (
+            <p role="alert" className="mt-2 break-words text-sm text-danger">
+              {agingThresholdError}
+            </p>
+          )}
+        </Card>
+        {aging.status === 'loading' ? (
+          <Card className="mt-3">
+            <Skeleton rows={4} />
+          </Card>
+        ) : aging.status === 'error' ? (
+          <div className="mt-3">
+            <ErrorNote onRetry={refreshAging}>Could not load the WIP aging report.</ErrorNote>
+          </div>
+        ) : (
+          agingSummary && (
+            <>
+              <p className="mt-3 break-words text-sm text-muted">
+                {agingSummary.total} active stories · {agingSummary.in_progress} In Progress ·{' '}
+                {agingSummary.blocked} Blocked · {agingSummary.needs_attention} need attention
+                {agingSummary.oldest_age_hours != null &&
+                  ` · Oldest ${agingSummary.oldest_age_hours}h`}
+              </p>
+              <p className="break-words text-sm text-muted">
+                Thresholds: In Progress {aging.data.thresholds.in_progress_hours}h · Blocked{' '}
+                {aging.data.thresholds.blocked_hours}h
+              </p>
+              {aging.data.items.length === 0 ? (
+                <div className="mt-3">
+                  <EmptyNote>No In Progress or Blocked stories.</EmptyNote>
+                </div>
+              ) : (
+                <Card className="mt-3">
+                  <ul className="space-y-3">
+                    {aging.data.items.map((item) => {
+                      const age =
+                        item.age_hours == null
+                          ? 'Age unavailable'
+                          : item.age_days == null
+                            ? `${item.age_hours}h`
+                            : `${item.age_days}d (${item.age_hours}h)`;
+                      const attention = item.needs_attention
+                        ? 'Needs attention'
+                        : item.age_hours == null
+                          ? 'Unknown'
+                          : 'On track';
+                      const agent =
+                        item.agent === 'homelab' ||
+                        item.agent === 'macbook' ||
+                        item.agent === 'other'
+                          ? item.agent
+                          : null;
+                      return (
+                        <li
+                          key={item.identifier}
+                          className="min-w-0 border-b border-border pb-3 last:border-b-0 last:pb-0"
+                        >
+                          <div
+                            role="group"
+                            aria-label={`${item.identifier} — ${item.title}. ${item.state}, ${age}. ${attention}.`}
+                          >
+                            <StoryRow
+                              identifier={item.identifier}
+                              title={item.title}
+                              state={item.state}
+                              priority={item.priority}
+                              agent={agent}
+                              right={
+                                <Badge
+                                  wrap
+                                  tone={
+                                    item.needs_attention
+                                      ? 'danger'
+                                      : item.age_hours == null
+                                        ? 'neutral'
+                                        : 'success'
+                                  }
+                                  size="md"
+                                >
+                                  {attention}
+                                </Badge>
+                              }
+                            />
+                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                              <span className="min-w-0 break-words">
+                                {item.age_hours == null ? age : `In state for ${age}`}
+                              </span>
+                              <span className="min-w-0 break-words">
+                                Threshold {item.threshold_hours}h
+                              </span>
+                              <span className="min-w-0 break-words">
+                                Since{' '}
+                                {item.state_since ? (
+                                  <time dateTime={item.state_since}>{item.state_since}</time>
+                                ) : (
+                                  '—'
+                                )}
+                                {item.state_since_source && ` · Source: ${item.state_since_source}`}
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Card>
+              )}
+            </>
+          )
+        )}
+      </section>
       <section className="mt-6" aria-labelledby="recent-activity-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="recent-activity-heading" className="text-lg font-semibold sm:text-xl">
