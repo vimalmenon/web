@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as uiBarrel from './index';
 import { PageHeader } from './index';
+import { PageHeader as StubPageHeader } from './PageHeader';
 
 afterEach(cleanup);
 
@@ -52,5 +53,9 @@ describe('PageHeader semantic structure', () => {
     expect(uiBarrel.PageHeader).toBeDefined();
     expect(uiBarrel.PageHeader).toBe(PageHeader);
     expect(typeof uiBarrel.PageHeader).toBe('function');
+  });
+
+  it('re-exports the shared PageHeader from the stub module', () => {
+    expect(StubPageHeader).toBe(PageHeader);
   });
 });
