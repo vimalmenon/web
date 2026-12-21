@@ -83,7 +83,7 @@ describe('Button', () => {
 
   it('gives an icon-only button an accessible name, 44px target, and focus outline', () => {
     render(
-      <Button iconOnly aria-label="Refresh queue" onClick={vi.fn()}>
+      <Button iconOnly ariaLabel="Refresh queue" onClick={vi.fn()}>
         <span aria-hidden="true">R</span>
       </Button>
     );
@@ -130,7 +130,7 @@ describe('Button', () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
-      <Button iconOnly aria-label="Refresh queue" onClick={onClick}>
+      <Button iconOnly ariaLabel="Refresh queue" onClick={onClick}>
         <span aria-hidden="true">R</span>
       </Button>
     );
