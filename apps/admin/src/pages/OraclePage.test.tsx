@@ -18,6 +18,7 @@ import {
   getOracleFocus,
   getOracleParameters,
   getProfilesDrift,
+  getProfilesHealth,
   getProfileTimeline,
   getScopeProfileState,
   listGuidelines,
@@ -51,6 +52,7 @@ vi.mock('../lib/oracle', () => ({
   getOracleFocus: vi.fn(),
   getOracleParameters: vi.fn(),
   getProfilesDrift: vi.fn(),
+  getProfilesHealth: vi.fn(),
   getProfileTimeline: vi.fn(),
   getScopeProfileState: vi.fn(),
   getScopeQuota: vi.fn(),
@@ -214,6 +216,12 @@ beforeEach(() => {
     total_classified_stories: 0,
     error: null,
   });
+  vi.mocked(getProfilesHealth).mockResolvedValue({
+    checked_at: null,
+    error: null,
+    profiles: [],
+    total_warnings: 0,
+  });
   vi.mocked(getScopeQuota).mockResolvedValue(quotaDefault);
   vi.mocked(getProfileTimeline).mockResolvedValue([
     {
@@ -332,6 +340,55 @@ describe('OraclePage scope profile switcher', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Scope drift').length).toBeGreaterThan(0);
     });
+  });
+
+  it('renders scope profile health warnings on the Scope tab', async () => {
+    vi.mocked(getProfilesHealth).mockResolvedValue({
+      checked_at: '2026-12-22T00:00:00Z',
+      error: null,
+      profiles: [
+        {
+          healthy: false,
+          label: 'Complete Automate',
+          name: 'completeautomate',
+          warnings: [
+            {
+              field: 'in_scope',
+              kind: 'orphaned_focus_area',
+              message: "Profile 'completeautomate': focus area 'Old Focus' no longer exists.",
+              reference: 'focus:Old Focus',
+            },
+            {
+              field: 'out_of_scope',
+              kind: 'retired_route',
+              message: "Profile 'completeautomate': route '/old' is retired or unreachable.",
+              reference: 'route:/old',
+            },
+          ],
+        },
+      ],
+      total_warnings: 2,
+    });
+
+    render(
+      <MemoryRouter>
+        <OraclePage />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+
+    const list = await screen.findByRole('list', {
+      name: 'Health warnings for Complete Automate',
+    });
+    expect(screen.getByText('2 health warnings')).toBeTruthy();
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual([
+      "Profile 'completeautomate': focus area 'Old Focus' no longer exists.",
+      "Profile 'completeautomate': route '/old' is retired or unreachable.",
+    ]);
   });
 
   it('renders allocation targets, actuals, and status flags', async () => {

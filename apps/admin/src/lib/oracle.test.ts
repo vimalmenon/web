@@ -13,6 +13,7 @@ import {
   deleteFocusArea,
   getOracleParameters,
   getProfilesDrift,
+  getProfilesHealth,
   getProfileTimeline,
   getScopeProfileState,
   getScopeQuota,
@@ -388,6 +389,47 @@ describe('Oracle scope profile client', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://focus.test/api/v1/oracle/scope/profiles/drift'
     );
+  });
+
+  it('getProfilesHealth GETs the health response', async () => {
+    const response = {
+      checked_at: null,
+      error: null,
+      profiles: [
+        {
+          healthy: false,
+          label: 'Admin',
+          name: 'admin',
+          warnings: [
+            {
+              field: 'in_scope',
+              kind: 'inactive_parameter',
+              message: "Profile 'admin': parameter 'old' is inactive.",
+              reference: 'param:old',
+            },
+          ],
+        },
+      ],
+      total_warnings: 1,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await getProfilesHealth();
+
+    expect(result).toEqual(response);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/api/v1/oracle/scope/profiles/health'
+    );
+  });
+
+  it('getProfilesHealth throws on a non-ok response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 502 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getProfilesHealth()).rejects.toThrow('502');
   });
 
   it('getScopeQuota GETs the quota response', async () => {

@@ -730,6 +730,27 @@ export interface ScopeProfileTimelineResponse {
   audit_url: string;
 }
 
+export interface ScopeProfileHealthWarning {
+  kind: string;
+  reference: string;
+  field: string;
+  message: string;
+}
+
+export interface ScopeProfileHealthProfile {
+  name: string;
+  label: string;
+  healthy: boolean;
+  warnings: ScopeProfileHealthWarning[];
+}
+
+export interface ScopeProfileHealthResponse {
+  profiles: ScopeProfileHealthProfile[];
+  total_warnings: number;
+  checked_at: string | null;
+  error: string | null;
+}
+
 export interface ScopeProfileDrift {
   name: string;
   label: string;
@@ -869,6 +890,14 @@ export async function getProfilesDrift(): Promise<ScopeProfileDriftResponse> {
   });
   if (!resp.ok) throw new Error(`Failed to load scope profile drift: ${resp.status}`);
   return (await resp.json()) as ScopeProfileDriftResponse;
+}
+
+export async function getProfilesHealth(): Promise<ScopeProfileHealthResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/scope/profiles/health`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Failed to load scope profile health: ${resp.status}`);
+  return (await resp.json()) as ScopeProfileHealthResponse;
 }
 
 export async function getScopeQuota(): Promise<ScopeQuotaResponse> {
