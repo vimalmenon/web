@@ -7,8 +7,10 @@ import {
   getScopeChangeImpact,
   getScopeChangeRequest,
   listScopeChangeRequests,
+  resolveScopeChangeDuplicate,
   ScopeTransitionError,
   transitionScopeChangeRequest,
+  type ScopeChangeDuplicateResolutionResponse,
   type ScopeChangeRequestRecord,
 } from '../lib/oracle';
 
@@ -18,6 +20,7 @@ vi.mock('../lib/oracle', () => ({
   getScopeChangeImpact: vi.fn(),
   getScopeChangeRequest: vi.fn(),
   listScopeChangeRequests: vi.fn(),
+  resolveScopeChangeDuplicate: vi.fn(),
   ScopeTransitionError: class ScopeTransitionError extends Error {},
   transitionScopeChangeRequest: vi.fn(),
 }));
@@ -61,6 +64,25 @@ const emptyImpact = {
   computed_at: '2026-12-15T10:00:00Z',
 };
 
+const duplicateCandidate = {
+  request_id: 'scr-open',
+  status: 'Submitted',
+  similarity: 0.83,
+  reasons: ['overlapping_scope_entries'],
+  shared_in_scope: ['alpha', 'beta'],
+  shared_out_of_scope: ['z'],
+};
+
+const dismissedDuplicate = {
+  candidate_request_id: 'scr-open',
+  decision: 'dismissed',
+  actor: 'admin',
+  reason: 'Different products',
+  decided_at: '2026-12-22T00:00:00Z',
+  merged_into: null,
+  audit_event_id: 'dup-1',
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(listScopeChangeRequests).mockResolvedValue([request('Draft')]);
@@ -68,6 +90,12 @@ beforeEach(() => {
     request(id.includes('Under') ? 'Under Review' : 'Draft')
   );
   vi.mocked(getScopeChangeDecisions).mockResolvedValue([]);
+  vi.mocked(resolveScopeChangeDuplicate).mockResolvedValue({
+    request: request('Draft', null, { duplicate_resolutions: [dismissedDuplicate] }),
+    resolution: dismissedDuplicate,
+    audit_event_id: 'dup-1',
+    candidate_request: null,
+  });
   vi.mocked(createScopeChangeStories).mockResolvedValue({
     request: request('Approved'),
     created: [],
@@ -230,16 +258,7 @@ describe('ScopeChangeRequestsPanel', () => {
   it('renders intake duplicate and conflict flags on a request', async () => {
     const flagged = {
       ...request('Draft'),
-      duplicate_candidates: [
-        {
-          request_id: 'scr-open',
-          status: 'Submitted',
-          similarity: 0.83,
-          reasons: ['overlapping_scope_entries'],
-          shared_in_scope: ['alpha', 'beta'],
-          shared_out_of_scope: ['z'],
-        },
-      ],
+      duplicate_candidates: [duplicateCandidate],
       conflicts: [
         {
           kind: 'active_story_conflict',
@@ -274,6 +293,133 @@ describe('ScopeChangeRequestsPanel', () => {
     expect(
       within(flags).getByText('No likely duplicates or conflicting scope detected on intake.')
     ).toBeTruthy();
+  });
+
+  it.each([
+    {
+      action: 'dismiss',
+      button: 'Dismiss false positive',
+      busy: 'Dismissing…',
+      decision: 'Dismissed false positive',
+    },
+    { action: 'merge', button: 'Merge into scr-open', busy: 'Merging…', decision: 'Merged' },
+  ])('$action a duplicate flag with a note', async ({ action, button, busy, decision }) => {
+    const flagged = request('Draft', null, { duplicate_candidates: [duplicateCandidate] });
+    const merging = action === 'merge';
+    const reason = merging ? 'Same scope' : 'Different products';
+    const resolution = merging
+      ? { ...dismissedDuplicate, decision: 'merged', merged_into: 'scr-open', reason }
+      : dismissedDuplicate;
+    let finish = (_result: ScopeChangeDuplicateResolutionResponse) => {};
+    vi.mocked(resolveScopeChangeDuplicate).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+    );
+    renderRequest(flagged);
+
+    const submit = await screen.findByRole('button', { name: button });
+    fireEvent.change(screen.getByLabelText('Resolution note (optional)'), {
+      target: { value: ` ${reason} ` },
+    });
+    fireEvent.click(submit);
+
+    expect(resolveScopeChangeDuplicate).toHaveBeenCalledWith(flagged.id, 'scr-open', action, {
+      reason,
+    });
+    const pending = screen.getByRole('button', { name: busy });
+    expect(pending.hasAttribute('disabled')).toBe(true);
+    expect(pending.getAttribute('aria-busy')).toBe('true');
+    expect(
+      screen
+        .getByRole('button', { name: merging ? 'Dismiss false positive' : 'Merge into scr-open' })
+        .hasAttribute('disabled')
+    ).toBe(true);
+
+    finish({
+      request: {
+        ...flagged,
+        duplicate_candidates: [],
+        duplicate_resolutions: [resolution],
+        ...(merging && { status: 'Withdrawn', resolution: 'merged', merged_into: 'scr-open' }),
+      },
+      resolution,
+      audit_event_id: 'dup-1',
+      candidate_request: merging
+        ? request('Submitted', null, {
+            id: 'scr-open',
+            merged_requests: [{ request_id: flagged.id }],
+          })
+        : null,
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Resolved duplicate flags' })).toBeTruthy();
+    expect(screen.getByText(decision)).toBeTruthy();
+    expect(screen.getByText(reason)).toBeTruthy();
+    expect(screen.getByText(/audit dup-1/)).toBeTruthy();
+    expect(screen.queryByText('1 possible duplicate')).toBeNull();
+    expect(screen.queryByLabelText('Resolution note (optional)')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Dismiss false positive' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Merge into scr-open' })).toBeNull();
+    if (merging) {
+      expect(screen.getByText('merged into scr-open')).toBeTruthy();
+      expect(screen.getByRole('button', { name: /request-Draft Withdrawn/ })).toBeTruthy();
+      expect(screen.getAllByText('Withdrawn')).toHaveLength(2);
+    }
+  });
+
+  it('keeps the flag and note available after a resolution error', async () => {
+    const message = 'duplicate flag with scr-open is already resolved';
+    vi.mocked(resolveScopeChangeDuplicate).mockRejectedValueOnce(new Error(message));
+    renderRequest(request('Draft', null, { duplicate_candidates: [duplicateCandidate] }));
+
+    const dismiss = await screen.findByRole('button', { name: 'Dismiss false positive' });
+    const reason = screen.getByLabelText<HTMLInputElement>('Resolution note (optional)');
+    fireEvent.change(reason, { target: { value: 'Keep this note' } });
+    fireEvent.click(dismiss);
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+    expect(screen.getByText('1 possible duplicate')).toBeTruthy();
+    expect(dismiss.hasAttribute('disabled')).toBe(false);
+    expect(
+      screen.getByRole('button', { name: 'Merge into scr-open' }).hasAttribute('disabled')
+    ).toBe(false);
+    expect(reason.value).toBe('Keep this note');
+  });
+
+  it('clears the note after resolving one of several flags', async () => {
+    const other = { ...duplicateCandidate, request_id: 'scr-other' };
+    const flagged = request('Draft', null, { duplicate_candidates: [duplicateCandidate, other] });
+    vi.mocked(resolveScopeChangeDuplicate).mockResolvedValueOnce({
+      request: {
+        ...flagged,
+        duplicate_candidates: [other],
+        duplicate_resolutions: [dismissedDuplicate],
+      },
+      resolution: dismissedDuplicate,
+    });
+    renderRequest(flagged);
+
+    const dismiss = (await screen.findAllByRole('button', { name: 'Dismiss false positive' }))[0];
+    const note = screen.getByLabelText<HTMLInputElement>('Resolution note (optional)');
+    fireEvent.change(note, { target: { value: dismissedDuplicate.reason } });
+    fireEvent.click(dismiss);
+
+    expect(await screen.findByText('1 possible duplicate')).toBeTruthy();
+    expect(note.value).toBe('');
+    expect(screen.getByRole('button', { name: 'Merge into scr-other' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Merge into scr-open' })).toBeNull();
+  });
+
+  it('shows stored duplicate decisions without open intake flags or resolution controls', async () => {
+    renderRequest(request('Draft', null, { duplicate_resolutions: [dismissedDuplicate] }));
+
+    const flags = within(await screen.findByRole('region', { name: 'Intake flags' }));
+    expect(flags.getByText('No open duplicate flags or conflicting scope detected.')).toBeTruthy();
+    expect(flags.getByText('1 resolved')).toBeTruthy();
+    expect(flags.getByText('Dismissed false positive')).toBeTruthy();
+    expect(flags.queryByLabelText('Resolution note (optional)')).toBeNull();
+    expect(flags.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('shows escalation and time in state in the request list and detail', async () => {
