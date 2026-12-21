@@ -1,0 +1,26 @@
+# Static export server for the Complete Automate preview (home.completeautomate.com).
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
+    gzip_min_length 1000;
+
+    # Next.js content-hashed build assets are safe to cache immutably.
+    location /_next/static/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Pretty static-export routes resolve via directory index. HTML revalidates.
+    location / {
+        try_files $uri $uri/ $uri/index.html =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    error_page 404 /404.html;
+}

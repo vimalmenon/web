@@ -1,15 +1,8 @@
 name: Deploy sites
 
-# One source repo, two GitHub Pages sites. Each app builds here and its static
-# output is pushed to a `deploy` branch on the site's own repo; that repo has a
-# 20-line workflow that hands the branch to actions/deploy-pages. A repo can only
-# own one custom domain, which is why the publish target has to be the site repo
-# and not this one.
-#
-# Triggered by CI *completing successfully*, not by the push itself. Previously
-# both workflows listened to `push`, so they raced: on 0830811, 1d821be, e6c8b22
-# and f3ca1f4 the CI run failed while this one published the same commit anyway.
-# Now a red CI run means nothing is published, and the last good build stays live.
+# vimalmenon.com auto-publishes to GitHub Pages after green main CI.
+# Complete Automate production is released via release-completeautomate.yml;
+# the preview image is built by completeautomate-preview-image.yml.
 
 on:
   workflow_run:
@@ -19,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: 'Limit to one app (blank = both)'
+        description: 'App to publish'
         required: false
         type: choice
-        default: ''
-        options: ['', vimalmenon, completeautomate]
+        default: vimalmenon
+        options: [vimalmenon]
 
 concurrency:
   group: deploy-${{ github.event.workflow_run.head_branch || github.ref }}
@@ -42,9 +35,6 @@ jobs:
           - app: vimalmenon
             repo: vimalmenon/vimalmenon.github.io
             secret: VIMALMENON_DEPLOY_KEY
-          - app: completeautomate
-            repo: vimalmenon/completeautomate.github.io
-            secret: COMPLETEAAUTOMATE_DEPLOY_KEY
     steps:
       - uses: actions/checkout@v4
         with:

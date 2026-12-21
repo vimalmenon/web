@@ -7,7 +7,7 @@ both public apps.
 
 ```
 apps/vimalmenon         vimalmenon.com       Next.js static export → GitHub Pages
-apps/completeautomate   completeautomate.com Next.js static export → GitHub Pages
+apps/completeautomate   completeautomate.com / home.completeautomate.com Next.js static export
 apps/admin              admin.completeautomate.com Vite SPA → ARM64 container
 packages/shell          header, footer, layout, nav types, SEO + JSON-LD
 packages/theme          shared Tailwind base both apps @import
@@ -19,43 +19,51 @@ Use Node.js 22 or newer. All three apps use TypeScript 7 and Oxlint. The root
 `.oxlintrc.json` contains the shared rules; each app's `.oxlintrc.json` extends
 it for any app-specific settings.
 
-## Why the deploy looks the way it does
+## Deploy
 
-A GitHub repository can serve **one** custom domain, and both sites already have one.
-`actions/deploy-pages` also only publishes the Pages site belonging to the repo running
-the workflow. So this repo cannot be the Pages host for both.
+| Site                      | Source app              | How it publishes                                                                                               |
+| ------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| vimalmenon.com            | `apps/vimalmenon`       | `deploy.yml` → `vimalmenon/vimalmenon.github.io` `deploy` branch → Pages                                       |
+| completeautomate.com      | `apps/completeautomate` | `release-completeautomate.yml` (manual only) → `vimalmenon/completeautomate.github.io` `deploy` branch → Pages |
+| home.completeautomate.com | `apps/completeautomate` | `completeautomate-preview-image.yml` → GHCR → homelab k3s                                                      |
 
-Each site repo points Pages at its own `deploy` branch (`build_type: legacy`,
-`source: deploy/`). This repo builds both apps and force-pushes each `out/` there,
-authenticated with a **per-repo SSH deploy key** — write access to exactly one repo,
-no PAT, nothing broad stored anywhere.
+**vimalmenon.com** auto-publishes the exact commit that passed `CI` on `main`.
+A failed CI run leaves the last good deploy live. Manual re-publishing via
+`deploy.yml` is still available.
 
+**Complete Automate preview** auto-publishes after every green `CI` run on `main`
+(`workflow_run`).
+The workflow builds on native ARM64 (`ubuntu-24.04-arm`) and pushes
+`ghcr.io/vimalmenon/web-completeautomate-preview:<commit-sha>` (full SHA only, no
+`:latest`). After a successful build it sets `newTag` to the same SHA in
+`homelab-army/services/completeautomate-preview/kustomization.yaml`. ArgoCD syncs
+the nginx pod behind Traefik and the Cloudflare tunnel. To roll back, restore an
+earlier SHA in `newTag` and commit and push that change in `homelab-army`.
+
+**Complete Automate production** updates only when someone dispatches **Release
+completeautomate**. It lints, type-checks and builds the selected ref, then pushes
+`apps/completeautomate/out/` to the Pages host's `deploy` branch. Merging to `main`
+does **not** change completeautomate.com.
+
+```bash
+gh workflow run "Release completeautomate" --repo vimalmenon/web -f 'ref=<sha-or-tag>'
+curl -s https://completeautomate.com/version.json
 ```
-this repo ──build──▶ apps/x/out ──push (deploy key)──▶ site repo:deploy ──▶ Pages
-```
 
-| site                 | source app              | Pages host (serves its `deploy` branch) |
-| -------------------- | ----------------------- | --------------------------------------- |
-| vimalmenon.com       | `apps/vimalmenon`       | `vimalmenon/vimalmenon.github.io`       |
-| completeautomate.com | `apps/completeautomate` | `vimalmenon/completeautomate.github.io` |
+Omit `-f ref=…` to release `main`. Once Pages has deployed, confirm the commit in
+`version.json` and check the page title. For a production rollback, dispatch the
+same workflow with the earlier ref or SHA.
 
-Secrets required here: `VIMALMENON_DEPLOY_KEY`, `COMPLETEAAUTOMATE_DEPLOY_KEY` — the
-private halves of the write deploy keys registered on those two repos.
-
-**Publishing only happens after CI passes.** Deploy triggers on the `CI` workflow
-completing, and its job condition requires `workflow_run.conclusion == 'success'`, so a
-red build leaves the last good deploy serving. Before this, both workflows listened to
-`push` and raced — on four commits the CI run failed while the deploy published anyway.
-`workflow_dispatch` still bypasses the gate on purpose, so a manual re-publish needs no
-new commit.
+Required write deploy-key secrets: `VIMALMENON_DEPLOY_KEY` for automatic
+vimalmenon.com Pages publishing, `COMPLETEAAUTOMATE_DEPLOY_KEY` for on-demand
+Complete Automate releases, and `HOMELAB_DEPLOY_KEY` for image workflows updating
+tags in `homelab-army`.
 
 **`.nojekyll` in each app's `public/` is load-bearing.** Branch-served Pages runs the
 content through Jekyll by default, which silently drops `_next/`; the site then returns
 200 with no CSS or JS. It is in both apps on purpose.
 
-The build workflows that still live in the site repos are **disabled** — their `main`
-branches no longer hold the source. `gh api -X PUT
-repos/<owner>/<repo>/actions/workflows/<file>/enable` brings one back for a rollback.
+The build workflows in the Pages repos are **disabled**; this monorepo holds the source.
 
 ## Working on it
 
@@ -141,13 +149,13 @@ visual changes.
 
 ## Docs
 
-| file                                                                 | covers                                                   |
-| -------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md)             | portfolio routes, deploy target, CV build                |
-| [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech                          |
+| file                                                                 | covers                                                     |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`apps/vimalmenon/README.md`](apps/vimalmenon/README.md)             | portfolio routes, deploy target, CV build                  |
+| [`apps/completeautomate/README.md`](apps/completeautomate/README.md) | routes, video watch pages, tech                            |
 | [`apps/admin/README.md`](apps/admin/README.md)                       | demo/mock mode, offline service worker, UI component reuse |
-| [`packages/shell/README.md`](packages/shell/README.md)               | exported components, props contract, adding a third site |
-| [`packages/theme/README.md`](packages/theme/README.md)               | shared CSS tokens and why the import is relative         |
+| [`packages/shell/README.md`](packages/shell/README.md)               | exported components, props contract, adding a third site   |
+| [`packages/theme/README.md`](packages/theme/README.md)               | shared CSS tokens and why the import is relative           |
 
 ## Notes
 
