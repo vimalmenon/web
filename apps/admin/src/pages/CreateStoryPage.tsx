@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   ChevronDown,
   Lightbulb,
@@ -54,11 +55,14 @@ import {
 } from '../lib/prerequisiteReadiness';
 import { useStoryFeatures } from '../lib/storyFeatures';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
+import FocusManagement from '../components/FocusManagement';
 import StoryLinterPanel from '../components/StoryLinterPanel';
 
 type PoTool = 'next' | 'improvements' | 'digest' | 'story';
 
 export default function CreateStoryPage() {
+  const location = useLocation();
+  const focusPanelRef = useRef<HTMLElement | null>(null);
   const [activeTool, setActiveTool] = useState<PoTool>('next');
   const [focus, setFocusValue] = useState<string | null>(null);
   const [focusInput, setFocusInput] = useState('');
@@ -125,6 +129,13 @@ export default function CreateStoryPage() {
     void refreshFocus();
     void refreshNext();
   }, [refreshFocus, refreshNext]);
+
+  useEffect(() => {
+    if (location.hash !== '#focus') return;
+    const panel = focusPanelRef.current;
+    if (!panel) return;
+    if (typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ block: 'start' });
+  }, [location.hash]);
 
   const applyFocus = async (value: string) => {
     setSettingFocus(true);
@@ -300,81 +311,93 @@ export default function CreateStoryPage() {
         <ErrorNote onRetry={retryActiveTool}>Could not reach the product-owner backend.</ErrorNote>
       )}
 
-      <Card className="mt-6">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Target aria-hidden className="h-4 w-4 text-primary" />
-            Focus
-          </h3>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void onSuggestFocus()}
-            disabled={loadingFocus}
-          >
-            <Sparkles aria-hidden className="h-3.5 w-3.5" />
-            {loadingFocus ? 'Thinking…' : 'Suggest'}
-          </Button>
-        </div>
-        {focus ? (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm">
-              <span className="font-medium text-foreground">{focus}</span>{' '}
-              <span className="text-muted">— current focus</span>
-            </p>
+      <section
+        id="focus"
+        ref={focusPanelRef}
+        tabIndex={-1}
+        aria-labelledby="focus-areas-heading"
+        className="mt-6 w-full max-w-full min-w-0 scroll-mt-20 space-y-3"
+      >
+        <h2 id="focus-areas-heading" className="text-base font-semibold text-foreground">
+          Focus areas
+        </h2>
+        <Card>
+          <div className="flex items-center justify-between">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Target aria-hidden className="h-4 w-4 text-primary" />
+              Focus
+            </h3>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="text-danger"
-              onClick={() => void applyFocus('')}
-              disabled={settingFocus}
+              onClick={() => void onSuggestFocus()}
+              disabled={loadingFocus}
             >
-              {settingFocus ? 'Clearing…' : 'Clear'}
+              <Sparkles aria-hidden className="h-3.5 w-3.5" />
+              {loadingFocus ? 'Thinking…' : 'Suggest'}
             </Button>
           </div>
-        ) : (
-          <p className="mt-2 text-xs text-muted">
-            No focus set — the PO suggests across the whole backlog.
-          </p>
-        )}
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <ClearableInput
-            value={focusInput}
-            onChange={setFocusInput}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void onSetFocus();
-            }}
-            placeholder="e.g. Backup hardening, Admin PWA, vimalmenon.com"
-            aria-label="Product owner focus"
-            className="px-3 py-2"
-          />
-          <Button
-            variant="primary"
-            className="w-full sm:w-auto"
-            onClick={() => void onSetFocus()}
-            disabled={settingFocus || !focusInput.trim()}
-          >
-            {settingFocus ? 'Setting…' : 'Set focus'}
-          </Button>
-        </div>
-        {suggestedFocus && (
-          <div className="mt-3 rounded border border-border bg-surface-muted p-3">
-            <p className="text-sm font-medium text-foreground">{suggestedFocus.focus}</p>
-            {suggestedFocus.reasoning && (
-              <p className="mt-1 text-xs text-muted">{suggestedFocus.reasoning}</p>
-            )}
+          {focus ? (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm">
+                <span className="font-medium text-foreground">{focus}</span>{' '}
+                <span className="text-muted">— current focus</span>
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-danger"
+                onClick={() => void applyFocus('')}
+                disabled={settingFocus}
+              >
+                {settingFocus ? 'Clearing…' : 'Clear'}
+              </Button>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-muted">
+              No focus set — the PO suggests across the whole backlog.
+            </p>
+          )}
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <ClearableInput
+              value={focusInput}
+              onChange={setFocusInput}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void onSetFocus();
+              }}
+              placeholder="e.g. Backup hardening, Admin PWA, vimalmenon.com"
+              aria-label="Product owner focus"
+              className="px-3 py-2"
+            />
             <Button
               variant="primary"
-              size="sm"
-              className="mt-2"
-              onClick={() => void applyFocus(suggestedFocus.focus)}
-              disabled={settingFocus}
+              className="w-full sm:w-auto"
+              onClick={() => void onSetFocus()}
+              disabled={settingFocus || !focusInput.trim()}
             >
-              Apply this focus
+              {settingFocus ? 'Setting…' : 'Set focus'}
             </Button>
           </div>
-        )}
-      </Card>
+          {suggestedFocus && (
+            <div className="mt-3 rounded border border-border bg-surface-muted p-3">
+              <p className="text-sm font-medium text-foreground">{suggestedFocus.focus}</p>
+              {suggestedFocus.reasoning && (
+                <p className="mt-1 text-xs text-muted">{suggestedFocus.reasoning}</p>
+              )}
+              <Button
+                variant="primary"
+                size="sm"
+                className="mt-2"
+                onClick={() => void applyFocus(suggestedFocus.focus)}
+                disabled={settingFocus}
+              >
+                Apply this focus
+              </Button>
+            </div>
+          )}
+        </Card>
+        <FocusManagement />
+      </section>
 
       <Card className="mt-6">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
