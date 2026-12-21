@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, EmptyNote, ErrorNote, Skeleton } from '../components/ui';
+import { Badge, EmptyNote, ErrorNote, Select, Skeleton } from '../components/ui';
 import { freshness, getServiceMetrics } from '../lib/helios';
 import type { MetricSeries, ServiceMetrics } from '../lib/helios';
 
@@ -114,34 +114,20 @@ export default function MetricsDashboardPage() {
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-muted">
           Service
-          <select
+          <Select
             value={service}
-            onChange={(e) => setService(e.target.value)}
-            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-          >
-            {SERVICES.map((s) => (
-              <option key={s} value={s}>
-                {capitalize(s)}
-              </option>
-            ))}
-          </select>
+            onChange={setService}
+            options={SERVICES.map((s) => ({ value: s, label: capitalize(s) }))}
+          />
         </label>
 
         <label className="flex flex-col gap-1 text-xs text-muted">
           Time range
-          <select
-            value={rangeIdx}
-            onChange={(e) => {
-              setRangeIdx(Number(e.target.value));
-            }}
-            className="h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-          >
-            {TIME_RANGES.map((t, i) => (
-              <option key={t.range} value={i}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={String(rangeIdx)}
+            onChange={(value) => setRangeIdx(Number(value))}
+            options={TIME_RANGES.map((t, i) => ({ value: String(i), label: t.label }))}
+          />
         </label>
 
         <button

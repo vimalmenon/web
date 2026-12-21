@@ -8,7 +8,7 @@ import {
   deleteFocusArea,
   listFocusAreas,
 } from '../lib/oracle';
-import { Badge, Button, Card, ClearableInput, EmptyNote, ErrorNote, Skeleton } from './ui';
+import { Badge, Button, Card, ClearableInput, EmptyNote, ErrorNote, Select, Skeleton } from './ui';
 
 export default function FocusManagement() {
   const [focuses, setFocuses] = useState<string[]>([]);
@@ -294,20 +294,14 @@ export default function FocusManagement() {
           aria-label="Focus area name"
           disabled={adding}
         />
-        <select
+        <Select
           aria-label="Focus feature (optional)"
           value={feature}
-          onChange={(event) => setFeature(event.target.value)}
+          onChange={setFeature}
           disabled={adding}
-          className="min-h-11 w-full rounded border border-border bg-surface px-2 py-1.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto"
-        >
-          <option value="">No feature (auto-detect)</option>
-          {featureCatalog.map((featureName) => (
-            <option key={featureName} value={featureName}>
-              {featureName}
-            </option>
-          ))}
-        </select>
+          options={[{ value: '', label: 'No feature (auto-detect)' }, ...featureCatalog]}
+          className="w-full sm:w-auto"
+        />
         <Button
           type="submit"
           variant="primary"

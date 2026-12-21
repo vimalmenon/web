@@ -5,7 +5,7 @@ import {
   updateAlertRouting,
   type AlertRoutingTier,
 } from '../lib/helios';
-import { Badge, Button, Card, ErrorNote, Input, Skeleton } from './ui';
+import { Badge, Button, Card, ErrorNote, Input, Select, Skeleton } from './ui';
 
 const TIER_ORDER: AlertRoutingTier['tier'][] = ['critical', 'warning', 'info'];
 
@@ -150,16 +150,16 @@ export default function AlertRoutingSettings() {
 
                   <label className="flex flex-col gap-1 text-sm">
                     <span className="text-muted">Escalate to</span>
-                    <select
+                    <Select
                       value={current.escalate_to}
-                      onChange={(event) => setField(tier, 'escalate_to', event.target.value)}
+                      onChange={(value) => setField(tier, 'escalate_to', value)}
                       aria-label={`${tier} escalate to`}
-                      className="h-11 rounded border border-border bg-surface px-2 py-1.5 text-foreground focus:border-primary focus:outline-none"
-                    >
-                      <option value="primary">Primary</option>
-                      <option value="secondary">Secondary</option>
-                      <option value="none">None</option>
-                    </select>
+                      options={[
+                        { value: 'primary', label: 'Primary' },
+                        { value: 'secondary', label: 'Secondary' },
+                        { value: 'none', label: 'None' },
+                      ]}
+                    />
                   </label>
 
                   <label className="flex items-center gap-2 self-end pb-2 text-sm text-muted">

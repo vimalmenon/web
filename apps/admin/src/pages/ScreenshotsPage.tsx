@@ -20,6 +20,7 @@ import {
   Badge,
   Button,
   Card,
+  DateInput,
   EmptyNote,
   ErrorNote,
   Input,
@@ -519,9 +520,8 @@ export default function ScreenshotsPage() {
             onChange={(e) => setPageFilter(e.target.value)}
             placeholder="Page"
           />
-          <Input
+          <DateInput
             aria-label="Filter screenshots since"
-            type="date"
             value={since}
             onChange={(e) => setSince(e.target.value)}
           />
