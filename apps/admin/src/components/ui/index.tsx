@@ -1,5 +1,4 @@
 import { X } from 'lucide-react';
-import { Button } from './Button';
 
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
@@ -8,6 +7,7 @@ export { Button } from './Button';
 export type { ButtonProps } from './Button';
 export { default as DataTable } from './DataTable';
 export type { Column } from './DataTable';
+export { ErrorNote } from './ErrorNote';
 export { KpiStrip } from './KpiStrip';
 export type { KpiItem } from './KpiStrip';
 export { PONav } from './PONav';
@@ -116,29 +116,6 @@ export function PageHeader({
       </div>
       {actions}
     </header>
-  );
-}
-
-/** One way to say "this did not load", used everywhere instead of a blank screen. */
-export function ErrorNote({
-  children,
-  onRetry,
-}: {
-  children: React.ReactNode;
-  onRetry?: () => void;
-}) {
-  return (
-    <div
-      role="alert"
-      className="flex flex-col gap-3 rounded-card border border-danger bg-danger/5 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
-    >
-      <p className="min-w-0 break-words">{children}</p>
-      {onRetry && (
-        <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
-          Retry
-        </Button>
-      )}
-    </div>
   );
 }
 

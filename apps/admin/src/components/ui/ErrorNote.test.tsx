@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ErrorNote as DirectErrorNote } from './ErrorNote';
 import { ErrorNote } from './index';
 
 beforeAll(() => {
@@ -20,10 +21,48 @@ beforeAll(() => {
 afterEach(cleanup);
 
 describe('ErrorNote', () => {
+  it('re-exports the same ErrorNote implementation from the UI barrel', () => {
+    expect(DirectErrorNote).toBe(ErrorNote);
+  });
+
+  it.each([
+    ['omitted children', {}],
+    ['null', { children: null }],
+    ['an empty string', { children: '' }],
+    ['whitespace', { children: ' \n\t ' }],
+    ['an empty array', { children: [] }],
+    ['a nested array of blank children', { children: [false, [null, ' ']] }],
+    ['a boolean', { children: true }],
+  ])('renders a fallback message for %s', (_, props) => {
+    render(<ErrorNote {...props} />);
+
+    expect(screen.getByRole('alert').textContent).toBe('Something went wrong. Please try again.');
+  });
+
+  it('preserves non-empty nodes in nested arrays', () => {
+    render(
+      <ErrorNote>{[null, [' ', <strong key="message">0 failures recovered.</strong>]]}</ErrorNote>
+    );
+
+    expect(screen.getByRole('alert').textContent?.trim()).toBe('0 failures recovered.');
+    expect(screen.getByText('0 failures recovered.').tagName).toBe('STRONG');
+  });
+
+  it('appends custom classes without removing the default danger styling', () => {
+    render(<ErrorNote className="my-custom-class">Could not load.</ErrorNote>);
+
+    const { classList } = screen.getByRole('alert');
+    expect(Array.from(classList)).toEqual(
+      expect.arrayContaining(['my-custom-class', 'border-danger', 'bg-danger/5', 'text-danger'])
+    );
+  });
+
   it('renders without a retry button when onRetry is not provided', () => {
     render(<ErrorNote>Could not reach the product-owner backend.</ErrorNote>);
 
     const alert = screen.getByRole('alert');
+    expect(alert.getAttribute('role')).toBe('alert');
+    expect(alert.getAttribute('aria-live')).toBe('assertive');
     expect(alert.textContent).toContain('Could not reach the product-owner backend.');
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
