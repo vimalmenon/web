@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ScopeChangeRequestsPanel from './ScopeChangeRequestsPanel';
 import {
   createScopeChangeStories,
   getScopeChangeDecisions,
+  getScopeChangeImpact,
   getScopeChangeRequest,
   listScopeChangeRequests,
   ScopeTransitionError,
@@ -14,6 +15,7 @@ import {
 vi.mock('../lib/oracle', () => ({
   createScopeChangeStories: vi.fn(),
   getScopeChangeDecisions: vi.fn(),
+  getScopeChangeImpact: vi.fn(),
   getScopeChangeRequest: vi.fn(),
   listScopeChangeRequests: vi.fn(),
   ScopeTransitionError: class ScopeTransitionError extends Error {},
@@ -47,6 +49,18 @@ function renderRequest(record: ScopeChangeRequestRecord) {
   render(<ScopeChangeRequestsPanel />);
 }
 
+const emptyImpact = {
+  request_id: 'request-Draft',
+  base_version: 1,
+  rollups: [],
+  intent_routes: [],
+  downstream_consumers: [],
+  allocation_impact: null,
+  active_sprint: null,
+  warnings: [],
+  computed_at: '2026-12-15T10:00:00Z',
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(listScopeChangeRequests).mockResolvedValue([request('Draft')]);
@@ -58,6 +72,7 @@ beforeEach(() => {
     request: request('Approved'),
     created: [],
   });
+  vi.mocked(getScopeChangeImpact).mockResolvedValue(emptyImpact);
   vi.mocked(transitionScopeChangeRequest).mockResolvedValue({
     request: request('Submitted'),
     decision: null,
@@ -210,6 +225,119 @@ describe('ScopeChangeRequestsPanel', () => {
     expect((await screen.findAllByText('request-Draft')).length).toBeGreaterThan(1);
     expect(screen.getByText('Proposed scope')).toBeTruthy();
     expect(screen.getByText('Ready')).toBeTruthy();
+  });
+
+  it('renders impact warnings, allocation percentages, sprint capacity and rollups', async () => {
+    vi.mocked(getScopeChangeImpact).mockResolvedValue({
+      ...emptyImpact,
+      rollups: [
+        {
+          feature: 'beta',
+          done: 1,
+          total: 2,
+          affected_story_ids: ['ARM-1', 'ARM-2'],
+          effect: 'removed_from_scope',
+        },
+      ],
+      allocation_impact: {
+        total_active_stories: 2,
+        untagged_active_count: 0,
+        projected_active_stories: 1,
+        untagged_projected_count: 0,
+        profiles: [
+          {
+            name: 'admin',
+            target_pct: 20,
+            current_count: 1,
+            current_pct: 50,
+            affected_count: 1,
+            projected_count: 0,
+            projected_pct: 0,
+            delta_pct: -50,
+            over_allocated: false,
+          },
+          {
+            name: 'vimalmenon',
+            target_pct: 30,
+            current_count: 1,
+            current_pct: 50,
+            affected_count: 0,
+            projected_count: 1,
+            projected_pct: 100,
+            delta_pct: 50,
+            over_allocated: true,
+          },
+        ],
+      },
+      active_sprint: {
+        total_stories: 2,
+        affected_count: 1,
+        affected_story_ids: ['ARM-1'],
+        remaining_capacity: 1,
+        capacity_after_pct: 50,
+        states: { 'In Progress': 1, Todo: 1 },
+      },
+      warnings: [
+        {
+          kind: 'over_allocation',
+          message:
+            "Profile 'vimalmenon' projected active share 100% exceeds its 30% PO allocation target.",
+          feature: null,
+          profile: 'vimalmenon',
+          story_ids: [],
+          target_pct: 30,
+          projected_pct: 100,
+        },
+        {
+          kind: 'active_sprint_conflict',
+          message: "Removing feature 'beta' would affect 1 active sprint story: ARM-1.",
+          feature: 'beta',
+          profile: null,
+          story_ids: ['ARM-1'],
+          target_pct: null,
+          projected_pct: null,
+        },
+      ],
+    });
+    render(<ScopeChangeRequestsPanel />);
+
+    expect(await screen.findByRole('heading', { name: 'Impact preview' })).toBeTruthy();
+    const warnings = within(screen.getByRole('region', { name: 'Impact warnings' }));
+    expect(await warnings.findByText('Over-allocation')).toBeTruthy();
+    expect(warnings.getByText('Active sprint conflict')).toBeTruthy();
+    expect(warnings.getByText(/projected active share 100%/)).toBeTruthy();
+    expect(warnings.getByText(/would affect 1 active sprint story/)).toBeTruthy();
+
+    const allocations = within(screen.getByRole('region', { name: 'PO allocation impact' }));
+    expect(allocations.getByText('vimalmenon')).toBeTruthy();
+    expect(allocations.getByText('Over-allocated')).toBeTruthy();
+    expect(allocations.getByText(/Target 30% · Current 50% \(1\)/)).toBeTruthy();
+    expect(allocations.getByText(/Projected 100% \(1\)/)).toBeTruthy();
+
+    const sprint = within(screen.getByRole('region', { name: 'Active sprint capacity impact' }));
+    expect(sprint.getByText(/2 active · 1 affected · 1 remaining/)).toBeTruthy();
+    expect(sprint.getByText('Affected stories: ARM-1')).toBeTruthy();
+    expect(sprint.getByText(/In Progress 1 · Todo 1/)).toBeTruthy();
+
+    const rollups = within(screen.getByRole('region', { name: 'Feature rollup impact' }));
+    expect(rollups.getByText('beta')).toBeTruthy();
+    expect(rollups.getByText('removed_from_scope')).toBeTruthy();
+    expect(rollups.getByText(/1\/2 done · affected: ARM-1, ARM-2/)).toBeTruthy();
+  });
+
+  it('shows an impact error and retries the impact preview', async () => {
+    vi.mocked(getScopeChangeImpact)
+      .mockRejectedValueOnce(new Error('impact unavailable'))
+      .mockResolvedValueOnce(emptyImpact);
+    render(<ScopeChangeRequestsPanel />);
+
+    const section = await screen.findByRole('heading', { name: 'Impact preview' });
+    const card = section.closest('.rounded-card') as HTMLElement;
+    expect(await within(card).findByText('Could not load the impact preview.')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Retry' }));
+
+    expect(await within(card).findByText('No conflicts or over-allocation warnings.')).toBeTruthy();
+    expect(getScopeChangeImpact).toHaveBeenCalledTimes(2);
   });
 
   it('renders Draft actions and submits the transition', async () => {

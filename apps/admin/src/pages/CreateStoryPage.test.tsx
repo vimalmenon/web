@@ -5,11 +5,16 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import CreateStoryPage from './CreateStoryPage';
 import {
   createStory,
+  createStoryFromInput,
   decideNextStory,
   getAllStorySpecs,
   getBacklog,
   getFocus,
   getReadiness,
+  getStoryTemplateAnalytics,
+  getStoryTemplates,
+  getStoryTemplateVersions,
+  recordStoryTemplateEdits,
   setFocus,
   suggestFocus,
   suggestNext,
@@ -27,11 +32,16 @@ vi.mock('../lib/helios', () => ({
   createStoryFromInput: vi.fn(),
   decide: vi.fn(),
   decideNextStory: vi.fn(),
+  formatDate: vi.fn(),
   getAllStorySpecs: vi.fn(),
   getBacklog: vi.fn(),
   getFocus: vi.fn(),
   getPoDigest: vi.fn(),
   getReadiness: vi.fn(),
+  getStoryTemplateAnalytics: vi.fn(),
+  getStoryTemplates: vi.fn(),
+  getStoryTemplateVersions: vi.fn(),
+  recordStoryTemplateEdits: vi.fn(),
   setFocus: vi.fn(),
   suggestFocus: vi.fn(),
   suggestImprovements: vi.fn(),
@@ -82,6 +92,28 @@ const rankedSuggestion = {
   backlog: [{ identifier: 'COM-1', title: 'First story', priority: 3, epic: null }],
 };
 
+const defaultTemplate = {
+  id: 'default',
+  name: 'Product management story template',
+  description: '',
+  content: '## 1. Context',
+  version: 1,
+  version_id: 'default@v1',
+  history: [],
+  created_at: null,
+  updated_at: null,
+  created_by: 'system',
+};
+
+const templateUsage = {
+  id: 'default',
+  uses: 4,
+  field_edit_counts: { description: 2, title: 1 },
+  total_field_edits: 3,
+  last_used_at: null,
+  last_edited_at: null,
+};
+
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -108,6 +140,28 @@ beforeEach(() => {
     stories: [],
     summary: { total: 0, ready: 0, needs_work: 0 },
   });
+  vi.mocked(getStoryTemplates).mockResolvedValue({ items: [defaultTemplate], total: 1 });
+  vi.mocked(getStoryTemplateAnalytics).mockResolvedValue({
+    items: [
+      {
+        ...defaultTemplate,
+        ...templateUsage,
+        most_edited_fields: [
+          { field: 'description', count: 2 },
+          { field: 'title', count: 1 },
+        ],
+      },
+    ],
+    total: 1,
+    totals: { templates: 1, uses: 4, total_field_edits: 3 },
+  });
+  vi.mocked(getStoryTemplateVersions).mockResolvedValue({
+    template_id: 'default',
+    current_version: 1,
+    current_version_id: 'default@v1',
+    items: [{ ...defaultTemplate, is_current: true }],
+  });
+  vi.mocked(recordStoryTemplateEdits).mockResolvedValue(templateUsage);
   vi.mocked(lintStoryDraft).mockReturnValue(conformantResult);
   vi.mocked(listFocusAreas).mockResolvedValue({
     focuses: ['Feature A'],
@@ -189,6 +243,68 @@ function LocationProbe() {
 }
 
 describe('CreateStoryPage', () => {
+  it('renders the template selector, usage analytics, and on-demand version history', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    renderPage();
+
+    expect(screen.getByRole('heading', { name: 'Story template' })).toBeVisible();
+    const selector = within(screen.getByRole('combobox', { name: 'Story template' }));
+    expect(
+      await selector.findByRole('option', { name: `${defaultTemplate.name} (v1)` })
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Story template analytics' })).toBeVisible();
+    expect(await screen.findByText('4 use(s) · 3 field edit(s)')).toBeVisible();
+    expect(screen.getByText(/Top edited fields: description \(2\), title \(1\)/)).toBeVisible();
+    const button = screen.getByRole('button', {
+      name: `View versions for ${defaultTemplate.name}`,
+    });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(getStoryTemplateVersions).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(await screen.findByText('default@v1')).toBeVisible();
+    expect(screen.getByText('Current')).toBeVisible();
+    const hideButton = screen.getByRole('button', {
+      name: `Hide versions for ${defaultTemplate.name}`,
+    });
+    expect(hideButton).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(hideButton);
+    expect(screen.queryByText('default@v1')).not.toBeInTheDocument();
+    fireEvent.click(button);
+    expect(screen.getByText('default@v1')).toBeVisible();
+    expect(getStoryTemplateVersions).toHaveBeenCalledExactlyOnceWith('default');
+  });
+
+  it('uses the selected template when creating from an idea and refreshes usage', async () => {
+    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+    vi.mocked(getStoryTemplates).mockResolvedValueOnce({
+      items: [
+        defaultTemplate,
+        { ...defaultTemplate, id: 'bug', name: 'Bug fix', version_id: 'bug@v1' },
+      ],
+      total: 2,
+    });
+    vi.mocked(createStoryFromInput).mockResolvedValueOnce({
+      identifier: 'COM-778',
+      title: 'Fix loading',
+      description: '',
+      priority: null,
+      url: null,
+    });
+    renderPage();
+
+    await screen.findByRole('option', { name: 'Bug fix (v1)' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Story template' }), {
+      target: { value: 'bug' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Story idea' }), {
+      target: { value: 'Fix loading' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Create story' }));
+    expect(await screen.findByText('COM-778')).toBeVisible();
+    expect(createStoryFromInput).toHaveBeenCalledWith('Fix loading', 'admin', 'bug');
+    expect(getStoryTemplateAnalytics).toHaveBeenCalledTimes(2);
+  });
+
   it('renders the existing focus controls and category management in the inline panel', async () => {
     vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
     renderPage();
@@ -362,7 +478,9 @@ describe('CreateStoryPage', () => {
     });
     renderPage();
 
-    const row = within(await screen.findByRole('listitem'));
+    const suggestion = (await screen.findByText('#1 next')).closest('li');
+    if (!suggestion) throw new Error('Suggestion row not found');
+    const row = within(suggestion);
     expect(row.getByText('Why this pick:')).toBeTruthy();
     expect(row.getByText(/weighted by profile allocation/)).toBeTruthy();
     const showName = `Show full pick reasoning: Why this pick: ${pickReason}`;
@@ -469,6 +587,7 @@ describe('CreateStoryPage', () => {
       )
     );
     expect(await screen.findByText('COM-777')).toBeTruthy();
+    expect(recordStoryTemplateEdits).not.toHaveBeenCalled();
   });
 
   it('does not block submission when the linter reports missing sections', async () => {
@@ -519,12 +638,22 @@ describe('CreateStoryPage', () => {
     expect(await screen.findByText('COM-777')).toBeTruthy();
   });
 
-  it('passes edited description and criteria to linting and submission', async () => {
+  it('passes edited fields to linting and submission and records them against the generated template', async () => {
     vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
-    vi.mocked(suggestStory).mockResolvedValue({
+    vi.mocked(getStoryTemplates).mockResolvedValueOnce({
+      items: [
+        defaultTemplate,
+        { ...defaultTemplate, id: 'bug', name: 'Bug fix', version_id: 'bug@v1' },
+      ],
+      total: 2,
+    });
+    vi.mocked(suggestStory).mockResolvedValueOnce({
       title: 'Add audit log',
       description: 'Draft',
       priority: 2,
+      template_id: 'default',
+      template_version: 1,
+      template_version_id: 'default@v1',
     });
     vi.mocked(createStory).mockResolvedValue({
       identifier: 'COM-777',
@@ -537,6 +666,10 @@ describe('CreateStoryPage', () => {
       name: 'Story draft (template sections)',
     });
     const criteria = screen.getByRole('textbox', { name: 'Acceptance criteria (optional)' });
+    expect(suggestStory).toHaveBeenCalledWith('default');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Story template' }), {
+      target: { value: 'bug' },
+    });
     fireEvent.change(description, { target: { value: 'Edited draft' } });
     fireEvent.change(criteria, { target: { value: 'Returns 201' } });
     await waitFor(() =>
@@ -556,5 +689,11 @@ describe('CreateStoryPage', () => {
         'admin'
       )
     );
+    expect(await screen.findByText('COM-777')).toBeVisible();
+    expect(recordStoryTemplateEdits).toHaveBeenCalledExactlyOnceWith('default', [
+      'description',
+      'acceptance_criteria',
+    ]);
+    expect(getStoryTemplateAnalytics).toHaveBeenCalledTimes(3);
   });
 });

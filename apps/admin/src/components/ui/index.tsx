@@ -74,6 +74,7 @@ type ButtonBaseProps = {
   'aria-label'?: string;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
+  'aria-expanded'?: boolean;
   'aria-pressed'?: boolean;
   title?: string;
 };
@@ -101,6 +102,7 @@ export function Button({
   'aria-label': ariaLabelProp,
   'aria-busy': ariaBusy,
   'aria-describedby': ariaDescribedBy,
+  'aria-expanded': ariaExpanded,
   'aria-pressed': ariaPressed,
   title,
 }: ButtonProps) {
@@ -121,6 +123,7 @@ export function Button({
         aria-label={accessibleLabel}
         aria-busy={ariaBusy}
         aria-describedby={ariaDescribedBy}
+        aria-expanded={ariaExpanded}
         aria-pressed={ariaPressed}
         title={title}
         className={buttonClassName}
@@ -138,6 +141,7 @@ export function Button({
       aria-label={accessibleLabel}
       aria-busy={ariaBusy}
       aria-describedby={ariaDescribedBy}
+      aria-expanded={ariaExpanded}
       aria-pressed={ariaPressed}
       title={title}
       className={buttonClassName}
