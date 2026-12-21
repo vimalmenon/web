@@ -62,6 +62,7 @@ import {
   storyProfile,
 } from '../lib/po';
 import { resolveAcceptanceCriteria } from '../lib/qa';
+import { daysInState } from '../lib/storyAge';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
 import {
   matchesBacklogFilter,
@@ -1008,6 +1009,7 @@ export default function BacklogPage() {
     filteredBacklog = orderByPickup(filteredBacklog, pickupOrder);
   }
 
+  const ageNow = new Date();
   const pageCount = Math.ceil(filteredBacklog.length / PAGE_SIZE);
   const currentPage = pageCount === 0 ? 0 : Math.min(page, pageCount - 1);
   const pageStart = currentPage * PAGE_SIZE;
@@ -1422,6 +1424,7 @@ export default function BacklogPage() {
         title={story.title}
         description={item?.description}
         state={story.state}
+        ageDays={item ? daysInState(item, ageNow) : null}
         priority={story.priority}
         labels={item?.labels}
         createdAt={item?.created_at}
@@ -1986,6 +1989,7 @@ export default function BacklogPage() {
                                 title={item.title}
                                 description={item.description}
                                 state={item.state}
+                                ageDays={daysInState(item, ageNow)}
                                 priority={item.priority}
                                 labels={item.labels}
                                 createdAt={item.created_at}
@@ -2134,6 +2138,7 @@ export default function BacklogPage() {
                           title={item.title}
                           description={item.description}
                           state={item.state}
+                          ageDays={daysInState(item, ageNow)}
                           priority={item.priority}
                           labels={item.labels}
                           createdAt={item.created_at}

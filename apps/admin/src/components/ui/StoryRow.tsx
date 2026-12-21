@@ -10,6 +10,7 @@ import {
   type AgentType,
 } from '../../lib/po';
 import { computeDurations } from '../../lib/formatDuration';
+import { isAging, DEFAULT_AGING_THRESHOLD_DAYS } from '../../lib/storyAge';
 import { Badge } from './index';
 
 function extractApolloReview(description: string | null | undefined): string | null {
@@ -27,6 +28,8 @@ export function StoryRow({
   title,
   description,
   state,
+  ageDays,
+  agingThresholdDays = DEFAULT_AGING_THRESHOLD_DAYS,
   priority,
   labels = [],
   category,
@@ -46,6 +49,8 @@ export function StoryRow({
   title: string;
   description?: string | null;
   state?: string | null;
+  ageDays?: number | null;
+  agingThresholdDays?: number;
   priority?: number | null;
   labels?: string[];
   category?: string | null;
@@ -65,6 +70,7 @@ export function StoryRow({
   const durations = computeDurations(createdAt, startedAt, completedAt);
   const categoryLabel = category?.trim() || 'Uncategorised';
   const profile = storyProfile(labels);
+  const ageState = state?.trim() || 'Unknown';
 
   return (
     <div className="@container w-full min-w-0">
@@ -93,6 +99,30 @@ export function StoryRow({
               {state}
             </Badge>
           )}
+          {ageDays !== undefined &&
+            (ageDays === null ? (
+              <span className="min-w-0 break-words text-[11px] text-muted" title="Age unavailable">
+                {'—'}
+              </span>
+            ) : ageState === 'Done' ? (
+              <span className="min-w-0 break-words text-[11px] text-muted">
+                {`${ageDays}d in Done`}
+              </span>
+            ) : (
+              <span className="flex min-w-0 flex-wrap items-center gap-1 break-words">
+                <span className="text-[11px] text-muted">{`${ageDays}d in ${ageState}`}</span>
+                {isAging(ageDays, agingThresholdDays) && (
+                  <>
+                    <Badge wrap tone="warning" className="min-w-0 whitespace-normal break-words">
+                      {`Stuck ${ageDays}d`}
+                    </Badge>
+                    <span className="sr-only">
+                      {`Stuck in ${ageState} for ${ageDays} days (threshold ${agingThresholdDays} days)`}
+                    </span>
+                  </>
+                )}
+              </span>
+            ))}
           {priority !== null && priority !== undefined && (
             <Badge wrap tone={PRIORITY_TONE[priority] ?? 'neutral'}>
               {priorityLabel(priority)}

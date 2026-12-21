@@ -3341,3 +3341,69 @@ describe('BacklogPage status deep link', () => {
     expect(screen.getByText(/Status: Active/)).toBeTruthy();
   });
 });
+
+describe('BacklogPage story aging indicator (COM-1132)', () => {
+  const nowMs = Date.now();
+  const daysAgo = (days: number) => new Date(nowMs - days * 86_400_000).toISOString();
+
+  async function rowFor(title: string) {
+    const row = (await screen.findByText(title)).closest('li');
+    assert(row);
+    return within(row);
+  }
+
+  it('shows ages and warns only for aging active stories with known dates', async () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        { ...story('COM-FRESH', 'Backlog', 'Fresh story'), created_at: daysAgo(3) },
+        { ...story('COM-STUCK', 'Backlog', 'Stuck story'), created_at: daysAgo(21) },
+        { ...story('COM-DONE', 'Done', 'Done story'), completed_at: daysAgo(20) },
+        story('COM-NODATE', 'Backlog', 'No date story'),
+      ],
+    });
+    renderPage();
+
+    const fresh = await rowFor('Fresh story');
+    expect(fresh.getByText('3d in Backlog')).toBeTruthy();
+    expect(fresh.queryByText(/^Stuck \d+d$/)).toBeNull();
+
+    const stuck = await rowFor('Stuck story');
+    expect(stuck.getByText('21d in Backlog')).toBeTruthy();
+    expect(stuck.getByText('Stuck 21d').classList.contains('text-warning')).toBe(true);
+    expect(
+      stuck
+        .getByText('Stuck in Backlog for 21 days (threshold 14 days)')
+        .classList.contains('sr-only')
+    ).toBe(true);
+
+    const done = await rowFor('Done story');
+    expect(done.getByText('20d in Done')).toBeTruthy();
+    expect(done.queryByText(/^Stuck \d+d$/)).toBeNull();
+
+    const noDate = await rowFor('No date story');
+    expect(noDate.getByText('—', { selector: 'span' }).getAttribute('title')).toBe(
+      'Age unavailable'
+    );
+    expect(noDate.queryByText(/^Stuck \d+d$/)).toBeNull();
+  });
+
+  it('starts showing a warning at 14 days', async () => {
+    ctx.current = makeCtx({
+      backlogFilter: 'all',
+      backlog: [
+        { ...story('COM-BELOW', 'Backlog', 'Below threshold story'), created_at: daysAgo(13) },
+        { ...story('COM-AT', 'Backlog', 'At threshold story'), created_at: daysAgo(14) },
+      ],
+    });
+    renderPage();
+
+    const below = await rowFor('Below threshold story');
+    expect(below.getByText('13d in Backlog')).toBeTruthy();
+    expect(below.queryByText(/^Stuck \d+d$/)).toBeNull();
+
+    const at = await rowFor('At threshold story');
+    expect(at.getByText('14d in Backlog')).toBeTruthy();
+    expect(at.getByText('Stuck 14d')).toBeTruthy();
+  });
+});
