@@ -15,6 +15,7 @@ import {
   Network,
   PenTool,
   ScrollText,
+  Search,
   ShieldCheck,
   Sparkles,
   Target,
@@ -140,6 +141,13 @@ export const AGENT_TOOLS: readonly {
     icon: Clapperboard,
   },
   { id: 'marketing', text: 'Marketing', to: '/leads', icon: Target },
+  { id: 'seo', text: 'SEO', to: '/seo', icon: Search },
+  {
+    id: 'content-strategist',
+    text: 'Content Strategy',
+    to: '/content-strategy',
+    icon: FileText,
+  },
 ];
 
 export const AGENT_ROUTES: Record<string, string> = AGENT_TOOLS.reduce<Record<string, string>>(

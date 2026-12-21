@@ -10,6 +10,8 @@ const ADMIN_ROUTES = [
   { name: "readiness", path: "/stories/readiness" },
   { name: "oracle", path: "/oracle" },
   { name: "agents", path: "/agents" },
+  { name: "seo", path: "/seo" },
+  { name: "content strategy", path: "/content-strategy" },
   { name: "features", path: "/features" },
   { hasTable: true, name: "leads", path: "/leads" },
   { name: "messages", path: "/messages" },

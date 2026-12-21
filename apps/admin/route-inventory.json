@@ -29,6 +29,7 @@
       "target": "/agents?tab=blog-writer"
     },
     { "path": "/code-analyst", "navGroup": "AI Team", "classification": "keep" },
+    { "path": "/content-strategy", "navGroup": "AI Team", "classification": "keep" },
     { "path": "/features", "navGroup": "Overview", "classification": "keep" },
     { "path": "/knowledge-hub", "navGroup": "Overview", "classification": "keep" },
     { "path": "/leads", "navGroup": "Workspace", "classification": "keep" },
@@ -100,6 +101,7 @@
     { "path": "/release-notes", "navGroup": "Observability", "classification": "keep" },
     { "path": "/schedules", "navGroup": "Observability", "classification": "keep" },
     { "path": "/screenshots", "navGroup": "AI Team", "classification": "keep" },
+    { "path": "/seo", "navGroup": "AI Team", "classification": "keep" },
     { "path": "/sophia-qa", "navGroup": "AI Team", "classification": "keep" },
     {
       "path": "/services",
