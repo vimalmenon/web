@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { LeadStageCounts } from '../components/LeadStageCounts';
+import { ScopeChangeSlaPanel } from '../components/ScopeChangeSlaPanel';
 import {
   Badge,
   ClearableInput,
@@ -574,6 +575,7 @@ export function DashboardPage() {
         <DailyDigestCard />
       </div>
       <LeadStageCounts />
+      <ScopeChangeSlaPanel />
       <NodeInfoBar />
 
       <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
