@@ -1,10 +1,15 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Skeleton } from './index';
+import { Skeleton as StubSkeleton } from './Skeleton';
 
 afterEach(cleanup);
 
 describe('Skeleton', () => {
+  it('re-exports the same Skeleton from the stub', () => {
+    expect(StubSkeleton).toBe(Skeleton);
+  });
+
   it('hides decorative placeholders from assistive technology', () => {
     const { container } = render(<Skeleton rows={2} decorative />);
 
