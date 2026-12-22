@@ -3,9 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
 import AgentSelfImprovementPanel from '../components/AgentSelfImprovementPanel';
+import AgentSkillsPanel from '../components/AgentSkillsPanel';
 import {
   Avatar,
   Badge,
+  Button,
   Card,
   EmptyNote,
   ErrorNote,
@@ -42,6 +44,7 @@ export default function Agents({
 } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [skillsAgentId, setSkillsAgentId] = useState<string | null>(null);
   const [tab, setTab] = useState<TabValue>(() => parseTab(searchParams.get('tab')));
 
   useEffect(() => {
@@ -143,8 +146,24 @@ export default function Agents({
                         </Link>
                       );
                     })}
+                    <Button
+                      aria-label={`View skills for ${agent.name}`}
+                      aria-expanded={skillsAgentId === agent.id}
+                      aria-controls={`agent-skills-${agent.id}`}
+                      onClick={() =>
+                        setSkillsAgentId((current) => (current === agent.id ? null : agent.id))
+                      }
+                      className="justify-center"
+                    >
+                      View skills
+                    </Button>
                   </Card>
                 ))}
+              </div>
+            )}
+            {skillsAgentId && (
+              <div id={`agent-skills-${skillsAgentId}`} className="mt-4 min-w-0">
+                <AgentSkillsPanel agentId={skillsAgentId} />
               </div>
             )}
             <h2 className="mt-6 text-lg font-semibold">Tools</h2>

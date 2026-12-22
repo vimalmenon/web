@@ -139,6 +139,102 @@
     },
     {
       "routes": [
+        "/agents",
+        "/agents/:id"
+      ],
+      "classifications": {
+        "/agents": "keep",
+        "/agents/:id": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useOptionalActiveProfile",
+        "agentSkills.useAgentSkillsForProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents",
+        "/stories/backlog"
+      ],
+      "classifications": {
+        "/agents": "keep",
+        "/stories/backlog": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useOptionalActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents",
+        "/stories/create"
+      ],
+      "classifications": {
+        "/agents": "keep",
+        "/stories/create": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useOptionalActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents/:id",
+        "/stories/backlog"
+      ],
+      "classifications": {
+        "/agents/:id": "keep",
+        "/stories/backlog": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useOptionalActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents/:id",
+        "/stories/create"
+      ],
+      "classifications": {
+        "/agents/:id": "keep",
+        "/stories/create": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useOptionalActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/agents/:id",
         "/ux-designer"
       ],

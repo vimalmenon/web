@@ -24,6 +24,11 @@ import type {
   UxSuggestion,
   WikiArticle,
 } from '../lib/helios';
+import type {
+  AgentObjective,
+  AgentObjectivesResponse,
+  AgentSkillSummary,
+} from '../lib/agentSkills';
 import { addIsoDays } from '../lib/burndownWindow';
 import { DONE_STATES, STORY_STATE } from '../lib/po';
 import type {
@@ -1202,6 +1207,98 @@ export const healthProbes: HealthProbes = {
       checked_at: '2026-12-15T11:00:00Z',
     },
   ],
+};
+
+const createdSkill = {
+  id: 'oracle-scope-review',
+  name: 'Scope review',
+  description: 'Check new stories against the active profile before triage.',
+  scope: 'profile_role',
+  scope_id: 'completeautomate:oracle',
+  profile_id: 'completeautomate',
+  agent_id: 'oracle',
+  created_at: '2026-12-19T05:00:00Z',
+  updated_at: '2026-12-19T05:00:00Z',
+  version: 1,
+} as const;
+const skillDigestRun = 'digest-2026-12-22';
+
+export const agentSkillSummaries: Record<string, AgentSkillSummary> = {
+  oracle: {
+    agent_id: 'oracle',
+    profile: 'completeautomate',
+    profile_id: 'completeautomate',
+    created: [createdSkill],
+    enhanced: {
+      completeautomate: [
+        {
+          ...createdSkill,
+          version: 2,
+          updated_at: '2026-12-22T05:00:00Z',
+          digest_run_id: skillDigestRun,
+        },
+      ],
+      '': [
+        {
+          id: 'oracle-triage',
+          name: 'Backlog triage',
+          scope: 'role',
+          version: 3,
+          updated_at: '2026-12-22T05:00:00Z',
+          digest_run_id: skillDigestRun,
+        },
+      ],
+    },
+    shared: [
+      {
+        id: 'evidence-check',
+        name: 'Evidence check',
+        description: 'Link recommendations to a source.',
+        scope: 'shared',
+      },
+    ],
+    inherited: [
+      {
+        id: 'delivery-guardrails',
+        name: 'Delivery guardrails',
+        description: 'Flag work without clear ownership.',
+        scope: 'profile',
+        scope_key: 'profile:completeautomate',
+        profile_id: 'completeautomate',
+        source: 'profile registry',
+        source_agent: 'product-owner',
+      },
+    ],
+    counts: { created: 1, enhanced: 2, shared: 1, inherited: 1 },
+    kill_switch: { disabled: false },
+    last_digest_run_id: skillDigestRun,
+  },
+};
+
+const oracleObjectives: AgentObjective[] = [
+  {
+    text: 'Keep backlog decisions aligned with the active profile.',
+    metric: 'Every triaged story has an explicit scope decision.',
+    source: 'role charter',
+    responsibility: 'Scope governance',
+  },
+];
+
+export const agentObjectives: Record<string, AgentObjectivesResponse> = {
+  oracle: {
+    agent_id: 'oracle',
+    role_id: 'oracle',
+    agent_name: 'Oracle',
+    role: 'Scope governance',
+    profile: 'completeautomate',
+    profile_id: 'completeautomate',
+    source: 'role charter',
+    objectives: oracleObjectives,
+    items: oracleObjectives,
+    responsibilities: ['Scope governance'],
+    version: 1,
+    stored: true,
+  },
 };
 
 export const agentSelfImprovement = {

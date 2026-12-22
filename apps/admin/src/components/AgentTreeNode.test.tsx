@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import AgentTreeNode from './AgentTreeNode';
 import type { TreeNode } from '../lib/agents';
+import { handlers } from '../mocks/handlers';
+
+const server = setupServer(...handlers);
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterAll(() => server.close());
 
 let fixture: TreeNode;
 
@@ -96,8 +102,9 @@ describe('AgentTreeNode', () => {
     expect(screen.getByText('FR').parentElement?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('reveals details when toggled', () => {
+  it('reveals details and the shared skill groups when toggled', async () => {
     render(<ControlledNode node={fixture} />);
+    expect(screen.queryByTestId('agent-skills-panel')).toBeNull();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -115,6 +122,16 @@ describe('AgentTreeNode', () => {
     expect(screen.getByText('Capabilities')).toBeTruthy();
     expect(screen.getByText('Mapped services')).toBeTruthy();
     expect(screen.getByText(/Primary mapping service/)).toBeTruthy();
+    const panel = within(screen.getByTestId('agent-skills-panel'));
+    for (const name of [
+      'Created',
+      'Enhanced per profile',
+      'Shared',
+      'Inherited',
+      'Role objectives',
+    ]) {
+      expect(await panel.findByRole('heading', { name })).toBeTruthy();
+    }
   });
 
   it('toggles a leaf node without children', () => {

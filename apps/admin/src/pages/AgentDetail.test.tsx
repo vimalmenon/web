@@ -1,10 +1,14 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { setupServer } from 'msw/node';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AgentDetail from './AgentDetail';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
+import { ActiveProfileProvider } from '../lib/activeProfile';
+import { API_BASE } from '../lib/helios';
+import { handlers } from '../mocks/handlers';
 import { AGENT_TOOLS } from '../nav/hubs';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
@@ -41,7 +45,13 @@ vi.mock('../lib/agentSelfImprovement', async (importOriginal) => ({
   retireAgentLesson: vi.fn(),
 }));
 
-afterEach(cleanup);
+const server = setupServer(...handlers);
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+afterAll(() => server.close());
 
 function renderAgentDetail(path: string) {
   render(
@@ -54,6 +64,40 @@ function renderAgentDetail(path: string) {
 }
 
 describe('AgentDetail', () => {
+  it('renders the shared skill groups with both endpoints scoped to the active profile', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    render(
+      <MemoryRouter initialEntries={['/agents/oracle?profile=completeautomate']}>
+        <ActiveProfileProvider>
+          <Routes>
+            <Route path="/agents/:id" element={<AgentDetail />} />
+          </Routes>
+        </ActiveProfileProvider>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${API_BASE}/api/v1/agent-skills/oracle/summary?profile=completeautomate`,
+        expect.any(Object)
+      );
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${API_BASE}/api/v1/agent-objectives/oracle?profile=completeautomate`,
+        expect.any(Object)
+      );
+    });
+    const panel = within(screen.getByTestId('agent-skills-panel'));
+    for (const name of [
+      'Created',
+      'Enhanced per profile',
+      'Shared',
+      'Inherited',
+      'Role objectives',
+    ]) {
+      expect(await panel.findByRole('heading', { name })).toBeTruthy();
+    }
+  });
+
   it.each([
     ['/agents/sophia', 'Ask Sophia', 'Reports to: Oracle'],
     ['/agents/oracle', 'Oracle', 'Reports to no one'],

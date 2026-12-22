@@ -409,6 +409,22 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/agent-self-improvement/summary`, () =>
     HttpResponse.json(fixtures.agentSelfImprovement)
   ),
+  http.get(`${API_BASE}/api/v1/agent-skills/:agentId/summary`, ({ params }) => {
+    const agentId = String(params.agentId);
+    const summaries = fixtures.agentSkillSummaries;
+    const summary = Object.prototype.hasOwnProperty.call(summaries, agentId)
+      ? summaries[agentId]
+      : summaries.oracle;
+    return HttpResponse.json({ ...summary, agent_id: agentId });
+  }),
+  http.get(`${API_BASE}/api/v1/agent-objectives/:agentId`, ({ params }) => {
+    const agentId = String(params.agentId);
+    const objectives = fixtures.agentObjectives;
+    const response = Object.prototype.hasOwnProperty.call(objectives, agentId)
+      ? objectives[agentId]
+      : objectives.oracle;
+    return HttpResponse.json({ ...response, agent_id: agentId });
+  }),
   http.get(`${API_BASE}/api/v1/agent-outcomes/:agentId`, ({ params }) => {
     const agentId = String(params.agentId);
     return HttpResponse.json({

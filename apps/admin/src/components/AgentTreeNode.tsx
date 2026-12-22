@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { TreeNode } from '../lib/agents';
+import AgentSkillsPanel from './AgentSkillsPanel';
 import { Avatar, Badge, Card } from './ui';
 
 export default function AgentTreeNode({
@@ -101,6 +102,7 @@ export default function AgentTreeNode({
                 ))}
               </ul>
             </section>
+            <AgentSkillsPanel agentId={agent.id} compact className="mt-3" />
           </div>
         )}
       </Card>

@@ -55,3 +55,23 @@ it('returns main story groups from the mock backlog', async () => {
     })
   );
 });
+
+it.each(['oracle', 'code-analyst'])('serves skills and objectives for %s', async (agentId) => {
+  const [skills, objectives] = await Promise.all([
+    fetch(`${API_BASE}/api/v1/agent-skills/${agentId}/summary?profile=completeautomate`),
+    fetch(`${API_BASE}/api/v1/agent-objectives/${agentId}?profile=completeautomate`),
+  ]);
+  expect(skills.status).toBe(200);
+  expect(objectives.status).toBe(200);
+  expect(await skills.json()).toMatchObject({
+    agent_id: agentId,
+    counts: { created: 1, enhanced: 2, shared: 1, inherited: 1 },
+    enhanced: { completeautomate: expect.any(Array), '': expect.any(Array) },
+  });
+  expect(await objectives.json()).toMatchObject({
+    agent_id: agentId,
+    objectives: [expect.objectContaining({ text: expect.any(String) })],
+    items: [expect.objectContaining({ text: expect.any(String) })],
+    responsibilities: ['Scope governance'],
+  });
+});
