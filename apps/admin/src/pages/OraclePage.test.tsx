@@ -19,6 +19,7 @@ import {
   getKnowledge,
   getOracleFocus,
   getOracleParameters,
+  getProfileProgressFeed,
   getProfilesDrift,
   getProfilesHealth,
   getProfileTimeline,
@@ -43,6 +44,7 @@ import type {
 vi.mock('../lib/oracle', () => ({
   answerQuestion: vi.fn(),
   approveProposal: vi.fn(),
+  askProfileProgress: vi.fn(),
   askQuestion: vi.fn(),
   cloneProfile: vi.fn(),
   createProfile: vi.fn(),
@@ -53,6 +55,7 @@ vi.mock('../lib/oracle', () => ({
   getKnowledge: vi.fn(),
   getOracleFocus: vi.fn(),
   getOracleParameters: vi.fn(),
+  getProfileProgressFeed: vi.fn(),
   getProfilesDrift: vi.fn(),
   getProfilesHealth: vi.fn(),
   getProfileTimeline: vi.fn(),
@@ -64,6 +67,7 @@ vi.mock('../lib/oracle', () => ({
   previewProfileActivation: vi.fn(),
   proposeImprovements: vi.fn(),
   queryOracle: vi.fn(),
+  recordProfileProgressFeed: vi.fn(),
   rejectProposal: vi.fn(),
   updateProfile: vi.fn(),
   upsertGuideline: vi.fn(),
@@ -207,6 +211,7 @@ beforeEach(() => {
   vi.mocked(listGuidelines).mockResolvedValue([]);
   vi.mocked(getOracleFocus).mockResolvedValue(focusDefault);
   vi.mocked(getOracleParameters).mockResolvedValue([]);
+  vi.mocked(getProfileProgressFeed).mockResolvedValue({ items: [], latest: null });
   vi.mocked(listProposals).mockResolvedValue([]);
   vi.mocked(listQuestions).mockResolvedValue([]);
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
@@ -288,6 +293,13 @@ beforeEach(() => {
 });
 
 describe('OraclePage scope profile switcher', () => {
+  it('loads progress for the selected profile in the Scope tab', async () => {
+    renderOracle('Scope', '/oracle?profile=vimalmenon');
+
+    expect(await screen.findByText('No progress feed yet for vimalmenon.')).toBeTruthy();
+    expect(getProfileProgressFeed).toHaveBeenLastCalledWith('vimalmenon');
+  });
+
   it('passes the loaded profiles and active profile to focus management', async () => {
     vi.mocked(getScopeProfileState).mockResolvedValue({
       ...scopeProfileStateDefault,

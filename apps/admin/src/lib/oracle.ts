@@ -1176,6 +1176,111 @@ export async function listProfiles(): Promise<ScopeProfile[]> {
   return state.profiles;
 }
 
+export interface ProfileProgressCitation {
+  kind: 'story' | 'epic' | 'pr';
+  identifier?: string;
+  title?: string;
+  state?: string;
+  url?: string;
+}
+
+export interface ProfileProgressCounts {
+  done: number;
+  total: number;
+  features: { feature: string; done: number; total: number }[];
+}
+
+interface ProfileProgressStory {
+  identifier: string;
+  title: string;
+  state: string;
+  url?: string;
+}
+
+export interface ProfileProgressFeedItem {
+  profile: string;
+  generated_at: string;
+  rollup_available: boolean;
+  rollup_stale: boolean;
+  counts: ProfileProgressCounts | null;
+  moved: (ProfileProgressStory & { completed_at?: string })[];
+  blocked: (ProfileProgressStory & { blocked_by?: string[] })[];
+  next: (ProfileProgressStory & { priority?: string | number })[];
+  summary: string;
+  citations: ProfileProgressCitation[];
+  fingerprint?: string;
+}
+
+export interface ProfileProgressFeedResponse {
+  items: ProfileProgressFeedItem[];
+  latest: ProfileProgressFeedItem | null;
+}
+
+export interface ProfileProgressAnswer {
+  profile: string;
+  question: string;
+  grounded: boolean;
+  rollup_available: boolean;
+  rollup_stale: boolean;
+  counts: ProfileProgressCounts | null;
+  answer: string;
+  citations: ProfileProgressCitation[];
+  feed: ProfileProgressFeedItem | null;
+  error?: 'rollup_unavailable';
+}
+
+function profileProgressUrl(profile: string): string {
+  return `${API_BASE}/api/v1/oracle/scope/profiles/${encodeURIComponent(profile)}/progress`;
+}
+
+export async function getProfileProgressFeed(
+  profile: string,
+  limit = 10
+): Promise<ProfileProgressFeedResponse> {
+  const resp = await fetch(`${profileProgressUrl(profile)}/feed?limit=${limit}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Profile progress feed fetch failed: ${resp.status}`);
+  const payload = (await resp.json()) as {
+    items?: unknown;
+    latest?: ProfileProgressFeedItem | null;
+  };
+  return {
+    items: unwrapListResponse<ProfileProgressFeedItem>(payload?.items ?? payload),
+    latest: payload?.latest ?? null,
+  };
+}
+
+export async function recordProfileProgressFeed(profile: string): Promise<ProfileProgressFeedItem> {
+  const resp = await fetch(`${profileProgressUrl(profile)}/feed`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Profile progress feed update failed: ${resp.status}`);
+  return (await resp.json()) as ProfileProgressFeedItem;
+}
+
+export async function askProfileProgress(
+  profile: string,
+  question: string
+): Promise<ProfileProgressAnswer> {
+  const resp = await fetch(`${profileProgressUrl(profile)}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify({ question }),
+  });
+  if (!resp.ok) {
+    const payload = (await resp.json().catch(() => null)) as { detail?: unknown } | null;
+    const detail = payload?.detail;
+    throw new Error(
+      typeof detail === 'string' && detail.trim()
+        ? detail
+        : `Profile progress chat failed: ${resp.status}`
+    );
+  }
+  return (await resp.json()) as ProfileProgressAnswer;
+}
+
 export async function getProfileTimeline(
   name: string,
   limit = 50

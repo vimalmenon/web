@@ -40,6 +40,7 @@ import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
 import { useActiveProfile } from '../lib/activeProfile';
 import ProfileBadge from '../components/ProfileBadge';
+import ProfileProgressPanel from '../components/ProfileProgressPanel';
 import { profileLabel } from '../lib/profileLabels';
 import { createStory } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
@@ -1369,6 +1370,7 @@ export default function OraclePage() {
                 }}
               />
             )}
+            {activeProfile && <ProfileProgressPanel profile={activeProfile} />}
             <OracleScopeEditor />
             <OracleParametersSection />
             <ScopeSandbox />
