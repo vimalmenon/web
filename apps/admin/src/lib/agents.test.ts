@@ -26,12 +26,22 @@ describe('buildTree', () => {
     expect(oracle.children.map(({ agent }) => agent.id)).toEqual([
       'sophia',
       'product-owner',
-      'code-analyst',
       'seo',
       'content-strategist',
     ]);
     const sophia = oracle.children.find(({ agent }) => agent.id === 'sophia');
     expect(sophia?.children.map(({ agent }) => agent.id)).toEqual(['qa']);
+  });
+
+  it('keeps the Oracle > Product Owner > Code Analyst hierarchy', () => {
+    const oracle = buildTree(AGENTS).find(({ agent }) => agent.id === 'oracle');
+    const productOwner = oracle?.children.find(({ agent }) => agent.id === 'product-owner');
+
+    expect(AGENTS.find(({ id }) => id === 'oracle')?.reportsTo).toBeNull();
+    expect(AGENTS.find(({ id }) => id === 'product-owner')?.reportsTo).toBe('oracle');
+    // Oracle is business/feature level — the Code Analyst works for the Product Owner, never for Oracle.
+    expect(AGENTS.find(({ id }) => id === 'code-analyst')?.reportsTo).toBe('product-owner');
+    expect(productOwner?.children.map(({ agent }) => agent.id)).toContain('code-analyst');
   });
 
   it('includes the Quality Analyst among Product Owner reports', () => {
@@ -40,6 +50,7 @@ describe('buildTree', () => {
 
     expect(productOwner?.children.map(({ agent }) => agent.id)).toEqual([
       'quality-analyst',
+      'code-analyst',
       'ux-designer',
       'blog-writer',
       'youtube-script',

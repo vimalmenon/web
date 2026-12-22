@@ -104,7 +104,7 @@ export const AGENTS: readonly Agent[] = [
     responsibilities: ['Inspect code changes', 'Identify implementation risks'],
     capabilities: ['Analyze repository structure', 'Recommend focused changes'],
     services: [hestia],
-    reportsTo: 'oracle',
+    reportsTo: 'product-owner',
     initials: 'CA',
   },
   {
