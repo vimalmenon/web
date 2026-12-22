@@ -245,6 +245,7 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
       />
       <ProfileScopeNotice
         profile={profile}
+        label={scope.label}
         mode={scope.error ? 'fallback' : 'all-profile'}
         note={scope.error ?? scope.notice}
       />

@@ -10,6 +10,7 @@ import {
   listFocusAreas,
   type FocusAreas,
 } from '../lib/oracle';
+import { profileLabel } from '../lib/profileLabels';
 import { Badge, Button, Card, ClearableInput, EmptyNote, ErrorNote, Select, Skeleton } from './ui';
 
 interface FocusManagementProps {
@@ -178,7 +179,10 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
               value={selectedProfile}
               onChange={setChosenProfile}
               disabled={busy}
-              options={profiles.map(({ name, label }) => ({ value: name, label: label || name }))}
+              options={profiles.map(({ name }) => ({
+                value: name,
+                label: profileLabel(name, profiles),
+              }))}
               className="mt-1 w-full"
             />
           </label>

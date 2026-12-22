@@ -13,7 +13,12 @@ it.each([
   const status = screen.getByRole('status');
   expect(status.getAttribute('data-profile-scope')).toBe(mode);
   expect(status.classList).toContain('flex-wrap');
-  const badge = screen.getByText('Showing vimalmenon');
+  const badge = screen.getByText('Showing Vimal Menon');
   expect(badge.classList).toContain('wrap-anywhere');
   expect(screen.getByText(text)).toBeTruthy();
+});
+
+it('uses the supplied profile label instead of the canonical fallback', () => {
+  render(<ProfileScopeNotice mode="scoped" profile="admin" label="Operations" />);
+  expect(screen.getByRole('status').textContent).toBe('Showing Operations');
 });

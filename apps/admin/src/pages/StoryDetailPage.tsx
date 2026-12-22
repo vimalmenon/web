@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import LifecycleChecklist from '../components/LifecycleChecklist';
+import ProfileBadge from '../components/ProfileBadge';
 import {
   Badge,
   Button,
@@ -21,7 +22,7 @@ import { getStorySpecs, setStorySpecs, type BlockedQuestion } from '../lib/helio
 import { listFocusAreas } from '../lib/oracle';
 import {
   DONE_STATES,
-  PROFILE_OPTIONS,
+  PROFILE_LABEL_PREFIX,
   PRIORITY_TONE,
   STORY_STATE,
   getStoryStateTone,
@@ -45,9 +46,8 @@ export default function StoryDetailPage() {
       : matched;
   const checking = checkedIdentifier !== identifier || loadingBacklog;
   const profileName = storyProfile(story?.labels);
-  const profileLabel = profileName
-    ? (PROFILE_OPTIONS.find(({ value }) => value === profileName)?.label ?? profileName)
-    : 'Unassigned';
+  const otherLabels =
+    story?.labels.filter((label) => !label.startsWith(PROFILE_LABEL_PREFIX)) ?? [];
   const [storyFocus, setStoryFocus] = useState<{
     active: string | null;
     inherited: boolean;
@@ -128,9 +128,7 @@ export default function StoryDetailPage() {
               <div data-lifecycle-target="profile" tabIndex={-1} className="min-w-0">
                 <dt className="text-muted">Product profile</dt>
                 <dd className="mt-1">
-                  <Badge tone={profileName ? 'info' : 'neutral'} size="md" wrap>
-                    {profileLabel}
-                  </Badge>
+                  <ProfileBadge profile={profileName} />
                 </dd>
               </div>
               <div className="min-w-0">
@@ -185,9 +183,9 @@ export default function StoryDetailPage() {
                 </div>
               )}
             </dl>
-            {story.labels.length > 0 && (
+            {otherLabels.length > 0 && (
               <ul aria-label="Story labels" className="flex flex-wrap gap-2">
-                {story.labels.map((label) => (
+                {otherLabels.map((label) => (
                   <li
                     key={label}
                     className="min-w-0 rounded border border-border px-2 py-1 text-sm"

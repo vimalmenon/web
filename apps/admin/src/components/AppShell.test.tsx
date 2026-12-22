@@ -318,7 +318,7 @@ describe('AppShell', () => {
   it('shows a fallback notice without hiding the page', async () => {
     renderShell('/?profile=ghost');
 
-    const notice = await screen.findByText("Profile 'ghost' was not found; using Admin (admin).");
+    const notice = await screen.findByText("Profile 'ghost' was not found; using Admin.");
     expect(notice).toHaveAttribute('role', 'status');
     expect(notice).toBeVisible();
     expect(screen.getByText('Active: Admin')).toBeVisible();

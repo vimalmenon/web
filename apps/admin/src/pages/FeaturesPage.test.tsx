@@ -93,8 +93,8 @@ describe('FeaturesPage', () => {
     vi.mocked(getFeatures).mockResolvedValue([feature({})]);
     renderPage();
 
-    expect(await screen.findByText('No features for vimalmenon yet.')).toBeTruthy();
-    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(await screen.findByText('No features for Vimal Menon yet.')).toBeTruthy();
+    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
     expect(screen.getByText(/All-profile totals/)).toBeTruthy();
     expect(getFeatures).toHaveBeenCalledWith('vimalmenon');
   });

@@ -1,6 +1,7 @@
 import ScopeDiffView from './ScopeDiffView';
 import { Badge, Button, Card, ErrorNote } from './ui';
 import type { ScopeProfileActivationPreview } from '../lib/oracle';
+import { profileLabel } from '../lib/profileLabels';
 
 interface ScopeActivationApprovalProps {
   preview: ScopeProfileActivationPreview;
@@ -29,7 +30,7 @@ export default function ScopeActivationApproval({
   return (
     <Card as="section" className="mt-4">
       <h3 className="break-words text-lg font-semibold">
-        Confirm scope change — {preview.label || preview.profile}
+        Confirm scope change — {preview.label?.trim() || profileLabel(preview.profile)}
       </h3>
       <p className="mt-2 break-words text-sm text-muted">
         Activating this profile changes the live Oracle scope and needs owner confirmation.

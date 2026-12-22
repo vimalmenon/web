@@ -575,6 +575,7 @@ export function DashboardPage() {
     <div className="space-y-6">
       <ProfileScopeNotice
         profile={scope.profile}
+        label={scope.label}
         mode={scope.error ? 'fallback' : 'all-profile'}
         note={scope.error ?? scope.notice}
       />

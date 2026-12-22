@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { cloneProfile, type ScopeProfile } from '../lib/oracle';
+import { profileLabel } from '../lib/profileLabels';
 import { Badge, Button, ClearableInput, ErrorNote } from './ui';
 
 interface ScopeProfileCloneDialogProps {
@@ -61,7 +62,7 @@ export default function ScopeProfileCloneDialog({
           <div className="min-w-0">
             <h2 className="text-lg font-semibold">Clone profile</h2>
             <p className="break-words text-sm text-muted">
-              Cloned from: {source.label || source.name}
+              Cloned from: {profileLabel(source.name, [source])}
             </p>
           </div>
           <Button

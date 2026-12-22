@@ -36,7 +36,7 @@ const sharedProfile = vi.hoisted(() => ({
   current: null as null | { activeProfile: string; setActiveProfile: (value: string) => void },
 }));
 vi.mock('../lib/activeProfile', () => ({
-  useActiveProfileOptional: () => sharedProfile.current,
+  useOptionalActiveProfile: () => sharedProfile.current,
 }));
 
 let visibilityState: DocumentVisibilityState = 'visible';
@@ -138,8 +138,8 @@ vi.mock('../lib/po', async (importOriginal) => ({
   priorityLabel: () => '',
   PROFILE_OPTIONS: [
     { value: 'admin', label: 'Admin' },
-    { value: 'completeautomate', label: 'Completeautomate' },
-    { value: 'vimalmenon', label: 'Vimalmenon' },
+    { value: 'completeautomate', label: 'Complete Automate' },
+    { value: 'vimalmenon', label: 'Vimal Menon' },
   ],
   DEFAULT_STORY_PROFILE: 'admin',
 }));
@@ -845,13 +845,13 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     expect(note.closest('section')?.getAttribute('aria-live')).toBe('polite');
 
     const activeText = screen.getByText(/Active filters:/);
-    expect(activeText.textContent).toContain('Profile: Vimalmenon');
+    expect(activeText.textContent).toContain('Profile: Vimal Menon');
     expect(activeText.textContent).toContain(`Epic: ${longEpicId}`);
     expect(activeText.className).toContain('min-w-0');
     expect(activeText.className).toContain('break-words');
     expect(activeText.className).toContain('wrap-anywhere');
 
-    const profileBadge = screen.getByText('Profile: Vimalmenon');
+    const profileBadge = screen.getByText('Profile: Vimal Menon');
     expect(profileBadge.tagName).toBe('SPAN');
     expect(profileBadge.className).toContain('min-w-0');
     expect(profileBadge.className).toContain('whitespace-normal');
@@ -998,7 +998,7 @@ describe('BacklogPage filters', () => {
       within(select)
         .getAllByRole('option')
         .map((option) => option.textContent)
-    ).toEqual(['All', 'Admin', 'Completeautomate', 'Vimalmenon', 'Ops', 'Design']);
+    ).toEqual(['All', 'Admin', 'Complete Automate', 'Vimal Menon', 'ops', 'design']);
   });
 
   it('sets the profile filter and resets pagination when the selection changes', () => {
@@ -3421,7 +3421,7 @@ describe('why this story is next', () => {
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByText(/UX story — prioritised ahead of feature stories/)).toBeTruthy();
-    expect(screen.getByText(/admin \(50%\)/)).toBeTruthy();
+    expect(screen.getByText(/Admin \(50%\)/)).toBeTruthy();
     expect(screen.getByText(/3 days in backlog/)).toBeTruthy();
   });
 

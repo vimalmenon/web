@@ -69,6 +69,7 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
       />
       <ProfileScopeNotice
         profile={profile}
+        label={scope.label}
         mode={scope.error ? 'fallback' : 'all-profile'}
         note={scope.error ?? scope.notice}
       />
@@ -82,7 +83,7 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
       ) : !features || features.length === 0 ? (
         <EmptyNote>No features recorded yet.</EmptyNote>
       ) : scopedFeatures.length === 0 ? (
-        <EmptyNote>No features for {profile} yet.</EmptyNote>
+        <EmptyNote>No features for {scope.label} yet.</EmptyNote>
       ) : (
         <>
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">

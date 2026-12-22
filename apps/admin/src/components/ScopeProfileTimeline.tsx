@@ -4,6 +4,7 @@ import {
   type ScopeProfile,
   type ScopeProfileTimelineEvent,
 } from '../lib/oracle';
+import { profileLabel } from '../lib/profileLabels';
 import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
 
 const kindLabels: Record<
@@ -52,7 +53,7 @@ export default function ScopeProfileTimeline({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 id={headingId} className="text-base font-semibold">
-            Change history — {profile.label || profile.name}
+            Change history — {profileLabel(profile.name, [profile])}
           </h4>
           <a
             href="#scope-audit-log"
