@@ -31,7 +31,12 @@ type ProgressStory = ProfileProgressFeedItem['blocked'][number] &
 function ProgressLink({ url, text }: { url?: string; text: string }) {
   if (!url || !isAbsoluteHttpUrl(url)) return <span>{text}</span>;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-11 max-w-full min-w-0 items-center rounded text-primary underline break-words wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
       {text}
     </a>
   );
