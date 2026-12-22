@@ -131,12 +131,12 @@ describe('resolveActiveProfile', () => {
     });
   });
 
-  it('uses the fallback name when its label is blank', () => {
+  it('uses the canonical fallback label when the server label is blank', () => {
     expect(
       resolveActiveProfile([{ ...profileState.profiles[0], label: '' }], 'missing', 'ghost', null)
     ).toEqual({
       profile: 'admin',
-      notice: "Profile 'ghost' was not found; using admin (admin).",
+      notice: "Profile 'ghost' was not found; using Admin.",
       source: 'fallback',
     });
   });
@@ -194,7 +194,7 @@ describe('ActiveProfileProvider', () => {
 
       await waitFor(() => expectSelection('admin'));
       expect(screen.getByRole('status')).toHaveTextContent(
-        "Profile 'ghost' was not found; using Admin (admin)."
+        "Profile 'ghost' was not found; using Admin."
       );
       fireEvent.click(screen.getByRole('button', { name: 'Use explicit URL' }));
       await waitFor(() => expect(screen.getByTestId('active')).toHaveTextContent('vimalmenon'));
@@ -215,7 +215,7 @@ describe('ActiveProfileProvider', () => {
     await waitFor(() => expectSelection('admin'));
     expect(screen.getByTestId('server')).toHaveTextContent('admin');
     expect(screen.getByRole('status')).toHaveTextContent(
-      "Profile 'completeautomate' was not found; using Admin (admin)."
+      "Profile 'Complete Automate' was not found; using Admin."
     );
     fireEvent.click(screen.getByRole('button', { name: 'Reselect current' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();

@@ -110,9 +110,9 @@ it('requests the active profile status and shows an empty list when only other p
 
   await screen.findByText('Latest grooming pass');
   expect(
-    screen.getByText('Showing vimalmenon').closest('[data-profile-scope="scoped"]')
+    screen.getByText('Showing Vimal Menon').closest('[data-profile-scope="scoped"]')
   ).toBeTruthy();
-  expect(screen.getByText('No Grooming stories for vimalmenon yet.')).toBeTruthy();
+  expect(screen.getByText('No Grooming stories for Vimal Menon yet.')).toBeTruthy();
   expect(screen.queryByText('Other profile story')).toBeNull();
   expect(getGroomingStatus).toHaveBeenCalledWith('vimalmenon');
 });

@@ -520,7 +520,7 @@ describe('ScopeChangeRequestsPanel', () => {
     expect(warnings.getByText(/would affect 1 active sprint story/)).toBeTruthy();
 
     const allocations = within(screen.getByRole('region', { name: 'PO allocation impact' }));
-    expect(allocations.getByText('vimalmenon')).toBeTruthy();
+    expect(allocations.getByText('Vimal Menon')).toBeTruthy();
     expect(allocations.getByText('Over-allocated')).toBeTruthy();
     expect(allocations.getByText(/Target 30% · Current 50% \(1\)/)).toBeTruthy();
     expect(allocations.getByText(/Projected 100% \(1\)/)).toBeTruthy();

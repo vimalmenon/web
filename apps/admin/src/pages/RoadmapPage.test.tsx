@@ -82,13 +82,15 @@ describe('RoadmapPage', () => {
     });
     renderPage();
 
-    expect(await screen.findByText('No roadmap stories for vimalmenon yet.')).toBeTruthy();
+    expect(await screen.findByText('No roadmap stories for Vimal Menon yet.')).toBeTruthy();
     expect(
-      screen.getByText('Showing vimalmenon').closest('[data-profile-scope="scoped"]')
+      screen.getByText('Showing Vimal Menon').closest('[data-profile-scope="scoped"]')
     ).toBeTruthy();
     expect(getRoadmap).toHaveBeenCalledWith('vimalmenon');
     fireEvent.click(screen.getByRole('button', { name: 'Sync to wiki' }));
     expect(await screen.findByText('Selected story')).toBeTruthy();
+    expect(screen.getByText('Profile: Vimal Menon')).toBeTruthy();
+    expect(screen.queryByText('profile:vimalmenon')).toBeNull();
     expect(syncRoadmap).toHaveBeenCalledWith('vimalmenon');
   });
 

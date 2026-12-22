@@ -187,7 +187,7 @@ describe('DashboardPage', () => {
       </MemoryRouter>
     );
     await screen.findByText(/No digest yet/);
-    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
     expect(screen.getByText(/All-profile totals/)).toBeTruthy();
     expect(getLatestDigest).toHaveBeenLastCalledWith('vimalmenon');
   });

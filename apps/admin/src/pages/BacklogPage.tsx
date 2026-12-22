@@ -53,7 +53,9 @@ import {
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
 import { toSpecDraft } from '../components/ui/StorySpecs';
-import { useActiveProfileOptional } from '../lib/activeProfile';
+import ProfileBadge from '../components/ProfileBadge';
+import { useOptionalActiveProfile } from '../lib/activeProfile';
+import { profileLabel } from '../lib/profileLabels';
 import {
   DEFAULT_STORY_PROFILE,
   DONE_STATES,
@@ -75,11 +77,6 @@ import {
   useProductOwnerData,
   type BacklogFilter,
 } from '../context/ProductOwnerDataContext';
-
-const PROFILE_FILTERS: { value: string; label: string }[] = [
-  { value: 'all', label: 'All' },
-  ...PROFILE_OPTIONS,
-];
 
 const PRIORITY_FILTERS: { value: 'all' | number; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -438,16 +435,28 @@ function BacklogEmptyState({
             {activeFilters.map(({ label, value }) => `${label}: ${value}`).join(' · ')}
           </p>
           <div className="mt-2 flex min-w-0 flex-wrap items-center justify-center gap-2 break-words">
-            {activeFilters.map(({ label, value }) => (
-              <Badge
-                key={label}
-                tone="neutral"
-                wrap
-                className="min-w-0 whitespace-normal break-words"
-              >
-                {`${label}: ${value}`}
-              </Badge>
-            ))}
+            {activeFilters.map(({ label, value }) =>
+              label === 'Profile' && selectedProfile ? (
+                <ProfileBadge
+                  key={label}
+                  profile={selectedProfile.value}
+                  profiles={[{ name: selectedProfile.value, label: value }]}
+                  prefix="Profile: "
+                  tone="neutral"
+                  size="sm"
+                  className="min-w-0 whitespace-normal break-words"
+                />
+              ) : (
+                <Badge
+                  key={label}
+                  tone="neutral"
+                  wrap
+                  className="min-w-0 whitespace-normal break-words"
+                >
+                  {`${label}: ${value}`}
+                </Badge>
+              )
+            )}
           </div>
         </EmptyNote>
       ) : (
@@ -516,10 +525,9 @@ function rankingFactorLines(
   }
 
   const { profile, allocation_weight: allocationWeight, age_days: ageDays } = factors;
-  const allocation =
-    profile && allocationWeight != null
-      ? `${profile} (${allocationWeight}%)`
-      : profile || 'Neutral bucket';
+  const allocation = profile
+    ? `${profileLabel(profile)}${allocationWeight != null ? ` (${allocationWeight}%)` : ''}`
+    : 'Neutral bucket';
   lines.push({ key: 'alloc', label: 'Allocation', tone: 'neutral', text: allocation });
 
   if (typeof ageDays === 'number') {
@@ -577,7 +585,8 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
 
 export default function BacklogPage() {
   const navigate = useNavigate();
-  const activeProfileContext = useActiveProfileOptional();
+  const activeProfileContext = useOptionalActiveProfile();
+  const scopeProfiles = activeProfileContext?.profiles;
   const sharedActiveProfile = activeProfileContext?.activeProfile ?? '';
   const { key: locationKey, pathname, search: locationSearch, hash: locationHash } = useLocation();
   const [searchParams] = useSearchParams();
@@ -1108,22 +1117,29 @@ export default function BacklogPage() {
       label: `${epic.identifier} — ${epic.title}`,
     })),
   ];
-  const profileOptions = [...PROFILE_FILTERS];
+  const intakeProfileOptions = PROFILE_OPTIONS.map(({ value }) => ({
+    value,
+    label: profileLabel(value, scopeProfiles),
+  }));
+  const profileOptions = [{ value: 'all', label: 'All' }, ...intakeProfileOptions];
   for (const item of backlog) {
     const value = storyProfile(item.labels);
     if (value && !profileOptions.some((option) => option.value === value)) {
-      profileOptions.push({ value, label: value.charAt(0).toUpperCase() + value.slice(1) });
+      profileOptions.push({ value, label: profileLabel(value, scopeProfiles) });
     }
   }
   if (sharedActiveProfile && !profileOptions.some(({ value }) => value === sharedActiveProfile)) {
-    profileOptions.push({ value: sharedActiveProfile, label: sharedActiveProfile });
+    profileOptions.push({
+      value: sharedActiveProfile,
+      label: profileLabel(sharedActiveProfile, scopeProfiles),
+    });
   }
   const selectedProfileOption =
     profileFilter === 'all'
       ? null
       : (profileOptions.find(({ value }) => value === profileFilter) ?? {
           value: profileFilter,
-          label: profileFilter,
+          label: profileLabel(profileFilter, scopeProfiles),
         });
 
   const needsTriage = triageFilter === 'needs-triage';
@@ -1869,7 +1885,7 @@ export default function BacklogPage() {
                     aria-label="Profile"
                     value={intakeProfile}
                     onChange={setIntakeProfile}
-                    options={PROFILE_OPTIONS}
+                    options={intakeProfileOptions}
                   />
                 </div>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">

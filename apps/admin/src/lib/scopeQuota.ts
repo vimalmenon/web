@@ -1,4 +1,5 @@
 import type { ScopeAllocations, ScopeQuotaResponse } from './oracle';
+import { profileLabel } from './profileLabels';
 
 export const QUOTA_TOLERANCE_PCT = 10;
 
@@ -56,12 +57,6 @@ export interface QuotaSummary {
 
 const ALLOCATION_ORDER = ['admin', 'vimalmenon', 'completeautomate'] as const;
 
-const DEFAULT_LABELS: Record<string, string> = {
-  admin: 'Admin',
-  vimalmenon: 'Vimal Menon',
-  completeautomate: 'Complete Automate',
-};
-
 export function buildQuotaSummary(
   allocations: ScopeAllocations,
   quota: ScopeQuotaResponse | null,
@@ -77,7 +72,7 @@ export function buildQuotaSummary(
     const status = quotaStatus(actualPct, targetPct, tolerancePct);
     return {
       name,
-      label: labels[name] ?? DEFAULT_LABELS[name],
+      label: labels[name]?.trim() || profileLabel(name),
       targetPct,
       actualPct,
       actualCount,

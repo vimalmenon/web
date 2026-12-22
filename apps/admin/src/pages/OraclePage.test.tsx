@@ -322,15 +322,15 @@ describe('OraclePage scope profile switcher', () => {
     expect(screen.getByAltText('Oracle portrait').getAttribute('src')).toBe('/avatars/oracle.jpg');
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
-    expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Admin' })).toBeTruthy();
     expect(screen.getAllByText('Admin').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Complete Automate').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Vimal Menon').length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Admin' }).getAttribute('aria-current')).toBe('true');
     expect(
-      screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
+      screen.getByRole('button', { name: 'Complete Automate' }).getAttribute('aria-current')
     ).not.toBe('true');
-    expect(screen.getAllByText('Active').length).toBe(1);
+    expect(screen.getByText('Active: Admin')).toBeTruthy();
   });
 
   it('renders a scope drift badge for drifted profiles', async () => {
@@ -541,7 +541,7 @@ describe('OraclePage scope profile switcher', () => {
 
     renderOracle('Scope');
 
-    expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Admin' })).toBeTruthy();
     expect(
       await screen.findByText('Actual allocation share is unavailable right now.')
     ).toBeTruthy();
@@ -567,9 +567,9 @@ describe('OraclePage scope profile switcher', () => {
     renderOracle('Scope');
 
     expect(
-      (await screen.findByRole('button', { name: /Admin/ })).getAttribute('aria-current')
+      (await screen.findByRole('button', { name: 'Admin' })).getAttribute('aria-current')
     ).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Automate' }));
 
     expect(previewProfileActivation).toHaveBeenCalledWith('completeautomate');
     expect(activateProfile).not.toHaveBeenCalled();
@@ -582,10 +582,10 @@ describe('OraclePage scope profile switcher', () => {
     });
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /Complete Automate/ }).getAttribute('aria-current')
+        screen.getByRole('button', { name: 'Complete Automate' }).getAttribute('aria-current')
       ).toBe('true');
     });
-    expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).not.toBe(
+    expect(screen.getByRole('button', { name: 'Admin' }).getAttribute('aria-current')).not.toBe(
       'true'
     );
     expect(getScopeProfileState).toHaveBeenCalledTimes(2);
@@ -599,8 +599,8 @@ describe('OraclePage scope profile switcher', () => {
 
     renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Vimal Menon' }));
 
     expect(await screen.findByRole('button', { name: 'Confirm activation' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm activation' }));
@@ -609,9 +609,9 @@ describe('OraclePage scope profile switcher', () => {
       confirm: true,
       diff_hash: 'hash-vimalmenon',
     });
-    expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Admin' }).getAttribute('aria-current')).toBe('true');
     expect(
-      screen.getByRole('button', { name: /Vimal Menon/ }).getAttribute('aria-current')
+      screen.getByRole('button', { name: 'Vimal Menon' }).getAttribute('aria-current')
     ).not.toBe('true');
   });
 
@@ -623,11 +623,11 @@ describe('OraclePage scope profile switcher', () => {
 
     renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: /Admin/ }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).toBe(
+      expect(screen.getByRole('button', { name: 'Admin' }).getAttribute('aria-current')).toBe(
         'true'
       )
     );
@@ -640,8 +640,8 @@ describe('OraclePage scope profile switcher', () => {
 
     renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Vimal Menon' }));
 
     expect(await screen.findByText('Could not load the scope change diff.')).toBeTruthy();
     expect(activateProfile).not.toHaveBeenCalled();
@@ -650,8 +650,8 @@ describe('OraclePage scope profile switcher', () => {
   it('cancels a pending activation preview', async () => {
     renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Automate' }));
     expect(await screen.findByRole('button', { name: 'Confirm activation' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -685,8 +685,8 @@ describe('OraclePage scope profile switcher', () => {
 
     renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Automate' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm activation' }));
 
     expect(
@@ -734,8 +734,8 @@ describe('OraclePage scope profile switcher', () => {
     renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Clone admin' }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Clone Admin' }));
 
     expect(await screen.findByText(/Cloned from: Admin/)).toBeTruthy();
 
@@ -751,7 +751,7 @@ describe('OraclePage scope profile switcher', () => {
     renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
-    await screen.findByRole('button', { name: /Admin/ });
+    await screen.findByRole('button', { name: 'Admin' });
     fireEvent.click(screen.getByRole('button', { name: 'New profile' }));
 
     expect(screen.getByRole('dialog', { name: 'New scope profile' })).toBeTruthy();
@@ -761,8 +761,8 @@ describe('OraclePage scope profile switcher', () => {
     renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit admin' }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Admin' }));
 
     expect(screen.getByRole('dialog', { name: 'Edit Admin' })).toBeTruthy();
     expect((screen.getByRole('textbox', { name: 'Profile label' }) as HTMLInputElement).value).toBe(
@@ -774,8 +774,8 @@ describe('OraclePage scope profile switcher', () => {
     renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
-    await screen.findByRole('button', { name: /Admin/ });
-    fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
+    await screen.findByRole('button', { name: 'Admin' });
+    fireEvent.click(screen.getByRole('button', { name: 'History Admin' }));
 
     expect(await screen.findByText('Change history — Admin')).toBeTruthy();
     expect(screen.getByText('Profile scope edited')).toBeTruthy();
@@ -790,9 +790,9 @@ describe('OraclePage scope profile switcher', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close history' }));
     expect(screen.queryByText('Change history — Admin')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'History Admin' }));
     expect(await screen.findByText('Change history — Admin')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'History admin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'History Admin' }));
     expect(screen.queryByText('Change history — Admin')).toBeNull();
   });
 
@@ -839,7 +839,7 @@ describe('OraclePage scope profile switcher', () => {
 
     renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
+    await screen.findByRole('button', { name: 'Admin' });
     expect(screen.getAllByText(/3 Oracle queries/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/PO picks/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/by vimal/).length).toBeGreaterThan(0);

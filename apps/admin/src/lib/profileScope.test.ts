@@ -28,7 +28,7 @@ it('uses stored or default profile settings without a provider', () => {
   const { result, rerender } = renderHook(usePageProfile);
   expect(result.current).toEqual({
     profile: 'admin',
-    label: 'admin',
+    label: 'Admin',
     loading: false,
     error: null,
     notice: null,
@@ -37,7 +37,7 @@ it('uses stored or default profile settings without a provider', () => {
 
   activeProfile.storeProfile(profile.name);
   rerender();
-  expect(result.current).toMatchObject({ profile: profile.name, label: profile.name });
+  expect(result.current).toMatchObject({ profile: profile.name, label: 'Vimal Menon' });
 });
 
 it('uses the context profile or server fallback and retains its status', () => {
@@ -65,7 +65,7 @@ it('uses the context profile or server fallback and retains its status', () => {
 
   hook.mockReturnValue({ ...context, activeProfile: 'completeautomate' });
   rerender();
-  expect(result.current).toMatchObject({ profile: 'completeautomate', label: 'completeautomate' });
+  expect(result.current).toMatchObject({ profile: 'completeautomate', label: 'Complete Automate' });
 });
 
 it('retains shared stories and exact profile matches without mutating the list', () => {

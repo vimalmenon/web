@@ -39,6 +39,8 @@ import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
 import { useActiveProfile } from '../lib/activeProfile';
+import ProfileBadge from '../components/ProfileBadge';
+import { profileLabel } from '../lib/profileLabels';
 import { createStory } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -1149,6 +1151,7 @@ export default function OraclePage() {
                     aria-label="Scope profiles"
                   >
                     {profiles.map((profile) => {
+                      const label = profileLabel(profile.name, profiles);
                       const quotaLine = quotaSummary?.lines.find(
                         (line) => line.name === profile.name
                       );
@@ -1175,9 +1178,9 @@ export default function OraclePage() {
                             aria-current={active ? 'true' : undefined}
                             disabled={activatingProfile !== null}
                             onClick={() => void switchProfile(profile.name)}
-                            className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                            className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            {profile.label || profile.name}
+                            {label}
                           </button>
                           <div className="ml-auto mr-2 flex shrink-0 items-center gap-1">
                             <Button
@@ -1188,7 +1191,7 @@ export default function OraclePage() {
                                   historyProfile?.name === profile.name ? null : profile
                                 )
                               }
-                              aria-label={`History ${profile.name}`}
+                              aria-label={`History ${label}`}
                               disabled={activatingProfile !== null || previewingProfile !== null}
                             >
                               History
@@ -1197,7 +1200,7 @@ export default function OraclePage() {
                               variant="outline"
                               size="sm"
                               onClick={() => setEditingProfile(profile)}
-                              aria-label={`Edit ${profile.name}`}
+                              aria-label={`Edit ${label}`}
                               disabled={activatingProfile !== null}
                             >
                               Edit
@@ -1206,7 +1209,7 @@ export default function OraclePage() {
                               variant="outline"
                               size="sm"
                               onClick={() => setCloningProfile(profile)}
-                              aria-label={`Clone ${profile.name}`}
+                              aria-label={`Clone ${label}`}
                               disabled={activatingProfile !== null}
                             >
                               Clone
@@ -1215,9 +1218,14 @@ export default function OraclePage() {
                           {switching ? (
                             <Badge className="ml-3 mr-2 shrink-0">Switching…</Badge>
                           ) : active ? (
-                            <Badge tone="success" className="ml-3 mr-2 shrink-0">
-                              Active
-                            </Badge>
+                            <ProfileBadge
+                              profile={profile.name}
+                              profiles={profiles}
+                              prefix="Active: "
+                              tone="success"
+                              size="sm"
+                              className="ml-3 mr-2 min-w-0"
+                            />
                           ) : null}
                           {stale ? (
                             <Badge tone="warning" className="ml-3 mr-2 shrink-0">
@@ -1277,7 +1285,7 @@ export default function OraclePage() {
                           )}
                           {warnings.length > 0 && (
                             <ul
-                              aria-label={`Health warnings for ${profile.label || profile.name}`}
+                              aria-label={`Health warnings for ${label}`}
                               className="min-w-0 basis-full list-disc py-2 pl-7 pr-3 text-sm"
                             >
                               {warnings.map(({ kind, reference, field, message }, index) => (
@@ -1313,7 +1321,9 @@ export default function OraclePage() {
                     allocations={allocations}
                     quota={quota}
                     loading={quotaLoading}
-                    labels={Object.fromEntries(profiles.map((p) => [p.name, p.label || p.name]))}
+                    labels={Object.fromEntries(
+                      profiles.map(({ name }) => [name, profileLabel(name, profiles)])
+                    )}
                   />
                   <ScopeAllocationEditor
                     allocations={allocations}

@@ -4,8 +4,9 @@ import { getTraceability } from '../lib/helios';
 import type { Traceability, TraceabilityStory } from '../lib/helios';
 import { analyzeDependencyMap } from '../lib/traceabilityChains';
 import EpicInfrastructureMap from '../components/EpicInfrastructureMap';
+import ProfileBadge from '../components/ProfileBadge';
 import { Badge, Card, EmptyNote, ErrorNote, PageHeader, PONav, Skeleton } from '../components/ui';
-import { PRIORITY_TONE, getStoryStateTone, priorityLabel } from '../lib/po';
+import { PRIORITY_TONE, PROFILE_LABEL_PREFIX, getStoryStateTone, priorityLabel } from '../lib/po';
 import { useStoryFeatures } from '../lib/storyFeatures';
 
 export default function TraceabilityPage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -405,11 +406,20 @@ function StoryRow({
 
       {story.labels.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
-          {story.labels.map((label) => (
-            <Badge key={label} className="px-1.5 py-0 text-[10px]">
-              {label}
-            </Badge>
-          ))}
+          {story.labels.map((label) =>
+            label.startsWith(PROFILE_LABEL_PREFIX) ? (
+              <ProfileBadge
+                key={label}
+                profile={label.slice(PROFILE_LABEL_PREFIX.length)}
+                prefix="Profile: "
+                size="sm"
+              />
+            ) : (
+              <Badge key={label} className="px-1.5 py-0 text-[10px]">
+                {label}
+              </Badge>
+            )
+          )}
         </div>
       )}
 

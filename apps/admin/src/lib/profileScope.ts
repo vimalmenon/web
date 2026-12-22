@@ -1,6 +1,7 @@
 import { DEFAULT_PROFILE_NAME, readStoredProfile, useOptionalActiveProfile } from './activeProfile';
 import type { ScopeProfile } from './oracle';
 import { PROFILE_LABEL_PREFIX } from './po';
+import { profileLabel } from './profileLabels';
 
 export interface PageProfileScope {
   profile: string;
@@ -19,7 +20,7 @@ export function usePageProfile(): PageProfileScope {
   const profiles = context?.profiles ?? [];
   return {
     profile,
-    label: profiles.find(({ name }) => name === profile)?.label || profile,
+    label: profileLabel(profile, profiles),
     loading: context?.loading ?? false,
     error: context?.error ?? null,
     notice: context?.fallbackNotice ?? null,

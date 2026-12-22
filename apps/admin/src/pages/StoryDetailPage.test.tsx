@@ -112,8 +112,8 @@ function setupBlocked() {
 
 it.each([
   ['admin', 'Admin'],
-  ['completeautomate', 'Completeautomate'],
-  ['vimalmenon', 'Vimalmenon'],
+  ['completeautomate', 'Complete Automate'],
+  ['vimalmenon', 'Vimal Menon'],
   ['custom-scope', 'custom-scope'],
 ])('shows the %s profile and its owned focus', async (profile, label) => {
   state.backlog = [{ ...story, labels: [`profile:${profile}`] }];
@@ -121,6 +121,7 @@ it.each([
 
   expect(screen.getByText('Product profile')).toBeTruthy();
   expect(screen.getByText(label)).toBeTruthy();
+  expect(screen.queryByText(`profile:${profile}`)).toBeNull();
   expect(screen.getByText('Inherited focus')).toBeTruthy();
   expect(await screen.findByText('Platform')).toBeTruthy();
   expect(listFocusAreas).toHaveBeenCalledExactlyOnceWith(profile);

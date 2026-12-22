@@ -55,7 +55,7 @@ describe('CodeAnalystPage', () => {
     render(<CodeAnalystPage />);
 
     await screen.findByText('Analysed');
-    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
     expect(screen.getByText(/All-profile totals/)).toBeTruthy();
     expect(listCodeAnalyses).toHaveBeenCalledWith('vimalmenon');
     expect(listCodeSuggestions).toHaveBeenCalledWith('vimalmenon');

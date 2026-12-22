@@ -292,7 +292,7 @@ describe('PoOverviewPage', () => {
     fireEvent.click(await screen.findByText('Product Owner'));
 
     expect(await screen.findByText('COM-101')).toBeTruthy();
-    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
     expect(screen.getByText(/All-profile totals/)).toBeTruthy();
     expect(getStoryFeaturesRollup).toHaveBeenCalledWith('vimalmenon');
     expect(getRecentActivity).toHaveBeenCalledWith(10, 'vimalmenon');

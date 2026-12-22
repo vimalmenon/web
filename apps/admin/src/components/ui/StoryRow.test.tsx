@@ -36,17 +36,21 @@ describe('StoryRow render and states', () => {
     }
   });
 
-  it('shows the story profile badge from its profile: label', () => {
+  it.each([
+    ['completeautomate', 'Complete Automate'],
+    ['admin', 'Admin'],
+    ['vimalmenon', 'Vimal Menon'],
+  ])('shows the story profile badge for %s', (profile, label) => {
     render(
       <StoryRow
         identifier="COM-10"
         title="Profile story"
         state="Backlog"
-        labels={['Backend', 'profile:completeautomate']}
+        labels={['Backend', `profile:${profile}`]}
       />
     );
 
-    expect(screen.getByText('Profile: completeautomate')).toBeTruthy();
+    expect(screen.getByText(`Profile: ${label}`)).toBeTruthy();
   });
 
   it('omits the profile badge when the story has no profile label', () => {

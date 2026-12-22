@@ -143,6 +143,7 @@ export function StoriesGroomingPage() {
       />
       <ProfileScopeNotice
         profile={profile}
+        label={scope.label}
         mode={scope.error ? 'fallback' : 'scoped'}
         note={scope.error ?? scope.notice}
       />
@@ -199,7 +200,7 @@ export function StoriesGroomingPage() {
       ) : groomingStories.length === 0 ? (
         <>
           <EmptyNote>No stories awaiting grooming right now.</EmptyNote>
-          {!scope.error && <EmptyNote>No Grooming stories for {profile} yet.</EmptyNote>}
+          {!scope.error && <EmptyNote>No Grooming stories for {scope.label} yet.</EmptyNote>}
         </>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

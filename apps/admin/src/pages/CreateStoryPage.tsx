@@ -9,7 +9,7 @@ import {
   TrendingUp,
   Wand2,
 } from 'lucide-react';
-import { useActiveProfileOptional } from '../lib/activeProfile';
+import { useOptionalActiveProfile } from '../lib/activeProfile';
 import {
   createStory,
   createStoryFromInput,
@@ -29,6 +29,7 @@ import {
   suggestStory,
 } from '../lib/helios';
 import { DEFAULT_STORY_PROFILE, PROFILE_OPTIONS } from '../lib/po';
+import { profileLabel } from '../lib/profileLabels';
 import type {
   CreatedStory,
   FocusSuggestion,
@@ -71,7 +72,8 @@ type PoTool = 'next' | 'improvements' | 'digest' | 'story';
 
 export default function CreateStoryPage() {
   const location = useLocation();
-  const activeDefaultProfile = useActiveProfileOptional()?.activeProfile || DEFAULT_STORY_PROFILE;
+  const activeProfileContext = useOptionalActiveProfile();
+  const activeDefaultProfile = activeProfileContext?.activeProfile || DEFAULT_STORY_PROFILE;
   const focusPanelRef = useRef<HTMLElement | null>(null);
   const [activeTool, setActiveTool] = useState<PoTool>('next');
   const [focus, setFocusValue] = useState<string | null>(null);
@@ -106,11 +108,8 @@ export default function CreateStoryPage() {
   const [profile, setProfile] = useState(DEFAULT_STORY_PROFILE);
   const profileTouchedRef = useRef(false);
   const profileOptions = [
-    ...PROFILE_OPTIONS,
-    ...[...new Set([activeDefaultProfile, profile])].filter(
-      (name) => !PROFILE_OPTIONS.some(({ value }) => value === name)
-    ),
-  ];
+    ...new Set([...PROFILE_OPTIONS.map(({ value }) => value), activeDefaultProfile, profile]),
+  ].map((value) => ({ value, label: profileLabel(value, activeProfileContext?.profiles) }));
   useEffect(() => {
     if (!profileTouchedRef.current) setProfile(activeDefaultProfile);
   }, [activeDefaultProfile]);

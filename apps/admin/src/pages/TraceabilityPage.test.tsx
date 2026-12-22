@@ -71,6 +71,29 @@ describe('TraceabilityPage', () => {
     expect(await screen.findByText('No traceability data is available.')).toBeTruthy();
   });
 
+  it('shows profile labels without exposing story tag keys', async () => {
+    vi.mocked(getTraceability).mockResolvedValue({
+      epics: [],
+      orphans: [
+        {
+          identifier: 'COM-1',
+          title: 'Portfolio story',
+          priority: null,
+          state: 'Todo',
+          labels: ['profile:vimalmenon', 'UI'],
+          dependencies: [],
+        },
+      ],
+      dependencies: [],
+      shared_dependencies: [],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Profile: Vimal Menon')).toBeTruthy();
+    expect(screen.getByText('UI')).toBeTruthy();
+    expect(screen.queryByText('profile:vimalmenon')).toBeNull();
+  });
+
   it('shows an error and retries the traceability fetch', async () => {
     vi.mocked(getTraceability).mockRejectedValueOnce(new Error('backend unavailable'));
     renderPage();

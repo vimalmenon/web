@@ -1,3 +1,5 @@
+import { PROFILE_LABELS } from './profileLabels';
+
 export const STORY_STATE = {
   BACKLOG: 'Backlog',
   TODO: 'Todo',
@@ -112,9 +114,9 @@ export const AGENT_TONE: Record<AgentType, 'info' | 'primary' | 'neutral'> = {
 export const PROFILE_LABEL_PREFIX = 'profile:';
 
 export const PROFILE_OPTIONS: { value: string; label: string }[] = [
-  { value: 'admin', label: 'Admin' },
-  { value: 'completeautomate', label: 'Completeautomate' },
-  { value: 'vimalmenon', label: 'Vimalmenon' },
+  { value: 'admin', label: PROFILE_LABELS.admin },
+  { value: 'completeautomate', label: PROFILE_LABELS.completeautomate },
+  { value: 'vimalmenon', label: PROFILE_LABELS.vimalmenon },
 ];
 
 export const STORY_PROFILES = PROFILE_OPTIONS.map((option) => option.value);

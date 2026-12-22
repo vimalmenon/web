@@ -12,6 +12,7 @@ import {
   Search,
 } from 'lucide-react';
 import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
+import ProfileBadge from '../components/ProfileBadge';
 import { getRoadmap, syncRoadmap } from '../lib/helios';
 import type { Roadmap, RoadmapEpic, RoadmapStory } from '../lib/helios';
 import {
@@ -27,7 +28,13 @@ import {
   Skeleton,
   Tabs,
 } from '../components/ui';
-import { DONE_STATES, PRIORITY_TONE, STORY_STATE, priorityLabel } from '../lib/po';
+import {
+  DONE_STATES,
+  PRIORITY_TONE,
+  PROFILE_LABEL_PREFIX,
+  STORY_STATE,
+  priorityLabel,
+} from '../lib/po';
 import {
   filterStoriesForProfile,
   usePageProfile,
@@ -202,6 +209,7 @@ function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: Pag
       )}
       <ProfileScopeNotice
         profile={profile}
+        label={scope.label}
         mode={scope.error ? 'fallback' : 'scoped'}
         note={scope.error ?? scope.notice}
       />
@@ -222,7 +230,7 @@ function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: Pag
         </div>
       ) : allStories.length === 0 ? (
         <EmptyNote>
-          {scope.error ? 'No roadmap stories yet.' : `No roadmap stories for ${profile} yet.`}
+          {scope.error ? 'No roadmap stories yet.' : `No roadmap stories for ${scope.label} yet.`}
         </EmptyNote>
       ) : (
         <>
@@ -582,14 +590,23 @@ function RoadmapStoryCard({ story, epic }: { story: RoadmapStory; epic?: string 
       </div>
       {story.labels.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
-          {story.labels.map((label) => (
-            <span
-              key={label}
-              className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted"
-            >
-              {label}
-            </span>
-          ))}
+          {story.labels.map((label) =>
+            label.startsWith(PROFILE_LABEL_PREFIX) ? (
+              <ProfileBadge
+                key={label}
+                profile={label.slice(PROFILE_LABEL_PREFIX.length)}
+                prefix="Profile: "
+                size="sm"
+              />
+            ) : (
+              <span
+                key={label}
+                className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted"
+              >
+                {label}
+              </span>
+            )
+          )}
         </div>
       )}
       {hasDescription && expanded && (

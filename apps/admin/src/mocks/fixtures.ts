@@ -803,6 +803,21 @@ export const scopeProfiles: ScopeProfile[] = [
     created_at: timestamp,
     updated_at: timestamp,
   },
+  {
+    name: 'vimalmenon',
+    label: 'Vimal Menon',
+    scope_text: 'Showcase personal projects and experience.',
+    in_scope: ['Personal portfolio'],
+    out_of_scope: [],
+    business_intent: {
+      product: 'Personal portfolio',
+      audience: 'Visitors exploring past work',
+      goals: ['Showcase selected projects'],
+      outcomes: ['Make projects and experience easy to find'],
+    },
+    created_at: timestamp,
+    updated_at: timestamp,
+  },
 ];
 
 export const scopeChangeRequests: ScopeChangeRequestRecord[] = [

@@ -29,7 +29,7 @@ import { buildRedirectRoutes } from '../routes/redirects';
 
 const sharedProfile = vi.hoisted(() => ({ current: null as null | { activeProfile: string } }));
 vi.mock('../lib/activeProfile', () => ({
-  useActiveProfileOptional: () => sharedProfile.current,
+  useOptionalActiveProfile: () => sharedProfile.current,
 }));
 
 vi.mock('../lib/helios', () => ({

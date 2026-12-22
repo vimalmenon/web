@@ -12,6 +12,7 @@ import {
 } from '../../lib/po';
 import { computeDurations } from '../../lib/formatDuration';
 import { isAging, DEFAULT_AGING_THRESHOLD_DAYS } from '../../lib/storyAge';
+import ProfileBadge from '../ProfileBadge';
 import { Badge } from './index';
 
 function extractApolloReview(description: string | null | undefined): string | null {
@@ -91,9 +92,7 @@ export function StoryRow({
             {categoryLabel}
           </Badge>
           {profile && (
-            <Badge wrap tone="info" className="px-1.5 py-0 text-[10px]">
-              Profile: {profile}
-            </Badge>
+            <ProfileBadge profile={profile} prefix="Profile: " size="sm" className="px-1.5 py-0" />
           )}
           {state && (
             <Badge

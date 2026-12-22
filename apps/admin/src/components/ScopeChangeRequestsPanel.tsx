@@ -17,6 +17,7 @@ import {
   type ScopeDecisionRecord,
   type ScopeImpactPreview,
 } from '../lib/oracle';
+import { profileLabel } from '../lib/profileLabels';
 import {
   ACTIVE_SCOPE_SLA_STATUSES,
   formatSlaDuration,
@@ -426,7 +427,9 @@ function ImpactPreview({
                       className="min-w-0 rounded border border-border bg-surface-muted/30 p-2 text-sm"
                     >
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
-                        <span className="break-words font-medium">{profile.name}</span>
+                        <span className="break-words font-medium">
+                          {profileLabel(profile.name)}
+                        </span>
                         {profile.over_allocated && (
                           <Badge tone="warning" wrap>
                             Over-allocated

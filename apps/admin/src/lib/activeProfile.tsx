@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getScopeProfileState, type ScopeAllocations, type ScopeProfile } from './oracle';
+import { profileLabel } from './profileLabels';
 
 export const ACTIVE_PROFILE_STORAGE_KEY = 'activeProfile';
 export const DEFAULT_PROFILE_NAME = 'admin';
@@ -50,7 +51,7 @@ export function resolveActiveProfile(
   }
   return {
     profile: server.name,
-    notice: `Profile '${requested}' was not found; using ${server.label || server.name} (${server.name}).`,
+    notice: `Profile '${profileLabel(requested)}' was not found; using ${profileLabel(server.name, profiles)}.`,
     source: 'fallback',
   };
 }
@@ -217,8 +218,4 @@ export function useActiveProfile(): ActiveProfileContextValue {
   const context = useOptionalActiveProfile();
   if (!context) throw new Error('useActiveProfile must be used within ActiveProfileProvider');
   return context;
-}
-
-export function useActiveProfileOptional(): ActiveProfileContextValue | null {
-  return useContext(ActiveProfileContext);
 }

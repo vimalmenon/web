@@ -7,13 +7,15 @@ import { getCognitoEmail } from '../auth/cognito';
 import { AI_TEAM_NAME } from '../constants';
 import { DEFAULT_PROFILE_NAME, useActiveProfile } from '../lib/activeProfile';
 import { getWikiArticle } from '../lib/helios';
+import { profileLabel } from '../lib/profileLabels';
 import { useAuth } from '../context/AuthContext';
 import { AlertBadge } from './AlertBadge';
 import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
+import ProfileBadge from './ProfileBadge';
 import UpdatePromptBanner from './UpdatePromptBanner';
 import SectionErrorBoundary from './SectionErrorBoundary';
-import { Badge, Breadcrumb, ErrorNote, Select } from './ui';
+import { Breadcrumb, ErrorNote, Select } from './ui';
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -158,7 +160,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
 export function ActiveProfileSwitcher() {
   const { profiles, activeProfile, setActiveProfile, loading, error } = useActiveProfile();
-  const options = profiles.map(({ name, label }) => ({ value: name, label: label || name }));
+  const options = profiles.map(({ name }) => ({
+    value: name,
+    label: profileLabel(name, profiles),
+  }));
   const label = options.find(({ value }) => value === activeProfile)?.label;
   const [announcement, setAnnouncement] = useState('');
   const previousProfile = useRef('');
@@ -177,9 +182,8 @@ export function ActiveProfileSwitcher() {
     : empty
       ? { value: '', label: 'No profiles' }
       : error && profiles.length === 0
-        ? { value: DEFAULT_PROFILE_NAME, label: 'Admin' }
+        ? { value: DEFAULT_PROFILE_NAME, label: profileLabel(DEFAULT_PROFILE_NAME) }
         : null;
-  const activeLabel = error ? (label ?? 'Admin') : label;
 
   return (
     <div className="flex min-w-0 max-w-48 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:max-w-none sm:flex-initial">
@@ -195,10 +199,15 @@ export function ActiveProfileSwitcher() {
         onChange={setActiveProfile}
         options={placeholder ? [placeholder] : options}
       />
-      {!loading && activeLabel && (
-        <Badge tone="info" wrap className="min-w-0">
-          Active: {activeLabel}
-        </Badge>
+      {!loading && (label || error) && (
+        <ProfileBadge
+          profile={label ? activeProfile : DEFAULT_PROFILE_NAME}
+          profiles={profiles}
+          prefix="Active: "
+          tone="info"
+          size="sm"
+          className="min-w-0"
+        />
       )}
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}

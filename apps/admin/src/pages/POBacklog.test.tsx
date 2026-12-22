@@ -65,8 +65,8 @@ vi.mock('../lib/po', async (importOriginal) => ({
   priorityLabel: () => '',
   PROFILE_OPTIONS: [
     { value: 'admin', label: 'Admin' },
-    { value: 'completeautomate', label: 'Completeautomate' },
-    { value: 'vimalmenon', label: 'Vimalmenon' },
+    { value: 'completeautomate', label: 'Complete Automate' },
+    { value: 'vimalmenon', label: 'Vimal Menon' },
   ],
   DEFAULT_STORY_PROFILE: 'admin',
 }));

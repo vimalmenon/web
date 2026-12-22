@@ -1,12 +1,14 @@
-import { Badge } from './ui';
+import ProfileBadge from './ProfileBadge';
 
 export function ProfileScopeNotice({
   profile,
+  label,
   mode,
   note,
   className = '',
 }: {
   profile: string;
+  label?: string;
   mode: 'scoped' | 'all-profile' | 'fallback';
   note?: string | null;
   className?: string;
@@ -17,12 +19,13 @@ export function ProfileScopeNotice({
       data-profile-scope={mode}
       className={`mb-4 flex min-w-0 flex-wrap items-center gap-2 break-words text-sm text-muted ${className}`}
     >
-      <Badge
+      <ProfileBadge
+        profile={profile}
+        profiles={label ? [{ name: profile, label }] : undefined}
+        prefix="Showing "
         tone={mode === 'fallback' ? 'warning' : mode === 'all-profile' ? 'info' : 'success'}
-        wrap
-      >
-        Showing {profile}
-      </Badge>
+        size="sm"
+      />
       {mode === 'all-profile' && (
         <span>All-profile totals — this view cannot filter by profile yet.</span>
       )}

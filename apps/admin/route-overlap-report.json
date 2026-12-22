@@ -516,7 +516,7 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
-        "activeProfile.useActiveProfileOptional",
+        "activeProfile.useOptionalActiveProfile",
         "helios.getAllStorySpecs",
         "helios.getBacklog",
         "helios.suggestNext",

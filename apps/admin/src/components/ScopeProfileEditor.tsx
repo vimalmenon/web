@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { createProfile, updateProfile, type ScopeProfile } from '../lib/oracle';
+import { profileLabel } from '../lib/profileLabels';
 import { Button, ClearableInput, ErrorNote } from './ui';
 
 interface ScopeProfileEditorProps {
@@ -166,7 +167,7 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
   };
 
   const saveDisabled = saving || (!isEdit && !draft.name) || unchanged;
-  const title = profile ? `Edit ${profile.label || profile.name}` : 'New scope profile';
+  const title = profile ? `Edit ${profileLabel(profile.name, [profile])}` : 'New scope profile';
 
   return (
     <div
