@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OraclePage from './OraclePage';
+import FocusManagement from '../components/FocusManagement';
 import { createStory } from '../lib/helios';
 import {
   activateProfile,
@@ -69,7 +70,7 @@ vi.mock('../lib/oracle', () => ({
 }));
 
 vi.mock('../lib/helios', () => ({ createStory: vi.fn() }));
-vi.mock('../components/FocusManagement', () => ({ default: () => null }));
+vi.mock('../components/FocusManagement', () => ({ default: vi.fn(() => null) }));
 vi.mock('../components/OracleScopeEditor', () => ({ default: () => null }));
 vi.mock('../components/ScopeSandbox', () => ({ default: () => null }));
 vi.mock('../components/ScopeChangeFeed', () => ({ default: () => null }));
@@ -283,6 +284,21 @@ beforeEach(() => {
 });
 
 describe('OraclePage scope profile switcher', () => {
+  it('passes the loaded profiles and active profile to focus management', async () => {
+    vi.mocked(getScopeProfileState).mockResolvedValue({
+      ...scopeProfileStateDefault,
+      activeProfile: 'completeautomate',
+    });
+    renderOracle();
+
+    await waitFor(() =>
+      expect(vi.mocked(FocusManagement).mock.lastCall?.[0]).toEqual({
+        profiles: PROFILES,
+        activeProfile: 'completeautomate',
+      })
+    );
+  });
+
   it('keeps every Scope profiles button at the minimum touch target height', async () => {
     renderOracle('Scope');
 

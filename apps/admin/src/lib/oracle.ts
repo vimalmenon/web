@@ -299,25 +299,42 @@ export async function getKnowledge(): Promise<OracleKnowledge> {
   return (await resp.json()) as OracleKnowledge;
 }
 
-export interface FocusAreas {
+export interface FocusAreasFallback {
   focuses: string[];
   active: string | null;
   features: Record<string, string | null>;
 }
 
-export async function listFocusAreas(): Promise<FocusAreas> {
-  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
+export interface FocusAreas extends FocusAreasFallback {
+  profile?: string;
+  inherited?: boolean;
+  version?: number;
+  updated_at?: string | null;
+  fallback?: FocusAreasFallback;
+}
+
+export async function listFocusAreas(profile?: string): Promise<FocusAreas> {
+  const query = profile ? `?profile=${encodeURIComponent(profile)}` : '';
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas${query}`, {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Failed to load focus areas: ${resp.status}`);
   return (await resp.json()) as FocusAreas;
 }
 
-export async function addFocusArea(name: string, feature?: string | null): Promise<FocusAreas> {
+export async function addFocusArea(
+  name: string,
+  feature?: string | null,
+  profile?: string
+): Promise<FocusAreas> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify(feature ? { name, feature } : { name }),
+    body: JSON.stringify({
+      name,
+      ...(feature ? { feature } : {}),
+      ...(profile ? { profile } : {}),
+    }),
   });
   if (!resp.ok) {
     try {
@@ -333,12 +350,17 @@ export async function addFocusArea(name: string, feature?: string | null): Promi
 
 export async function activateFocusArea(
   name: string,
-  feature?: string | null
+  feature?: string | null,
+  profile?: string
 ): Promise<FocusAreas> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas/activate`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify(feature ? { name, feature } : { name }),
+    body: JSON.stringify({
+      name,
+      ...(feature ? { feature } : {}),
+      ...(profile ? { profile } : {}),
+    }),
   });
   if (!resp.ok) {
     try {
@@ -352,11 +374,11 @@ export async function activateFocusArea(
   return (await resp.json()) as FocusAreas;
 }
 
-export async function deleteFocusArea(name: string): Promise<FocusAreas> {
+export async function deleteFocusArea(name: string, profile?: string): Promise<FocusAreas> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas`, {
     method: 'DELETE',
     headers: await apiHeaders(),
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, ...(profile ? { profile } : {}) }),
   });
   if (!resp.ok) {
     try {
@@ -370,12 +392,30 @@ export async function deleteFocusArea(name: string): Promise<FocusAreas> {
   return (await resp.json()) as FocusAreas;
 }
 
-export async function clearActiveFocus(): Promise<FocusAreas> {
+export async function clearActiveFocus(profile?: string): Promise<FocusAreas> {
   const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas/clear`, {
     method: 'POST',
-    headers: await apiHeaders(),
+    headers: profile
+      ? { 'Content-Type': 'application/json', ...(await apiHeaders()) }
+      : await apiHeaders(),
+    ...(profile ? { body: JSON.stringify({ profile }) } : {}),
   });
   if (!resp.ok) throw new Error(`Failed to clear active focus: ${resp.status}`);
+  return (await resp.json()) as FocusAreas;
+}
+
+export async function deriveFocusAreas(profile?: string): Promise<FocusAreas> {
+  const resp = await fetch(`${API_BASE}/api/v1/oracle/focus-areas/derive`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+    body: JSON.stringify({ profile: profile ?? 'admin', actor: 'admin' }),
+  });
+  if (!resp.ok) {
+    throw await parseScopeError(
+      resp,
+      `Failed to derive focus areas from business intent: ${resp.status}`
+    );
+  }
   return (await resp.json()) as FocusAreas;
 }
 
@@ -954,12 +994,20 @@ export async function transitionScopeChangeRequest(
   };
 }
 
+export interface ScopeProfileBusinessIntent {
+  product: string;
+  audience: string;
+  goals: string[];
+  outcomes: string[];
+}
+
 export interface ScopeProfile {
   name: string;
   label: string;
   scope_text: string;
   in_scope: string[];
   out_of_scope: string[];
+  business_intent?: ScopeProfileBusinessIntent;
   created_at: string | null;
   updated_at: string | null;
   last_applied_at?: string | null;
@@ -1236,6 +1284,7 @@ export interface ScopeProfileCreateRequest {
   scope_text?: string;
   in_scope?: string[];
   out_of_scope?: string[];
+  business_intent?: ScopeProfileBusinessIntent;
 }
 
 export interface ScopeProfileUpdateRequest {
@@ -1243,6 +1292,7 @@ export interface ScopeProfileUpdateRequest {
   scope_text?: string;
   in_scope?: string[];
   out_of_scope?: string[];
+  business_intent?: ScopeProfileBusinessIntent;
   expected_version?: number;
 }
 

@@ -6,40 +6,72 @@ import {
   addFocusArea,
   clearActiveFocus,
   deleteFocusArea,
+  deriveFocusAreas,
   listFocusAreas,
+  type FocusAreas,
 } from '../lib/oracle';
 import { Badge, Button, Card, ClearableInput, EmptyNote, ErrorNote, Select, Skeleton } from './ui';
 
-export default function FocusManagement() {
-  const [focuses, setFocuses] = useState<string[]>([]);
-  const [active, setActive] = useState<string | null>(null);
-  const [features, setFeatures] = useState<Record<string, string | null>>({});
+interface FocusManagementProps {
+  profiles?: { name: string; label?: string }[];
+  activeProfile?: string;
+}
+
+type FocusMutation = 'activate' | 'delete' | 'clear' | 'add' | 'derive';
+
+export default function FocusManagement({ profiles = [], activeProfile }: FocusManagementProps) {
+  const preferredProfile =
+    (activeProfile && (!profiles.length || profiles.some(({ name }) => name === activeProfile))
+      ? activeProfile
+      : profiles[0]?.name) || 'admin';
+  const [chosenProfile, setChosenProfile] = useState('');
+  const [loadedProfile, setLoadedProfile] = useState<string | null>(null);
+  const [areas, setAreas] = useState<FocusAreas | null>(null);
   const [featureCatalog, setFeatureCatalog] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activating, setActivating] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const [clearing, setClearing] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [pending, setPending] = useState<{ action: FocusMutation; profile: string } | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [name, setName] = useState('');
   const [feature, setFeature] = useState('');
   const [error, setError] = useState('');
+  const selectedProfile =
+    pending?.profile ??
+    (profiles.some(({ name }) => name === chosenProfile) ? chosenProfile : preferredProfile);
+  const mutation = pending?.action;
+  const loading = loadedProfile !== selectedProfile;
+  const busy = loading || pending !== null;
+  const {
+    focuses = [],
+    active,
+    features,
+    inherited,
+    version,
+    fallback,
+  } = loading ? {} : (areas ?? {});
 
   useEffect(() => {
-    void listFocusAreas()
+    let current = true;
+    setLoadedProfile(null);
+    setAreas(null);
+    setError('');
+    setName('');
+    setFeature('');
+    setConfirmingDelete(null);
+    setConfirmingClear(false);
+    void listFocusAreas(selectedProfile)
       .then((result) => {
-        setFocuses(result.focuses);
-        setActive(result.active);
-        setFeatures(result.features ?? {});
+        if (current) setAreas(result);
       })
       .catch(() => {
-        setError('Could not load focus areas.');
+        if (current) setError('Could not load focus areas.');
       })
       .finally(() => {
-        setLoading(false);
+        if (current) setLoadedProfile(selectedProfile);
       });
-  }, []);
+    return () => {
+      current = false;
+    };
+  }, [selectedProfile]);
 
   useEffect(() => {
     void getFeatures()
@@ -55,65 +87,39 @@ export default function FocusManagement() {
       .catch(() => {});
   }, []);
 
-  const activate = (focusName: string) => {
+  const mutate = async (
+    action: FocusMutation,
+    request: () => Promise<FocusAreas>,
+    onSuccess?: () => void
+  ) => {
+    if (busy) return;
     setError('');
-    setActivating(focusName);
-
-    void activateFocusArea(focusName)
-      .then((result) => {
-        setFocuses(result.focuses);
-        setActive(result.active);
-        setFeatures(result.features ?? {});
-      })
-      .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : String(reason));
-      })
-      .finally(() => {
-        setActivating(null);
-      });
+    setPending({ action, profile: selectedProfile });
+    try {
+      setAreas(await request());
+      setConfirmingDelete(null);
+      setConfirmingClear(false);
+      onSuccess?.();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setPending(null);
+    }
   };
+
+  const activate = (focusName: string) =>
+    void mutate('activate', () => activateFocusArea(focusName, undefined, selectedProfile));
 
   const remove = (event: MouseEvent<HTMLButtonElement>, focusName: string) => {
     event.stopPropagation();
-    setError('');
-    setDeleting(focusName);
-
-    void deleteFocusArea(focusName)
-      .then((result) => {
-        setFocuses(result.focuses);
-        setActive(result.active);
-        setFeatures(result.features ?? {});
-        setConfirmingDelete(null);
-      })
-      .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : String(reason));
-      })
-      .finally(() => {
-        setDeleting(null);
-      });
+    void mutate('delete', () => deleteFocusArea(focusName, selectedProfile));
   };
 
-  const clear = () => {
-    setError('');
-    setClearing(true);
-
-    void clearActiveFocus()
-      .then((result) => {
-        setFocuses(result.focuses);
-        setActive(result.active);
-        setFeatures(result.features ?? {});
-        setConfirmingClear(false);
-      })
-      .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : String(reason));
-      })
-      .finally(() => {
-        setClearing(false);
-      });
-  };
+  const clear = () => void mutate('clear', () => clearActiveFocus(selectedProfile));
 
   const add = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
     setError('');
 
     const trimmedName = name.trim();
@@ -128,22 +134,14 @@ export default function FocusManagement() {
       return;
     }
 
-    setAdding(true);
-
-    void addFocusArea(trimmedName, feature || null)
-      .then((result) => {
-        setFocuses(result.focuses);
-        setActive(result.active);
-        setFeatures(result.features ?? {});
+    void mutate(
+      'add',
+      () => addFocusArea(trimmedName, feature || null, selectedProfile),
+      () => {
         setName('');
         setFeature('');
-      })
-      .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : String(reason));
-      })
-      .finally(() => {
-        setAdding(false);
-      });
+      }
+    );
   };
 
   const trimmedName = name.trim();
@@ -163,14 +161,54 @@ export default function FocusManagement() {
       <div className="flex items-center gap-2">
         <SlidersHorizontal aria-hidden className="h-5 w-5 text-primary" />
         <h3 className="text-lg font-semibold">Focus areas (categories)</h3>
+        {typeof version === 'number' && Number.isFinite(version) && <Badge>v{version}</Badge>}
       </div>
 
       <p className="mt-2 text-sm text-muted">
-        Create and manage focus areas (categories) to steer which app or feature the team targets
-        next.
+        Manage or derive focus areas from a profile&apos;s business intent to guide what the team
+        targets next. Profiles without their own focus areas inherit the global fallback.
       </p>
 
-      {error && (
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
+        {profiles.length > 0 && (
+          <label className="block min-w-0">
+            <span className="text-sm font-medium">Focus profile</span>
+            <Select
+              aria-label="Focus profile"
+              value={selectedProfile}
+              onChange={setChosenProfile}
+              disabled={busy}
+              options={profiles.map(({ name, label }) => ({ value: name, label: label || name }))}
+              className="mt-1 w-full"
+            />
+          </label>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          aria-label="Derive focuses from business intent"
+          aria-busy={mutation === 'derive'}
+          disabled={busy}
+          onClick={() => void mutate('derive', () => deriveFocusAreas(selectedProfile))}
+          className="w-full sm:w-auto"
+        >
+          {mutation === 'derive' ? 'Deriving…' : 'Derive from business intent'}
+        </Button>
+      </div>
+
+      {inherited && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Badge tone="neutral">
+            Global fallback{fallback ? ` (${fallback.focuses.length})` : ''}
+          </Badge>
+          <p className="text-sm text-muted">
+            Using the global fallback focus areas. Add or derive profile-specific focuses to
+            override.
+          </p>
+        </div>
+      )}
+
+      {!loading && error && (
         <div className="mt-4">
           <ErrorNote>{error}</ErrorNote>
         </div>
@@ -185,7 +223,7 @@ export default function FocusManagement() {
           <div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {focuses.map((focusName) => {
-                const mappedFeature = features[focusName];
+                const mappedFeature = features?.[focusName];
 
                 return (
                   <div
@@ -197,7 +235,7 @@ export default function FocusManagement() {
                     <button
                       type="button"
                       aria-pressed={active === focusName}
-                      disabled={activating !== null || deleting !== null}
+                      disabled={busy}
                       onClick={() => activate(focusName)}
                       className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -218,12 +256,12 @@ export default function FocusManagement() {
                         </Badge>
                       )
                     )}
-                    {confirmingDelete === focusName ? (
+                    {!inherited && confirmingDelete === focusName ? (
                       <>
                         <button
                           type="button"
                           aria-label={`Confirm delete ${focusName}`}
-                          disabled={deleting !== null}
+                          disabled={busy}
                           onClick={(event) => remove(event, focusName)}
                           className="ml-auto mr-1 min-h-11 shrink-0 rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -232,7 +270,7 @@ export default function FocusManagement() {
                         <button
                           type="button"
                           aria-label={`Cancel delete ${focusName}`}
-                          disabled={deleting !== null}
+                          disabled={busy}
                           onClick={() => setConfirmingDelete(null)}
                           className="mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -243,7 +281,12 @@ export default function FocusManagement() {
                       <button
                         type="button"
                         aria-label={`Delete ${focusName}`}
-                        disabled={deleting !== null}
+                        disabled={busy || inherited}
+                        title={
+                          inherited
+                            ? 'Inherited from global fallback; add a profile focus first'
+                            : undefined
+                        }
                         onClick={() => setConfirmingDelete(focusName)}
                         className="ml-auto mr-1 min-h-11 shrink-0 rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                       >
@@ -260,11 +303,11 @@ export default function FocusManagement() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={clearing || deleting !== null || activating !== null}
+                  disabled={busy}
                   onClick={confirmingClear ? clear : () => setConfirmingClear(true)}
                   className={confirmingClear ? 'text-danger' : 'w-full sm:w-auto'}
                 >
-                  {clearing
+                  {mutation === 'clear'
                     ? 'Clearing…'
                     : confirmingClear
                       ? 'Confirm clear active focus?'
@@ -274,7 +317,7 @@ export default function FocusManagement() {
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={clearing}
+                    disabled={busy}
                     onClick={() => setConfirmingClear(false)}
                   >
                     Cancel
@@ -292,23 +335,23 @@ export default function FocusManagement() {
           onChange={setName}
           placeholder="Add a focus area"
           aria-label="Focus area name"
-          disabled={adding}
+          disabled={busy}
         />
         <Select
           aria-label="Focus feature (optional)"
           value={feature}
           onChange={setFeature}
-          disabled={adding}
+          disabled={busy}
           options={[{ value: '', label: 'No feature (auto-detect)' }, ...featureCatalog]}
           className="w-full sm:w-auto"
         />
         <Button
           type="submit"
           variant="primary"
-          disabled={adding}
+          disabled={busy}
           className="w-full shrink-0 sm:w-auto"
         >
-          {adding ? 'Adding…' : 'Add'}
+          {mutation === 'add' ? 'Adding…' : 'Add'}
         </Button>
       </form>
 

@@ -6,11 +6,14 @@ vi.mock('./helios', () => ({
 }));
 
 import {
+  activateFocusArea,
   activateProfile,
+  addFocusArea,
   clearActiveFocus,
   cloneProfile,
   createProfile,
   deleteFocusArea,
+  deriveFocusAreas,
   getOracleParameters,
   getProfilesDrift,
   getProfilesHealth,
@@ -19,6 +22,7 @@ import {
   getScopeProfileState,
   getScopeQuota,
   listAllocationProposals,
+  listFocusAreas,
   listGuidelines,
   listProfiles,
   previewProfileActivation,
@@ -29,15 +33,13 @@ import {
 } from './oracle';
 
 describe('Oracle focus area actions', () => {
+  const endpoint = 'https://focus.test/api/v1/oracle/focus-areas';
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ focuses: ['Admin'], active: null }), { status: 200 })
-        )
+      vi.fn().mockImplementation(async () => Response.json({ focuses: ['Admin'], active: null }))
     );
   });
 
@@ -97,6 +99,7 @@ describe('Oracle focus area actions', () => {
     const request = fetchMock.mock.calls[0][1] as RequestInit;
     expect(request.method).toBe('POST');
     expect(request.body).toBeUndefined();
+    expect(request.headers).toEqual({});
     expect(result).toEqual({ focuses: ['Admin'], active: null });
   });
 
@@ -105,6 +108,79 @@ describe('Oracle focus area actions', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(clearActiveFocus()).rejects.toThrow('Failed to clear active focus: 502');
+  });
+
+  it('encodes a specified profile in the list query and omits the default query', async () => {
+    await listFocusAreas('work & growth');
+    await listFocusAreas();
+    expect(fetch).toHaveBeenNthCalledWith(1, `${endpoint}?profile=work%20%26%20growth`, {
+      headers: {},
+    });
+    expect(fetch).toHaveBeenNthCalledWith(2, endpoint, { headers: {} });
+  });
+
+  it.each([
+    { mutate: addFocusArea, path: endpoint },
+    { mutate: activateFocusArea, path: `${endpoint}/activate` },
+  ])('includes the profile only when supplied for $path', async ({ mutate, path }) => {
+    await mutate('Growth', 'Oracle', 'work');
+    await mutate('Growth', 'Oracle');
+    expect(fetch).toHaveBeenNthCalledWith(1, path, {
+      method: 'POST',
+      headers: {},
+      body: JSON.stringify({ name: 'Growth', feature: 'Oracle', profile: 'work' }),
+    });
+    expect(fetch).toHaveBeenNthCalledWith(2, path, {
+      method: 'POST',
+      headers: {},
+      body: JSON.stringify({ name: 'Growth', feature: 'Oracle' }),
+    });
+  });
+
+  it('scopes delete and clear by profile in the body', async () => {
+    await deleteFocusArea('Growth', 'work');
+    await clearActiveFocus('work');
+    expect(fetch).toHaveBeenNthCalledWith(1, endpoint, {
+      method: 'DELETE',
+      headers: {},
+      body: JSON.stringify({ name: 'Growth', profile: 'work' }),
+    });
+    expect(fetch).toHaveBeenNthCalledWith(2, `${endpoint}/clear`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: 'work' }),
+    });
+  });
+
+  it.each([undefined, 'work'])('derives focus areas for profile %s', async (profile) => {
+    const result = {
+      focuses: ['Growth'],
+      active: 'Growth',
+      features: { Growth: 'Oracle' },
+      profile: profile ?? 'admin',
+      inherited: false,
+      version: 2,
+      updated_at: '2026-01-01T00:00:00Z',
+      fallback: { focuses: ['Admin'], active: null, features: {} },
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify(result)));
+
+    await expect(deriveFocusAreas(profile)).resolves.toEqual(result);
+    expect(fetch).toHaveBeenCalledWith(`${endpoint}/derive`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: profile ?? 'admin', actor: 'admin' }),
+    });
+  });
+
+  it.each([
+    ['{"detail":"Unknown profile"}', 'Unknown profile'],
+    ['{"detail":{"message":"Invalid intent"}}', 'Invalid intent'],
+    ['{}', 'Failed to derive focus areas from business intent: 422'],
+    ['not JSON', 'Failed to derive focus areas from business intent: 422'],
+  ])('surfaces a derivation error for %s', async (body, message) => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { status: 422 }));
+    await expect(deriveFocusAreas('work')).rejects.toThrow(message);
   });
 });
 
@@ -549,6 +625,12 @@ describe('Scope profile schema validation errors (COM-949)', () => {
     scope_text: 'Work scope',
     in_scope: ['platform'],
     out_of_scope: ['finance'],
+    business_intent: {
+      product: 'Workflow automation',
+      audience: 'Operations teams',
+      goals: ['Reduce manual work'],
+      outcomes: ['Faster handoffs'],
+    },
     created_at: null,
     updated_at: '2026-01-01T00:00:00Z',
   };
@@ -586,7 +668,11 @@ describe('Scope profile schema validation errors (COM-949)', () => {
       .mockResolvedValue(new Response(JSON.stringify(PROFILE), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const result = await createProfile({ name: 'work', scope_text: 'Work scope' });
+    const result = await createProfile({
+      name: 'work',
+      scope_text: 'Work scope',
+      business_intent: PROFILE.business_intent,
+    });
 
     expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/api/v1/oracle/scope/profiles');
     const request = fetchMock.mock.calls[0][1] as RequestInit;
@@ -594,6 +680,7 @@ describe('Scope profile schema validation errors (COM-949)', () => {
     expect(JSON.parse(String(request.body))).toEqual({
       name: 'work',
       scope_text: 'Work scope',
+      business_intent: PROFILE.business_intent,
     });
     expect(result).toEqual(PROFILE);
   });
@@ -622,14 +709,20 @@ describe('Scope profile schema validation errors (COM-949)', () => {
       .mockResolvedValue(new Response(JSON.stringify(PROFILE), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const result = await updateProfile('work copy', { label: 'Work' });
+    const result = await updateProfile('work copy', {
+      label: 'Work',
+      business_intent: PROFILE.business_intent,
+    });
 
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://focus.test/api/v1/oracle/scope/profiles/work%20copy'
     );
     const request = fetchMock.mock.calls[0][1] as RequestInit;
     expect(request.method).toBe('PUT');
-    expect(JSON.parse(String(request.body))).toEqual({ label: 'Work' });
+    expect(JSON.parse(String(request.body))).toEqual({
+      label: 'Work',
+      business_intent: PROFILE.business_intent,
+    });
     expect(result).toEqual(PROFILE);
   });
 

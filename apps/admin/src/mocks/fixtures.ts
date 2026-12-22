@@ -32,6 +32,7 @@ import type {
   OracleFocus,
   ScopeChangeRequestRecord,
   ScopeDecisionRecord,
+  ScopeProfile,
 } from '../lib/oracle';
 import type { Lead, Message } from '../lib/types';
 import type { PortfolioData } from '../hooks/usePortfolio';
@@ -775,6 +776,34 @@ export const oracleFocus: OracleFocus = {
   focused: ['reversible changes', 'typed boundaries'],
   defocused: ['unbounded automation'],
 };
+
+export const scopeProfiles: ScopeProfile[] = [
+  {
+    name: 'admin',
+    label: 'Admin',
+    scope_text: 'Make admin automation safe and observable.',
+    in_scope: ['Operations'],
+    out_of_scope: [],
+    business_intent: { product: '', audience: '', goals: [], outcomes: [] },
+    created_at: timestamp,
+    updated_at: timestamp,
+  },
+  {
+    name: 'completeautomate',
+    label: 'Complete Automate',
+    scope_text: 'Improve team workflows.',
+    in_scope: ['Workflow automation'],
+    out_of_scope: [],
+    business_intent: {
+      product: 'Workflow automation',
+      audience: 'Operations teams',
+      goals: ['Automate support handoffs'],
+      outcomes: ['Reduce manual follow-up'],
+    },
+    created_at: timestamp,
+    updated_at: timestamp,
+  },
+];
 
 export const scopeChangeRequests: ScopeChangeRequestRecord[] = [
   {

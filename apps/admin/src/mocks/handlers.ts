@@ -2,9 +2,13 @@ import { http, HttpResponse } from 'msw';
 import { API_BASE } from '../lib/helios';
 import type { setStorySpecs, StorySpecs } from '../lib/helios';
 import type {
+  FocusAreas,
+  FocusAreasFallback,
   ScopeAuditEvent,
   ScopeChangeDuplicateResolution,
   ScopeChangeStoryInput,
+  ScopeProfileCreateRequest,
+  ScopeProfileUpdateRequest,
 } from '../lib/oracle';
 import * as fixtures from './fixtures';
 
@@ -12,6 +16,40 @@ const storySpecsPath = `${API_BASE}/po/story/:identifier/specs`;
 const storySpecs = new Map(fixtures.storySpecs.map((specs) => [specs.identifier, specs]));
 const scopeChangeRequests = [...fixtures.scopeChangeRequests];
 const scopeAuditEvents: ScopeAuditEvent[] = [];
+const scopeProfilesPath = `${API_BASE}/api/v1/oracle/scope/profiles`;
+const scopeProfiles = new Map(fixtures.scopeProfiles.map((profile) => [profile.name, profile]));
+const focusAreasPath = `${API_BASE}/api/v1/oracle/focus-areas`;
+const profileFocusAreas = new Map<string, FocusAreas>();
+const focusFallback: FocusAreasFallback = {
+  focuses: ['Operational safety'],
+  active: null,
+  features: { 'Operational safety': null },
+};
+
+function getFocusAreas(profile: string): FocusAreas {
+  const own = profileFocusAreas.get(profile);
+  const inherited = !own?.focuses.length;
+  return {
+    ...(inherited ? focusFallback : own),
+    profile,
+    inherited,
+    version: own?.version ?? 0,
+    updated_at: own?.updated_at ?? null,
+    fallback: focusFallback,
+  };
+}
+
+function saveFocusAreas(profile: string, areas: FocusAreasFallback) {
+  profileFocusAreas.set(profile, {
+    ...areas,
+    version: (profileFocusAreas.get(profile)?.version ?? 0) + 1,
+    updated_at: new Date().toISOString(),
+  });
+  return HttpResponse.json(getFocusAreas(profile));
+}
+
+type FocusRequest = { profile?: string; name: string; feature?: string };
+
 let nextScopeStoryId = 9000;
 
 function getMockStorySpecs(identifier: string): StorySpecs | undefined {
@@ -104,6 +142,100 @@ export const handlers = [
   ),
   http.get(`${API_BASE}/api/v1/digest/latest`, () => HttpResponse.json(fixtures.digest)),
   http.get(`${API_BASE}/api/v1/oracle/focus`, () => HttpResponse.json(fixtures.oracleFocus)),
+  http.get(focusAreasPath, ({ request }) =>
+    HttpResponse.json(getFocusAreas(new URL(request.url).searchParams.get('profile') ?? 'admin'))
+  ),
+  http.post<never, FocusRequest>(focusAreasPath, async ({ request }) => {
+    const { profile = 'admin', name, feature = null } = await request.json();
+    const own = profileFocusAreas.get(profile);
+    return saveFocusAreas(profile, {
+      focuses: [...(own?.focuses ?? []), name],
+      active: own?.active ?? null,
+      features: { ...own?.features, [name]: feature },
+    });
+  }),
+  http.delete<never, FocusRequest>(focusAreasPath, async ({ request }) => {
+    const { profile = 'admin', name } = await request.json();
+    const own = profileFocusAreas.get(profile);
+    if (!own?.focuses.includes(name)) {
+      return HttpResponse.json({ detail: `Focus '${name}' does not exist` }, { status: 404 });
+    }
+    const features = { ...own.features };
+    delete features[name];
+    return saveFocusAreas(profile, {
+      focuses: own.focuses.filter((focus) => focus !== name),
+      active: own.active === name ? null : own.active,
+      features,
+    });
+  }),
+  http.post<never, FocusRequest>(`${focusAreasPath}/activate`, async ({ request }) => {
+    const { profile = 'admin', name, feature } = await request.json();
+    const current = getFocusAreas(profile);
+    return saveFocusAreas(profile, {
+      focuses: current.inherited ? [name] : current.focuses,
+      active: name,
+      features: {
+        ...(current.inherited ? {} : current.features),
+        [name]: feature ?? current.features[name] ?? null,
+      },
+    });
+  }),
+  http.post<never, { profile?: string }>(`${focusAreasPath}/clear`, async ({ request }) => {
+    const { profile = 'admin' } = request.body ? await request.json() : {};
+    const own = profileFocusAreas.get(profile);
+    return saveFocusAreas(profile, { focuses: [], features: {}, ...own, active: null });
+  }),
+  http.post<never, { profile?: string }>(`${focusAreasPath}/derive`, async ({ request }) => {
+    const { profile = 'admin' } = request.body ? await request.json() : {};
+    const intent = scopeProfiles.get(profile)?.business_intent;
+    const focuses = intent
+      ? [
+          ...new Set(
+            [intent.product, intent.audience, ...intent.goals, ...intent.outcomes].filter(Boolean)
+          ),
+        ]
+      : [];
+    return saveFocusAreas(profile, {
+      focuses,
+      active: null,
+      features: Object.fromEntries(focuses.map((focus) => [focus, null])),
+    });
+  }),
+  http.get(scopeProfilesPath, () =>
+    HttpResponse.json({ items: [...scopeProfiles.values()], active_profile: 'admin' })
+  ),
+  http.post<never, ScopeProfileCreateRequest>(scopeProfilesPath, async ({ request }) => {
+    const body = await request.json();
+    if (scopeProfiles.has(body.name)) {
+      return HttpResponse.json({ detail: `profile ${body.name} already exists` }, { status: 409 });
+    }
+    const profile = {
+      label: '',
+      scope_text: '',
+      in_scope: [],
+      out_of_scope: [],
+      business_intent: { product: '', audience: '', goals: [], outcomes: [] },
+      ...body,
+      created_at: new Date().toISOString(),
+      updated_at: null,
+    };
+    scopeProfiles.set(profile.name, profile);
+    return HttpResponse.json(profile, { status: 201 });
+  }),
+  http.put<{ name: string }, ScopeProfileUpdateRequest>(
+    `${scopeProfilesPath}/:name`,
+    async ({ params, request }) => {
+      const current = scopeProfiles.get(params.name);
+      if (!current) return HttpResponse.json({ detail: 'Profile not found' }, { status: 404 });
+      const profile = {
+        ...current,
+        ...(await request.json()),
+        updated_at: new Date().toISOString(),
+      };
+      scopeProfiles.set(profile.name, profile);
+      return HttpResponse.json(profile);
+    }
+  ),
   http.get(`${API_BASE}/api/v1/oracle/guidelines`, () =>
     HttpResponse.json({ items: fixtures.guidelines })
   ),
