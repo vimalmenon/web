@@ -2264,6 +2264,128 @@ export async function dismissCodeSuggestion(
   return (await resp.json()) as { suggestion_id: string; status: string };
 }
 
+/** Coverage summary for the Code Analyst sweep (admin-gated GET /api/v1/code/coverage). */
+export interface CodeCoverage {
+  total_units: number;
+  analysed: number;
+  stale: number;
+  unknown: number;
+  pct_analysed: number;
+  pct_stale?: number;
+  pct_unknown?: number;
+  last_sweep_at: string | null;
+}
+
+export async function getCodeCoverage(): Promise<CodeCoverage> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/coverage`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Code coverage failed: ${resp.status}`);
+  return (await resp.json()) as CodeCoverage;
+}
+
+export type CodeFindingCategory =
+  'gap' | 'bug-risk' | 'standardisation' | 'missing-test' | 'duplication' | 'dead-code';
+export type CodeFindingSeverity = 'low' | 'medium' | 'high';
+export type CodeFindingStatus = 'pending' | 'approved' | 'dismissed';
+
+/** A persisted Code Analyst sweep finding (GET /api/v1/code/findings). */
+export interface CodeFinding {
+  id: string;
+  fingerprint: string;
+  rule_id: string;
+  category: CodeFindingCategory;
+  severity: CodeFindingSeverity;
+  repo: string;
+  unit_id: string;
+  file: string;
+  line: number;
+  title: string;
+  evidence: string;
+  what_to_fix: string;
+  suggested_ticket_title: string;
+  suggested_ticket_description: string;
+  status: CodeFindingStatus;
+  created_identifier: string | null;
+  dismiss_reason: string;
+  sweep_run_id: string;
+  first_seen_at: string;
+  last_seen_at: string;
+  seen_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CodeFindingFilters {
+  status?: string;
+  repo?: string;
+  severity?: string;
+  category?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export async function listCodeFindings(filters: CodeFindingFilters = {}): Promise<CodeFinding[]> {
+  const params = new URLSearchParams();
+  for (const key of ['status', 'repo', 'severity', 'category'] as const) {
+    const value = filters[key];
+    if (value) params.set(key, value);
+  }
+  if (filters.limit !== undefined) params.set('limit', String(filters.limit));
+  if (filters.offset !== undefined) params.set('offset', String(filters.offset));
+  const query = params.toString();
+  const resp = await fetch(`${API_BASE}/api/v1/code/findings${query ? `?${query}` : ''}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Code findings failed: ${resp.status}`);
+  return unwrapListResponse<CodeFinding>(await resp.json());
+}
+
+/** One recorded run of the hourly Code Analyst sweep (GET /api/v1/code/sweep-runs). */
+export interface CodeSweepRun {
+  id?: string;
+  sweep_run_id?: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+  status?: string;
+  next_run_at?: string | null;
+  items_scanned?: number;
+  findings_count?: number;
+  error?: string;
+}
+
+export async function listCodeSweepRuns(limit = 20): Promise<CodeSweepRun[]> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/code/sweep-runs?limit=${encodeURIComponent(String(limit))}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Code sweep runs failed: ${resp.status}`);
+  return unwrapListResponse<CodeSweepRun>(await resp.json());
+}
+
+export interface CodeFindingApproveResult extends CodeFinding {
+  identifier: string;
+}
+
+export async function approveCodeFinding(id: string): Promise<CodeFindingApproveResult> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/findings/${encodeURIComponent(id)}/approve`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Code finding approve failed: ${resp.status}`);
+  return (await resp.json()) as CodeFindingApproveResult;
+}
+
+export async function dismissCodeFinding(id: string, reason: string): Promise<CodeFinding> {
+  const resp = await fetch(`${API_BASE}/api/v1/code/findings/${encodeURIComponent(id)}/dismiss`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ reason }),
+  });
+  if (!resp.ok) throw new Error(`Code finding dismiss failed: ${resp.status}`);
+  return (await resp.json()) as CodeFinding;
+}
+
 /** One dependency's reachability status, as reported by /api/v1/self-health. */
 export interface SelfHealthDependency {
   name: string;
