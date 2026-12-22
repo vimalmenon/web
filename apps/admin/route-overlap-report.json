@@ -139,6 +139,23 @@
     },
     {
       "routes": [
+        "/agents/:id",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/agents/:id": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-heading"
+      ],
+      "sharedHeading": "{title}",
+      "sharedKpiStrip": [],
+      "sharedDataSources": [],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/alerts",
         "/observability"
       ],
@@ -851,23 +868,6 @@
         "helios.createStory",
         "helios.createStoryFromInput"
       ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/screenshots",
-        "/ux-designer"
-      ],
-      "classifications": {
-        "/screenshots": "keep",
-        "/ux-designer": "keep"
-      },
-      "reasons": [
-        "shared-heading"
-      ],
-      "sharedHeading": "UX Designer",
-      "sharedKpiStrip": [],
-      "sharedDataSources": [],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
