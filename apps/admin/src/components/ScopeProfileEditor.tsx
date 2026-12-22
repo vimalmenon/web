@@ -9,7 +9,22 @@ interface ScopeProfileEditorProps {
   onSaved: (profile: ScopeProfile) => void | Promise<void>;
 }
 
-const KNOWN_FIELDS = new Set(['name', 'label', 'scope_text', 'in_scope', 'out_of_scope']);
+const INTENT_FIELDS = [
+  { key: 'product', label: 'What the product is', placeholder: 'e.g. A scheduling platform' },
+  { key: 'audience', label: 'Audience', placeholder: 'e.g. Operations teams' },
+  { key: 'goals', label: 'Goals' },
+  { key: 'outcomes', label: 'Outcomes' },
+] as const;
+const EMPTY_INTENT = { product: '', audience: '', goals: [], outcomes: [] };
+const KNOWN_FIELDS = new Set([
+  'name',
+  'label',
+  'scope_text',
+  'in_scope',
+  'out_of_scope',
+  'business_intent',
+  ...INTENT_FIELDS.map(({ key }) => `business_intent.${key}`),
+]);
 
 function parseList(raw: string): string[] {
   return raw
@@ -26,12 +41,15 @@ function extractErrors(err: unknown): {
   fieldErrors: Record<string, string[]>;
   formError: string;
 } {
-  const candidate = err as { message?: unknown; errors?: unknown } | null;
+  const candidate = err as { message?: unknown; errors?: unknown; field?: unknown } | null;
   const message =
     typeof candidate?.message === 'string' && candidate.message
       ? candidate.message
       : 'Failed to save the scope profile.';
-  const rawErrors = Array.isArray(candidate?.errors) ? candidate.errors : [];
+  const rawErrors =
+    Array.isArray(candidate?.errors) && candidate.errors.length
+      ? candidate.errors
+      : [{ field: candidate?.field, message }];
   const fieldErrors: Record<string, string[]> = {};
   const formMessages: string[] = [];
 
@@ -58,6 +76,13 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
   const [scopeText, setScopeText] = useState(profile?.scope_text ?? '');
   const [inScopeText, setInScopeText] = useState(joinList(profile?.in_scope ?? []));
   const [outOfScopeText, setOutOfScopeText] = useState(joinList(profile?.out_of_scope ?? []));
+  const businessIntent = profile?.business_intent ?? EMPTY_INTENT;
+  const [intent, setIntent] = useState(() => ({
+    product: businessIntent.product,
+    audience: businessIntent.audience,
+    goals: joinList(businessIntent.goals),
+    outcomes: joinList(businessIntent.outcomes),
+  }));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -74,9 +99,11 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
 
   const clearFieldError = (field: string) => {
     setFieldErrors((current) => {
-      if (!(field in current)) return current;
+      const intentField = field.startsWith('business_intent.');
+      if (!(field in current) && !(intentField && current.business_intent)) return current;
       const next = { ...current };
       delete next[field];
+      if (intentField) delete next.business_intent;
       return next;
     });
   };
@@ -87,6 +114,12 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
     scope_text: scopeText.trim(),
     in_scope: parseList(inScopeText),
     out_of_scope: parseList(outOfScopeText),
+    business_intent: {
+      product: intent.product.trim(),
+      audience: intent.audience.trim(),
+      goals: parseList(intent.goals),
+      outcomes: parseList(intent.outcomes),
+    },
   };
   const unchanged =
     isEdit &&
@@ -94,7 +127,11 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
     draft.label === profile.label.trim() &&
     draft.scope_text === profile.scope_text.trim() &&
     draft.in_scope.join('\n') === profile.in_scope.join('\n') &&
-    draft.out_of_scope.join('\n') === profile.out_of_scope.join('\n');
+    draft.out_of_scope.join('\n') === profile.out_of_scope.join('\n') &&
+    draft.business_intent.product === businessIntent.product.trim() &&
+    draft.business_intent.audience === businessIntent.audience.trim() &&
+    joinList(draft.business_intent.goals) === joinList(businessIntent.goals) &&
+    joinList(draft.business_intent.outcomes) === joinList(businessIntent.outcomes);
 
   const submit = async () => {
     if (saving) return;
@@ -114,20 +151,10 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
     setFieldErrors({});
     setFormError('');
     try {
-      const saved = isEdit
-        ? await updateProfile(profile?.name ?? draft.name, {
-            label: draft.label,
-            scope_text: draft.scope_text,
-            in_scope: draft.in_scope,
-            out_of_scope: draft.out_of_scope,
-          })
-        : await createProfile({
-            name: draft.name,
-            label: draft.label,
-            scope_text: draft.scope_text,
-            in_scope: draft.in_scope,
-            out_of_scope: draft.out_of_scope,
-          });
+      const { name: profileName, ...fields } = draft;
+      const saved = profile
+        ? await updateProfile(profile.name, fields)
+        : await createProfile({ name: profileName, ...fields });
       await onSaved(saved);
     } catch (err) {
       const next = extractErrors(err);
@@ -267,6 +294,78 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
               </p>
             )}
           </label>
+
+          <fieldset className="min-w-0 space-y-2" disabled={saving}>
+            <legend className="text-sm font-semibold">Business intent</legend>
+            <p className="text-sm text-muted">
+              Business context used by the Oracle to derive per-profile focus areas.
+            </p>
+            {fieldErrors.business_intent && (
+              <p role="alert" className="break-words text-sm text-danger">
+                {fieldErrors.business_intent.join(' ')}
+              </p>
+            )}
+            <div className="grid gap-4 md:grid-cols-2">
+              {INTENT_FIELDS.map((field) => {
+                const { key, label } = field;
+                const errorKey = `business_intent.${key}`;
+                const errors = fieldErrors[errorKey];
+                const id = `scope-profile-business-intent-${key}`;
+                const isList = !('placeholder' in field);
+                const onChange = (value: string) => {
+                  setIntent((current) => ({ ...current, [key]: value }));
+                  clearFieldError(errorKey);
+                };
+                const control = {
+                  id,
+                  value: intent[key],
+                  'aria-label': `Business intent ${key}`,
+                  'aria-invalid': Boolean(errors),
+                  'aria-describedby':
+                    [isList && `${id}-help`, errors && `${id}-error`].filter(Boolean).join(' ') ||
+                    undefined,
+                };
+
+                return (
+                  <div key={key} className="min-w-0">
+                    <label htmlFor={id} className="block text-sm font-medium">
+                      {label}
+                    </label>
+                    {'placeholder' in field ? (
+                      <ClearableInput
+                        {...control}
+                        onChange={onChange}
+                        placeholder={field.placeholder}
+                        disabled={saving}
+                        className="mt-1"
+                      />
+                    ) : (
+                      <>
+                        <textarea
+                          {...control}
+                          rows={3}
+                          onChange={(event) => onChange(event.target.value)}
+                          className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none disabled:opacity-60"
+                        />
+                        <span id={`${id}-help`} className="text-xs text-muted">
+                          one per line
+                        </span>
+                      </>
+                    )}
+                    {errors && (
+                      <p
+                        id={`${id}-error`}
+                        role="alert"
+                        className="mt-1 break-words text-sm text-danger"
+                      >
+                        {errors.join(' ')}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
 
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block min-w-0">

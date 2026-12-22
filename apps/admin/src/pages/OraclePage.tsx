@@ -599,7 +599,7 @@ export default function OraclePage() {
               )}
             </Card>
 
-            <FocusManagement />
+            <FocusManagement profiles={profiles} activeProfile={activeProfile} />
 
             <Card as="section">
               <div className="flex items-center gap-2">

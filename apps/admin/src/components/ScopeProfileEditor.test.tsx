@@ -66,6 +66,9 @@ describe('ScopeProfileEditor create mode', () => {
     fireEvent.change(screen.getByLabelText('Out of scope'), {
       target: { value: 'finance, legal' },
     });
+    fireEvent.change(screen.getByLabelText('Business intent product'), {
+      target: { value: '  Planning platform  ' },
+    });
 
     expect(createButton.disabled).toBe(false);
     fireEvent.click(createButton);
@@ -77,6 +80,7 @@ describe('ScopeProfileEditor create mode', () => {
         scope_text: 'Plan scope',
         in_scope: ['roadmap', 'platform'],
         out_of_scope: ['finance', 'legal'],
+        business_intent: { product: 'Planning platform', audience: '', goals: [], outcomes: [] },
       })
     );
     expect(onSaved).toHaveBeenCalled();
@@ -143,6 +147,29 @@ describe('ScopeProfileEditor create mode', () => {
       target: { value: 'fixed' },
     });
     expect(screen.queryByText('label must be at most 120 characters')).toBeNull();
+  });
+
+  it('shows a business intent field error inline and clears it when corrected', async () => {
+    vi.mocked(createProfile).mockRejectedValue(
+      fieldError('invalid payload', [
+        { field: 'business_intent.product', code: 'too_long', message: 'Product is too long' },
+        { field: 'business_intent', code: 'invalid_value', message: 'Review the intent' },
+      ])
+    );
+    render(<ScopeProfileEditor profile={null} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Profile name'), { target: { value: 'work' } });
+    fireEvent.change(screen.getByLabelText('Scope description'), { target: { value: 'Scope' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create profile' }));
+
+    const product = screen.getByLabelText('Business intent product');
+    const productError = await screen.findByText('Product is too long');
+    expect(productError.getAttribute('role')).toBe('alert');
+    expect(product.getAttribute('aria-describedby')).toBe(productError.id);
+    expect(screen.getByText('Review the intent').closest('fieldset')).not.toBeNull();
+
+    fireEvent.change(product, { target: { value: 'Platform' } });
+    expect(product.getAttribute('aria-invalid')).toBe('false');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('shows unmapped backend errors as a form-level error note', async () => {
@@ -230,9 +257,65 @@ describe('ScopeProfileEditor edit mode', () => {
         scope_text: 'Work scope',
         in_scope: ['platform', 'billing', 'roadmap'],
         out_of_scope: ['finance'],
+        business_intent: { product: '', audience: '', goals: [], outcomes: [] },
       })
     );
     expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('prefills business intent and saves intent-only edits as normalized values', async () => {
+    const profile = {
+      ...EXISTING,
+      business_intent: {
+        product: 'Platform',
+        audience: 'Owners',
+        goals: ['Plan', 'Ship'],
+        outcomes: ['Clarity'],
+      },
+    };
+    vi.mocked(updateProfile).mockResolvedValue(profile);
+    render(<ScopeProfileEditor profile={profile} onClose={vi.fn()} onSaved={vi.fn()} />);
+
+    const product = screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Business intent product',
+    });
+    const audience = screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Business intent audience',
+    });
+    const goals = screen.getByRole<HTMLTextAreaElement>('textbox', {
+      name: 'Business intent goals',
+    });
+    const outcomes = screen.getByRole<HTMLTextAreaElement>('textbox', {
+      name: 'Business intent outcomes',
+    });
+    expect([product.value, audience.value, goals.value, outcomes.value]).toEqual([
+      'Platform',
+      'Owners',
+      'Plan\nShip',
+      'Clarity',
+    ]);
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save changes' });
+    expect(save.disabled).toBe(true);
+    fireEvent.change(product, { target: { value: ' Platform v2 ' } });
+    fireEvent.change(audience, { target: { value: ' Team leads ' } });
+    fireEvent.change(goals, { target: { value: ' Plan , Ship\n\n Measure ' } });
+    fireEvent.change(outcomes, { target: { value: ' Clarity\n Faster handoffs ' } });
+    fireEvent.click(save);
+
+    await waitFor(() =>
+      expect(updateProfile).toHaveBeenCalledWith('work', {
+        label: 'Work',
+        scope_text: 'Work scope',
+        in_scope: ['platform', 'billing'],
+        out_of_scope: ['finance'],
+        business_intent: {
+          product: 'Platform v2',
+          audience: 'Team leads',
+          goals: ['Plan', 'Ship', 'Measure'],
+          outcomes: ['Clarity', 'Faster handoffs'],
+        },
+      })
+    );
   });
 
   it('renders a cross-field error inline under out of scope', async () => {
