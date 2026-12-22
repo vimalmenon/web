@@ -150,6 +150,8 @@ export const AGENT_TOOLS: readonly {
   },
 ];
 
+export const SCREENSHOT_LIBRARY_LINK = { to: '/screenshots', label: 'Screenshots' } as const;
+
 export const AGENT_ROUTES: Record<string, string> = AGENT_TOOLS.reduce<Record<string, string>>(
   (routes, agent) => {
     routes[agent.id] = agent.to;

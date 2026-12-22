@@ -19,6 +19,7 @@ import {
   type UxSuggestion,
 } from '../lib/helios';
 import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
+import { SCREENSHOT_LIBRARY_LINK } from '../nav/hubs';
 
 function loadSuggestions(profile: string) {
   return listUxSuggestionsForProfile(profile, 'all');
@@ -120,7 +121,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
           <Button onClick={refresh}>Refresh</Button>
         </div>
       }
-      relatedLinks={[{ to: '/screenshots', label: 'Screenshots' }]}
+      relatedLinks={[SCREENSHOT_LIBRARY_LINK]}
     >
       <ProfileScopeNotice
         profile={scope.profile}
