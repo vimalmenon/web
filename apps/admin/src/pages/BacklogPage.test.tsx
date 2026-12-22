@@ -32,6 +32,13 @@ import { unwrapListResponse } from '../lib/api';
 import { matchesProfileFilter } from '../lib/po';
 
 const ctx = vi.hoisted(() => ({ current: null as unknown }));
+const sharedProfile = vi.hoisted(() => ({
+  current: null as null | { activeProfile: string; setActiveProfile: (value: string) => void },
+}));
+vi.mock('../lib/activeProfile', () => ({
+  useActiveProfileOptional: () => sharedProfile.current,
+}));
+
 let visibilityState: DocumentVisibilityState = 'visible';
 
 const setVisibility = (state: DocumentVisibilityState) => {
@@ -234,11 +241,19 @@ function renderPage() {
   );
 }
 
-function StatefulProfileFilterPage({ backlog }: { backlog: BacklogItem[] }) {
+function StatefulProfileFilterPage({
+  backlog,
+  onSetPage,
+}: {
+  backlog: BacklogItem[];
+  onSetPage?: (page: number) => void;
+}) {
   const [profileFilter, setProfileFilter] = useState('all');
+  const [setPage] = useState(() => onSetPage ?? vi.fn());
   ctx.current = {
     ...makeCtx({ backlog, profileFilter, backlogFilter: 'active' }),
     setProfileFilter,
+    setPage,
   };
   return <BacklogPage />;
 }
@@ -275,6 +290,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  sharedProfile.current = null;
   ctx.current = makeCtx({ backlog: [todoStory('COM-1')] });
   vi.mocked(getMainStories).mockResolvedValue([]);
   vi.mocked(getStorySpecs).mockResolvedValue(emptySpecs);
@@ -654,6 +670,83 @@ describe('BacklogPage delete flow', () => {
 });
 
 describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (COM-2975)', () => {
+  it('follows the shared profile on mount and switch, and publishes only named selections', async () => {
+    const setActiveProfile = vi.fn();
+    const setPage = vi.fn();
+    sharedProfile.current = { activeProfile: 'completeautomate', setActiveProfile };
+    const items = [
+      { ...todoStory('COM-1'), title: 'Admin story', labels: ['profile:admin'] },
+      {
+        ...todoStory('COM-2'),
+        title: 'Completeautomate story',
+        labels: ['profile:completeautomate'],
+      },
+      { ...todoStory('COM-3'), title: 'Vimalmenon story', labels: ['profile:vimalmenon'] },
+    ];
+    const page = () => (
+      <MemoryRouter>
+        <StatefulProfileFilterPage backlog={items} onSetPage={setPage} />
+      </MemoryRouter>
+    );
+    const { rerender } = render(page());
+    await screen.findByText('Completeautomate story');
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole('combobox', { name: 'Backlog profile' });
+    expect(select).toHaveValue('completeautomate');
+    expect(screen.queryByText('Admin story')).toBeNull();
+    expect(screen.queryByText('Vimalmenon story')).toBeNull();
+
+    setPage.mockClear();
+    sharedProfile.current = { activeProfile: 'vimalmenon', setActiveProfile };
+    rerender(page());
+    expect(select).toHaveValue('vimalmenon');
+    expect(screen.getByText('Vimalmenon story')).toBeVisible();
+    expect(screen.queryByText('Completeautomate story')).toBeNull();
+    expect(setPage).toHaveBeenCalledWith(0);
+
+    fireEvent.change(select, { target: { value: 'completeautomate' } });
+    expect(select).toHaveValue('completeautomate');
+    expect(setActiveProfile).toHaveBeenCalledExactlyOnceWith('completeautomate');
+    setPage.mockClear();
+
+    fireEvent.change(select, { target: { value: 'all' } });
+    expect(select).toHaveValue('all');
+    expect(setPage).toHaveBeenCalledWith(0);
+    expect(setActiveProfile).toHaveBeenCalledTimes(1);
+    for (const { title } of items) expect(screen.getByText(title)).toBeVisible();
+  });
+
+  it('names the empty profile and clears only the backlog profile filter', async () => {
+    const setActiveProfile = vi.fn();
+    sharedProfile.current = { activeProfile: 'admin', setActiveProfile };
+    const items = [
+      {
+        ...todoStory('COM-1'),
+        title: 'Completeautomate story',
+        labels: ['profile:completeautomate'],
+      },
+    ];
+    render(
+      <MemoryRouter initialEntries={['/stories/backlog?profile=admin']}>
+        <LocationProbe />
+        <StatefulProfileFilterPage backlog={items} />
+      </MemoryRouter>
+    );
+
+    const message = await screen.findByText('No stories in the selected profile', { exact: false });
+    expect(message).toHaveTextContent('No stories in the selected profile Admin.');
+    expect(screen.getByText('No stories match the current filter.')).toBeVisible();
+    fireEvent.click(screen.getByText('Filters'));
+    const select = screen.getByRole('combobox', { name: 'Backlog profile' });
+    expect(select).toHaveValue('admin');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear profile filter' }));
+    expect(select).toHaveValue('all');
+    expect(screen.getByText('Completeautomate story')).toBeVisible();
+    expect(screen.getByTestId('location')).toHaveTextContent('/stories/backlog?profile=admin');
+    expect(setActiveProfile).not.toHaveBeenCalled();
+  });
+
   it('selecting a profile shows only matching profile:* stories and clearing restores the full list', () => {
     const items = [
       { ...todoStory('COM-1'), title: 'Ops story', labels: ['profile:ops'] },

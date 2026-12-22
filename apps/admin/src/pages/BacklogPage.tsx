@@ -53,6 +53,7 @@ import {
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
 import { toSpecDraft } from '../components/ui/StorySpecs';
+import { useActiveProfileOptional } from '../lib/activeProfile';
 import {
   DEFAULT_STORY_PROFILE,
   DONE_STATES,
@@ -387,12 +388,16 @@ function MetaPill({ children }: { children: React.ReactNode }) {
 
 function BacklogEmptyState({
   activeFilters,
+  selectedProfile,
+  onClearProfileFilter,
   onClearFilters,
   onRunGrooming,
   onOpenGenerator,
   onViewInProgress,
 }: {
   activeFilters: { label: string; value: string }[];
+  selectedProfile: { value: string; label: string } | null;
+  onClearProfileFilter: () => void;
   onClearFilters: () => void;
   onRunGrooming: () => void;
   onOpenGenerator: () => void;
@@ -405,11 +410,28 @@ function BacklogEmptyState({
       {activeFilters.length > 0 ? (
         <EmptyNote
           actions={
-            <Button variant="outline" className={actionClassName} onClick={onClearFilters}>
-              Clear filters
-            </Button>
+            <>
+              {selectedProfile && (
+                <Button
+                  variant="primary"
+                  className={actionClassName}
+                  onClick={onClearProfileFilter}
+                >
+                  Clear profile filter
+                </Button>
+              )}
+              <Button variant="outline" className={actionClassName} onClick={onClearFilters}>
+                Clear filters
+              </Button>
+            </>
           }
         >
+          {selectedProfile && (
+            <p className="min-w-0 break-words wrap-anywhere">
+              No stories in the selected profile{' '}
+              <strong className="break-words">{selectedProfile.label}</strong>.
+            </p>
+          )}
           <p className="min-w-0 break-words wrap-anywhere">No stories match the current filter.</p>
           <p className="mt-2 min-w-0 break-words wrap-anywhere">
             Active filters:{' '}
@@ -555,6 +577,8 @@ function WhyNextFactors({ factors, rank }: { factors: RankingFactors; rank: numb
 
 export default function BacklogPage() {
   const navigate = useNavigate();
+  const activeProfileContext = useActiveProfileOptional();
+  const sharedActiveProfile = activeProfileContext?.activeProfile ?? '';
   const { key: locationKey, pathname, search: locationSearch, hash: locationHash } = useLocation();
   const [searchParams] = useSearchParams();
   const statusParam = searchParams.get('status');
@@ -585,6 +609,11 @@ export default function BacklogPage() {
     refreshBacklog: refreshBacklogItems,
     loadDependencies,
   } = useProductOwnerData();
+  useEffect(() => {
+    if (!sharedActiveProfile) return;
+    setProfileFilter(sharedActiveProfile);
+    setPage(0);
+  }, [sharedActiveProfile, setProfileFilter, setPage]);
   useEffect(() => {
     const matched = STATUS_FILTERS.find((option) => option.value === statusParam);
     setBacklogFilter((matched?.value ?? 'active') as BacklogFilter);
@@ -1086,6 +1115,16 @@ export default function BacklogPage() {
       profileOptions.push({ value, label: value.charAt(0).toUpperCase() + value.slice(1) });
     }
   }
+  if (sharedActiveProfile && !profileOptions.some(({ value }) => value === sharedActiveProfile)) {
+    profileOptions.push({ value: sharedActiveProfile, label: sharedActiveProfile });
+  }
+  const selectedProfileOption =
+    profileFilter === 'all'
+      ? null
+      : (profileOptions.find(({ value }) => value === profileFilter) ?? {
+          value: profileFilter,
+          label: profileFilter,
+        });
 
   const needsTriage = triageFilter === 'needs-triage';
   const triageFilterLabel =
@@ -1113,12 +1152,8 @@ export default function BacklogPage() {
         String(priorityFilter),
     });
   }
-  if (profileFilter !== 'all') {
-    activeFilters.push({
-      label: 'Profile',
-      value:
-        profileOptions.find((option) => option.value === profileFilter)?.label ?? profileFilter,
-    });
+  if (selectedProfileOption) {
+    activeFilters.push({ label: 'Profile', value: selectedProfileOption.label });
   }
   if (epicFilter !== 'all') {
     activeFilters.push({
@@ -1133,16 +1168,21 @@ export default function BacklogPage() {
     activeFilters.push({ label: 'Search', value: ticketSearch.trim() });
   }
 
+  const clearProfileFilter = () => {
+    setProfileFilter('all');
+    setPage(0);
+  };
+
   const clearFilters = () => {
     setTicketSearch('');
     setPriorityFilter('all');
-    setProfileFilter('all');
+    clearProfileFilter();
     setEpicFilter('all');
     setTriageFilter('all');
     setBacklogFilter('active');
-    setPage(0);
     const params = new URLSearchParams(locationSearch);
-    const filterKeys = ['status', 'epic', 'priority', 'profile', 'q', 'search'];
+    const filterKeys = ['status', 'epic', 'priority', 'q', 'search'];
+    if (!sharedActiveProfile) filterKeys.push('profile');
     if (filterKeys.some((key) => params.has(key))) {
       for (const key of filterKeys) params.delete(key);
       const next = params.toString();
@@ -1154,6 +1194,8 @@ export default function BacklogPage() {
     error || mainStoriesError ? null : (
       <BacklogEmptyState
         activeFilters={activeFilters}
+        selectedProfile={selectedProfileOption}
+        onClearProfileFilter={clearProfileFilter}
         onClearFilters={clearFilters}
         onRunGrooming={() => navigate('/stories/readiness')}
         onOpenGenerator={() => navigate('/stories/create')}
@@ -2006,6 +2048,9 @@ export default function BacklogPage() {
                   onChange={(value) => {
                     setProfileFilter(value);
                     setPage(0);
+                    if (value !== 'all' && activeProfileContext && value !== sharedActiveProfile) {
+                      activeProfileContext.setActiveProfile(value);
+                    }
                   }}
                   className="w-full sm:w-auto"
                 />

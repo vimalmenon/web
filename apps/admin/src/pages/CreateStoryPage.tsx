@@ -9,6 +9,7 @@ import {
   TrendingUp,
   Wand2,
 } from 'lucide-react';
+import { useActiveProfileOptional } from '../lib/activeProfile';
 import {
   createStory,
   createStoryFromInput,
@@ -70,6 +71,7 @@ type PoTool = 'next' | 'improvements' | 'digest' | 'story';
 
 export default function CreateStoryPage() {
   const location = useLocation();
+  const activeDefaultProfile = useActiveProfileOptional()?.activeProfile || DEFAULT_STORY_PROFILE;
   const focusPanelRef = useRef<HTMLElement | null>(null);
   const [activeTool, setActiveTool] = useState<PoTool>('next');
   const [focus, setFocusValue] = useState<string | null>(null);
@@ -102,6 +104,21 @@ export default function CreateStoryPage() {
   const [addingStory, setAddingStory] = useState(false);
   const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
   const [profile, setProfile] = useState(DEFAULT_STORY_PROFILE);
+  const profileTouchedRef = useRef(false);
+  const profileOptions = [
+    ...PROFILE_OPTIONS,
+    ...[...new Set([activeDefaultProfile, profile])].filter(
+      (name) => !PROFILE_OPTIONS.some(({ value }) => value === name)
+    ),
+  ];
+  useEffect(() => {
+    if (!profileTouchedRef.current) setProfile(activeDefaultProfile);
+  }, [activeDefaultProfile]);
+
+  const changeProfile = (value: string) => {
+    profileTouchedRef.current = true;
+    setProfile(value);
+  };
   const [draftDescription, setDraftDescription] = useState('');
   const [addedStory, setAddedStory] = useState<{ identifier: string; title: string } | null>(null);
   const [templates, setTemplates] = useState<StoryTemplate[]>([]);
@@ -291,7 +308,8 @@ export default function CreateStoryPage() {
     setSuggestedStory(null);
     setDraftDescription('');
     setAcceptanceCriteria('');
-    setProfile(DEFAULT_STORY_PROFILE);
+    profileTouchedRef.current = false;
+    setProfile(activeDefaultProfile);
   };
 
   const onSuggestStory = async () => {
@@ -332,7 +350,7 @@ export default function CreateStoryPage() {
     const editedFields = [];
     if (draftDescription !== (suggestedStory.description ?? '')) editedFields.push('description');
     if (criteria) editedFields.push('acceptance_criteria');
-    if (profile !== DEFAULT_STORY_PROFILE) editedFields.push('profile');
+    if (profile !== activeDefaultProfile) editedFields.push('profile');
     setAddingStory(true);
     setError(false);
     try {
@@ -400,7 +418,7 @@ export default function CreateStoryPage() {
     setCreating(true);
     setError(false);
     try {
-      const story = await createStoryFromInput(text, DEFAULT_STORY_PROFILE, selectedTemplateId);
+      const story = await createStoryFromInput(text, profile, selectedTemplateId);
       setCreatedStory(story);
       setIdeaInput('');
       void refreshTemplateAnalytics();
@@ -541,14 +559,30 @@ export default function CreateStoryPage() {
           Describe a feature or fix in your own words — the AI drafts a story and files it in
           Linear.
         </p>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
-          <Textarea
-            value={ideaInput}
-            onChange={setIdeaInput}
-            placeholder="e.g. Add dark mode to the admin dashboard"
-            aria-label="Story idea"
-            className="px-3 py-2"
-          />
+        <Textarea
+          value={ideaInput}
+          onChange={setIdeaInput}
+          placeholder="e.g. Add dark mode to the admin dashboard"
+          aria-label="Story idea"
+          className="mt-3 px-3 py-2"
+        />
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <label htmlFor="new-story-profile" className="block text-xs font-medium text-muted">
+              New story profile
+            </label>
+            <Select
+              id="new-story-profile"
+              aria-describedby="new-story-profile-label-note"
+              value={profile}
+              onChange={changeProfile}
+              options={profileOptions}
+              className="mt-1 w-full sm:w-auto"
+            />
+            <p id="new-story-profile-label-note" className="mt-1 break-words text-xs text-muted">
+              New story gets the label profile:{profile}.
+            </p>
+          </div>
           <Button
             variant="primary"
             className="w-full sm:w-auto"
@@ -940,11 +974,15 @@ export default function CreateStoryPage() {
               <span className="mt-3 block text-xs font-medium text-muted">Profile</span>
               <Select
                 aria-label="Story profile"
+                aria-describedby="story-profile-label-note"
                 value={profile}
-                onChange={setProfile}
-                options={PROFILE_OPTIONS}
+                onChange={changeProfile}
+                options={profileOptions}
                 className="mt-1 w-full"
               />
+              <p id="story-profile-label-note" className="mt-1 break-words text-xs text-muted">
+                This story will get the label profile:{profile}.
+              </p>
               <StoryLinterPanel
                 className="mt-4"
                 draft={{
