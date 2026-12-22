@@ -88,11 +88,12 @@ describe('AgentDetail', () => {
     });
     const panel = within(screen.getByTestId('agent-skills-panel'));
     for (const name of [
-      'Created',
-      'Enhanced per profile',
+      'Skills created',
+      'Enhanced skills',
+      'Shared skills',
       'Shared',
       'Inherited',
-      'Role objectives',
+      'Business objectives',
     ]) {
       expect(await panel.findByRole('heading', { name })).toBeTruthy();
     }

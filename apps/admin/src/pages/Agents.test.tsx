@@ -83,11 +83,12 @@ describe('Agents', () => {
     const panel = screen.getByTestId('agent-skills-panel');
     expect(panel.parentElement?.id).toBe(oracle.getAttribute('aria-controls'));
     for (const name of [
-      'Created',
-      'Enhanced per profile',
+      'Skills created',
+      'Enhanced skills',
+      'Shared skills',
       'Shared',
       'Inherited',
-      'Role objectives',
+      'Business objectives',
     ]) {
       expect(await within(panel).findByRole('heading', { name })).toBeTruthy();
     }
@@ -97,7 +98,7 @@ describe('Agents', () => {
     expect(oracle.getAttribute('aria-expanded')).toBe('false');
     expect(sophia.getAttribute('aria-expanded')).toBe('true');
     expect(panel.parentElement?.id).toBe('agent-skills-sophia');
-    await within(panel).findByRole('heading', { name: 'Created' });
+    await within(panel).findByRole('heading', { name: 'Skills created' });
     await user.click(sophia);
     expect(sophia.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByTestId('agent-skills-panel')).toBeNull();
@@ -709,7 +710,7 @@ describe('Agents', () => {
     expect(buttons.length).toBeGreaterThan(0);
     fireEvent.click(buttons[0]);
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
-    expect(await screen.findByRole('heading', { name: 'Created' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Skills created' })).toBeTruthy();
   });
 
   it('unwraps registry response items for populated org chart', () => {

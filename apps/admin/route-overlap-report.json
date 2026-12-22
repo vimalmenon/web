@@ -152,8 +152,28 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
+        "activeProfile.useActiveProfile",
         "activeProfile.useOptionalActiveProfile",
         "agentSkills.useAgentSkillsForProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents",
+        "/oracle"
+      ],
+      "classifications": {
+        "/agents": "keep",
+        "/oracle": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useActiveProfile"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
@@ -192,6 +212,25 @@
       "sharedKpiStrip": [],
       "sharedDataSources": [
         "activeProfile.useOptionalActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents/:id",
+        "/oracle"
+      ],
+      "classifications": {
+        "/agents/:id": "keep",
+        "/oracle": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useActiveProfile"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
