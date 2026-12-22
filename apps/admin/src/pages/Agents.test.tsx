@@ -362,9 +362,7 @@ describe('Agents', () => {
         expanded: false,
       })
     ).toBeTruthy();
-    expect(
-      screen.getByText(/Apollo is the code analysis agent.*affected_files.*risk.*effort/)
-    ).toBeTruthy();
+    expect(screen.getByText(/Code-level decisions.*affected_files.*risk.*effort/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Show details for Apollo' })).toBeNull();
   });
 

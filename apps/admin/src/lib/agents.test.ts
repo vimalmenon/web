@@ -8,6 +8,7 @@ vi.mock('./helios', () => ({
 
 import {
   AGENTS,
+  SELF_IMPROVEMENT_CAPABILITY,
   buildTree,
   fetchAgentRegistry,
   fetchAgents,
@@ -89,11 +90,30 @@ describe('AGENTS', () => {
       {
         id: 'code-analyst',
         name: 'Code Analyst (Apollo)',
-        role: expect.stringMatching(
-          /Apollo is the code analysis agent.*sizing.*review.*affected_files.*risk.*effort/
-        ),
+        role: expect.stringMatching(/Code-level decisions.*affected_files.*risk.*effort/),
       },
     ]);
+  });
+
+  it('keeps the Product Owner at story level and the Code Analyst at code level', () => {
+    const productOwner = AGENTS.find(({ id }) => id === 'product-owner');
+    const codeAnalyst = AGENTS.find(({ id }) => id === 'code-analyst');
+
+    expect(productOwner?.role).toMatch(/story-level/i);
+    expect(productOwner?.responsibilities.join(' ')).toMatch(/story level/i);
+    expect(productOwner?.capabilities.join(' ')).toMatch(/never makes code-level decisions/i);
+    expect(productOwner?.role).not.toMatch(/affected files|implementation approach|effort/i);
+    expect(codeAnalyst?.role).toMatch(/code-level decisions/i);
+    expect(codeAnalyst?.role).toMatch(/affected files|implementation approach/i);
+    expect(codeAnalyst?.responsibilities.join(' ')).toMatch(/no story creation, no priority/i);
+  });
+
+  it('makes every agent self-improving', () => {
+    expect(AGENTS.length).toBeGreaterThan(0);
+    for (const agent of AGENTS) {
+      expect(agent.capabilities).toContain(SELF_IMPROVEMENT_CAPABILITY);
+      expect(agent.capabilities.some((c) => c.startsWith('Self-improving:'))).toBe(true);
+    }
   });
 
   it('lists Sophia as Knowledge Assistant and keeps Q&A separate from Quality Analyst', () => {
