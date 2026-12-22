@@ -10,6 +10,8 @@ import {
 } from '../lib/oracle';
 import { isAbsoluteHttpUrl } from '../lib/qa';
 import { ProfileScopeNotice } from './ProfileScopeNotice';
+import { profileLabel } from '../lib/profileLabels';
+import { usePageProfile } from '../lib/profileScope';
 import { Badge, Button, Card, EmptyNote, ErrorNote, Input, Skeleton } from './ui';
 
 type FeedState =
@@ -112,6 +114,8 @@ export default function ProfileProgressPanel({ profile }: { profile: string }) {
 
 function ProfileProgress({ profile }: { profile: string }) {
   const questionId = useId();
+  const pageScope = usePageProfile();
+  const displayLabel = profileLabel(profile, pageScope.profiles);
   const [feed, setFeed] = useState<FeedState>({ status: 'loading' });
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -189,8 +193,8 @@ function ProfileProgress({ profile }: { profile: string }) {
   return (
     <Card className="min-w-0 space-y-4 break-words wrap-anywhere text-sm">
       <ProfileScopeNotice
-        profile={profile}
-        label={profile}
+        profile={displayLabel}
+        label={displayLabel}
         mode="scoped"
         note="Counts come from the feature rollup."
       />
