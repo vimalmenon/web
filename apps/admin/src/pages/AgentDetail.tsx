@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Avatar, Badge, Card, EmptyNote, PageHeader } from '../components/ui';
 import AgentDetailSelfImprovement from '../components/AgentDetailSelfImprovement';
+import AgentSkillsPanel from '../components/AgentSkillsPanel';
 import { AGENTS } from '../lib/agents';
 import { agentToolsForAgent, agentToolLabel } from '../nav/hubs';
 
@@ -106,6 +107,7 @@ export default function AgentDetail() {
               )}
             </Card>
 
+            <AgentSkillsPanel agentId={agent.id} />
             <AgentDetailSelfImprovement agentId={agent.id} />
           </div>
         </>

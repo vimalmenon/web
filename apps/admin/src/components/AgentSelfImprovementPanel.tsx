@@ -38,7 +38,15 @@ const columns: Column<AgentSelfImprovementRow>[] = [
   {
     key: 'agent',
     header: 'Agent',
-    render: (row) => <span className="font-medium break-words">{row.agent_id}</span>,
+    render: (row) => (
+      <a
+        href={`/agents/${encodeURIComponent(row.agent_id)}`}
+        aria-label={`Open ${row.agent_id} details`}
+        className="inline-flex min-h-11 items-center rounded-lg font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span className="min-w-0 break-words wrap-anywhere">{row.agent_id}</span>
+      </a>
+    ),
   },
   {
     key: 'acceptance',

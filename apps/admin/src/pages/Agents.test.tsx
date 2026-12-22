@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setupServer } from 'msw/node';
+import { MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
+import { handlers } from '../mocks/handlers';
 import { assertNoFixedWidths } from '../test-utils/responsiveClasses';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
@@ -38,7 +40,14 @@ vi.mock('../lib/agentSelfImprovement', async (importOriginal) => ({
   }),
 }));
 
+const server = setupServer(...handlers);
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(cleanup);
+afterAll(() => server.close());
+
+function Location() {
+  return <span data-testid="location">{useLocation().pathname}</span>;
+}
 
 const siteReviewAgents = [
   {
@@ -56,6 +65,44 @@ const siteReviewAgents = [
 ];
 
 describe('Agents', () => {
+  it('opens, switches and closes inline member skills without leaving the directory', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/agents']}>
+        <Agents />
+        <Location />
+      </MemoryRouter>
+    );
+    const oracle = screen.getByRole('button', { name: 'View skills for Oracle' });
+    const sophia = screen.getByRole('button', { name: 'View skills for Ask Sophia' });
+    const detail = within(oracle.parentElement!).getByRole('link', { name: 'Open Oracle' });
+    expect(detail.getAttribute('href')).toBe('/agents/oracle');
+    expect(detail.contains(oracle)).toBe(false);
+    await user.click(oracle);
+    expect(oracle.getAttribute('aria-expanded')).toBe('true');
+    const panel = screen.getByTestId('agent-skills-panel');
+    expect(panel.parentElement?.id).toBe(oracle.getAttribute('aria-controls'));
+    for (const name of [
+      'Created',
+      'Enhanced per profile',
+      'Shared',
+      'Inherited',
+      'Role objectives',
+    ]) {
+      expect(await within(panel).findByRole('heading', { name })).toBeTruthy();
+    }
+    expect(screen.getByTestId('location').textContent).toBe('/agents');
+
+    await user.click(sophia);
+    expect(oracle.getAttribute('aria-expanded')).toBe('false');
+    expect(sophia.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.parentElement?.id).toBe('agent-skills-sophia');
+    await within(panel).findByRole('heading', { name: 'Created' });
+    await user.click(sophia);
+    expect(sophia.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByTestId('agent-skills-panel')).toBeNull();
+  });
+
   it('renders the page heading and agent count', () => {
     render(
       <MemoryRouter>
@@ -650,7 +697,7 @@ describe('Agents', () => {
     expect(screen.queryByText('Ask Sophia')).toBeNull();
   });
 
-  it('renders the populated org chart and expands a node', () => {
+  it('renders the populated org chart and expands a node', async () => {
     render(
       <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
         <Agents registryAgents={AGENTS} />
@@ -662,6 +709,7 @@ describe('Agents', () => {
     expect(buttons.length).toBeGreaterThan(0);
     fireEvent.click(buttons[0]);
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
+    expect(await screen.findByRole('heading', { name: 'Created' })).toBeTruthy();
   });
 
   it('unwraps registry response items for populated org chart', () => {

@@ -74,6 +74,7 @@ type ButtonBaseProps = {
   'aria-label'?: string;
   'aria-busy'?: boolean;
   'aria-describedby'?: string;
+  'aria-controls'?: string;
   'aria-expanded'?: boolean;
   'aria-pressed'?: boolean;
   title?: string;
@@ -102,6 +103,7 @@ export function Button({
   'aria-label': ariaLabelProp,
   'aria-busy': ariaBusy,
   'aria-describedby': ariaDescribedBy,
+  'aria-controls': ariaControls,
   'aria-expanded': ariaExpanded,
   'aria-pressed': ariaPressed,
   title,
@@ -123,6 +125,7 @@ export function Button({
         aria-label={accessibleLabel}
         aria-busy={ariaBusy}
         aria-describedby={ariaDescribedBy}
+        aria-controls={ariaControls}
         aria-expanded={ariaExpanded}
         aria-pressed={ariaPressed}
         title={title}
@@ -141,6 +144,7 @@ export function Button({
       aria-label={accessibleLabel}
       aria-busy={ariaBusy}
       aria-describedby={ariaDescribedBy}
+      aria-controls={ariaControls}
       aria-expanded={ariaExpanded}
       aria-pressed={ariaPressed}
       title={title}
@@ -160,6 +164,7 @@ export function Card({
   role,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'data-testid': testId,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -168,6 +173,7 @@ export function Card({
   role?: React.HTMLAttributes<HTMLElement>['role'];
   'aria-label'?: string;
   'aria-labelledby'?: string;
+  'data-testid'?: string;
 }) {
   return (
     <Tag
@@ -176,6 +182,7 @@ export function Card({
       role={role}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
+      data-testid={testId}
     >
       {children}
     </Tag>

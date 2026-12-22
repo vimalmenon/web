@@ -69,6 +69,9 @@ describe('AgentSelfImprovementPanel', () => {
     expect(screen.getByText('Loading agent self-improvement metrics')).toBeTruthy();
     const table = await screen.findByRole('table');
     expect(within(table).getByText('oracle')).toBeTruthy();
+    expect(
+      within(table).getByRole('link', { name: 'Open oracle details' }).getAttribute('href')
+    ).toBe('/agents/oracle');
     expect(within(table).getByText('75%')).toBeTruthy();
     expect(within(table).getByText('3 accepted · 1 rejected')).toBeTruthy();
     expect(within(table).getByText('20 / 20 active')).toBeTruthy();
