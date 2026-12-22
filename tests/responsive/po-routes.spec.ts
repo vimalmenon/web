@@ -140,7 +140,7 @@ test("In Review panel fits mobile and desktop with accessible QA actions", async
                 state: "In Review",
                 priority: 3,
                 parent: null,
-                labels: [],
+                labels: ["profile:admin"],
               },
             ],
           }),
@@ -330,7 +330,7 @@ test("BacklogPage top-20 rows with long titles have no horizontal scroll at 375p
     state: "Todo",
     priority: 3,
     parent: null,
-    labels: [],
+    labels: ["profile:admin"],
   }));
   await page.addInitScript(
     (fixtures: {

@@ -27,6 +27,11 @@ import { lintStoryDraft } from '../lib/storyLinter';
 import type { StoryLintResult } from '../lib/storyLinter';
 import { buildRedirectRoutes } from '../routes/redirects';
 
+const sharedProfile = vi.hoisted(() => ({ current: null as null | { activeProfile: string } }));
+vi.mock('../lib/activeProfile', () => ({
+  useActiveProfileOptional: () => sharedProfile.current,
+}));
+
 vi.mock('../lib/helios', () => ({
   createStory: vi.fn(),
   createStoryFromInput: vi.fn(),
@@ -132,6 +137,7 @@ beforeAll(() => {
 afterEach(cleanup);
 
 beforeEach(() => {
+  sharedProfile.current = null;
   vi.clearAllMocks();
   vi.mocked(getFocus).mockResolvedValue(null);
   vi.mocked(getBacklog).mockResolvedValue([]);
@@ -303,6 +309,32 @@ describe('CreateStoryPage', () => {
     expect(await screen.findByText('COM-778')).toBeVisible();
     expect(createStoryFromInput).toHaveBeenCalledWith('Fix loading', 'admin', 'bug');
     expect(getStoryTemplateAnalytics).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([false, true])('submits the idea profile (manual override: %s)', async (override) => {
+    sharedProfile.current = { activeProfile: 'completeautomate' };
+    vi.mocked(createStoryFromInput).mockResolvedValueOnce({
+      identifier: 'COM-778',
+      title: 'Fix loading',
+      description: '',
+      priority: null,
+      url: null,
+    });
+    renderPage();
+
+    const select = screen.getByRole('combobox', { name: 'New story profile' });
+    expect(select).toHaveValue('completeautomate');
+    expect(select).toHaveAccessibleDescription(
+      'New story gets the label profile:completeautomate.'
+    );
+    const selected = override ? 'vimalmenon' : 'completeautomate';
+    if (override) fireEvent.change(select, { target: { value: selected } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Story idea' }), {
+      target: { value: 'Fix loading' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Create story' }));
+    expect(await screen.findByText('COM-778')).toBeVisible();
+    expect(createStoryFromInput).toHaveBeenCalledWith('Fix loading', selected, 'default');
   });
 
   it('renders the existing focus controls and category management in the inline panel', async () => {
@@ -554,41 +586,57 @@ describe('CreateStoryPage', () => {
     expect(await screen.findByText('Build X')).toBeTruthy();
   });
 
-  it('lets the proposed story be edited, linted, and added to the board', async () => {
-    vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
-    vi.mocked(suggestStory).mockResolvedValue({
-      title: 'Add audit log',
-      description:
-        '## 1. Context\nWhy\n## 2. Acceptance Criteria\nReturns 200\n## 3. Test Plan\nUnit tests\n## 4. Definition of Done\nTests green\n## 5. Dependencies\nNone',
-      priority: 2,
-    });
-    vi.mocked(createStory).mockResolvedValue({
-      identifier: 'COM-777',
-      url: null,
-    });
-    renderPage();
+  it.each([
+    { active: null, selected: 'admin' },
+    { active: 'completeautomate', selected: 'completeautomate' },
+    { active: 'completeautomate', selected: 'vimalmenon' },
+  ])(
+    'lints and adds a proposed story to $selected (active: $active)',
+    async ({ active, selected }) => {
+      if (active) sharedProfile.current = { activeProfile: active };
+      vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
+      vi.mocked(suggestStory).mockResolvedValue({
+        title: 'Add audit log',
+        description:
+          '## 1. Context\nWhy\n## 2. Acceptance Criteria\nReturns 200\n## 3. Test Plan\nUnit tests\n## 4. Definition of Done\nTests green\n## 5. Dependencies\nNone',
+        priority: 2,
+      });
+      vi.mocked(createStory).mockResolvedValue({
+        identifier: 'COM-777',
+        url: null,
+      });
+      renderPage();
 
-    fireEvent.click(await screen.findByRole('tab', { name: /Proposed story/ }));
-    const description = await screen.findByRole('textbox', {
-      name: 'Story draft (template sections)',
-    });
-    expect(description).toHaveProperty('value', expect.stringContaining('## 3. Test Plan'));
-    expect(screen.getByText('Story conformance')).toBeTruthy();
-    expect(screen.getByText('0 issues')).toBeTruthy();
+      fireEvent.click(await screen.findByRole('tab', { name: /Proposed story/ }));
+      const description = await screen.findByRole('textbox', {
+        name: 'Story draft (template sections)',
+      });
+      expect(description).toHaveProperty('value', expect.stringContaining('## 3. Test Plan'));
+      expect(screen.getByText('Story conformance')).toBeTruthy();
+      expect(screen.getByText('0 issues')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
-    await waitFor(() =>
-      expect(createStory).toHaveBeenCalledWith(
-        'Add audit log',
-        expect.stringContaining('## 1. Context'),
-        2,
-        '',
-        'admin'
-      )
-    );
-    expect(await screen.findByText('COM-777')).toBeTruthy();
-    expect(recordStoryTemplateEdits).not.toHaveBeenCalled();
-  });
+      const select = screen.getByRole('combobox', { name: 'Story profile' });
+      const defaultProfile = active ?? 'admin';
+      expect(select).toHaveValue(defaultProfile);
+      expect(select).toHaveAccessibleDescription(
+        `This story will get the label profile:${defaultProfile}.`
+      );
+      if (selected !== defaultProfile) fireEvent.change(select, { target: { value: selected } });
+      fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
+      await waitFor(() =>
+        expect(createStory).toHaveBeenCalledWith(
+          'Add audit log',
+          expect.stringContaining('## 1. Context'),
+          2,
+          '',
+          selected
+        )
+      );
+      expect(await screen.findByText('COM-777')).toBeTruthy();
+      if (selected === defaultProfile) expect(recordStoryTemplateEdits).not.toHaveBeenCalled();
+      else expect(recordStoryTemplateEdits).toHaveBeenCalledWith('default', ['profile']);
+    }
+  );
 
   it('does not block submission when the linter reports missing sections', async () => {
     vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { submitAnswer } from '../lib/api';
 import { getStorySpecs, setStorySpecs } from '../lib/helios';
 import type { BacklogItem, BlockedQuestion, StorySpecs } from '../lib/helios';
+import { listFocusAreas } from '../lib/oracle';
 import StoryDetailPage from './StoryDetailPage';
 
 const story: BacklogItem = {
@@ -56,6 +57,7 @@ const state = {
 
 vi.mock('../context/ProductOwnerDataContext', () => ({ useProductOwnerData: () => state }));
 vi.mock('../lib/api', () => ({ submitAnswer: vi.fn() }));
+vi.mock('../lib/oracle', () => ({ listFocusAreas: vi.fn() }));
 vi.mock('../lib/helios', () => ({
   getStorySpecs: vi.fn(),
   setStorySpecs: vi.fn(),
@@ -71,6 +73,14 @@ beforeEach(() => {
   state.loadDependencies.mockReset().mockResolvedValue(undefined);
   vi.mocked(getStorySpecs).mockReset().mockResolvedValue(specs);
   vi.mocked(setStorySpecs).mockReset();
+  vi.mocked(listFocusAreas)
+    .mockReset()
+    .mockResolvedValue({
+      focuses: ['Platform'],
+      active: 'Platform',
+      features: { Platform: null },
+      inherited: false,
+    });
   vi.mocked(submitAnswer)
     .mockReset()
     .mockResolvedValue({ identifier: 'COM-12', state: 'Todo', blocked_questions: [] });
@@ -99,6 +109,63 @@ function setupBlocked() {
     rerender();
   });
 }
+
+it.each([
+  ['admin', 'Admin'],
+  ['completeautomate', 'Completeautomate'],
+  ['vimalmenon', 'Vimalmenon'],
+  ['custom-scope', 'custom-scope'],
+])('shows the %s profile and its owned focus', async (profile, label) => {
+  state.backlog = [{ ...story, labels: [`profile:${profile}`] }];
+  renderPage();
+
+  expect(screen.getByText('Product profile')).toBeTruthy();
+  expect(screen.getByText(label)).toBeTruthy();
+  expect(screen.getByText('Inherited focus')).toBeTruthy();
+  expect(await screen.findByText('Platform')).toBeTruthy();
+  expect(listFocusAreas).toHaveBeenCalledExactlyOnceWith(profile);
+  expect(screen.queryByText('global fallback')).toBeNull();
+});
+
+it('shows an unassigned story without fetching or guessing a focus', async () => {
+  state.backlog = [{ ...story, labels: ['UI'] }];
+  renderPage();
+
+  expect(screen.getByText('Unassigned')).toBeTruthy();
+  expect(screen.getByText('Unassigned profile — no focus is inherited.')).toBeTruthy();
+  expect(screen.queryByText('Admin')).toBeNull();
+  expect(screen.queryByText('Platform')).toBeNull();
+  expect(listFocusAreas).not.toHaveBeenCalled();
+  await screen.findByText(specs.acceptance_criteria);
+});
+
+it.each([
+  ['Marketing', 'Marketing'],
+  [null, 'No active focus in global fallback'],
+])('identifies inherited focus when the fallback active value is %s', async (active, text) => {
+  state.backlog = [{ ...story, labels: ['profile:completeautomate'] }];
+  vi.mocked(listFocusAreas).mockResolvedValue({
+    focuses: [],
+    active: null,
+    features: {},
+    inherited: true,
+    fallback: { focuses: ['Marketing', 'SEO'], active, features: {} },
+  });
+  renderPage();
+
+  expect(await screen.findByText(text)).toBeTruthy();
+  expect(screen.getByText('global fallback')).toBeTruthy();
+});
+
+it('shows loading and then an error when the profile focus request fails', async () => {
+  state.backlog = [{ ...story, labels: ['profile:admin'] }];
+  vi.mocked(listFocusAreas).mockRejectedValue(new Error('Focus unavailable'));
+  renderPage();
+
+  expect(screen.getByText('Loading focus…')).toBeTruthy();
+  expect(await screen.findByText('Could not load focus.')).toBeTruthy();
+  expect(screen.queryByText('global fallback')).toBeNull();
+});
 
 it('waits for the entry refresh before showing a missing story with a working back link', async () => {
   state.backlog = [];

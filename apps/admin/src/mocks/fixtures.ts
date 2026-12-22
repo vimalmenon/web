@@ -115,7 +115,7 @@ export const backlog: BacklogItem[] = [
     description: 'Provide deterministic local data for stakeholder walkthroughs.',
     created_at: '2026-12-01T08:00:00Z',
     created_by: 'elara',
-    labels: ['admin', 'developer-experience'],
+    labels: ['admin', 'developer-experience', 'profile:admin'],
     deletable: false,
   },
   {
@@ -129,7 +129,7 @@ export const backlog: BacklogItem[] = [
     description: 'Show recent uptime and restart history for each service.',
     created_at: '2026-12-02T08:00:00Z',
     created_by: 'elara',
-    labels: ['observability'],
+    labels: ['observability', 'profile:admin'],
     deletable: true,
   },
   {
@@ -143,7 +143,7 @@ export const backlog: BacklogItem[] = [
     description: null,
     created_at: '2026-12-03T08:00:00Z',
     created_by: 'elara',
-    labels: ['operations', 'docs'],
+    labels: ['operations', 'docs', 'profile:admin'],
     deletable: false,
   },
   {
@@ -157,7 +157,7 @@ export const backlog: BacklogItem[] = [
     description: 'Waiting for the staging provider to approve the new callback URL.',
     created_at: '2026-12-04T08:00:00Z',
     created_by: 'elara',
-    labels: ['security', 'integrations'],
+    labels: ['security', 'integrations', 'profile:admin'],
     deletable: false,
   },
   {
@@ -171,7 +171,7 @@ export const backlog: BacklogItem[] = [
     description: 'Clarify the difference between unavailable market data and an empty account.',
     created_at: '2026-12-05T08:00:00Z',
     created_by: 'elara',
-    labels: ['frontend', 'portfolio'],
+    labels: ['frontend', 'portfolio', 'profile:admin'],
     deletable: false,
   },
   {
@@ -185,7 +185,7 @@ export const backlog: BacklogItem[] = [
     description: 'Confirm that low-priority notifications remain informational only.',
     created_at: '2026-12-06T08:00:00Z',
     created_by: 'elara',
-    labels: [],
+    labels: ['profile:admin'],
     deletable: true,
   },
   {
@@ -198,7 +198,7 @@ export const backlog: BacklogItem[] = [
     url: 'https://linear.app/complete-automate/issue/COM-107',
     description: 'Use one normalized feed for merged changes across repositories.',
     created_by: 'elara',
-    labels: ['release-management'],
+    labels: ['release-management', 'profile:admin'],
     deletable: true,
   },
   {
@@ -212,7 +212,7 @@ export const backlog: BacklogItem[] = [
     description: 'Capture follow-up work discovered during the platform review.',
     created_at: null,
     created_by: 'elara',
-    labels: ['architecture'],
+    labels: ['architecture', 'profile:admin'],
     deletable: false,
   },
 ];

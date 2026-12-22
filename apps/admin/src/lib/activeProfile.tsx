@@ -218,3 +218,7 @@ export function useActiveProfile(): ActiveProfileContextValue {
   if (!context) throw new Error('useActiveProfile must be used within ActiveProfileProvider');
   return context;
 }
+
+export function useActiveProfileOptional(): ActiveProfileContextValue | null {
+  return useContext(ActiveProfileContext);
+}

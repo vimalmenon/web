@@ -18,12 +18,15 @@ import type { StorySpecValues } from '../components/ui';
 import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { submitAnswer, type SubmitAnswerResult } from '../lib/api';
 import { getStorySpecs, setStorySpecs, type BlockedQuestion } from '../lib/helios';
+import { listFocusAreas } from '../lib/oracle';
 import {
   DONE_STATES,
+  PROFILE_OPTIONS,
   PRIORITY_TONE,
   STORY_STATE,
   getStoryStateTone,
   priorityLabel,
+  storyProfile,
 } from '../lib/po';
 
 export default function StoryDetailPage() {
@@ -41,6 +44,44 @@ export default function StoryDetailPage() {
       ? { ...matched, state: refreshedStory.state }
       : matched;
   const checking = checkedIdentifier !== identifier || loadingBacklog;
+  const profileName = storyProfile(story?.labels);
+  const profileLabel = profileName
+    ? (PROFILE_OPTIONS.find(({ value }) => value === profileName)?.label ?? profileName)
+    : 'Unassigned';
+  const [storyFocus, setStoryFocus] = useState<{
+    active: string | null;
+    inherited: boolean;
+    loading: boolean;
+    error: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!profileName) {
+      setStoryFocus(null);
+      return;
+    }
+    let cancelled = false;
+    setStoryFocus({ active: null, inherited: false, loading: true, error: false });
+    void listFocusAreas(profileName)
+      .then((result) => {
+        if (!cancelled) {
+          setStoryFocus({
+            active: result.active ?? result.fallback?.active ?? null,
+            inherited: result.inherited === true,
+            loading: false,
+            error: false,
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStoryFocus({ active: null, inherited: false, loading: false, error: true });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profileName]);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +125,47 @@ export default function StoryDetailPage() {
               </Badge>
             </div>
             <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <div data-lifecycle-target="profile" tabIndex={-1} className="min-w-0">
+                <dt className="text-muted">Product profile</dt>
+                <dd className="mt-1">
+                  <Badge tone={profileName ? 'info' : 'neutral'} size="md" wrap>
+                    {profileLabel}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-muted">Inherited focus</dt>
+                <dd className="mt-1 flex min-w-0 flex-wrap items-center gap-2 break-words">
+                  {!profileName ? (
+                    <span className="text-sm text-muted">
+                      Unassigned profile — no focus is inherited.
+                    </span>
+                  ) : !storyFocus || storyFocus.loading ? (
+                    <span className="text-sm text-muted">Loading focus…</span>
+                  ) : storyFocus.error ? (
+                    <span className="text-sm text-muted">Could not load focus.</span>
+                  ) : (
+                    <>
+                      {storyFocus.active ? (
+                        <Badge tone="info" size="md" wrap>
+                          {storyFocus.active}
+                        </Badge>
+                      ) : (
+                        <span className="text-sm text-muted">
+                          {storyFocus.inherited
+                            ? 'No active focus in global fallback'
+                            : 'No active focus'}
+                        </span>
+                      )}
+                      {storyFocus.inherited && (
+                        <Badge tone="neutral" size="md" wrap>
+                          global fallback
+                        </Badge>
+                      )}
+                    </>
+                  )}
+                </dd>
+              </div>
               {story.parent && (
                 <div data-lifecycle-target="parent" tabIndex={-1}>
                   <dt className="text-muted">Main story</dt>
