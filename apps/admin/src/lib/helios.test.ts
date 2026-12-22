@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
+import { getFeatures } from './features';
 import { matchesProfileFilter } from './po';
 import {
   API_BASE,
@@ -14,18 +15,47 @@ import {
   getGroomingStatusList,
   getLeadStageCounts,
   getMainStories,
+  getRecentActivity,
   getStoryStructureCompliance,
   optimisticPickUpItems,
   pickUpStory,
   qaReview,
   SOPHIA_BASE,
   suggestNext,
+  syncRoadmap,
   transitionStory,
   type BacklogItem,
 } from './helios';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it('adds an encoded nonblank profile query without changing unscoped requests', async () => {
+  const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(Response.json([])));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await getFeatures(' ');
+  await getFeatures('ops & design');
+  await getRecentActivity(5, 'ops & design');
+  await syncRoadmap('ops & design');
+
+  expect(fetchMock).toHaveBeenNthCalledWith(1, `${API_BASE}/api/v1/features`, expect.any(Object));
+  expect(fetchMock).toHaveBeenNthCalledWith(
+    2,
+    `${API_BASE}/api/v1/features?profile=ops%20%26%20design`,
+    expect.any(Object)
+  );
+  expect(fetchMock).toHaveBeenNthCalledWith(
+    3,
+    `${SOPHIA_BASE}/po/recent-activity?limit=5&profile=ops%20%26%20design`,
+    expect.any(Object)
+  );
+  expect(fetchMock).toHaveBeenNthCalledWith(
+    4,
+    `${SOPHIA_BASE}/po/roadmap/sync?profile=ops%20%26%20design`,
+    expect.objectContaining({ method: 'POST' })
+  );
 });
 
 describe('getStoryStructureCompliance', () => {

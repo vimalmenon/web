@@ -22,7 +22,9 @@ import {
   Tabs,
 } from '../components/ui';
 import CodeMarkersSection from '../components/CodeMarkersSection';
+import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import ServiceAdvisorPanel from '../components/ServiceAdvisorPanel';
+import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 
 const backendStandards = [
   'pytest with bare asyncio.run() + unittest.mock',
@@ -76,6 +78,12 @@ function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
 }
 
 export default function CodeAnalystPage() {
+  const scope = usePageProfile();
+  return <CodeAnalyst key={scope.profile} scope={scope} />;
+}
+
+function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
+  const { profile } = scope;
   const [analyses, setAnalyses] = useState<CodeAnalysis[] | null>(null);
   const [ciCd, setCiCd] = useState<{ ci: string[]; cd: string[] } | null>(null);
   const [suggestions, setSuggestions] = useState<CodeSuggestion[]>([]);
@@ -97,7 +105,7 @@ export default function CodeAnalystPage() {
   const load = async () => {
     setError(false);
     try {
-      setAnalyses(await listCodeAnalyses());
+      setAnalyses(await listCodeAnalyses(profile));
     } catch {
       setError(true);
     }
@@ -106,7 +114,7 @@ export default function CodeAnalystPage() {
   const loadSuggestions = async () => {
     setSuggestionsError(false);
     try {
-      setSuggestions(await listCodeSuggestions());
+      setSuggestions(await listCodeSuggestions(profile));
     } catch {
       setSuggestionsError(true);
     }
@@ -118,7 +126,7 @@ export default function CodeAnalystPage() {
     getWikiArticle('ci-cd-practices')
       .then((a) => setCiCd(parseCiCd(a.content)))
       .catch(() => setCiCd(null));
-  }, []);
+  }, [profile]);
 
   const filteredAnalyses = useMemo(() => {
     const result = (analyses ?? []).filter((analysis) => {
@@ -234,6 +242,11 @@ export default function CodeAnalystPage() {
             Refresh
           </Button>
         }
+      />
+      <ProfileScopeNotice
+        profile={profile}
+        mode={scope.error ? 'fallback' : 'all-profile'}
+        note={scope.error ?? scope.notice}
       />
 
       {analyses !== null && !error && (

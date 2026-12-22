@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { LeadStageCounts } from '../components/LeadStageCounts';
+import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import { ScopeChangeSlaPanel } from '../components/ScopeChangeSlaPanel';
 import {
   Badge,
@@ -42,6 +43,7 @@ import {
 import { useSelfHealth } from '../hooks/useSelfHealth';
 import { apiHeaders, freshness, generateDigest, getLatestDigest } from '../lib/helios';
 import type { Digest, SelfHealthMetric } from '../lib/helios';
+import { usePageProfile } from '../lib/profileScope';
 
 interface AppLink {
   name: string;
@@ -362,7 +364,7 @@ function NodeInfoBar() {
   );
 }
 
-function DailyDigestCard() {
+function DailyDigestCard({ profile }: { profile: string }) {
   const [digest, setDigest] = useState<Digest | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -371,7 +373,7 @@ function DailyDigestCard() {
   const load = async () => {
     setLoading(true);
     try {
-      setDigest(await getLatestDigest());
+      setDigest(await getLatestDigest(profile));
       setError(false);
     } catch {
       setError(true);
@@ -382,7 +384,7 @@ function DailyDigestCard() {
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [profile]);
 
   const generate = async () => {
     setGenerating(true);
@@ -554,6 +556,7 @@ function SelfHealthBar() {
 }
 
 export function DashboardPage() {
+  const scope = usePageProfile();
   const categories = [...new Set(apps.map((a) => a.category))];
   const [bookmarkSearch, setBookmarkSearch] = useState('');
   const [bookmarkCategory, setBookmarkCategory] = useState('All');
@@ -570,9 +573,14 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <ProfileScopeNotice
+        profile={scope.profile}
+        mode={scope.error ? 'fallback' : 'all-profile'}
+        note={scope.error ?? scope.notice}
+      />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
         <SelfHealthBar />
-        <DailyDigestCard />
+        <DailyDigestCard key={scope.profile} profile={scope.profile} />
       </div>
       <LeadStageCounts />
       <ScopeChangeSlaPanel />

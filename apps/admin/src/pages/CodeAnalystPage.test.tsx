@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
 import {
   listCodeAnalyses,
   listCodeMarkers,
@@ -44,7 +45,21 @@ describe('CodeAnalystPage', () => {
     });
   });
 
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+  });
+
+  it('requests analyses and suggestions for the active profile and identifies all-profile totals', async () => {
+    storeProfile('vimalmenon');
+    render(<CodeAnalystPage />);
+
+    await screen.findByText('Analysed');
+    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
+    expect(listCodeAnalyses).toHaveBeenCalledWith('vimalmenon');
+    expect(listCodeSuggestions).toHaveBeenCalledWith('vimalmenon');
+  });
 
   it('renders the CI/CD best practices card', async () => {
     render(<CodeAnalystPage />);

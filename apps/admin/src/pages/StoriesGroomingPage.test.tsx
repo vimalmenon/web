@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
 import { getGroomingStatus } from '../lib/helios';
 import type { BacklogItem, GroomingStatusSummary } from '../lib/helios';
 import { StoriesGroomingPage } from './StoriesGroomingPage';
@@ -30,7 +31,10 @@ vi.mock('../lib/helios', async (importOriginal) => {
   return { ...actual, getGroomingStatus: vi.fn().mockResolvedValue(null) };
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+});
 beforeEach(() => {
   state.backlog = [];
   state.loadingBacklog = false;
@@ -94,6 +98,23 @@ it('uses a singular count for one story', () => {
   renderPage();
 
   expect(screen.getByText('1 story in Grooming')).toBeTruthy();
+});
+
+it('requests the active profile status and shows an empty list when only other profiles have work', async () => {
+  storeProfile('vimalmenon');
+  state.backlog = [
+    story('COM-G1', 'Grooming', 'Other profile story', { labels: ['profile:admin'] }),
+  ];
+  vi.mocked(getGroomingStatus).mockResolvedValue({ promoted: 0, flagged: 0, split: 0 });
+  renderPage();
+
+  await screen.findByText('Latest grooming pass');
+  expect(
+    screen.getByText('Showing vimalmenon').closest('[data-profile-scope="scoped"]')
+  ).toBeTruthy();
+  expect(screen.getByText('No Grooming stories for vimalmenon yet.')).toBeTruthy();
+  expect(screen.queryByText('Other profile story')).toBeNull();
+  expect(getGroomingStatus).toHaveBeenCalledWith('vimalmenon');
 });
 
 it('shows a zero count and empty note when no stories are in Grooming', () => {

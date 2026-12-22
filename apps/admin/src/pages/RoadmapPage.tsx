@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
+import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import { getRoadmap, syncRoadmap } from '../lib/helios';
 import type { Roadmap, RoadmapEpic, RoadmapStory } from '../lib/helios';
 import {
@@ -27,6 +28,11 @@ import {
   Tabs,
 } from '../components/ui';
 import { DONE_STATES, PRIORITY_TONE, STORY_STATE, priorityLabel } from '../lib/po';
+import {
+  filterStoriesForProfile,
+  usePageProfile,
+  type PageProfileScope,
+} from '../lib/profileScope';
 import { useStoryFeatures } from '../lib/storyFeatures';
 
 type RoadmapView = 'overview' | 'board' | 'list';
@@ -59,7 +65,13 @@ const BOARD_COLUMNS = [
 ] as const;
 
 export default function RoadmapPage({ embedded = false }: { embedded?: boolean } = {}) {
-  const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
+  const scope = usePageProfile();
+  return <RoadmapViewContent key={scope.profile} embedded={embedded} scope={scope} />;
+}
+
+function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: PageProfileScope }) {
+  const { profile } = scope;
+  const [rawRoadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [loadingRoadmap, setLoadingRoadmap] = useState(false);
   const [syncingRoadmap, setSyncingRoadmap] = useState(false);
   const [error, setError] = useState(false);
@@ -74,17 +86,28 @@ export default function RoadmapPage({ embedded = false }: { embedded?: boolean }
     setLoadingRoadmap(true);
     setError(false);
     try {
-      setRoadmap(await getRoadmap());
+      setRoadmap(await getRoadmap(profile));
     } catch {
       setError(true);
     } finally {
       setLoadingRoadmap(false);
     }
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     void refreshRoadmap();
   }, [refreshRoadmap]);
+
+  const filterProfile = scope.error ? '' : profile;
+  const roadmap = useMemo(() => {
+    if (!rawRoadmap) return null;
+    return {
+      epics: rawRoadmap.epics
+        .map((epic) => ({ ...epic, stories: filterStoriesForProfile(epic.stories, filterProfile) }))
+        .filter((epic) => epic.stories.length > 0),
+      orphans: filterStoriesForProfile(rawRoadmap.orphans, filterProfile),
+    };
+  }, [rawRoadmap, filterProfile]);
 
   useEffect(() => {
     if (!roadmap) return;
@@ -96,7 +119,7 @@ export default function RoadmapPage({ embedded = false }: { embedded?: boolean }
     setSyncingRoadmap(true);
     setError(false);
     try {
-      setRoadmap(await syncRoadmap());
+      setRoadmap(await syncRoadmap(profile));
     } catch {
       setError(true);
     } finally {
@@ -177,6 +200,11 @@ export default function RoadmapPage({ embedded = false }: { embedded?: boolean }
       ) : (
         <div className="mb-3 flex justify-end">{syncButton}</div>
       )}
+      <ProfileScopeNotice
+        profile={profile}
+        mode={scope.error ? 'fallback' : 'scoped'}
+        note={scope.error ?? scope.notice}
+      />
 
       {error && (
         <ErrorNote onRetry={() => void refreshRoadmap()}>
@@ -192,6 +220,10 @@ export default function RoadmapPage({ embedded = false }: { embedded?: boolean }
         <div className="mt-6">
           <EmptyNote>No roadmap yet — click &quot;Sync to wiki&quot; to generate it.</EmptyNote>
         </div>
+      ) : allStories.length === 0 ? (
+        <EmptyNote>
+          {scope.error ? 'No roadmap stories yet.' : `No roadmap stories for ${profile} yet.`}
+        </EmptyNote>
       ) : (
         <>
           <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-5">

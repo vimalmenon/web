@@ -6,6 +6,7 @@ function LocationProbe() {
 }
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
+import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
 import {
   createStoryFromUxSuggestion,
   getCaptureStatus,
@@ -98,7 +99,10 @@ beforeEach(() => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+});
 
 describe('PoOverviewPage', () => {
   it('renders the shared Skeleton inside a shared Card while the rollup loads', async () => {
@@ -277,7 +281,8 @@ describe('PoOverviewPage', () => {
     expect(screen.getByText(/Unclassified/)).toBeTruthy();
   });
 
-  it('loads and renders stories when a feature is expanded', async () => {
+  it('requests the active profile for progress and expanded feature stories', async () => {
+    storeProfile('vimalmenon');
     render(
       <MemoryRouter>
         <PoOverviewPage />
@@ -287,7 +292,12 @@ describe('PoOverviewPage', () => {
     fireEvent.click(await screen.findByText('Product Owner'));
 
     expect(await screen.findByText('COM-101')).toBeTruthy();
-    expect(getStoryFeatureStories).toHaveBeenCalledWith('Product Owner');
+    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
+    expect(getStoryFeaturesRollup).toHaveBeenCalledWith('vimalmenon');
+    expect(getRecentActivity).toHaveBeenCalledWith(10, 'vimalmenon');
+    expect(getWipAging).toHaveBeenCalledWith(expect.objectContaining({ profile: 'vimalmenon' }));
+    expect(getStoryFeatureStories).toHaveBeenCalledWith('Product Owner', 'vimalmenon');
     expect(screen.getByText('COM-102')).toBeTruthy();
     expect(screen.getByText('Done')).toBeTruthy();
     expect(screen.getByText('In Progress')).toBeTruthy();
@@ -389,6 +399,7 @@ describe('PoOverviewPage WIP aging', () => {
       inProgressHours: 48,
       blockedHours: 24,
       sort: 'needs_attention',
+      profile: 'admin',
     });
   });
 
@@ -407,7 +418,7 @@ describe('PoOverviewPage WIP aging', () => {
     fireEvent.change(inProgress, { target: { value: '2' } });
     fireEvent.change(blocked, { target: { value: '1.5' } });
     fireEvent.click(apply);
-    const thresholds = { inProgressHours: 2, blockedHours: 1.5 };
+    const thresholds = { inProgressHours: 2, blockedHours: 1.5, profile: 'admin' };
     await waitFor(() =>
       expect(getWipAging).toHaveBeenLastCalledWith({ ...thresholds, sort: 'needs_attention' })
     );
