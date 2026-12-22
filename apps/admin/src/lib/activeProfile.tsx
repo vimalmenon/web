@@ -209,8 +209,12 @@ export function ActiveProfileProvider({ children }: { children: ReactNode }) {
   return <ActiveProfileContext.Provider value={value}>{children}</ActiveProfileContext.Provider>;
 }
 
+export function useOptionalActiveProfile(): ActiveProfileContextValue | null {
+  return useContext(ActiveProfileContext);
+}
+
 export function useActiveProfile(): ActiveProfileContextValue {
-  const context = useContext(ActiveProfileContext);
+  const context = useOptionalActiveProfile();
   if (!context) throw new Error('useActiveProfile must be used within ActiveProfileProvider');
   return context;
 }
