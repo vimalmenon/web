@@ -108,6 +108,31 @@ describe('AGENTS', () => {
     expect(codeAnalyst?.responsibilities.join(' ')).toMatch(/no story creation, no priority/i);
   });
 
+  it('gives the UX Designer an experience-level contract reporting to product-owner', () => {
+    const ux = AGENTS.find(({ id }) => id === 'ux-designer');
+    expect(ux).toMatchObject({
+      id: 'ux-designer',
+      name: 'UX Designer',
+      reportsTo: 'product-owner',
+      initials: 'UX',
+    });
+    expect(ux?.role).toMatch(/experience-level/i);
+    expect(ux?.role).toMatch(/mobile/i);
+    expect(ux?.role).toMatch(/tablet/i);
+    expect(ux?.role).toMatch(/desktop/i);
+    const responsibilities = ux?.responsibilities.join(' ') ?? '';
+    expect(responsibilities).toMatch(/review screens/i);
+    expect(responsibilities).toMatch(/propose visual.*UX improvements/i);
+    expect(responsibilities).toMatch(/track whether.*landed/i);
+    const contract = [ux?.role, ...(ux?.responsibilities ?? []), ...(ux?.capabilities ?? [])].join(
+      ' '
+    );
+    expect(contract).toMatch(/visual\/experience decisions only/i);
+    expect(contract).toMatch(/no code-level decisions/i);
+    expect(contract).toMatch(/no story creation/i);
+    expect(contract).toMatch(/no priority/i);
+  });
+
   it('makes every agent self-improving', () => {
     expect(AGENTS.length).toBeGreaterThan(0);
     for (const agent of AGENTS) {
