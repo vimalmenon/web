@@ -30,7 +30,7 @@ When adding, consolidating, redirecting, or retiring an admin page:
 
 ## Inventory
 
-Current baseline: **40 keep, 16 redirect, no merge or retire entries** (56 routes total).
+Current baseline: **41 keep, 16 redirect, no merge or retire entries** (57 routes total).
 
 | Route | Nav group | Classification | Owner | Target/destination |
 | --- | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ Current baseline: **40 keep, 16 redirect, no merge or retire entries** (56 route
 | `/stories/retro` | Stories | keep | Product Owner | /stories/retro |
 | `/stories/:identifier` | Stories | keep | Product Owner | /stories/:identifier |
 | `/system` | Observability | keep | Observability | /system |
+| `/ux-designer` | AI Team | keep | AI Team | /ux-designer |
 | `/wiki` | Overview | keep | Admin Platform | /wiki |
 | `/workflow-steps` | AI Team | redirect | AI Team | /agents?tab=youtube-script |
 | `/youtube-script` | AI Team | redirect | AI Team | /agents?tab=youtube-script |

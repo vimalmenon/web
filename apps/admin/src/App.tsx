@@ -42,6 +42,7 @@ import MetricsDashboardPage from './pages/MetricsDashboardPage';
 import AlertsPage from './pages/AlertsPage';
 import SchedulesPage from './pages/SchedulesPage';
 import ObservabilityHubPage from './pages/ObservabilityHubPage';
+import UxDesignerPage from './pages/UxDesignerPage';
 import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import CodeAnalystPage from './pages/CodeAnalystPage';
@@ -118,6 +119,7 @@ function AuthenticatedApp() {
           <Route path="/metrics" element={<MetricsDashboardPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/schedules" element={<SchedulesPage />} />
+          <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
           <Route path="/oracle" element={<OraclePage />} />
           <Route path="/code-analyst" element={<CodeAnalystPage />} />

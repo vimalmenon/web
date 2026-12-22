@@ -213,7 +213,7 @@ describe('Agents', () => {
       ],
       ['oracle', 'Oracle', 'Oracle', '/oracle'],
       ['marketing', 'Marketing', 'Marketing', '/leads'],
-      ['ux-designer', 'UX Designer', 'UX Designer', '/screenshots'],
+      ['ux-designer', 'UX Designer', 'UX Designer', '/ux-designer'],
       ['code-analyst', 'Code Analyst (Apollo)', 'Code Analyst (Apollo)', '/code-analyst'],
     ]) {
       const detail = within(directory).getByRole('link', { name: `Open ${agentName}` });

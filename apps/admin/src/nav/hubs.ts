@@ -131,7 +131,7 @@ export const AGENT_TOOLS: readonly {
     icon: ShieldCheck,
   },
   { id: 'oracle', text: 'Oracle', to: '/oracle', icon: Sparkles },
-  { id: 'ux-designer', text: 'UX Designer', to: '/screenshots', icon: PenTool },
+  { id: 'ux-designer', text: 'UX Designer', to: '/ux-designer', icon: PenTool },
   { id: 'qa', text: 'Q&A', to: '/sophia-qa?section=qa', icon: MessageCircle },
   { id: 'blog-writer', text: 'Blog Writer', to: '/agents?tab=blog-writer', icon: FileText },
   {
@@ -149,6 +149,8 @@ export const AGENT_TOOLS: readonly {
     icon: FileText,
   },
 ];
+
+export const SCREENSHOT_LIBRARY_LINK = { to: '/screenshots', label: 'Screenshots' } as const;
 
 export const AGENT_ROUTES: Record<string, string> = AGENT_TOOLS.reduce<Record<string, string>>(
   (routes, agent) => {

@@ -353,6 +353,53 @@ export interface UxSuggestion {
   created_at: string;
   status: string;
   created_identifier?: string | null;
+  profile?: string;
+  screen?: string;
+  viewport?: string;
+  severity?: string;
+  evidence_screenshot_ids?: string[];
+  component?: string;
+  standard?: string;
+  reason?: string | null;
+  updated_at?: string;
+  created_url?: string | null;
+  accepted_by?: string | null;
+  accepted_at?: string | null;
+  dismissed_by?: string | null;
+  dismissed_at?: string | null;
+}
+
+export interface UxViewportSpec {
+  name: string;
+  width: number;
+  height: number;
+}
+
+export interface UxScreenCoverage {
+  screen: string;
+  screen_id?: string;
+  scene?: string;
+  source_url?: string | null;
+  viewports: Record<string, boolean>;
+  missing_viewports?: string[];
+  captures?: Record<string, Record<string, unknown>>;
+}
+
+export interface UxCoverageResponse {
+  profile: string;
+  viewports: UxViewportSpec[];
+  viewport_names: string[];
+  screens: UxScreenCoverage[];
+  total_screens: number;
+  total_viewports: number;
+  total_cells: number;
+  captured_cells: number;
+  missing_cells: number;
+  coverage_pct: number;
+  missing_by_viewport?: Record<string, string[]>;
+  captured_by_viewport?: Record<string, number>;
+  missing_viewports?: Array<Record<string, unknown>>;
+  complete?: boolean;
 }
 
 export interface UxSuggestionCreateResult {
@@ -504,6 +551,36 @@ export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
   const resp = await fetch(`${SOPHIA_BASE}/po/capture-status`, { headers: await apiHeaders() });
   if (!resp.ok) throw new Error(`Capture status failed: ${resp.status}`);
   return unwrapListResponse<CaptureSourceStatus>(await resp.json());
+}
+
+export async function getUxCoverage(profile: string): Promise<UxCoverageResponse> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/ux/coverage?profile=${encodeURIComponent(profile)}`,
+    {
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) {
+    const body: unknown = await resp.json().catch(() => null);
+    const detail =
+      body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
+        ? body.detail
+        : null;
+    throw new Error(detail || `UX coverage failed: ${resp.status}`);
+  }
+  return (await resp.json()) as UxCoverageResponse;
+}
+
+export async function listUxSuggestionsForProfile(
+  profile: string,
+  status = 'all'
+): Promise<UxSuggestion[]> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/ux/suggest-stories?status=${encodeURIComponent(status)}&profile=${encodeURIComponent(profile)}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`UX suggestions failed: ${resp.status}`);
+  return unwrapListResponse<UxSuggestion>(await resp.json());
 }
 
 export async function getUxSuggestions(limit = 5): Promise<UxSuggestion[]> {

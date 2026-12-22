@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
 
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { getFeatures } from './features';
 import { matchesProfileFilter } from './po';
 import {
@@ -17,6 +18,8 @@ import {
   getMainStories,
   getRecentActivity,
   getStoryStructureCompliance,
+  getUxCoverage,
+  listUxSuggestionsForProfile,
   optimisticPickUpItems,
   pickUpStory,
   qaReview,
@@ -56,6 +59,64 @@ it('adds an encoded nonblank profile query without changing unscoped requests', 
     `${SOPHIA_BASE}/po/roadmap/sync?profile=ops%20%26%20design`,
     expect.objectContaining({ method: 'POST' })
   );
+});
+
+describe('getUxCoverage', () => {
+  it('fetches coverage with an encoded profile and API headers and returns the JSON', async () => {
+    vi.mocked(fetchAuthSession).mockResolvedValueOnce({
+      tokens: { accessToken: { payload: {}, toString: () => 'test-access-token' } },
+    });
+    const coverage = { profile: 'ops & design', coverage_pct: 75 };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(coverage));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getUxCoverage('ops & design')).resolves.toEqual(coverage);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/ux/coverage?profile=ops%20%26%20design`,
+      {
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-access-token',
+          'Content-Type': 'application/json',
+          'X-Correlation-ID': expect.any(String),
+        }),
+      }
+    );
+  });
+
+  it.each([
+    [404, '{"detail":"Profile not found"}', 'Profile not found'],
+    [500, '{}', 'UX coverage failed: 500'],
+    [502, 'not JSON', 'UX coverage failed: 502'],
+  ])('reports the expected error on HTTP %i', async (status, body, message) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status })));
+
+    await expect(getUxCoverage('ops')).rejects.toThrow(new Error(message));
+  });
+});
+
+describe('listUxSuggestionsForProfile', () => {
+  it.each([
+    [undefined, 'all'],
+    ['dismissed', 'dismissed'],
+  ])('unwraps items and requests status %s as %s', async (status, queryStatus) => {
+    const items = [{ id: 'suggestion-1', title: 'Improve keyboard navigation' }];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ items }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(listUxSuggestionsForProfile('ops & design', status)).resolves.toEqual(items);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/ux/suggest-stories?status=${queryStatus}&profile=ops%20%26%20design`,
+      expect.any(Object)
+    );
+  });
+
+  it('throws an error with the response status on failure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+
+    await expect(listUxSuggestionsForProfile('ops')).rejects.toThrow(
+      new Error('UX suggestions failed: 503')
+    );
+  });
 });
 
 describe('getStoryStructureCompliance', () => {

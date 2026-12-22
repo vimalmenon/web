@@ -317,15 +317,15 @@ describe('route overlap CLI and committed report', () => {
     expect(generated).toEqual(committed);
     expect(committed).toEqual(buildRouteOverlapReport());
     expect(committed.schemaVersion).toBe(1);
-    expect(committed.routesAnalyzed).toBe(40);
+    expect(committed.routesAnalyzed).toBe(41);
     for (const candidate of committed.overlapCandidates) {
       expect(candidate.routes[0].localeCompare(candidate.routes[1])).toBeLessThan(0);
-      expect(candidate.reasons).toEqual(
-        expect.arrayContaining([
-          'shared-data-source',
-          ...candidate.reasons.filter((reason: string) => reason !== 'shared-data-source'),
-        ])
-      );
+      expect(candidate.reasons).not.toHaveLength(0);
+      expect(candidate.reasons).toEqual([
+        ...(candidate.sharedHeading ? ['shared-heading'] : []),
+        ...(candidate.sharedKpiStrip.length ? ['shared-kpi-strip'] : []),
+        ...(candidate.sharedDataSources.length ? ['shared-data-source'] : []),
+      ]);
       expect(candidate.classifications).toBeDefined();
       expect(candidate.classificationHint).toContain('classification');
     }
