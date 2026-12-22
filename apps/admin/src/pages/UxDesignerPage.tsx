@@ -1,12 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { MemoryRouter, useInRouterContext } from 'react-router-dom';
 import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
+  AdminPageShell,
   Badge,
   Button,
   Card,
   EmptyNote,
   ErrorNote,
-  PageHeader,
   Skeleton,
   Tabs,
 } from '../components/ui';
@@ -87,7 +88,12 @@ function DataSection<T>({
 
 export default function UxDesignerPage() {
   const scope = usePageProfile();
-  return <UxDesignerContent key={scope.profile} scope={scope} />;
+  const Router = useInRouterContext() ? Fragment : MemoryRouter;
+  return (
+    <Router>
+      <UxDesignerContent key={scope.profile} scope={scope} />
+    </Router>
+  );
 }
 
 function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
@@ -103,19 +109,19 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
   }
 
   return (
-    <div className="min-w-0 max-w-full">
-      <PageHeader
-        title="UX Designer"
-        description="What the UX agent sees and proposes for the active profile."
-        actions={
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-            <Button href="/screenshots" variant="outline">
-              Screenshot library
-            </Button>
-            <Button onClick={refresh}>Refresh</Button>
-          </div>
-        }
-      />
+    <AdminPageShell
+      title="UX Designer"
+      description="What the UX agent sees and proposes for the active profile."
+      actions={
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <Button href="/screenshots" variant="outline">
+            Screenshot library
+          </Button>
+          <Button onClick={refresh}>Refresh</Button>
+        </div>
+      }
+      relatedLinks={[{ to: '/screenshots', label: 'Screenshots' }]}
+    >
       <ProfileScopeNotice
         profile={scope.profile}
         label={scope.label}
@@ -155,7 +161,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
           {(data) => <Lessons data={data} />}
         </DataSection>
       </div>
-    </div>
+    </AdminPageShell>
   );
 }
 
