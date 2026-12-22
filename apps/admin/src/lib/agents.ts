@@ -122,10 +122,19 @@ const RAW_AGENTS: readonly Agent[] = [
   {
     id: 'ux-designer',
     name: 'UX Designer',
-    role: 'Screenshot library and design suggestions',
-    responsibilities: ['Organize interface references', 'Suggest usability improvements'],
-    capabilities: ['Review visual patterns', 'Translate findings into design guidance'],
-    services: [argus],
+    role: 'Experience-level design ownership across mobile, tablet, desktop and other views: review screens and propose visual/UX improvements',
+    responsibilities: [
+      'Review screens across mobile, tablet, desktop and other views',
+      'Propose visual and UX improvements grounded in the design-wiki standards and the shared component library',
+      'Track whether proposed visual/UX improvements landed',
+      'Visual/experience decisions only — no code-level decisions, no story creation, no priority',
+    ],
+    capabilities: [
+      'Visual/experience decisions only — no code-level decisions, no story creation, no priority',
+      'Review visual patterns across mobile, tablet, desktop and other views',
+      'Translate findings into design guidance using the shared component library',
+    ],
+    services: [hestia, argus],
     reportsTo: 'product-owner',
     initials: 'UX',
   },
