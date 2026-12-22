@@ -1,5 +1,5 @@
 import { unwrapListResponse } from './api';
-import { API_BASE, apiHeaders } from './helios';
+import { API_BASE, apiHeaders, withProfileQuery } from './helios';
 
 export type FeatureStatus = 'live' | 'beta' | 'planned' | 'deprecated';
 
@@ -36,8 +36,10 @@ export function statusTone(status: string): 'success' | 'info' | 'warning' | 'ne
   }
 }
 
-export async function getFeatures(): Promise<FeatureCatalogEntry[]> {
-  const resp = await fetch(`${API_BASE}/api/v1/features`, { headers: await apiHeaders() });
+export async function getFeatures(profile?: string | null): Promise<FeatureCatalogEntry[]> {
+  const resp = await fetch(withProfileQuery(`${API_BASE}/api/v1/features`, profile), {
+    headers: await apiHeaders(),
+  });
   if (!resp.ok) throw new Error(`Features request failed: ${resp.status}`);
   return unwrapListResponse<FeatureCatalogEntry>(await resp.json());
 }

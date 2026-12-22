@@ -3,6 +3,7 @@ import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import CaptureStatusPanel from '../components/CaptureStatusPanel';
 import ComplianceSummary from '../components/ComplianceSummary';
+import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   Avatar,
   Badge,
@@ -32,6 +33,7 @@ import type {
   WipAgingSort,
 } from '../lib/helios';
 import { getStoryStateTone } from '../lib/po';
+import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 
 const DEFAULT_AGING_THRESHOLDS = { inProgressHours: 48, blockedHours: 24 };
 const DEFAULT_AGING_SORT: WipAgingSort = 'needs_attention';
@@ -57,12 +59,14 @@ function progressTone(pct: number): string {
 
 function FeatureCard({
   feature,
+  profile,
   done,
   total,
   pct,
   disabled = false,
 }: {
   feature: string;
+  profile: string;
   done: number;
   total: number;
   pct: number;
@@ -77,7 +81,7 @@ function FeatureCard({
     setLoadingStories(true);
     setStoriesError(false);
     try {
-      setStories(await getStoryFeatureStories(feature));
+      setStories(await getStoryFeatureStories(feature, profile));
     } catch {
       setStoriesError(true);
     } finally {
@@ -173,6 +177,12 @@ function FeatureCard({
 }
 
 export default function PoOverviewPage() {
+  const scope = usePageProfile();
+  return <PoOverview key={scope.profile} scope={scope} />;
+}
+
+function PoOverview({ scope }: { scope: PageProfileScope }) {
+  const { profile } = scope;
   const navigate = useNavigate();
   const [rollup, setRollup] = useState<StoryFeaturesRollup | null>(null);
   const [loading, setLoading] = useState(true);
@@ -195,31 +205,34 @@ export default function PoOverviewPage() {
   const [agingThresholdError, setAgingThresholdError] = useState<string | null>(null);
   const agingRequest = useRef(0);
 
-  const load = useCallback(async (isRefresh: boolean) => {
-    if (isRefresh) {
-      setRefreshing(true);
-      setRefreshFailed(false);
-    } else {
-      setLoading(true);
-      setError(false);
-    }
+  const load = useCallback(
+    async (isRefresh: boolean) => {
+      if (isRefresh) {
+        setRefreshing(true);
+        setRefreshFailed(false);
+      } else {
+        setLoading(true);
+        setError(false);
+      }
 
-    try {
-      setRollup(await getStoryFeaturesRollup());
-    } catch {
-      if (isRefresh) {
-        setRefreshFailed(true);
-      } else {
-        setError(true);
+      try {
+        setRollup(await getStoryFeaturesRollup(profile));
+      } catch {
+        if (isRefresh) {
+          setRefreshFailed(true);
+        } else {
+          setError(true);
+        }
+      } finally {
+        if (isRefresh) {
+          setRefreshing(false);
+        } else {
+          setLoading(false);
+        }
       }
-    } finally {
-      if (isRefresh) {
-        setRefreshing(false);
-      } else {
-        setLoading(false);
-      }
-    }
-  }, []);
+    },
+    [profile]
+  );
 
   useEffect(() => {
     void load(false);
@@ -228,12 +241,12 @@ export default function PoOverviewPage() {
   const loadRecent = useCallback(async () => {
     setRecent({ status: 'loading' });
     try {
-      const items = await getRecentActivity();
+      const items = await getRecentActivity(10, profile);
       setRecent({ status: 'ready', items });
     } catch {
       setRecent({ status: 'error' });
     }
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     void loadRecent();
@@ -244,13 +257,13 @@ export default function PoOverviewPage() {
       const request = ++agingRequest.current;
       setAging({ status: 'loading' });
       try {
-        const data = await getWipAging({ ...thresholds, sort });
+        const data = await getWipAging({ ...thresholds, sort, profile });
         if (request === agingRequest.current) setAging({ status: 'ready', data });
       } catch {
         if (request === agingRequest.current) setAging({ status: 'error' });
       }
     },
-    []
+    [profile]
   );
 
   useEffect(() => {
@@ -333,6 +346,11 @@ export default function PoOverviewPage() {
           </div>
         }
       />
+      <ProfileScopeNotice
+        profile={profile}
+        mode={scope.error ? 'fallback' : 'all-profile'}
+        note={scope.error ?? scope.notice}
+      />
 
       {loading ? (
         <Card className="mt-6">
@@ -379,7 +397,7 @@ export default function PoOverviewPage() {
           {featureProgress.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {featureProgress.map((f) => (
-                <FeatureCard key={f.feature} {...f} disabled={stale} />
+                <FeatureCard key={f.feature} {...f} profile={profile} disabled={stale} />
               ))}
             </div>
           ) : (
@@ -390,6 +408,7 @@ export default function PoOverviewPage() {
               <h2 className="mb-3 text-sm font-semibold text-foreground">Unclassified</h2>
               <FeatureCard
                 feature={rollup.unclassified.feature}
+                profile={profile}
                 done={rollup.unclassified.done}
                 total={rollup.unclassified.total}
                 pct={pctOf(rollup.unclassified.done, rollup.unclassified.total)}

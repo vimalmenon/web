@@ -18,6 +18,12 @@ export const API_BASE = 'https://hestia.completeautomate.com';
  */
 export const SOPHIA_BASE = 'https://hestia.completeautomate.com';
 
+export function withProfileQuery(url: string, profile?: string | null): string {
+  const selected = profile?.trim();
+  if (!selected) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}profile=${encodeURIComponent(selected)}`;
+}
+
 /**
  * Generate a per-request correlation ID so a failing request can be traced
  * from the browser through every downstream hop (Hestia → Clio/Mnemosyne/
@@ -364,9 +370,15 @@ export async function getInProgress(): Promise<InProgressResponse> {
   return (await resp.json()) as InProgressResponse;
 }
 
-export async function getRecentActivity(limit = 10): Promise<RecentActivityItem[]> {
+export async function getRecentActivity(
+  limit = 10,
+  profile?: string | null
+): Promise<RecentActivityItem[]> {
   const resp = await fetch(
-    `${SOPHIA_BASE}/po/recent-activity?limit=${encodeURIComponent(String(limit))}`,
+    withProfileQuery(
+      `${SOPHIA_BASE}/po/recent-activity?limit=${encodeURIComponent(String(limit))}`,
+      profile
+    ),
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Recent activity failed: ${resp.status}`);
@@ -377,6 +389,7 @@ export async function getWipAging(params?: {
   inProgressHours?: number;
   blockedHours?: number;
   sort?: WipAgingSort;
+  profile?: string | null;
 }): Promise<WipAgingResponse> {
   const search = new URLSearchParams();
   if (params?.inProgressHours !== undefined)
@@ -384,7 +397,12 @@ export async function getWipAging(params?: {
   if (params?.blockedHours !== undefined) search.set('blocked_hours', String(params.blockedHours));
   if (params?.sort !== undefined) search.set('sort', params.sort);
   const query = search.size ? `?${search}` : '';
-  const resp = await fetch(`${SOPHIA_BASE}/po/wip-aging${query}`, { headers: await apiHeaders() });
+  const resp = await fetch(
+    withProfileQuery(`${SOPHIA_BASE}/po/wip-aging${query}`, params?.profile),
+    {
+      headers: await apiHeaders(),
+    }
+  );
   if (!resp.ok) {
     const body: unknown = await resp.json().catch(() => null);
     const detail =
@@ -454,8 +472,10 @@ function normalizeGroomingStatus(raw: unknown): GroomingStatusSummary | null {
 }
 
 /** Fetch all grooming pass summaries, unwrapping FastAPI's *ListResponse items. */
-export async function getGroomingStatusList(): Promise<GroomingStatusSummary[]> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/grooming/status`, {
+export async function getGroomingStatusList(
+  profile?: string | null
+): Promise<GroomingStatusSummary[]> {
+  const resp = await fetch(withProfileQuery(`${SOPHIA_BASE}/po/grooming/status`, profile), {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Grooming status failed: ${resp.status}`);
@@ -473,8 +493,10 @@ export async function getGroomingStatusList(): Promise<GroomingStatusSummary[]> 
 }
 
 /** Fetch the latest grooming pass summary, unwrapping the FastAPI ListResponse wrapper. */
-export async function getGroomingStatus(): Promise<GroomingStatusSummary | null> {
-  const items = await getGroomingStatusList();
+export async function getGroomingStatus(
+  profile?: string | null
+): Promise<GroomingStatusSummary | null> {
+  const items = await getGroomingStatusList(profile);
   return items[0] ?? null;
 }
 
@@ -532,8 +554,10 @@ export interface StoryFeaturesRollup {
 }
 
 /** Read the per-feature done/total rollup from the backend classifier. */
-export async function getStoryFeaturesRollup(): Promise<StoryFeaturesRollup> {
-  const resp = await fetch(`${API_BASE}/api/v1/story-features/rollup`, {
+export async function getStoryFeaturesRollup(
+  profile?: string | null
+): Promise<StoryFeaturesRollup> {
+  const resp = await fetch(withProfileQuery(`${API_BASE}/api/v1/story-features/rollup`, profile), {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Rollup request failed: ${resp.status}`);
@@ -552,9 +576,15 @@ export interface StoryFeatureStoriesResponse {
 }
 
 /** Read the contributing stories for one feature (drill-down). */
-export async function getStoryFeatureStories(feature: string): Promise<StoryFeatureStory[]> {
+export async function getStoryFeatureStories(
+  feature: string,
+  profile?: string | null
+): Promise<StoryFeatureStory[]> {
   const resp = await fetch(
-    `${API_BASE}/api/v1/story-features/${encodeURIComponent(feature)}/stories`,
+    withProfileQuery(
+      `${API_BASE}/api/v1/story-features/${encodeURIComponent(feature)}/stories`,
+      profile
+    ),
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Feature stories request failed: ${resp.status}`);
@@ -644,15 +674,17 @@ export async function getTraceability(): Promise<Traceability> {
 }
 
 /** Read the product roadmap (epics → stories) from Sophia's /po/roadmap. */
-export async function getRoadmap(): Promise<Roadmap> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/roadmap`, { headers: await apiHeaders() });
+export async function getRoadmap(profile?: string | null): Promise<Roadmap> {
+  const resp = await fetch(withProfileQuery(`${SOPHIA_BASE}/po/roadmap`, profile), {
+    headers: await apiHeaders(),
+  });
   if (!resp.ok) throw new Error(`Roadmap failed: ${resp.status}`);
   return (await resp.json()) as Roadmap;
 }
 
 /** Rebuild the roadmap and persist it to the wiki's product-roadmap article. */
-export async function syncRoadmap(): Promise<Roadmap> {
-  const resp = await fetch(`${SOPHIA_BASE}/po/roadmap/sync`, {
+export async function syncRoadmap(profile?: string | null): Promise<Roadmap> {
+  const resp = await fetch(withProfileQuery(`${SOPHIA_BASE}/po/roadmap/sync`, profile), {
     method: 'POST',
     headers: await apiHeaders(),
   });
@@ -1890,8 +1922,10 @@ export interface Digest {
   created_at: string | null;
 }
 
-export async function getLatestDigest(): Promise<Digest | null> {
-  const resp = await fetch(`${API_BASE}/api/v1/digest/latest`, { headers: await apiHeaders() });
+export async function getLatestDigest(profile?: string | null): Promise<Digest | null> {
+  const resp = await fetch(withProfileQuery(`${API_BASE}/api/v1/digest/latest`, profile), {
+    headers: await apiHeaders(),
+  });
   if (resp.status === 404) return null;
   if (!resp.ok) throw new Error(`Digest failed: ${resp.status}`);
   return (await resp.json()) as Digest;
@@ -1951,8 +1985,8 @@ export interface CodeAnalysis {
 }
 
 /** Read all stored Apollo code analyses (admin-gated /api/v1/code/analyses). */
-export async function listCodeAnalyses(): Promise<CodeAnalysis[]> {
-  const resp = await fetch(`${API_BASE}/api/v1/code/analyses`, {
+export async function listCodeAnalyses(profile?: string | null): Promise<CodeAnalysis[]> {
+  const resp = await fetch(withProfileQuery(`${API_BASE}/api/v1/code/analyses`, profile), {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Code analyses failed: ${resp.status}`);
@@ -2111,8 +2145,8 @@ export async function suggestCodeStories(
 }
 
 /** Read pending Apollo story suggestions (admin-gated GET /api/v1/code/suggest-stories). */
-export async function listCodeSuggestions(): Promise<CodeSuggestion[]> {
-  const resp = await fetch(`${API_BASE}/api/v1/code/suggest-stories`, {
+export async function listCodeSuggestions(profile?: string | null): Promise<CodeSuggestion[]> {
+  const resp = await fetch(withProfileQuery(`${API_BASE}/api/v1/code/suggest-stories`, profile), {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Code story suggestions failed: ${resp.status}`);

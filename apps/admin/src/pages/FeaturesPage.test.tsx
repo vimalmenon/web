@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import FeaturesPage from './FeaturesPage';
+import * as activeProfile from '../lib/activeProfile';
 import { getFeatures } from '../lib/features';
 import type { FeatureCatalogEntry } from '../lib/features';
 
@@ -28,7 +29,10 @@ beforeAll(() => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -64,6 +68,37 @@ function feature(overrides: Partial<FeatureCatalogEntry>): FeatureCatalogEntry {
 }
 
 describe('FeaturesPage', () => {
+  it('reports all-profile totals and an empty catalog selection for unmatched scope', async () => {
+    vi.spyOn(activeProfile, 'useOptionalActiveProfile').mockReturnValue({
+      activeProfile: 'vimalmenon',
+      serverActiveProfile: 'admin',
+      profiles: [
+        {
+          name: 'vimalmenon',
+          label: 'Vimal Menon',
+          scope_text: '',
+          in_scope: ['Oracle'],
+          out_of_scope: [],
+          created_at: null,
+          updated_at: null,
+        },
+      ],
+      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+      loading: false,
+      error: null,
+      fallbackNotice: null,
+      setActiveProfile: vi.fn(),
+      reload: vi.fn(),
+    });
+    vi.mocked(getFeatures).mockResolvedValue([feature({})]);
+    renderPage();
+
+    expect(await screen.findByText('No features for vimalmenon yet.')).toBeTruthy();
+    expect(screen.getByText('Showing vimalmenon')).toBeTruthy();
+    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
+    expect(getFeatures).toHaveBeenCalledWith('vimalmenon');
+  });
+
   it('shows loading skeleton while fetch is pending', () => {
     vi.mocked(getFeatures).mockReturnValue(new Promise(() => {}));
     renderPage();

@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import RoadmapPage from './RoadmapPage';
-import { getRoadmap } from '../lib/helios';
+import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
+import { getRoadmap, syncRoadmap } from '../lib/helios';
 import type { Roadmap } from '../lib/helios';
 
 vi.mock('../lib/helios', () => ({
@@ -43,7 +44,10 @@ beforeAll(() => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -58,6 +62,36 @@ function renderPage() {
 }
 
 describe('RoadmapPage', () => {
+  it('scopes epic and orphan stories and passes the profile when syncing an empty view', async () => {
+    storeProfile('vimalmenon');
+    const story = {
+      identifier: 'COM-1',
+      title: 'Other story',
+      priority: null,
+      state: 'Todo',
+      labels: ['profile:admin'],
+      description: null,
+    };
+    vi.mocked(getRoadmap).mockResolvedValue({
+      epics: [{ identifier: 'COM-100', title: 'Other epic', stories: [story] }],
+      orphans: [{ ...story, identifier: 'COM-2' }],
+    });
+    vi.mocked(syncRoadmap).mockResolvedValue({
+      epics: [],
+      orphans: [{ ...story, title: 'Selected story', labels: ['profile:vimalmenon'] }],
+    });
+    renderPage();
+
+    expect(await screen.findByText('No roadmap stories for vimalmenon yet.')).toBeTruthy();
+    expect(
+      screen.getByText('Showing vimalmenon').closest('[data-profile-scope="scoped"]')
+    ).toBeTruthy();
+    expect(getRoadmap).toHaveBeenCalledWith('vimalmenon');
+    fireEvent.click(screen.getByRole('button', { name: 'Sync to wiki' }));
+    expect(await screen.findByText('Selected story')).toBeTruthy();
+    expect(syncRoadmap).toHaveBeenCalledWith('vimalmenon');
+  });
+
   it('shows loading skeleton while the roadmap fetch is pending', () => {
     vi.mocked(getRoadmap).mockReturnValue(new Promise(() => {}));
     renderPage();
