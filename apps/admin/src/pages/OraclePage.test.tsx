@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OraclePage from './OraclePage';
 import FocusManagement from '../components/FocusManagement';
+import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
 import { createStory } from '../lib/helios';
 import {
   activateProfile,
@@ -179,10 +180,12 @@ const decision: OracleDecision = {
   created_at: '',
 };
 
-function renderOracle(tab?: 'Ask' | 'Knowledge' | 'Decisions' | 'Scope') {
+function renderOracle(tab?: 'Ask' | 'Knowledge' | 'Decisions' | 'Scope', path = '/oracle') {
   render(
-    <MemoryRouter>
-      <OraclePage />
+    <MemoryRouter initialEntries={[path]}>
+      <ActiveProfileProvider>
+        <OraclePage />
+      </ActiveProfileProvider>
     </MemoryRouter>
   );
   if (tab) fireEvent.click(screen.getByRole('tab', { name: tab }));
@@ -199,6 +202,7 @@ function clickButton(name: string) {
 afterEach(cleanup);
 
 beforeEach(() => {
+  localStorage.clear();
   vi.resetAllMocks();
   vi.mocked(listGuidelines).mockResolvedValue([]);
   vi.mocked(getOracleFocus).mockResolvedValue(focusDefault);
@@ -289,14 +293,16 @@ describe('OraclePage scope profile switcher', () => {
       ...scopeProfileStateDefault,
       activeProfile: 'completeautomate',
     });
-    renderOracle();
+    renderOracle(undefined, '/oracle?profile=vimalmenon');
 
     await waitFor(() =>
       expect(vi.mocked(FocusManagement).mock.lastCall?.[0]).toEqual({
         profiles: PROFILES,
-        activeProfile: 'completeautomate',
+        activeProfile: 'vimalmenon',
       })
     );
+    expect(getScopeProfileState).toHaveBeenCalledTimes(1);
+    expect(activateProfile).not.toHaveBeenCalled();
   });
 
   it('keeps every Scope profiles button at the minimum touch target height', async () => {
@@ -312,11 +318,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('renders all three profiles with the active one marked', async () => {
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     expect(screen.getByAltText('Oracle portrait').getAttribute('src')).toBe('/avatars/oracle.jpg');
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
@@ -346,11 +348,7 @@ describe('OraclePage scope profile switcher', () => {
       error: null,
     });
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     await waitFor(() => {
@@ -386,11 +384,7 @@ describe('OraclePage scope profile switcher', () => {
       total_warnings: 2,
     });
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     const list = await screen.findByRole('list', {
@@ -408,11 +402,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('renders allocation targets, actuals, and status flags', async () => {
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     expect(await screen.findByText('Allocation quota (last 30 days)')).toBeTruthy();
@@ -549,12 +539,7 @@ describe('OraclePage scope profile switcher', () => {
   it('shows the unavailable quota state without hiding the profile switcher', async () => {
     vi.mocked(getScopeQuota).mockRejectedValue(new Error('quota unavailable'));
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     expect(await screen.findByRole('button', { name: /Admin/ })).toBeTruthy();
     expect(
@@ -572,19 +557,18 @@ describe('OraclePage scope profile switcher', () => {
       scope_version: 2,
       profile: PROFILES[1],
     });
-    vi.mocked(getScopeProfileState).mockResolvedValue({
-      ...scopeProfileStateDefault,
-      activeProfile: 'completeautomate',
-    });
+    vi.mocked(getScopeProfileState)
+      .mockResolvedValueOnce(scopeProfileStateDefault)
+      .mockResolvedValue({
+        ...scopeProfileStateDefault,
+        activeProfile: 'completeautomate',
+      });
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
-    await screen.findByRole('button', { name: /Admin/ });
+    expect(
+      (await screen.findByRole('button', { name: /Admin/ })).getAttribute('aria-current')
+    ).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
 
     expect(previewProfileActivation).toHaveBeenCalledWith('completeautomate');
@@ -604,6 +588,8 @@ describe('OraclePage scope profile switcher', () => {
     expect(screen.getByRole('button', { name: /Admin/ }).getAttribute('aria-current')).not.toBe(
       'true'
     );
+    expect(getScopeProfileState).toHaveBeenCalledTimes(2);
+    expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBe('completeautomate');
   });
 
   it('a failed activation shows an error and keeps the previous active profile', async () => {
@@ -611,12 +597,7 @@ describe('OraclePage scope profile switcher', () => {
       new Error('Failed to activate scope profile: 502')
     );
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
@@ -640,12 +621,7 @@ describe('OraclePage scope profile switcher', () => {
       activeProfile: 'completeautomate',
     });
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Admin/ }));
@@ -662,12 +638,7 @@ describe('OraclePage scope profile switcher', () => {
   it('shows a preview fetch error without activating', async () => {
     vi.mocked(previewProfileActivation).mockRejectedValue(new Error('preview unavailable'));
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Vimal Menon/ }));
@@ -677,12 +648,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('cancels a pending activation preview', async () => {
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
@@ -717,12 +683,7 @@ describe('OraclePage scope profile switcher', () => {
       )
     );
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     await screen.findByRole('button', { name: /Admin/ });
     fireEvent.click(screen.getByRole('button', { name: /Complete Automate/ }));
@@ -754,12 +715,7 @@ describe('OraclePage scope profile switcher', () => {
       new Error('Failed to load scope profiles: 502')
     );
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     expect(await screen.findByText('Could not load scope profiles.')).toBeTruthy();
   });
@@ -775,11 +731,7 @@ describe('OraclePage scope profile switcher', () => {
       updated_at: null,
     });
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     await screen.findByRole('button', { name: /Admin/ });
@@ -796,11 +748,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('opens the create editor from the New profile action', async () => {
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     await screen.findByRole('button', { name: /Admin/ });
@@ -810,11 +758,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('opens the edit editor prefilled for a profile', async () => {
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     await screen.findByRole('button', { name: /Admin/ });
@@ -827,11 +771,7 @@ describe('OraclePage scope profile switcher', () => {
   });
 
   it('opens and closes inline profile history', async () => {
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
+    renderOracle();
     fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
 
     await screen.findByRole('button', { name: /Admin/ });
@@ -897,12 +837,7 @@ describe('OraclePage scope profile switcher', () => {
       ],
     });
 
-    render(
-      <MemoryRouter>
-        <OraclePage />
-      </MemoryRouter>
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Scope' }));
+    renderOracle('Scope');
 
     await screen.findByRole('button', { name: /Admin/ });
     expect(screen.getAllByText(/3 Oracle queries/).length).toBeGreaterThan(0);

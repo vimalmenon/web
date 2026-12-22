@@ -38,6 +38,7 @@ import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
+import { useActiveProfile } from '../lib/activeProfile';
 import { createStory } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -53,7 +54,6 @@ import {
   getOracleFocus,
   getProfilesDrift,
   getProfilesHealth,
-  getScopeProfileState,
   getScopeQuota,
   listGuidelines,
   listProposals,
@@ -75,7 +75,6 @@ import type {
   OracleKnowledge,
   OracleQuestion,
   Proposal,
-  ScopeAllocations,
   ScopeProfile,
   ScopeProfileActivationPreview,
   ScopeProfileHealthWarning,
@@ -134,14 +133,21 @@ export default function OraclePage() {
     setGuidelines(await listGuidelines());
   };
 
-  const [profiles, setProfiles] = useState<ScopeProfile[]>([]);
+  const {
+    profiles,
+    activeProfile,
+    allocations,
+    loading: profilesLoading,
+    error: contextProfileError,
+    reload: reloadProfiles,
+    setActiveProfile,
+  } = useActiveProfile();
   const [driftedProfiles, setDriftedProfiles] = useState<Set<string>>(new Set());
   const [healthWarnings, setHealthWarnings] = useState(
     () => new Map<string, ScopeProfileHealthWarning[]>()
   );
-  const [activeProfile, setActiveProfile] = useState('');
-  const [profilesLoading, setProfilesLoading] = useState(true);
-  const [profileError, setProfileError] = useState('');
+  const [profileActionError, setProfileActionError] = useState('');
+  const profileError = profileActionError || contextProfileError || '';
   const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
   const [activationPreview, setActivationPreview] = useState<ScopeProfileActivationPreview | null>(
     null
@@ -153,11 +159,6 @@ export default function OraclePage() {
   const [historyProfile, setHistoryProfile] = useState<ScopeProfile | null>(null);
   const [creatingProfile, setCreatingProfile] = useState(false);
   const { isAdmin } = useAuth();
-  const [allocations, setAllocations] = useState<ScopeAllocations>({
-    admin: 20,
-    vimalmenon: 30,
-    completeautomate: 50,
-  });
   const [quota, setQuota] = useState<ScopeQuotaResponse | null>(null);
   const [quotaLoading, setQuotaLoading] = useState(true);
 
@@ -170,25 +171,19 @@ export default function OraclePage() {
     }
   };
 
-  const loadProfiles = async () => {
-    setProfilesLoading(true);
-    setProfileError('');
+  const loadProfileDetails = () => {
     setQuotaLoading(true);
     void loadHealth();
     void getScopeQuota()
       .then((data) => setQuota(data))
       .catch(() => setQuota(null))
       .finally(() => setQuotaLoading(false));
-    try {
-      const data = await getScopeProfileState();
-      setProfiles(data.profiles);
-      setActiveProfile(data.activeProfile);
-      setAllocations(data.allocations);
-    } catch {
-      setProfileError('Could not load scope profiles.');
-    } finally {
-      setProfilesLoading(false);
-    }
+  };
+
+  const loadProfiles = async () => {
+    setProfileActionError('');
+    loadProfileDetails();
+    await reloadProfiles();
   };
 
   const loadDrift = async () => {
@@ -204,16 +199,17 @@ export default function OraclePage() {
 
   const switchProfile = async (name: string) => {
     if (activatingProfile !== null || previewingProfile !== null) return;
-    setProfileError('');
+    setProfileActionError('');
     if (name === 'admin') {
       setActivationPreview(null);
       setActivationError('');
       setActivatingProfile(name);
       try {
         await activateProfile(name);
+        setActiveProfile(name);
         await loadProfiles();
       } catch {
-        setProfileError('Could not activate the scope profile.');
+        setProfileActionError('Could not activate the scope profile.');
       } finally {
         setActivatingProfile(null);
       }
@@ -228,10 +224,11 @@ export default function OraclePage() {
         setActivationPreview(preview);
       } else {
         await activateProfile(name);
+        setActiveProfile(name);
         await loadProfiles();
       }
     } catch {
-      setProfileError('Could not load the scope change diff.');
+      setProfileActionError('Could not load the scope change diff.');
     } finally {
       setPreviewingProfile(null);
     }
@@ -244,6 +241,7 @@ export default function OraclePage() {
     setActivationError('');
     try {
       await activateProfile(pending.profile, { confirm: true, diff_hash: pending.diff_hash });
+      setActiveProfile(pending.profile);
       setActivationPreview(null);
       await loadProfiles();
     } catch (err) {
@@ -271,7 +269,7 @@ export default function OraclePage() {
   };
 
   useEffect(() => {
-    void loadProfiles();
+    loadProfileDetails();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

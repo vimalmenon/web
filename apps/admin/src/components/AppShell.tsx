@@ -5,19 +5,22 @@ import { buildNav, isStoriesPath } from '../nav';
 import type { NavGroup, NavItem as NavItemType } from '../nav';
 import { getCognitoEmail } from '../auth/cognito';
 import { AI_TEAM_NAME } from '../constants';
+import { DEFAULT_PROFILE_NAME, useActiveProfile } from '../lib/activeProfile';
 import { getWikiArticle } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
 import { AlertBadge } from './AlertBadge';
 import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
 import UpdatePromptBanner from './UpdatePromptBanner';
-import { Breadcrumb } from './ui';
+import SectionErrorBoundary from './SectionErrorBoundary';
+import { Badge, Breadcrumb, ErrorNote, Select } from './ui';
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [teamName, setTeamName] = useState(AI_TEAM_NAME);
   const { pathname } = useLocation();
   const { error: authError } = useAuth();
+  const { error: profileError, fallbackNotice, reload } = useActiveProfile();
   const isKnowledgeHub = Boolean(useMatch('/knowledge-hub'));
 
   useEffect(() => {
@@ -83,27 +86,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-surface/95 px-4 py-1 backdrop-blur">
           <button
-            className="grid h-11 w-11 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
             onClick={() => setOpen(true)}
           >
             <Menu aria-hidden className="h-5 w-5" />
             <span className="sr-only">Open navigation</span>
           </button>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="min-w-0 truncate text-sm font-semibold tracking-tight">{current.text}</p>
             <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex min-w-0 max-w-2/3 flex-wrap items-center justify-end gap-1 sm:max-w-none">
+            <SectionErrorBoundary title="profile switcher">
+              <ActiveProfileSwitcher />
+            </SectionErrorBoundary>
             <AlertBadge />
             <ProfileMenu />
           </div>
         </header>
-
-        <InstallPromptBanner />
-        <UpdatePromptBanner />
-        <ConnectionBanner />
 
         {authError && (
           <p
@@ -113,6 +115,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {authError}
           </p>
         )}
+
+        {profileError && (
+          <div className="border-b border-danger bg-danger/5 px-4 py-2">
+            <ErrorNote onRetry={() => void reload()}>
+              <span>{profileError}</span> <span>Using the default profile.</span>
+            </ErrorNote>
+          </div>
+        )}
+        {fallbackNotice && (
+          <p
+            role="status"
+            className="border-b border-warning bg-warning/5 px-4 py-2 text-sm text-warning"
+          >
+            {fallbackNotice}
+          </p>
+        )}
+
+        <InstallPromptBanner />
+        <UpdatePromptBanner />
+        <ConnectionBanner />
 
         {isKnowledgeHub ? (
           <div className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
@@ -133,6 +155,59 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+export function ActiveProfileSwitcher() {
+  const { profiles, activeProfile, setActiveProfile, loading, error } = useActiveProfile();
+  const options = profiles.map(({ name, label }) => ({ value: name, label: label || name }));
+  const label = options.find(({ value }) => value === activeProfile)?.label;
+  const [announcement, setAnnouncement] = useState('');
+  const previousProfile = useRef('');
+
+  useEffect(() => {
+    if (loading || !label) return;
+    if (previousProfile.current && previousProfile.current !== activeProfile) {
+      setAnnouncement(`Active profile changed to ${label}.`);
+    }
+    previousProfile.current = activeProfile;
+  }, [activeProfile, label, loading]);
+
+  const empty = !loading && !error && profiles.length === 0;
+  const placeholder = loading
+    ? { value: '', label: 'Loading profiles…' }
+    : empty
+      ? { value: '', label: 'No profiles' }
+      : error && profiles.length === 0
+        ? { value: DEFAULT_PROFILE_NAME, label: 'Admin' }
+        : null;
+  const activeLabel = error ? (label ?? 'Admin') : label;
+
+  return (
+    <div className="flex min-w-0 max-w-48 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:max-w-none sm:flex-initial">
+      <span className="sr-only text-xs text-muted xl:not-sr-only">Active profile</span>
+      {loading && <span className="text-xs text-muted">Loading profiles…</span>}
+      {empty && <span className="text-xs text-muted">No profiles available.</span>}
+      <Select
+        aria-label="Product profile"
+        aria-busy={loading}
+        className="min-h-11! w-full max-w-48 sm:w-auto"
+        disabled={loading || profiles.length === 0}
+        value={placeholder?.value ?? activeProfile}
+        onChange={setActiveProfile}
+        options={placeholder ? [placeholder] : options}
+      />
+      {!loading && activeLabel && (
+        <Badge tone="info" wrap className="min-w-0">
+          Active: {activeLabel}
+        </Badge>
+      )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
+    </div>
+  );
+}
+
+export default AppShell;
 
 function ProfileMenu() {
   const [email, setEmail] = useState('');
