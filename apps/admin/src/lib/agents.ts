@@ -60,7 +60,7 @@ const argus: ServiceRef = {
   function: 'Screenshot library',
 };
 
-export const AGENTS: readonly Agent[] = [
+const RAW_AGENTS: readonly Agent[] = [
   {
     id: 'sophia',
     name: 'Ask Sophia',
@@ -75,9 +75,17 @@ export const AGENTS: readonly Agent[] = [
   {
     id: 'product-owner',
     name: 'Product Owner',
-    role: 'Backlog ownership and delivery prioritization',
-    responsibilities: ['Own the backlog', 'Break work into stories', 'Choose priorities'],
-    capabilities: ['Prioritize competing work', 'Define clear acceptance goals'],
+    role: 'Story-level ownership: scope, acceptance criteria, priority and sequencing',
+    responsibilities: [
+      'Own the backlog at story level',
+      'Break work into stories with acceptance criteria',
+      'Choose priority, sequencing and dependencies',
+    ],
+    capabilities: [
+      'Prioritize competing work',
+      'Define clear acceptance goals',
+      'Never makes code-level decisions (files, approach, sizing, review)',
+    ],
     services: [hestia],
     reportsTo: 'oracle',
     initials: 'PO',
@@ -100,8 +108,12 @@ export const AGENTS: readonly Agent[] = [
   {
     id: 'code-analyst',
     name: 'Code Analyst (Apollo)',
-    role: 'Apollo is the code analysis agent for sizing and review (affected_files, risk, effort)',
-    responsibilities: ['Inspect code changes', 'Identify implementation risks'],
+    role: 'Code-level decisions: which files change, implementation approach, effort/risk sizing and code review (affected_files, risk, effort)',
+    responsibilities: [
+      'Inspect the code and name the affected files',
+      'Decide the implementation approach and sizing (effort, risk)',
+      'Review story drafts for technical feasibility — no story creation, no priority',
+    ],
     capabilities: ['Analyze repository structure', 'Recommend focused changes'],
     services: [hestia],
     reportsTo: 'product-owner',
@@ -209,6 +221,15 @@ export const AGENTS: readonly Agent[] = [
     initials: 'CS',
   },
 ];
+
+/** Every agent is self-improving: it records the outcomes of its own work and reuses them as feedback. */
+export const SELF_IMPROVEMENT_CAPABILITY =
+  'Self-improving: records the outcomes of its own work and reuses them as feedback in future runs';
+
+export const AGENTS: readonly Agent[] = RAW_AGENTS.map((agent) => ({
+  ...agent,
+  capabilities: [...agent.capabilities, SELF_IMPROVEMENT_CAPABILITY],
+}));
 
 export function buildTree(agents: readonly Agent[]): TreeNode[] {
   if (agents.length === 0) return [];
