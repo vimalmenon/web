@@ -90,6 +90,21 @@ export interface AgentLesson {
   history: unknown[];
 }
 
+export interface AgentLessonScopeGroup {
+  scope: 'profile' | 'role' | 'shared';
+  scope_id: string;
+  rank: number;
+  items: AgentLesson[];
+}
+
+export interface AgentLessonPrecedence {
+  agent_id: string;
+  profile_id?: string | null;
+  precedence: string[];
+  groups: AgentLessonScopeGroup[];
+  items: AgentLesson[];
+}
+
 export async function getAgentSelfImprovementSummary(
   agentId?: string
 ): Promise<AgentSelfImprovementSummary> {
@@ -129,6 +144,21 @@ export async function getAgentLessons(agentId: string): Promise<AgentLesson[]> {
   }
   const body = (await resp.json()) as { items?: AgentLesson[] };
   return Array.isArray(body.items) ? body.items : [];
+}
+
+export async function getAgentLessonPrecedence(
+  agentId: string,
+  profileId?: string
+): Promise<AgentLessonPrecedence> {
+  const query = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : '';
+  const resp = await fetch(
+    `${API_BASE}/api/v1/agent-lessons/${encodeURIComponent(agentId)}/precedence${query}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) {
+    throw new Error(`Unable to load agent lesson precedence (${resp.status})`);
+  }
+  return (await resp.json()) as AgentLessonPrecedence;
 }
 
 export async function retireAgentLesson(agentId: string, lessonId: string): Promise<AgentLesson> {

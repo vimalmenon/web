@@ -334,6 +334,12 @@
       "owner": "Observability"
     },
     {
+      "path": "/ux-designer",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/wiki",
       "navGroup": "Overview",
       "classification": "keep",

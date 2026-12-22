@@ -100,7 +100,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
     ['product-owner', 'Product Owner', '/product-owner/overview'],
     ['quality-analyst', 'Quality Analyst', '/stories/qa-review'],
     ['oracle', 'Oracle', '/oracle'],
-    ['ux-designer', 'UX Designer', '/screenshots'],
+    ['ux-designer', 'UX Designer', '/ux-designer'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],
     ['blog-writer', 'Blog Writer', '/agents?tab=blog-writer'],
     ['youtube-script', 'YouTube Script', '/agents?tab=youtube-script'],
@@ -115,7 +115,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[7].to, '/agents/:id', ...toolPaths.map(stripQuery)];
+  const reachable = [nav[7].to, '/agents/:id', '/screenshots', ...toolPaths.map(stripQuery)];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
@@ -129,6 +129,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
       '/screenshots',
       '/seo',
       '/sophia-qa',
+      '/ux-designer',
     ])
   );
   for (const to of aiTeamPaths) {

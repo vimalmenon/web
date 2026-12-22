@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routesAnalyzed": 40,
+  "routesAnalyzed": 41,
   "overlapCandidates": [
     {
       "routes": [
@@ -107,6 +107,25 @@
       "classifications": {
         "/": "keep",
         "/stories/grooming": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/": "keep",
+        "/ux-designer": "keep"
       },
       "reasons": [
         "shared-data-source"
@@ -254,6 +273,25 @@
     {
       "routes": [
         "/code-analyst",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/code-analyst": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/code-analyst",
         "/wiki"
       ],
       "classifications": {
@@ -377,6 +415,25 @@
       "classifications": {
         "/features": "keep",
         "/stories/grooming": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/features",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/features": "keep",
+        "/ux-designer": "keep"
       },
       "reasons": [
         "shared-data-source"
@@ -529,6 +586,25 @@
     },
     {
       "routes": [
+        "/oracle",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/oracle": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/product-owner/epics",
         "/product-owner/overview"
       ],
@@ -645,6 +721,25 @@
     },
     {
       "routes": [
+        "/product-owner/epics",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/product-owner/epics": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/product-owner/overview",
         "/stories/:identifier"
       ],
@@ -721,6 +816,25 @@
     },
     {
       "routes": [
+        "/product-owner/overview",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/product-owner/overview": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/screenshots",
         "/stories/create"
       ],
@@ -737,6 +851,23 @@
         "helios.createStory",
         "helios.createStoryFromInput"
       ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/screenshots",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/screenshots": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-heading"
+      ],
+      "sharedHeading": "UX Designer",
+      "sharedKpiStrip": [],
+      "sharedDataSources": [],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
@@ -1162,6 +1293,25 @@
       "sharedDataSources": [
         "helios.getAllStorySpecs",
         "helios.getBacklog"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/stories/grooming",
+        "/ux-designer"
+      ],
+      "classifications": {
+        "/stories/grooming": "keep",
+        "/ux-designer": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "profileScope.usePageProfile"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
