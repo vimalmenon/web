@@ -17,6 +17,27 @@ vi.mock('../lib/workflowSteps', async (importOriginal) => ({
   listWorkflowSteps: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('../lib/agentSelfImprovement', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getAgentSelfImprovementSummary: vi.fn().mockResolvedValue({
+    generated_at: '2026-12-22T12:00:00+00:00',
+    history_days: 14,
+    lesson_cap: 20,
+    agent_count: 0,
+    agents: [],
+    digest_job: {
+      last_run_at: null,
+      last_status: 'never',
+      last_success_at: null,
+      last_error: '',
+      stale: true,
+      stale_hours: 30,
+    },
+    alerts: [],
+    errors: [],
+  }),
+}));
+
 afterEach(cleanup);
 
 const siteReviewAgents = [
@@ -117,6 +138,7 @@ describe('Agents', () => {
 
     expect(screen.getByRole('tab', { name: 'Directory' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Org chart' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Self-improvement' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Blog Writer' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'YouTube Script' })).toBeTruthy();
   });
@@ -294,6 +316,7 @@ describe('Agents', () => {
   it.each([
     ['/agents', 'Directory'],
     ['/agents?tab=org-chart', 'Org chart'],
+    ['/agents?tab=self-improvement', 'Self-improvement'],
     ['/agents?tab=blog-writer', 'Blog Writer'],
     ['/agents?tab=youtube-script', 'YouTube Script'],
   ])('selects only the requested tab on %s', (path, selected) => {

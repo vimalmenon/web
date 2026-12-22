@@ -406,4 +406,7 @@ export const handlers = [
     })
   ),
   http.get(`${API_BASE}/portfolio`, () => HttpResponse.json(fixtures.portfolio)),
+  http.get(`${API_BASE}/api/v1/agent-self-improvement/summary`, () =>
+    HttpResponse.json(fixtures.agentSelfImprovement)
+  ),
 ];
