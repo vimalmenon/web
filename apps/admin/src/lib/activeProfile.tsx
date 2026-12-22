@@ -70,6 +70,17 @@ export interface ActiveProfileContextValue {
 
 const ActiveProfileContext = createContext<ActiveProfileContextValue | null>(null);
 const DEFAULT_ALLOCATIONS = { admin: 20, vimalmenon: 30, completeautomate: 50 };
+const DEFAULT_CONTEXT: ActiveProfileContextValue = {
+  profiles: [],
+  activeProfile: DEFAULT_PROFILE_NAME,
+  serverActiveProfile: DEFAULT_PROFILE_NAME,
+  allocations: DEFAULT_ALLOCATIONS,
+  loading: false,
+  error: null,
+  fallbackNotice: null,
+  setActiveProfile: () => {},
+  reload: async () => {},
+};
 
 export function ActiveProfileProvider({ children }: { children: ReactNode }) {
   const [searchParams] = useSearchParams();
@@ -215,7 +226,5 @@ export function useOptionalActiveProfile(): ActiveProfileContextValue | null {
 }
 
 export function useActiveProfile(): ActiveProfileContextValue {
-  const context = useOptionalActiveProfile();
-  if (!context) throw new Error('useActiveProfile must be used within ActiveProfileProvider');
-  return context;
+  return useOptionalActiveProfile() ?? DEFAULT_CONTEXT;
 }
