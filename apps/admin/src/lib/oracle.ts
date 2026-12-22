@@ -556,6 +556,12 @@ export interface ScopeAuditDiff {
 
 export interface ScopeAuditEvent {
   id: string;
+  event_type?: string;
+  action?: string;
+  request_id?: string | null;
+  candidate_request_id?: string | null;
+  decision?: string | null;
+  merged_into?: string | null;
   actor: string;
   reason: string;
   from_version: number;
@@ -584,6 +590,31 @@ export interface ScopeChangeDuplicateCandidate {
   reasons: string[];
   shared_in_scope: string[];
   shared_out_of_scope: string[];
+}
+
+export interface ScopeChangeDuplicateResolution {
+  candidate_request_id: string;
+  decision: 'dismissed' | 'merged' | string;
+  actor: string;
+  reason: string;
+  decided_at: string;
+  merged_into?: string | null;
+  audit_event_id?: string;
+}
+
+export interface ScopeChangeMergedRequest {
+  request_id: string;
+  requested_by?: string;
+  note?: string;
+  merged_at?: string;
+  merged_by?: string;
+}
+
+export interface ScopeChangeDuplicateResolutionResponse {
+  request: ScopeChangeRequestRecord;
+  resolution: ScopeChangeDuplicateResolution;
+  audit_event_id?: string;
+  candidate_request?: ScopeChangeRequestRecord | null;
 }
 
 export interface ScopeChangeIntakeConflict {
@@ -615,6 +646,11 @@ export interface ScopeChangeRequestRecord {
   updated_at?: string;
   linked_stories?: ScopeChangeLinkedStory[];
   duplicate_candidates?: ScopeChangeDuplicateCandidate[];
+  duplicate_resolutions?: ScopeChangeDuplicateResolution[];
+  merged_into?: string | null;
+  merged_at?: string | null;
+  resolution?: string | null;
+  merged_requests?: ScopeChangeMergedRequest[];
   conflicts?: ScopeChangeIntakeConflict[];
   submitted_at?: string | null;
   review_started_at?: string | null;
@@ -690,6 +726,50 @@ export async function createScopeChangeStories(
   return {
     request: data.request,
     created: Array.isArray(data.created) ? data.created : [],
+  };
+}
+
+export async function resolveScopeChangeDuplicate(
+  id: string,
+  candidateRequestId: string,
+  action: 'dismiss' | 'merge',
+  options?: { actor?: string; reason?: string }
+): Promise<ScopeChangeDuplicateResolutionResponse> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/${encodeURIComponent(id)}/duplicate-flags/${encodeURIComponent(candidateRequestId)}/${action}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await apiHeaders()) },
+      body: JSON.stringify({ actor: options?.actor ?? 'admin', reason: options?.reason ?? '' }),
+    }
+  );
+  if (!resp.ok) {
+    let detail: unknown;
+    try {
+      detail = (await resp.json()).detail;
+    } catch {
+      detail = null;
+    }
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : detail &&
+            typeof detail === 'object' &&
+            'message' in detail &&
+            typeof detail.message === 'string'
+          ? detail.message
+          : `Duplicate flag resolution failed: ${resp.status}`;
+    throw new Error(message);
+  }
+  const data = (await resp.json()) as Partial<ScopeChangeDuplicateResolutionResponse>;
+  if (typeof data?.request?.id !== 'string')
+    throw new Error('Duplicate flag resolution returned no request');
+  if (!data.resolution) throw new Error('Duplicate flag resolution returned no decision');
+  return {
+    request: data.request,
+    resolution: data.resolution,
+    audit_event_id: typeof data.audit_event_id === 'string' ? data.audit_event_id : undefined,
+    candidate_request: data.candidate_request ?? null,
   };
 }
 

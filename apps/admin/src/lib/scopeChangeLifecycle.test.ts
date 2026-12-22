@@ -11,6 +11,7 @@ import {
   getScopeChangeDecisions,
   getScopeChangeRequest,
   listScopeChangeRequests,
+  resolveScopeChangeDuplicate,
   ScopeTransitionError,
   transitionScopeChangeRequest,
 } from './oracle';
@@ -23,6 +24,99 @@ afterEach(() => {
 beforeEach(() => vi.stubGlobal('fetch', vi.fn()));
 
 describe('scope change lifecycle API', () => {
+  const resolution = {
+    candidate_request_id: 'c/d',
+    decision: 'dismissed',
+    actor: 'admin',
+    reason: 'false positive',
+    decided_at: '2026-12-22T00:00:00Z',
+    audit_event_id: 'dup-1',
+  };
+
+  it('posts a dismissal with encoded IDs, auth, and a reason', async () => {
+    vi.mocked(fetchAuthSession).mockResolvedValueOnce({
+      tokens: { accessToken: { payload: {}, toString: () => 'test-access-token' } },
+    });
+    const response = {
+      request: { id: 'a/b', duplicate_resolutions: [resolution] },
+      resolution,
+      audit_event_id: 'dup-1',
+      candidate_request: null,
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(response));
+
+    await expect(
+      resolveScopeChangeDuplicate('a/b', 'c/d', 'dismiss', { reason: 'false positive' })
+    ).resolves.toEqual(response);
+    expect(fetch).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/oracle/scope/change-requests/a%2Fb/duplicate-flags/c%2Fd/dismiss`,
+      {
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-access-token',
+          'Content-Type': 'application/json',
+        }),
+        body: JSON.stringify({ actor: 'admin', reason: 'false positive' }),
+      }
+    );
+  });
+
+  it('preserves the merge target and defaults optional request and response fields', async () => {
+    const response = {
+      request: { id: 'a/b', status: 'Withdrawn', merged_into: 'c/d' },
+      resolution: { ...resolution, decision: 'merged', reason: '', merged_into: 'c/d' },
+    };
+    const candidate_request = { id: 'c/d', merged_requests: [{ request_id: 'a/b' }] };
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...response, candidate_request }));
+
+    await expect(resolveScopeChangeDuplicate('a/b', 'c/d', 'merge')).resolves.toEqual({
+      ...response,
+      candidate_request,
+      audit_event_id: undefined,
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/oracle/scope/change-requests/a%2Fb/duplicate-flags/c%2Fd/merge`,
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ actor: 'admin', reason: '' }),
+      })
+    );
+
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(response));
+    await expect(resolveScopeChangeDuplicate('a/b', 'c/d', 'merge')).resolves.toEqual({
+      ...response,
+      candidate_request: null,
+      audit_event_id: undefined,
+    });
+  });
+
+  it.each([
+    [404, JSON.stringify({ detail: 'Duplicate flag not found' }), 'Duplicate flag not found'],
+    [
+      409,
+      JSON.stringify({ detail: { message: 'Merge target is not open' } }),
+      'Merge target is not open',
+    ],
+    [502, 'not json', 'Duplicate flag resolution failed: 502'],
+  ])('reports duplicate resolution errors (HTTP %i)', async (status, body, message) => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { status }));
+    await expect(resolveScopeChangeDuplicate('r1', 'r2', 'merge')).rejects.toThrow(message);
+  });
+
+  it('rejects a duplicate resolution response missing the updated request', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ resolution }));
+    await expect(resolveScopeChangeDuplicate('r1', 'r2', 'dismiss')).rejects.toThrow(
+      'Duplicate flag resolution returned no request'
+    );
+  });
+
+  it('rejects a duplicate resolution response missing the decision', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ request: { id: 'r1' } }));
+    await expect(resolveScopeChangeDuplicate('r1', 'r2', 'dismiss')).rejects.toThrow(
+      'Duplicate flag resolution returned no decision'
+    );
+  });
+
   it('posts stories with auth and returns the updated request and created stories', async () => {
     vi.mocked(fetchAuthSession).mockResolvedValueOnce({
       tokens: { accessToken: { payload: {}, toString: () => 'test-access-token' } },

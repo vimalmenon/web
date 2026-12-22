@@ -1,12 +1,17 @@
 import { http, HttpResponse } from 'msw';
 import { API_BASE } from '../lib/helios';
 import type { setStorySpecs, StorySpecs } from '../lib/helios';
-import type { ScopeChangeStoryInput } from '../lib/oracle';
+import type {
+  ScopeAuditEvent,
+  ScopeChangeDuplicateResolution,
+  ScopeChangeStoryInput,
+} from '../lib/oracle';
 import * as fixtures from './fixtures';
 
 const storySpecsPath = `${API_BASE}/po/story/:identifier/specs`;
 const storySpecs = new Map(fixtures.storySpecs.map((specs) => [specs.identifier, specs]));
 const scopeChangeRequests = [...fixtures.scopeChangeRequests];
+const scopeAuditEvents: ScopeAuditEvent[] = [];
 let nextScopeStoryId = 9000;
 
 function getMockStorySpecs(identifier: string): StorySpecs | undefined {
@@ -102,6 +107,10 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/oracle/guidelines`, () =>
     HttpResponse.json({ items: fixtures.guidelines })
   ),
+  http.get(`${API_BASE}/api/v1/oracle/scope/audit`, ({ request }) => {
+    const limit = Number(new URL(request.url).searchParams.get('limit') ?? 50);
+    return HttpResponse.json({ items: scopeAuditEvents.slice(0, limit) });
+  }),
   http.get(`${API_BASE}/api/v1/oracle/scope/change-requests`, () =>
     HttpResponse.json({ items: scopeChangeRequests })
   ),
@@ -150,6 +159,94 @@ export const handlers = [
       };
       scopeChangeRequests[index] = updated;
       return HttpResponse.json({ request: updated, created });
+    }
+  ),
+  http.post<{ id: string; candidate: string; action: string }, { actor?: string; reason?: string }>(
+    `${API_BASE}/api/v1/oracle/scope/change-requests/:id/duplicate-flags/:candidate/:action`,
+    async ({ params: { id, candidate, action }, request }) => {
+      if (action !== 'dismiss' && action !== 'merge')
+        return HttpResponse.json({ detail: 'Invalid duplicate flag action' }, { status: 400 });
+      let body;
+      try {
+        body = request.body ? await request.json() : {};
+      } catch {
+        return HttpResponse.json({ detail: 'Invalid resolution body' }, { status: 400 });
+      }
+      const { actor = 'admin', reason = '' } = body ?? {};
+      const index = scopeChangeRequests.findIndex((item) => item.id === id);
+      const current = scopeChangeRequests[index];
+      if (!current)
+        return HttpResponse.json({ detail: 'change request not found' }, { status: 404 });
+      if (current.duplicate_resolutions?.some((item) => item.candidate_request_id === candidate))
+        return HttpResponse.json({ detail: 'duplicate flag already resolved' }, { status: 409 });
+      if (!current.duplicate_candidates?.some((item) => item.request_id === candidate))
+        return HttpResponse.json({ detail: 'duplicate flag not found' }, { status: 404 });
+
+      const merging = action === 'merge';
+      const targetIndex = scopeChangeRequests.findIndex((item) => item.id === candidate);
+      const target = scopeChangeRequests[targetIndex];
+      if (merging && (!target || !['Draft', 'Submitted', 'Under Review'].includes(target.status)))
+        return HttpResponse.json({ detail: 'merge target is not open' }, { status: 409 });
+
+      const now = new Date().toISOString();
+      const audit_event_id = `dup-${scopeAuditEvents.length + 1}`;
+      const resolution: ScopeChangeDuplicateResolution = {
+        candidate_request_id: candidate,
+        decision: merging ? 'merged' : 'dismissed',
+        actor,
+        reason,
+        decided_at: now,
+        merged_into: merging ? candidate : null,
+        audit_event_id,
+      };
+      const updated = {
+        ...current,
+        duplicate_candidates: current.duplicate_candidates.filter(
+          (item) => item.request_id !== candidate
+        ),
+        duplicate_resolutions: [...(current.duplicate_resolutions ?? []), resolution],
+        ...(merging && {
+          status: 'Withdrawn',
+          resolution: 'merged',
+          merged_into: candidate,
+          merged_at: now,
+        }),
+      };
+      scopeChangeRequests[index] = updated;
+      const candidate_request = merging
+        ? {
+            ...target,
+            merged_requests: [
+              ...(target.merged_requests ?? []),
+              {
+                request_id: id,
+                requested_by: current.requested_by,
+                note: current.note,
+                merged_at: now,
+                merged_by: actor,
+              },
+            ],
+          }
+        : null;
+      if (candidate_request) scopeChangeRequests[targetIndex] = candidate_request;
+      scopeAuditEvents.unshift({
+        id: audit_event_id,
+        event_type: 'duplicate_flag_resolution',
+        action: resolution.decision,
+        actor,
+        reason,
+        request_id: id,
+        candidate_request_id: candidate,
+        decision: resolution.decision,
+        merged_into: resolution.merged_into,
+        from_version: 0,
+        to_version: 0,
+        changed_at: now,
+        scope_text_changed: false,
+        in_scope: { added: [], removed: [] },
+        out_of_scope: { added: [], removed: [] },
+      });
+      return HttpResponse.json({ request: updated, resolution, audit_event_id, candidate_request });
     }
   ),
   http.get(`${API_BASE}/push/history`, () => HttpResponse.json({ items: fixtures.notifications })),
