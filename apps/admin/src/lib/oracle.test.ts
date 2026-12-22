@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiHeaders } from './helios';
 
 vi.mock('./helios', () => ({
   API_BASE: 'https://focus.test',
@@ -9,6 +10,7 @@ import {
   activateFocusArea,
   activateProfile,
   addFocusArea,
+  askProfileProgress,
   clearActiveFocus,
   cloneProfile,
   createProfile,
@@ -17,6 +19,7 @@ import {
   getOracleParameters,
   getProfilesDrift,
   getProfilesHealth,
+  getProfileProgressFeed,
   getProfileTimeline,
   getScopeChangeImpact,
   getScopeProfileState,
@@ -26,11 +29,113 @@ import {
   listGuidelines,
   listProfiles,
   previewProfileActivation,
+  recordProfileProgressFeed,
   ScopePayloadError,
   ScopeActivationConfirmationError,
   updateAllocations,
   updateProfile,
+  type ProfileProgressAnswer,
+  type ProfileProgressFeedItem,
 } from './oracle';
+
+describe('Oracle profile progress client', () => {
+  const profile = 'work / growth';
+  const endpoint = 'https://focus.test/api/v1/oracle/scope/profiles/work%20%2F%20growth/progress';
+  const headers = { Authorization: 'Bearer test-token' };
+  const feed: ProfileProgressFeedItem = {
+    profile,
+    generated_at: '2026-12-22T00:00:00Z',
+    rollup_available: true,
+    rollup_stale: false,
+    counts: { done: 3, total: 5, features: [{ feature: 'SE0', done: 3, total: 5 }] },
+    moved: [],
+    blocked: [],
+    next: [],
+    summary: 'Three stories done.',
+    citations: [],
+  };
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gets the authenticated feed at the requested limit and unwraps items and latest', async () => {
+    vi.mocked(apiHeaders).mockResolvedValueOnce(headers);
+    fetchMock.mockResolvedValueOnce(Response.json({ profile, items: [feed], latest: feed }));
+
+    await expect(getProfileProgressFeed(profile, 4)).resolves.toEqual({
+      items: [feed],
+      latest: feed,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(`${endpoint}/feed?limit=4`, { headers });
+  });
+
+  it('accepts a bare list and defaults to ten items and a null latest', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([feed]));
+
+    await expect(getProfileProgressFeed(profile)).resolves.toEqual({ items: [feed], latest: null });
+    expect(fetchMock).toHaveBeenCalledWith(`${endpoint}/feed?limit=10`, { headers: {} });
+  });
+
+  it('records a feed with an authenticated POST and no body', async () => {
+    vi.mocked(apiHeaders).mockResolvedValueOnce(headers);
+    fetchMock.mockResolvedValueOnce(Response.json(feed));
+
+    await expect(recordProfileProgressFeed(profile)).resolves.toEqual(feed);
+    expect(fetchMock).toHaveBeenCalledWith(`${endpoint}/feed`, { method: 'POST', headers });
+  });
+
+  it.each([
+    [getProfileProgressFeed, 'Profile progress feed fetch failed: 503'],
+    [recordProfileProgressFeed, 'Profile progress feed update failed: 503'],
+  ])('reports a failure from %s', async (request, message) => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    await expect(request(profile)).rejects.toThrow(message);
+  });
+
+  it('posts the question as authenticated JSON and returns the answer', async () => {
+    const question = 'What is next?';
+    const answer: ProfileProgressAnswer = {
+      profile,
+      question,
+      grounded: true,
+      rollup_available: true,
+      rollup_stale: false,
+      counts: feed.counts,
+      answer: 'The next story is queued.',
+      citations: [],
+      feed,
+    };
+    vi.mocked(apiHeaders).mockResolvedValueOnce(headers);
+    fetchMock.mockResolvedValueOnce(Response.json(answer));
+
+    await expect(askProfileProgress(profile, question)).resolves.toEqual(answer);
+    expect(fetchMock).toHaveBeenCalledWith(`${endpoint}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify({ question }),
+    });
+  });
+
+  it('surfaces a string detail from the chat API', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ detail: 'Unknown profile' }, { status: 404 }));
+    await expect(askProfileProgress(profile, 'What is next?')).rejects.toThrow('Unknown profile');
+  });
+
+  it.each(['{}', '{"detail":{"message":"not a string detail"}}', 'Service unavailable'])(
+    'reports the chat status if the response has no string detail: %s',
+    async (body) => {
+      fetchMock.mockResolvedValueOnce(new Response(body, { status: 503 }));
+      await expect(askProfileProgress(profile, 'What is next?')).rejects.toThrow(
+        'Profile progress chat failed: 503'
+      );
+    }
+  );
+});
 
 describe('Oracle focus area actions', () => {
   const endpoint = 'https://focus.test/api/v1/oracle/focus-areas';
