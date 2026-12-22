@@ -56,8 +56,45 @@ export interface AgentSelfImprovementSummary {
   errors: string[];
 }
 
-export async function getAgentSelfImprovementSummary(): Promise<AgentSelfImprovementSummary> {
-  const resp = await fetch(`${API_BASE}/api/v1/agent-self-improvement/summary`, {
+export interface AgentOutcome {
+  id: string;
+  agent_id: string;
+  source: string;
+  signal: string;
+  story_id: string | null;
+  timestamp: string;
+  evidence: string;
+  evidence_url: string | null;
+  evidence_links: string[];
+  details: Record<string, unknown>;
+}
+
+export interface AgentLesson {
+  id: string;
+  agent_id: string;
+  text: string;
+  source_outcome_id: string;
+  evidence: string;
+  provenance: Record<string, string>;
+  created_at: string;
+  hit_count: number;
+  status: 'active' | 'retired';
+  retired_at: string | null;
+  scope: 'profile' | 'role' | 'shared';
+  scope_id: string;
+  profile_id: string;
+  evidence_count: number;
+  version: number;
+  updated_at: string;
+  approvals: unknown[];
+  history: unknown[];
+}
+
+export async function getAgentSelfImprovementSummary(
+  agentId?: string
+): Promise<AgentSelfImprovementSummary> {
+  const query = agentId ? `?agents=${encodeURIComponent(agentId)}` : '';
+  const resp = await fetch(`${API_BASE}/api/v1/agent-self-improvement/summary${query}`, {
     method: 'GET',
     headers: await apiHeaders(),
   });
@@ -65,4 +102,45 @@ export async function getAgentSelfImprovementSummary(): Promise<AgentSelfImprove
     throw new Error(`Unable to load agent self-improvement summary (${resp.status})`);
   }
   return (await resp.json()) as AgentSelfImprovementSummary;
+}
+
+export async function getAgentOutcomes(agentId: string, limit = 20): Promise<AgentOutcome[]> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/agent-outcomes/${encodeURIComponent(agentId)}?limit=${limit}`,
+    {
+      method: 'GET',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) {
+    throw new Error(`Unable to load agent outcomes (${resp.status})`);
+  }
+  const body = (await resp.json()) as { items?: AgentOutcome[] };
+  return Array.isArray(body.items) ? body.items : [];
+}
+
+export async function getAgentLessons(agentId: string): Promise<AgentLesson[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/agent-lessons/${encodeURIComponent(agentId)}`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Unable to load agent lessons (${resp.status})`);
+  }
+  const body = (await resp.json()) as { items?: AgentLesson[] };
+  return Array.isArray(body.items) ? body.items : [];
+}
+
+export async function retireAgentLesson(agentId: string, lessonId: string): Promise<AgentLesson> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/agent-lessons/${encodeURIComponent(agentId)}/${encodeURIComponent(lessonId)}/retire`,
+    {
+      method: 'POST',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) {
+    throw new Error(`Unable to retire lesson (${resp.status})`);
+  }
+  return (await resp.json()) as AgentLesson;
 }

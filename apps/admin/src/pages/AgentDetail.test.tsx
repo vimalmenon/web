@@ -17,6 +17,30 @@ vi.mock('../lib/workflowSteps', async (importOriginal) => ({
   listWorkflowSteps: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('../lib/agentSelfImprovement', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getAgentSelfImprovementSummary: vi.fn().mockResolvedValue({
+    generated_at: '2026-12-22T12:00:00+00:00',
+    history_days: 14,
+    lesson_cap: 20,
+    agent_count: 0,
+    agents: [],
+    digest_job: {
+      last_run_at: null,
+      last_status: 'never',
+      last_success_at: null,
+      last_error: '',
+      stale: true,
+      stale_hours: 30,
+    },
+    alerts: [],
+    errors: [],
+  }),
+  getAgentOutcomes: vi.fn().mockResolvedValue([]),
+  getAgentLessons: vi.fn().mockResolvedValue([]),
+  retireAgentLesson: vi.fn(),
+}));
+
 afterEach(cleanup);
 
 function renderAgentDetail(path: string) {

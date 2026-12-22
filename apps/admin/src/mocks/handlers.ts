@@ -409,4 +409,29 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/agent-self-improvement/summary`, () =>
     HttpResponse.json(fixtures.agentSelfImprovement)
   ),
+  http.get(`${API_BASE}/api/v1/agent-outcomes/:agentId`, ({ params }) => {
+    const agentId = String(params.agentId);
+    return HttpResponse.json({
+      items: fixtures.agentOutcomes[agentId as keyof typeof fixtures.agentOutcomes] ?? [],
+    });
+  }),
+  http.get(`${API_BASE}/api/v1/agent-lessons/:agentId`, ({ params }) => {
+    const agentId = String(params.agentId);
+    return HttpResponse.json({
+      agent_id: agentId,
+      items: fixtures.agentLessons[agentId as keyof typeof fixtures.agentLessons] ?? [],
+    });
+  }),
+  http.post(`${API_BASE}/api/v1/agent-lessons/:agentId/:lessonId/retire`, ({ params }) => {
+    const agentId = String(params.agentId);
+    const lessonId = String(params.lessonId);
+    const lessons = fixtures.agentLessons[agentId as keyof typeof fixtures.agentLessons] ?? [];
+    const lesson = lessons.find((item) => item.id === lessonId);
+    if (!lesson) return HttpResponse.json({ detail: 'lesson not found' }, { status: 404 });
+    return HttpResponse.json({
+      ...lesson,
+      status: 'retired',
+      retired_at: new Date().toISOString(),
+    });
+  }),
 ];
