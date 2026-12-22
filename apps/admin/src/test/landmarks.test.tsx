@@ -9,8 +9,16 @@ vi.mock('../lib/helios', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/helios')>()),
   getWikiArticle: vi.fn().mockResolvedValue({ title: '' }),
 }));
+vi.mock('../lib/oracle', () => ({
+  getScopeProfileState: vi.fn().mockResolvedValue({
+    profiles: [],
+    activeProfile: '',
+    allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+  }),
+}));
 
 import AppShell from '../components/AppShell';
+import { ActiveProfileProvider } from '../lib/activeProfile';
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -34,9 +42,11 @@ describe('admin app landmarks', () => {
   it('exposes navigation, main, and banner landmark roles through the rendered admin shell', () => {
     render(
       <MemoryRouter initialEntries={['/about']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
+        <ActiveProfileProvider>
+          <AppShell>
+            <div>child</div>
+          </AppShell>
+        </ActiveProfileProvider>
       </MemoryRouter>
     );
 

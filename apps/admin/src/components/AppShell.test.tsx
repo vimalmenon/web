@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Link, MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import { Link, MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
+import { getScopeProfileState, type ScopeProfileState } from '../lib/oracle';
 import { OBSERVABILITY_HUB } from '../nav/hubs';
-import AppShell from './AppShell';
+import AppShell, { ActiveProfileSwitcher } from './AppShell';
 
 const signOutMock = vi.hoisted(() => vi.fn());
 
@@ -19,6 +22,28 @@ vi.mock('../lib/helios', async (importOriginal) => ({
   ...(await importOriginal()),
   getWikiArticle: vi.fn().mockResolvedValue({ title: '' }),
 }));
+
+vi.mock('../lib/oracle', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/oracle')>()),
+  getScopeProfileState: vi.fn(),
+}));
+
+const profileState: ScopeProfileState = {
+  profiles: [
+    { name: 'admin', label: 'Admin' },
+    { name: 'completeautomate', label: 'Complete Automate' },
+    { name: 'vimalmenon', label: 'Vimal Menon' },
+  ].map((profile) => ({
+    ...profile,
+    scope_text: '',
+    in_scope: [],
+    out_of_scope: [],
+    created_at: null,
+    updated_at: null,
+  })),
+  activeProfile: 'admin',
+  allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+};
 
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -38,6 +63,8 @@ beforeAll(() => {
 
 beforeEach(() => {
   signOutMock.mockClear();
+  localStorage.clear();
+  vi.mocked(getScopeProfileState).mockReset().mockResolvedValue(profileState);
 });
 
 afterEach(cleanup);
@@ -45,7 +72,9 @@ afterEach(cleanup);
 function renderShell(path: string, child = <div>child</div>) {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AppShell>{child}</AppShell>
+      <ActiveProfileProvider>
+        <AppShell>{child}</AppShell>
+      </ActiveProfileProvider>
     </MemoryRouter>
   );
   return within(screen.getByRole('navigation', { name: 'Sections' }));
@@ -74,16 +103,10 @@ describe('AppShell', () => {
   });
 
   it('renders no div elements with click handlers as interactive controls', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
     const interactiveRole =
       /^(button|link|menuitem|menuitemcheckbox|menuitemradio|tab|option|checkbox|radio|switch)$/;
-    const controls = Array.from(container.querySelectorAll('div')).filter((element) => {
+    const controls = Array.from(document.body.querySelectorAll('div')).filter((element) => {
       const tabIndex = element.getAttribute('tabindex')?.trim() ?? '';
       return (
         element.hasAttribute('onclick') ||
@@ -109,13 +132,7 @@ describe('AppShell', () => {
   });
 
   it('uses a fluid max-width on the main content area', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
     const main = screen.getByRole('main');
     expect(main.className).toContain('w-full');
     expect(main.className).toContain('max-w-full');
@@ -123,52 +140,37 @@ describe('AppShell', () => {
   });
 
   it('renders no fixed pixel width classes and wraps any wide table in overflow-x-auto', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div className="overflow-x-auto">
-            <table>
-              <tbody>
-                <tr>
-                  <td>cell</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </AppShell>
-      </MemoryRouter>
+    renderShell(
+      '/',
+      <div className="overflow-x-auto">
+        <table>
+          <tbody>
+            <tr>
+              <td>cell</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     );
 
     const fixedPixelWidth = /(^|\s)(?:w|min-w|max-w)-\[\d+px\]/;
-    for (const element of container.querySelectorAll('*')) {
+    for (const element of document.body.querySelectorAll('*')) {
       expect(element.getAttribute('class') ?? '').not.toMatch(fixedPixelWidth);
     }
-    for (const table of container.querySelectorAll('table')) {
+    for (const table of document.body.querySelectorAll('table')) {
       expect(table.closest('.overflow-x-auto')).not.toBeNull();
     }
   });
 
   it('renders a single AI Team group', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
 
     expect(await screen.findByRole('link', { name: 'AI Team' })).toBeTruthy();
     expect(screen.queryByText('Agent tools')).toBeNull();
   });
 
   it('links the AI Team group header to /agents', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
 
     expect((await screen.findByRole('link', { name: 'AI Team' })).getAttribute('href')).toBe(
       '/agents'
@@ -176,26 +178,14 @@ describe('AppShell', () => {
   });
 
   it('renders AI Team as a single link without a section toggle', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
 
     expect(await screen.findByRole('link', { name: 'AI Team' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Toggle AI Team section' })).toBeNull();
   });
 
   it('does not list AI Team tools as sidebar sub-items', async () => {
-    render(
-      <MemoryRouter initialEntries={['/agents']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/agents');
 
     expect(screen.queryByText('Code Analyst (Apollo)')).toBeNull();
   });
@@ -276,26 +266,14 @@ describe('AppShell', () => {
   });
 
   it('opens and closes the mobile navigation', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
 
     fireEvent.click(await screen.findByRole('button', { name: /Open navigation/ }));
     fireEvent.click(screen.getByRole('button', { name: /Close navigation/ }));
   });
 
   it('opens the profile menu and signs out', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <AppShell>
-          <div>child</div>
-        </AppShell>
-      </MemoryRouter>
-    );
+    renderShell('/');
 
     const trigger = await screen.findByRole('button', {
       name: /Open profile menu for Account/,
@@ -312,5 +290,94 @@ describe('AppShell', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(signOutMock).toHaveBeenCalled();
+  });
+
+  it('keeps the shell usable on profile load failure and retries', async () => {
+    vi.mocked(getScopeProfileState).mockRejectedValueOnce(new Error('unavailable'));
+    const user = userEvent.setup();
+    renderShell('/');
+
+    const alert = (await screen.findByText('Could not load scope profiles.')).closest(
+      '[role="alert"]'
+    );
+    if (!(alert instanceof HTMLElement)) throw new Error('Expected a profile load alert');
+    expect(alert).toHaveTextContent('Could not load scope profiles. Using the default profile.');
+    expect(screen.getByRole('main')).toHaveTextContent('child');
+    expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+    expect(screen.getByText('Active: Admin')).toBeVisible();
+    const select = screen.getByRole('combobox', { name: 'Product profile' });
+    expect(select).toBeDisabled();
+
+    await user.click(within(alert).getByRole('button', { name: 'Retry' }));
+    expect(await within(select).findByRole('option', { name: 'Complete Automate' })).toBeVisible();
+    expect(select).toBeEnabled();
+    expect(alert).not.toBeInTheDocument();
+    expect(getScopeProfileState).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a fallback notice without hiding the page', async () => {
+    renderShell('/?profile=ghost');
+
+    const notice = await screen.findByText("Profile 'ghost' was not found; using Admin (admin).");
+    expect(notice).toHaveAttribute('role', 'status');
+    expect(notice).toBeVisible();
+    expect(screen.getByText('Active: Admin')).toBeVisible();
+    expect(screen.getByRole('main')).toHaveTextContent('child');
+  });
+
+  it('renders loading and empty switcher states as disabled controls', async () => {
+    vi.mocked(getScopeProfileState).mockResolvedValueOnce({
+      ...profileState,
+      profiles: [],
+      activeProfile: '',
+    });
+    renderShell('/');
+
+    const select = screen.getByRole('combobox', { name: 'Product profile' });
+    expect(select).toBeDisabled();
+    expect(select).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Loading profiles…', { selector: 'span' })).toBeVisible();
+    expect(await screen.findByText('No profiles available.')).toBeVisible();
+    expect(select).toBeDisabled();
+    expect(select).toHaveAttribute('aria-busy', 'false');
+    expect(within(select).getByRole('option', { name: 'No profiles' })).toBeInTheDocument();
+  });
+});
+
+function CurrentSearch() {
+  return <div data-testid="search">{useLocation().search}</div>;
+}
+
+describe('ActiveProfileSwitcher', () => {
+  it('is tabbable and announces selection while persisting it', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/?tab=Scope']}>
+        <ActiveProfileProvider>
+          <ActiveProfileSwitcher />
+          <CurrentSearch />
+        </ActiveProfileProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Active: Admin')).toBeVisible();
+    const select = screen.getByRole('combobox', { name: 'Product profile' });
+    expect(select.className).toMatch(/min-h-11/);
+    expect(select.className).toMatch(/focus-visible:outline/);
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    ).toEqual(['Admin', 'Complete Automate', 'Vimal Menon']);
+    await user.tab();
+    expect(select).toHaveFocus();
+    await user.selectOptions(select, 'completeautomate');
+
+    expect(screen.getByText('Active: Complete Automate')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Active profile changed to Complete Automate.'
+    );
+    expect(screen.getByTestId('search')).toHaveTextContent('?tab=Scope&profile=completeautomate');
+    expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBe('completeautomate');
   });
 });

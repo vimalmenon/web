@@ -50,6 +50,7 @@ import WikiPage from './pages/WikiPage';
 import KnowledgeHubPage from './pages/KnowledgeHubPage';
 
 import AppShell from './components/AppShell';
+import { ActiveProfileProvider } from './lib/activeProfile';
 
 export default function App() {
   const { status, isAdmin } = useAuth();
@@ -82,54 +83,56 @@ function AuthenticatedApp() {
   }, [fetchLeadDetail, leadDetailMatch]);
 
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/messages" element={<MessagesPage />} />
-        <Route path="/messages/:messageId" element={<MessageDetailPage />} />
-        <Route path="/leads" element={<LeadsPage />} />
-        <Route path="/leads/:leadId" element={<LeadDetailPage />} />
-        <Route path="/analytics" element={<Analytics />} />
-        {buildRedirectRoutes()}
-        <Route path="/portfolio" element={<PortfolioPage />} />
-        <Route path="/architecture" element={<ServicesOverviewPage />} />
-        <Route path="/system" element={<SystemArchitecturePage />} />
-        <Route path="/observability" element={<ObservabilityHubPage />} />
-        <Route path="/features" element={<FeaturesPage />} />
-        <Route path="/sophia-qa" element={<SophiaQAPage />} />
-        <Route path="/agents" element={<Agents />} />
-        <Route path="/agents/:id" element={<AgentDetail />} />
-        <Route path="/product-owner/overview" element={<PoOverviewPage />} />
-        <Route path="/product-owner/epics" element={<EpicsPage />} />
-        <Route path="/stories/backlog" element={<BacklogPage />} />
-        <Route path="/stories/create" element={<CreateStoryPage />} />
-        <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
-        <Route path="/stories/epics" element={<Epics />} />
-        <Route path="/stories/readiness" element={<ReadinessPage />} />
-        <Route path="/stories/retro" element={<RetroPage />} />
-        <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
-        <Route path="/stories/:identifier" element={<StoryDetailPage />} />
-        <Route path="/anomalies" element={<AnomaliesPage />} />
-        <Route path="/release-notes" element={<ReleaseNotesPage />} />
-        <Route path="/logs" element={<LogExplorerPage />} />
-        <Route path="/activity" element={<UserActivityPage />} />
-        <Route path="/metrics" element={<MetricsDashboardPage />} />
-        <Route path="/alerts" element={<AlertsPage />} />
-        <Route path="/schedules" element={<SchedulesPage />} />
-        <Route path="/screenshots" element={<ScreenshotsPage />} />
-        <Route path="/oracle" element={<OraclePage />} />
-        <Route path="/code-analyst" element={<CodeAnalystPage />} />
-        <Route path="/seo" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
-        <Route
-          path="/content-strategy"
-          element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}
-        />
-        <Route path="/wiki" element={<WikiPage />} />
-        <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppShell>
+    <ActiveProfileProvider>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/messages" element={<MessagesPage />} />
+          <Route path="/messages/:messageId" element={<MessageDetailPage />} />
+          <Route path="/leads" element={<LeadsPage />} />
+          <Route path="/leads/:leadId" element={<LeadDetailPage />} />
+          <Route path="/analytics" element={<Analytics />} />
+          {buildRedirectRoutes()}
+          <Route path="/portfolio" element={<PortfolioPage />} />
+          <Route path="/architecture" element={<ServicesOverviewPage />} />
+          <Route path="/system" element={<SystemArchitecturePage />} />
+          <Route path="/observability" element={<ObservabilityHubPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/sophia-qa" element={<SophiaQAPage />} />
+          <Route path="/agents" element={<Agents />} />
+          <Route path="/agents/:id" element={<AgentDetail />} />
+          <Route path="/product-owner/overview" element={<PoOverviewPage />} />
+          <Route path="/product-owner/epics" element={<EpicsPage />} />
+          <Route path="/stories/backlog" element={<BacklogPage />} />
+          <Route path="/stories/create" element={<CreateStoryPage />} />
+          <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
+          <Route path="/stories/epics" element={<Epics />} />
+          <Route path="/stories/readiness" element={<ReadinessPage />} />
+          <Route path="/stories/retro" element={<RetroPage />} />
+          <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
+          <Route path="/stories/:identifier" element={<StoryDetailPage />} />
+          <Route path="/anomalies" element={<AnomaliesPage />} />
+          <Route path="/release-notes" element={<ReleaseNotesPage />} />
+          <Route path="/logs" element={<LogExplorerPage />} />
+          <Route path="/activity" element={<UserActivityPage />} />
+          <Route path="/metrics" element={<MetricsDashboardPage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
+          <Route path="/schedules" element={<SchedulesPage />} />
+          <Route path="/screenshots" element={<ScreenshotsPage />} />
+          <Route path="/oracle" element={<OraclePage />} />
+          <Route path="/code-analyst" element={<CodeAnalystPage />} />
+          <Route path="/seo" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
+          <Route
+            path="/content-strategy"
+            element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}
+          />
+          <Route path="/wiki" element={<WikiPage />} />
+          <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AppShell>
+    </ActiveProfileProvider>
   );
 }
