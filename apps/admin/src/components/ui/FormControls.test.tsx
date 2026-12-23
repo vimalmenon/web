@@ -70,10 +70,9 @@ describe('ClearableInput', () => {
 });
 
 describe('DateInput', () => {
-  it('renders a native date field with Input styling and forwards date and accessibility props', () => {
+  it('renders a date picker trigger with shared field styling and accessibility props', () => {
     render(
       <>
-        <Input aria-label="Text" className="w-full" />
         <DateInput
           id="start-date"
           aria-label="Start date"
@@ -89,28 +88,32 @@ describe('DateInput', () => {
       </>
     );
 
-    const date = screen.getByLabelText('Start date') as HTMLInputElement;
-    expect(date.tagName).toBe('INPUT');
-    expect(date.type).toBe('date');
+    const date = screen.getByLabelText<HTMLButtonElement>('Start date');
+    expect(date.tagName).toBe('BUTTON');
+    expect(date.type).toBe('button');
     expect(date.id).toBe('start-date');
-    expect(date.value).toBe('2026-01-15');
-    expect(date.min).toBe('2026-01-01');
-    expect(date.max).toBe('2026-01-31');
+    expect(date.textContent).toBe('January 15, 2026');
     expect(date.disabled).toBe(true);
     expect(date.getAttribute('aria-describedby')).toBe('date-error');
     expect(date.getAttribute('aria-invalid')).toBe('true');
-    expect([...date.classList]).toEqual([...screen.getByLabelText('Text').classList]);
     expect([...date.classList]).toEqual(expect.arrayContaining([...fieldTokens, 'w-full']));
   });
 
-  it('forwards changes as native input events', () => {
-    const onChange = vi.fn((event: React.ChangeEvent<HTMLInputElement>) => event.target.value);
-    render(<DateInput aria-label="Start date" value="2026-01-15" onChange={onChange} />);
+  it('forwards the selected ISO date using the existing input event contract', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DateInput aria-label="Start date" name="start" value="2026-01-15" onChange={onChange} />
+    );
 
-    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2026-01-16' } });
+    await user.click(screen.getByRole('button', { name: 'Start date' }));
+    await user.click(screen.getByRole('button', { name: /January 16th, 2026/ }));
 
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveReturnedWith('2026-01-16');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      target: { name: 'start', value: '2026-01-16' },
+      currentTarget: { name: 'start', value: '2026-01-16' },
+      type: 'change',
+    });
   });
 });
 

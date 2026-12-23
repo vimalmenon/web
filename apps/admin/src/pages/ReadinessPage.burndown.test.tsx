@@ -9,6 +9,12 @@ import {
   sevenDayWindow,
 } from '../lib/burndownWindow';
 import { getBurndown, getReadiness, transitionStory, type Burndown } from '../lib/helios';
+import {
+  calendarDayName,
+  chooseDatePickerDay,
+  datePickerDisplay,
+  openDatePickerMonth,
+} from '../test/datePicker';
 import ReadinessPage from './ReadinessPage';
 
 vi.mock('../lib/helios', () => ({
@@ -126,12 +132,9 @@ describe('Readiness burn-down', () => {
     renderPage();
 
     const group = within(await screen.findByRole('group', { name: 'Start date' }));
-    const input = group.getByLabelText<HTMLInputElement>('Start date');
-    const { minStart, maxEnd } = burndownBounds(todayIso);
-    expect(input.type).toBe('date');
-    expect(input.min).toBe(minStart);
-    expect(input.max).toBe(maxEnd);
-    expect([...input.classList]).toEqual(
+    const trigger = group.getByRole('button', { name: 'Start date' });
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+    expect([...trigger.classList]).toEqual(
       expect.arrayContaining([
         'min-h-11',
         'focus-visible:outline',
@@ -154,15 +157,15 @@ describe('Readiness burn-down', () => {
     const preset = await screen.findByRole('button', { name: '7 days' });
     fireEvent.click(preset);
     expect(getBurndown).toHaveBeenLastCalledWith({ start: week.start });
-    const input = screen.getByLabelText<HTMLInputElement>('Start date', { selector: 'input' });
-    expect(input.value).toBe(week.start);
+    const trigger = screen.getByRole('button', { name: 'Start date' });
+    expect(trigger.textContent).toBe(datePickerDisplay(week.start));
     expect(screen.getByText('7-day window')).toBeTruthy();
     expect(preset.getAttribute('aria-pressed')).toBe('true');
     await screen.findByRole('img', { name: chartName });
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(getBurndown).toHaveBeenLastCalledWith();
-    expect(input.value).toBe('');
+    expect(trigger.textContent).toBe('Pick a date');
     expect(screen.getByText('Default window')).toBeTruthy();
     expect(preset.getAttribute('aria-pressed')).toBe('false');
     await screen.findByRole('img', { name: chartName });
@@ -171,37 +174,53 @@ describe('Readiness burn-down', () => {
   it('applies the custom date and refreshes the active date rather than an unapplied edit', async () => {
     renderPage();
 
-    const input = await screen.findByLabelText('Start date', { selector: 'input' });
+    const trigger = await screen.findByRole('button', { name: 'Start date' });
     const start = addIsoDays(todayIso, -10);
-    fireEvent.change(input, { target: { value: start } });
+    await chooseDatePickerDay(trigger, start);
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(getBurndown).toHaveBeenLastCalledWith({ start });
     expect(screen.getByText('Custom window')).toBeTruthy();
     await screen.findByRole('img', { name: chartName });
 
-    fireEvent.change(input, { target: { value: addIsoDays(todayIso, -11) } });
+    await chooseDatePickerDay(trigger, addIsoDays(todayIso, -11));
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(getBurndown).toHaveBeenCalledTimes(3);
     expect(getBurndown).toHaveBeenLastCalledWith({ start });
     await screen.findByRole('img', { name: chartName });
   });
 
+  const { minStart, maxEnd } = burndownBounds(todayIso);
   it.each([
-    [-120, /within the last 90 days/],
-    [1, /future/],
-  ])('prevents applying an out-of-range start (%i days from today)', async (days, error) => {
-    renderPage();
+    { boundary: minStart, offset: -1, navigation: /previous month/i },
+    { boundary: maxEnd, offset: 1, navigation: /next month/i },
+  ])(
+    'prevents applying a start outside the $navigation boundary',
+    async ({ boundary, offset, navigation }) => {
+      renderPage();
 
-    const input = await screen.findByLabelText('Start date', { selector: 'input' });
-    fireEvent.change(input, { target: { value: addIsoDays(todayIso, days) } });
-    expect(screen.getByRole('alert').textContent).toMatch(error);
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('burndown-start-error');
-    const apply = screen.getByRole<HTMLButtonElement>('button', { name: 'Apply' });
-    expect(apply.disabled).toBe(true);
-    fireEvent.click(apply);
-    expect(getBurndown).toHaveBeenCalledExactlyOnceWith();
-  });
+      const trigger = await screen.findByRole('button', { name: 'Start date' });
+      const { user, dialog, grid } = await openDatePickerMonth(trigger, boundary);
+      expect(dialog.getByRole('button', { name: navigation }).getAttribute('aria-disabled')).toBe(
+        'true'
+      );
+      expect(
+        grid.getByRole<HTMLButtonElement>('button', { name: calendarDayName(boundary) }).disabled
+      ).toBe(false);
+      const outside = addIsoDays(boundary, offset);
+      const day = grid.queryByRole<HTMLButtonElement>('button', { name: calendarDayName(outside) });
+      if (outside.slice(0, 7) === boundary.slice(0, 7) || day) {
+        expect(day?.disabled).toBe(true);
+        if (day) await user.click(day);
+      }
+
+      await user.keyboard('{Escape}');
+      expect(trigger.textContent).toBe('Pick a date');
+      const apply = screen.getByRole<HTMLButtonElement>('button', { name: 'Apply' });
+      expect(apply.disabled).toBe(true);
+      fireEvent.click(apply);
+      expect(getBurndown).toHaveBeenCalledExactlyOnceWith();
+    }
+  );
 
   it('shows a loading skeleton with the window controls still available', async () => {
     vi.mocked(getBurndown).mockReturnValueOnce(new Promise(() => {}));

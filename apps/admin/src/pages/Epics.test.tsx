@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
+import { datePickerDisplay } from '../test/datePicker';
 import { chooseSelectOption } from '../test/select';
 import Epics from './Epics';
 
@@ -324,8 +325,12 @@ it('round-trips state and custom date params through the URL', async () => {
   const search = screen.getByLabelText('Current search');
   expect(state).toHaveTextContent('Done');
   expect(date).toHaveTextContent('Custom range');
-  expect(screen.getByLabelText('From')).toHaveValue('2026-12-01');
-  expect(screen.getByLabelText('To')).toHaveValue('2026-12-10');
+  expect(screen.getByRole('button', { name: 'From' })).toHaveTextContent(
+    datePickerDisplay('2026-12-01')
+  );
+  expect(screen.getByRole('button', { name: 'To' })).toHaveTextContent(
+    datePickerDisplay('2026-12-10')
+  );
   expect(epicButtons()).toEqual(['COM-201']);
   expect(screen.getByText('Active filters: 2')).toBeInTheDocument();
 

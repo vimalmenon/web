@@ -10,12 +10,8 @@ const barrelSource: string = readFileSync(barrel, 'utf8');
 const sharedNames = [
   ...Array.from(barrelSource.matchAll(/^export function (\w+)/gm), ([, name]) => name),
   ...Array.from(
-    barrelSource.matchAll(/^export (?:type )?\{([^}]+)\}\s+from\s+['"]\.\/[^'"]+['"]/gm)
-  )
-    .filter(([statement]) => !statement.startsWith('export type '))
-    .flatMap(([, specifiers]) =>
-      specifiers.split(',').map((specifier) => localName(specifier.trim().replace(/^type\s+/, '')))
-    ),
+    barrelSource.matchAll(/^export \{([^}]+)\}(?:\s+from\s+['"]\.\/[^'"]+['"])?;/gm)
+  ).flatMap(([, specifiers]) => importedNames(specifiers)),
 ].sort();
 
 function localName(specifier: string): string {
@@ -100,10 +96,12 @@ it('barrel exports the expected shared stub components', () => {
       'Badge',
       'Breadcrumb',
       'Button',
+      'Calendar',
       'Card',
       'ClearableInput',
       'DataTable',
       'DateInput',
+      'DatePicker',
       'EmptyNote',
       'ErrorNote',
       'Input',
@@ -165,6 +163,7 @@ it('every ui stub imports shared components from the barrel and defines no local
     'StoriesNav.tsx': ['TabLinks'],
     'StoryRow.tsx': ['Badge'],
     'StorySpecs.tsx': ['Button', 'Input'],
+    'date-picker.tsx': ['Calendar'],
   });
 });
 
