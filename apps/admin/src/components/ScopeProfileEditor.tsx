@@ -1,8 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { createProfile, updateProfile, type ScopeProfile } from '../lib/oracle';
 import { profileLabel } from '../lib/profileLabels';
-import { Button, ClearableInput, ErrorNote } from './ui';
+import {
+  Button,
+  ClearableInput,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  ErrorNote,
+} from './ui';
 
 interface ScopeProfileEditorProps {
   profile: ScopeProfile | null;
@@ -88,16 +98,6 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !saving) {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, saving]);
-
   const clearFieldError = (field: string) => {
     setFieldErrors((current) => {
       const intentField = field.startsWith('business_intent.');
@@ -170,26 +170,21 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
   const title = profile ? `Edit ${profileLabel(profile.name, [profile])}` : 'New scope profile';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !saving) {
-          onClose();
-        }
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next && !saving) onClose();
       }}
     >
-      <div className="max-h-full w-full max-w-2xl overflow-y-auto rounded-card border border-border bg-surface p-4">
-        <div className="flex items-start justify-between gap-3">
+      <DialogContent showCloseButton={false} className="w-2xl">
+        <DialogHeader className="flex-row items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="break-words text-lg font-semibold">{title}</h2>
-            <p className="mt-1 break-words text-sm text-muted">
+            <DialogTitle className="break-words">{title}</DialogTitle>
+            <DialogDescription className="mt-1 break-words">
               {isEdit
                 ? 'Update this scope profile. Activation stays manual.'
                 : 'Create a named scope profile. The name cannot be changed later.'}
-            </p>
+            </DialogDescription>
           </div>
           <Button
             variant="ghost"
@@ -200,17 +195,15 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
           >
             <X aria-hidden className="h-5 w-5" />
           </Button>
-        </div>
+        </DialogHeader>
 
         {formError && (
-          <div className="mt-4">
-            <ErrorNote>
-              <span className="break-words">{formError}</span>
-            </ErrorNote>
-          </div>
+          <ErrorNote>
+            <span className="break-words">{formError}</span>
+          </ErrorNote>
         )}
 
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           {!isEdit && (
             <label className="block">
               <span className="text-sm font-medium">Profile name</span>
@@ -427,7 +420,7 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={onClose}
@@ -444,8 +437,8 @@ export default function ScopeProfileEditor({ profile, onClose, onSaved }: ScopeP
           >
             {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Create profile'}
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

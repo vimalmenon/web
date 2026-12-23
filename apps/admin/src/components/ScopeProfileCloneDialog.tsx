@@ -1,8 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { cloneProfile, type ScopeProfile } from '../lib/oracle';
 import { profileLabel } from '../lib/profileLabels';
-import { Badge, Button, ClearableInput, ErrorNote } from './ui';
+import {
+  Badge,
+  Button,
+  ClearableInput,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  ErrorNote,
+} from './ui';
 
 interface ScopeProfileCloneDialogProps {
   source: ScopeProfile;
@@ -18,16 +29,6 @@ export default function ScopeProfileCloneDialog({
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   const submit = async () => {
     const value = name.trim();
@@ -46,24 +47,19 @@ export default function ScopeProfileCloneDialog({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Clone scope profile"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-card border border-border bg-surface p-4">
-        <div className="flex items-start justify-between gap-3">
+      <DialogContent showCloseButton={false} aria-label="Clone scope profile" className="w-lg">
+        <DialogHeader className="flex-row items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold">Clone profile</h2>
-            <p className="break-words text-sm text-muted">
+            <DialogTitle>Clone profile</DialogTitle>
+            <DialogDescription className="break-words">
               Cloned from: {profileLabel(source.name, [source])}
-            </p>
+            </DialogDescription>
           </div>
           <Button
             variant="ghost"
@@ -74,9 +70,9 @@ export default function ScopeProfileCloneDialog({
           >
             <X aria-hidden className="h-5 w-5" />
           </Button>
-        </div>
+        </DialogHeader>
 
-        <div className="mt-4">
+        <div>
           <label className="block">
             <span className="text-sm font-medium">Profile name</span>
             <ClearableInput
@@ -101,7 +97,7 @@ export default function ScopeProfileCloneDialog({
           )}
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="space-y-3">
           <h3 className="text-sm font-semibold">Scope preview</h3>
           <p className="break-words whitespace-pre-wrap text-sm text-muted">{source.scope_text}</p>
           <div className="flex flex-wrap gap-2">
@@ -118,7 +114,7 @@ export default function ScopeProfileCloneDialog({
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={onClose}
@@ -135,8 +131,8 @@ export default function ScopeProfileCloneDialog({
           >
             {saving ? 'Cloning…' : 'Clone profile'}
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

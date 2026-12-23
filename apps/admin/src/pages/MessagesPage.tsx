@@ -3,7 +3,7 @@ import { EyeOff, RefreshCw, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatTime, formatDate } from '../lib/helios';
 import type { Message } from '../lib/types';
-import { AdminPageShell, Button } from '../components/ui';
+import { AdminPageShell, Button, Tooltip, TooltipContent, TooltipTrigger } from '../components/ui';
 import DataTable, { type Column } from '../components/ui/DataTable';
 
 interface MessageRow {
@@ -69,32 +69,40 @@ export function MessagesPage() {
       className: 'w-24',
       render: (row) => (
         <span className="flex items-center gap-1">
-          <button
-            type="button"
-            title="Mark Read"
-            aria-label={`Mark message from ${row.name} as read`}
-            className="rounded p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-            onClick={(event) => {
-              event.stopPropagation();
-              markRead(row.id);
-            }}
-          >
-            <EyeOff aria-hidden className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            title="Delete"
-            aria-label={`Delete message from ${row.name}`}
-            className="rounded p-1 text-muted transition-colors hover:bg-danger/10 hover:text-danger"
-            onClick={(event) => {
-              event.stopPropagation();
-              if (globalThis.confirm(`Delete message from ${row.name}?`)) {
-                deleteMessage(row.id);
-              }
-            }}
-          >
-            <Trash2 aria-hidden className="h-4 w-4" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Mark message from ${row.name} as read`}
+                className="rounded p-1 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  markRead(row.id);
+                }}
+              >
+                <EyeOff aria-hidden className="h-4 w-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Mark Read</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Delete message from ${row.name}`}
+                className="rounded p-1 text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (globalThis.confirm(`Delete message from ${row.name}?`)) {
+                    deleteMessage(row.id);
+                  }
+                }}
+              >
+                <Trash2 aria-hidden className="h-4 w-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Delete</TooltipContent>
+          </Tooltip>
         </span>
       ),
     },

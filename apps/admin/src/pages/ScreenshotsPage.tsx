@@ -21,6 +21,10 @@ import {
   Button,
   Card,
   DateInput,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
   EmptyNote,
   ErrorNote,
   Input,
@@ -204,6 +208,12 @@ export default function ScreenshotsPage() {
 
   const view = (item: ScreenshotRecord) => {
     setViewing(item.id);
+    setImageError(false);
+  };
+
+  const closePreview = () => {
+    setViewing(null);
+    setImageUrl(null);
     setImageError(false);
   };
 
@@ -738,48 +748,38 @@ export default function ScreenshotsPage() {
         )}
       </section>
 
-      {viewing && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          onClick={() => {
-            setViewing(null);
-            setImageUrl(null);
-            setImageError(false);
-          }}
-        >
-          <div
-            className="relative w-full max-w-3xl rounded-lg bg-surface p-4"
-            onClick={(event) => event.stopPropagation()}
+      <Dialog
+        open={Boolean(viewing)}
+        onOpenChange={(open) => {
+          if (!open) closePreview();
+        }}
+      >
+        <DialogContent showCloseButton={false} className="w-3xl">
+          <DialogTitle className="sr-only">Screenshot preview</DialogTitle>
+          <DialogDescription className="sr-only">View the captured screenshot.</DialogDescription>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="justify-self-start"
+            onClick={closePreview}
+            aria-label="Close"
           >
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setViewing(null);
-                setImageUrl(null);
-                setImageError(false);
-              }}
-              aria-label="Close"
-            >
-              Close
-            </Button>
-            {imageError ? (
-              <p role="alert" className="p-4 text-sm text-muted">
-                Could not load screenshot.
-              </p>
-            ) : imageUrl ? (
-              // prettier-ignore
-              <img src={imageUrl} alt="Screenshot" className="max-h-[70vh] w-full rounded object-contain" />
-            ) : (
-              <div className="p-4">
-                <Skeleton rows={1} label="Loading screenshot" />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+            Close
+          </Button>
+          {imageError ? (
+            <p role="alert" className="p-4 text-sm text-muted">
+              Could not load screenshot.
+            </p>
+          ) : imageUrl ? (
+            // prettier-ignore
+            <img src={imageUrl} alt="Screenshot" className="max-h-[70vh] w-full rounded object-contain" />
+          ) : (
+            <div className="p-4">
+              <Skeleton rows={1} label="Loading screenshot" />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -50,6 +50,9 @@ import {
   StoryRow,
   StorySpecs,
   Tabs,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from '../components/ui';
 import type { StorySpecValues, Tone } from '../components/ui';
 import { toSpecDraft } from '../components/ui/StorySpecs';
@@ -2137,31 +2140,43 @@ export default function BacklogPage() {
             </span>
             {pageCount > 1 && (
               <div className="flex items-center justify-center gap-2 sm:justify-end">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="min-w-11 min-h-11 w-auto! shrink-0"
-                  aria-label="Previous page"
-                  title="Previous page"
-                  disabled={currentPage === 0}
-                  onClick={() => goToPage(Math.max(0, currentPage - 1))}
-                >
-                  <ChevronLeft aria-hidden className="h-4 w-4" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex shrink-0">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-w-11 min-h-11 w-auto!"
+                        aria-label="Previous page"
+                        disabled={currentPage === 0}
+                        onClick={() => goToPage(Math.max(0, currentPage - 1))}
+                      >
+                        <ChevronLeft aria-hidden className="h-4 w-4" />
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>Previous page</TooltipContent>
+                </Tooltip>
                 <span className="text-center text-sm">
                   {currentPage + 1} / {pageCount}
                 </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="min-w-11 min-h-11 w-auto! shrink-0"
-                  aria-label="Next page"
-                  title="Next page"
-                  disabled={currentPage >= pageCount - 1}
-                  onClick={() => goToPage(Math.min(pageCount - 1, currentPage + 1))}
-                >
-                  <ChevronRight aria-hidden className="h-4 w-4" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex shrink-0">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-w-11 min-h-11 w-auto!"
+                        aria-label="Next page"
+                        disabled={currentPage >= pageCount - 1}
+                        onClick={() => goToPage(Math.min(pageCount - 1, currentPage + 1))}
+                      >
+                        <ChevronRight aria-hidden className="h-4 w-4" />
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>Next page</TooltipContent>
+                </Tooltip>
               </div>
             )}
           </div>
@@ -2389,25 +2404,29 @@ export default function BacklogPage() {
                     } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
                   >
                     <div className="flex min-w-0 break-words items-start gap-1">
-                      <button
-                        type="button"
-                        aria-label={`Reorder ${item.title}`}
-                        title="Drag to reorder"
-                        disabled={done}
-                        className={
-                          'touch-none mr-1 flex h-11 w-11 min-w-0 break-words shrink-0 ' +
-                          'cursor-grab items-center justify-center rounded border border-border ' +
-                          'bg-surface-muted text-muted focus-visible:outline focus-visible:outline-2 ' +
-                          'focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing'
-                        }
-                        onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
-                        onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
-                        onPointerUp={() => void onReorderPointerUp(item.identifier)}
-                        onPointerCancel={onReorderPointerCancel}
-                        onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
-                      >
-                        <span aria-hidden="true">⠿</span>
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`Reorder ${item.title}`}
+                            disabled={done}
+                            className={
+                              'touch-none mr-1 flex h-11 w-11 min-w-0 break-words shrink-0 ' +
+                              'cursor-grab items-center justify-center rounded border border-border ' +
+                              'bg-surface-muted text-muted focus-visible:outline focus-visible:outline-2 ' +
+                              'focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing'
+                            }
+                            onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
+                            onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
+                            onPointerUp={() => void onReorderPointerUp(item.identifier)}
+                            onPointerCancel={onReorderPointerCancel}
+                            onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
+                          >
+                            <span aria-hidden="true">⠿</span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Drag to reorder</TooltipContent>
+                      </Tooltip>
                       <button
                         type="button"
                         onClick={() => setExpandedId(expanded ? null : item.identifier)}

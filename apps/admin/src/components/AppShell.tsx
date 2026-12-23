@@ -15,7 +15,17 @@ import InstallPromptBanner from './InstallPromptBanner';
 import ProfileBadge from './ProfileBadge';
 import UpdatePromptBanner from './UpdatePromptBanner';
 import SectionErrorBoundary from './SectionErrorBoundary';
-import { Breadcrumb, ErrorNote, Select } from './ui';
+import {
+  Breadcrumb,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  ErrorNote,
+  Select,
+} from './ui';
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -220,9 +230,6 @@ export default AppShell;
 
 function ProfileMenu() {
   const [email, setEmail] = useState('');
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const { signOut } = useAuth();
 
   useEffect(() => {
@@ -237,126 +244,57 @@ function ProfileMenu() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
-
   const displayEmail = email || 'Account';
   const initial = email.charAt(0).toUpperCase() || '?';
 
   return (
-    <div ref={menuRef} className="relative">
-      <button
-        ref={buttonRef}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={`Open profile menu for ${displayEmail}`}
-        className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
-        onClick={() => setOpen((value) => !value)}
-        type="button"
-      >
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-          {initial}
-        </span>
-        <span className="hidden max-w-56 truncate sm:inline">{displayEmail}</span>
-      </button>
-
-      {open && (
-        <div
-          aria-label="Profile menu"
-          className="absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-lg"
-          role="menu"
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button
+          aria-label={`Open profile menu for ${displayEmail}`}
+          className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
+          type="button"
         >
-          <div className="border-b border-border px-3 py-3">
-            <p className="text-xs font-medium text-muted">Signed in as</p>
-            <p className="min-w-0 mt-0.5 truncate text-sm font-semibold text-foreground">
-              {displayEmail}
-            </p>
-          </div>
-          <div className="p-1">
-            <NavLink
-              className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded px-3 py-2 text-sm ${
-                  isActive
-                    ? 'bg-primary/10 font-semibold text-primary'
-                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
-                }`
-              }
-              onClick={() => setOpen(false)}
-              role="menuitem"
-              to="/messages"
-            >
-              <Mail aria-hidden className="h-4 w-4" />
-              Messages
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+            {initial}
+          </span>
+          <span className="hidden max-w-56 truncate sm:inline">{displayEmail}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" aria-label="Profile menu" className="w-72">
+        <DropdownMenuLabel>
+          <p>Signed in as</p>
+          <p className="mt-0.5 min-w-0 truncate text-sm font-semibold text-foreground">
+            {displayEmail}
+          </p>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {[
+          { to: '/messages', label: 'Messages', Icon: Mail },
+          { to: '/notifications', label: 'Notifications', Icon: BellRing },
+          { to: '/portfolio', label: 'Portfolio', Icon: TrendingUp },
+        ].map(({ to, label, Icon }) => (
+          <DropdownMenuItem
+            key={to}
+            asChild
+            className="gap-3 text-muted aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary aria-[current=page]:focus:bg-primary/10 aria-[current=page]:focus:text-primary"
+          >
+            <NavLink to={to}>
+              <Icon aria-hidden className="h-4 w-4" />
+              {label}
             </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded px-3 py-2 text-sm ${
-                  isActive
-                    ? 'bg-primary/10 font-semibold text-primary'
-                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
-                }`
-              }
-              onClick={() => setOpen(false)}
-              role="menuitem"
-              to="/notifications"
-            >
-              <BellRing aria-hidden className="h-4 w-4" />
-              Notifications
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded px-3 py-2 text-sm ${
-                  isActive
-                    ? 'bg-primary/10 font-semibold text-primary'
-                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
-                }`
-              }
-              onClick={() => setOpen(false)}
-              role="menuitem"
-              to="/portfolio"
-            >
-              <TrendingUp aria-hidden className="h-4 w-4" />
-              Portfolio
-            </NavLink>
-          </div>
-          <div className="border-t border-border p-1">
-            <button
-              className="flex min-h-11 w-full items-center gap-3 rounded px-3 py-2 text-sm text-danger hover:bg-danger/10"
-              onClick={() => {
-                setOpen(false);
-                void signOut();
-              }}
-              role="menuitem"
-              type="button"
-            >
-              <LogOut aria-hidden className="h-4 w-4" />
-              Sign out
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className="gap-3 text-danger focus:bg-danger/10 focus:text-danger"
+          onSelect={() => void signOut()}
+        >
+          <LogOut aria-hidden className="h-4 w-4" />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
