@@ -172,3 +172,21 @@ data-backed view:
 - [ ] 375px responsive, accessibility, type-check, lint, test, and build gates
       pass
 - [ ] Parent story includes traceable state IDs and folded-in criteria
+
+## Overlay primitives
+
+Parent epic: COM-14464. Every new overlay view — modal, popover, menu, tooltip
+or command palette — inherits the same state and accessibility expectations as
+the rest of this checklist. Overlays are not a separate UI surface; they reuse
+the shared primitives and the same loading/empty/error contract.
+
+- Overlays compose the shared shadcn primitives from
+  `apps/admin/src/components/ui/` — `Dialog`, `Tooltip`, `DropdownMenu` and
+  `Command` — via the barrel. No hand-rolled modal, menu or popover markup.
+- `Dialog` traps focus while open, closes on `Escape`, and restores focus to
+  the trigger when closed.
+- Overlays fit a 375px viewport with no horizontal scroll; trigger and close
+  controls are at least 44px (`min-h-11`).
+- Loading, empty and error states apply inside overlays too: `Skeleton` with
+  `aria-busy`, `EmptyNote` for zero rows, and `ErrorNote` with `role="alert"`
+  and Retry where applicable.
