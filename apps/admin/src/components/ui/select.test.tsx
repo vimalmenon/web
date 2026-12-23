@@ -8,6 +8,24 @@ afterEach(cleanup);
 const options = ['Neutral', { value: 'warm', label: 'Warm' }] as const;
 
 describe('Select', () => {
+  it('supports a wider mobile-safe options panel', async () => {
+    const user = userEvent.setup();
+    render(
+      <Select
+        value="warm"
+        options={options}
+        onChange={vi.fn()}
+        aria-label="Tone"
+        contentClassName="w-64 min-w-64 max-w-[calc(100vw-2rem)]"
+        viewportClassName="w-full"
+      />
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Tone' }));
+    const listbox = screen.getByRole('listbox');
+    expect(listbox.className).toContain('w-64');
+  });
+
   it('renders options in order and updates the selected label when the controlled value changes', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

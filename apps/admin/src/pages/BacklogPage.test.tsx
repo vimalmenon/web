@@ -914,17 +914,13 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     expect(screen.getByText('Child story')).toBeTruthy();
     expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toHaveTextContent(/^All$/);
     expect(screen.getByRole('combobox', { name: 'Backlog epic' })).toHaveTextContent(/^All$/);
-    expect(
-      within(screen.getByRole('tablist', { name: 'Backlog status' }))
-        .getByRole('tab', { name: 'Active' })
-        .getAttribute('aria-selected')
-    ).toBe('true');
+    expect(screen.getByRole('combobox', { name: 'Backlog status' })).toHaveTextContent(/^Active$/);
     expect(screen.getByTestId('location').textContent).toBe('/stories/backlog?story=COM-2');
   });
 });
 
 describe('BacklogPage filters', () => {
-  it('folds filters by default while keeping the selection and search visible', () => {
+  it('folds filters by default while keeping the selection and search visible', async () => {
     const context = makeCtx({
       backlog: [{ ...todoStory('COM-1'), priority: 2 }, todoStory('COM-2')],
       backlogFilter: 'todo',
@@ -948,29 +944,24 @@ describe('BacklogPage filters', () => {
 
     fireEvent.click(screen.getByText('Filters'));
     expect(details?.open).toBe(true);
-    fireEvent.click(screen.getByRole('tab', { name: 'Done' }));
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog status' }), 'Done');
     expect(context.setBacklogFilter).toHaveBeenCalledWith('done');
     expect(context.setPage).toHaveBeenCalledWith(0);
     fireEvent.click(screen.getByText('Filters'));
     expect(details?.open).toBe(false);
   });
 
-  it('wraps filter chips without scrolling and marks the selected status', () => {
+  it('renders the mobile-friendly status and priority selects', () => {
     ctx.current = makeCtx({ backlogFilter: 'todo' });
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
-    for (const name of ['Backlog status', 'Backlog priority']) {
-      const tablist = screen.getByRole('tablist', { name });
-      expect(tablist.classList.contains('flex-wrap')).toBe(true);
-      expect(tablist.classList.contains('overflow-x-auto')).toBe(false);
-      for (const chip of within(tablist).getAllByRole('tab')) {
-        expect(chip.classList.contains('min-h-11')).toBe(true);
-      }
-    }
-    const statusTabs = screen.getByRole('tablist', { name: 'Backlog status' });
-    const selected = within(statusTabs).getByRole('tab', { name: 'Todo', selected: true });
-    expect(selected.getAttribute('aria-current')).toBe('true');
+    const status = screen.getByRole('combobox', { name: 'Backlog status' });
+    const priority = screen.getByRole('combobox', { name: 'Backlog priority' });
+    expect(status).toHaveTextContent(/^Todo$/);
+    expect(status.classList.contains('w-full')).toBe(true);
+    expect(priority).toHaveTextContent(/^All$/);
+    expect(priority.classList.contains('min-h-11')).toBe(true);
   });
 
   it('groups the responsive profile select and lists built-in and discovered profiles in order', async () => {
@@ -1054,34 +1045,31 @@ describe('BacklogPage filters', () => {
     ).toEqual(['COM-1']);
   });
 
-  it('renders and selects the Ready status filter', () => {
+  it('renders and selects the Ready status filter', async () => {
     const context = makeCtx({ backlogFilter: 'active' });
     ctx.current = context;
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
-    expect(screen.getByRole('tab', { name: 'Ready' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Ready' }));
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog status' }), 'Ready');
 
     expect(context.setBacklogFilter).toHaveBeenCalledWith('ready');
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
-  it('renders and selects the Grooming status filter', () => {
+  it('renders and selects the Grooming status filter', async () => {
     const context = makeCtx({ backlogFilter: 'active' });
     ctx.current = context;
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
-    const chip = screen.getByRole('tab', { name: 'Grooming' });
-    expect(chip).toBeTruthy();
-    fireEvent.click(chip);
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog status' }), 'Grooming');
 
     expect(context.setBacklogFilter).toHaveBeenCalledWith('grooming');
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
 
-  it('clicking the Grooming status chip filters the list to grooming stories', () => {
+  it('selecting the Grooming status filter filters the list to grooming stories', async () => {
     const context = makeCtx({
       backlogFilter: 'active',
       backlog: [story('COM-GROOM', 'Grooming', 'Awaiting grooming'), todoStory('COM-TODO')],
@@ -1092,8 +1080,7 @@ describe('BacklogPage filters', () => {
     expect(screen.getByText('Awaiting grooming')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Filters'));
-    const chip = screen.getByRole('tab', { name: 'Grooming' });
-    fireEvent.click(chip);
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog status' }), 'Grooming');
 
     expect(context.setBacklogFilter).toHaveBeenCalledWith('grooming');
     expect(context.setPage).toHaveBeenCalledWith(0);
@@ -1108,8 +1095,8 @@ describe('BacklogPage filters', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('tab', { name: 'Grooming' }).getAttribute('aria-selected')).toBe(
-      'true'
+    expect(screen.getByRole('combobox', { name: 'Backlog status' })).toHaveTextContent(
+      /^Grooming$/
     );
     expect(screen.getByText('Awaiting grooming')).toBeTruthy();
     expect(screen.queryByText(/A Todo story/)).toBeNull();
@@ -1128,7 +1115,7 @@ describe('BacklogPage filters', () => {
     expect(screen.queryByText(/A Todo story/)).toBeNull();
   });
 
-  it('selects each view with Filters closed and priority after opening Filters', () => {
+  it('selects each view with Filters closed and priority after opening Filters', async () => {
     const context = makeCtx();
     ctx.current = context;
     renderPage();
@@ -1157,7 +1144,7 @@ describe('BacklogPage filters', () => {
 
     fireEvent.click(filters);
     context.setPage.mockClear();
-    fireEvent.click(screen.getByRole('tab', { name: 'Urgent' }));
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog priority' }), 'Urgent');
     expect(context.setPriorityFilter).toHaveBeenCalledWith(1);
     expect(context.setPage).toHaveBeenCalledWith(0);
   });
@@ -2877,9 +2864,13 @@ describe('BacklogPage COM-962 pick up now', () => {
     );
   }
 
-  function showTodo() {
-    const tabs = screen.getByRole('tablist', { name: 'Backlog status' });
-    fireEvent.click(within(tabs).getByRole('tab', { name: 'Todo' }));
+  async function showTodo() {
+    const filters = screen.getByText('Filters');
+    const details = filters.closest('details');
+    if (details && !details.open) {
+      fireEvent.click(filters);
+    }
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog status' }), 'Todo');
   }
 
   it('shows the optimistic Todo while saving and announces success', async () => {
@@ -2890,7 +2881,7 @@ describe('BacklogPage COM-962 pick up now', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mark todo' }));
     expect(transitionStory).toHaveBeenCalledExactlyOnceWith('COM-P', 'Todo');
     expect(screen.getByRole('button', { name: 'Picking up…' })).toBeDisabled();
-    showTodo();
+    await showTodo();
     expect(screen.getByText('Pending story')).toBeVisible();
 
     await act(async () => transition.resolve({ identifier: 'COM-P', state: 'Todo' }));
@@ -2914,7 +2905,7 @@ describe('BacklogPage COM-962 pick up now', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByRole('alert')).toBeNull();
 
-    showTodo();
+    await showTodo();
     expect(screen.queryByText('Pending story')).toBeNull();
     expect(screen.getByText('A Todo story')).toBeVisible();
   });
@@ -3612,13 +3603,8 @@ describe('BacklogPage status deep link', () => {
       </MemoryRouter>
     );
 
-    const statusGroup = screen.getByRole('tablist', { name: 'Backlog status' });
-    expect(
-      within(statusGroup).getByRole('tab', { name: 'Active' }).getAttribute('aria-selected')
-    ).toBe('true');
-    expect(
-      within(statusGroup).getByRole('tab', { name: 'Todo' }).getAttribute('aria-selected')
-    ).toBe('false');
+    fireEvent.click(screen.getByText('Filters'));
+    expect(screen.getByRole('combobox', { name: 'Backlog status' })).toHaveTextContent(/^Active$/);
     expect(screen.getByText(/Status: Active/)).toBeTruthy();
   });
 
@@ -3640,13 +3626,8 @@ describe('BacklogPage status deep link', () => {
       </MemoryRouter>
     );
 
-    const statusGroup = screen.getByRole('tablist', { name: 'Backlog status' });
-    expect(
-      within(statusGroup).getByRole('tab', { name: 'Active' }).getAttribute('aria-selected')
-    ).toBe('true');
-    expect(
-      within(statusGroup).getByRole('tab', { name: 'Done' }).getAttribute('aria-selected')
-    ).toBe('false');
+    fireEvent.click(screen.getByText('Filters'));
+    expect(screen.getByRole('combobox', { name: 'Backlog status' })).toHaveTextContent(/^Active$/);
     expect(screen.getByText(/Status: Active/)).toBeTruthy();
   });
 });
