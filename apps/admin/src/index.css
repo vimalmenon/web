@@ -1,35 +1,148 @@
 @import 'tailwindcss';
 
-/* The admin palette, carried over from the MUI theme it replaces so the dashboard
-   still reads as completeautomate.com rather than a generic grey console:
-   cyan primary, slate text, near-white canvas. Values are the same RGB triples the
-   public site uses, so a token change can be made in one mental place. */
-/* Palette tokens are tuned for WCAG AA contrast in the light theme. */
-@theme {
-  --color-background: rgb(243 247 250);
-  --color-foreground: rgb(15 23 42);
-  --color-surface: rgb(255 255 255);
-  --color-surface-muted: rgb(226 232 240);
-  --color-border: rgb(100 116 139);
-  --color-muted: rgb(71 85 105);
-  --color-primary: rgb(12 99 119);
-  --color-primary-light: rgb(34 211 238);
-  --color-primary-dark: rgb(10 79 99);
-  --color-primary-foreground: rgb(240 249 255);
-  --color-accent: rgb(11 110 132);
-  --color-info: rgb(13 98 90);
-  --color-success: rgb(22 101 52);
-  --color-success-dark: rgb(20 83 45);
-  --color-warning: rgb(146 64 14);
-  --color-danger: rgb(185 28 28);
+@custom-variant dark (&:is(.dark *));
 
-  --radius-card: 0.75rem;
+/* shadcn/ui tokens mapped onto the existing admin palette (cyan/blue accent,
+   slate text, semantic green/amber/red) so new primitives look identical to
+   the existing Button/Input/Badge components. */
+:root {
+  --background: rgb(243 247 250);
+  --foreground: rgb(15 23 42);
+  --card: rgb(255 255 255);
+  --card-foreground: rgb(15 23 42);
+  --popover: rgb(255 255 255);
+  --popover-foreground: rgb(15 23 42);
+  --primary: rgb(12 99 119);
+  --primary-foreground: rgb(240 249 255);
+  --primary-light: rgb(34 211 238);
+  --primary-dark: rgb(10 79 99);
+  --secondary: rgb(226 232 240);
+  --secondary-foreground: rgb(15 23 42);
+  --muted: rgb(226 232 240);
+  --muted-foreground: rgb(71 85 105);
+  --accent: rgb(11 110 132);
+  --accent-foreground: rgb(240 249 255);
+  --destructive: rgb(185 28 28);
+  --destructive-foreground: rgb(254 242 242);
+  --border: rgb(100 116 139);
+  --input: rgb(100 116 139);
+  --ring: rgb(12 99 119);
+  --info: rgb(13 98 90);
+  --success: rgb(22 101 52);
+  --success-dark: rgb(20 83 45);
+  --warning: rgb(146 64 14);
+  --danger: rgb(185 28 28);
+  --radius: 0.75rem;
+  --chart-1: rgb(12 99 119);
+  --chart-2: rgb(22 101 52);
+  --chart-3: rgb(146 64 14);
+  --chart-4: rgb(185 28 28);
+  --chart-5: rgb(13 98 90);
+
+  /* Legacy admin names: existing TSX and utilities depend on these. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--secondary);
+  --color-border: var(--border);
+  --color-muted: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent: var(--accent);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-success-dark: var(--success-dark);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+/* Light values preserve the existing palette; dark values are tuned for WCAG AA contrast. */
+.dark {
+  --background: rgb(2 6 23);
+  --foreground: rgb(241 245 249);
+  --card: rgb(15 23 42);
+  --card-foreground: rgb(241 245 249);
+  --popover: rgb(15 23 42);
+  --popover-foreground: rgb(241 245 249);
+  --primary: rgb(34 211 238);
+  --primary-foreground: rgb(8 47 73);
+  --primary-light: rgb(103 232 249);
+  --primary-dark: rgb(6 182 212);
+  --secondary: rgb(30 41 59);
+  --secondary-foreground: rgb(241 245 249);
+  --muted: rgb(30 41 59);
+  --muted-foreground: rgb(148 163 184);
+  --accent: rgb(14 165 233);
+  --accent-foreground: rgb(8 47 73);
+  --destructive: rgb(248 113 113);
+  --destructive-foreground: rgb(69 10 10);
+  --border: rgb(100 116 139);
+  --input: rgb(100 116 139);
+  --ring: rgb(34 211 238);
+  --info: rgb(45 212 191);
+  --success: rgb(74 222 128);
+  --success-dark: rgb(134 239 172);
+  --warning: rgb(251 191 36);
+  --danger: rgb(248 113 113);
+  --radius: 0.75rem;
+  --chart-1: rgb(34 211 238);
+  --chart-2: rgb(74 222 128);
+  --chart-3: rgb(251 191 36);
+  --chart-4: rgb(248 113 113);
+  --chart-5: rgb(45 212 191);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  /* Keep the existing admin `text-muted` (and 5 legacy `bg-muted` uses)
+     readable as the muted slate text token; standard `--muted` remains exposed
+     above for shadcn primitives that reference it directly. */
+  --color-muted: var(--muted-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-surface: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger: var(--danger);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--secondary);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-success-dark: var(--success-dark);
+  --color-warning: var(--warning);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: var(--radius);
 }
 
 @layer base {
   html {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
   body {
@@ -55,10 +168,9 @@
     overflow-wrap: anywhere;
   }
 
-  /* One focus ring for the whole app. The MUI version relied on the theme's
-     default, which meant keyboard users got a faint ripple and nothing else. */
+  /* Visible focus ring for keyboard users on both themes. */
   :where(a, button, [role='button'], input, select, textarea):focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 }
