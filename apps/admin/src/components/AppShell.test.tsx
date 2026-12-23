@@ -307,10 +307,15 @@ describe('AppShell', () => {
     expect(screen.getByText('Active: Admin')).toBeVisible();
     const select = screen.getByRole('combobox', { name: 'Product profile' });
     expect(select).toBeDisabled();
+    expect(select).toHaveTextContent('Admin');
+    await user.click(select);
+    expect(screen.queryByRole('option')).toBeNull();
 
     await user.click(within(alert).getByRole('button', { name: 'Retry' }));
-    expect(await within(select).findByRole('option', { name: 'Complete Automate' })).toBeVisible();
-    expect(select).toBeEnabled();
+    await waitFor(() => expect(select).toBeEnabled());
+    await user.click(select);
+    expect(await screen.findByRole('option', { name: 'Complete Automate' })).toBeVisible();
+    await user.keyboard('{Escape}');
     expect(alert).not.toBeInTheDocument();
     expect(getScopeProfileState).toHaveBeenCalledTimes(2);
   });
@@ -326,6 +331,7 @@ describe('AppShell', () => {
   });
 
   it('renders loading and empty switcher states as disabled controls', async () => {
+    const user = userEvent.setup();
     vi.mocked(getScopeProfileState).mockResolvedValueOnce({
       ...profileState,
       profiles: [],
@@ -336,11 +342,14 @@ describe('AppShell', () => {
     const select = screen.getByRole('combobox', { name: 'Product profile' });
     expect(select).toBeDisabled();
     expect(select).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByText('Loading profiles…', { selector: 'span' })).toBeVisible();
+    expect(select).toHaveTextContent('Loading profiles…');
+    expect(screen.getByText('Loading profiles…', { selector: 'span.text-muted' })).toBeVisible();
     expect(await screen.findByText('No profiles available.')).toBeVisible();
     expect(select).toBeDisabled();
     expect(select).toHaveAttribute('aria-busy', 'false');
-    expect(within(select).getByRole('option', { name: 'No profiles' })).toBeInTheDocument();
+    expect(select).toHaveTextContent('No profiles');
+    await user.click(select);
+    expect(screen.queryByRole('option')).toBeNull();
   });
 });
 
@@ -364,15 +373,19 @@ describe('ActiveProfileSwitcher', () => {
     const select = screen.getByRole('combobox', { name: 'Product profile' });
     expect(select.className).toMatch(/min-h-11/);
     expect(select.className).toMatch(/focus-visible:outline/);
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((option) => option.textContent)
-    ).toEqual(['Admin', 'Complete Automate', 'Vimal Menon']);
+    expect(select).toHaveTextContent('Admin');
     await user.tab();
     expect(select).toHaveFocus();
-    await user.selectOptions(select, 'completeautomate');
+    await user.click(select);
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Admin',
+      'Complete Automate',
+      'Vimal Menon',
+    ]);
+    expect(screen.getByRole('option', { name: 'Admin', selected: true })).toBeVisible();
+    await user.click(screen.getByRole('option', { name: 'Complete Automate' }));
 
+    expect(select).toHaveTextContent('Complete Automate');
     expect(screen.getByText('Active: Complete Automate')).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Active profile changed to Complete Automate.'

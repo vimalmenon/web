@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SchedulesPage from './SchedulesPage';
+import { chooseSelectOption } from '../test/select';
 import {
   listSchedules,
   previewSchedule,
@@ -316,9 +317,7 @@ describe('SchedulesPage', () => {
     await screen.findByText('story-classifier');
     fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
     await screen.findByText('Every hour');
-    fireEvent.change(screen.getByLabelText('Timezone'), {
-      target: { value: 'Asia/Hong_Kong' },
-    });
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Timezone' }), 'Asia/Hong_Kong');
 
     await waitFor(() =>
       expect(previewSchedule).toHaveBeenCalledWith({

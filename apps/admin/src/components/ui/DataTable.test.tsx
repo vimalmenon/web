@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { chooseSelectOption } from '../../test/select';
 import DataTable, { type Column } from './DataTable';
 
 describe('DataTable responsive layout compliance', () => {
@@ -139,7 +140,7 @@ describe('DataTable rendering, paging and states', () => {
     expect(onRowClick).toHaveBeenCalledExactlyOnceWith({ id: '2', name: 'Row 2' });
   });
 
-  it('resets to page 1 when page size changes', () => {
+  it('resets to page 1 when page size changes', async () => {
     render(
       <DataTable
         columns={columns}
@@ -154,13 +155,13 @@ describe('DataTable rendering, paging and states', () => {
     expect(screen.getByText('25 rows · page 2 of 3')).toBeTruthy();
 
     const pageSize = screen.getByRole('combobox', { name: 'Rows' });
-    fireEvent.change(pageSize, { target: { value: '20' } });
+    await chooseSelectOption(pageSize, '20');
     expect(screen.getByText('25 rows · page 1 of 2')).toBeTruthy();
     expect(screen.getByRole('cell', { name: 'Row 1' })).toBeTruthy();
     expect(screen.getByRole('cell', { name: 'Row 20' })).toBeTruthy();
     expect(screen.queryByRole('cell', { name: 'Row 21' })).toBeNull();
 
-    fireEvent.change(pageSize, { target: { value: '50' } });
+    await chooseSelectOption(pageSize, '50');
     expect(screen.getByText('25 rows · page 1 of 1')).toBeTruthy();
     expect(screen.getByRole('cell', { name: 'Row 25' })).toBeTruthy();
   });

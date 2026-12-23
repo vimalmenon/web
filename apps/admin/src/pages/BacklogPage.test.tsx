@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +12,7 @@ import BacklogPage, {
 } from './BacklogPage';
 import { ProductOwnerDataProvider, useProductOwnerData } from '../context/ProductOwnerDataContext';
 import type { BacklogFilter, BacklogView } from '../context/ProductOwnerDataContext';
+import { chooseSelectOption } from '../test/select';
 import type { BacklogItem, MainStoryGroup, NextSuggestion, StorySpecs } from '../lib/helios';
 import {
   checkDuplicateStories,
@@ -692,25 +694,25 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     await screen.findByText('Completeautomate story');
     fireEvent.click(screen.getByText('Filters'));
     const select = screen.getByRole('combobox', { name: 'Backlog profile' });
-    expect(select).toHaveValue('completeautomate');
+    expect(select).toHaveTextContent('Complete Automate');
     expect(screen.queryByText('Admin story')).toBeNull();
     expect(screen.queryByText('Vimalmenon story')).toBeNull();
 
     setPage.mockClear();
     sharedProfile.current = { activeProfile: 'vimalmenon', setActiveProfile };
     rerender(page());
-    expect(select).toHaveValue('vimalmenon');
+    expect(select).toHaveTextContent('Vimal Menon');
     expect(screen.getByText('Vimalmenon story')).toBeVisible();
     expect(screen.queryByText('Completeautomate story')).toBeNull();
     expect(setPage).toHaveBeenCalledWith(0);
 
-    fireEvent.change(select, { target: { value: 'completeautomate' } });
-    expect(select).toHaveValue('completeautomate');
+    await chooseSelectOption(select, 'Complete Automate');
+    expect(select).toHaveTextContent('Complete Automate');
     expect(setActiveProfile).toHaveBeenCalledExactlyOnceWith('completeautomate');
     setPage.mockClear();
 
-    fireEvent.change(select, { target: { value: 'all' } });
-    expect(select).toHaveValue('all');
+    await chooseSelectOption(select, 'All');
+    expect(select).toHaveTextContent(/^All$/);
     expect(setPage).toHaveBeenCalledWith(0);
     expect(setActiveProfile).toHaveBeenCalledTimes(1);
     for (const { title } of items) expect(screen.getByText(title)).toBeVisible();
@@ -738,16 +740,16 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     expect(screen.getByText('No stories match the current filter.')).toBeVisible();
     fireEvent.click(screen.getByText('Filters'));
     const select = screen.getByRole('combobox', { name: 'Backlog profile' });
-    expect(select).toHaveValue('admin');
+    expect(select).toHaveTextContent('Admin');
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear profile filter' }));
-    expect(select).toHaveValue('all');
+    expect(select).toHaveTextContent(/^All$/);
     expect(screen.getByText('Completeautomate story')).toBeVisible();
     expect(screen.getByTestId('location')).toHaveTextContent('/stories/backlog?profile=admin');
     expect(setActiveProfile).not.toHaveBeenCalled();
   });
 
-  it('selecting a profile shows only matching profile:* stories and clearing restores the full list', () => {
+  it('selecting a profile shows only matching profile:* stories and clearing restores the full list', async () => {
     const items = [
       { ...todoStory('COM-1'), title: 'Ops story', labels: ['profile:ops'] },
       { ...todoStory('COM-2'), title: 'Design story', labels: ['profile:design'] },
@@ -762,18 +764,18 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     for (const { title } of items) expect(screen.getByText(title)).toBeTruthy();
 
     fireEvent.click(screen.getByText('Filters'));
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Backlog profile' });
-    fireEvent.change(select, { target: { value: 'ops' } });
+    const select = screen.getByRole('combobox', { name: 'Backlog profile' });
+    await chooseSelectOption(select, 'ops');
 
     expect(screen.getByText('Ops story')).toBeTruthy();
     expect(screen.queryByText('Design story')).toBeNull();
     expect(screen.queryByText('Unlabelled story')).toBeNull();
-    expect(select.value).toBe('ops');
+    expect(select).toHaveTextContent('ops');
 
-    fireEvent.change(select, { target: { value: 'all' } });
+    await chooseSelectOption(select, 'All');
 
     for (const { title } of items) expect(screen.getByText(title)).toBeTruthy();
-    expect(select.value).toBe('all');
+    expect(select).toHaveTextContent(/^All$/);
   });
 
   it('renders shared EmptyNote for empty filtered results and clears the profile filter from the empty state', async () => {
@@ -788,15 +790,15 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     );
 
     fireEvent.click(screen.getByText('Filters'));
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Backlog profile' });
-    fireEvent.change(select, { target: { value: 'vimalmenon' } });
+    const select = screen.getByRole('combobox', { name: 'Backlog profile' });
+    await chooseSelectOption(select, 'Vimal Menon');
 
     const emptyMessage = 'No stories match the current filter.';
     const note = (await screen.findByText(emptyMessage)).closest<HTMLElement>('.border-dashed');
     assert(note);
     expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toBe(select);
-    expect(select.disabled).toBe(false);
-    expect(select.value).toBe('vimalmenon');
+    expect(select).toBeEnabled();
+    expect(select).toHaveTextContent('Vimal Menon');
     expect(screen.queryByText('Design story')).toBeNull();
     expect(screen.queryByText('Admin story')).toBeNull();
 
@@ -805,7 +807,7 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     expect(screen.getByText('Design story')).toBeTruthy();
     expect(screen.getByText('Admin story')).toBeTruthy();
     expect(screen.queryByText(emptyMessage)).toBeNull();
-    expect(select.value).toBe('all');
+    expect(select).toHaveTextContent(/^All$/);
   });
 
   it('names active filters in text and Badges, wraps long values, and exposes a min-h-11 Clear filters button', async () => {
@@ -830,12 +832,14 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     );
 
     fireEvent.click(screen.getByText('Filters'));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog epic' }), {
-      target: { value: longEpicId },
-    });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog profile' }), {
-      target: { value: 'vimalmenon' },
-    });
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Backlog epic' }),
+      `${longEpicId} — Epic with long title for wrapping`
+    );
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Backlog profile' }),
+      'Vimal Menon'
+    );
 
     const note = (
       await screen.findByText('No stories match the current filter.')
@@ -892,12 +896,11 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     );
 
     fireEvent.click(screen.getByText('Filters'));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog epic' }), {
-      target: { value: longEpicId },
-    });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog profile' }), {
-      target: { value: 'admin' },
-    });
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Backlog epic' }),
+      `${longEpicId} — Epic with long title for wrapping`
+    );
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Backlog profile' }), 'Admin');
 
     const emptyMessage = 'No stories match the current filter.';
     const note = (await screen.findByText(emptyMessage)).closest<HTMLElement>('[role="status"]');
@@ -909,12 +912,8 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
 
     await waitFor(() => expect(screen.queryByText(emptyMessage)).toBeNull());
     expect(screen.getByText('Child story')).toBeTruthy();
-    expect(
-      (screen.getByRole('combobox', { name: 'Backlog profile' }) as HTMLSelectElement).value
-    ).toBe('all');
-    expect(
-      (screen.getByRole('combobox', { name: 'Backlog epic' }) as HTMLSelectElement).value
-    ).toBe('all');
+    expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toHaveTextContent(/^All$/);
+    expect(screen.getByRole('combobox', { name: 'Backlog epic' })).toHaveTextContent(/^All$/);
     expect(
       within(screen.getByRole('tablist', { name: 'Backlog status' }))
         .getByRole('tab', { name: 'Active' })
@@ -974,7 +973,7 @@ describe('BacklogPage filters', () => {
     expect(selected.getAttribute('aria-current')).toBe('true');
   });
 
-  it('groups the responsive profile select and lists built-in and discovered profiles in order', () => {
+  it('groups the responsive profile select and lists built-in and discovered profiles in order', async () => {
     ctx.current = makeCtx({
       backlog: [
         { ...todoStory('COM-1'), labels: ['profile:ops'] },
@@ -994,23 +993,32 @@ describe('BacklogPage filters', () => {
       expect.arrayContaining(['min-h-11', 'w-full', 'sm:w-auto'])
     );
     expect(select.className).not.toMatch(/(?:^|[\s:])(?:w|min-w|max-w|basis)-\[\d+(?:\.\d+)?px\]/);
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((option) => option.textContent)
-    ).toEqual(['All', 'Admin', 'Complete Automate', 'Vimal Menon', 'ops', 'design']);
+    expect(select).toHaveTextContent(/^All$/);
+    const user = userEvent.setup();
+    await user.click(select);
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'All',
+      'Admin',
+      'Complete Automate',
+      'Vimal Menon',
+      'ops',
+      'design',
+    ]);
+    expect(screen.getByRole('option', { name: 'All', selected: true })).toBeVisible();
+    await user.keyboard('{Escape}');
   });
 
-  it('sets the profile filter and resets pagination when the selection changes', () => {
+  it('sets the profile filter and resets pagination when the selection changes', async () => {
     const context = makeCtx({ page: 2 });
     ctx.current = context;
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
     context.setPage.mockClear();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Backlog profile' }), {
-      target: { value: 'vimalmenon' },
-    });
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Backlog profile' }),
+      'Vimal Menon'
+    );
 
     expect(context.setProfileFilter).toHaveBeenCalledWith('vimalmenon');
     expect(context.setPage).toHaveBeenCalledWith(0);
@@ -2282,7 +2290,7 @@ describe('BacklogPage grooming gaps', () => {
     expect(within(parentedRow).queryByText('No epic')).toBeNull();
   });
 
-  it('shows only active stories missing an epic or priority when triage is selected', () => {
+  it('shows only active stories missing an epic or priority when triage is selected', async () => {
     const complete = { parent: 'COM-1', description: 'Acceptance Criteria' };
     const backlog = [
       { ...story('COM-2', 'Todo', 'Missing epic only'), ...complete, parent: null },
@@ -2295,18 +2303,18 @@ describe('BacklogPage grooming gaps', () => {
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Needs triage' });
+    const select = screen.getByRole('combobox', { name: 'Needs triage' });
     expect(select.className).toContain('min-h-11');
-    expect(select.disabled).toBe(false);
-    fireEvent.change(select, { target: { value: 'needs-triage' } });
+    expect(select).toBeEnabled();
+    await chooseSelectOption(select, 'Needs triage');
 
     expect(screen.getByText(/Needs triage: Needs triage/)).toBeTruthy();
     for (const { title } of backlog.slice(0, 2)) expect(screen.getByText(title)).toBeTruthy();
     for (const { title } of backlog.slice(2)) expect(screen.queryByText(title)).toBeNull();
 
-    fireEvent.change(select, { target: { value: 'all' } });
+    await chooseSelectOption(select, 'All');
     for (const { title } of backlog) expect(screen.getByText(title)).toBeTruthy();
-    expect(select.value).toBe('all');
+    expect(select).toHaveTextContent(/^All$/);
   });
 
   it('shows the filtered empty state and restores the list with Clear filters', async () => {
@@ -2318,8 +2326,8 @@ describe('BacklogPage grooming gaps', () => {
     renderPage();
 
     fireEvent.click(screen.getByText('Filters'));
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Needs triage' });
-    fireEvent.change(select, { target: { value: 'needs-triage' } });
+    const select = screen.getByRole('combobox', { name: 'Needs triage' });
+    await chooseSelectOption(select, 'Needs triage');
 
     const emptyMessage = 'No stories match the current filter.';
     const note = (await screen.findByText(emptyMessage)).closest<HTMLElement>('[role="status"]');
@@ -2327,7 +2335,7 @@ describe('BacklogPage grooming gaps', () => {
     expect(screen.getByText(/Active filters:/).textContent).toContain('Needs triage: On');
     fireEvent.click(within(note).getByRole('button', { name: 'Clear filters' }));
 
-    expect(select.value).toBe('all');
+    expect(select).toHaveTextContent(/^All$/);
     expect(screen.queryByText(emptyMessage)).toBeNull();
     expect(screen.getByText('A Todo story')).toBeTruthy();
   });

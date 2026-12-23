@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getBacklog, type BacklogItem } from '../lib/helios';
+import { chooseSelectOption } from '../test/select';
 import Epics from './Epics';
 
 vi.mock('../lib/helios', () => ({ getBacklog: vi.fn() }));
@@ -79,19 +81,24 @@ it('renders responsive shared selects with available main-epic state options', a
     'lg:grid-cols-3'
   );
   for (const select of [stateSelect(), dateSelect()]) {
-    expect(select.tagName).toBe('SELECT');
+    expect(select.tagName).toBe('BUTTON');
     expect(select).toHaveClass('w-full', 'min-h-11');
   }
-  expect(
-    within(stateSelect())
-      .getAllByRole('option')
-      .map((option) => option.textContent)
-  ).toEqual(['All', 'In Progress', 'Done', 'Backlog']);
-  expect(
-    within(dateSelect())
-      .getAllByRole('option')
-      .map((option) => option.textContent)
-  ).toEqual(['All time', 'Last 7 days', 'Last 30 days', 'This quarter', 'Custom range']);
+  const user = userEvent.setup();
+  for (const [select, defaultLabel, labels] of [
+    [stateSelect(), 'All', ['All', 'In Progress', 'Done', 'Backlog']],
+    [
+      dateSelect(),
+      'All time',
+      ['All time', 'Last 7 days', 'Last 30 days', 'This quarter', 'Custom range'],
+    ],
+  ] as const) {
+    expect(select).toHaveTextContent(defaultLabel);
+    await user.click(select);
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(labels);
+    expect(screen.getByRole('option', { name: defaultLabel, selected: true })).toBeVisible();
+    await user.keyboard('{Escape}');
+  }
   expect(screen.getByText('Active filters: 0')).toBeVisible();
   expect(clearButton()).toBeVisible();
   expect(clearButton()).toBeDisabled();
@@ -101,11 +108,11 @@ it('filters by state and removes the state parameter when selecting All', async 
   renderAt();
   await firstEpic();
 
-  fireEvent.change(stateSelect(), { target: { value: 'Done' } });
+  await chooseSelectOption(stateSelect(), 'Done');
   expectEpics('COM-1', 'COM-3');
   expect(currentSearch()).toBe('?state=Done');
 
-  fireEvent.change(stateSelect(), { target: { value: 'all' } });
+  await chooseSelectOption(stateSelect(), 'All');
   expectEpics('COM-1', 'COM-2', 'COM-3', 'COM-4');
   expect(currentSearch()).toBe('');
 });
@@ -114,8 +121,8 @@ it('combines a relative date preset with state and counts both filters', async (
   renderAt();
   await firstEpic();
 
-  fireEvent.change(stateSelect(), { target: { value: 'Done' } });
-  fireEvent.change(dateSelect(), { target: { value: 'last7' } });
+  await chooseSelectOption(stateSelect(), 'Done');
+  await chooseSelectOption(dateSelect(), 'Last 7 days');
 
   expectEpics('COM-1');
   expect(currentSearch()).toBe('?state=Done&date=last7');
@@ -130,8 +137,8 @@ it('restores a custom range and state from the URL', async () => {
   renderAt('/stories/epics?state=Done&date=custom&from=2026-12-01&to=2026-12-10', items);
   await firstEpic();
 
-  expect(stateSelect()).toHaveValue('Done');
-  expect(dateSelect()).toHaveValue('custom');
+  expect(stateSelect()).toHaveTextContent('Done');
+  expect(dateSelect()).toHaveTextContent('Custom range');
   expect(screen.getByLabelText('From')).toHaveValue('2026-12-01');
   expect(screen.getByLabelText('To')).toHaveValue('2026-12-10');
   expectEpics('COM-1');
@@ -142,7 +149,7 @@ it('stacks custom date inputs on mobile and removes their params on preset chang
   renderAt();
   await firstEpic();
 
-  fireEvent.change(dateSelect(), { target: { value: 'custom' } });
+  await chooseSelectOption(dateSelect(), 'Custom range');
   const from = screen.getByLabelText('From');
   const to = screen.getByLabelText('To');
   const grid = from.closest('.grid');
@@ -158,7 +165,7 @@ it('stacks custom date inputs on mobile and removes their params on preset chang
   expect(currentSearch()).toBe('?date=custom&from=2026-12-01&to=2026-12-10');
   expect(screen.getByText('Active filters: 1')).toBeVisible();
 
-  fireEvent.change(dateSelect(), { target: { value: 'last30' } });
+  await chooseSelectOption(dateSelect(), 'Last 30 days');
   expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('To')).not.toBeInTheDocument();
   expect(currentSearch()).toBe('?date=last30');
@@ -168,8 +175,8 @@ it('treats unknown state and date params as All', async () => {
   renderAt('/stories/epics?state=BogusState&date=bogus&from=not-a-date&to=2026-99-99&keep=1');
   await firstEpic();
 
-  expect(stateSelect()).toHaveValue('all');
-  expect(dateSelect()).toHaveValue('all');
+  expect(stateSelect()).toHaveTextContent(/^All$/);
+  expect(dateSelect()).toHaveTextContent('All time');
   expectEpics('COM-1', 'COM-2', 'COM-3', 'COM-4');
   expect(screen.getByText('Active filters: 0')).toBeVisible();
   expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
@@ -180,8 +187,8 @@ it('normalizes aliased presets and keeps a known URL state even without matching
   renderAt('/stories/epics?state=%20bLoCkEd%20&date=%20LAST-7-DAYS%20');
 
   expect(await screen.findByText('No epics match the current filters.')).toBeVisible();
-  expect(stateSelect()).toHaveValue('Blocked');
-  expect(dateSelect()).toHaveValue('last7');
+  expect(stateSelect()).toHaveTextContent('Blocked');
+  expect(dateSelect()).toHaveTextContent('Last 7 days');
 });
 
 it('ignores custom bounds that are not real calendar dates in date-only form', async () => {
@@ -202,8 +209,8 @@ it('clears filter params while preserving unrelated search params', async () => 
   fireEvent.click(clearButton());
 
   expect(currentSearch()).toBe('?keep=1');
-  expect(stateSelect()).toHaveValue('all');
-  expect(dateSelect()).toHaveValue('all');
+  expect(stateSelect()).toHaveTextContent(/^All$/);
+  expect(dateSelect()).toHaveTextContent('All time');
   expect(screen.getByText('Active filters: 0')).toBeVisible();
   expect(clearButton()).toBeDisabled();
   expectEpics('COM-1', 'COM-2', 'COM-3', 'COM-4');
@@ -213,15 +220,15 @@ it('collapses an expanded epic when either filter changes', async () => {
   renderAt();
   const epic = await firstEpic();
 
-  for (const [select, value] of [
+  for (const [select, label] of [
     [stateSelect(), 'Done'],
-    [dateSelect(), 'last30'],
+    [dateSelect(), 'Last 30 days'],
   ] as const) {
     fireEvent.click(epic);
     expect(epic).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Story COM-11')).toBeVisible();
 
-    fireEvent.change(select, { target: { value } });
+    await chooseSelectOption(select, label);
     expect(epic).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Story COM-11')).not.toBeInTheDocument();
   }
@@ -234,8 +241,8 @@ it('shows a filtered empty state and restores epics after clearing', async () =>
   );
   await firstEpic();
 
-  fireEvent.change(stateSelect(), { target: { value: 'Done' } });
-  fireEvent.change(dateSelect(), { target: { value: 'last7' } });
+  await chooseSelectOption(stateSelect(), 'Done');
+  await chooseSelectOption(dateSelect(), 'Last 7 days');
   expect(screen.getByText('No epics match the current filters.')).toBeVisible();
   expectEpics();
 

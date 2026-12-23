@@ -1,7 +1,9 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listCodeMarkers } from '../lib/helios';
 import type { CodeMarkerScan } from '../lib/helios';
+import { chooseSelectOption } from '../test/select';
 import CodeMarkersSection, {
   deriveMarkerCounts,
   groupFindingsByMarker,
@@ -196,12 +198,12 @@ describe('CodeMarkersSection', () => {
   it('combines marker and repo filters in both views and clears them', async () => {
     vi.mocked(listCodeMarkers).mockResolvedValue(populated);
     render(<CodeMarkersSection />);
-    const marker = await screen.findByRole<HTMLSelectElement>('combobox', {
+    const marker = await screen.findByRole('combobox', {
       name: 'Filter by marker type',
     });
-    const repo = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Filter by repo' });
+    const repo = screen.getByRole('combobox', { name: 'Filter by repo' });
 
-    fireEvent.change(marker, { target: { value: 'TODO' } });
+    await chooseSelectOption(marker, 'TODO');
     const cards = within(screen.getByTestId('code-markers-cards'));
     expect(
       cards.getAllByRole('heading', { level: 6 }).map((heading) => heading.textContent)
@@ -209,22 +211,23 @@ describe('CodeMarkersSection', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2);
     expect(within(screen.getByRole('table')).getByRole('cell', { name: 'TODO' })).toBeTruthy();
 
-    fireEvent.change(repo, { target: { value: 'micro-army' } });
-    fireEvent.change(marker, { target: { value: 'all' } });
+    await chooseSelectOption(repo, 'micro-army');
+    await chooseSelectOption(marker, 'All marker types');
     expect(
       cards.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
     ).toEqual(['micro-army']);
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4);
 
-    fireEvent.change(marker, { target: { value: 'noqa' } });
+    await chooseSelectOption(marker, 'noqa');
     expect(within(screen.getByRole('table')).getByRole('cell', { name: 'noqa' })).toBeTruthy();
-    fireEvent.change(repo, { target: { value: 'web' } });
+    await chooseSelectOption(repo, 'web');
     expect(screen.getByText('No findings match the selected filters.')).toBeTruthy();
     expect(screen.queryByTestId('code-markers-cards')).toBeNull();
     expect(screen.queryByRole('table')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect([marker.value, repo.value]).toEqual(['all', 'all']);
+    expect(marker).toHaveTextContent('All marker types');
+    expect(repo).toHaveTextContent('All repos');
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(6);
   });
 

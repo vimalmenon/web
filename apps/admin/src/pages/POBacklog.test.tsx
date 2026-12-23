@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -208,9 +209,7 @@ it('COM-7061: Clear filters resets filters and restores rows', async () => {
       .getByRole('tab', { name: 'Active' })
       .getAttribute('aria-selected')
   ).toBe('true');
-  expect(
-    (screen.getByRole('combobox', { name: 'Backlog profile' }) as HTMLSelectElement).value
-  ).toBe('all');
+  expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toHaveTextContent(/^All$/);
 });
 
 it('COM-7061: loading renders Skeleton and error renders ErrorNote alert', async () => {

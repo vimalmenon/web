@@ -6,6 +6,7 @@ function LocationProbe() {
 }
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
+import { chooseSelectOption } from '../test/select';
 import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
 import {
   createStoryFromUxSuggestion,
@@ -424,7 +425,10 @@ describe('PoOverviewPage WIP aging', () => {
     );
 
     fireEvent.change(inProgress, { target: { value: '3' } });
-    fireEvent.change(report.getByLabelText('Aging sort'), { target: { value: 'age' } });
+    await chooseSelectOption(
+      report.getByRole('combobox', { name: 'Aging sort' }),
+      'Longest age first'
+    );
     await waitFor(() =>
       expect(getWipAging).toHaveBeenLastCalledWith({ ...thresholds, sort: 'age' })
     );

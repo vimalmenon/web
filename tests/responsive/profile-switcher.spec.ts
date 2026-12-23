@@ -20,19 +20,23 @@ test("switches the active profile and clears the resulting backlog filter", asyn
 
   const switcher = page.getByRole("combobox", { name: "Product profile" });
   await expect(switcher).toBeVisible();
-  await expect(switcher).toHaveValue("completeautomate");
-  await expect(switcher.getByRole("option")).toHaveText([
-    "Admin",
-    "Complete Automate",
-    "Vimal Menon",
-  ]);
+  await expect(switcher).toHaveText("Complete Automate");
   expect((await switcher.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByText("Active: Complete Automate")).toBeVisible();
 
   await switcher.focus();
   await expect(switcher).toBeFocused();
   await expect(switcher).toHaveCSS("outline-width", "2px");
-  await switcher.selectOption("vimalmenon");
+  await switcher.click();
+  await expect(page.getByRole("option")).toHaveText([
+    "Admin",
+    "Complete Automate",
+    "Vimal Menon",
+  ]);
+  await expect(
+    page.getByRole("option", { name: "Complete Automate", selected: true }),
+  ).toBeVisible();
+  await page.getByRole("option", { name: "Vimal Menon" }).click();
   await expect(page).toHaveURL(/[?&]profile=vimalmenon\b/);
   await expect(page.getByText("Active: Vimal Menon")).toBeVisible();
   await expect(
@@ -43,7 +47,7 @@ test("switches the active profile and clears the resulting backlog filter", asyn
 
   await page.getByText("Filters", { exact: true }).click();
   const backlogFilter = page.getByRole("combobox", { name: "Backlog profile" });
-  await expect(backlogFilter).toHaveValue("vimalmenon");
+  await expect(backlogFilter).toHaveText("Vimal Menon");
   await expect(
     page.getByText("No stories in the selected profile Vimal Menon."),
   ).toBeVisible();
@@ -51,7 +55,7 @@ test("switches the active profile and clears the resulting backlog filter", asyn
   await expect(clear).toBeVisible();
   expect((await clear.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await clear.click();
-  await expect(backlogFilter).toHaveValue("all");
+  await expect(backlogFilter).toHaveText("All");
   await expectNoHorizontalOverflow(page);
 });
 
@@ -69,7 +73,7 @@ for (const route of [
     await expect(page.locator("#root main h1")).toBeVisible();
     await expect(
       page.getByRole("combobox", { name: "Product profile" }),
-    ).toHaveValue("completeautomate");
+    ).toHaveText("Complete Automate");
 
     if (route === "/oracle") {
       await page.getByRole("tab", { exact: true, name: "Scope" }).click();

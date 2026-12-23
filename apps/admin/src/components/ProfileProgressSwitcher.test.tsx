@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { ActiveProfileProvider, useActiveProfile } from '../lib/activeProfile';
+import { chooseSelectOption } from '../test/select';
 import {
   getProfileProgressFeed,
   getScopeProfileState,
@@ -119,7 +119,6 @@ function renderProgress() {
 }
 
 it('switches the scoped feature progress, announces the change, and updates the URL', async () => {
-  const user = userEvent.setup();
   let resolveFeed: (value: ProfileProgressFeedResponse) => void = () => undefined;
   vi.mocked(getProfileProgressFeed).mockReturnValueOnce(
     new Promise((resolve) => {
@@ -137,8 +136,8 @@ it('switches the scoped feature progress, announces the change, and updates the 
   await act(async () => resolveFeed({ items: [adminFeed], latest: adminFeed }));
   expect(screen.getByText('Admin reporting 1/3 done')).toBeVisible();
   const select = screen.getByRole('combobox', { name: 'Product profile' });
-  expect(select).toHaveValue('admin');
-  await user.selectOptions(select, 'completeautomate');
+  expect(select).toHaveTextContent('Admin');
+  await chooseSelectOption(select, 'Complete Automate');
 
   await waitFor(() => expect(getProfileProgressFeed).toHaveBeenCalledWith('completeautomate'));
   expect(await screen.findByText('Automations 2/5 done')).toBeVisible();

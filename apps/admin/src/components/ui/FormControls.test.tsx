@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClearableInput, DateInput, Input, Select, Textarea } from './index';
 
@@ -114,18 +115,18 @@ describe('DateInput', () => {
 });
 
 describe('Select', () => {
-  it('renders native options with Input styling and forwards disabled and accessibility props', () => {
+  it('styles the combobox trigger and forwards disabled and accessibility props', () => {
     render(
       <>
-        <Input aria-label="Text" className="w-full" />
         <span id="tone-label">Tone</span>
         <Select
           id="tone"
-          value="all"
+          value="open"
           onChange={vi.fn()}
           options={['all', { value: 'open', label: 'Open' }]}
           aria-labelledby="tone-label"
           aria-describedby="tone-error"
+          aria-busy
           aria-invalid
           disabled
           className="w-full"
@@ -134,37 +135,34 @@ describe('Select', () => {
       </>
     );
 
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Tone' });
-    expect(select.tagName).toBe('SELECT');
-    expect(select.id).toBe('tone');
-    expect(select.value).toBe('all');
-    expect(select.disabled).toBe(true);
-    expect(select.getAttribute('aria-describedby')).toBe('tone-error');
-    expect(select.getAttribute('aria-invalid')).toBe('true');
-    expect([...select.classList]).toEqual([...screen.getByLabelText('Text').classList]);
-    expect([...select.classList]).toEqual(expect.arrayContaining([...fieldTokens, 'w-full']));
-    expect(Array.from(select.options, ({ value, label }) => ({ value, label }))).toEqual([
-      { value: 'all', label: 'all' },
-      { value: 'open', label: 'Open' },
-    ]);
+    const trigger = screen.getByRole<HTMLButtonElement>('combobox', { name: 'Tone' });
+    expect(trigger.id).toBe('tone');
+    expect(trigger.textContent).toBe('Open');
+    expect(trigger.disabled).toBe(true);
+    expect(trigger.getAttribute('aria-describedby')).toBe('tone-error');
+    expect(trigger.getAttribute('aria-invalid')).toBe('true');
+    expect(trigger.getAttribute('aria-busy')).toBe('true');
+    expect([...trigger.classList]).toEqual(expect.arrayContaining([...fieldTokens, 'w-full']));
   });
 
-  it('forwards selected option changes to onChange', () => {
+  it.each([
+    { selected: 'all', name: 'Open', value: 'open' },
+    { selected: 'open', name: 'all', value: 'all' },
+  ])('forwards selection of $name to onChange', async ({ selected, name, value }) => {
+    const user = userEvent.setup();
     const onChange = vi.fn();
     render(
       <Select
-        value="all"
+        value={selected}
         onChange={onChange}
         options={['all', { value: 'open', label: 'Open' }]}
         aria-label="Tone"
       />
     );
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Tone' }), {
-      target: { value: 'open' },
-    });
-
-    expect(onChange).toHaveBeenCalledWith('open');
+    await user.click(screen.getByRole('combobox', { name: 'Tone' }));
+    await user.click(await screen.findByRole('option', { name }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(value);
   });
 });
 

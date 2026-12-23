@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chooseSelectOption } from '../test/select';
 import OracleParametersSection from './OracleParametersSection';
 import {
   getOracleParameterVersions,
@@ -84,9 +85,10 @@ describe('OracleParametersSection', () => {
 
     await waitFor(() => expect(getOracleParameters).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: /Edit risk_appetite/ }));
-    fireEvent.change(screen.getByLabelText('Edit risk_appetite'), {
-      target: { value: 'aggressive' },
-    });
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Edit risk_appetite' }),
+      'aggressive'
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Save$/ }));
 
     await waitFor(() =>
