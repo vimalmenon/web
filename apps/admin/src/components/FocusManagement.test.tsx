@@ -1,5 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chooseSelectOption } from '../test/select';
 import FocusManagement from './FocusManagement';
 import {
   activateFocusArea,
@@ -92,15 +95,15 @@ describe('FocusManagement', () => {
     render(<FocusManagement />);
 
     await screen.findByRole('button', { name: 'Feature A' });
-    // wait for the feature picker options to load
-    const select = (await screen.findByLabelText('Focus feature (optional)')) as HTMLSelectElement;
-    await waitFor(() => {
-      expect(select.querySelectorAll('option').length).toBeGreaterThan(1);
-    });
+    const select = screen.getByRole('combobox', { name: 'Focus feature (optional)' });
     fireEvent.change(screen.getByLabelText('Focus area name'), {
       target: { value: 'Feature D' },
     });
-    fireEvent.change(select, { target: { value: 'Product Owner' } });
+    const user = userEvent.setup();
+    await user.click(select);
+    const feature = await screen.findByRole('option', { name: 'Product Owner' });
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(1);
+    await user.click(feature);
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     await waitFor(() => {
@@ -321,11 +324,12 @@ describe('FocusManagement', () => {
     });
     const { rerender } = render(<FocusManagement profiles={profiles} activeProfile="admin" />);
     await screen.findByRole('button', { name: 'Admin focus' });
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Focus profile' });
-    expect(select.value).toBe('admin');
-    expect(screen.getByRole('option', { name: 'Admin' })).toBeTruthy();
-
-    fireEvent.change(select, { target: { value: 'work' } });
+    const select = screen.getByRole('combobox', { name: 'Focus profile' });
+    expect(select).toHaveTextContent('Admin');
+    const user = userEvent.setup();
+    await user.click(select);
+    expect(screen.getByRole('option', { name: 'Admin', selected: true })).toBeVisible();
+    await user.click(screen.getByRole('option', { name: 'work' }));
     expect(screen.queryByRole('button', { name: 'Admin focus' })).toBeNull();
     await screen.findByRole('button', { name: 'Work focus' });
     expect(listFocusAreas).toHaveBeenLastCalledWith('work');
@@ -334,14 +338,14 @@ describe('FocusManagement', () => {
     await screen.findByRole('button', { name: 'New focus' });
     expect(addFocusArea).toHaveBeenCalledWith('New focus', null, 'work');
 
-    fireEvent.change(select, { target: { value: 'admin' } });
+    await chooseSelectOption(select, 'Admin');
     await screen.findByRole('button', { name: 'Admin focus' });
     expect(listFocusAreas).toHaveBeenLastCalledWith('admin');
     expect(screen.queryByRole('button', { name: 'Work focus' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'New focus' })).toBeNull();
 
     rerender(<FocusManagement profiles={[...profiles]} activeProfile="work" />);
-    expect(select.value).toBe('admin');
+    expect(select).toHaveTextContent('Admin');
     expect(listFocusAreas).toHaveBeenCalledTimes(3);
   });
 
@@ -391,9 +395,11 @@ describe('FocusManagement', () => {
     expect(deriveFocusAreas).toHaveBeenCalledWith('admin');
     expect(derive.textContent).toBe('Deriving…');
     expect(derive.disabled).toBe(true);
-    expect(
-      screen.getByRole<HTMLSelectElement>('combobox', { name: 'Focus profile' }).disabled
-    ).toBe(true);
+    const select = screen.getByRole('combobox', { name: 'Focus profile' });
+    expect(select).toBeDisabled();
+    expect(select).toHaveTextContent('Admin');
+    await userEvent.setup().click(select);
+    expect(screen.queryByRole('option')).toBeNull();
     derived.resolve({
       focuses: ['Derived focus'],
       active: 'Derived focus',

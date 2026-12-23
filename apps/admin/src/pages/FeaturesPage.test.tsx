@@ -5,6 +5,7 @@ import FeaturesPage from './FeaturesPage';
 import * as activeProfile from '../lib/activeProfile';
 import { getFeatures } from '../lib/features';
 import type { FeatureCatalogEntry } from '../lib/features';
+import { chooseSelectOption } from '../test/select';
 
 vi.mock('../lib/features', () => ({
   getFeatures: vi.fn(),
@@ -162,9 +163,7 @@ describe('FeaturesPage', () => {
     renderPage();
 
     await screen.findByText('Product Owner');
-    fireEvent.change(screen.getByLabelText('Filter by status'), {
-      target: { value: 'beta' },
-    });
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Filter by status' }), 'beta');
 
     expect(screen.getByText('Oracle')).toBeTruthy();
     expect(screen.queryByText('Product Owner')).toBeNull();

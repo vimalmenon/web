@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chooseSelectOption } from '../test/select';
 import ScopeChangeRequestsPanel from './ScopeChangeRequestsPanel';
 import {
   createScopeChangeStories,
@@ -178,12 +180,12 @@ describe('ScopeChangeRequestsPanel', () => {
 
     fireEvent.change(await screen.findByLabelText('Title'), { target: { value: ' Story one ' } });
     fireEvent.change(screen.getByLabelText('Description'), { target: { value: ' First desc ' } });
-    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: '2' } });
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Priority' }), '2 — High');
     fireEvent.click(screen.getByRole('button', { name: 'Add another story' }));
     const submit = screen.getByRole('button', { name: 'Create backlog stories' });
     expect(submit.hasAttribute('disabled')).toBe(true);
     fireEvent.change(screen.getAllByLabelText('Title')[1], { target: { value: 'Story two' } });
-    fireEvent.change(screen.getAllByLabelText('Priority')[1], { target: { value: '4' } });
+    await chooseSelectOption(screen.getAllByRole('combobox', { name: 'Priority' })[1], '4 — Low');
     fireEvent.click(submit);
 
     expect(createScopeChangeStories).toHaveBeenCalledWith(approved.id, [
@@ -196,7 +198,7 @@ describe('ScopeChangeRequestsPanel', () => {
     }
     expect(screen.queryByRole('heading', { name: 'Story 2' })).toBeNull();
     expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText('Priority') as HTMLSelectElement).value).toBe('3');
+    expect(screen.getByRole('combobox', { name: 'Priority' })).toHaveTextContent('3 — Medium');
     expect(getScopeChangeRequest).toHaveBeenCalledTimes(1);
   });
 

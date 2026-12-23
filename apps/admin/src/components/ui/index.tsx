@@ -1,6 +1,13 @@
 import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { type RelatedLink, RelatedLinks } from './RelatedLinks';
+import {
+  Select as RadixSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './select';
 
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
@@ -432,13 +439,23 @@ export function ClearableInput({
   );
 }
 
-/** A native dropdown, styled to match the other inputs. Reusable across forms. */
+const EMPTY_OPTION_VALUE = '__admin_select_empty__';
+
 export function Select({
+  id,
+  disabled,
   value,
   onChange,
   options,
-  className = '',
-  ...props
+  className,
+  label,
+  error,
+  placeholder,
+  'aria-label': ariaLabel,
+  'aria-busy': ariaBusy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-labelledby': ariaLabelledBy,
 }: {
   id?: string;
   disabled?: boolean;
@@ -446,28 +463,73 @@ export function Select({
   onChange: (value: string) => void;
   options: readonly (string | { value: string; label: string })[];
   className?: string;
+  label?: string;
+  error?: string;
+  placeholder?: string;
   'aria-label'?: string;
+  'aria-busy'?: boolean;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
   'aria-labelledby'?: string;
 }) {
-  return (
-    <select
-      {...props}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={`${FIELD_CLASSES} ${className}`}
+  const generatedId = useId();
+  const selectId = id ?? generatedId;
+  const errorId = `${selectId}-error`;
+  const normalizedOptions = options.map((option) =>
+    typeof option === 'string' ? { value: option, label: option } : option
+  );
+  const mappedValue =
+    value === '' && normalizedOptions.some((option) => option.value === '')
+      ? EMPTY_OPTION_VALUE
+      : value;
+  const select = (
+    <RadixSelect
+      value={mappedValue}
+      onValueChange={(next) => onChange(next === EMPTY_OPTION_VALUE ? '' : next)}
+      disabled={disabled}
     >
-      {options.map((option) => {
-        const value = typeof option === 'string' ? option : option.value;
-        const label = typeof option === 'string' ? option : option.label;
-        return (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        );
-      })}
-    </select>
+      <SelectTrigger
+        id={selectId}
+        className={className}
+        aria-label={ariaLabel}
+        aria-busy={ariaBusy}
+        aria-describedby={
+          error ? [ariaDescribedBy, errorId].filter(Boolean).join(' ') : ariaDescribedBy
+        }
+        aria-invalid={ariaInvalid || error ? true : undefined}
+        aria-labelledby={ariaLabelledBy}
+      >
+        <SelectValue placeholder={placeholder ?? 'Select an option'} />
+      </SelectTrigger>
+      <SelectContent>
+        {normalizedOptions.map((option) => (
+          <SelectItem
+            key={option.value}
+            value={option.value === '' ? EMPTY_OPTION_VALUE : option.value}
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </RadixSelect>
+  );
+
+  if (!label && !error) return select;
+
+  return (
+    <div className="min-w-0">
+      {label && ariaLabel === undefined && ariaLabelledBy === undefined && (
+        <label htmlFor={selectId} className="mb-1 block text-sm font-medium text-muted">
+          {label}
+        </label>
+      )}
+      {select}
+      {error && (
+        <p id={errorId} role="alert" className="mt-1 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import UserActivityPage from './UserActivityPage';
 import { queryActivity } from '../lib/helios';
 import type { ActivityQueryResult } from '../lib/helios';
+import { chooseSelectOption } from '../test/select';
 
 vi.mock('../lib/helios', () => ({
   queryActivity: vi.fn(),
@@ -81,9 +82,7 @@ describe('UserActivityPage', () => {
 
     render(<UserActivityPage />);
     fireEvent.change(screen.getByLabelText('User'), { target: { value: 'alice' } });
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'interaction' },
-    });
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Type' }), 'interaction');
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
     await screen.findByText('No activity events found.');

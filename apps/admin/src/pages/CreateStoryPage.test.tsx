@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import CreateStoryPage from './CreateStoryPage';
+import { chooseSelectOption } from '../test/select';
 import {
   createStory,
   createStoryFromInput,
@@ -254,10 +256,15 @@ describe('CreateStoryPage', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Story template' })).toBeVisible();
-    const selector = within(screen.getByRole('combobox', { name: 'Story template' }));
+    const selector = screen.getByRole('combobox', { name: 'Story template' });
+    const templateLabel = `${defaultTemplate.name} (v1)`;
+    await waitFor(() => expect(selector).toHaveTextContent(templateLabel));
+    const user = userEvent.setup();
+    await user.click(selector);
     expect(
-      await selector.findByRole('option', { name: `${defaultTemplate.name} (v1)` })
+      await screen.findByRole('option', { name: templateLabel, selected: true })
     ).toBeVisible();
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('heading', { name: 'Story template analytics' })).toBeVisible();
     expect(await screen.findByText('4 use(s) · 3 field edit(s)')).toBeVisible();
     expect(screen.getByText(/Top edited fields: description \(2\), title \(1\)/)).toBeVisible();
@@ -298,10 +305,10 @@ describe('CreateStoryPage', () => {
     });
     renderPage();
 
-    await screen.findByRole('option', { name: 'Bug fix (v1)' });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Story template' }), {
-      target: { value: 'bug' },
-    });
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Story template' }),
+      'Bug fix (v1)'
+    );
     fireEvent.change(screen.getByRole('textbox', { name: 'Story idea' }), {
       target: { value: 'Fix loading' },
     });
@@ -323,12 +330,12 @@ describe('CreateStoryPage', () => {
     renderPage();
 
     const select = screen.getByRole('combobox', { name: 'New story profile' });
-    expect(select).toHaveValue('completeautomate');
+    expect(select).toHaveTextContent('Complete Automate');
     expect(select).toHaveAccessibleDescription(
       'New story gets the label profile:completeautomate.'
     );
     const selected = override ? 'vimalmenon' : 'completeautomate';
-    if (override) fireEvent.change(select, { target: { value: selected } });
+    if (override) await chooseSelectOption(select, 'Vimal Menon');
     fireEvent.change(screen.getByRole('textbox', { name: 'Story idea' }), {
       target: { value: 'Fix loading' },
     });
@@ -587,12 +594,12 @@ describe('CreateStoryPage', () => {
   });
 
   it.each([
-    { active: null, selected: 'admin' },
-    { active: 'completeautomate', selected: 'completeautomate' },
-    { active: 'completeautomate', selected: 'vimalmenon' },
+    { active: null, selected: 'admin', defaultLabel: 'Admin' },
+    { active: 'completeautomate', selected: 'completeautomate', defaultLabel: 'Complete Automate' },
+    { active: 'completeautomate', selected: 'vimalmenon', defaultLabel: 'Complete Automate' },
   ])(
     'lints and adds a proposed story to $selected (active: $active)',
-    async ({ active, selected }) => {
+    async ({ active, selected, defaultLabel }) => {
       if (active) sharedProfile.current = { activeProfile: active };
       vi.mocked(suggestNext).mockResolvedValue(emptySuggestion);
       vi.mocked(suggestStory).mockResolvedValue({
@@ -617,11 +624,11 @@ describe('CreateStoryPage', () => {
 
       const select = screen.getByRole('combobox', { name: 'Story profile' });
       const defaultProfile = active ?? 'admin';
-      expect(select).toHaveValue(defaultProfile);
+      expect(select).toHaveTextContent(defaultLabel);
       expect(select).toHaveAccessibleDescription(
         `This story will get the label profile:${defaultProfile}.`
       );
-      if (selected !== defaultProfile) fireEvent.change(select, { target: { value: selected } });
+      if (selected !== defaultProfile) await chooseSelectOption(select, 'Vimal Menon');
       fireEvent.click(screen.getByRole('button', { name: 'Add to board' }));
       await waitFor(() =>
         expect(createStory).toHaveBeenCalledWith(
@@ -715,9 +722,10 @@ describe('CreateStoryPage', () => {
     });
     const criteria = screen.getByRole('textbox', { name: 'Acceptance criteria (optional)' });
     expect(suggestStory).toHaveBeenCalledWith('default');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Story template' }), {
-      target: { value: 'bug' },
-    });
+    await chooseSelectOption(
+      screen.getByRole('combobox', { name: 'Story template' }),
+      'Bug fix (v1)'
+    );
     fireEvent.change(description, { target: { value: 'Edited draft' } });
     fireEvent.change(criteria, { target: { value: 'Returns 201' } });
     await waitFor(() =>

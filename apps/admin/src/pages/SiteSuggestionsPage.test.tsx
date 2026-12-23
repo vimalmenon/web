@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { chooseSelectOption } from '../test/select';
 import {
   createStoryFromSuggestion,
   dismissSiteSuggestion,
@@ -119,9 +120,7 @@ it('refetches and filters locally by site and status for the content agent', asy
 
   expect(screen.getByRole('heading', { name: 'Content Strategy' })).toBeTruthy();
   await screen.findByText(personalSuggestion.title);
-  fireEvent.change(screen.getByRole('combobox', { name: 'Site' }), {
-    target: { value: SITE_HOME },
-  });
+  await chooseSelectOption(screen.getByRole('combobox', { name: 'Site' }), SITE_HOME);
   await screen.findByText(suggestion.title);
   expect(listSiteSuggestions).toHaveBeenLastCalledWith({
     agent: 'content-strategist',
@@ -129,9 +128,7 @@ it('refetches and filters locally by site and status for the content agent', asy
   });
   expect(screen.queryByText(personalSuggestion.title)).toBeNull();
 
-  fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), {
-    target: { value: 'story_created' },
-  });
+  await chooseSelectOption(screen.getByRole('combobox', { name: 'Status' }), 'Story created');
   await screen.findByText('Completed suggestion');
   expect(listSiteSuggestions).toHaveBeenLastCalledWith({
     agent: 'content-strategist',

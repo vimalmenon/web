@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import CoverageGapsPage from './CoverageGapsPage';
 import { assignStoryToEpic, getCoverageGaps, type CoverageGaps } from '../lib/helios';
+import { chooseSelectOption } from '../test/select';
 
 vi.mock('../lib/helios', () => ({
   assignStoryToEpic: vi.fn(),
@@ -197,8 +200,8 @@ describe('CoverageGapsPage', () => {
     });
     renderPage();
 
-    const select = await screen.findByLabelText('Assign COM-1 to epic');
-    fireEvent.change(select, { target: { value: 'COM-10' } });
+    const select = await screen.findByRole('combobox', { name: 'Assign COM-1 to epic' });
+    await chooseSelectOption(select, 'COM-10 — Active epic');
 
     await waitFor(() => {
       expect(assignStoryToEpic).toHaveBeenCalledWith('COM-1', 'COM-10');
@@ -248,13 +251,15 @@ describe('CoverageGapsPage', () => {
       .mockResolvedValueOnce(coverageGaps());
     renderPage();
 
-    const select = (await screen.findByLabelText('Assign COM-1 to epic')) as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: 'COM-10' } });
+    const select = await screen.findByRole('combobox', { name: 'Assign COM-1 to epic' });
+    await chooseSelectOption(select, 'COM-10 — Active epic');
 
     await waitFor(() => {
-      expect(select.disabled).toBe(true);
+      expect(select).toBeDisabled();
     });
-    expect(select.value).toBe('COM-10');
+    expect(select).toHaveTextContent('COM-10 — Active epic');
+    await userEvent.setup().click(select);
+    expect(screen.queryByRole('option')).toBeNull();
     resolveAssign({ identifier: 'COM-1', epic_identifier: 'COM-10' });
     await waitFor(() => {
       expect(screen.queryByText('Orphan story')).toBeNull();
@@ -287,13 +292,13 @@ describe('CoverageGapsPage', () => {
       .mockResolvedValueOnce({ identifier: 'COM-1', epic_identifier: 'COM-10' });
     renderPage();
 
-    const select = await screen.findByLabelText('Assign COM-1 to epic');
-    fireEvent.change(select, { target: { value: 'COM-10' } });
+    const select = await screen.findByRole('combobox', { name: 'Assign COM-1 to epic' });
+    await chooseSelectOption(select, 'COM-10 — Active epic');
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not assign COM-1: epic is closed');
     expect(getCoverageGaps).toHaveBeenCalledTimes(1);
-    expect((select as HTMLSelectElement).value).toBe('COM-10');
+    expect(select).toHaveTextContent('COM-10 — Active epic');
 
     fireEvent.click(within(alert).getByRole('button', { name: 'Retry assignment' }));
     await waitFor(() => {

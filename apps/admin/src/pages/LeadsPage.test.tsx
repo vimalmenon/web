@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LeadsPage } from './LeadsPage';
 import { useHeliosData } from '../context/HeliosDataContext';
 import type { Lead, Message } from '../lib/types';
+import { chooseSelectOption } from '../test/select';
 
 vi.mock('../context/HeliosDataContext', () => ({
   useHeliosData: vi.fn(),
@@ -197,26 +198,26 @@ describe('LeadsPage', () => {
     expect(screen.getByText('fail')).toBeTruthy();
   });
 
-  it('filters to only hackernews leads when the HN source is selected', () => {
+  it('filters to only hackernews leads when the HN source is selected', async () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
     render(
       <MemoryRouter>
         <LeadsPage />
       </MemoryRouter>
     );
-    fireEvent.change(screen.getByLabelText('Source'), { target: { value: 'hackernews' } });
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Source' }), /hackernews$/);
     expect(screen.getByText('HNCorp')).toBeTruthy();
     expect(screen.queryByText('Alpha')).toBeNull();
   });
 
-  it('shows the empty note when the selected source has no leads', () => {
+  it('shows the empty note when the selected source has no leads', async () => {
     vi.mocked(useHeliosData).mockReturnValue(contextValue(LEADS, null));
     render(
       <MemoryRouter>
         <LeadsPage />
       </MemoryRouter>
     );
-    fireEvent.change(screen.getByLabelText('Source'), { target: { value: 'reddit' } });
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Source' }), /reddit$/);
     expect(screen.getByText('No reddit leads yet.')).toBeTruthy();
   });
 });

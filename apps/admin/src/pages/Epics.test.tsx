@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
+import { chooseSelectOption } from '../test/select';
 import Epics from './Epics';
 
 vi.mock('../lib/helios', () => ({ getBacklog: vi.fn() }));
@@ -274,20 +275,20 @@ it('composes state and date filters on the epics list', async () => {
   const search = screen.getByLabelText('Current search');
   expect(epicButtons()).toEqual(['COM-101', 'COM-102', 'COM-103']);
 
-  fireEvent.change(state, { target: { value: 'Done' } });
+  await chooseSelectOption(state, 'Done');
   expect(epicButtons()).toEqual(['COM-101', 'COM-102']);
   expect(screen.getByText('Active filters: 1')).toBeInTheDocument();
 
-  fireEvent.change(date, { target: { value: 'last7' } });
+  await chooseSelectOption(date, 'Last 7 days');
   expect(epicButtons()).toEqual(['COM-101']);
   expect(screen.getByText('Active filters: 2')).toBeInTheDocument();
   expect(search.textContent).toBe('?state=Done&date=last7');
 
-  fireEvent.change(state, { target: { value: 'all' } });
+  await chooseSelectOption(state, 'All');
   expect(epicButtons()).toEqual(['COM-101', 'COM-103']);
   expect(screen.getByText('Active filters: 1')).toBeInTheDocument();
 
-  fireEvent.change(date, { target: { value: 'all' } });
+  await chooseSelectOption(date, 'All time');
   expect(epicButtons()).toEqual(['COM-101', 'COM-102', 'COM-103']);
   expect(screen.getByText('Active filters: 0')).toBeInTheDocument();
   expect(search.textContent).toBe('');
@@ -321,18 +322,18 @@ it('round-trips state and custom date params through the URL', async () => {
   const state = screen.getByRole('combobox', { name: 'State' });
   const date = screen.getByRole('combobox', { name: 'Date range' });
   const search = screen.getByLabelText('Current search');
-  expect(state).toHaveValue('Done');
-  expect(date).toHaveValue('custom');
+  expect(state).toHaveTextContent('Done');
+  expect(date).toHaveTextContent('Custom range');
   expect(screen.getByLabelText('From')).toHaveValue('2026-12-01');
   expect(screen.getByLabelText('To')).toHaveValue('2026-12-10');
   expect(epicButtons()).toEqual(['COM-201']);
   expect(screen.getByText('Active filters: 2')).toBeInTheDocument();
 
-  fireEvent.change(state, { target: { value: 'all' } });
+  await chooseSelectOption(state, 'All');
   expect(search.textContent).toBe('?date=custom&from=2026-12-01&to=2026-12-10');
   expect(epicButtons()).toEqual(['COM-201', 'COM-202']);
 
-  fireEvent.change(date, { target: { value: 'last30' } });
+  await chooseSelectOption(date, 'Last 30 days');
   expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('To')).not.toBeInTheDocument();
   expect(search.textContent).toBe('?date=last30');
@@ -345,10 +346,8 @@ it('shows a filtered empty state and restores epics after clearing filters', asy
   renderPage();
   await screen.findByRole('button', { name: /^COM-101:/ });
 
-  fireEvent.change(screen.getByRole('combobox', { name: 'State' }), { target: { value: 'Done' } });
-  fireEvent.change(screen.getByRole('combobox', { name: 'Date range' }), {
-    target: { value: 'last7' },
-  });
+  await chooseSelectOption(screen.getByRole('combobox', { name: 'State' }), 'Done');
+  await chooseSelectOption(screen.getByRole('combobox', { name: 'Date range' }), 'Last 7 days');
   expect(screen.getByText('No epics match the current filters.')).toBeInTheDocument();
   expect(epicButtons()).toEqual([]);
 

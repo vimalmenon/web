@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MetricsDashboardPage from './MetricsDashboardPage';
 import { getServiceMetrics } from '../lib/helios';
 import type { ServiceMetrics } from '../lib/helios';
+import { chooseSelectOption } from '../test/select';
 
 vi.mock('../lib/helios', () => ({
   getServiceMetrics: vi.fn(),
@@ -176,9 +177,8 @@ describe('MetricsDashboardPage coverage', () => {
     vi.mocked(getServiceMetrics).mockResolvedValue(makeMetrics('fresh', { cpu: 'fresh' }));
     render(<MetricsDashboardPage />);
 
-    const selects = screen.getAllByRole('combobox');
-    fireEvent.change(selects[0], { target: { value: 'clio' } });
-    fireEvent.change(selects[1], { target: { value: '1' } });
+    await chooseSelectOption(screen.getByRole('combobox', { name: /^Service\b/ }), 'Clio');
+    await chooseSelectOption(screen.getByRole('combobox', { name: /^Time range\b/ }), '1 hour');
     fireEvent.click(screen.getByRole('button', { name: /Load metrics/i }));
 
     await screen.findByText(/Telemetry is live\.|No telemetry|stale/);

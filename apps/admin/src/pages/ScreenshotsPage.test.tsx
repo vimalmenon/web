@@ -1,5 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chooseSelectOption } from '../test/select';
 import {
   addScreenshot,
   createStory,
@@ -285,13 +288,16 @@ describe('ScreenshotsPage', () => {
     const website = screen.getByRole('combobox', { name: 'Website' });
     const scope = screen.getByRole('combobox', { name: 'Capture scope' });
     const viewport = screen.getByRole('combobox', { name: 'Filter by viewport' });
-    expect(within(viewport).getByRole('option', { name: 'All viewports' })).toBeTruthy();
-    fireEvent.change(website, { target: { value: 'complete-automate' } });
-    fireEvent.change(scope, { target: { value: 'component' } });
-    expect(website).toHaveProperty('value', 'complete-automate');
-    expect(scope).toHaveProperty('value', 'component');
+    expect(viewport).toHaveTextContent('All viewports');
+    await chooseSelectOption(website, 'Complete Automate');
+    await chooseSelectOption(scope, 'Component only');
+    expect(website).toHaveTextContent('Complete Automate');
+    expect(scope).toHaveTextContent('Component only');
 
-    fireEvent.change(viewport, { target: { value: 'mobile' } });
+    const user = userEvent.setup();
+    await user.click(viewport);
+    expect(screen.getByRole('option', { name: 'All viewports', selected: true })).toBeVisible();
+    await user.click(screen.getByRole('option', { name: 'mobile' }));
     await waitFor(() =>
       expect(listScreenshots).toHaveBeenLastCalledWith({ page: '', viewport: 'mobile', since: '' })
     );
