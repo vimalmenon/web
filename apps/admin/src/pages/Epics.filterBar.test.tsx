@@ -3,7 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { localIsoDate } from '../lib/burndownWindow';
 import { getBacklog, type BacklogItem } from '../lib/helios';
+import { chooseDatePickerDay, datePickerDisplay } from '../test/datePicker';
 import { chooseSelectOption } from '../test/select';
 import Epics from './Epics';
 
@@ -139,8 +141,12 @@ it('restores a custom range and state from the URL', async () => {
 
   expect(stateSelect()).toHaveTextContent('Done');
   expect(dateSelect()).toHaveTextContent('Custom range');
-  expect(screen.getByLabelText('From')).toHaveValue('2026-12-01');
-  expect(screen.getByLabelText('To')).toHaveValue('2026-12-10');
+  expect(screen.getByRole('button', { name: 'From' })).toHaveTextContent(
+    datePickerDisplay('2026-12-01')
+  );
+  expect(screen.getByRole('button', { name: 'To' })).toHaveTextContent(
+    datePickerDisplay('2026-12-10')
+  );
   expectEpics('COM-1');
   expect(screen.getByText('Active filters: 2')).toBeVisible();
 });
@@ -150,19 +156,20 @@ it('stacks custom date inputs on mobile and removes their params on preset chang
   await firstEpic();
 
   await chooseSelectOption(dateSelect(), 'Custom range');
-  const from = screen.getByLabelText('From');
-  const to = screen.getByLabelText('To');
+  const from = screen.getByRole('button', { name: 'From' });
+  const to = screen.getByRole('button', { name: 'To' });
   const grid = from.closest('.grid');
   expect(grid).toHaveClass('grid-cols-1', 'sm:grid-cols-2');
   expect(grid).toContainElement(to);
-  for (const input of [from, to]) {
-    expect(input).toHaveAttribute('type', 'date');
-    expect(input).toHaveClass('w-full');
+  for (const trigger of [from, to]) {
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(trigger).toHaveClass('w-full');
   }
 
-  fireEvent.change(from, { target: { value: '2026-12-01' } });
-  fireEvent.change(to, { target: { value: '2026-12-10' } });
-  expect(currentSearch()).toBe('?date=custom&from=2026-12-01&to=2026-12-10');
+  const month = localIsoDate().slice(0, 7);
+  await chooseDatePickerDay(from, `${month}-01`);
+  await chooseDatePickerDay(to, `${month}-10`);
+  expect(currentSearch()).toBe(`?date=custom&from=${month}-01&to=${month}-10`);
   expect(screen.getByText('Active filters: 1')).toBeVisible();
 
   await chooseSelectOption(dateSelect(), 'Last 30 days');
@@ -195,8 +202,8 @@ it('ignores custom bounds that are not real calendar dates in date-only form', a
   renderAt('/stories/epics?date=custom&from=2026-12-01T00:00:00Z&to=2026-02-30');
   await firstEpic();
 
-  expect(screen.getByLabelText('From')).toHaveValue('');
-  expect(screen.getByLabelText('To')).toHaveValue('');
+  expect(screen.getByRole('button', { name: 'From' })).toHaveTextContent('Pick a date');
+  expect(screen.getByRole('button', { name: 'To' })).toHaveTextContent('Pick a date');
   expectEpics('COM-1', 'COM-2', 'COM-3', 'COM-4');
 });
 

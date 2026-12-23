@@ -1,14 +1,3 @@
-import { X } from 'lucide-react';
-import { type ReactNode, useId } from 'react';
-import { type RelatedLink, RelatedLinks } from './RelatedLinks';
-import {
-  Select as RadixSelect,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './select';
-
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
 export { default as Breadcrumb } from './Breadcrumb';
@@ -27,6 +16,21 @@ export type { StorySpecValues } from './StorySpecs';
 export { TabLinks, Tabs } from './Tabs';
 export type { TabLinkOption, TabOption } from './Tabs';
 export { Textarea } from './Textarea';
+
+export { Calendar, DatePicker, type DatePickerProps };
+
+import { X } from 'lucide-react';
+import { type ReactNode, useId } from 'react';
+import { Calendar } from './calendar';
+import { DatePicker, type DatePickerProps } from './date-picker';
+import { type RelatedLink, RelatedLinks } from './RelatedLinks';
+import {
+  Select as RadixSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './select';
 
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
@@ -384,7 +388,31 @@ export function Input({
 }
 
 export function DateInput(props: Omit<React.ComponentPropsWithoutRef<'input'>, 'type'>) {
-  return <Input {...props} type="date" />;
+  // Use react-day-picker in a Popover; no native date input fallback is rendered.
+  return (
+    <DatePicker
+      id={props.id}
+      value={String(props.value ?? '')}
+      min={props.min === undefined ? undefined : String(props.min)}
+      max={props.max === undefined ? undefined : String(props.max)}
+      disabled={props.disabled}
+      className={props.className}
+      placeholder={props.placeholder}
+      aria-label={props['aria-label']}
+      aria-labelledby={props['aria-labelledby']}
+      aria-describedby={props['aria-describedby']}
+      aria-invalid={Boolean(props['aria-invalid'] && props['aria-invalid'] !== 'false')}
+      aria-busy={props['aria-busy'] === true || props['aria-busy'] === 'true'}
+      onChange={(value) => {
+        const field = { value, name: props.name ?? '' };
+        props.onChange?.({
+          target: field,
+          currentTarget: field,
+          type: 'change',
+        } as React.ChangeEvent<HTMLInputElement>);
+      }}
+    />
+  );
 }
 
 /** A text input with a built-in ✕ button that clears the value. */
