@@ -204,11 +204,7 @@ it('COM-7061: Clear filters resets filters and restores rows', async () => {
 
   expect(await screen.findByText('Restored backlog story')).toBeTruthy();
   fireEvent.click(screen.getByText('Filters'));
-  expect(
-    within(screen.getByRole('tablist', { name: 'Backlog status' }))
-      .getByRole('tab', { name: 'Active' })
-      .getAttribute('aria-selected')
-  ).toBe('true');
+  expect(screen.getByRole('combobox', { name: 'Backlog status' })).toHaveTextContent(/^Active$/);
   expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toHaveTextContent(/^All$/);
 });
 
