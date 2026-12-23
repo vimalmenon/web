@@ -3,17 +3,29 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
   acceptCodeSuggestion,
   analyzeCode,
+  approveCodeFinding,
+  dismissCodeFinding,
   dismissCodeSuggestion,
+  getCodeCoverage,
   getWikiArticle,
   listCodeAnalyses,
+  listCodeFindings,
+  listCodeSweepRuns,
   listCodeSuggestions,
   suggestCodeStories,
 } from '../lib/helios';
-import type { CodeAnalysis, CodeSuggestion } from '../lib/helios';
+import type {
+  CodeAnalysis,
+  CodeCoverage,
+  CodeFinding,
+  CodeSweepRun,
+  CodeSuggestion,
+} from '../lib/helios';
 import {
   Badge,
   Button,
   Card,
+  DataTable,
   EmptyNote,
   ErrorNote,
   PageHeader,
@@ -21,6 +33,8 @@ import {
   Skeleton,
   Tabs,
 } from '../components/ui';
+import CodeCoveragePanel from '../components/CodeCoveragePanel';
+import CodeFindingRow from '../components/CodeFindingRow';
 import CodeMarkersSection from '../components/CodeMarkersSection';
 import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import ServiceAdvisorPanel from '../components/ServiceAdvisorPanel';
@@ -56,6 +70,29 @@ const cdPractices = [
 ];
 
 const riskOrder: Record<string, number> = { low: 0, medium: 1, high: 2 };
+
+const repoFilterOptions = [
+  { value: 'all', label: 'All repos' },
+  { value: 'micro-army', label: 'micro-army' },
+  { value: 'web', label: 'web' },
+] as const;
+
+const severityFilterOptions = [
+  { value: 'all', label: 'All severities' },
+  { value: 'low', label: 'low' },
+  { value: 'medium', label: 'medium' },
+  { value: 'high', label: 'high' },
+] as const;
+
+const categoryFilterOptions = [
+  { value: 'all', label: 'All categories' },
+  { value: 'gap', label: 'gap' },
+  { value: 'bug-risk', label: 'bug-risk' },
+  { value: 'standardisation', label: 'standardisation' },
+  { value: 'missing-test', label: 'missing-test' },
+  { value: 'duplication', label: 'duplication' },
+  { value: 'dead-code', label: 'dead-code' },
+] as const;
 
 function parseCiCd(content: string): { ci: string[]; cd: string[] } {
   const result = { ci: [], cd: [] } as { ci: string[]; cd: string[] };
@@ -98,9 +135,21 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
   const [sort, setSort] = useState('identifier');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showAllDetectedStandards, setShowAllDetectedStandards] = useState(false);
-  const [activeTab, setActiveTab] = useState<'analyses' | 'standards' | 'stories' | 'guidance'>(
-    'analyses'
-  );
+  const [coverage, setCoverage] = useState<CodeCoverage | null>(null);
+  const [coverageError, setCoverageError] = useState(false);
+  const [coverageLoading, setCoverageLoading] = useState(true);
+  const [sweepRuns, setSweepRuns] = useState<CodeSweepRun[]>([]);
+  const [findings, setFindings] = useState<CodeFinding[] | null>(null);
+  const [findingsError, setFindingsError] = useState(false);
+  const [findingBusy, setFindingBusy] = useState<string | null>(null);
+  const [findingNote, setFindingNote] = useState<string | null>(null);
+  const [findingActionError, setFindingActionError] = useState(false);
+  const [repoFilter, setRepoFilter] = useState('all');
+  const [severityFilter, setSeverityFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [activeTab, setActiveTab] = useState<
+    'analyses' | 'standards' | 'stories' | 'findings' | 'guidance'
+  >('analyses');
 
   const load = async () => {
     setError(false);
@@ -120,9 +169,38 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
     }
   };
 
+  const loadCoverage = async () => {
+    setCoverageError(false);
+    setCoverageLoading(true);
+    try {
+      setCoverage(await getCodeCoverage());
+    } catch {
+      setCoverageError(true);
+    } finally {
+      setCoverageLoading(false);
+    }
+    try {
+      setSweepRuns(await listCodeSweepRuns());
+    } catch {
+      setSweepRuns([]);
+    }
+  };
+
+  const loadFindings = async () => {
+    setFindingsError(false);
+    setFindings(null);
+    try {
+      setFindings(await listCodeFindings({ status: 'pending' }));
+    } catch {
+      setFindingsError(true);
+    }
+  };
+
   useEffect(() => {
     void load();
     void loadSuggestions();
+    void loadCoverage();
+    void loadFindings();
     getWikiArticle('ci-cd-practices')
       .then((a) => setCiCd(parseCiCd(a.content)))
       .catch(() => setCiCd(null));
@@ -160,6 +238,65 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
     () => [...new Set((analyses ?? []).flatMap((analysis) => analysis.standards ?? []))],
     [analyses]
   );
+
+  const filteredFindings = useMemo(
+    () =>
+      (findings ?? []).filter((finding) => {
+        const matchesRepo = repoFilter === 'all' || finding.repo === repoFilter;
+        const matchesSeverity = severityFilter === 'all' || finding.severity === severityFilter;
+        const matchesCategory = categoryFilter === 'all' || finding.category === categoryFilter;
+        return matchesRepo && matchesSeverity && matchesCategory;
+      }),
+    [findings, repoFilter, severityFilter, categoryFilter]
+  );
+
+  const approveFinding = async (id: string) => {
+    setFindingBusy(id);
+    setFindingActionError(false);
+    setFindingNote(null);
+    try {
+      const result = await approveCodeFinding(id);
+      setFindings((current) =>
+        (current ?? []).map((finding) =>
+          finding.id === id
+            ? {
+                ...finding,
+                ...result,
+                id: finding.id,
+                status: result.status ?? 'approved',
+                created_identifier: result.created_identifier ?? result.identifier,
+              }
+            : finding
+        )
+      );
+      setFindingNote(`Created ${result.created_identifier ?? result.identifier}.`);
+    } catch {
+      setFindingActionError(true);
+    } finally {
+      setFindingBusy(null);
+    }
+  };
+
+  const dismissFinding = async (id: string, reason: string) => {
+    setFindingBusy(id);
+    setFindingActionError(false);
+    setFindingNote(null);
+    try {
+      const result = await dismissCodeFinding(id, reason);
+      setFindings((current) =>
+        (current ?? []).map((finding) =>
+          finding.id === id
+            ? { ...finding, ...result, id: finding.id, status: 'dismissed' }
+            : finding
+        )
+      );
+      setFindingNote('Finding dismissed and suppressed for future sweeps.');
+    } catch {
+      setFindingActionError(true);
+    } finally {
+      setFindingBusy(null);
+    }
+  };
 
   const rerun = async (identifier: string) => {
     setBusy(identifier);
@@ -276,12 +413,23 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
             </Card>
           </div>
 
+          <div className="mt-4">
+            <CodeCoveragePanel
+              coverage={coverage}
+              sweepRuns={sweepRuns}
+              loading={coverageLoading}
+              error={coverageError}
+              onRetry={() => void loadCoverage()}
+            />
+          </div>
+
           <Tabs
             className="mt-4"
             options={[
               { value: 'analyses', label: 'Analyses' },
               { value: 'standards', label: 'Standards' },
               { value: 'stories', label: 'Stories' },
+              { value: 'findings', label: 'Findings' },
               { value: 'guidance', label: 'Guidance' },
             ]}
             value={activeTab}
@@ -353,6 +501,93 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
                 <CodeMarkersSection />
               </div>
             </>
+          )}
+
+          {activeTab === 'findings' && (
+            <Card className="mt-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-semibold">Findings approval queue</h3>
+                <Button
+                  className="w-full sm:w-auto"
+                  variant="outline"
+                  disabled={findingBusy !== null}
+                  onClick={() => void loadFindings()}
+                >
+                  Refresh findings
+                </Button>
+              </div>
+
+              {findingNote && <p className="mt-3 text-sm text-muted">{findingNote}</p>}
+              {findingActionError && (
+                <div className="mt-3">
+                  <ErrorNote onRetry={() => void loadFindings()}>
+                    Could not approve or dismiss that finding. Retry to reload the queue.
+                  </ErrorNote>
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-col gap-2">
+                <Tabs
+                  aria-label="Filter findings by repo"
+                  options={repoFilterOptions}
+                  value={repoFilter}
+                  onValueChange={setRepoFilter}
+                  scrollable
+                />
+                <Tabs
+                  aria-label="Filter findings by severity"
+                  options={severityFilterOptions}
+                  value={severityFilter}
+                  onValueChange={setSeverityFilter}
+                  scrollable
+                />
+                <Tabs
+                  aria-label="Filter findings by category"
+                  options={categoryFilterOptions}
+                  value={categoryFilter}
+                  onValueChange={setCategoryFilter}
+                  scrollable
+                />
+              </div>
+
+              {findingsError ? (
+                <div className="mt-4">
+                  <ErrorNote onRetry={() => void loadFindings()}>
+                    Could not load code findings. Use Retry to refresh.
+                  </ErrorNote>
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <DataTable<CodeFinding>
+                    columns={[
+                      {
+                        key: 'finding',
+                        header: 'Finding',
+                        render: (finding) => (
+                          <CodeFindingRow
+                            finding={finding}
+                            busy={findingBusy === finding.id}
+                            onApprove={(id) => void approveFinding(id)}
+                            onDismiss={(id, reason) => void dismissFinding(id, reason)}
+                          />
+                        ),
+                      },
+                    ]}
+                    rows={filteredFindings}
+                    rowKey={(finding) => finding.id}
+                    loading={findings === null}
+                    initialPageSize={10}
+                    emptyLabel={
+                      findings !== null && findings.length > 0
+                        ? 'No findings match these filters.'
+                        : !coverage?.last_sweep_at
+                          ? 'No sweep has run yet.'
+                          : 'No pending findings.'
+                    }
+                  />
+                </div>
+              )}
+            </Card>
           )}
 
           {activeTab === 'guidance' && (

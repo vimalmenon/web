@@ -122,6 +122,33 @@ export const handlers = [
   http.get(`${API_BASE}/api/v1/code/suggest-stories`, () =>
     HttpResponse.json({ items: fixtures.codeSuggestions })
   ),
+  http.get(`${API_BASE}/api/v1/code/coverage`, () => HttpResponse.json(fixtures.codeCoverage)),
+  http.get(`${API_BASE}/api/v1/code/findings`, () =>
+    HttpResponse.json({ items: fixtures.codeFindings })
+  ),
+  http.get(`${API_BASE}/api/v1/code/sweep-runs`, () =>
+    HttpResponse.json({ items: fixtures.codeSweepRuns })
+  ),
+  http.post(`${API_BASE}/api/v1/code/findings/:id/approve`, ({ params }) => {
+    const finding = fixtures.codeFindings.find((item) => item.id === String(params.id));
+    if (!finding) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json({
+      ...finding,
+      status: 'approved',
+      created_identifier: 'COM-900',
+      identifier: 'COM-900',
+    });
+  }),
+  http.post(`${API_BASE}/api/v1/code/findings/:id/dismiss`, async ({ params, request }) => {
+    const finding = fixtures.codeFindings.find((item) => item.id === String(params.id));
+    if (!finding) return new HttpResponse(null, { status: 404 });
+    const body = (await request.json()) as { reason?: string };
+    return HttpResponse.json({
+      ...finding,
+      status: 'dismissed',
+      dismiss_reason: body.reason ?? '',
+    });
+  }),
   http.get(`${API_BASE}/api/v1/self-health`, () => HttpResponse.json(fixtures.selfHealth)),
   http.get(`${API_BASE}/api/v1/services/status`, () => HttpResponse.json(fixtures.serviceStatus)),
   http.get(`${API_BASE}/api/v1/services/:name/history`, ({ params }) =>
