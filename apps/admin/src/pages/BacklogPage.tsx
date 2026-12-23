@@ -2074,6 +2074,8 @@ export default function BacklogPage() {
                   aria-label={`${STORY_STATE.BACKLOG} profile`}
                   value={profileFilter}
                   options={profileOptions}
+                  contentClassName="w-64 min-w-64 max-w-[calc(100vw-2rem)]"
+                  viewportClassName="w-full"
                   onChange={(value) => {
                     setProfileFilter(value);
                     setPage(0);

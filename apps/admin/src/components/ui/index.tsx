@@ -525,6 +525,8 @@ export function Select({
   onChange,
   options,
   className,
+  contentClassName,
+  viewportClassName,
   label,
   error,
   placeholder,
@@ -540,6 +542,8 @@ export function Select({
   onChange: (value: string) => void;
   options: readonly (string | { value: string; label: string })[];
   className?: string;
+  contentClassName?: string;
+  viewportClassName?: string;
   label?: string;
   error?: string;
   placeholder?: string;
@@ -578,7 +582,7 @@ export function Select({
       >
         <SelectValue placeholder={placeholder ?? 'Select an option'} />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className={contentClassName} viewportClassName={viewportClassName}>
         {normalizedOptions.map((option) => (
           <SelectItem
             key={option.value}
