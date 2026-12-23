@@ -14,7 +14,19 @@ import {
   Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Badge, RelatedLinks, Tabs } from '../components/ui';
+import {
+  Badge,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  RelatedLinks,
+  Tabs,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '../components/ui';
 import { API_BASE, apiHeaders, freshness, getHealthProbes, getServiceHistory } from '../lib/helios';
 import type { HealthProbes, ServiceHistory } from '../lib/helios';
 
@@ -410,49 +422,50 @@ export default function ServicesOverviewPage() {
         )}
       </section>
 
-      {selectedService && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setSelectedService(null)}
-        >
-          <div
-            className="w-full max-w-lg rounded-card border border-border bg-surface p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold">{selectedService}</h3>
-              <button
-                type="button"
-                onClick={() => setSelectedService(null)}
-                className="text-muted hover:text-foreground"
-              >
-                ✕
-              </button>
-            </div>
+      <Dialog
+        open={Boolean(selectedService)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedService(null);
+        }}
+      >
+        {selectedService && (
+          <DialogContent className="w-lg">
+            <DialogHeader>
+              <DialogTitle>{selectedService}</DialogTitle>
+              <DialogDescription className="sr-only">24 hour service history</DialogDescription>
+            </DialogHeader>
 
             {historyLoading ? (
-              <p className="mt-4 text-sm text-muted">Loading history…</p>
+              <p className="text-sm text-muted">Loading history…</p>
             ) : serviceHistory ? (
               <>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   24h up / down
                 </p>
                 {serviceHistory.timeline.length > 0 ? (
-                  <div className="mt-2 flex h-8 w-full gap-px overflow-hidden rounded">
-                    {serviceHistory.timeline.map((p) => (
-                      <span
-                        key={p.ts}
-                        title={new Date(p.ts * 1000).toLocaleString()}
-                        className={`flex-1 ${p.up ? 'bg-success' : 'bg-danger'}`}
-                      />
-                    ))}
+                  <div className="flex h-8 w-full gap-px overflow-hidden rounded">
+                    {serviceHistory.timeline.map((p) => {
+                      const timestamp = new Date(p.ts * 1000).toLocaleString();
+                      return (
+                        <Tooltip key={p.ts}>
+                          <TooltipTrigger asChild>
+                            <span
+                              tabIndex={0}
+                              aria-label={timestamp}
+                              className={`flex-1 ${p.up ? 'bg-success' : 'bg-danger'}`}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent>{timestamp}</TooltipContent>
+                        </Tooltip>
+                      );
+                    })}
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-muted">
+                  <p className="text-xs text-muted">
                     No timeline data — this service is not scraped by Prometheus.
                   </p>
                 )}
-                <dl className="mt-4 space-y-2 text-sm">
+                <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted">Restarts (24h)</dt>
                     <dd className="font-medium">{serviceHistory.restarts}</dd>
@@ -470,11 +483,11 @@ export default function ServicesOverviewPage() {
                 </dl>
               </>
             ) : (
-              <p className="mt-4 text-sm text-muted">No history available.</p>
+              <p className="text-sm text-muted">No history available.</p>
             )}
-          </div>
-        </div>
-      )}
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

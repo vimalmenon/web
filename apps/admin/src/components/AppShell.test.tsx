@@ -273,23 +273,31 @@ describe('AppShell', () => {
   });
 
   it('opens the profile menu and signs out', async () => {
+    const user = userEvent.setup();
     renderShell('/');
 
     const trigger = await screen.findByRole('button', {
       name: /Open profile menu for Account/,
     });
-    fireEvent.click(trigger);
-    fireEvent.keyDown(document, { key: 'Escape' });
+    await user.click(trigger);
+    const menu = screen.getByRole('menu', { name: 'Profile menu' });
+    expect(within(menu).getByRole('menuitem', { name: 'Messages' })).toHaveAttribute(
+      'href',
+      '/messages'
+    );
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
+    expect(trigger).toHaveFocus();
+
+    await user.click(trigger);
+    await user.pointer({ keys: '[MouseLeft]', target: document.body });
     expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
 
-    fireEvent.click(trigger);
-    fireEvent.pointerDown(document.body);
-    expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
-
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+    await user.click(trigger);
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(signOutMock).toHaveBeenCalled();
+    expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
   });
 
   it('keeps the shell usable on profile load failure and retries', async () => {

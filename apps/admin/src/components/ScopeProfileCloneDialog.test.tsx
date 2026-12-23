@@ -21,6 +21,7 @@ describe('ScopeProfileCloneDialog', () => {
   it('renders source context and keeps confirm disabled until a name is entered', () => {
     render(<ScopeProfileCloneDialog source={SOURCE} onClose={vi.fn()} onCloned={vi.fn()} />);
 
+    expect(screen.getByRole('dialog', { name: 'Clone scope profile' })).toBeTruthy();
     expect(screen.getByText(/Cloned from: Admin/)).toBeTruthy();
     expect(screen.getByText('Admin scope')).toBeTruthy();
     expect(

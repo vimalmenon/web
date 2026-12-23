@@ -17,12 +17,60 @@ export { TabLinks, Tabs } from './Tabs';
 export type { TabLinkOption, TabOption } from './Tabs';
 export { Textarea } from './Textarea';
 
-export { Calendar, DatePicker, type DatePickerProps };
+export {
+  Calendar,
+  DatePicker,
+  type DatePickerProps,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+};
 
 import { X } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { Calendar } from './calendar';
 import { DatePicker, type DatePickerProps } from './date-picker';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+} from './dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './dropdown-menu';
 import { type RelatedLink, RelatedLinks } from './RelatedLinks';
 import {
   Select as RadixSelect,
@@ -31,6 +79,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
