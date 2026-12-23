@@ -2026,35 +2026,45 @@ export default function BacklogPage() {
             </summary>
             <div className="mt-3 grid gap-3 lg:grid-cols-4 xl:grid-cols-5">
               <div className="min-w-0">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Status
-                </p>
-                <Tabs
-                  aria-label={`${STORY_STATE.BACKLOG} status`}
-                  options={STATUS_FILTERS}
-                  value={backlogFilter}
-                  onValueChange={(value) => {
-                    setBacklogFilter(value);
-                    setPage(0);
-                    if (value === 'active') void loadSuggestNext();
-                  }}
-                  wrap
-                />
+                <fieldset className="min-w-0">
+                  <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                    Status
+                  </legend>
+                  <Select
+                    aria-label={`${STORY_STATE.BACKLOG} status`}
+                    value={backlogFilter}
+                    options={STATUS_FILTERS.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    onChange={(value) => {
+                      setBacklogFilter(value as BacklogFilter);
+                      setPage(0);
+                      if (value === 'active') void loadSuggestNext();
+                    }}
+                    className="w-full sm:w-auto"
+                  />
+                </fieldset>
               </div>
               <div className="min-w-0">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Priority
-                </p>
-                <Tabs
-                  aria-label={`${STORY_STATE.BACKLOG} priority`}
-                  options={PRIORITY_FILTERS}
-                  value={priorityFilter}
-                  onValueChange={(value) => {
-                    setPriorityFilter(value);
-                    setPage(0);
-                  }}
-                  wrap
-                />
+                <fieldset className="min-w-0">
+                  <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                    Priority
+                  </legend>
+                  <Select
+                    aria-label={`${STORY_STATE.BACKLOG} priority`}
+                    value={String(priorityFilter)}
+                    options={PRIORITY_FILTERS.map((option) => ({
+                      value: String(option.value),
+                      label: option.label,
+                    }))}
+                    onChange={(value) => {
+                      setPriorityFilter(value === 'all' ? 'all' : Number(value));
+                      setPage(0);
+                    }}
+                    className="w-full sm:w-auto"
+                  />
+                </fieldset>
               </div>
               <fieldset className="min-w-0">
                 <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
