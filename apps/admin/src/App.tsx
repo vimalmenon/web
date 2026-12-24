@@ -97,7 +97,7 @@ function AuthenticatedApp() {
           <Route path="/analytics" element={<Analytics />} />
           {buildRedirectRoutes()}
           <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/architecture" element={<ServicesOverviewPage />} />
+          <Route path="/infrastructure/architecture" element={<ServicesOverviewPage />} />
           <Route path="/system" element={<SystemArchitecturePage />} />
           <Route path="/observability" element={<ObservabilityHubPage />} />
           <Route path="/features" element={<FeaturesPage />} />
@@ -120,7 +120,7 @@ function AuthenticatedApp() {
           <Route path="/activity" element={<UserActivityPage />} />
           <Route path="/metrics" element={<MetricsDashboardPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/schedules" element={<SchedulesPage />} />
+          <Route path="/work/schedules" element={<SchedulesPage />} />
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
           <Route path="/oracle" element={<OraclePage />} />

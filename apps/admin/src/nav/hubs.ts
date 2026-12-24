@@ -47,7 +47,7 @@ export const OBSERVABILITY_HUB: {
     {
       id: 'architecture',
       text: 'Architecture',
-      to: '/architecture',
+      to: '/infrastructure/architecture',
       icon: Network,
       description: 'Micro-army services and their health status.',
     },
@@ -103,7 +103,7 @@ export const OBSERVABILITY_HUB: {
     {
       id: 'schedules',
       text: 'Schedules',
-      to: '/schedules',
+      to: '/work/schedules',
       icon: CalendarClock,
       description: 'Scheduled jobs and runs across the cluster.',
     },

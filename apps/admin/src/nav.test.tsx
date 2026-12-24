@@ -68,7 +68,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Activity', '/activity'],
     ['Metrics', '/metrics'],
     ['Alerts', '/alerts'],
-    ['Schedules', '/schedules'],
+    ['Schedules', '/work/schedules'],
   ]);
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 

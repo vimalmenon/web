@@ -40,7 +40,7 @@ describe('ObservabilityHubPage', () => {
       ['Activity', '/activity'],
       ['Metrics', '/metrics'],
       ['Alerts', '/alerts'],
-      ['Schedules', '/schedules'],
+      ['Schedules', '/work/schedules'],
     ]) {
       const link = screen.getByRole('link', { name: label });
       expect(link).toBeTruthy();
