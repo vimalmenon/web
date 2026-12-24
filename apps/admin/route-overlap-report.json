@@ -1146,6 +1146,7 @@
       "sharedKpiStrip": [],
       "sharedDataSources": [
         "activeProfile.useOptionalActiveProfile",
+        "helios.checkDuplicateStories",
         "helios.getAllStorySpecs",
         "helios.getBacklog",
         "helios.suggestNext",
