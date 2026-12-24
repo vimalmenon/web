@@ -81,13 +81,13 @@ export default function AskPage() {
     void loadThreads().then((success) => {
       if (!success) setInitialLoadError(true);
     });
-    
+
     // Defer loading conversations and audit (lower priority)
     const timer = setTimeout(() => {
       void loadConversations();
       void loadAudit();
     }, 100); // Small delay to prioritize main content
-    
+
     return () => clearTimeout(timer);
   }, []);
 

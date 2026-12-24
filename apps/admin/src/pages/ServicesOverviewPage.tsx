@@ -255,6 +255,9 @@ export default function ServicesOverviewPage() {
     };
     void load();
     // Load probes once on mount (no polling) - can be refreshed manually if needed
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const healthFor = (name: string): ServiceHealth | undefined => {

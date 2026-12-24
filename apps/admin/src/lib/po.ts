@@ -78,7 +78,10 @@ export const STORY_LABELS = new Set([
   'Policy',
 ]);
 
-export const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' | 'primary'> = {
+export const SECTION_LABEL_TONE: Record<
+  string,
+  'info' | 'warning' | 'success' | 'primary' | 'danger'
+> = {
   UI: 'info',
   Infra: 'warning',
   Backend: 'success',

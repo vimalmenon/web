@@ -461,6 +461,44 @@ export async function getWipAging(params?: {
   return (await resp.json()) as WipAgingResponse;
 }
 
+export interface GovernanceDriftItem {
+  kind: 'added' | 'removed' | 'changed';
+  story_id: string;
+  field: string | null;
+  old_value: unknown;
+  new_value: unknown;
+  timestamp: string;
+  audit_ref: string | null;
+}
+
+export interface GovernanceDriftResponse {
+  has_snapshot: boolean;
+  snapshot_id: string | null;
+  snapshot_created_at: string | null;
+  items: GovernanceDriftItem[];
+}
+
+export interface GovernanceSnapshotResponse {
+  id: string;
+  created_at: string;
+  story_count: number;
+}
+
+export async function getGovernanceDrift(): Promise<GovernanceDriftResponse> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/governance/drift`, { headers: await apiHeaders() });
+  if (!resp.ok) throw new Error(`Governance drift failed: ${resp.status}`);
+  return (await resp.json()) as GovernanceDriftResponse;
+}
+
+export async function takeGovernanceSnapshot(): Promise<GovernanceSnapshotResponse> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/governance/snapshot`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Governance snapshot failed: ${resp.status}`);
+  return (await resp.json()) as GovernanceSnapshotResponse;
+}
+
 export interface GetBacklogOptions {
   profile?: string | null;
 }

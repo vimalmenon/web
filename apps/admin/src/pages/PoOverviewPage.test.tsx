@@ -11,12 +11,14 @@ import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
 import {
   createStoryFromUxSuggestion,
   getCaptureStatus,
+  getGovernanceDrift,
   getRecentActivity,
   getStoryFeatureStories,
   getStoryFeaturesRollup,
   getStoryStructureCompliance,
   getUxSuggestions,
   getWipAging,
+  takeGovernanceSnapshot,
   type RecentActivityItem,
   type StoryFeaturesRollup,
   type WipAgingResponse,
@@ -25,12 +27,14 @@ import {
 vi.mock('../lib/helios', () => ({
   createStoryFromUxSuggestion: vi.fn(),
   getCaptureStatus: vi.fn(),
+  getGovernanceDrift: vi.fn(),
   getRecentActivity: vi.fn(),
   getStoryFeatureStories: vi.fn(),
   getStoryFeaturesRollup: vi.fn(),
   getStoryStructureCompliance: vi.fn(),
   getUxSuggestions: vi.fn(),
   getWipAging: vi.fn(),
+  takeGovernanceSnapshot: vi.fn(),
 }));
 
 const standardRollup: StoryFeaturesRollup = {
@@ -80,6 +84,17 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getCaptureStatus).mockResolvedValue([]);
+  vi.mocked(getGovernanceDrift).mockResolvedValue({
+    has_snapshot: false,
+    snapshot_id: null,
+    snapshot_created_at: null,
+    items: [],
+  });
+  vi.mocked(takeGovernanceSnapshot).mockResolvedValue({
+    id: 'latest',
+    created_at: '2026-12-24T10:00:00Z',
+    story_count: 0,
+  });
   vi.mocked(getRecentActivity).mockResolvedValue([]);
   vi.mocked(getWipAging).mockResolvedValue(emptyAging);
   vi.mocked(getUxSuggestions).mockResolvedValue([]);
