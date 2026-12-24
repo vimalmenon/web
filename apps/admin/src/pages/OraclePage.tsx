@@ -287,10 +287,14 @@ export default function OraclePage() {
         .then((nextQuestions) => setQuestions(nextQuestions))
         .catch(() => setError('Could not load questions.'));
     } else if (activeTab === 'knowledge') {
-      // Load knowledge when user switches to knowledge tab
-      void getKnowledge()
-        .then((nextKnowledge) => setKnowledge(nextKnowledge))
-        .catch(() => setError('Could not load knowledge.'));
+      // Load knowledge and questions when user switches to knowledge tab
+      // (questions are needed for the Q&A section on this tab)
+      void Promise.all([getKnowledge(), listQuestions()])
+        .then(([nextKnowledge, nextQuestions]) => {
+          setKnowledge(nextKnowledge);
+          setQuestions(nextQuestions);
+        })
+        .catch(() => setError('Could not load knowledge data.'));
     } else if (activeTab === 'scope') {
       // Load profiles and drift when user switches to scope tab
       void loadProfileDetails();
