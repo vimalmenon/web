@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -148,11 +148,12 @@ describe('Readiness burn-down', () => {
     }
     expect(group.getByRole<HTMLButtonElement>('button', { name: 'Apply' }).disabled).toBe(true);
     expect(screen.getByText('Default window')).toBeTruthy();
-    expect(getBurndown).toHaveBeenCalledExactlyOnceWith();
+    await waitFor(() => expect(getBurndown).toHaveBeenCalledExactlyOnceWith());
   });
 
   it('applies the seven-day window and resets back to the zero-argument request', async () => {
     renderPage();
+    await screen.findByRole('img', { name: chartName });
 
     const preset = await screen.findByRole('button', { name: '7 days' });
     fireEvent.click(preset);
@@ -287,6 +288,7 @@ describe('Readiness burn-down', () => {
     });
     vi.mocked(transitionStory).mockResolvedValue({ identifier: 'US-1', state: 'Ready' });
     renderPage();
+    await screen.findByRole('img', { name: chartName });
     fireEvent.click(await screen.findByRole('button', { name: '7 days' }));
     await screen.findByRole('img', { name: chartName });
 
