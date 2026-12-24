@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  bulkAssignEpic,
+  bulkUpdatePriority,
   checkDuplicateStories,
   createStoryIntake,
   deleteStory,
@@ -624,6 +626,7 @@ export default function BacklogPage() {
   useEffect(() => {
     if (!sharedActiveProfile) return;
     setProfileFilter(sharedActiveProfile);
+    setSelectedIds(new Set());
     setPage(0);
   }, [sharedActiveProfile, setProfileFilter, setPage]);
   useEffect(() => {
@@ -651,6 +654,12 @@ export default function BacklogPage() {
   const [pickUpNotice, setPickUpNotice] = useState<string | null>(null);
   const [preBlockState, setPreBlockState] = useState<Record<string, string>>({});
   const [updatingPriority, setUpdatingPriority] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [bulkPriority, setBulkPriority] = useState('');
+  const [bulkEpic, setBulkEpic] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkNotice, setBulkNotice] = useState<string | null>(null);
+  const [bulkErrors, setBulkErrors] = useState<string[]>([]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const [specDraft, setSpecDraft] = useState(EMPTY_SPECS);
@@ -715,6 +724,15 @@ export default function BacklogPage() {
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   const loadSuggestNext = () => pickup.refresh();
+
+  useEffect(() => {
+    setSelectedIds((previous) => {
+      if (previous.size === 0) return previous;
+      const available = new Set(backlog.map((item) => item.identifier));
+      const next = new Set([...previous].filter((identifier) => available.has(identifier)));
+      return next.size === previous.size ? previous : next;
+    });
+  }, [backlog]);
 
   const loadMainStories = useCallback(async () => {
     const requestId = ++mainStoriesRequestId.current;
@@ -1280,6 +1298,113 @@ export default function BacklogPage() {
   };
 
   const backlogById = new Map(backlog.map((item) => [item.identifier, item]));
+  const pageSelectableIds = paginatedBacklog
+    .filter((item) => !DONE_STATES.has(item.state ?? ''))
+    .map((item) => item.identifier);
+  const pageAllSelected =
+    pageSelectableIds.length > 0 &&
+    pageSelectableIds.every((identifier) => selectedIds.has(identifier));
+  const pageSomeSelected = pageSelectableIds.some((identifier) => selectedIds.has(identifier));
+  const toggleStorySelection = (identifier: string, checked: boolean) => {
+    setSelectedIds((previous) => {
+      const next = new Set(previous);
+      if (checked) next.add(identifier);
+      else next.delete(identifier);
+      return next;
+    });
+  };
+  const togglePageSelection = (checked: boolean) => {
+    setSelectedIds((previous) => {
+      const next = new Set(previous);
+      for (const identifier of pageSelectableIds) {
+        if (checked) next.add(identifier);
+        else next.delete(identifier);
+      }
+      return next;
+    });
+  };
+  const clearBulkSelection = () => {
+    setSelectedIds(new Set());
+    setBulkPriority('');
+    setBulkEpic('');
+    setBulkNotice(null);
+    setBulkErrors([]);
+  };
+  const applyBulkPriority = async () => {
+    if (selectedIds.size === 0 || bulkPriority === '') return;
+    const identifiers = [...selectedIds];
+    const priority = Number(bulkPriority);
+    const label =
+      PRIORITY_OPTIONS.find((option) => option.value === bulkPriority)?.label ?? bulkPriority;
+    setBulkBusy(true);
+    setBulkNotice(null);
+    setBulkErrors([]);
+    setError(false);
+    try {
+      const result = await bulkUpdatePriority(identifiers, priority);
+      const updatedIds = new Set(result.updated.map((item) => item.identifier));
+      setSelectedIds((previous) => {
+        const next = new Set(previous);
+        for (const identifier of updatedIds) next.delete(identifier);
+        return next;
+      });
+      setBulkNotice(
+        `Updated ${result.updated.length} of ${identifiers.length} stories: priority set to ${label}.`
+      );
+      if (result.failed.length > 0) {
+        setBulkErrors(
+          result.failed.map(
+            (item) => `${item.identifier}: ${item.error?.trim() || 'Update failed'}`
+          )
+        );
+      }
+      if (result.updated.length > 0) {
+        setBulkPriority('');
+        await refreshBacklog();
+      }
+    } catch (err) {
+      setBulkErrors([err instanceof Error ? err.message : 'Bulk priority update failed.']);
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+  const applyBulkEpic = async () => {
+    if (selectedIds.size === 0 || bulkEpic === '') return;
+    const identifiers = [...selectedIds];
+    const epic = epicOptions.find((item) => item.identifier === bulkEpic);
+    const epicLabel = epic ? `${epic.identifier} — ${epic.title}` : bulkEpic;
+    setBulkBusy(true);
+    setBulkNotice(null);
+    setBulkErrors([]);
+    setError(false);
+    try {
+      const result = await bulkAssignEpic(identifiers, bulkEpic);
+      const updatedIds = new Set(result.updated.map((item) => item.identifier));
+      setSelectedIds((previous) => {
+        const next = new Set(previous);
+        for (const identifier of updatedIds) next.delete(identifier);
+        return next;
+      });
+      setBulkNotice(
+        `Updated ${result.updated.length} of ${identifiers.length} stories: assigned to ${epicLabel}.`
+      );
+      if (result.failed.length > 0) {
+        setBulkErrors(
+          result.failed.map(
+            (item) => `${item.identifier}: ${item.error?.trim() || 'Assign epic failed'}`
+          )
+        );
+      }
+      if (result.updated.length > 0) {
+        setBulkEpic('');
+        await refreshBacklog();
+      }
+    } catch (err) {
+      setBulkErrors([err instanceof Error ? err.message : 'Bulk epic assignment failed.']);
+    } finally {
+      setBulkBusy(false);
+    }
+  };
   const groupedStoryIds = new Set(
     mainStories.flatMap((group) => [
       group.identifier,
@@ -2395,115 +2520,228 @@ export default function BacklogPage() {
         ) : filteredBacklog.length === 0 ? (
           emptyState
         ) : (
-          <Card
-            tabIndex={0}
-            role="region"
-            aria-label="Ranked backlog stories"
-            className="max-h-[60vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <ul className="space-y-1">
-              {paginatedBacklog.map((item, index) => {
-                const expanded = expandedId === item.identifier;
-                const done = DONE_STATES.has(item.state ?? '');
-                const activeRank = backlogFilter === 'active' ? pageStart + index + 1 : null;
-
-                return (
-                  <li
-                    key={item.identifier}
-                    data-story-id={item.identifier}
-                    className={`min-h-11 rounded border border-border bg-surface px-3 py-2 ${
-                      draggingId === item.identifier ? 'opacity-50' : ''
-                    } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
-                  >
-                    <div className="flex min-w-0 break-words items-start gap-1">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label={`Reorder ${item.title}`}
-                            disabled={done}
-                            className={
-                              'touch-none mr-1 flex h-11 w-11 min-w-0 break-words shrink-0 ' +
-                              'cursor-grab items-center justify-center rounded border border-border ' +
-                              'bg-surface-muted text-muted focus-visible:outline focus-visible:outline-2 ' +
-                              'focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing'
-                            }
-                            onPointerDown={(event) => onReorderPointerDown(event, item.identifier)}
-                            onPointerMove={(event) => onReorderPointerMove(event, item.identifier)}
-                            onPointerUp={() => void onReorderPointerUp(item.identifier)}
-                            onPointerCancel={onReorderPointerCancel}
-                            onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
-                          >
-                            <span aria-hidden="true">⠿</span>
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent>Drag to reorder</TooltipContent>
-                      </Tooltip>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedId(expanded ? null : item.identifier)}
-                        className="flex min-h-11 w-full min-w-0 flex-col gap-2 break-words rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <StoryRow
-                          identifier={item.identifier}
-                          title={item.title}
-                          description={item.description}
-                          state={item.state}
-                          ageDays={daysInState(item, ageNow)}
-                          priority={item.priority}
-                          labels={item.labels}
-                          createdAt={item.created_at}
-                          createdBy={item.created_by?.trim() || 'Unknown'}
-                          startedAt={item.started_at}
-                          completedAt={item.completed_at}
-                          groomingStartedAt={item.grooming_started_at}
-                          groomingCompletedAt={item.grooming_completed_at}
-                          category={featureFor(item.identifier)}
-                          agent={item.finished_by_agent ?? item.picked_by_agent}
-                          left={
-                            activeRank === null || activeRank > TOP_N ? undefined : (
-                              <Badge tone={activeRank === 1 ? 'primary' : 'neutral'}>
-                                #{activeRank}
-                                {activeRank === 1 ? ' next' : ''}
-                              </Badge>
-                            )
-                          }
-                        />
-                      </button>
-                    </div>
-                    {activeRank !== null && (
-                      <div className="mt-2 flex justify-end">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          className="w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
-                          onClick={() => void onPickStory(item.identifier)}
-                          disabled={retiring === item.identifier}
-                        >
-                          {retiring === item.identifier ? 'Picking…' : 'Pick this'}
-                        </Button>
-                      </div>
-                    )}
-                    {activeRank !== null && suggestFactorsById.get(item.identifier) != null && (
-                      <WhyNextFactors
-                        rank={activeRank}
-                        factors={suggestFactorsById.get(item.identifier) as RankingFactors}
+          <>
+            <div className="mb-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4"
+                    checked={pageAllSelected}
+                    ref={(element) => {
+                      if (element) element.indeterminate = pageSomeSelected && !pageAllSelected;
+                    }}
+                    onChange={(event) => togglePageSelection(event.target.checked)}
+                    disabled={pageSelectableIds.length === 0 || bulkBusy}
+                    aria-label="Select all stories on this page"
+                  />
+                  Select all on this page
+                </label>
+                {selectedIds.size > 0 && (
+                  <span role="status" className="text-sm font-medium text-muted">
+                    {selectedIds.size} selected
+                  </span>
+                )}
+              </div>
+              {selectedIds.size > 0 && (
+                <Card as="section" aria-label="Bulk story actions" className="space-y-3">
+                  <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                    <div className="min-w-0 flex-1 sm:max-w-56">
+                      <Select
+                        aria-label="Bulk priority"
+                        value={bulkPriority}
+                        onChange={setBulkPriority}
+                        options={PRIORITY_OPTIONS.map(({ value, label }) => ({
+                          value,
+                          label,
+                        }))}
+                        placeholder="Set priority"
+                        disabled={bulkBusy}
+                        className="w-full"
                       />
-                    )}
-                    <DependencyBadges
-                      item={item}
-                      blockedBy={dependencyMaps.blockedBy}
-                      blocks={dependencyMaps.blocks}
-                      storyById={backlogById}
-                      showStatus={dependenciesLoaded !== false}
-                    />
-                    <GapFlags item={item} />
-                    {expanded && renderExpandedStory(item)}
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
+                    </div>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => void applyBulkPriority()}
+                      disabled={bulkBusy || bulkPriority === '' || selectedIds.size === 0}
+                    >
+                      Apply priority
+                    </Button>
+                    <div className="min-w-0 flex-1 sm:max-w-72">
+                      <Select
+                        aria-label="Bulk epic"
+                        value={bulkEpic}
+                        onChange={setBulkEpic}
+                        options={epicOptions.map((epic) => ({
+                          value: epic.identifier,
+                          label: `${epic.identifier} — ${epic.title}`,
+                        }))}
+                        placeholder="Assign epic"
+                        disabled={bulkBusy || epicOptions.length === 0}
+                        className="w-full"
+                      />
+                    </div>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => void applyBulkEpic()}
+                      disabled={bulkBusy || bulkEpic === '' || selectedIds.size === 0}
+                    >
+                      Assign epic
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearBulkSelection}
+                      disabled={bulkBusy}
+                    >
+                      Clear selection
+                    </Button>
+                  </div>
+                </Card>
+              )}
+              {bulkNotice && (
+                <p role="status" className="break-words text-sm text-foreground">
+                  {bulkNotice}
+                </p>
+              )}
+              {bulkErrors.length > 0 && (
+                <ErrorNote>
+                  <ul className="list-disc space-y-1 pl-4">
+                    {bulkErrors.map((message) => (
+                      <li key={message}>{message}</li>
+                    ))}
+                  </ul>
+                </ErrorNote>
+              )}
+            </div>
+            <Card
+              tabIndex={0}
+              role="region"
+              aria-label="Ranked backlog stories"
+              className="max-h-[60vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <ul className="space-y-1">
+                {paginatedBacklog.map((item, index) => {
+                  const expanded = expandedId === item.identifier;
+                  const done = DONE_STATES.has(item.state ?? '');
+                  const activeRank = backlogFilter === 'active' ? pageStart + index + 1 : null;
+
+                  return (
+                    <li
+                      key={item.identifier}
+                      data-story-id={item.identifier}
+                      className={`min-h-11 rounded border border-border bg-surface px-3 py-2 ${
+                        draggingId === item.identifier ? 'opacity-50' : ''
+                      } ${overId === item.identifier ? 'ring-2 ring-primary' : ''}`}
+                    >
+                      <div className="flex min-w-0 break-words items-start gap-1">
+                        <label className="flex min-h-11 min-w-0 shrink-0 cursor-pointer items-center justify-center break-words">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4"
+                            checked={selectedIds.has(item.identifier)}
+                            onChange={(event) =>
+                              toggleStorySelection(item.identifier, event.target.checked)
+                            }
+                            disabled={done || bulkBusy}
+                            aria-label={`Select ${item.identifier}`}
+                          />
+                        </label>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Reorder ${item.title}`}
+                              disabled={done}
+                              className={
+                                'touch-none mr-1 flex h-11 w-11 min-w-0 break-words shrink-0 ' +
+                                'cursor-grab items-center justify-center rounded border border-border ' +
+                                'bg-surface-muted text-muted focus-visible:outline focus-visible:outline-2 ' +
+                                'focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing'
+                              }
+                              onPointerDown={(event) =>
+                                onReorderPointerDown(event, item.identifier)
+                              }
+                              onPointerMove={(event) =>
+                                onReorderPointerMove(event, item.identifier)
+                              }
+                              onPointerUp={() => void onReorderPointerUp(item.identifier)}
+                              onPointerCancel={onReorderPointerCancel}
+                              onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
+                            >
+                              <span aria-hidden="true">⠿</span>
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent>Drag to reorder</TooltipContent>
+                        </Tooltip>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedId(expanded ? null : item.identifier)}
+                          className="flex min-h-11 w-full min-w-0 flex-col gap-2 break-words rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <StoryRow
+                            identifier={item.identifier}
+                            title={item.title}
+                            description={item.description}
+                            state={item.state}
+                            ageDays={daysInState(item, ageNow)}
+                            priority={item.priority}
+                            labels={item.labels}
+                            createdAt={item.created_at}
+                            createdBy={item.created_by?.trim() || 'Unknown'}
+                            startedAt={item.started_at}
+                            completedAt={item.completed_at}
+                            groomingStartedAt={item.grooming_started_at}
+                            groomingCompletedAt={item.grooming_completed_at}
+                            category={featureFor(item.identifier)}
+                            agent={item.finished_by_agent ?? item.picked_by_agent}
+                            left={
+                              activeRank === null || activeRank > TOP_N ? undefined : (
+                                <Badge tone={activeRank === 1 ? 'primary' : 'neutral'}>
+                                  #{activeRank}
+                                  {activeRank === 1 ? ' next' : ''}
+                                </Badge>
+                              )
+                            }
+                          />
+                        </button>
+                      </div>
+                      {activeRank !== null && (
+                        <div className="mt-2 flex justify-end">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            className="w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+                            onClick={() => void onPickStory(item.identifier)}
+                            disabled={retiring === item.identifier}
+                          >
+                            {retiring === item.identifier ? 'Picking…' : 'Pick this'}
+                          </Button>
+                        </div>
+                      )}
+                      {activeRank !== null && suggestFactorsById.get(item.identifier) != null && (
+                        <WhyNextFactors
+                          rank={activeRank}
+                          factors={suggestFactorsById.get(item.identifier) as RankingFactors}
+                        />
+                      )}
+                      <DependencyBadges
+                        item={item}
+                        blockedBy={dependencyMaps.blockedBy}
+                        blocks={dependencyMaps.blocks}
+                        storyById={backlogById}
+                        showStatus={dependenciesLoaded !== false}
+                      />
+                      <GapFlags item={item} />
+                      {expanded && renderExpandedStory(item)}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          </>
         )}
       </section>
     </div>

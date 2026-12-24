@@ -244,7 +244,7 @@ export default function ServicesOverviewPage() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    const cancelled = false;
     const load = async () => {
       try {
         const data = await getHealthProbes();

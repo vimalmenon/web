@@ -1446,6 +1446,80 @@ export async function updatePriority(
   return (await resp.json()) as { identifier: string; priority: number | null };
 }
 
+export interface BulkPriorityStoryResult {
+  identifier: string;
+  priority?: number | null;
+  error?: string | null;
+}
+
+export interface BulkPriorityResponse {
+  updated: BulkPriorityStoryResult[];
+  failed: BulkPriorityStoryResult[];
+  priority: number;
+  actor?: string;
+}
+
+export interface BulkAssignEpicStoryResult {
+  identifier: string;
+  epic_identifier?: string;
+  error?: string | null;
+}
+
+export interface BulkAssignEpicResponse {
+  updated: BulkAssignEpicStoryResult[];
+  failed: BulkAssignEpicStoryResult[];
+  epic_identifier: string;
+  actor?: string;
+}
+
+async function readErrorDetail(resp: Response): Promise<string> {
+  let detail = '';
+  try {
+    const body: unknown = await resp.json();
+    if (body && typeof body === 'object' && 'detail' in body) {
+      const value = (body as { detail?: unknown }).detail;
+      if (typeof value === 'string') detail = value.trim();
+    }
+  } catch {
+    // Ignore unparseable error bodies and fall back to the status message.
+  }
+  return detail;
+}
+
+/** Set priority on many backlog stories in one call (audited per story). */
+export async function bulkUpdatePriority(
+  identifiers: string[],
+  priority: number
+): Promise<BulkPriorityResponse> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/stories/bulk-priority`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ identifiers, priority }),
+  });
+  if (!resp.ok) {
+    const detail = await readErrorDetail(resp);
+    throw new Error(detail || `Bulk priority update failed: ${resp.status}`);
+  }
+  return (await resp.json()) as BulkPriorityResponse;
+}
+
+/** Assign many backlog stories to one epic in a single call (audited per story). */
+export async function bulkAssignEpic(
+  identifiers: string[],
+  epicIdentifier: string
+): Promise<BulkAssignEpicResponse> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/stories/bulk-assign-epic`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ identifiers, epic_identifier: epicIdentifier }),
+  });
+  if (!resp.ok) {
+    const detail = await readErrorDetail(resp);
+    throw new Error(detail || `Bulk assign epic failed: ${resp.status}`);
+  }
+  return (await resp.json()) as BulkAssignEpicResponse;
+}
+
 /** Move a story to just before another story in the persisted order (end if null). */
 export async function reorderStory(
   identifier: string,

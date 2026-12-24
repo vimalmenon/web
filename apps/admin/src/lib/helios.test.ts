@@ -8,6 +8,8 @@ import { matchesProfileFilter } from './po';
 import {
   API_BASE,
   assignStoryToEpic,
+  bulkAssignEpic,
+  bulkUpdatePriority,
   createStoryIntake,
   getBacklog,
   getBurndown,
@@ -780,5 +782,87 @@ describe('getCoverageGaps and assignStoryToEpic', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('not-json', { status: 502 })));
 
     await expect(assignStoryToEpic('COM-1', 'COM-10')).rejects.toThrow('Assign epic failed: 502');
+  });
+});
+
+describe('bulkUpdatePriority and bulkAssignEpic', () => {
+  it('POSTs identifiers and priority and returns the per-story result', async () => {
+    const response = {
+      updated: [{ identifier: 'COM-1', priority: 2, error: null }],
+      failed: [{ identifier: 'COM-2', priority: null, error: 'closed' }],
+      priority: 2,
+      actor: 'admin',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(bulkUpdatePriority(['COM-1', 'COM-2'], 2)).resolves.toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/stories/bulk-priority`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ identifiers: ['COM-1', 'COM-2'], priority: 2 }),
+      })
+    );
+  });
+
+  it('surfaces bulk priority detail and status fallbacks', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ detail: 'priority must be 0-4' }), { status: 400 })
+        )
+    );
+    await expect(bulkUpdatePriority(['COM-1'], 9)).rejects.toThrow('priority must be 0-4');
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 502 })));
+    await expect(bulkUpdatePriority(['COM-1'], 2)).rejects.toThrow(
+      'Bulk priority update failed: 502'
+    );
+  });
+
+  it('POSTs identifiers and epic_identifier and returns the per-story result', async () => {
+    const response = {
+      updated: [{ identifier: 'COM-1', epic_identifier: 'COM-10', error: null }],
+      failed: [],
+      epic_identifier: 'COM-10',
+      actor: 'admin',
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(response), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(bulkAssignEpic(['COM-1'], 'COM-10')).resolves.toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${SOPHIA_BASE}/po/stories/bulk-assign-epic`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ identifiers: ['COM-1'], epic_identifier: 'COM-10' }),
+      })
+    );
+  });
+
+  it('surfaces bulk epic detail and status fallbacks', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ detail: 'unknown epic: COM-99' }), { status: 400 })
+        )
+    );
+    await expect(bulkAssignEpic(['COM-1'], 'COM-99')).rejects.toThrow('unknown epic: COM-99');
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 500 })));
+    await expect(bulkAssignEpic(['COM-1'], 'COM-10')).rejects.toThrow(
+      'Bulk assign epic failed: 500'
+    );
   });
 });
