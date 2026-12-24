@@ -271,32 +271,33 @@ export default function OraclePage() {
     setActivationError('');
   };
 
+  // Load data based on active tab (lazy loading)
   useEffect(() => {
-    loadProfileDetails();
+    if (activeTab === 'overview') {
+      // Only load essential data for overview tab
+      void Promise.all([refresh(), getOracleFocus(), listProposals()])
+        .then(([, nextFocus, nextProposals]) => {
+          setFocus(nextFocus);
+          setProposals(nextProposals);
+        })
+        .catch(() => setError('Could not load Oracle data.'));
+    } else if (activeTab === 'ask') {
+      // Load questions when user switches to ask tab
+      void listQuestions()
+        .then((nextQuestions) => setQuestions(nextQuestions))
+        .catch(() => setError('Could not load questions.'));
+    } else if (activeTab === 'knowledge') {
+      // Load knowledge when user switches to knowledge tab
+      void getKnowledge()
+        .then((nextKnowledge) => setKnowledge(nextKnowledge))
+        .catch(() => setError('Could not load knowledge.'));
+    } else if (activeTab === 'scope') {
+      // Load profiles and drift when user switches to scope tab
+      void loadProfileDetails();
+      void loadDrift();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    void loadDrift();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    void Promise.all([
-      refresh(),
-      getOracleFocus(),
-      listProposals(),
-      listQuestions(),
-      getKnowledge(),
-    ])
-      .then(([, nextFocus, nextProposals, nextQuestions, nextKnowledge]) => {
-        setFocus(nextFocus);
-        setProposals(nextProposals);
-        setQuestions(nextQuestions);
-        setKnowledge(nextKnowledge);
-      })
-      .catch(() => setError('Could not load Oracle data.'));
-  }, []);
+  }, [activeTab]);
 
   const ask = async () => {
     const value = question.trim();

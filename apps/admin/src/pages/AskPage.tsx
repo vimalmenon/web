@@ -70,12 +70,25 @@ export default function AskPage() {
   const [initialLoadError, setInitialLoadError] = useState(false);
 
   const reloadInitialData = async () => {
+    // Reload all data on retry
     const results = await Promise.all([loadThreads(), loadAudit(), loadConversations()]);
     setInitialLoadError(results.some((success) => !success));
   };
 
+  // Lazy load: Load threads immediately, defer conversations and audit
   useEffect(() => {
-    void reloadInitialData();
+    // Load threads first (main content)
+    void loadThreads().then((success) => {
+      if (!success) setInitialLoadError(true);
+    });
+    
+    // Defer loading conversations and audit (lower priority)
+    const timer = setTimeout(() => {
+      void loadConversations();
+      void loadAudit();
+    }, 100); // Small delay to prioritize main content
+    
+    return () => clearTimeout(timer);
   }, []);
 
   const viewThread = (t: Thread) => {
