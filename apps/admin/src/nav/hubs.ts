@@ -47,7 +47,7 @@ export const OBSERVABILITY_HUB: {
     {
       id: 'architecture',
       text: 'Architecture',
-      to: '/architecture',
+      to: '/infrastructure/architecture',
       icon: Network,
       description: 'Micro-army services and their health status.',
     },

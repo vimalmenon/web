@@ -97,7 +97,7 @@ function AuthenticatedApp() {
           <Route path="/analytics" element={<Analytics />} />
           {buildRedirectRoutes()}
           <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/architecture" element={<ServicesOverviewPage />} />
+          <Route path="/infrastructure/architecture" element={<ServicesOverviewPage />} />
           <Route path="/system" element={<SystemArchitecturePage />} />
           <Route path="/observability" element={<ObservabilityHubPage />} />
           <Route path="/features" element={<FeaturesPage />} />
