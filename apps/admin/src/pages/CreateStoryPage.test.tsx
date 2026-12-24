@@ -35,6 +35,7 @@ vi.mock('../lib/activeProfile', () => ({
 }));
 
 vi.mock('../lib/helios', () => ({
+  checkDuplicateStories: vi.fn().mockResolvedValue([]),
   createStory: vi.fn(),
   createStoryFromInput: vi.fn(),
   decide: vi.fn(),

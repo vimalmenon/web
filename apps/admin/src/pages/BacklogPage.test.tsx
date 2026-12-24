@@ -3243,6 +3243,8 @@ describe('BacklogPage duplicate suggestions', () => {
         priority: 3,
         url: 'https://linear.app/completeautomate/issue/COM-1',
         score: 0.9,
+        similarity: 0.9,
+        reason: 'Title similarity',
       },
     ]);
 
@@ -3293,6 +3295,8 @@ describe('BacklogPage duplicate suggestions', () => {
         priority: 3,
         url: 'https://linear.app/completeautomate/issue/COM-2',
         score: 0.6,
+        similarity: 0.6,
+        reason: 'Title similarity',
       },
     ]);
 

@@ -51,6 +51,7 @@ function saveFocusAreas(profile: string, areas: FocusAreasFallback) {
 type FocusRequest = { profile?: string; name: string; feature?: string };
 
 let nextScopeStoryId = 9000;
+let mockGovernanceSnapshotAt: string | null = null;
 
 function getMockStorySpecs(identifier: string): StorySpecs | undefined {
   const saved = storySpecs.get(identifier);
@@ -101,6 +102,31 @@ export const handlers = [
   http.get(`${API_BASE}/po/recent-activity`, () =>
     HttpResponse.json({ items: fixtures.recentActivity, computed_at: new Date().toISOString() })
   ),
+  http.get(`${API_BASE}/po/governance/drift`, () =>
+    HttpResponse.json(
+      mockGovernanceSnapshotAt
+        ? {
+            has_snapshot: true,
+            snapshot_id: 'latest',
+            snapshot_created_at: mockGovernanceSnapshotAt,
+            items: [],
+          }
+        : {
+            has_snapshot: false,
+            snapshot_id: null,
+            snapshot_created_at: null,
+            items: [],
+          }
+    )
+  ),
+  http.post(`${API_BASE}/po/governance/snapshot`, () => {
+    mockGovernanceSnapshotAt = new Date().toISOString();
+    return HttpResponse.json({
+      id: 'latest',
+      created_at: mockGovernanceSnapshotAt,
+      story_count: fixtures.backlog.length,
+    });
+  }),
   http.get(`${API_BASE}/po/capture-status`, () =>
     HttpResponse.json({ items: fixtures.captureStatus })
   ),
