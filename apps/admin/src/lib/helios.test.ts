@@ -360,6 +360,7 @@ describe('suggestNext', () => {
           ...fields,
           profile: 'vimalmenon',
           acceptance_criteria: 'Given a draft, verify the saved criteria.',
+          labels: [],
         }),
       })
     );
@@ -389,6 +390,7 @@ describe('suggestNext', () => {
           state: 'Backlog',
           profile: 'admin',
           acceptance_criteria: '',
+          labels: [],
         }),
       })
     );
