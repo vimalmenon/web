@@ -283,7 +283,7 @@ describe('AppShell', () => {
     const menu = screen.getByRole('menu', { name: 'Profile menu' });
     expect(within(menu).getByRole('menuitem', { name: 'Messages' })).toHaveAttribute(
       'href',
-      '/messages'
+      '/work/messages'
     );
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();

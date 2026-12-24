@@ -221,8 +221,8 @@ it('all Epic 5 navigation routes are reachable', () => {
     new Set([
       '/leads',
       '/leads/:leadId',
-      '/messages',
-      '/messages/:messageId',
+      '/work/messages',
+      '/work/messages/:messageId',
       '/notifications',
       '/portfolio',
     ])

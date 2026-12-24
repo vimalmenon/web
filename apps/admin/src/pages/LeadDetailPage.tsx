@@ -133,7 +133,7 @@ export function LeadDetailPage() {
       <RelatedLinks
         links={[
           { to: '/leads', label: 'Leads', icon: Target },
-          { to: '/messages', label: 'Messages', icon: Mail },
+          { to: '/work/messages', label: 'Messages', icon: Mail },
         ]}
       />
 

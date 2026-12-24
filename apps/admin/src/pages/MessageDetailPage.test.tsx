@@ -44,9 +44,9 @@ function mockCtx(messages: Message[], msgLoading = false) {
 
 function renderPage() {
   render(
-    <MemoryRouter initialEntries={['/messages/m1']}>
+    <MemoryRouter initialEntries={['/work/messages/m1']}>
       <Routes>
-        <Route path="/messages/:messageId" element={<MessageDetailPage />} />
+        <Route path="/work/messages/:messageId" element={<MessageDetailPage />} />
       </Routes>
     </MemoryRouter>
   );
@@ -65,7 +65,7 @@ describe('MessageDetailPage', () => {
 
     expect(screen.getByText('Hello')).toBeTruthy();
     expect(screen.getByText('Unread')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Messages' }).getAttribute('href')).toBe('/messages');
+    expect(screen.getByRole('link', { name: 'Messages' }).getAttribute('href')).toBe('/work/messages');
     expect(screen.getByRole('link', { name: 'Leads' }).getAttribute('href')).toBe('/leads');
     expect(screen.getByRole('button', { name: /Mark Read/ })).toBeTruthy();
   });

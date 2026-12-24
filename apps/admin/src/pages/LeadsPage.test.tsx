@@ -168,7 +168,7 @@ describe('LeadsPage', () => {
     expect(screen.getByText('Pipeline')).toBeTruthy();
     expect(screen.getByText('Related')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Messages' });
-    expect(link.getAttribute('href')).toBe('/messages');
+    expect(link.getAttribute('href')).toBe('/work/messages');
     expect(screen.getByText('Alpha')).toBeTruthy();
     expect(screen.getByText('Beta')).toBeTruthy();
     expect(screen.getByText('Charlie')).toBeTruthy();

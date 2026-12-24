@@ -135,7 +135,7 @@ export function LeadsPage() {
           Refresh
         </Button>
       }
-      relatedLinks={[{ to: '/messages', label: 'Messages', icon: Mail }]}
+      relatedLinks={[{ to: '/work/messages', label: 'Messages', icon: Mail }]}
     >
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-col gap-1 text-xs text-muted sm:min-w-40">

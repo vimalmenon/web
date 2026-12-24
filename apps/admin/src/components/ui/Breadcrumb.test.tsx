@@ -62,7 +62,7 @@ describe('Breadcrumb', () => {
 
   it('falls back to Home for an unmatched route', () => {
     render(
-      <MemoryRouter initialEntries={['/messages']}>
+      <MemoryRouter initialEntries={['/work/messages']}>
         <Breadcrumb items={buildNav('AI Team')} />
       </MemoryRouter>
     );

@@ -26,7 +26,7 @@ export function MessageDetailPage() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate('/messages')}
+          onClick={() => navigate('/work/messages')}
           className="mb-3 -ml-1 text-muted"
         >
           <ArrowLeft aria-hidden className="h-4 w-4" />
@@ -44,7 +44,7 @@ export function MessageDetailPage() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate('/messages')}
+          onClick={() => navigate('/work/messages')}
           className="mb-3 -ml-1 text-muted"
         >
           <ArrowLeft aria-hidden className="h-4 w-4" />
@@ -61,7 +61,7 @@ export function MessageDetailPage() {
           <>
             <h1 className="mb-3 text-xl font-bold tracking-tight">Message not found</h1>
             <EmptyNote>Message not found. It may have been deleted from the inbox.</EmptyNote>
-            <Button className="mt-3" onClick={() => navigate('/messages')}>
+            <Button className="mt-3" onClick={() => navigate('/work/messages')}>
               Back to Inbox
             </Button>
           </>
@@ -75,7 +75,7 @@ export function MessageDetailPage() {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => navigate('/messages')}
+        onClick={() => navigate('/work/messages')}
         className="mb-3 -ml-1 text-muted"
       >
         <ArrowLeft aria-hidden className="h-4 w-4" />
@@ -83,7 +83,7 @@ export function MessageDetailPage() {
       </Button>
       <RelatedLinks
         links={[
-          { to: '/messages', label: 'Messages', icon: Mail },
+          { to: '/work/messages', label: 'Messages', icon: Mail },
           { to: '/leads', label: 'Leads', icon: Target },
         ]}
       />
@@ -118,7 +118,7 @@ export function MessageDetailPage() {
               size="sm"
               onClick={() => {
                 markRead(message.id);
-                navigate('/messages');
+                navigate('/work/messages');
               }}
             >
               <CheckCircle aria-hidden className="h-4 w-4" />
@@ -132,7 +132,7 @@ export function MessageDetailPage() {
             onClick={() => {
               if (globalThis.confirm('Delete this message?')) {
                 deleteMessage(message.id);
-                navigate('/messages');
+                navigate('/work/messages');
               }
             }}
           >

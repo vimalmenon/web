@@ -90,8 +90,8 @@ function AuthenticatedApp() {
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/chat" element={<ChatPage />} />
-          <Route path="/messages" element={<MessagesPage />} />
-          <Route path="/messages/:messageId" element={<MessageDetailPage />} />
+          <Route path="/work/messages" element={<MessagesPage />} />
+          <Route path="/work/messages/:messageId" element={<MessageDetailPage />} />
           <Route path="/leads" element={<LeadsPage />} />
           <Route path="/leads/:leadId" element={<LeadDetailPage />} />
           <Route path="/analytics" element={<Analytics />} />

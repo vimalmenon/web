@@ -270,7 +270,7 @@ function ProfileMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {[
-          { to: '/messages', label: 'Messages', Icon: Mail },
+          { to: '/work/messages', label: 'Messages', Icon: Mail },
           { to: '/notifications', label: 'Notifications', Icon: BellRing },
           { to: '/portfolio', label: 'Portfolio', Icon: TrendingUp },
         ].map(({ to, label, Icon }) => (
