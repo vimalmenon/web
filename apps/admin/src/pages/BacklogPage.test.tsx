@@ -15,6 +15,8 @@ import type { BacklogFilter, BacklogView } from '../context/ProductOwnerDataCont
 import { chooseSelectOption } from '../test/select';
 import type { BacklogItem, MainStoryGroup, NextSuggestion, StorySpecs } from '../lib/helios';
 import {
+  bulkAssignEpic,
+  bulkUpdatePriority,
   checkDuplicateStories,
   createStoryIntake,
   deleteStory,
@@ -92,6 +94,8 @@ vi.mock('../lib/helios', async (importOriginal) => {
   const pickUpStory: typeof actual.pickUpStory = (identifier, options) =>
     actual.pickUpStory(identifier, { ...options, transition: transitionStory });
   return {
+    bulkAssignEpic: vi.fn(),
+    bulkUpdatePriority: vi.fn(),
     checkDuplicateStories: vi.fn(),
     createStoryIntake: vi.fn(),
     deleteStory: vi.fn(),
@@ -3772,5 +3776,142 @@ describe('BacklogPage story aging indicator (COM-1132)', () => {
     const at = await rowFor('At threshold story');
     expect(at.getByText('14d in Backlog')).toBeTruthy();
     expect(at.getByText('Stuck 14d')).toBeTruthy();
+  });
+});
+
+describe('BacklogPage bulk story actions', () => {
+  const epic = story('COM-10', 'Todo', 'Epic target');
+  const first = story('COM-1', 'Todo', 'First story');
+  const second = { ...story('COM-2', 'Todo', 'Second story'), parent: 'COM-10' };
+  const doneStory = story('COM-3', 'Done', 'Completed story');
+
+  it('selects multiple stories and applies a bulk priority in one action', async () => {
+    const context = makeCtx({ backlog: [epic, first, second, doneStory], backlogFilter: 'all' });
+    ctx.current = context;
+    vi.mocked(bulkUpdatePriority).mockResolvedValue({
+      updated: [
+        { identifier: 'COM-1', priority: 2, error: null },
+        { identifier: 'COM-2', priority: 2, error: null },
+      ],
+      failed: [],
+      priority: 2,
+      actor: 'admin',
+    });
+    renderPage();
+
+    const firstBox = screen.getByRole('checkbox', { name: 'Select COM-1' });
+    const secondBox = screen.getByRole('checkbox', { name: 'Select COM-2' });
+    const doneBox = screen.getByRole('checkbox', { name: 'Select COM-3' });
+    expect(doneBox).toBeDisabled();
+
+    fireEvent.click(firstBox);
+    fireEvent.click(secondBox);
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    const bulkRegion = screen.getByRole('region', { name: 'Bulk story actions' });
+    expect(within(bulkRegion).getByRole('button', { name: 'Apply priority' })).toBeDisabled();
+
+    await chooseSelectOption(
+      within(bulkRegion).getByRole('combobox', { name: 'Bulk priority' }),
+      'High'
+    );
+    fireEvent.click(within(bulkRegion).getByRole('button', { name: 'Apply priority' }));
+
+    await waitFor(() => {
+      expect(bulkUpdatePriority).toHaveBeenCalledWith(['COM-1', 'COM-2'], 2);
+    });
+    expect(await screen.findByText(/Updated 2 of 2 stories: priority set to High/)).toBeTruthy();
+    await waitFor(() => {
+      expect(context.refreshBacklog).toHaveBeenCalled();
+    });
+    expect(firstBox).not.toBeChecked();
+    expect(secondBox).not.toBeChecked();
+    expect(screen.queryByText('2 selected')).toBeNull();
+  });
+
+  it('assigns selected stories to an epic and shows the epic result', async () => {
+    ctx.current = makeCtx({ backlog: [epic, first, second] });
+    vi.mocked(bulkAssignEpic).mockResolvedValue({
+      updated: [{ identifier: 'COM-1', epic_identifier: 'COM-10', error: null }],
+      failed: [],
+      epic_identifier: 'COM-10',
+      actor: 'admin',
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select COM-1' }));
+    const bulkRegion = screen.getByRole('region', { name: 'Bulk story actions' });
+    await chooseSelectOption(
+      within(bulkRegion).getByRole('combobox', { name: 'Bulk epic' }),
+      'COM-10 — Epic target'
+    );
+    fireEvent.click(within(bulkRegion).getByRole('button', { name: 'Assign epic' }));
+
+    await waitFor(() => {
+      expect(bulkAssignEpic).toHaveBeenCalledWith(['COM-1'], 'COM-10');
+    });
+    expect(
+      await screen.findByText(/Updated 1 of 1 stories: assigned to COM-10 — Epic target/)
+    ).toBeTruthy();
+  });
+
+  it('reports partial failures, keeps failed stories selected, and allows retry', async () => {
+    ctx.current = makeCtx({ backlog: [epic, first, second] });
+    vi.mocked(bulkUpdatePriority).mockResolvedValue({
+      updated: [{ identifier: 'COM-1', priority: 2, error: null }],
+      failed: [{ identifier: 'COM-2', priority: null, error: 'story COM-2 is closed' }],
+      priority: 2,
+      actor: 'admin',
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select COM-1' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select COM-2' }));
+    const bulkRegion = screen.getByRole('region', { name: 'Bulk story actions' });
+    await chooseSelectOption(
+      within(bulkRegion).getByRole('combobox', { name: 'Bulk priority' }),
+      'Medium'
+    );
+    fireEvent.click(within(bulkRegion).getByRole('button', { name: 'Apply priority' }));
+
+    expect(await screen.findByText(/Updated 1 of 2 stories/)).toBeTruthy();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('COM-2: story COM-2 is closed');
+    expect(screen.getByRole('checkbox', { name: 'Select COM-2' })).toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: 'Select COM-1' })).not.toBeChecked();
+  });
+
+  it('selects all selectable stories on the page and clears the selection', async () => {
+    ctx.current = makeCtx({ backlog: [epic, first, second, doneStory], backlogFilter: 'all' });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all stories on this page' }));
+    expect(screen.getByRole('checkbox', { name: 'Select COM-1' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Select COM-2' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Select COM-10' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Select COM-3' })).not.toBeChecked();
+    expect(screen.getByText('3 selected')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(screen.queryByRole('region', { name: 'Bulk story actions' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Select COM-1' })).not.toBeChecked();
+  });
+
+  it('surfaces a thrown bulk priority error and keeps the selection for retry', async () => {
+    ctx.current = makeCtx({ backlog: [epic, first] });
+    vi.mocked(bulkUpdatePriority).mockRejectedValue(new Error('Server unavailable'));
+    renderPage();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select COM-1' }));
+    const bulkRegion = screen.getByRole('region', { name: 'Bulk story actions' });
+    await chooseSelectOption(
+      within(bulkRegion).getByRole('combobox', { name: 'Bulk priority' }),
+      'Urgent'
+    );
+    fireEvent.click(within(bulkRegion).getByRole('button', { name: 'Apply priority' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Server unavailable');
+    expect(screen.getByRole('checkbox', { name: 'Select COM-1' })).toBeChecked();
+    expect(screen.getByText('1 selected')).toBeTruthy();
   });
 });
