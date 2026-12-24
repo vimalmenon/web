@@ -254,11 +254,7 @@ export default function ServicesOverviewPage() {
       }
     };
     void load();
-    const interval = setInterval(load, 30000);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
+    // Load probes once on mount (no polling) - can be refreshed manually if needed
   }, []);
 
   const healthFor = (name: string): ServiceHealth | undefined => {
