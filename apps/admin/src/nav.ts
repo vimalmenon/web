@@ -8,6 +8,7 @@ import {
   Library,
   LineChart,
   MessageCircle,
+  MessageSquare,
   Users,
 } from 'lucide-react';
 import { OBSERVABILITY_HUB } from './nav/hubs';
@@ -22,6 +23,7 @@ export function isStoriesPath(pathname: string) {
 export function buildNav(teamName: string): (NavItem | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
+    { text: 'Chat', to: '/chat', icon: MessageSquare },
     { text: 'Stories', to: '/stories/backlog', icon: ClipboardList },
     { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Wiki', to: '/wiki', icon: BookOpen },

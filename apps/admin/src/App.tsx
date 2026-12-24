@@ -49,6 +49,7 @@ import CodeAnalystPage from './pages/CodeAnalystPage';
 import SiteSuggestionsPage from './pages/SiteSuggestionsPage';
 import WikiPage from './pages/WikiPage';
 import KnowledgeHubPage from './pages/KnowledgeHubPage';
+import ChatPage from './pages/ChatPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -88,6 +89,7 @@ function AuthenticatedApp() {
       <AppShell>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/chat" element={<ChatPage />} />
           <Route path="/messages" element={<MessagesPage />} />
           <Route path="/messages/:messageId" element={<MessageDetailPage />} />
           <Route path="/leads" element={<LeadsPage />} />
