@@ -71,6 +71,11 @@ export const STORY_LABELS = new Set([
   'admin.completeautomate.com',
   'completeautomate.com',
   'hestia-api',
+  'Governance',
+  'Compliance',
+  'Security',
+  'Audit',
+  'Policy',
 ]);
 
 export const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' | 'primary'> = {
@@ -78,6 +83,11 @@ export const SECTION_LABEL_TONE: Record<string, 'info' | 'warning' | 'success' |
   Infra: 'warning',
   Backend: 'success',
   Features: 'primary',
+  Governance: 'warning',
+  Compliance: 'warning',
+  Security: 'danger',
+  Audit: 'info',
+  Policy: 'primary',
 };
 
 export type StateTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';

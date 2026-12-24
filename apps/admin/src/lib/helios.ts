@@ -1184,7 +1184,8 @@ export async function createStory(
   description = '',
   priority?: number,
   acceptanceCriteria = '',
-  profile = DEFAULT_STORY_PROFILE
+  profile = DEFAULT_STORY_PROFILE,
+  labels: string[] = []
 ): Promise<{ identifier: string; url: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
     method: 'POST',
@@ -1195,6 +1196,7 @@ export async function createStory(
       priority,
       acceptance_criteria: acceptanceCriteria,
       profile,
+      labels,
     }),
   });
   if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
@@ -1210,18 +1212,20 @@ export interface IntakeStoryInput {
   parent: string | null;
   state: string | null;
   profile?: string;
+  labels?: string[];
 }
 
 /** Create a story via the manual intake form (no LLM) — posts to /po/create-story. */
 export async function createStoryIntake({
   acceptanceCriteria = '',
   profile = DEFAULT_STORY_PROFILE,
+  labels = [],
   ...input
 }: IntakeStoryInput): Promise<{ identifier: string; url: string | null }> {
   const resp = await fetch(`${SOPHIA_BASE}/po/create-story`, {
     method: 'POST',
     headers: await apiHeaders(),
-    body: JSON.stringify({ ...input, profile, acceptance_criteria: acceptanceCriteria }),
+    body: JSON.stringify({ ...input, profile, acceptance_criteria: acceptanceCriteria, labels }),
   });
   if (!resp.ok) throw new Error(`Create-story failed: ${resp.status}`);
   return (await resp.json()) as { identifier: string; url: string | null };
