@@ -1239,6 +1239,8 @@ export interface DuplicateSuggestion {
   priority: number | null;
   url: string | null;
   score: number;
+  similarity: number;
+  reason: string;
 }
 
 /** Check a draft title/description against the backlog for likely duplicates (non-blocking). */

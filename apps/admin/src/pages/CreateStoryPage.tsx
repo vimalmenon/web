@@ -13,6 +13,7 @@ import { useOptionalActiveProfile } from '../lib/activeProfile';
 import {
   createStory,
   createStoryFromInput,
+  checkDuplicateStories,
   decide,
   decideNextStory,
   formatDate,
@@ -32,6 +33,7 @@ import { DEFAULT_STORY_PROFILE, PROFILE_OPTIONS } from '../lib/po';
 import { profileLabel } from '../lib/profileLabels';
 import type {
   CreatedStory,
+  DuplicateSuggestion,
   FocusSuggestion,
   ImprovementItem,
   NextSuggestion,
@@ -135,6 +137,9 @@ export default function CreateStoryPage() {
   const [versionsLoading, setVersionsLoading] = useState<string | null>(null);
   const [versionsError, setVersionsError] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [duplicates, setDuplicates] = useState<DuplicateSuggestion[]>([]);
+  const [checkingDuplicates, setCheckingDuplicates] = useState(false);
+  const [duplicateWarningDismissed, setDuplicateWarningDismissed] = useState(false);
   const { featureFor } = useStoryFeatures();
   const { backlog, loadingBacklog, error: backlogError, refreshBacklog } = useProductOwnerData();
   const { map: readinessMap } = usePrerequisiteReadiness();
@@ -186,6 +191,27 @@ export default function CreateStoryPage() {
       analyticsRequest.current += 1;
     };
   }, [refreshTemplateAnalytics]);
+
+  // Check for duplicate stories when the suggested story title changes
+  useEffect(() => {
+    if (!suggestedStory?.title) {
+      setDuplicates([]);
+      return;
+    }
+    setCheckingDuplicates(true);
+    setDuplicateWarningDismissed(false);
+    checkDuplicateStories(suggestedStory.title, suggestedStory.description ?? '')
+      .then((matches) => {
+        setDuplicates(matches);
+      })
+      .catch(() => {
+        // Duplicate check is non-critical; clear on error
+        setDuplicates([]);
+      })
+      .finally(() => {
+        setCheckingDuplicates(false);
+      });
+  }, [suggestedStory?.title, suggestedStory?.description]);
 
   const toggleTemplateVersions = async (templateId: string) => {
     const cached = Array.isArray(versionsByTemplate[templateId]);
@@ -990,6 +1016,50 @@ export default function CreateStoryPage() {
                   acceptanceCriteria,
                 }}
               />
+              {duplicates.length > 0 && !duplicateWarningDismissed && (
+                <div className="mt-4 rounded-lg border border-warning/50 bg-warning/10 p-3">
+                  <div className="flex items-start gap-2">
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-warning">
+                        ⚠️ Possible duplicate{duplicates.length > 1 ? 's' : ''} detected
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        Similar {duplicates.length === 1 ? 'story exists' : 'stories exist'} in the
+                        backlog:
+                      </p>
+                      <ul className="mt-2 space-y-1">
+                        {duplicates.slice(0, 3).map((dup) => (
+                          <li key={dup.identifier} className="text-xs">
+                            <a
+                              href={dup.url ?? '#'}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium text-foreground hover:underline"
+                            >
+                              {dup.identifier}
+                            </a>
+                            <span className="text-muted"> — {dup.title}</span>
+                            <span className="ml-2 text-xs text-muted">
+                              ({Math.round(dup.similarity * 100)}% similar, {dup.reason})
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setDuplicateWarningDismissed(true)}
+                      className="shrink-0"
+                    >
+                      Dismiss
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {checkingDuplicates && (
+                <p className="mt-2 text-xs text-muted">Checking for duplicates…</p>
+              )}
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <Button
                   variant="primary"
