@@ -194,7 +194,7 @@ describe('DashboardPage', () => {
 
   it('shows the scope change SLA card', async () => {
     renderPage();
-    expect(screen.getByRole('heading', { name: 'Scope change SLA' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Scope change SLA' })).toBeTruthy();
     expect(await screen.findByText('No scope change requests yet.')).toBeTruthy();
   });
 

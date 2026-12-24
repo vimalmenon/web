@@ -560,6 +560,7 @@ export function DashboardPage() {
   const categories = [...new Set(apps.map((a) => a.category))];
   const [bookmarkSearch, setBookmarkSearch] = useState('');
   const [bookmarkCategory, setBookmarkCategory] = useState('All');
+  const [showSecondarySections, setShowSecondarySections] = useState(false);
   const query = bookmarkSearch.trim().toLowerCase();
   const visibleCategories =
     bookmarkCategory === 'All' ? categories : categories.filter((c) => c === bookmarkCategory);
@@ -570,6 +571,12 @@ export function DashboardPage() {
         .toLowerCase()
         .includes(query)
     );
+
+  // Lazy load: Defer secondary sections to prioritize critical dashboard data
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSecondarySections(true), 150);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -583,9 +590,13 @@ export function DashboardPage() {
         <SelfHealthBar />
         <DailyDigestCard key={scope.profile} profile={scope.profile} />
       </div>
-      <LeadStageCounts />
-      <ScopeChangeSlaPanel />
-      <NodeInfoBar />
+      {showSecondarySections && (
+        <>
+          <LeadStageCounts />
+          <ScopeChangeSlaPanel />
+          <NodeInfoBar />
+        </>
+      )}
 
       <PageHeader title="Service bookmarks" description="Quick access to your homelab services." />
 
