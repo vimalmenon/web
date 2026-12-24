@@ -1296,6 +1296,38 @@ export async function checkDuplicateStories(
   return data.suggestions ?? [];
 }
 
+export interface DuplicateStoryInfo {
+  identifier: string;
+  title: string;
+  state: string;
+  priority: number | null;
+}
+
+export interface DuplicatePair {
+  story_a: DuplicateStoryInfo;
+  story_b: DuplicateStoryInfo;
+  similarity: number;
+  shared_tokens: string[];
+}
+
+export interface DuplicateScanResponse {
+  pairs: DuplicatePair[];
+  clusters: DuplicateStoryInfo[][];
+  total_active: number;
+  total_duplicates: number;
+  error: string | null;
+}
+
+/** Scan active backlog stories for duplicate/near-duplicate titles and descriptions. */
+export async function scanBacklogDuplicates(): Promise<DuplicateScanResponse> {
+  const resp = await fetch(`${SOPHIA_BASE}/po/duplicates/scan`, {
+    method: 'GET',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`Duplicate scan failed: ${resp.status}`);
+  return (await resp.json()) as DuplicateScanResponse;
+}
+
 /** A story the AI product owner generated from free-form input. */
 export interface CreatedStory extends StoryTemplateMetadata {
   identifier: string;
