@@ -111,8 +111,10 @@ function ReadinessPage() {
 
   useEffect(() => {
     void refreshReadiness();
-    void refreshBurndown(null);
+    // Lazy load: Defer burndown chart to prioritize readiness data
+    const timer = setTimeout(() => void refreshBurndown(null), 100);
     return () => {
+      clearTimeout(timer);
       latestBurndownRequest.current = null;
     };
   }, [refreshBurndown, refreshReadiness]);
