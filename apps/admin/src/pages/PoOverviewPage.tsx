@@ -3,6 +3,7 @@ import { ChevronDown, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import CaptureStatusPanel from '../components/CaptureStatusPanel';
 import ComplianceSummary from '../components/ComplianceSummary';
+import DuplicateReviewPanel from '../components/DuplicateReviewPanel';
 import GovernanceDriftPanel from '../components/GovernanceDriftPanel';
 import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
@@ -674,6 +675,9 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
             </ul>
           </Card>
         )}
+      </section>
+      <section>
+        <DuplicateReviewPanel />
       </section>
       <GovernanceDriftPanel />
       <CaptureStatusPanel />
