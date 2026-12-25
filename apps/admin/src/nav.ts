@@ -4,6 +4,7 @@ import {
   Briefcase,
   Clapperboard,
   ClipboardList,
+  FileText,
   Home,
   Info,
   LayoutGrid,
@@ -56,5 +57,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'Work', to: '/work/stories', icon: Briefcase },
     { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
     { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
+    { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
   ];
 }
