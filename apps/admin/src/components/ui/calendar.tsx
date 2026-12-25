@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 const defaults = getDefaultClassNames();
 const focus =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const navButton = `inline-flex min-h-11 min-w-11 items-center justify-center rounded hover:bg-surface-muted aria-disabled:text-muted aria-disabled:opacity-50 ${focus}`;
+const navButton = `inline-flex min-h-11 min-w-11 items-center justify-center rounded hover:bg-surface-muted aria-disabled:text-muted aria-disabled:opacity-50 sm:min-h-12 sm:min-w-12 ${focus}`;
 const touchTarget = 'h-11 w-11 min-h-11 min-w-11';
 
 export function Calendar({
@@ -19,20 +19,28 @@ export function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        'inline-block max-w-full rounded-md bg-background p-3 text-foreground',
+        'inline-block w-full max-w-full rounded-md bg-background p-3 text-foreground sm:w-auto md:p-4',
         className
       )}
       classNames={{
         ...defaults,
         root: cn(defaults.root, classNames?.root),
-        months: cn(defaults.months, 'relative flex flex-wrap gap-3', classNames?.months),
+        months: cn(
+          defaults.months,
+          'relative flex flex-wrap gap-2 sm:gap-3 md:gap-4',
+          classNames?.months
+        ),
         month: cn(defaults.month, 'w-full', classNames?.month),
-        nav: cn(defaults.nav, 'absolute top-0 flex w-full justify-between', classNames?.nav),
+        nav: cn(
+          defaults.nav,
+          'absolute top-0 flex w-full justify-between sm:px-1',
+          classNames?.nav
+        ),
         button_previous: cn(defaults.button_previous, navButton, classNames?.button_previous),
         button_next: cn(defaults.button_next, navButton, classNames?.button_next),
         month_caption: cn(
           defaults.month_caption,
-          'flex min-h-11 items-center justify-center px-11',
+          'flex min-h-11 items-center justify-center px-9 sm:px-11',
           classNames?.month_caption
         ),
         caption_label: cn(defaults.caption_label, 'text-sm font-medium', classNames?.caption_label),

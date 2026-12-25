@@ -99,13 +99,13 @@ export default function AlertRoutingSettings() {
 
           return (
             <Card key={tier}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <h2 className="text-lg font-semibold capitalize">{tier}</h2>
                   <Badge tone={tone}>{tier}</Badge>
                 </div>
 
-                <label className="flex items-center gap-2 text-sm text-muted">
+                <label className="flex items-center gap-2 text-sm text-muted sm:ml-auto">
                   <input
                     type="checkbox"
                     checked={current.enabled}
@@ -119,9 +119,12 @@ export default function AlertRoutingSettings() {
               <div className="mt-4 space-y-4">
                 <div>
                   <p className="text-sm font-medium">Channels</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-1.5 sm:gap-2 md:gap-3 lg:gap-4">
                     {ALERT_CHANNELS.map((channel) => (
-                      <label key={channel} className="flex items-center gap-2 text-sm text-muted">
+                      <label
+                        key={channel}
+                        className="flex items-center gap-2 text-sm text-muted sm:gap-3"
+                      >
                         <input
                           type="checkbox"
                           checked={current.channels.includes(channel)}
@@ -134,8 +137,8 @@ export default function AlertRoutingSettings() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-4">
-                  <label className="flex flex-col gap-1 text-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+                  <label className="flex flex-col gap-1 text-sm sm:min-w-36">
                     <span className="text-muted">Ack SLA (minutes)</span>
                     <Input
                       type="number"
@@ -148,7 +151,7 @@ export default function AlertRoutingSettings() {
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-1 text-sm sm:min-w-36">
                     <span className="text-muted">Escalate to</span>
                     <Select
                       value={current.escalate_to}
@@ -162,7 +165,7 @@ export default function AlertRoutingSettings() {
                     />
                   </label>
 
-                  <label className="flex items-center gap-2 self-end pb-2 text-sm text-muted">
+                  <label className="flex items-center gap-2 self-start pb-0 text-sm text-muted sm:self-end sm:pb-2">
                     <input
                       type="checkbox"
                       checked={current.business_hours_only}
@@ -175,7 +178,7 @@ export default function AlertRoutingSettings() {
                   </label>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <Button
                     variant="primary"
                     size="sm"

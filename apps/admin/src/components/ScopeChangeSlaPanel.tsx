@@ -35,7 +35,7 @@ function SlaRequestList({
               key={request.id}
               className="min-w-0 break-words wrap-anywhere rounded-lg border border-border px-3 py-2"
             >
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                 <span className="min-w-0 font-medium">{request.id}</span>
                 <Badge tone={status === 'Under Review' ? 'warning' : 'neutral'} wrap>
                   {status}
@@ -44,7 +44,7 @@ function SlaRequestList({
                   {overdue ? 'Escalation' : 'On track'}
                 </Badge>
               </div>
-              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+              <p className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted sm:gap-x-3">
                 {secondsOverdue > 0 && <span>Overdue by {formatSlaDuration(secondsOverdue)}</span>}
                 <span>
                   Time in state {formatSlaDuration(getScopeChangeTimeInStateSeconds(request, now))}
@@ -92,7 +92,7 @@ export function ScopeChangeSlaPanel() {
 
   return (
     <Card className="w-full max-w-full min-w-0 space-y-3 break-words wrap-anywhere">
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-4">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-4 md:gap-x-6">
         <div className="min-w-0">
           <h3 className="text-base font-semibold">Scope change SLA</h3>
           <p className="mt-1 text-sm text-muted">
@@ -101,7 +101,7 @@ export function ScopeChangeSlaPanel() {
         </div>
         <Link
           to="/team/oracle"
-          className="inline-flex min-h-11 min-w-0 items-center rounded text-sm font-medium text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex min-h-11 min-w-0 items-center rounded px-0 text-sm font-medium text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-1"
         >
           Review in Oracle
         </Link>
@@ -121,7 +121,7 @@ export function ScopeChangeSlaPanel() {
         <EmptyNote>No scope change requests yet.</EmptyNote>
       ) : (
         <>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
             <Badge tone={summary.overdue > 0 ? 'danger' : 'success'} wrap>
               {summary.overdue > 0
                 ? `${summary.overdue} overdue — escalation required`

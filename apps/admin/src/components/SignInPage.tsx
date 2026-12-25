@@ -8,10 +8,10 @@ export default function SignInPage() {
   const loading = status === 'loading';
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 py-10">
-      <section className="w-full max-w-sm rounded-card border border-border bg-surface p-8 shadow-sm">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+    <main className="grid min-h-screen place-items-center bg-background px-3 py-6 sm:px-4 sm:py-10 md:px-6 md:py-12">
+      <section className="w-full max-w-sm rounded-card border border-border bg-surface p-5 shadow-sm sm:p-8 lg:p-10">
+        <div className="mb-6 flex items-center gap-3 sm:mb-8">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground sm:h-12 sm:w-12">
             CA
           </span>
           <div>
@@ -46,7 +46,7 @@ export default function SignInPage() {
         <Button
           variant="primary"
           fullWidth
-          className="w-full"
+          className="w-full sm:px-4"
           disabled={!configured || loading}
           onClick={() => void signInWithGoogle()}
         >
