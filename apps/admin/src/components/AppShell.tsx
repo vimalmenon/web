@@ -14,7 +14,6 @@ import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
 import ProfileBadge from './ProfileBadge';
 import UpdatePromptBanner from './UpdatePromptBanner';
-import SectionErrorBoundary from './SectionErrorBoundary';
 import {
   Breadcrumb,
   DropdownMenu,
@@ -111,9 +110,6 @@ function AppShell({ children }: { children: React.ReactNode }) {
             <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
           </div>
           <div className="ml-auto flex min-w-0 max-w-2/3 flex-wrap items-center justify-end gap-1 sm:max-w-none">
-            <SectionErrorBoundary title="profile switcher">
-              <ActiveProfileSwitcher />
-            </SectionErrorBoundary>
             <AlertBadge />
             <ProfileMenu />
           </div>

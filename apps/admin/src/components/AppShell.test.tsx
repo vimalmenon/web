@@ -300,64 +300,13 @@ describe('AppShell', () => {
     expect(screen.queryByRole('menu', { name: 'Profile menu' })).toBeNull();
   });
 
-  it('keeps the shell usable on profile load failure and retries', async () => {
-    vi.mocked(getScopeProfileState).mockRejectedValueOnce(new Error('unavailable'));
-    const user = userEvent.setup();
-    renderShell('/');
-
-    const alert = (await screen.findByText('Could not load scope profiles.')).closest(
-      '[role="alert"]'
-    );
-    if (!(alert instanceof HTMLElement)) throw new Error('Expected a profile load alert');
-    expect(alert).toHaveTextContent('Could not load scope profiles. Using the default profile.');
-    expect(screen.getByRole('main')).toHaveTextContent('child');
-    expect(screen.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-    expect(screen.getByText('Active: Admin')).toBeVisible();
-    const select = screen.getByRole('combobox', { name: 'Product profile' });
-    expect(select).toBeDisabled();
-    expect(select).toHaveTextContent('Admin');
-    await user.click(select);
-    expect(screen.queryByRole('option')).toBeNull();
-
-    await user.click(within(alert).getByRole('button', { name: 'Retry' }));
-    await waitFor(() => expect(select).toBeEnabled());
-    await user.click(select);
-    expect(await screen.findByRole('option', { name: 'Complete Automate' })).toBeVisible();
-    await user.keyboard('{Escape}');
-    expect(alert).not.toBeInTheDocument();
-    expect(getScopeProfileState).toHaveBeenCalledTimes(2);
-  });
-
   it('shows a fallback notice without hiding the page', async () => {
     renderShell('/?profile=ghost');
 
     const notice = await screen.findByText("Profile 'ghost' was not found; using Admin.");
     expect(notice).toHaveAttribute('role', 'status');
     expect(notice).toBeVisible();
-    expect(screen.getByText('Active: Admin')).toBeVisible();
     expect(screen.getByRole('main')).toHaveTextContent('child');
-  });
-
-  it('renders loading and empty switcher states as disabled controls', async () => {
-    const user = userEvent.setup();
-    vi.mocked(getScopeProfileState).mockResolvedValueOnce({
-      ...profileState,
-      profiles: [],
-      activeProfile: '',
-    });
-    renderShell('/');
-
-    const select = screen.getByRole('combobox', { name: 'Product profile' });
-    expect(select).toBeDisabled();
-    expect(select).toHaveAttribute('aria-busy', 'true');
-    expect(select).toHaveTextContent('Loading profiles…');
-    expect(screen.getByText('Loading profiles…', { selector: 'span.text-muted' })).toBeVisible();
-    expect(await screen.findByText('No profiles available.')).toBeVisible();
-    expect(select).toBeDisabled();
-    expect(select).toHaveAttribute('aria-busy', 'false');
-    expect(select).toHaveTextContent('No profiles');
-    await user.click(select);
-    expect(screen.queryByRole('option')).toBeNull();
   });
 });
 
