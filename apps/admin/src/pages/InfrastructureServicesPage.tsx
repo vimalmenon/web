@@ -63,13 +63,13 @@ export default function InfrastructureServicesPage() {
   const getStatusIcon = (health: string) => {
     switch (health) {
       case 'healthy':
-        return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+        return <CheckCircle2 className="h-5 w-5 text-success-dark" />;
       case 'degraded':
-        return <AlertCircle className="h-5 w-5 text-yellow-500" />;
+        return <AlertCircle className="h-5 w-5 text-warning" />;
       case 'down':
-        return <XCircle className="h-5 w-5 text-red-500" />;
+        return <XCircle className="h-5 w-5 text-danger" />;
       default:
-        return <Activity className="h-5 w-5 text-gray-400" />;
+        return <Activity className="h-5 w-5 text-muted" />;
     }
   };
 
