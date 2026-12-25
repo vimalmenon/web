@@ -258,87 +258,87 @@ function EpicRollupView({ groups }: { groups: EpicRollupGroup[] }) {
         const key = group.identifier || 'no-epic';
         const isExpanded = expanded.has(key);
         return (
-        <Card
-          key={key}
-          as="section"
-          aria-label={group.identifier ? `${group.identifier} epic rollup` : 'No epic rollup'}
-          className="min-w-0"
-        >
-          <button
-            type="button"
-            onClick={() => toggle(key)}
-            aria-expanded={isExpanded}
-            aria-controls={`${key}-children`}
-            className="flex w-full items-start justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          <Card
+            key={key}
+            as="section"
+            aria-label={group.identifier ? `${group.identifier} epic rollup` : 'No epic rollup'}
+            className="min-w-0"
           >
-            <div className="flex min-w-0 flex-col gap-1">
-              <h4 className="break-words wrap-anywhere text-sm font-semibold text-foreground">
-                {group.identifier ? (
-                  <>
-                    <strong>{group.identifier}</strong> {group.title}
-                  </>
-                ) : (
-                  <strong>No epic</strong>
-                )}
-              </h4>
-              <span className="text-xs text-muted">
-                {group.done}/{group.total} done
-              </span>
+            <button
+              type="button"
+              onClick={() => toggle(key)}
+              aria-expanded={isExpanded}
+              aria-controls={`${key}-children`}
+              className="flex w-full items-start justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+            >
+              <div className="flex min-w-0 flex-col gap-1">
+                <h4 className="break-words wrap-anywhere text-sm font-semibold text-foreground">
+                  {group.identifier ? (
+                    <>
+                      <strong>{group.identifier}</strong> {group.title}
+                    </>
+                  ) : (
+                    <strong>No epic</strong>
+                  )}
+                </h4>
+                <span className="text-xs text-muted">
+                  {group.done}/{group.total} done
+                </span>
+              </div>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-muted transition-transform ${isExpanded ? '' : '-rotate-90'}`}
+              />
+            </button>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge tone="success">
+                {STORY_STATE.DONE}: {group.done}
+              </Badge>
+              <Badge tone="info">
+                {STORY_STATE.IN_PROGRESS}: {group.in_progress}
+              </Badge>
+              <Badge tone="info">
+                {STORY_STATE.GROOMING}: {group.grooming}
+              </Badge>
+              <Badge tone="danger">
+                {STORY_STATE.BLOCKED}: {group.blocked}
+              </Badge>
             </div>
-            <ChevronDown
-              aria-hidden="true"
-              className={`h-4 w-4 shrink-0 text-muted transition-transform ${isExpanded ? '' : '-rotate-90'}`}
-            />
-          </button>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge tone="success">
-              {STORY_STATE.DONE}: {group.done}
-            </Badge>
-            <Badge tone="info">
-              {STORY_STATE.IN_PROGRESS}: {group.in_progress}
-            </Badge>
-            <Badge tone="info">
-              {STORY_STATE.GROOMING}: {group.grooming}
-            </Badge>
-            <Badge tone="danger">
-              {STORY_STATE.BLOCKED}: {group.blocked}
-            </Badge>
-          </div>
-          <div
-            role="progressbar"
-            aria-label={`${group.identifier || 'No epic'} completion`}
-            aria-valuemin={0}
-            aria-valuemax={group.total}
-            aria-valuenow={group.done}
-            className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted"
-          >
             <div
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${group.total ? (group.done / group.total) * 100 : 0}%` }}
-            />
-          </div>
-          {isExpanded && (
-            <ul id={`${key}-children`} className="mt-3 space-y-1">
-              {group.children.map((child) => (
-                <li
-                  key={child.identifier}
-                  className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <span className="min-w-0 break-words wrap-anywhere text-sm">
-                    <strong>{child.identifier}</strong> {child.title}
-                  </span>
-                  <Badge
-                    tone={getStoryStateTone(child.state) ?? 'neutral'}
-                    wrap
-                    className="self-start sm:self-center"
+              role="progressbar"
+              aria-label={`${group.identifier || 'No epic'} completion`}
+              aria-valuemin={0}
+              aria-valuemax={group.total}
+              aria-valuenow={group.done}
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted"
+            >
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${group.total ? (group.done / group.total) * 100 : 0}%` }}
+              />
+            </div>
+            {isExpanded && (
+              <ul id={`${key}-children`} className="mt-3 space-y-1">
+                {group.children.map((child) => (
+                  <li
+                    key={child.identifier}
+                    className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    {child.state || 'Unknown'}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+                    <span className="min-w-0 break-words wrap-anywhere text-sm">
+                      <strong>{child.identifier}</strong> {child.title}
+                    </span>
+                    <Badge
+                      tone={getStoryStateTone(child.state) ?? 'neutral'}
+                      wrap
+                      className="self-start sm:self-center"
+                    >
+                      {child.state || 'Unknown'}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         );
       })}
     </div>
