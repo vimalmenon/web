@@ -3,6 +3,7 @@ export type { AvatarProps } from './Avatar';
 export { default as Breadcrumb } from './Breadcrumb';
 export { default as DataTable } from './DataTable';
 export type { Column } from './DataTable';
+export { DismissibleActivable } from './DismissibleActivable';
 export { KpiStrip } from './KpiStrip';
 export type { KpiItem } from './KpiStrip';
 export { PONav } from './PONav';
