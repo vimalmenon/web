@@ -14,6 +14,7 @@ import {
   Server,
   Network,
   Users,
+  Wand2,
 } from 'lucide-react';
 import { OBSERVABILITY_HUB } from './nav/hubs';
 
@@ -54,5 +55,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'Analytics', to: '/analytics', icon: LineChart },
     { text: 'Work', to: '/work/stories', icon: Briefcase },
     { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
+    { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
   ];
 }

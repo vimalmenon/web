@@ -284,6 +284,12 @@
       "owner": "Workspace"
     },
     {
+      "path": "/work/page-enhancement",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
       "path": "/screenshots",
       "navGroup": "AI Team",
       "classification": "keep",
