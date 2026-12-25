@@ -10,7 +10,9 @@ export default function BlogScriptPage() {
         </p>
       </div>
       <Card className="p-6">
-        <p className="text-sm text-muted-foreground">Blog script management interface coming soon.</p>
+        <p className="text-sm text-muted-foreground">
+          Blog script management interface coming soon.
+        </p>
       </Card>
     </div>
   );
