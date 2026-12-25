@@ -77,6 +77,12 @@
       "owner": "AI Team"
     },
     {
+      "path": "/team",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/team/code-analyst",
       "navGroup": "AI Team",
       "classification": "keep",
