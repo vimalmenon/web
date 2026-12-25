@@ -1,46 +1,5 @@
 import { type AriaRole, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react';
 
-/** Small shared pieces so seven pages do not each invent their own chip and card. */
-
-const toneClasses = {
-  neutral: 'border-border text-muted',
-  primary: 'border-primary bg-primary/5 text-primary',
-  info: 'border-info bg-accent/5 text-info',
-  success: 'border-success bg-success/5 text-success-dark',
-  warning: 'border-warning bg-warning/5 text-warning',
-  danger: 'border-danger bg-danger/5 text-danger',
-} as const;
-
-export type Tone = keyof typeof toneClasses;
-
-export function Badge({
-  children,
-  tone = 'neutral',
-  size = 'sm',
-  wrap = false,
-  className = '',
-}: {
-  children: React.ReactNode;
-  tone?: Tone;
-  size?: 'sm' | 'md';
-  wrap?: boolean;
-  className?: string;
-}) {
-  const sizeClass = size === 'md' ? 'text-sm' : 'text-xs';
-  const shrinkClass = wrap ? 'max-w-full wrap-anywhere' : 'shrink-0';
-
-  return (
-    <span
-      className={
-        `inline-flex ${shrinkClass} items-center rounded-full border px-2 py-0.5 ` +
-        `${sizeClass} font-medium ${toneClasses[tone]} ${className}`
-      }
-    >
-      {children}
-    </span>
-  );
-}
-
 type ButtonBaseProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   | 'type'
