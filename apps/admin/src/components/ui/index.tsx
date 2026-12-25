@@ -19,6 +19,7 @@ export { PONav } from './PONav';
 export { ReadinessIndicator } from './ReadinessIndicator';
 export { RelatedLinks } from './RelatedLinks';
 export type { RelatedLink } from './RelatedLinks';
+export { Skeleton } from './Skeleton';
 export { StoriesNav } from './StoriesNav';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';
@@ -86,14 +87,7 @@ import { AdminPageShell } from './internal/layout';
 export const PageShell = AdminPageShell;
 
 export { ClearableInput, DateInput, Input, Select } from './internal/form-controls';
-export {
-  AdminPageShell,
-  Card,
-  EmptyNote,
-  ErrorNote,
-  PageHeader,
-  Skeleton,
-} from './internal/layout';
+export { AdminPageShell, Card, EmptyNote, ErrorNote, PageHeader } from './internal/layout';
 export type { AdminPageShellProps, PageShellProps } from './internal/layout';
 export { Badge, Button } from './internal/primitives';
 export type { ButtonProps, Tone } from './internal/primitives';
