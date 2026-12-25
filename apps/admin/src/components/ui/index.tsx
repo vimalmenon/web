@@ -47,7 +47,7 @@ export {
 };
 
 import { X } from 'lucide-react';
-import { type ReactNode, useId } from 'react';
+import { type AriaRole, type ButtonHTMLAttributes, type ReactNode, type Ref, useId } from 'react';
 import { Calendar } from './calendar';
 import { DatePicker, type DatePickerProps } from './date-picker';
 import {
@@ -123,12 +123,29 @@ export function Badge({
   );
 }
 
-type ButtonBaseProps = {
+type ButtonBaseProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  | 'type'
+  | 'className'
+  | 'children'
+  | 'aria-label'
+  | 'aria-busy'
+  | 'aria-describedby'
+  | 'aria-controls'
+  | 'aria-expanded'
+  | 'aria-haspopup'
+  | 'aria-pressed'
+  | 'disabled'
+  | 'onClick'
+  | 'role'
+  | 'title'
+> & {
   href?: string;
   onClick?: () => void;
-  variant?: 'primary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'outline' | 'ghost' | 'unstyled';
   size?: 'sm' | 'md';
   disabled?: boolean;
+  fullWidth?: boolean;
   type?: 'button' | 'submit';
   className?: string;
   ariaLabel?: string;
@@ -137,7 +154,10 @@ type ButtonBaseProps = {
   'aria-describedby'?: string;
   'aria-controls'?: string;
   'aria-expanded'?: boolean;
+  'aria-haspopup'?: boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
   'aria-pressed'?: boolean;
+  role?: AriaRole;
+  ref?: Ref<HTMLButtonElement>;
   title?: string;
 };
 
@@ -157,6 +177,7 @@ export function Button({
   variant = 'outline',
   size = 'md',
   disabled,
+  fullWidth,
   type = 'button',
   className = '',
   iconOnly = false,
@@ -166,21 +187,29 @@ export function Button({
   'aria-describedby': ariaDescribedBy,
   'aria-controls': ariaControls,
   'aria-expanded': ariaExpanded,
+  'aria-haspopup': ariaHaspopup,
   'aria-pressed': ariaPressed,
+  role,
+  ref,
   title,
+  ...rest
 }: ButtonProps) {
   const accessibleLabel = ariaLabel ?? ariaLabelProp;
   const variants = {
     primary: 'bg-primary text-primary-foreground hover:bg-primary-dark',
     outline: 'border border-border bg-surface hover:bg-surface-muted',
     ghost: 'hover:bg-surface-muted',
+    unstyled: '',
   };
   const sizes = { sm: 'px-2.5 py-1 text-xs', md: 'px-3 py-1.5 text-sm' };
-  const buttonClassName = `inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' min-w-11 justify-center focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary' : ''}`;
+  const widthClass =
+    fullWidth === true ? 'w-full' : fullWidth === false ? 'w-auto' : 'w-full sm:w-auto';
+  const buttonClassName = `inline-flex min-h-11 ${widthClass} items-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' min-w-11 justify-center focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary' : ''}`;
 
   if (href !== undefined) {
     return (
       <a
+        ref={ref as Ref<HTMLAnchorElement>}
         href={href}
         onClick={onClick}
         aria-label={accessibleLabel}
@@ -188,7 +217,9 @@ export function Button({
         aria-describedby={ariaDescribedBy}
         aria-controls={ariaControls}
         aria-expanded={ariaExpanded}
+        aria-haspopup={ariaHaspopup}
         aria-pressed={ariaPressed}
+        role={role}
         title={title}
         className={buttonClassName}
       >
@@ -199,6 +230,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       type={type}
       onClick={onClick}
       disabled={disabled}
@@ -207,9 +239,12 @@ export function Button({
       aria-describedby={ariaDescribedBy}
       aria-controls={ariaControls}
       aria-expanded={ariaExpanded}
+      aria-haspopup={ariaHaspopup}
       aria-pressed={ariaPressed}
+      role={role}
       title={title}
       className={buttonClassName}
+      {...rest}
     >
       {children}
     </button>
