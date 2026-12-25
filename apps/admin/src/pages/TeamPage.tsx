@@ -153,7 +153,6 @@ export default function TeamPage() {
         </div>
       }
     >
-
       <section aria-labelledby="team-org-chart" className="mt-6">
         <h2 id="team-org-chart" className="sr-only">
           Organisation chart
