@@ -39,7 +39,7 @@ describe('ScopeChangeSlaPanel', () => {
 
     expect(screen.getByRole('status', { name: 'Loading scope change requests' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Review in Oracle' }).getAttribute('href')).toBe(
-      '/oracle'
+      '/team/oracle'
     );
     expect(await screen.findByText('No scope change requests yet.')).toBeTruthy();
   });

@@ -100,7 +100,7 @@ export function ScopeChangeSlaPanel() {
           </p>
         </div>
         <Link
-          to="/oracle"
+          to="/team/oracle"
           className="inline-flex min-h-11 min-w-0 items-center rounded text-sm font-medium text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Review in Oracle

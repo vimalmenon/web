@@ -106,16 +106,16 @@ function AuthenticatedApp() {
           <Route path="/sophia-qa" element={<SophiaQAPage />} />
           <Route path="/agents" element={<Agents />} />
           <Route path="/agents/:id" element={<AgentDetail />} />
-          <Route path="/product-owner/overview" element={<PoOverviewPage />} />
-          <Route path="/product-owner/epics" element={<EpicsPage />} />
+          <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
+          <Route path="/team/product-owner/epics" element={<EpicsPage />} />
           <Route path="/stories/backlog" element={<BacklogPage />} />
           <Route path="/stories/create" element={<CreateStoryPage />} />
           <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
-          <Route path="/stories/epics" element={<Epics />} />
+          <Route path="/work/stories/epics" element={<Epics />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
           <Route path="/stories/retro" element={<RetroPage />} />
           <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
-          <Route path="/stories/:identifier" element={<StoryDetailPage />} />
+          <Route path="/work/stories/epics/:identifier" element={<StoryDetailPage />} />
           <Route path="/anomalies" element={<AnomaliesPage />} />
           <Route path="/release-notes" element={<ReleaseNotesPage />} />
           <Route path="/logs" element={<LogExplorerPage />} />
@@ -125,9 +125,10 @@ function AuthenticatedApp() {
           <Route path="/work/schedules" element={<SchedulesPage />} />
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
-          <Route path="/oracle" element={<OraclePage />} />
-          <Route path="/code-analyst" element={<CodeAnalystPage />} />
-          <Route path="/seo" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
+          <Route path="/team/oracle" element={<OraclePage />} />
+          <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
+          <Route path="/team/code-analyst" element={<CodeAnalystPage />} />
+          <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
           <Route
             path="/content-strategy"
             element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}

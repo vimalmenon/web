@@ -109,7 +109,7 @@ function ScopedProgress() {
 
 function renderProgress() {
   render(
-    <MemoryRouter initialEntries={['/oracle?profile=admin']}>
+    <MemoryRouter initialEntries={['/team/oracle?profile=admin']}>
       <ActiveProfileProvider>
         <ActiveProfileSwitcher />
         <ScopedProgress />

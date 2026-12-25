@@ -8,7 +8,7 @@ const pages = [
   ['/stories/grooming', 'Grooming'],
   ['/stories/create', 'Create Story'],
   ['/stories/qa-review', 'QA Review'],
-  ['/stories/epics', 'Epics'],
+  ['/work/stories/epics', 'Epics'],
   ['/stories/readiness', 'Readiness'],
   ['/stories/retro', 'Retro'],
 ];

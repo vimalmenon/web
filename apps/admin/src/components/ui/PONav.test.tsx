@@ -6,8 +6,8 @@ import { ROUTE_REDIRECT_TABLE } from '../../routes/redirects';
 import { PONav } from './PONav';
 
 const pages = [
-  ['/product-owner/overview', 'Overview'],
-  ['/product-owner/epics', 'Epics'],
+  ['/team/product-owner/overview', 'Overview'],
+  ['/team/product-owner/epics', 'Epics'],
   ['/stories/backlog', 'Backlog'],
   ['/stories/create', 'Create'],
   ['/about', 'About'],
@@ -26,7 +26,7 @@ afterEach(cleanup);
 
 describe('PONav', () => {
   it('exposes aria-expanded and aria-controls pointing at the controlled panel id', () => {
-    const navigation = renderNav('/product-owner/overview');
+    const navigation = renderNav('/team/product-owner/overview');
     const toggle = screen.getByRole('button', { name: 'Collapse Product Owner pages' });
     const panel = document.getElementById('po-nav-panel');
 
@@ -40,7 +40,7 @@ describe('PONav', () => {
 
   it('flips aria-expanded between true and false when the toggle is clicked', async () => {
     const user = userEvent.setup();
-    const navigation = renderNav('/product-owner/overview');
+    const navigation = renderNav('/team/product-owner/overview');
     const toggle = screen.getByRole('button', { name: 'Collapse Product Owner pages' });
     const panel = document.getElementById('po-nav-panel');
 
@@ -61,7 +61,7 @@ describe('PONav', () => {
 
   it('renders all product owner page links', () => {
     render(
-      <MemoryRouter initialEntries={['/product-owner/overview']}>
+      <MemoryRouter initialEntries={['/team/product-owner/overview']}>
         <PONav />
       </MemoryRouter>
     );
@@ -96,14 +96,14 @@ describe('PONav', () => {
   });
 
   it('keeps Epics current with query parameters', () => {
-    const navigation = renderNav('/product-owner/epics?tab=plan');
+    const navigation = renderNav('/team/product-owner/epics?tab=plan');
     expect(within(navigation).getAllByRole('link', { current: 'page' })).toEqual([
       within(navigation).getByRole('link', { name: 'Epics' }),
     ]);
   });
 
   it('leaves all links inactive on an unknown path', () => {
-    const navigation = renderNav('/product-owner/unknown');
+    const navigation = renderNav('/team/product-owner/unknown');
     expect(navigation.querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 
@@ -117,9 +117,9 @@ describe('PONav', () => {
   });
 
   it('links to Epics and four other distinct live routes without redirects', () => {
-    const navigation = renderNav('/product-owner/overview');
+    const navigation = renderNav('/team/product-owner/overview');
     expect(within(navigation).getByRole('link', { name: 'Epics' }).getAttribute('href')).toBe(
-      '/product-owner/epics'
+      '/team/product-owner/epics'
     );
     const hrefs = within(navigation)
       .getAllByRole('link')

@@ -117,11 +117,11 @@ export const AGENT_TOOLS: readonly {
   to: string;
   icon: LucideIcon;
 }[] = [
-  { id: 'code-analyst', text: 'Code Analyst (Apollo)', to: '/code-analyst', icon: Code2 },
+  { id: 'code-analyst', text: 'Code Analyst (Apollo)', to: '/team/code-analyst', icon: Code2 },
   {
     id: 'product-owner',
     text: 'Product Owner',
-    to: '/product-owner/overview',
+    to: '/team/product-owner/overview',
     icon: ClipboardList,
   },
   {
@@ -130,7 +130,7 @@ export const AGENT_TOOLS: readonly {
     to: '/stories/qa-review',
     icon: ShieldCheck,
   },
-  { id: 'oracle', text: 'Oracle', to: '/oracle', icon: Sparkles },
+  { id: 'oracle', text: 'Oracle', to: '/team/oracle', icon: Sparkles },
   { id: 'ux-designer', text: 'UX Designer', to: '/ux-designer', icon: PenTool },
   { id: 'qa', text: 'Q&A', to: '/sophia-qa?section=qa', icon: MessageCircle },
   { id: 'blog-writer', text: 'Blog Writer', to: '/agents?tab=blog-writer', icon: FileText },
@@ -141,7 +141,7 @@ export const AGENT_TOOLS: readonly {
     icon: Clapperboard,
   },
   { id: 'marketing', text: 'Marketing', to: '/leads', icon: Target },
-  { id: 'seo', text: 'SEO', to: '/seo', icon: Search },
+  { id: 'seo', text: 'SEO', to: '/team/seo-agent', icon: Search },
   {
     id: 'content-strategist',
     text: 'Content Strategy',
