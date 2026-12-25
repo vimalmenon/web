@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Server,
   Network,
+  Target,
   Users,
   Wand2,
 } from 'lucide-react';
@@ -58,5 +59,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
     { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
     { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
+    { text: 'Marketing', to: '/work/marketing', icon: Target },
   ];
 }
