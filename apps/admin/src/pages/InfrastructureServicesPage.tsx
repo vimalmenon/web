@@ -141,7 +141,6 @@ export default function InfrastructureServicesPage() {
       description="Kubernetes services and their health status"
       relatedLinks={[]}
     >
-
       <div className="grid gap-4">
         {services.length === 0 ? (
           <Card>
