@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
+import {
+  flexRender,
+  getCoreRowModel,
+  getPaginationRowModel,
+  useReactTable,
+  type ColumnDef,
+} from '@tanstack/react-table';
 import { EmptyNote, ErrorNote, Select, Skeleton } from './index';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 
 export interface Column<T> {
   key: string;
@@ -23,14 +31,9 @@ interface DataTableProps<T> {
 }
 
 /**
- * The table that replaces MUI's DataGrid.
- *
- * The grid was being used for rows, columns and paging only — no sorting, no
- * filtering, no column resize — so this is deliberately a plain semantic `table`
- * with client-side paging. That keeps the accessibility tree honest (a real
- * `<th scope="col">` per column), removes 400 KiB of grid runtime, and behaves
- * the same way on a phone: the wrapper scrolls sideways instead of squashing
- * cells to unreadable widths.
+ * Data table built on the shadcn/ui DataTable pattern: the shadcn Table
+ * primitives (table.tsx) driven by @tanstack/react-table for column definitions,
+ * row model and client-side pagination. Keeps the existing props API.
  */
 export default function DataTable<T>({
   columns,
@@ -49,10 +52,26 @@ export default function DataTable<T>({
 
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const safePage = Math.min(page, pageCount - 1);
-  const visible = useMemo(
-    () => rows.slice(safePage * pageSize, safePage * pageSize + pageSize),
-    [rows, safePage, pageSize]
+
+  const columnDefs = useMemo<ColumnDef<T>[]>(
+    () =>
+      columns.map((col) => ({
+        id: col.key,
+        header: col.header,
+        accessorFn: (row) => (row as Record<string, unknown>)[col.key],
+        cell: (info) =>
+          col.render ? col.render(info.row.original) : String(info.getValue() ?? ''),
+      })),
+    [columns]
   );
+
+  const table = useReactTable({
+    data: rows,
+    columns: columnDefs,
+    state: { pagination: { pageIndex: safePage, pageSize } },
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
 
   if (error) {
     return <ErrorNote onRetry={onRetry}>{error}</ErrorNote>;
@@ -68,46 +87,48 @@ export default function DataTable<T>({
 
   return (
     <div className="min-w-0 max-w-full overflow-hidden rounded-card border border-border bg-surface">
-      <div className="min-w-0 max-w-full overflow-x-auto">
-        <table className="w-full table-fixed border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border bg-surface-muted/50 text-left">
-              {columns.map((col) => (
-                <th
-                  key={col.key}
-                  scope="col"
-                  className={`px-3 py-2 break-words text-xs font-semibold uppercase tracking-wide text-muted ${col.className ?? ''}`}
-                >
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((row) => (
-              <tr
-                key={rowKey(row)}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={[
-                  'border-b border-border last:border-0',
-                  onRowClick ? 'cursor-pointer hover:bg-primary/5' : 'hover:bg-surface-muted/40',
-                ].join(' ')}
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`min-w-0 break-words px-3 py-2 align-middle ${col.className ?? ''}`}
-                  >
-                    {col.render
-                      ? col.render(row)
-                      : String((row as Record<string, unknown>)[col.key] ?? '')}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow
+              key={headerGroup.id}
+              className="border-b border-border bg-surface-muted/50 text-left"
+            >
+              {headerGroup.headers.map((header) => {
+                const col = columns.find((c) => c.key === header.column.id);
+                return (
+                  <TableHead key={header.id} className={col?.className}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows.map((row) => (
+            <TableRow
+              key={rowKey(row.original)}
+              onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+              className={[
+                'border-b border-border last:border-0',
+                onRowClick ? 'cursor-pointer hover:bg-primary/5' : 'hover:bg-surface-muted/40',
+              ].join(' ')}
+            >
+              {row.getVisibleCells().map((cell) => {
+                const col = columns.find((c) => c.key === cell.column.id);
+                return (
+                  <TableCell key={cell.id} className={col?.className}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-3 py-2 text-xs text-muted">
         <span>
