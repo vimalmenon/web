@@ -54,6 +54,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Observability', '/observability'],
     ['Infrastructure', '/infrastructure/services'],
     ['Analytics', '/analytics'],
+    ['Work', '/work/stories'],
   ]);
   expect(nav[9]).not.toHaveProperty('children');
 
@@ -244,6 +245,7 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/stories/retro',
       '/stories/grooming',
       '/work/stories/epics/:identifier',
+      '/work/stories',
     ])
   );
   expect(keepPaths('Workspace')).toEqual(
