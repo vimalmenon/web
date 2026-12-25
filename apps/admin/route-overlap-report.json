@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routesAnalyzed": 44,
+  "routesAnalyzed": 45,
   "overlapCandidates": [
     {
       "routes": [
@@ -236,6 +236,25 @@
     },
     {
       "routes": [
+        "/agents",
+        "/team/quality-analyst"
+      ],
+      "classifications": {
+        "/agents": "keep",
+        "/team/quality-analyst": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/agents/:id",
         "/stories/backlog"
       ],
@@ -299,6 +318,25 @@
       "classifications": {
         "/agents/:id": "keep",
         "/team/oracle": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/agents/:id",
+        "/team/quality-analyst"
+      ],
+      "classifications": {
+        "/agents/:id": "keep",
+        "/team/quality-analyst": "keep"
       },
       "reasons": [
         "shared-data-source"
@@ -1205,6 +1243,25 @@
     },
     {
       "routes": [
+        "/team",
+        "/team/quality-analyst"
+      ],
+      "classifications": {
+        "/team": "keep",
+        "/team/quality-analyst": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useActiveProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/team/code-analyst",
         "/team/oracle"
       ],
@@ -1333,6 +1390,25 @@
       "sharedKpiStrip": [],
       "sharedDataSources": [
         "profileScope.usePageProfile"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/team/oracle",
+        "/team/quality-analyst"
+      ],
+      "classifications": {
+        "/team/oracle": "keep",
+        "/team/quality-analyst": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "activeProfile.useActiveProfile"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },

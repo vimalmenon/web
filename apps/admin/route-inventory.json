@@ -173,6 +173,12 @@
       "owner": "AI Team"
     },
     {
+      "path": "/team/quality-analyst",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/portfolio",
       "navGroup": "Workspace",
       "classification": "keep",

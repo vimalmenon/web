@@ -61,7 +61,7 @@ const TEAM_MEMBERS: readonly TeamMember[] = [
     name: 'Quality Analyst',
     role: 'QA & Review',
     description: 'Reviews stories for acceptance criteria and regression risk.',
-    to: '/stories/qa-review',
+    to: '/team/quality-analyst',
     icon: ShieldCheck,
     tone: 'warning',
     reportsTo: 'product-owner',
