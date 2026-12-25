@@ -9,6 +9,7 @@ import {
   LineChart,
   MessageCircle,
   MessageSquare,
+  Server,
   Users,
 } from 'lucide-react';
 import { OBSERVABILITY_HUB } from './nav/hubs';
@@ -36,6 +37,12 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       icon: OBSERVABILITY_HUB.icon,
       to: OBSERVABILITY_HUB.to,
       children: OBSERVABILITY_HUB.children.map(({ text, to, icon }) => ({ text, to, icon })),
+    },
+    {
+      text: 'Infrastructure',
+      icon: Server,
+      to: '/infrastructure/services',
+      children: [{ text: 'Services', to: '/infrastructure/services', icon: Server }],
     },
     { text: 'Analytics', to: '/analytics', icon: LineChart },
   ];
