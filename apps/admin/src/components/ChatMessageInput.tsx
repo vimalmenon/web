@@ -38,9 +38,10 @@ export default function ChatMessageInput({
       <button
         type="submit"
         disabled={loading || !value.trim()}
+        aria-label={sendLabel}
         className="flex shrink-0 items-center gap-2 rounded-card bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <Send aria-hidden className="h-4 w-4" />
+        <Send aria-hidden="true" className="h-4 w-4" />
         {sendLabel}
       </button>
     </form>

@@ -165,7 +165,12 @@ export default function AgentDetailSelfImprovement({
             Guardrails, lessons and feedback outcomes for this agent.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => load()}>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label="Refresh self-improvement data"
+          onClick={() => load()}
+        >
           Refresh
         </Button>
       </div>
