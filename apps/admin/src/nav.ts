@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  Bot,
   Briefcase,
   Clapperboard,
   ClipboardList,
@@ -14,7 +15,10 @@ import {
   MessageSquare,
   Server,
   Network,
+  ShieldCheck,
   Target,
+  TrendingDown,
+  TrendingUp,
   Users,
   Wand2,
 } from 'lucide-react';
@@ -35,7 +39,16 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Wiki', to: '/wiki', icon: BookOpen },
     { text: 'Knowledge Hub', to: '/knowledge-hub', icon: Library },
-    { text: 'Team', to: '/team', icon: Users },
+    {
+      text: 'Team',
+      icon: Users,
+      to: '/team',
+      children: [
+        { text: 'Team Overview', to: '/team', icon: Users },
+        { text: 'Apollo', to: '/team/apollo', icon: Bot },
+        { text: 'Quality Analyst', to: '/team/quality-analyst', icon: ShieldCheck },
+      ],
+    },
     { text: 'About', to: '/about', icon: Info },
     { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },
@@ -55,10 +68,19 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       ],
     },
     { text: 'Analytics', to: '/analytics', icon: LineChart },
-    { text: 'Work', to: '/work/stories', icon: Briefcase },
-    { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
-    { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
-    { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
-    { text: 'Marketing', to: '/work/marketing', icon: Target },
+    {
+      text: 'Work',
+      icon: Briefcase,
+      to: '/work/stories',
+      children: [
+        { text: 'Stories', to: '/work/stories', icon: ClipboardList },
+        { text: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
+        { text: 'Improvements', to: '/work/stories/improvements', icon: TrendingUp },
+        { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
+        { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
+        { text: 'Marketing', to: '/work/marketing', icon: Target },
+        { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
+      ],
+    },
   ];
 }

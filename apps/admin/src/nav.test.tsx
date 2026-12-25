@@ -55,12 +55,16 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Infrastructure', '/infrastructure/services'],
     ['Analytics', '/analytics'],
     ['Work', '/work/stories'],
-    ['YouTube Script', '/work/youtube-script'],
-    ['Page Enhancement', '/work/page-enhancement'],
-    ['Blog Script', '/work/blog-script'],
-    ['Marketing', '/work/marketing'],
   ]);
   expect(nav[9]).not.toHaveProperty('children');
+
+  const team = nav[6];
+  expect(team).toMatchObject({ text: 'Team', to: '/team' });
+  expect('children' in team ? team.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Team Overview', '/team'],
+    ['Apollo', '/team/apollo'],
+    ['Quality Analyst', '/team/quality-analyst'],
+  ]);
 
   const observability = nav[10];
   const children =
@@ -88,6 +92,18 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ).toEqual([
     ['Services', '/infrastructure/services'],
     ['Architecture', '/infrastructure/architecture'],
+  ]);
+
+  const work = nav[13];
+  expect(work).toMatchObject({ text: 'Work', to: '/work/stories' });
+  expect('children' in work ? work.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Stories', '/work/stories'],
+    ['Burndown', '/work/stories/burndown'],
+    ['Improvements', '/work/stories/improvements'],
+    ['YouTube Script', '/work/youtube-script'],
+    ['Blog Script', '/work/blog-script'],
+    ['Marketing', '/work/marketing'],
+    ['Page Enhancement', '/work/page-enhancement'],
   ]);
 
   const customNav = buildNav('Agent Ops');
