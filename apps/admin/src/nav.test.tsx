@@ -112,7 +112,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
     ['code-analyst', 'Code Analyst (Apollo)', '/team/code-analyst'],
     ['product-owner', 'Product Owner', '/team/product-owner/overview'],
-    ['quality-analyst', 'Quality Analyst', '/stories/qa-review'],
+    ['quality-analyst', 'Quality Analyst', '/team/quality-analyst'],
     ['oracle', 'Oracle', '/team/oracle'],
     ['ux-designer', 'UX Designer', '/ux-designer'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],
@@ -149,6 +149,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
       '/team/oracle',
       '/screenshots',
       '/team/seo-agent',
+      '/team/quality-analyst',
       '/sophia-qa',
       '/ux-designer',
     ])

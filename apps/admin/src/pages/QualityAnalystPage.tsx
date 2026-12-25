@@ -1,5 +1,5 @@
 import { ShieldCheck, FileCheck, Bug, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { AdminPageShell, Badge, Card } from '../components/ui';
+import { AdminPageShell, Badge, Card, Select } from '../components/ui';
 import { useActiveProfile } from '../lib/activeProfile';
 import { profileLabel } from '../lib/profileLabels';
 
@@ -57,7 +57,7 @@ const collaborationPoints = [
 ];
 
 export default function QualityAnalystPage() {
-  const { profiles, activeProfile, loading } = useActiveProfile();
+  const { profiles, activeProfile, setActiveProfile, loading } = useActiveProfile();
 
   const profileOptions = [
     { value: '', label: 'All profiles' },
@@ -80,25 +80,14 @@ export default function QualityAnalystPage() {
           >
             Profile
           </label>
-          <select
+          <Select
             id="qa-profile"
             aria-label="Active profile"
             value={activeProfile}
-            onChange={(e) => {
-              const setter = profiles.find((p) => p.name === e.target.value);
-              if (setter) {
-                // Profile switching would be handled by ActiveProfileProvider
-              }
-            }}
+            onChange={(value) => setActiveProfile(value)}
+            options={profileOptions}
             disabled={loading || profiles.length === 0}
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm sm:w-56"
-          >
-            {profileOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       }
     >
