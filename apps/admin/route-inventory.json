@@ -296,6 +296,12 @@
       "owner": "Workspace"
     },
     {
+      "path": "/work/marketing",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
       "path": "/screenshots",
       "navGroup": "AI Team",
       "classification": "keep",
