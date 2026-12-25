@@ -102,7 +102,7 @@ export default function GovernanceHistoryPanel() {
             className="min-h-11"
           />
         </div>
-        <div className="w-full sm:w-auto sm:min-w-[200px]">
+        <div className="w-full sm:w-auto sm:min-w-48">
           <Select
             value={actorFilter}
             onChange={setActorFilter}
