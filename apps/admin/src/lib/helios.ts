@@ -499,6 +499,42 @@ export async function takeGovernanceSnapshot(): Promise<GovernanceSnapshotRespon
   return (await resp.json()) as GovernanceSnapshotResponse;
 }
 
+export interface AuditEntry {
+  id: string;
+  story_id: string;
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  actor: string;
+  source: string;
+  created_at: string;
+}
+
+export interface GetAuditEntriesOptions {
+  story_id?: string;
+  actor?: string;
+  limit?: number;
+}
+
+/** Fetch governance audit entries for priority/epic/state changes. */
+export async function getAuditEntries(
+  identifier: string,
+  options: GetAuditEntriesOptions = {}
+): Promise<AuditEntry[]> {
+  const params = new URLSearchParams();
+  if (options.story_id) params.set('story_id', options.story_id);
+  if (options.actor) params.set('actor', options.actor);
+  if (options.limit !== undefined) params.set('limit', String(options.limit));
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const resp = await fetch(
+    `${API_BASE}/api/v1/issues/${encodeURIComponent(identifier)}/audit${query}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Audit entries fetch failed: ${resp.status}`);
+  const data = await resp.json();
+  return unwrapListResponse<AuditEntry>(data);
+}
+
 export interface GetBacklogOptions {
   profile?: string | null;
 }
