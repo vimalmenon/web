@@ -12,7 +12,6 @@ import {
   History,
   LineChart,
   MessageCircle,
-  Network,
   PenTool,
   ScrollText,
   Search,
