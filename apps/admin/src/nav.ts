@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  Briefcase,
   ClipboardList,
   Home,
   Info,
@@ -50,5 +51,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       ],
     },
     { text: 'Analytics', to: '/analytics', icon: LineChart },
+    { text: 'Work', to: '/work/stories', icon: Briefcase },
   ];
 }

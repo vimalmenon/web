@@ -317,7 +317,7 @@ describe('route overlap CLI and committed report', () => {
     expect(generated).toEqual(committed);
     expect(committed).toEqual(buildRouteOverlapReport());
     expect(committed.schemaVersion).toBe(1);
-    expect(committed.routesAnalyzed).toBe(46);
+    expect(committed.routesAnalyzed).toBe(47);
     for (const candidate of committed.overlapCandidates) {
       expect(candidate.routes[0].localeCompare(candidate.routes[1])).toBeLessThan(0);
       expect(candidate.reasons).not.toHaveLength(0);

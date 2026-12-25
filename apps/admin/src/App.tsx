@@ -54,6 +54,7 @@ import InfrastructureServicesPage from './pages/InfrastructureServicesPage';
 import TeamPage from './pages/TeamPage';
 import QualityAnalystPage from './pages/QualityAnalystPage';
 import ApolloPage from './pages/ApolloPage';
+import WorkStoriesPage from './pages/WorkStoriesPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -115,6 +116,7 @@ function AuthenticatedApp() {
           <Route path="/stories/create" element={<CreateStoryPage />} />
           <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
           <Route path="/work/stories/epics" element={<Epics />} />
+          <Route path="/work/stories" element={<WorkStoriesPage />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
           <Route path="/stories/retro" element={<RetroPage />} />
           <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
