@@ -144,6 +144,7 @@ it('barrel exports the expected shared stub components', () => {
       'TabLinks',
       'Tabs',
       'Textarea',
+      'TextareaPrimitive',
       'Tooltip',
       'TooltipContent',
       'TooltipProvider',
