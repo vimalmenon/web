@@ -244,4 +244,12 @@ describe('AgentDetailSelfImprovement', () => {
     await waitFor(() => expect(loadSummary).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('75%')).toBeTruthy();
   });
+
+  it('has explicit aria-label on the Refresh button for accessibility', async () => {
+    renderPanel();
+    const refreshButton = await screen.findByRole('button', {
+      name: 'Refresh self-improvement data',
+    });
+    expect(refreshButton.getAttribute('aria-label')).toBe('Refresh self-improvement data');
+  });
 });
