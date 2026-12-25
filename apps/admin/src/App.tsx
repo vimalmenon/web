@@ -56,8 +56,11 @@ import QualityAnalystPage from './pages/QualityAnalystPage';
 import ApolloPage from './pages/ApolloPage';
 import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
-import ImprovementsPage from './pages/ImprovementsPage';
 import YouTubeScriptPage from './pages/YouTubeScriptPage';
+import ImprovementsPage from './pages/ImprovementsPage';
+import BlogScriptPage from './pages/BlogScriptPage';
+import MarketingPage from './pages/MarketingPage';
+import PageEnhancementPage from './pages/PageEnhancementPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -143,6 +146,12 @@ function AuthenticatedApp() {
           <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
           <Route path="/team/quality-analyst" element={<QualityAnalystPage />} />
           <Route path="/team/apollo" element={<ApolloPage />} />
+          <Route path="/work/stories/burndown" element={<BurndownPage />} />
+          <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
+          <Route path="/work/youtube-script" element={<YouTubeScriptPage />} />
+          <Route path="/work/blog-script" element={<BlogScriptPage />} />
+          <Route path="/work/marketing" element={<MarketingPage />} />
+          <Route path="/work/page-enhancement" element={<PageEnhancementPage />} />
           <Route
             path="/content-strategy"
             element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}

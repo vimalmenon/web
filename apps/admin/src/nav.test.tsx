@@ -87,6 +87,26 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Architecture', '/infrastructure/architecture'],
   ]);
 
+  const team = nav[6];
+  expect(team).toMatchObject({ text: 'Team', to: '/team' });
+  expect('children' in team ? team.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Team Overview', '/team'],
+    ['Apollo', '/team/apollo'],
+    ['Quality Analyst', '/team/quality-analyst'],
+  ]);
+
+  const work = nav[13];
+  expect(work).toMatchObject({ text: 'Work', to: '/work/stories' });
+  expect('children' in work ? work.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Stories', '/work/stories'],
+    ['Burndown', '/work/stories/burndown'],
+    ['Improvements', '/work/stories/improvements'],
+    ['YouTube Script', '/work/youtube-script'],
+    ['Blog Script', '/work/blog-script'],
+    ['Marketing', '/work/marketing'],
+    ['Page Enhancement', '/work/page-enhancement'],
+  ]);
+
   const customNav = buildNav('Agent Ops');
   expect(customNav[9]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
   expect(customNav[10]).toEqual(observability);
@@ -260,6 +280,9 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/notifications',
       '/portfolio',
       '/work/youtube-script',
+      '/work/blog-script',
+      '/work/marketing',
+      '/work/page-enhancement',
     ])
   );
   expect(keepPaths('Overview')).toEqual(

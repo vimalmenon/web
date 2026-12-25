@@ -57,18 +57,6 @@
       "owner": "Observability"
     },
     {
-      "path": "/infrastructure/services",
-      "navGroup": "Observability",
-      "classification": "keep",
-      "owner": "Observability"
-    },
-    {
-      "path": "/infrastructure/architecture",
-      "navGroup": "Observability",
-      "classification": "keep",
-      "owner": "Observability"
-    },
-    {
       "path": "/ask",
       "navGroup": "AI Team",
       "classification": "redirect",
@@ -83,22 +71,10 @@
       "owner": "AI Team"
     },
     {
-      "path": "/team",
-      "navGroup": "AI Team",
-      "classification": "keep",
-      "owner": "AI Team"
-    },
-    {
       "path": "/chat",
       "navGroup": "Overview",
       "classification": "keep",
       "owner": "Admin Platform"
-    },
-    {
-      "path": "/team/code-analyst",
-      "navGroup": "AI Team",
-      "classification": "keep",
-      "owner": "AI Team"
     },
     {
       "path": "/content-strategy",
@@ -111,6 +87,18 @@
       "navGroup": "Overview",
       "classification": "keep",
       "owner": "Admin Platform"
+    },
+    {
+      "path": "/infrastructure/architecture",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/infrastructure/services",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
     },
     {
       "path": "/knowledge-hub",
@@ -137,18 +125,6 @@
       "owner": "Observability"
     },
     {
-      "path": "/work/messages",
-      "navGroup": "Workspace",
-      "classification": "keep",
-      "owner": "Workspace"
-    },
-    {
-      "path": "/work/messages/:messageId",
-      "navGroup": "Workspace",
-      "classification": "keep",
-      "owner": "Workspace"
-    },
-    {
       "path": "/metrics",
       "navGroup": "Observability",
       "classification": "keep",
@@ -165,24 +141,6 @@
       "navGroup": "Observability",
       "classification": "keep",
       "owner": "Observability"
-    },
-    {
-      "path": "/team/oracle",
-      "navGroup": "AI Team",
-      "classification": "keep",
-      "owner": "AI Team"
-    },
-    {
-      "path": "/team/quality-analyst",
-      "navGroup": "AI Team",
-      "classification": "keep",
-      "owner": "AI Team"
-    },
-    {
-      "path": "/team/apollo",
-      "navGroup": "AI Team",
-      "classification": "keep",
-      "owner": "AI Team"
     },
     {
       "path": "/portfolio",
@@ -219,22 +177,10 @@
       "owner": "Product Owner"
     },
     {
-      "path": "/team/product-owner/epics",
-      "navGroup": "Product Owner",
-      "classification": "keep",
-      "owner": "Product Owner"
-    },
-    {
       "path": "/product-owner/focus",
       "navGroup": "Product Owner",
       "classification": "redirect",
       "target": "/stories/create#focus",
-      "owner": "Product Owner"
-    },
-    {
-      "path": "/team/product-owner/overview",
-      "navGroup": "Product Owner",
-      "classification": "keep",
       "owner": "Product Owner"
     },
     {
@@ -290,23 +236,17 @@
       "owner": "AI Team"
     },
     {
-      "path": "/team/seo-agent",
-      "navGroup": "AI Team",
-      "classification": "keep",
-      "owner": "AI Team"
+      "path": "/services",
+      "navGroup": "Observability",
+      "classification": "redirect",
+      "target": "/infrastructure/architecture",
+      "owner": "Observability"
     },
     {
       "path": "/sophia-qa",
       "navGroup": "AI Team",
       "classification": "keep",
       "owner": "AI Team"
-    },
-    {
-      "path": "/services",
-      "navGroup": "Observability",
-      "classification": "redirect",
-      "target": "/infrastructure/architecture",
-      "owner": "Observability"
     },
     {
       "path": "/stories",
@@ -323,12 +263,6 @@
     },
     {
       "path": "/stories/create",
-      "navGroup": "Stories",
-      "classification": "keep",
-      "owner": "Product Owner"
-    },
-    {
-      "path": "/work/stories/epics",
       "navGroup": "Stories",
       "classification": "keep",
       "owner": "Product Owner"
@@ -388,6 +322,54 @@
       "owner": "Observability"
     },
     {
+      "path": "/team",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/team/apollo",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/team/code-analyst",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/team/oracle",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/team/product-owner/epics",
+      "navGroup": "Product Owner",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/team/product-owner/overview",
+      "navGroup": "Product Owner",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/team/quality-analyst",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/team/seo-agent",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/ux-designer",
       "navGroup": "AI Team",
       "classification": "keep",
@@ -398,6 +380,78 @@
       "navGroup": "Overview",
       "classification": "keep",
       "owner": "Admin Platform"
+    },
+    {
+      "path": "/work/blog-script",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/marketing",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/messages",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/messages/:messageId",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/page-enhancement",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/schedules",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
+      "path": "/work/stories",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/work/stories/burndown",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Stories"
+    },
+    {
+      "path": "/work/stories/epics",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/work/stories/epics/:identifier",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/work/stories/improvements",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Stories"
+    },
+    {
+      "path": "/work/youtube-script",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
     },
     {
       "path": "/workflow-steps",
