@@ -112,6 +112,7 @@ it('barrel exports the expected shared stub components', () => {
       'DialogPortal',
       'DialogTitle',
       'DialogTrigger',
+      'DismissibleActivable',
       'DropdownMenu',
       'DropdownMenuContent',
       'DropdownMenuGroup',
