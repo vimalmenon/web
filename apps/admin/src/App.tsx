@@ -50,6 +50,7 @@ import SiteSuggestionsPage from './pages/SiteSuggestionsPage';
 import WikiPage from './pages/WikiPage';
 import KnowledgeHubPage from './pages/KnowledgeHubPage';
 import ChatPage from './pages/ChatPage';
+import InfrastructureServicesPage from './pages/InfrastructureServicesPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -98,6 +99,7 @@ function AuthenticatedApp() {
           {buildRedirectRoutes()}
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/infrastructure/architecture" element={<ServicesOverviewPage />} />
+          <Route path="/infrastructure/services" element={<InfrastructureServicesPage />} />
           <Route path="/system" element={<SystemArchitecturePage />} />
           <Route path="/observability" element={<ObservabilityHubPage />} />
           <Route path="/features" element={<FeaturesPage />} />
