@@ -30,7 +30,7 @@ When adding, consolidating, redirecting, or retiring an admin page:
 
 ## Inventory
 
-Current baseline: **49 keep, 16 redirect, no merge or retire entries** (65 routes total).
+Current baseline: **50 keep, 16 redirect, no merge or retire entries** (66 routes total).
 
 | Route | Nav group | Classification | Owner | Target/destination |
 | --- | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ Current baseline: **49 keep, 16 redirect, no merge or retire entries** (65 route
 | `/qa` | AI Team | redirect | AI Team | /sophia-qa?section=qa |
 | `/release-notes` | Observability | keep | Observability | /release-notes |
 | `/work/schedules` | Observability | keep | Observability | /work/schedules |
+| `/work/youtube-script` | Workspace | keep | Workspace | /work/youtube-script |
 | `/screenshots` | AI Team | keep | AI Team | /screenshots |
 | `/team/seo-agent` | AI Team | keep | AI Team | /team/seo-agent |
 | `/sophia-qa` | AI Team | keep | AI Team | /sophia-qa |

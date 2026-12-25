@@ -57,6 +57,7 @@ import ApolloPage from './pages/ApolloPage';
 import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
 import ImprovementsPage from './pages/ImprovementsPage';
+import YouTubeScriptPage from './pages/YouTubeScriptPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -132,6 +133,7 @@ function AuthenticatedApp() {
           <Route path="/metrics" element={<MetricsDashboardPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/work/schedules" element={<SchedulesPage />} />
+          <Route path="/work/youtube-script" element={<YouTubeScriptPage />} />
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
           <Route path="/team" element={<TeamPage />} />
