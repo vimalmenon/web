@@ -219,7 +219,7 @@ describe('Readiness burn-down', () => {
       const apply = screen.getByRole<HTMLButtonElement>('button', { name: 'Apply' });
       expect(apply.disabled).toBe(true);
       fireEvent.click(apply);
-      expect(getBurndown).toHaveBeenCalledExactlyOnceWith();
+      await waitFor(() => expect(getBurndown).toHaveBeenCalledExactlyOnceWith());
     }
   );
 
