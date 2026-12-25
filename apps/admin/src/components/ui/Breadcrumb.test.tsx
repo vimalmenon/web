@@ -34,7 +34,7 @@ describe('Breadcrumb', () => {
 
   it.each([
     ['/logs', 'Logs', ['/', '/observability']],
-    ['/architecture', 'Architecture', ['/', '/observability']],
+    ['/infrastructure/architecture', 'Architecture', ['/', '/observability']],
     ['/observability', 'Observability', ['/']],
     ['/agents?tab=blog-writer', 'AI Team', ['/']],
   ] as const)('shows the correct breadcrumb trail on %s', (path, current, ancestorPaths) => {
