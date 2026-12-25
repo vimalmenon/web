@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Button } from './ui';
 
 export default function AccessDeniedPage() {
   const { signOut } = useAuth();
@@ -22,14 +23,10 @@ export default function AccessDeniedPage() {
           Sign out and try with an authorized account.
         </p>
 
-        <button
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-dark"
-          onClick={() => void signOut()}
-          type="button"
-        >
+        <Button variant="primary" fullWidth className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden className="h-4 w-4" />
           Sign out
-        </button>
+        </Button>
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Button } from './ui';
 
 export default function SignInPage() {
   const { status, error, signInWithGoogle, retry } = useAuth();
@@ -42,24 +43,21 @@ export default function SignInPage() {
           </p>
         )}
 
-        <button
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+        <Button
+          variant="primary"
+          fullWidth
+          className="w-full"
           disabled={!configured || loading}
           onClick={() => void signInWithGoogle()}
-          type="button"
         >
           <LogIn aria-hidden className="h-4 w-4" />
           {loading ? 'Checking session…' : 'Continue with Google'}
-        </button>
+        </Button>
 
         {status === 'error' && (
-          <button
-            className="mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium text-muted hover:bg-surface-muted hover:text-foreground"
-            onClick={() => void retry()}
-            type="button"
-          >
+          <Button variant="ghost" fullWidth className="mt-3 w-full" onClick={() => void retry()}>
             Try again
-          </button>
+          </Button>
         )}
       </section>
     </main>

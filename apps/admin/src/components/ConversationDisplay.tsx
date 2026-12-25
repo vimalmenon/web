@@ -1,3 +1,5 @@
+import { Button } from './ui';
+
 export interface ConversationTurn {
   question: string;
   answer: string;
@@ -18,13 +20,9 @@ export default function ConversationDisplay({
     <div className="mt-6">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">Conversation</h3>
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-xs font-medium text-primary hover:underline"
-        >
+        <Button variant="ghost" size="sm" fullWidth={false} onClick={onReset}>
           {resetLabel}
-        </button>
+        </Button>
       </div>
       <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface">
         {turns.map((turn, i) => (

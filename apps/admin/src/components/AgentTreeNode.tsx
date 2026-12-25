@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { TreeNode } from '../lib/agents';
 import AgentSkillsPanel from './AgentSkillsPanel';
-import { Avatar, Badge, Card } from './ui';
+import { Avatar, Badge, Button, Card } from './ui';
 
 export default function AgentTreeNode({
   node,
@@ -19,19 +19,21 @@ export default function AgentTreeNode({
     <li>
       <Card className="w-full max-w-full">
         <div className="flex items-start gap-3">
-          <button
-            type="button"
+          <Button
+            iconOnly
+            variant="outline"
+            ariaLabel={`${isExpanded ? 'Hide' : 'Show'} details for ${agent.name}`}
             aria-expanded={isExpanded}
-            aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${agent.name}`}
+            fullWidth={false}
             onClick={() => onToggle(agent.id)}
-            className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="w-11"
           >
             {isExpanded ? (
               <ChevronDown aria-hidden className="h-4 w-4" />
             ) : (
               <ChevronRight aria-hidden className="h-4 w-4" />
             )}
-          </button>
+          </Button>
           <Avatar
             src={agent.avatar}
             alt={`${agent.name} avatar`}

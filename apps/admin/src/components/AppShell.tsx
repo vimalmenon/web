@@ -16,6 +16,7 @@ import ProfileBadge from './ProfileBadge';
 import UpdatePromptBanner from './UpdatePromptBanner';
 import {
   Breadcrumb,
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -74,21 +75,28 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
-          <button
-            aria-label="Close navigation"
-            className="absolute inset-0 bg-foreground/40"
+          <Button
+            variant="unstyled"
+            fullWidth
+            ariaLabel="Close navigation"
+            className="absolute inset-0 h-full w-full rounded-none hover:bg-foreground/40"
             onClick={() => setOpen(false)}
-          />
+          >
+            <span aria-hidden="true" />
+          </Button>
           <aside className="relative flex h-full w-64 flex-col border-r border-border bg-surface">
             <div className="flex h-14 items-center border-b border-border pr-2">
               <Brand mobile />
-              <button
-                className="grid h-11 w-11 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground"
+              <Button
+                iconOnly
+                variant="ghost"
+                fullWidth={false}
+                ariaLabel="Close"
+                className="h-11 w-11 px-0"
                 onClick={() => setOpen(false)}
               >
                 <X aria-hidden className="h-4 w-4" />
-                <span className="sr-only">Close</span>
-              </button>
+              </Button>
             </div>
             <NavList navItems={navItems} onNavigate={() => setOpen(false)} />
             <SidebarFooter />
@@ -98,13 +106,16 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-surface/95 px-4 py-1 backdrop-blur">
-          <button
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-muted hover:text-foreground md:hidden"
+          <Button
+            iconOnly
+            variant="ghost"
+            fullWidth={false}
+            ariaLabel="Open navigation"
+            className="h-11 w-11 shrink-0 px-0 md:hidden"
             onClick={() => setOpen(true)}
           >
             <Menu aria-hidden className="h-5 w-5" />
-            <span className="sr-only">Open navigation</span>
-          </button>
+          </Button>
           <div className="min-w-0 flex-1">
             <p className="min-w-0 truncate text-sm font-semibold tracking-tight">{current.text}</p>
             <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
@@ -246,16 +257,17 @@ function ProfileMenu() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button
-          aria-label={`Open profile menu for ${displayEmail}`}
+        <Button
+          variant="unstyled"
+          fullWidth={false}
+          ariaLabel={`Open profile menu for ${displayEmail}`}
           className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-muted hover:bg-surface-muted hover:text-foreground"
-          type="button"
         >
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
             {initial}
           </span>
           <span className="hidden max-w-56 truncate sm:inline">{displayEmail}</span>
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label="Profile menu" className="w-72">
         <DropdownMenuLabel>
@@ -382,25 +394,28 @@ function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () =
             <ParentIcon aria-hidden className="h-4 w-4 shrink-0" />
             {entry.text}
           </NavLink>
-          <button
-            type="button"
+          <Button
+            iconOnly
+            variant="unstyled"
+            fullWidth={false}
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            aria-label={`Toggle ${entry.text} section`}
-            className="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-foreground"
+            ariaLabel={`Toggle ${entry.text} section`}
+            className="shrink-0"
           >
             <ChevronDown
               aria-hidden
               className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
             />
-          </button>
+          </Button>
         </div>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="unstyled"
+          fullWidth
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className={`${labelClass} w-full`}
+          className={labelClass}
         >
           <ParentIcon aria-hidden className="h-4 w-4 shrink-0" />
           {entry.text}
@@ -408,7 +423,7 @@ function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () =
             aria-hidden
             className={`ml-auto h-4 w-4 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
           />
-        </button>
+        </Button>
       )}
       {expanded && (
         <div className="mt-1 space-y-1 pl-3">
