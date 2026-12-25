@@ -196,7 +196,7 @@ export default function InfrastructureServicesPage() {
                           className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <span className="font-mono text-xs truncate">{pod.name}</span>
+                            <span className="font-mono text-xs truncate min-w-0">{pod.name}</span>
                           </div>
                           <div className="flex items-center gap-3 flex-shrink-0">
                             <span className="text-xs text-muted-foreground">{pod.ready}</span>
