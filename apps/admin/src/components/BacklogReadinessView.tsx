@@ -140,7 +140,7 @@ export function BacklogReadinessView({ items, onMove, moving }: BacklogReadiness
                   {stories.map((item) => (
                     <li key={item.identifier}>
                       <article className="min-w-0 break-words wrap-anywhere rounded border border-border bg-surface-muted p-3">
-                        <p className="text-[11px] font-semibold text-muted">{item.identifier}</p>
+                        <p className="text-xs font-semibold text-muted">{item.identifier}</p>
                         <h5 className="text-sm font-semibold text-foreground">{item.title}</h5>
                         <div className="mt-2 flex flex-wrap gap-1">
                           <PriorityBadge priority={item.priority} />
@@ -237,7 +237,7 @@ function SummaryCard({
       </span>
       <div className="min-w-0 break-words wrap-anywhere">
         <p className="text-xl font-bold leading-none text-foreground">{value}</p>
-        <p className="mt-1 text-[11px] text-muted">{label}</p>
+        <p className="mt-1 text-xs text-muted">{label}</p>
       </div>
     </Card>
   );

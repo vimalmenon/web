@@ -110,7 +110,7 @@ export default function BurndownPage() {
                       x={PLOT.left - 8}
                       y={y + 4}
                       textAnchor="end"
-                      className="fill-muted text-[10px]"
+                      className="fill-muted text-xs"
                     >
                       {label}
                     </text>
@@ -141,7 +141,7 @@ export default function BurndownPage() {
                   x={xAt(index)}
                   y={PLOT.bottom + 20}
                   textAnchor="middle"
-                  className="fill-muted text-[10px]"
+                  className="fill-muted text-xs"
                 >
                   Day {index + 1}
                 </text>

@@ -144,11 +144,11 @@ export function PortfolioPage() {
       {data && (
         <ul className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Card as="li">
-            <p className="text-[11px] uppercase tracking-wide text-muted">Total Value</p>
+            <p className="text-xs uppercase tracking-wide text-muted">Total Value</p>
             <p className="mt-1 text-xl font-semibold">{formatCurrency(data.total_value)}</p>
           </Card>
           <Card as="li">
-            <p className="text-[11px] uppercase tracking-wide text-muted">Today&rsquo;s P&amp;L</p>
+            <p className="text-xs uppercase tracking-wide text-muted">Today&rsquo;s P&amp;L</p>
             <p
               className={`mt-1 text-xl font-semibold ${
                 data.total_pnl >= 0 ? 'text-success' : 'text-danger'
@@ -158,7 +158,7 @@ export function PortfolioPage() {
             </p>
           </Card>
           <Card as="li">
-            <p className="text-[11px] uppercase tracking-wide text-muted">Market</p>
+            <p className="text-xs uppercase tracking-wide text-muted">Market</p>
             <p className="mt-1 text-xl font-semibold">
               {data.market_open === null ? '—' : data.market_open ? '🟢 Open' : '🔴 Closed'}
             </p>

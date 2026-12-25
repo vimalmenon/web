@@ -208,7 +208,7 @@ function SummaryCard({
       </span>
       <div>
         <p className="text-xl font-bold leading-none text-foreground">{value}</p>
-        <p className="mt-1 text-[11px] text-muted">{label}</p>
+        <p className="mt-1 text-xs text-muted">{label}</p>
       </div>
     </Card>
   );

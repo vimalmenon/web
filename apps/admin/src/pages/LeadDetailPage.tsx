@@ -38,7 +38,7 @@ function EnrichmentField({ label, value }: { label: string; value: string | null
   if (!value) return null;
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
       <dd className="mt-0.5 break-words text-sm text-foreground">{value}</dd>
     </div>
   );
@@ -49,7 +49,7 @@ function LinkField({ label, href }: { label: string; href: string | null }) {
   if (!href) return null;
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
       <dd className="mt-0.5">
         <a
           href={href}
@@ -236,12 +236,12 @@ export function LeadDetailPage() {
           )}
           {techStack.length > 0 && (
             <div className="min-w-0 sm:col-span-2">
-              <dt className="text-[11px] uppercase tracking-wide text-muted">Tech Stack</dt>
+              <dt className="text-xs uppercase tracking-wide text-muted">Tech Stack</dt>
               <dd className="mt-0.5 flex flex-wrap gap-1.5">
                 {techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted"
+                    className="rounded border border-border px-1.5 py-0.5 text-xs text-muted"
                   >
                     {tech}
                   </span>
@@ -253,7 +253,7 @@ export function LeadDetailPage() {
 
         {recentNews.length > 0 && (
           <div className="mt-3">
-            <p className="text-[11px] uppercase tracking-wide text-muted">Recent News</p>
+            <p className="text-xs uppercase tracking-wide text-muted">Recent News</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {recentNews.slice(0, 5).map((item) => (
                 <li key={item} className="min-w-0 truncate text-sm text-muted">

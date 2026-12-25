@@ -903,7 +903,7 @@ export default function CreateStoryPage() {
           ) : digest ? (
             <div className="mt-3 space-y-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   What&apos;s next
                 </p>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
@@ -911,7 +911,7 @@ export default function CreateStoryPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Proposed improvements
                 </p>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
@@ -919,7 +919,7 @@ export default function CreateStoryPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Wiki drift
                 </p>
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">

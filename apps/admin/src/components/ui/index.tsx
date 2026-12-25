@@ -108,7 +108,7 @@ export function Badge({
   wrap?: boolean;
   className?: string;
 }) {
-  const sizeClass = size === 'md' ? 'text-sm' : 'text-[11px]';
+  const sizeClass = size === 'md' ? 'text-sm' : 'text-xs';
   const shrinkClass = wrap ? 'max-w-full wrap-anywhere' : 'shrink-0';
 
   return (

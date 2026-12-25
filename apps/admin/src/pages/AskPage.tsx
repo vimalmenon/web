@@ -260,7 +260,7 @@ export default function AskPage() {
                     className="rounded border border-border bg-surface-muted px-2.5 py-1.5"
                   >
                     <p className="text-xs font-medium text-foreground">{source.title}</p>
-                    <p className="mt-0.5 text-[11px] text-muted">{source.id}</p>
+                    <p className="mt-0.5 text-xs text-muted">{source.id}</p>
                   </li>
                 ))}
               </ul>

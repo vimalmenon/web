@@ -40,7 +40,7 @@ export default function PhaseStepper({
         return (
           <span
             key={p}
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
               active
                 ? 'bg-primary text-primary-foreground'
                 : done

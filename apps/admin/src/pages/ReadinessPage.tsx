@@ -337,7 +337,7 @@ function SummaryCard({
         <p className="break-words wrap-anywhere text-xl font-bold leading-none text-foreground">
           {value}
         </p>
-        <p className="mt-1 break-words wrap-anywhere text-[11px] text-muted">{label}</p>
+        <p className="mt-1 break-words wrap-anywhere text-xs text-muted">{label}</p>
       </div>
     </Card>
   );
@@ -402,7 +402,7 @@ export function BurndownCard({
             <h3 className="break-words text-sm font-semibold text-foreground">Burn-down</h3>
             <Badge>{windowLabels[activePreset]}</Badge>
           </div>
-          <p className="mt-1 break-words text-[11px] text-muted">Sprint progress over time</p>
+          <p className="mt-1 break-words text-xs text-muted">Sprint progress over time</p>
         </div>
         <p className="break-words text-xs text-muted">
           <span className="font-semibold text-foreground">{burndown?.remaining ?? '—'}</span> of{' '}
@@ -485,7 +485,7 @@ export function BurndownCard({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap gap-3 break-words text-[11px] text-muted">
+          <div className="mt-3 flex flex-wrap gap-3 break-words text-xs text-muted">
             {[
               ['Actual', 'bg-primary'],
               ['Ideal', 'bg-muted'],
@@ -500,7 +500,7 @@ export function BurndownCard({
           </div>
 
           <div className="mt-3 flex w-full min-w-0 max-w-full gap-2">
-            <div className="flex h-56 min-h-56 w-8 shrink-0 flex-col justify-between text-right text-[10px] text-muted sm:text-xs">
+            <div className="flex h-56 min-h-56 w-8 shrink-0 flex-col justify-between text-right text-xs text-muted sm:text-xs">
               {yTicks.map(({ label, positionPct }) => (
                 <span key={positionPct} data-testid="burndown-y-tick">
                   {label}
@@ -569,7 +569,7 @@ export function BurndownCard({
                   <span
                     key={positionPct}
                     data-testid="burndown-x-tick"
-                    className={`absolute w-max max-w-full text-[10px] text-muted sm:text-xs ${xAnchors[anchor]}`}
+                    className={`absolute w-max max-w-full text-xs text-muted sm:text-xs ${xAnchors[anchor]}`}
                     style={{ left: `${positionPct}%` }}
                   >
                     {label}
@@ -601,7 +601,7 @@ function BoardCard({
 }) {
   return (
     <article className="min-w-0 break-words wrap-anywhere rounded border border-border bg-surface-muted p-3">
-      <p className="break-words wrap-anywhere text-[11px] font-semibold text-muted">
+      <p className="break-words wrap-anywhere text-xs font-semibold text-muted">
         {story.identifier}
       </p>
       <h5 className="mt-0.5 break-words wrap-anywhere text-sm font-medium leading-snug text-foreground">
