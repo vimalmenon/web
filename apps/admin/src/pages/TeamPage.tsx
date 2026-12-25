@@ -101,7 +101,7 @@ const TEAM_MEMBERS: readonly TeamMember[] = [
     name: 'Apollo',
     role: 'Execution Agent',
     description: 'Hands-on engineering partner for large implementation tasks.',
-    to: '/team/code-analyst',
+    to: '/team/apollo',
     icon: Bot,
     tone: 'success',
     reportsTo: 'code-analyst',

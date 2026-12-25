@@ -117,29 +117,32 @@ describe('AgentDetail', () => {
     expect(screen.getByText('Mapped services')).toBeTruthy();
   });
 
-  it.each(AGENT_TOOLS)('links $id to its tool from the Tools card', ({ id, text, to }) => {
-    const suggestions: Partial<Record<string, [string, string]>> = {
-      seo: ['SEO suggestions', '/team/seo-agent'],
-      'content-strategist': ['Content Strategy suggestions', '/content-strategy'],
-    };
-    const [name, href] = suggestions[id] ?? [text, to];
-    renderAgentDetail(`/agents/${id}`);
+  it.each(AGENT_TOOLS.filter((tool) => AGENTS.some((agent) => agent.id === tool.id)))(
+    'links $id to its tool from the Tools card',
+    ({ id, text, to }) => {
+      const suggestions: Partial<Record<string, [string, string]>> = {
+        seo: ['SEO suggestions', '/team/seo-agent'],
+        'content-strategist': ['Content Strategy suggestions', '/content-strategy'],
+      };
+      const [name, href] = suggestions[id] ?? [text, to];
+      renderAgentDetail(`/agents/${id}`);
 
-    const tools = screen.getByRole('heading', { name: 'Tools', level: 2 }).closest('section')!;
-    const link = within(tools).getByRole('link', { name });
-    expect(link.getAttribute('href')).toBe(href);
-    expect(Array.from(link.classList)).toEqual(
-      expect.arrayContaining([
-        'min-h-11',
-        'w-full',
-        'sm:w-auto',
-        'focus-visible:outline',
-        'focus-visible:outline-primary',
-        'focus-visible:outline-2',
-        'focus-visible:outline-offset-2',
-      ])
-    );
-  });
+      const tools = screen.getByRole('heading', { name: 'Tools', level: 2 }).closest('section')!;
+      const link = within(tools).getByRole('link', { name });
+      expect(link.getAttribute('href')).toBe(href);
+      expect(Array.from(link.classList)).toEqual(
+        expect.arrayContaining([
+          'min-h-11',
+          'w-full',
+          'sm:w-auto',
+          'focus-visible:outline',
+          'focus-visible:outline-primary',
+          'focus-visible:outline-2',
+          'focus-visible:outline-offset-2',
+        ])
+      );
+    }
+  );
 
   it('renders the Tools empty state for an agent without a tool', () => {
     renderAgentDetail('/agents/sophia');
