@@ -1,0 +1,1444 @@
+{
+  "generated": "2026-12-25T22:54:48.392Z",
+  "summary": {
+    "total": 82,
+    "byType": {
+      "primitive": 27,
+      "composite": 3,
+      "domain-specific": 52
+    },
+    "byComplexity": {
+      "low": 40,
+      "medium": 18,
+      "high": 24
+    },
+    "avgLines": 163,
+    "avgImports": 3,
+    "highComplexity": [
+      {
+        "name": "AgentDetailSelfImprovement",
+        "type": "domain-specific",
+        "lines": 341,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "./ui",
+          "../lib/agentSelfImprovement"
+        ],
+        "complexity": "high",
+        "path": "AgentDetailSelfImprovement.tsx"
+      },
+      {
+        "name": "AgentSelfImprovementPanel",
+        "type": "domain-specific",
+        "lines": 243,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "./ui",
+          "../lib/agentSelfImprovement"
+        ],
+        "complexity": "high",
+        "path": "AgentSelfImprovementPanel.tsx"
+      },
+      {
+        "name": "AgentSkillsPanel",
+        "type": "domain-specific",
+        "lines": 267,
+        "imports": 4,
+        "importPaths": [
+          "../lib/activeProfile",
+          "../lib/agentSkills",
+          "../lib/profileLabels",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "AgentSkillsPanel.tsx"
+      },
+      {
+        "name": "AlertRoutingSettings",
+        "type": "domain-specific",
+        "lines": 201,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "../lib/helios",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "AlertRoutingSettings.tsx"
+      },
+      {
+        "name": "AppShell",
+        "type": "domain-specific",
+        "lines": 432,
+        "imports": 16,
+        "importPaths": [
+          "react",
+          "react-router-dom",
+          "lucide-react",
+          "../nav",
+          "../auth/cognito",
+          "../constants",
+          "../lib/activeProfile",
+          "../lib/helios",
+          "../lib/profileLabels",
+          "../context/AuthContext",
+          "./AlertBadge",
+          "./ConnectionBanner",
+          "./InstallPromptBanner",
+          "./ProfileBadge",
+          "./UpdatePromptBanner",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "AppShell.tsx"
+      },
+      {
+        "name": "ArchitectureDiagram",
+        "type": "domain-specific",
+        "lines": 234,
+        "imports": 4,
+        "importPaths": [
+          "react",
+          "react-router-dom",
+          "../lib/architectureData",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "ArchitectureDiagram.tsx"
+      },
+      {
+        "name": "BacklogReadinessView",
+        "type": "domain-specific",
+        "lines": 295,
+        "imports": 8,
+        "importPaths": [
+          "react",
+          "lucide-react",
+          "./ui",
+          "../lib/backlogInsights",
+          "../lib/burndownWindow",
+          "../lib/helios",
+          "../lib/po",
+          "../pages/ReadinessPage"
+        ],
+        "complexity": "high",
+        "path": "BacklogReadinessView.tsx"
+      },
+      {
+        "name": "CaptureStatusPanel",
+        "type": "domain-specific",
+        "lines": 254,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "../lib/helios",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "CaptureStatusPanel.tsx"
+      },
+      {
+        "name": "CodeMarkersSection",
+        "type": "domain-specific",
+        "lines": 396,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "../lib/helios",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "CodeMarkersSection.tsx"
+      },
+      {
+        "name": "ContentPipelinePage",
+        "type": "domain-specific",
+        "lines": 627,
+        "imports": 6,
+        "importPaths": [
+          "react",
+          "lucide-react",
+          "../lib/helios",
+          "./ui",
+          "./PhaseStepper",
+          "./WorkflowStepsPanel"
+        ],
+        "complexity": "high",
+        "path": "ContentPipelinePage.tsx"
+      },
+      {
+        "name": "DesignWikiSection",
+        "type": "domain-specific",
+        "lines": 275,
+        "imports": 4,
+        "importPaths": [
+          "react",
+          "lucide-react",
+          "./ui",
+          "../lib/helios"
+        ],
+        "complexity": "high",
+        "path": "DesignWikiSection.tsx"
+      },
+      {
+        "name": "EpicInfrastructureMap",
+        "type": "domain-specific",
+        "lines": 268,
+        "imports": 4,
+        "importPaths": [
+          "react",
+          "lucide-react",
+          "../lib/epicInfraMap",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "EpicInfrastructureMap.tsx"
+      },
+      {
+        "name": "FocusManagement",
+        "type": "domain-specific",
+        "lines": 370,
+        "imports": 6,
+        "importPaths": [
+          "lucide-react",
+          "react",
+          "../lib/features",
+          "../lib/oracle",
+          "../lib/profileLabels",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "FocusManagement.tsx"
+      },
+      {
+        "name": "index",
+        "type": "domain-specific",
+        "lines": 619,
+        "imports": 9,
+        "importPaths": [
+          "lucide-react",
+          "react",
+          "./calendar",
+          "./date-picker",
+          "./dialog",
+          "./dropdown-menu",
+          "./RelatedLinks",
+          "./select",
+          "./tooltip"
+        ],
+        "complexity": "high",
+        "path": "ui/index.tsx"
+      },
+      {
+        "name": "OracleParametersSection",
+        "type": "domain-specific",
+        "lines": 290,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "./ui",
+          "../lib/oracle"
+        ],
+        "complexity": "high",
+        "path": "OracleParametersSection.tsx"
+      },
+      {
+        "name": "OracleScopeEditor",
+        "type": "domain-specific",
+        "lines": 226,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "../lib/oracle",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "OracleScopeEditor.tsx"
+      },
+      {
+        "name": "ProfileProgressPanel",
+        "type": "domain-specific",
+        "lines": 304,
+        "imports": 7,
+        "importPaths": [
+          "react",
+          "../lib/oracle",
+          "../lib/qa",
+          "./ProfileScopeNotice",
+          "../lib/profileLabels",
+          "../lib/profileScope",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "ProfileProgressPanel.tsx"
+      },
+      {
+        "name": "ScopeChangeRequestsPanel",
+        "type": "domain-specific",
+        "lines": 1003,
+        "imports": 6,
+        "importPaths": [
+          "react",
+          "../lib/oracle",
+          "../lib/profileLabels",
+          "../lib/scopeChangeSla",
+          "./ui",
+          "./ScopeDecisionTimeline"
+        ],
+        "complexity": "high",
+        "path": "ScopeChangeRequestsPanel.tsx"
+      },
+      {
+        "name": "ScopeProfileEditor",
+        "type": "domain-specific",
+        "lines": 445,
+        "imports": 5,
+        "importPaths": [
+          "react",
+          "lucide-react",
+          "../lib/oracle",
+          "../lib/profileLabels",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "ScopeProfileEditor.tsx"
+      },
+      {
+        "name": "ScopeSandbox",
+        "type": "domain-specific",
+        "lines": 433,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "../lib/oracle",
+          "./ui"
+        ],
+        "complexity": "high",
+        "path": "ScopeSandbox.tsx"
+      },
+      {
+        "name": "ServiceAdvisorPanel",
+        "type": "domain-specific",
+        "lines": 316,
+        "imports": 3,
+        "importPaths": [
+          "react",
+          "./ui",
+          "../lib/helios"
+        ],
+        "complexity": "high",
+        "path": "ServiceAdvisorPanel.tsx"
+      },
+      {
+        "name": "StoryRow",
+        "type": "composite",
+        "lines": 251,
+        "imports": 6,
+        "importPaths": [
+          "lucide-react",
+          "../../lib/po",
+          "../../lib/formatDuration",
+          "../../lib/storyAge",
+          "../ProfileBadge",
+          "./index"
+        ],
+        "complexity": "high",
+        "path": "ui/StoryRow.tsx"
+      },
+      {
+        "name": "StorySpecs",
+        "type": "domain-specific",
+        "lines": 272,
+        "imports": 2,
+        "importPaths": [
+          "react",
+          "./index"
+        ],
+        "complexity": "high",
+        "path": "ui/StorySpecs.tsx"
+      },
+      {
+        "name": "WorkflowStepsPanel",
+        "type": "domain-specific",
+        "lines": 270,
+        "imports": 4,
+        "importPaths": [
+          "react",
+          "lucide-react",
+          "./ui",
+          "../lib/workflowSteps"
+        ],
+        "complexity": "high",
+        "path": "WorkflowStepsPanel.tsx"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "AccessDeniedPage",
+      "type": "primitive",
+      "lines": 37,
+      "imports": 2,
+      "importPaths": [
+        "lucide-react",
+        "../context/AuthContext"
+      ],
+      "complexity": "low",
+      "path": "AccessDeniedPage.tsx"
+    },
+    {
+      "name": "AgentDetailSelfImprovement",
+      "type": "domain-specific",
+      "lines": 341,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "./ui",
+        "../lib/agentSelfImprovement"
+      ],
+      "complexity": "high",
+      "path": "AgentDetailSelfImprovement.tsx"
+    },
+    {
+      "name": "AgentSelfImprovementPanel",
+      "type": "domain-specific",
+      "lines": 243,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "./ui",
+        "../lib/agentSelfImprovement"
+      ],
+      "complexity": "high",
+      "path": "AgentSelfImprovementPanel.tsx"
+    },
+    {
+      "name": "AgentSkillsPanel",
+      "type": "domain-specific",
+      "lines": 267,
+      "imports": 4,
+      "importPaths": [
+        "../lib/activeProfile",
+        "../lib/agentSkills",
+        "../lib/profileLabels",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "AgentSkillsPanel.tsx"
+    },
+    {
+      "name": "AgentTreeNode",
+      "type": "domain-specific",
+      "lines": 125,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "./AgentSkillsPanel",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "AgentTreeNode.tsx"
+    },
+    {
+      "name": "AlertBadge",
+      "type": "domain-specific",
+      "lines": 35,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "react-router-dom",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "AlertBadge.tsx"
+    },
+    {
+      "name": "AlertRoutingSettings",
+      "type": "domain-specific",
+      "lines": 201,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "AlertRoutingSettings.tsx"
+    },
+    {
+      "name": "Analytics",
+      "type": "domain-specific",
+      "lines": 135,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "./ui",
+        "../lib/api"
+      ],
+      "complexity": "medium",
+      "path": "Analytics.tsx"
+    },
+    {
+      "name": "AppShell",
+      "type": "domain-specific",
+      "lines": 432,
+      "imports": 16,
+      "importPaths": [
+        "react",
+        "react-router-dom",
+        "lucide-react",
+        "../nav",
+        "../auth/cognito",
+        "../constants",
+        "../lib/activeProfile",
+        "../lib/helios",
+        "../lib/profileLabels",
+        "../context/AuthContext",
+        "./AlertBadge",
+        "./ConnectionBanner",
+        "./InstallPromptBanner",
+        "./ProfileBadge",
+        "./UpdatePromptBanner",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "AppShell.tsx"
+    },
+    {
+      "name": "ArchitectureDiagram",
+      "type": "domain-specific",
+      "lines": 234,
+      "imports": 4,
+      "importPaths": [
+        "react",
+        "react-router-dom",
+        "../lib/architectureData",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "ArchitectureDiagram.tsx"
+    },
+    {
+      "name": "Avatar",
+      "type": "primitive",
+      "lines": 46,
+      "imports": 1,
+      "importPaths": [
+        "react"
+      ],
+      "complexity": "low",
+      "path": "ui/Avatar.tsx"
+    },
+    {
+      "name": "BacklogReadinessView",
+      "type": "domain-specific",
+      "lines": 295,
+      "imports": 8,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "./ui",
+        "../lib/backlogInsights",
+        "../lib/burndownWindow",
+        "../lib/helios",
+        "../lib/po",
+        "../pages/ReadinessPage"
+      ],
+      "complexity": "high",
+      "path": "BacklogReadinessView.tsx"
+    },
+    {
+      "name": "Badge",
+      "type": "primitive",
+      "lines": 2,
+      "imports": 0,
+      "importPaths": [],
+      "complexity": "low",
+      "path": "ui/Badge.tsx"
+    },
+    {
+      "name": "Breadcrumb",
+      "type": "domain-specific",
+      "lines": 81,
+      "imports": 4,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "react-router-dom",
+        "../../nav"
+      ],
+      "complexity": "low",
+      "path": "ui/Breadcrumb.tsx"
+    },
+    {
+      "name": "Button",
+      "type": "primitive",
+      "lines": 5,
+      "imports": 1,
+      "importPaths": [
+        "./index"
+      ],
+      "complexity": "low",
+      "path": "ui/Button.tsx"
+    },
+    {
+      "name": "calendar",
+      "type": "domain-specific",
+      "lines": 80,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "react-day-picker",
+        "../../lib/utils"
+      ],
+      "complexity": "low",
+      "path": "ui/calendar.tsx"
+    },
+    {
+      "name": "CaptureStatusPanel",
+      "type": "domain-specific",
+      "lines": 254,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "CaptureStatusPanel.tsx"
+    },
+    {
+      "name": "Card",
+      "type": "primitive",
+      "lines": 4,
+      "imports": 1,
+      "importPaths": [
+        "./index"
+      ],
+      "complexity": "low",
+      "path": "ui/Card.tsx"
+    },
+    {
+      "name": "ChatMessageInput",
+      "type": "primitive",
+      "lines": 50,
+      "imports": 2,
+      "importPaths": [
+        "lucide-react",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "ChatMessageInput.tsx"
+    },
+    {
+      "name": "CodeCoveragePanel",
+      "type": "primitive",
+      "lines": 93,
+      "imports": 1,
+      "importPaths": [
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "CodeCoveragePanel.tsx"
+    },
+    {
+      "name": "CodeFindingRow",
+      "type": "domain-specific",
+      "lines": 126,
+      "imports": 2,
+      "importPaths": [
+        "react",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "CodeFindingRow.tsx"
+    },
+    {
+      "name": "CodeMarkersSection",
+      "type": "domain-specific",
+      "lines": 396,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "CodeMarkersSection.tsx"
+    },
+    {
+      "name": "ComplianceSummary",
+      "type": "domain-specific",
+      "lines": 91,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "ComplianceSummary.tsx"
+    },
+    {
+      "name": "ConnectionBanner",
+      "type": "domain-specific",
+      "lines": 54,
+      "imports": 4,
+      "importPaths": [
+        "lucide-react",
+        "../hooks/useNetworkStatus",
+        "../hooks/useSelfHealth",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "ConnectionBanner.tsx"
+    },
+    {
+      "name": "ContentPipelinePage",
+      "type": "domain-specific",
+      "lines": 627,
+      "imports": 6,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "../lib/helios",
+        "./ui",
+        "./PhaseStepper",
+        "./WorkflowStepsPanel"
+      ],
+      "complexity": "high",
+      "path": "ContentPipelinePage.tsx"
+    },
+    {
+      "name": "ConversationDisplay",
+      "type": "primitive",
+      "lines": 40,
+      "imports": 0,
+      "importPaths": [],
+      "complexity": "low",
+      "path": "ConversationDisplay.tsx"
+    },
+    {
+      "name": "DataTable",
+      "type": "composite",
+      "lines": 147,
+      "imports": 2,
+      "importPaths": [
+        "react",
+        "./index"
+      ],
+      "complexity": "medium",
+      "path": "ui/DataTable.tsx"
+    },
+    {
+      "name": "date-picker",
+      "type": "domain-specific",
+      "lines": 168,
+      "imports": 5,
+      "importPaths": [
+        "lucide-react",
+        "react",
+        "../../lib/utils",
+        "./index",
+        "./popover"
+      ],
+      "complexity": "medium",
+      "path": "ui/date-picker.tsx"
+    },
+    {
+      "name": "DesignWikiSection",
+      "type": "domain-specific",
+      "lines": 275,
+      "imports": 4,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "./ui",
+        "../lib/helios"
+      ],
+      "complexity": "high",
+      "path": "DesignWikiSection.tsx"
+    },
+    {
+      "name": "dialog",
+      "type": "primitive",
+      "lines": 76,
+      "imports": 2,
+      "importPaths": [
+        "lucide-react",
+        "../../lib/utils"
+      ],
+      "complexity": "low",
+      "path": "ui/dialog.tsx"
+    },
+    {
+      "name": "DismissibleActivable",
+      "type": "primitive",
+      "lines": 87,
+      "imports": 1,
+      "importPaths": [
+        "react"
+      ],
+      "complexity": "low",
+      "path": "ui/DismissibleActivable.tsx"
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "primitive",
+      "lines": 69,
+      "imports": 1,
+      "importPaths": [
+        "../../lib/utils"
+      ],
+      "complexity": "low",
+      "path": "ui/dropdown-menu.tsx"
+    },
+    {
+      "name": "DuplicateReviewPanel",
+      "type": "domain-specific",
+      "lines": 130,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "DuplicateReviewPanel.tsx"
+    },
+    {
+      "name": "EpicInfrastructureMap",
+      "type": "domain-specific",
+      "lines": 268,
+      "imports": 4,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "../lib/epicInfraMap",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "EpicInfrastructureMap.tsx"
+    },
+    {
+      "name": "ErrorNote",
+      "type": "primitive",
+      "lines": 2,
+      "imports": 0,
+      "importPaths": [],
+      "complexity": "low",
+      "path": "ui/ErrorNote.tsx"
+    },
+    {
+      "name": "FocusManagement",
+      "type": "domain-specific",
+      "lines": 370,
+      "imports": 6,
+      "importPaths": [
+        "lucide-react",
+        "react",
+        "../lib/features",
+        "../lib/oracle",
+        "../lib/profileLabels",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "FocusManagement.tsx"
+    },
+    {
+      "name": "GovernanceDriftPanel",
+      "type": "domain-specific",
+      "lines": 168,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "GovernanceDriftPanel.tsx"
+    },
+    {
+      "name": "GovernanceHistoryPanel",
+      "type": "domain-specific",
+      "lines": 156,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "GovernanceHistoryPanel.tsx"
+    },
+    {
+      "name": "index",
+      "type": "domain-specific",
+      "lines": 619,
+      "imports": 9,
+      "importPaths": [
+        "lucide-react",
+        "react",
+        "./calendar",
+        "./date-picker",
+        "./dialog",
+        "./dropdown-menu",
+        "./RelatedLinks",
+        "./select",
+        "./tooltip"
+      ],
+      "complexity": "high",
+      "path": "ui/index.tsx"
+    },
+    {
+      "name": "InstallPromptBanner",
+      "type": "domain-specific",
+      "lines": 42,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "../hooks/useInstallPrompt",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "InstallPromptBanner.tsx"
+    },
+    {
+      "name": "KpiStrip",
+      "type": "primitive",
+      "lines": 64,
+      "imports": 2,
+      "importPaths": [
+        "react-router-dom",
+        "./index"
+      ],
+      "complexity": "low",
+      "path": "ui/KpiStrip.tsx"
+    },
+    {
+      "name": "LeadStageCounts",
+      "type": "domain-specific",
+      "lines": 81,
+      "imports": 4,
+      "importPaths": [
+        "lucide-react",
+        "./ui",
+        "../hooks/useAutoRefresh",
+        "../lib/helios"
+      ],
+      "complexity": "low",
+      "path": "LeadStageCounts.tsx"
+    },
+    {
+      "name": "LifecycleChecklist",
+      "type": "domain-specific",
+      "lines": 151,
+      "imports": 2,
+      "importPaths": [
+        "../lib/storyStates",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "LifecycleChecklist.tsx"
+    },
+    {
+      "name": "OracleParametersSection",
+      "type": "domain-specific",
+      "lines": 290,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "./ui",
+        "../lib/oracle"
+      ],
+      "complexity": "high",
+      "path": "OracleParametersSection.tsx"
+    },
+    {
+      "name": "OracleScopeEditor",
+      "type": "domain-specific",
+      "lines": 226,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/oracle",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "OracleScopeEditor.tsx"
+    },
+    {
+      "name": "PageHeader",
+      "type": "primitive",
+      "lines": 2,
+      "imports": 0,
+      "importPaths": [],
+      "complexity": "low",
+      "path": "ui/PageHeader.tsx"
+    },
+    {
+      "name": "PhaseStepper",
+      "type": "domain-specific",
+      "lines": 81,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "../lib/helios",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "PhaseStepper.tsx"
+    },
+    {
+      "name": "PONav",
+      "type": "composite",
+      "lines": 45,
+      "imports": 4,
+      "importPaths": [
+        "lucide-react",
+        "react",
+        "../../lib/po",
+        "./index"
+      ],
+      "complexity": "low",
+      "path": "ui/PONav.tsx"
+    },
+    {
+      "name": "popover",
+      "type": "primitive",
+      "lines": 30,
+      "imports": 1,
+      "importPaths": [
+        "../../lib/utils"
+      ],
+      "complexity": "low",
+      "path": "ui/popover.tsx"
+    },
+    {
+      "name": "ProfileBadge",
+      "type": "primitive",
+      "lines": 34,
+      "imports": 2,
+      "importPaths": [
+        "../lib/profileLabels",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "ProfileBadge.tsx"
+    },
+    {
+      "name": "ProfileProgressPanel",
+      "type": "domain-specific",
+      "lines": 304,
+      "imports": 7,
+      "importPaths": [
+        "react",
+        "../lib/oracle",
+        "../lib/qa",
+        "./ProfileScopeNotice",
+        "../lib/profileLabels",
+        "../lib/profileScope",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "ProfileProgressPanel.tsx"
+    },
+    {
+      "name": "ProfileScopeNotice",
+      "type": "primitive",
+      "lines": 41,
+      "imports": 1,
+      "importPaths": [
+        "./ProfileBadge"
+      ],
+      "complexity": "low",
+      "path": "ProfileScopeNotice.tsx"
+    },
+    {
+      "name": "ReadinessIndicator",
+      "type": "primitive",
+      "lines": 40,
+      "imports": 2,
+      "importPaths": [
+        "lucide-react",
+        "./index"
+      ],
+      "complexity": "low",
+      "path": "ui/ReadinessIndicator.tsx"
+    },
+    {
+      "name": "RelatedLinks",
+      "type": "primitive",
+      "lines": 37,
+      "imports": 1,
+      "importPaths": [
+        "react-router-dom"
+      ],
+      "complexity": "low",
+      "path": "ui/RelatedLinks.tsx"
+    },
+    {
+      "name": "ScopeActivationApproval",
+      "type": "domain-specific",
+      "lines": 64,
+      "imports": 3,
+      "importPaths": [
+        "./ScopeDiffView",
+        "./ui",
+        "../lib/profileLabels"
+      ],
+      "complexity": "low",
+      "path": "ScopeActivationApproval.tsx"
+    },
+    {
+      "name": "ScopeAllocationEditor",
+      "type": "domain-specific",
+      "lines": 187,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../components/ui",
+        "../lib/oracle"
+      ],
+      "complexity": "medium",
+      "path": "ScopeAllocationEditor.tsx"
+    },
+    {
+      "name": "ScopeAllocationProposals",
+      "type": "domain-specific",
+      "lines": 180,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "./ui",
+        "../lib/oracle"
+      ],
+      "complexity": "medium",
+      "path": "ScopeAllocationProposals.tsx"
+    },
+    {
+      "name": "ScopeChangeFeed",
+      "type": "domain-specific",
+      "lines": 99,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/oracle",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "ScopeChangeFeed.tsx"
+    },
+    {
+      "name": "ScopeChangeRequestsPanel",
+      "type": "domain-specific",
+      "lines": 1003,
+      "imports": 6,
+      "importPaths": [
+        "react",
+        "../lib/oracle",
+        "../lib/profileLabels",
+        "../lib/scopeChangeSla",
+        "./ui",
+        "./ScopeDecisionTimeline"
+      ],
+      "complexity": "high",
+      "path": "ScopeChangeRequestsPanel.tsx"
+    },
+    {
+      "name": "ScopeChangeSlaPanel",
+      "type": "domain-specific",
+      "lines": 146,
+      "imports": 5,
+      "importPaths": [
+        "react",
+        "react-router-dom",
+        "../lib/oracle",
+        "../lib/scopeChangeSla",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "ScopeChangeSlaPanel.tsx"
+    },
+    {
+      "name": "ScopeDecisionTimeline",
+      "type": "primitive",
+      "lines": 80,
+      "imports": 1,
+      "importPaths": [
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "ScopeDecisionTimeline.tsx"
+    },
+    {
+      "name": "ScopeDiffView",
+      "type": "domain-specific",
+      "lines": 170,
+      "imports": 1,
+      "importPaths": [
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "ScopeDiffView.tsx"
+    },
+    {
+      "name": "ScopeProfileCloneDialog",
+      "type": "domain-specific",
+      "lines": 139,
+      "imports": 5,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "../lib/oracle",
+        "../lib/profileLabels",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "ScopeProfileCloneDialog.tsx"
+    },
+    {
+      "name": "ScopeProfileEditor",
+      "type": "domain-specific",
+      "lines": 445,
+      "imports": 5,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "../lib/oracle",
+        "../lib/profileLabels",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "ScopeProfileEditor.tsx"
+    },
+    {
+      "name": "ScopeProfileTimeline",
+      "type": "domain-specific",
+      "lines": 120,
+      "imports": 4,
+      "importPaths": [
+        "react",
+        "../lib/oracle",
+        "../lib/profileLabels",
+        "./ui"
+      ],
+      "complexity": "medium",
+      "path": "ScopeProfileTimeline.tsx"
+    },
+    {
+      "name": "ScopeQuotaSummary",
+      "type": "domain-specific",
+      "lines": 90,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "./ui",
+        "../lib/scopeQuota"
+      ],
+      "complexity": "low",
+      "path": "ScopeQuotaSummary.tsx"
+    },
+    {
+      "name": "ScopeSandbox",
+      "type": "domain-specific",
+      "lines": 433,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "../lib/oracle",
+        "./ui"
+      ],
+      "complexity": "high",
+      "path": "ScopeSandbox.tsx"
+    },
+    {
+      "name": "SectionErrorBoundary",
+      "type": "primitive",
+      "lines": 35,
+      "imports": 2,
+      "importPaths": [
+        "react",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "SectionErrorBoundary.tsx"
+    },
+    {
+      "name": "select",
+      "type": "domain-specific",
+      "lines": 135,
+      "imports": 2,
+      "importPaths": [
+        "lucide-react",
+        "../../lib/utils"
+      ],
+      "complexity": "medium",
+      "path": "ui/select.tsx"
+    },
+    {
+      "name": "ServiceAdvisorPanel",
+      "type": "domain-specific",
+      "lines": 316,
+      "imports": 3,
+      "importPaths": [
+        "react",
+        "./ui",
+        "../lib/helios"
+      ],
+      "complexity": "high",
+      "path": "ServiceAdvisorPanel.tsx"
+    },
+    {
+      "name": "SignInPage",
+      "type": "primitive",
+      "lines": 68,
+      "imports": 2,
+      "importPaths": [
+        "lucide-react",
+        "../context/AuthContext"
+      ],
+      "complexity": "low",
+      "path": "SignInPage.tsx"
+    },
+    {
+      "name": "Skeleton",
+      "type": "primitive",
+      "lines": 2,
+      "imports": 0,
+      "importPaths": [],
+      "complexity": "low",
+      "path": "ui/Skeleton.tsx"
+    },
+    {
+      "name": "StatCard",
+      "type": "primitive",
+      "lines": 65,
+      "imports": 1,
+      "importPaths": [
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "StatCard.tsx"
+    },
+    {
+      "name": "StoriesNav",
+      "type": "domain-specific",
+      "lines": 34,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "../../lib/po",
+        "./index"
+      ],
+      "complexity": "low",
+      "path": "ui/StoriesNav.tsx"
+    },
+    {
+      "name": "StoryLinterPanel",
+      "type": "domain-specific",
+      "lines": 168,
+      "imports": 4,
+      "importPaths": [
+        "lucide-react",
+        "react-router-dom",
+        "./ui",
+        "../lib/storyLinter"
+      ],
+      "complexity": "medium",
+      "path": "StoryLinterPanel.tsx"
+    },
+    {
+      "name": "StoryRow",
+      "type": "composite",
+      "lines": 251,
+      "imports": 6,
+      "importPaths": [
+        "lucide-react",
+        "../../lib/po",
+        "../../lib/formatDuration",
+        "../../lib/storyAge",
+        "../ProfileBadge",
+        "./index"
+      ],
+      "complexity": "high",
+      "path": "ui/StoryRow.tsx"
+    },
+    {
+      "name": "StorySpecs",
+      "type": "domain-specific",
+      "lines": 272,
+      "imports": 2,
+      "importPaths": [
+        "react",
+        "./index"
+      ],
+      "complexity": "high",
+      "path": "ui/StorySpecs.tsx"
+    },
+    {
+      "name": "Tabs",
+      "type": "primitive",
+      "lines": 178,
+      "imports": 2,
+      "importPaths": [
+        "react",
+        "react-router-dom"
+      ],
+      "complexity": "medium",
+      "path": "ui/Tabs.tsx"
+    },
+    {
+      "name": "Textarea",
+      "type": "primitive",
+      "lines": 46,
+      "imports": 1,
+      "importPaths": [
+        "lucide-react"
+      ],
+      "complexity": "low",
+      "path": "ui/Textarea.tsx"
+    },
+    {
+      "name": "tooltip",
+      "type": "primitive",
+      "lines": 38,
+      "imports": 1,
+      "importPaths": [
+        "../../lib/utils"
+      ],
+      "complexity": "low",
+      "path": "ui/tooltip.tsx"
+    },
+    {
+      "name": "UpdatePromptBanner",
+      "type": "domain-specific",
+      "lines": 37,
+      "imports": 3,
+      "importPaths": [
+        "lucide-react",
+        "../hooks/useServiceWorkerUpdate",
+        "./ui"
+      ],
+      "complexity": "low",
+      "path": "UpdatePromptBanner.tsx"
+    },
+    {
+      "name": "WorkflowStepsPanel",
+      "type": "domain-specific",
+      "lines": 270,
+      "imports": 4,
+      "importPaths": [
+        "react",
+        "lucide-react",
+        "./ui",
+        "../lib/workflowSteps"
+      ],
+      "complexity": "high",
+      "path": "WorkflowStepsPanel.tsx"
+    }
+  ],
+  "duplicates": []
+}
