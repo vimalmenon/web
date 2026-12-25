@@ -92,7 +92,7 @@ export default function AlertsPage() {
                 <li key={alert.id} className="rounded-card border border-border bg-surface p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded px-2 py-0.5 text-[11px] font-semibold uppercase ${severityClass(alert.severity)}`}
+                      className={`rounded px-2 py-0.5 text-xs font-semibold uppercase ${severityClass(alert.severity)}`}
                     >
                       {alert.severity}
                     </span>

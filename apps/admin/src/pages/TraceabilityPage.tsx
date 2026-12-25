@@ -250,7 +250,7 @@ export default function TraceabilityPage({ embedded = false }: { embedded?: bool
                   <div className="border-b border-border p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                           {epic.identifier}
                         </p>
                         <h3 className="mt-0.5 break-words text-sm font-semibold text-foreground">
@@ -341,7 +341,7 @@ function SummaryCard({
       </span>
       <div>
         <p className="text-xl font-bold leading-none text-foreground">{value}</p>
-        <p className="mt-1 text-[11px] text-muted">{label}</p>
+        <p className="mt-1 text-xs text-muted">{label}</p>
       </div>
     </Card>
   );
@@ -367,7 +367,7 @@ function StoryRow({
     <Card as="article" className={`p-3 ${hasConflict ? 'border-danger bg-danger/5' : ''}`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold text-muted">{story.identifier}</p>
+          <p className="text-xs font-semibold text-muted">{story.identifier}</p>
           <h4 className="mt-0.5 break-words text-sm font-medium leading-snug text-foreground">
             {story.title}
           </h4>
@@ -415,7 +415,7 @@ function StoryRow({
                 size="sm"
               />
             ) : (
-              <Badge key={label} className="px-1.5 py-0 text-[10px]">
+              <Badge key={label} className="px-1.5 py-0 text-xs">
                 {label}
               </Badge>
             )
@@ -425,12 +425,12 @@ function StoryRow({
 
       {story.dependencies.length > 0 && (
         <div className="mt-3 border-t border-border pt-2">
-          <p className="mb-1.5 text-[11px] font-semibold text-muted">Depends on</p>
+          <p className="mb-1.5 text-xs font-semibold text-muted">Depends on</p>
           <div className="flex flex-wrap gap-1.5">
             {story.dependencies.map((dependency) => (
               <span
                 key={`${story.identifier}-${dependency.identifier}`}
-                className={`block min-w-0 max-w-full break-words whitespace-normal rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                className={`block min-w-0 max-w-full break-words whitespace-normal rounded-full border px-2 py-0.5 text-xs font-medium ${
                   dependency.cross_epic
                     ? 'border-warning bg-warning/5 text-warning'
                     : 'border-border text-muted'

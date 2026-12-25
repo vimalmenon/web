@@ -27,7 +27,7 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
       {items.map((item) => {
         const content = (
           <>
-            <div className="flex items-center gap-1.5 text-[11px] text-muted">
+            <div className="flex items-center gap-1.5 text-xs text-muted">
               {item.tone && (
                 <span
                   aria-hidden
@@ -37,7 +37,7 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
               <span className="min-w-0 break-words">{item.label}</span>
             </div>
             <div className="break-words text-lg font-semibold text-foreground">{item.value}</div>
-            {item.detail && <div className="break-words text-[11px] text-muted">{item.detail}</div>}
+            {item.detail && <div className="break-words text-xs text-muted">{item.detail}</div>}
           </>
         );
 

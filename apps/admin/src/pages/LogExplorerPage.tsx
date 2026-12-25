@@ -202,7 +202,7 @@ export default function LogExplorerPage() {
                     {new Date(entry.ts / 1000000).toLocaleTimeString()}
                   </span>
                   {entry.app && (
-                    <span className="shrink-0 rounded border border-border px-1 text-[10px] text-muted">
+                    <span className="shrink-0 rounded border border-border px-1 text-xs text-muted">
                       {entry.app}
                     </span>
                   )}

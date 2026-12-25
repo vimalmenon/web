@@ -101,7 +101,7 @@ export default function Analytics() {
                       className="w-full rounded-t bg-primary"
                       style={{ height: `${Math.round((entry.count / maxLeads) * 80) + 4}px` }}
                     />
-                    <span className="break-all text-[11px] text-foreground">{entry.month}</span>
+                    <span className="break-all text-xs text-foreground">{entry.month}</span>
                     <span className="text-xs font-medium">{entry.count}</span>
                   </div>
                 ))}

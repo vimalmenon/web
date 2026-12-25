@@ -306,7 +306,7 @@ function Brand({ mobile = false }: { mobile?: boolean }) {
       </span>
       <div className="min-w-0 leading-tight">
         <p className="min-w-0 truncate text-sm font-semibold">Complete Automate</p>
-        <p className="min-w-0 truncate text-[11px] text-muted">Admin console</p>
+        <p className="min-w-0 truncate text-xs text-muted">Admin console</p>
       </div>
     </div>
   );
@@ -423,7 +423,7 @@ function NavGroupItem({ entry, onNavigate }: { entry: NavGroup; onNavigate: () =
 
 function SidebarFooter() {
   return (
-    <div className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-muted">
+    <div className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted">
       <p>Olympus k3s cluster</p>
       <p className="text-muted">authelia · one_factor</p>
     </div>

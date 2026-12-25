@@ -73,7 +73,7 @@ export function StorySpecs({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Story specs</h4>
         {!loading && !readOnly && onSave && (
-          <span className="rounded-full bg-surface px-2 py-1 text-[11px] text-muted">
+          <span className="rounded-full bg-surface px-2 py-1 text-xs text-muted">
             Save changes to the story
           </span>
         )}

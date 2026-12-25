@@ -204,7 +204,7 @@ function QuestionCard({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-medium text-foreground">{question.question}</p>
-          <p className="mt-1 text-[11px] text-muted">
+          <p className="mt-1 text-xs text-muted">
             {question.author} · {new Date(question.created_at).toLocaleString()}
           </p>
 
@@ -215,7 +215,7 @@ function QuestionCard({
                 {question.answer}
               </p>
               {question.answered_at && (
-                <p className="mt-1 text-[11px] text-muted">
+                <p className="mt-1 text-xs text-muted">
                   Answered {new Date(question.answered_at).toLocaleString()}
                 </p>
               )}

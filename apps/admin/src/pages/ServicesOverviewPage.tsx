@@ -382,7 +382,7 @@ export default function ServicesOverviewPage() {
               {tech.map((t) => (
                 <li
                   key={t}
-                  className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted"
+                  className="rounded border border-border px-1.5 py-0.5 text-xs text-muted"
                 >
                   {t}
                 </li>

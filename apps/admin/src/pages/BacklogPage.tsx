@@ -1494,7 +1494,7 @@ export default function BacklogPage() {
     return (
       <div className="mt-3 space-y-3 border-t border-border pt-3">
         <div className="rounded-card border border-border bg-surface-muted/20 p-3 sm:p-4">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
             Description
           </p>
           {description ? (
@@ -1665,10 +1665,10 @@ export default function BacklogPage() {
           </section>
         )}
         <div className="space-y-3 rounded-card border border-border bg-surface p-3 sm:p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Story details &amp; actions
           </p>
-          <div className="flex flex-wrap gap-2 wrap-anywhere text-[11px] text-muted">
+          <div className="flex flex-wrap gap-2 wrap-anywhere text-xs text-muted">
             {item.parent && <MetaPill>Epic: {item.parent}</MetaPill>}
             <MetaPill>Created by: {item.created_by?.trim() || 'Unknown'}</MetaPill>
             {item.created_at && (
@@ -2217,7 +2217,7 @@ export default function BacklogPage() {
             <div className="mt-3 grid gap-3 lg:grid-cols-4 xl:grid-cols-5">
               <div className="min-w-0">
                 <fieldset className="min-w-0">
-                  <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                     Status
                   </legend>
                   <Select
@@ -2238,7 +2238,7 @@ export default function BacklogPage() {
               </div>
               <div className="min-w-0">
                 <fieldset className="min-w-0">
-                  <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                     Priority
                   </legend>
                   <Select
@@ -2257,7 +2257,7 @@ export default function BacklogPage() {
                 </fieldset>
               </div>
               <fieldset className="min-w-0">
-                <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                   Profile
                 </legend>
                 <Select
@@ -2277,7 +2277,7 @@ export default function BacklogPage() {
                 />
               </fieldset>
               <fieldset className="min-w-0">
-                <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                   Epic
                 </legend>
                 <Select
@@ -2292,7 +2292,7 @@ export default function BacklogPage() {
                 />
               </fieldset>
               <fieldset className="min-w-0">
-                <legend className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                   Needs triage
                 </legend>
                 <Select
@@ -2309,7 +2309,7 @@ export default function BacklogPage() {
             </div>
           </details>
           <div className="mt-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
               Search tickets
             </p>
             <div className="relative">
