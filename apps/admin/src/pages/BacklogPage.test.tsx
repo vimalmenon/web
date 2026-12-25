@@ -397,13 +397,39 @@ describe('BacklogPage epic rollup view', () => {
     const progress = epic.getByRole('progressbar', { name: 'MAIN-A completion' });
     expect(progress).toHaveAttribute('aria-valuenow', '1');
     expect(progress).toHaveAttribute('aria-valuemax', '4');
+
+    // Children are contracted by default.
+    expect(epic.queryByText(childrenA[0].title)).not.toBeInTheDocument();
+
+    const toggle = epic.getByRole('button');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
     for (const { identifier, title } of childrenA) {
       expect(epic.getByText(identifier)).toBeVisible();
       expect(epic.getByText(title)).toBeVisible();
     }
-    expect(
-      within(screen.getByRole('region', { name: 'No epic rollup' })).getByText('SOLO')
-    ).toBeVisible();
+
+    // The "No epic" group is also contracted by default; expand it to see SOLO.
+    const noEpic = within(screen.getByRole('region', { name: 'No epic rollup' }));
+    fireEvent.click(noEpic.getByRole('button'));
+    expect(noEpic.getByText('SOLO')).toBeVisible();
+  });
+
+  it('collapses an expanded epic back to its summary', async () => {
+    ctx.current = makeCtx({ view: 'epics', backlog: [epicA, ...childrenA, solo] });
+    renderPage();
+    await flushUpdates();
+
+    const epic = within(screen.getByRole('region', { name: 'MAIN-A epic rollup' }));
+    const toggle = epic.getByRole('button');
+    fireEvent.click(toggle);
+    expect(epic.getByText(childrenA[0].title)).toBeVisible();
+
+    fireEvent.click(toggle);
+    expect(epic.queryByText(childrenA[0].title)).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('shows the epic rollup empty state when the backlog is empty', async () => {
