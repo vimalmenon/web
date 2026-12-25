@@ -236,7 +236,7 @@ describe('AgentDetail', () => {
     );
 
     const [directory] = container.querySelectorAll<HTMLElement>('.grid');
-    const link = within(directory).getByRole('link', { name: 'Open Quality Analyst' });
+    const link = within(directory).getByRole('link', { name: /Quality Analyst.*Open details/ });
     expect(link.getAttribute('href')).toBe('/agents/quality-analyst');
 
     link.focus();

@@ -73,7 +73,6 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
         <Button
           type="button"
           variant="outline"
-          aria-label="Derive focuses from business intent"
           aria-busy={mutation === 'derive'}
           disabled={busy}
           onClick={() => void mutate('derive', () => deriveFocusAreas(selectedProfile))}

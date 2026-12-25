@@ -49,6 +49,10 @@ function Location() {
   return <span data-testid="location">{useLocation().pathname}</span>;
 }
 
+function detailLinkName(name: string) {
+  return new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*Open details`);
+}
+
 const siteReviewAgents = [
   {
     id: 'seo',
@@ -75,7 +79,9 @@ describe('Agents', () => {
     );
     const oracle = screen.getByRole('button', { name: 'View skills for Oracle' });
     const sophia = screen.getByRole('button', { name: 'View skills for Ask Sophia' });
-    const detail = within(oracle.parentElement!).getByRole('link', { name: 'Open Oracle' });
+    const detail = within(oracle.parentElement!).getByRole('link', {
+      name: detailLinkName('Oracle'),
+    });
     expect(detail.getAttribute('href')).toBe('/agents/oracle');
     expect(detail.contains(oracle)).toBe(false);
     await user.click(oracle);
@@ -170,7 +176,7 @@ describe('Agents', () => {
     );
 
     for (const { id, name, role, initials } of siteReviewAgents) {
-      const link = screen.getByRole('link', { name: `Open ${name}` });
+      const link = screen.getByRole('link', { name: detailLinkName(name) });
       expect(link.getAttribute('href')).toBe(`/agents/${id}`);
       expect(within(link).getByText(role)).toBeTruthy();
       expect(within(link).getByText(initials)).toBeTruthy();
@@ -229,7 +235,9 @@ describe('Agents', () => {
       ...AGENTS.map(({ name, id }) => ({ grid: directory, name, to: `/agents/${id}` })),
       ...AGENT_TOOLS.map(({ text, to }) => ({ grid: tools, name: text, to })),
     ]) {
-      const link = within(grid).getByRole('link', { name: `Open ${name}` });
+      const link = within(grid).getByRole('link', {
+        name: grid === directory ? detailLinkName(name) : `${name} Open tool`,
+      });
       expect(link.tagName).toBe('A');
       expect(link.classList.contains('focus-visible:outline-primary')).toBe(true);
       expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/);
@@ -265,7 +273,7 @@ describe('Agents', () => {
       ['ux-designer', 'UX Designer', 'UX Designer', '/ux-designer'],
       ['code-analyst', 'Code Analyst (Apollo)', 'Code Analyst (Apollo)', '/team/code-analyst'],
     ]) {
-      const detail = within(directory).getByRole('link', { name: `Open ${agentName}` });
+      const detail = within(directory).getByRole('link', { name: detailLinkName(agentName) });
       const tool = screen.getByRole('link', { name: toolLabel });
       expect(detail.getAttribute('href')).toBe(`/agents/${id}`);
       expect(tool.getAttribute('href')).toBe(href);
@@ -287,7 +295,7 @@ describe('Agents', () => {
       expect(detail.classList.contains('focus-visible:outline-primary')).toBe(true);
     }
 
-    const sophia = screen.getByRole('link', { name: 'Open Ask Sophia' });
+    const sophia = screen.getByRole('link', { name: detailLinkName('Ask Sophia') });
     expect(within(sophia.parentElement!).getAllByRole('link')).toEqual([sophia]);
   });
 
@@ -322,8 +330,8 @@ describe('Agents', () => {
 
     const [, tools] = container.querySelectorAll<HTMLElement>('.grid');
     for (const [id, name, path] of [
-      ['seo', 'Open SEO', '/team/seo-agent'],
-      ['content-strategist', 'Open Content Strategy', '/content-strategy'],
+      ['seo', 'SEO Open tool', '/team/seo-agent'],
+      ['content-strategist', 'Content Strategy Open tool', '/content-strategy'],
     ]) {
       expect(within(tools).getByRole('link', { name }).getAttribute('href')).toBe(path);
       expect(AGENT_ROUTES[id]).toBe(path);
@@ -343,7 +351,7 @@ describe('Agents', () => {
 
     const [directory] = container.querySelectorAll<HTMLElement>('.grid');
     const links = AGENTS.map(({ name }) =>
-      within(directory).getByRole('link', { name: `Open ${name}` })
+      within(directory).getByRole('link', { name: detailLinkName(name) })
     );
     for (const link of links) {
       expect(link.tagName).toBe('A');
@@ -353,7 +361,9 @@ describe('Agents', () => {
       expect(link.classList.contains('focus-visible:outline-primary')).toBe(true);
     }
 
-    const qualityAnalyst = within(directory).getByRole('link', { name: 'Open Quality Analyst' });
+    const qualityAnalyst = within(directory).getByRole('link', {
+      name: detailLinkName('Quality Analyst'),
+    });
     for (let i = 0; i < 20 && document.activeElement !== qualityAnalyst; i++) {
       await user.tab();
     }
@@ -649,7 +659,7 @@ describe('Agents', () => {
     );
 
     expect(screen.getByRole('status', { name: 'Loading agents' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /Open / })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Open (details|tool)/ })).toBeNull();
     expect(screen.queryByText('Open tool')).toBeNull();
   });
 
@@ -672,7 +682,7 @@ describe('Agents', () => {
     );
 
     expect(screen.getByRole('alert').textContent).toContain('Unable to load the agent registry.');
-    expect(screen.queryByRole('link', { name: /Open / })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Open (details|tool)/ })).toBeNull();
   });
 
   it('shows an empty registry notice in the directory while keeping tools available', () => {
@@ -683,7 +693,7 @@ describe('Agents', () => {
     );
 
     expect(screen.getByRole('status').textContent).toContain('No agents available yet.');
-    expect(screen.queryByRole('link', { name: 'Open Ask Sophia' })).toBeNull();
+    expect(screen.queryByRole('link', { name: detailLinkName('Ask Sophia') })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Tools' })).toBeTruthy();
   });
 
