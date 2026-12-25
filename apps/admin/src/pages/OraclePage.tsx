@@ -1024,6 +1024,7 @@ export default function OraclePage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            className="min-h-11"
                             disabled={processingProposal !== null}
                             onClick={() => void reviewProposal(proposal.id, true)}
                           >
@@ -1032,6 +1033,7 @@ export default function OraclePage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            className="min-h-11"
                             disabled={processingProposal !== null}
                             onClick={() => void reviewProposal(proposal.id, false)}
                           >
