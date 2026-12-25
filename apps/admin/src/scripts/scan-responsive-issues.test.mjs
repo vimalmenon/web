@@ -7,8 +7,8 @@ import { execSync } from 'child_process';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SCANNER_PATH = path.join(__dirname, '../../scripts/scan-responsive-issues.mjs');
-const OUTPUT_FILE = path.join(__dirname, '../../docs/responsive-issues.json');
+const SCANNER_PATH = path.join(__dirname, '../../../scripts/scan-responsive-issues.mjs');
+const OUTPUT_FILE = path.join(__dirname, '../../../docs/responsive-issues.json');
 
 describe('Responsive Design Issue Detector', () => {
   it('should run without errors', () => {
