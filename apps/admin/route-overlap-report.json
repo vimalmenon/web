@@ -218,25 +218,6 @@
     {
       "routes": [
         "/agents",
-        "/team/apollo"
-      ],
-      "classifications": {
-        "/agents": "keep",
-        "/team/apollo": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useActiveProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/agents",
         "/team/oracle"
       ],
       "classifications": {
@@ -318,25 +299,6 @@
       "classifications": {
         "/agents/:id": "keep",
         "/team": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useActiveProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/agents/:id",
-        "/team/apollo"
-      ],
-      "classifications": {
-        "/agents/:id": "keep",
-        "/team/apollo": "keep"
       },
       "reasons": [
         "shared-data-source"
@@ -1263,25 +1225,6 @@
     {
       "routes": [
         "/team",
-        "/team/apollo"
-      ],
-      "classifications": {
-        "/team": "keep",
-        "/team/apollo": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useActiveProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/team",
         "/team/oracle"
       ],
       "classifications": {
@@ -1320,25 +1263,6 @@
     {
       "routes": [
         "/team/apollo",
-        "/team/oracle"
-      ],
-      "classifications": {
-        "/team/apollo": "keep",
-        "/team/oracle": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useActiveProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/team/apollo",
         "/team/quality-analyst"
       ],
       "classifications": {
@@ -1346,14 +1270,11 @@
         "/team/quality-analyst": "keep"
       },
       "reasons": [
-        "shared-heading",
-        "shared-data-source"
+        "shared-heading"
       ],
       "sharedHeading": "Role Overview",
       "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useActiveProfile"
-      ],
+      "sharedDataSources": [],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
