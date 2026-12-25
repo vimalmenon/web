@@ -19,15 +19,15 @@ describe('Responsive Design Issue Detector', () => {
 
   it('should generate valid JSON output', async () => {
     execSync(`node ${SCANNER_PATH}`, { stdio: 'pipe' });
-    
+
     const output = await fs.readFile(OUTPUT_FILE, 'utf-8');
     const parsed = JSON.parse(output);
-    
+
     expect(parsed).toHaveProperty('generated');
     expect(parsed).toHaveProperty('summary');
     expect(parsed).toHaveProperty('components');
     expect(parsed).toHaveProperty('storySuggestions');
-    
+
     expect(parsed.summary).toHaveProperty('totalFiles');
     expect(parsed.summary).toHaveProperty('totalIssues');
     expect(parsed.summary).toHaveProperty('byType');
@@ -36,9 +36,9 @@ describe('Responsive Design Issue Detector', () => {
 
   it('should detect issues in real components', async () => {
     execSync(`node ${SCANNER_PATH}`, { stdio: 'pipe' });
-    
+
     const output = JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf-8'));
-    
+
     // Should find issues in the codebase
     expect(output.summary.totalIssues).toBeGreaterThan(0);
     expect(output.components.length).toBeGreaterThan(0);
@@ -46,9 +46,9 @@ describe('Responsive Design Issue Detector', () => {
 
   it('should categorize issues by type', async () => {
     execSync(`node ${SCANNER_PATH}`, { stdio: 'pipe' });
-    
+
     const output = JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf-8'));
-    
+
     expect(output.summary.byType).toHaveProperty('hardcoded_width');
     expect(output.summary.byType).toHaveProperty('hardcoded_height');
     expect(output.summary.byType).toHaveProperty('small_text');
@@ -59,9 +59,9 @@ describe('Responsive Design Issue Detector', () => {
 
   it('should categorize issues by severity', async () => {
     execSync(`node ${SCANNER_PATH}`, { stdio: 'pipe' });
-    
+
     const output = JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf-8'));
-    
+
     expect(output.summary.bySeverity).toHaveProperty('high');
     expect(output.summary.bySeverity).toHaveProperty('medium');
     expect(output.summary.bySeverity).toHaveProperty('low');
@@ -69,13 +69,13 @@ describe('Responsive Design Issue Detector', () => {
 
   it('should generate story suggestions for high-severity issues', async () => {
     execSync(`node ${SCANNER_PATH}`, { stdio: 'pipe' });
-    
+
     const output = JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf-8'));
-    
+
     // If there are high-severity issues, there should be story suggestions
     if (output.summary.bySeverity.high > 0) {
       expect(output.storySuggestions.length).toBeGreaterThan(0);
-      
+
       const suggestion = output.storySuggestions[0];
       expect(suggestion).toHaveProperty('component');
       expect(suggestion).toHaveProperty('path');
@@ -87,9 +87,9 @@ describe('Responsive Design Issue Detector', () => {
 
   it('should include issue details in components', async () => {
     execSync(`node ${SCANNER_PATH}`, { stdio: 'pipe' });
-    
+
     const output = JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf-8'));
-    
+
     if (output.components.length > 0) {
       const component = output.components[0];
       expect(component).toHaveProperty('name');
@@ -97,7 +97,7 @@ describe('Responsive Design Issue Detector', () => {
       expect(component).toHaveProperty('lines');
       expect(component).toHaveProperty('issues');
       expect(component).toHaveProperty('issueCount');
-      
+
       if (component.issues.length > 0) {
         const issue = component.issues[0];
         expect(issue).toHaveProperty('type');
