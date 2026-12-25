@@ -1,7 +1,15 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge, Button, EmptyNote, ErrorNote, PageHeader } from './uiBarrel';
+import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
+import { listAllocationProposals } from '../lib/oracle';
+
+vi.mock('../lib/oracle', () => ({
+  listAllocationProposals: vi.fn(),
+  applyAllocationProposal: vi.fn(),
+  rejectAllocationProposal: vi.fn(),
+}));
 
 afterEach(cleanup);
 
@@ -124,5 +132,37 @@ describe('responsive and accessible compliance components', () => {
     const heading = screen.getByRole('heading', { name: /Compliance overview/ });
     expect(heading.classList.contains('break-words')).toBe(true);
     expect(heading.parentElement?.classList.contains('min-w-0')).toBe(true);
+  });
+
+  it('gives proposal surface action buttons min-h-11 touch targets with mobile stacking', async () => {
+    vi.mocked(listAllocationProposals).mockResolvedValue([
+      {
+        id: 'proposal-1',
+        status: 'pending',
+        proposed: { admin: 25, vimalmenon: 25, completeautomate: 50 },
+        current: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+        rationale: 'Shift allocation toward Admin based on current signals.',
+        signal_snapshot: {
+          admin: { open_volume: 8 },
+          vimalmenon: { open_volume: 1 },
+          completeautomate: { open_volume: 2 },
+          unattributed: 3,
+        },
+        actor: 'oracle',
+        created_at: '2026-12-15T12:00:00Z',
+        updated_at: null,
+      },
+    ]);
+
+    render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+
+    const applyButton = await screen.findByRole('button', { name: 'Apply' });
+    const rejectButton = await screen.findByRole('button', { name: 'Reject' });
+
+    for (const button of [applyButton, rejectButton]) {
+      expect(button.classList.contains('min-h-11')).toBe(true);
+      expect(button.classList.contains('w-full')).toBe(true);
+      expect(button.classList.contains('sm:w-auto')).toBe(true);
+    }
   });
 });

@@ -150,7 +150,7 @@ export default function ScopeAllocationProposals({
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <Button
                     variant="primary"
-                    className="w-full sm:w-auto"
+                    className="min-h-11 w-full sm:w-auto"
                     disabled={busyAction !== null}
                     onClick={() => void review(proposal, 'apply')}
                   >
@@ -160,7 +160,7 @@ export default function ScopeAllocationProposals({
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full sm:w-auto"
+                    className="min-h-11 w-full sm:w-auto"
                     disabled={busyAction !== null}
                     onClick={() => void review(proposal, 'reject')}
                   >
