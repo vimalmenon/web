@@ -1,5 +1,7 @@
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
+export { Badge, badgeVariants } from './Badge';
+export type { BadgeProps, BadgeVariant, Tone } from './Badge';
 export { default as Breadcrumb } from './Breadcrumb';
 export {
   Breadcrumb as ShadcnBreadcrumb,
@@ -90,5 +92,5 @@ export const PageShell = AdminPageShell;
 export { ClearableInput, DateInput, Input, Select } from './internal/form-controls';
 export { AdminPageShell, Card, EmptyNote, ErrorNote, PageHeader } from './internal/layout';
 export type { AdminPageShellProps, PageShellProps } from './internal/layout';
-export { Badge, Button } from './internal/primitives';
-export type { ButtonProps, Tone } from './internal/primitives';
+export { Button } from './internal/primitives';
+export type { ButtonProps } from './internal/primitives';
