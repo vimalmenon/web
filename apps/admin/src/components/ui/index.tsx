@@ -1,6 +1,15 @@
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
 export { default as Breadcrumb } from './Breadcrumb';
+export {
+  Breadcrumb as ShadcnBreadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from './breadcrumb-primitives';
 export { default as DataTable } from './DataTable';
 export type { Column } from './DataTable';
 export { DismissibleActivable } from './DismissibleActivable';

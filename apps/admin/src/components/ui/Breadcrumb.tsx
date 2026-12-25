@@ -4,6 +4,14 @@ import { Link, useLocation } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import type { NavGroup, NavItem } from '../../nav';
 import { isStoriesPath } from '../../nav';
+import {
+  Breadcrumb as BreadcrumbRoot,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from './breadcrumb-primitives';
 
 type Crumb = { text: string; to?: string; icon?: LucideIcon };
 
@@ -38,43 +46,38 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
   }
 
   return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-1 text-xs text-muted sm:gap-2 sm:text-sm md:gap-3">
+    <BreadcrumbRoot>
+      <BreadcrumbList>
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
           const isMiddle = index > 0 && !isLast;
-          const className = isMiddle ? 'max-w-48 truncate' : undefined;
+          const textClassName = isMiddle ? 'max-w-48 truncate' : undefined;
           const Icon = crumb.icon;
 
           return (
             <Fragment key={`${crumb.text}-${index}`}>
-              {index > 0 && (
-                <li aria-hidden className="text-muted">
-                  /
-                </li>
-              )}
-              <li>
+              {index > 0 && <BreadcrumbSeparator />}
+              <BreadcrumbItem>
                 {isLast ? (
-                  <span aria-current="page" className="inline-flex items-center gap-1 sm:gap-1.5">
+                  <BreadcrumbPage>
                     {Icon && <Icon aria-hidden className="h-4 w-4" />}
                     {crumb.text}
-                  </span>
+                  </BreadcrumbPage>
                 ) : crumb.to ? (
-                  <Link
-                    to={crumb.to}
-                    className="inline-flex min-h-11 items-center gap-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-1.5"
-                  >
-                    {Icon && <Icon aria-hidden className="mr-1 inline h-4 w-4" />}
-                    <span className={className}>{crumb.text}</span>
-                  </Link>
+                  <BreadcrumbLink asChild>
+                    <Link to={crumb.to}>
+                      {Icon && <Icon aria-hidden className="mr-1 inline h-4 w-4" />}
+                      <span className={textClassName}>{crumb.text}</span>
+                    </Link>
+                  </BreadcrumbLink>
                 ) : (
-                  <span className={className}>{crumb.text}</span>
+                  <span className={textClassName}>{crumb.text}</span>
                 )}
-              </li>
+              </BreadcrumbItem>
             </Fragment>
           );
         })}
-      </ol>
-    </nav>
+      </BreadcrumbList>
+    </BreadcrumbRoot>
   );
 }
