@@ -247,6 +247,7 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/work/stories/epics/:identifier',
       '/work/stories',
       '/work/stories/burndown',
+      '/work/stories/improvements',
     ])
   );
   expect(keepPaths('Workspace')).toEqual(

@@ -12,6 +12,7 @@ const pages = [
   ['/stories/readiness', 'Readiness'],
   ['/stories/retro', 'Retro'],
   ['/work/stories/burndown', 'Burndown'],
+  ['/work/stories/improvements', 'Improvements'],
 ];
 
 function renderNav(path: string) {

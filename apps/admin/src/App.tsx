@@ -56,6 +56,7 @@ import QualityAnalystPage from './pages/QualityAnalystPage';
 import ApolloPage from './pages/ApolloPage';
 import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
+import ImprovementsPage from './pages/ImprovementsPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -119,6 +120,7 @@ function AuthenticatedApp() {
           <Route path="/work/stories/epics" element={<Epics />} />
           <Route path="/work/stories" element={<WorkStoriesPage />} />
           <Route path="/work/stories/burndown" element={<BurndownPage />} />
+          <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
           <Route path="/stories/retro" element={<RetroPage />} />
           <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
