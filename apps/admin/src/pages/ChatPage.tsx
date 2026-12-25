@@ -106,7 +106,9 @@ export default function ChatPage() {
             <div className="text-center text-muted-foreground py-12">
               <Bot className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>Start a conversation with Sophia</p>
-              <p className="text-sm mt-2">Ask questions about the system, stories, or anything else</p>
+              <p className="text-sm mt-2">
+                Ask questions about the system, stories, or anything else
+              </p>
             </div>
           )}
           {messages.map((message, idx) => (
@@ -121,15 +123,11 @@ export default function ChatPage() {
               )}
               <div
                 className={`rounded-lg px-4 py-2 max-w-[80%] ${
-                  message.role === 'user'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted'
+                  message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
                 }`}
               >
-                <p className="whitespace-pre-wrap">{message.content}</p>
-                <p className="text-xs opacity-70 mt-1">
-                  {message.timestamp.toLocaleTimeString()}
-                </p>
+                <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                <p className="text-xs opacity-70 mt-1">{message.timestamp.toLocaleTimeString()}</p>
               </div>
               {message.role === 'user' && (
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
@@ -145,9 +143,18 @@ export default function ChatPage() {
               </div>
               <div className="rounded-lg px-4 py-2 bg-muted">
                 <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-foreground/50 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-foreground/50 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-foreground/50 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div
+                    className="w-2 h-2 bg-foreground/50 rounded-full animate-bounce"
+                    style={{ animationDelay: '0ms' }}
+                  />
+                  <div
+                    className="w-2 h-2 bg-foreground/50 rounded-full animate-bounce"
+                    style={{ animationDelay: '150ms' }}
+                  />
+                  <div
+                    className="w-2 h-2 bg-foreground/50 rounded-full animate-bounce"
+                    style={{ animationDelay: '300ms' }}
+                  />
                 </div>
               </div>
             </div>

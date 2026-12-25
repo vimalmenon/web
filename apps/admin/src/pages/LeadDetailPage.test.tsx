@@ -86,7 +86,9 @@ describe('LeadDetailPage', () => {
 
     expect(screen.getByText('Acme')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Leads' }).getAttribute('href')).toBe('/leads');
-    expect(screen.getByRole('link', { name: 'Messages' }).getAttribute('href')).toBe('/work/messages');
+    expect(screen.getByRole('link', { name: 'Messages' }).getAttribute('href')).toBe(
+      '/work/messages'
+    );
     expect(screen.getByText(/jane@acme\.com/)).toBeTruthy();
     expect(screen.getByText('Series A')).toBeTruthy();
     expect(screen.getByText('React')).toBeTruthy();
