@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
   Bell,
+  Bot,
   Boxes,
   CalendarClock,
   Clapperboard,
@@ -110,6 +111,7 @@ export const AGENT_TOOLS: readonly {
   icon: LucideIcon;
 }[] = [
   { id: 'code-analyst', text: 'Code Analyst (Apollo)', to: '/team/code-analyst', icon: Code2 },
+  { id: 'apollo', text: 'Apollo', to: '/team/apollo', icon: Bot },
   {
     id: 'product-owner',
     text: 'Product Owner',

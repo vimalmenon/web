@@ -205,7 +205,7 @@ describe('Agents', () => {
     }
   });
 
-  it('labels both Code Analyst cards in the Directory without a separate Apollo card', () => {
+  it('labels both Code Analyst cards and adds a separate Apollo tool card', () => {
     render(
       <MemoryRouter>
         <Agents />
@@ -213,7 +213,8 @@ describe('Agents', () => {
     );
 
     expect(screen.getAllByRole('heading', { name: 'Code Analyst (Apollo)' })).toHaveLength(2);
-    expect(screen.queryByRole('heading', { name: 'Apollo' })).toBeNull();
+    // Apollo has no agent directory card, only a Tools grid card linking to /team/apollo.
+    expect(screen.getAllByRole('heading', { name: 'Apollo' })).toHaveLength(1);
   });
 
   it('links every agent and tool card to its route', () => {

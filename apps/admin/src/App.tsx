@@ -53,6 +53,7 @@ import ChatPage from './pages/ChatPage';
 import InfrastructureServicesPage from './pages/InfrastructureServicesPage';
 import TeamPage from './pages/TeamPage';
 import QualityAnalystPage from './pages/QualityAnalystPage';
+import ApolloPage from './pages/ApolloPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -133,6 +134,7 @@ function AuthenticatedApp() {
           <Route path="/team/code-analyst" element={<CodeAnalystPage />} />
           <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
           <Route path="/team/quality-analyst" element={<QualityAnalystPage />} />
+          <Route path="/team/apollo" element={<ApolloPage />} />
           <Route
             path="/content-strategy"
             element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}

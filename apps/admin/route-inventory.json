@@ -179,6 +179,12 @@
       "owner": "AI Team"
     },
     {
+      "path": "/team/apollo",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/portfolio",
       "navGroup": "Workspace",
       "classification": "keep",
