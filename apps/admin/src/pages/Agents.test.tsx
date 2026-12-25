@@ -252,17 +252,17 @@ describe('Agents', () => {
 
     const [directory] = container.querySelectorAll<HTMLElement>('.grid');
     for (const [id, agentName, toolLabel, href] of [
-      ['seo', 'SEO Agent', 'SEO suggestions', '/seo'],
+      ['seo', 'SEO Agent', 'SEO suggestions', '/team/seo-agent'],
       [
         'content-strategist',
         'Content Strategist',
         'Content Strategy suggestions',
         '/content-strategy',
       ],
-      ['oracle', 'Oracle', 'Oracle', '/oracle'],
+      ['oracle', 'Oracle', 'Oracle', '/team/oracle'],
       ['marketing', 'Marketing', 'Marketing', '/leads'],
       ['ux-designer', 'UX Designer', 'UX Designer', '/ux-designer'],
-      ['code-analyst', 'Code Analyst (Apollo)', 'Code Analyst (Apollo)', '/code-analyst'],
+      ['code-analyst', 'Code Analyst (Apollo)', 'Code Analyst (Apollo)', '/team/code-analyst'],
     ]) {
       const detail = within(directory).getByRole('link', { name: `Open ${agentName}` });
       const tool = screen.getByRole('link', { name: toolLabel });
@@ -298,7 +298,7 @@ describe('Agents', () => {
         <MemoryRouter initialEntries={['/agents']}>
           <Routes>
             <Route path="/agents" element={<Agents />} />
-            <Route path="/seo" element={<div>SEO suggestions page</div>} />
+            <Route path="/team/seo-agent" element={<div>SEO suggestions page</div>} />
             <Route
               path="/content-strategy"
               element={<div>Content Strategy suggestions page</div>}
@@ -321,7 +321,7 @@ describe('Agents', () => {
 
     const [, tools] = container.querySelectorAll<HTMLElement>('.grid');
     for (const [id, name, path] of [
-      ['seo', 'Open SEO', '/seo'],
+      ['seo', 'Open SEO', '/team/seo-agent'],
       ['content-strategist', 'Open Content Strategy', '/content-strategy'],
     ]) {
       expect(within(tools).getByRole('link', { name }).getAttribute('href')).toBe(path);
