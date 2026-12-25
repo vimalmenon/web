@@ -597,6 +597,7 @@ export default function BacklogPage() {
   const [searchParams] = useSearchParams();
   const statusParam = searchParams.get('status');
   const viewParam = searchParams.get('view');
+  const epicParam = searchParams.get('epic');
   const targetId = new URLSearchParams(locationSearch).get('story');
   const revealedLocation = useRef<string | undefined>(undefined);
   const {
@@ -638,6 +639,10 @@ export default function BacklogPage() {
     if (viewParam === 'readiness' || viewParam === 'epics') setView(viewParam);
   }, [viewParam, setView]);
   useEffect(() => {
+    if (epicParam === null) return;
+    setEpicFilterState(epicParam);
+  }, [epicParam]);
+  useEffect(() => {
     if (view === 'readiness' && !loadingBacklog && locationHash === '#coverage') {
       document.getElementById('coverage-gaps')?.scrollIntoView?.({ block: 'start' });
     }
@@ -645,7 +650,21 @@ export default function BacklogPage() {
   const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
   const [mainStoriesError, setMainStoriesError] = useState(false);
   const mainStoriesRequestId = useRef(0);
-  const [epicFilter, setEpicFilter] = useState('all');
+  const [epicFilter, setEpicFilterState] = useState(() => epicParam ?? 'all');
+  const setEpicFilter = useCallback(
+    (value: string) => {
+      setEpicFilterState(value);
+      const params = new URLSearchParams(locationSearch);
+      if (value === 'all') {
+        params.delete('epic');
+      } else {
+        params.set('epic', value);
+      }
+      const next = params.toString();
+      navigate({ pathname, search: next ? `?${next}` : '' }, { replace: true });
+    },
+    [locationSearch, navigate, pathname]
+  );
   const [triageFilter, setTriageFilter] = useState('all');
   const [ticketSearch, setTicketSearch] = useState('');
   const [retiring, setRetiring] = useState<string | null>(null);
@@ -1214,7 +1233,7 @@ export default function BacklogPage() {
     setTicketSearch('');
     setPriorityFilter('all');
     clearProfileFilter();
-    setEpicFilter('all');
+    setEpicFilterState('all');
     setTriageFilter('all');
     setBacklogFilter('active');
     const params = new URLSearchParams(locationSearch);
@@ -1864,19 +1883,36 @@ export default function BacklogPage() {
         title={STORY_STATE.BACKLOG}
         description="Review, prioritize, enhance, and manage product-owner stories."
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void refreshBacklog();
-              void loadSuggestNext();
-            }}
-            disabled={loadingBacklog || pickup.refreshing}
-            aria-busy={pickup.refreshing}
-          >
-            <RefreshCw aria-hidden className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 text-xs font-medium text-muted">
+              <span className="hidden sm:inline">Epic</span>
+              <Select
+                aria-label="Filter by epic"
+                value={epicFilter}
+                options={epicFilterOptions}
+                onChange={(value) => {
+                  setEpicFilter(value);
+                  setPage(0);
+                }}
+                className="w-full sm:w-auto"
+                contentClassName="w-64 min-w-64 max-w-[calc(100vw-2rem)]"
+                viewportClassName="w-full"
+              />
+            </label>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void refreshBacklog();
+                void loadSuggestNext();
+              }}
+              disabled={loadingBacklog || pickup.refreshing}
+              aria-busy={pickup.refreshing}
+            >
+              <RefreshCw aria-hidden className="h-3.5 w-3.5" />
+              Refresh
+            </Button>
+          </div>
         }
       />
 
