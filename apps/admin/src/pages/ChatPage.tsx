@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type KeyboardEvent } from 'react';
 import { Bot, Send, User } from 'lucide-react';
-import { Card, Input, Button, PageHeader } from '../components/ui';
+import { Card, Input, Button, AdminPageShell } from '../components/ui';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -95,11 +95,11 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Sophia Chat"
-        description="Chat with Sophia about the system, stories, or anything else"
-      />
+    <AdminPageShell
+      title="Sophia Chat"
+      description="Chat with Sophia about the system, stories, or anything else"
+      relatedLinks={[]}
+    >
       <Card className="h-[calc(100vh-16rem)] flex flex-col">
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.length === 0 && (
@@ -175,6 +175,6 @@ export default function ChatPage() {
           </Button>
         </div>
       </Card>
-    </div>
+    </AdminPageShell>
   );
 }
