@@ -63,8 +63,8 @@ for (const route of [
   "/",
   "/features",
   "/stories/grooming",
-  "/product-owner/overview",
-  "/oracle",
+  "/team/product-owner/overview",
+  "/team/oracle",
 ]) {
   test(`${route} shows canonical profile labels without overflow`, async ({
     page,
@@ -75,7 +75,7 @@ for (const route of [
       page.getByRole("combobox", { name: "Product profile" }),
     ).toHaveText("Complete Automate");
 
-    if (route === "/oracle") {
+    if (route === "/team/oracle") {
       await page.getByRole("tab", { exact: true, name: "Scope" }).click();
       await expect(
         page.getByRole("button", { exact: true, name: "Complete Automate" }),
