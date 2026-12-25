@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton, type Tone } from './ui';
+import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
 import {
   getAgentLessons,
   getAgentOutcomes,
@@ -9,33 +9,9 @@ import {
   type AgentOutcome,
   type AgentSelfImprovementSummary,
 } from '../lib/agentSelfImprovement';
-
-function percent(rate: number | null): string {
-  if (rate === null || Number.isNaN(rate)) return 'No verdict data';
-  return `${Math.round(rate * 100)}%`;
-}
-
-function formatTimestamp(value: string | null): string {
-  if (!value) return 'Never';
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
-}
-
-function isHttpUrl(value: unknown): value is string {
-  return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
-}
-
-function evidenceLinks(outcome: AgentOutcome): string[] {
-  const candidates = [outcome.evidence_url, ...(outcome.evidence_links ?? [])];
-  return Array.from(new Set(candidates.filter((value): value is string => isHttpUrl(value))));
-}
-
-function signalTone(signal: string): Tone {
-  const normalized = signal.toLowerCase();
-  if (normalized === 'accepted' || normalized === 'correct') return 'success';
-  if (normalized === 'rejected' || normalized === 'incorrect') return 'warning';
-  return 'neutral';
-}
+import { AgentSelfImprovementLessons } from './AgentSelfImprovementLessons';
+import { AgentSelfImprovementOutcomes } from './AgentSelfImprovementOutcomes';
+import { formatTimestamp, percent } from './agentSelfImprovementHelpers';
 
 interface PanelData {
   summary: AgentSelfImprovementSummary;
@@ -234,107 +210,13 @@ export default function AgentDetailSelfImprovement({
         )}
       </div>
 
-      <div className="mt-4 min-w-0">
-        <h3 className="text-sm font-semibold">Lessons</h3>
-        {lessons.length === 0 ? (
-          <EmptyNote>No lessons recorded for this agent yet.</EmptyNote>
-        ) : (
-          <ul className="mt-2 flex flex-col gap-3" aria-label="Agent lessons">
-            {lessons.map((lesson) => {
-              const busy = retiringId === lesson.id;
-              return (
-                <li key={lesson.id} className="min-w-0 rounded-card border border-border p-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words text-sm">{lesson.text}</p>
-                      <p className="mt-1 break-words text-xs text-muted">
-                        {lesson.scope}
-                        {lesson.scope_id ? ` · ${lesson.scope_id}` : ''} · v{lesson.version} ·{' '}
-                        {lesson.hit_count} uses
-                        {lesson.source_outcome_id ? ` · source ${lesson.source_outcome_id}` : ''}
-                      </p>
-                      {lesson.evidence && (
-                        <p className="mt-1 break-words text-xs text-muted">
-                          Evidence: {lesson.evidence}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      <Badge tone={lesson.status === 'active' ? 'success' : 'neutral'}>
-                        {lesson.status}
-                      </Badge>
-                      {lesson.status === 'active' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={busy || retiringId !== null}
-                          aria-busy={busy}
-                          aria-label={`Retire lesson ${lesson.id}`}
-                          onClick={() => void handleRetire(lesson)}
-                        >
-                          {busy ? 'Retiring…' : 'Retire'}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {actionError && (
-          <div role="alert" className="mt-2 break-words text-sm text-danger">
-            {actionError}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 min-w-0">
-        <h3 className="text-sm font-semibold">Recent outcomes</h3>
-        {outcomes.length === 0 ? (
-          <EmptyNote>No recent outcomes for this agent yet.</EmptyNote>
-        ) : (
-          <ul className="mt-2 flex flex-col gap-3" aria-label="Recent agent outcomes">
-            {outcomes.map((outcome) => {
-              const links = evidenceLinks(outcome);
-              return (
-                <li key={outcome.id} className="min-w-0 rounded-card border border-border p-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={signalTone(outcome.signal)}>{outcome.signal}</Badge>
-                    <span className="break-words text-sm font-medium">{outcome.source}</span>
-                    {outcome.story_id && (
-                      <Badge tone="neutral" wrap>
-                        {outcome.story_id}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="mt-1 break-words text-xs text-muted">
-                    {formatTimestamp(outcome.timestamp)}
-                  </p>
-                  {outcome.evidence && (
-                    <p className="mt-1 break-words text-sm">{outcome.evidence}</p>
-                  )}
-                  {links.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {links.map((link, index) => (
-                        <a
-                          key={link}
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                        >
-                          <span className="break-all">Evidence link {index + 1}</span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      <AgentSelfImprovementLessons
+        lessons={lessons}
+        retiringId={retiringId}
+        actionError={actionError}
+        onRetire={(lesson) => void handleRetire(lesson)}
+      />
+      <AgentSelfImprovementOutcomes outcomes={outcomes} />
     </Card>
   );
 }
