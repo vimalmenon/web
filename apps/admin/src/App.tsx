@@ -104,7 +104,7 @@ function AuthenticatedApp() {
           <Route path="/sophia-qa" element={<SophiaQAPage />} />
           <Route path="/agents" element={<Agents />} />
           <Route path="/agents/:id" element={<AgentDetail />} />
-          <Route path="/team/product-owner" element={<PoOverviewPage />} />
+          <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
           <Route path="/team/product-owner/epics" element={<EpicsPage />} />
           <Route path="/stories/backlog" element={<BacklogPage />} />
           <Route path="/stories/create" element={<CreateStoryPage />} />
@@ -124,7 +124,7 @@ function AuthenticatedApp() {
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
           <Route path="/team/oracle" element={<OraclePage />} />
-          <Route path="/team/product-owner" element={<PoOverviewPage />} />
+          <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
           <Route path="/team/code-analyst" element={<CodeAnalystPage />} />
           <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
           <Route

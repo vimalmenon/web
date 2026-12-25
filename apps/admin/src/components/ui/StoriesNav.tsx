@@ -15,7 +15,7 @@ const tabs = [
   { label: STORY_STATE.GROOMING, to: '/stories/grooming', icon: Sparkles },
   { label: 'Create Story', to: '/stories/create', icon: Wand2 },
   { label: 'QA Review', to: '/stories/qa-review', icon: ShieldCheck },
-  { label: 'Epics', to: '/stories/epics', icon: Layers3 },
+  { label: 'Epics', to: '/work/stories/epics', icon: Layers3 },
   { label: 'Readiness', to: '/stories/readiness', icon: ListChecks },
   { label: 'Retro', to: '/stories/retro', icon: History },
 ];
