@@ -35,6 +35,7 @@ vi.mock('../lib/helios', () => ({
   getUxSuggestions: vi.fn(),
   getWipAging: vi.fn(),
   takeGovernanceSnapshot: vi.fn(),
+  getAuditEntries: vi.fn().mockResolvedValue([]),
 }));
 
 const standardRollup: StoryFeaturesRollup = {
