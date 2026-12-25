@@ -6,15 +6,15 @@ const ADMIN_ROUTES = [
   { name: "dashboard", path: "/" },
   { name: "stories backlog", path: "/stories/backlog" },
   { name: "grooming", path: "/stories/grooming" },
-  { name: "epics", path: "/stories/epics" },
+  { name: "epics", path: "/work/stories/epics" },
   { name: "readiness", path: "/stories/readiness" },
-  { name: "oracle", path: "/oracle" },
+  { name: "oracle", path: "/team/oracle" },
   { name: "agents", path: "/agents" },
-  { name: "seo", path: "/seo" },
+  { name: "seo", path: "/team/seo-agent" },
   { name: "content strategy", path: "/content-strategy" },
   { name: "features", path: "/features" },
   { hasTable: true, name: "leads", path: "/leads" },
-  { name: "messages", path: "/messages" },
+  { name: "messages", path: "/work/messages" },
   { name: "analytics", path: "/analytics" },
 ];
 
@@ -164,13 +164,13 @@ test("messages table uses a bounded horizontal scroll container at 375px", async
     };
   });
 
-  await openRoute(page, "/messages");
+  await openRoute(page, "/work/messages");
   const table = page.locator("main table");
   await expect(table).toBeVisible();
   await expect(
     table.getByRole("cell", { name: "long-email-address@example.com" }),
   ).toBeVisible();
-  const context = "/messages at 375px with a populated inbox";
+  const context = "/work/messages at 375px with a populated inbox";
   await expectBoundedTable(table, context, true);
   await expectNoHorizontalOverflow(page, context);
 });

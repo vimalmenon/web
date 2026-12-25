@@ -196,7 +196,7 @@ describe('AGENTS', () => {
   });
 
   it('exposes both new agents through AGENT_ROUTES', () => {
-    expect(AGENT_ROUTES.seo).toBe('/seo');
+    expect(AGENT_ROUTES.seo).toBe('/team/seo-agent');
     expect(AGENT_ROUTES['content-strategist']).toBe('/content-strategy');
   });
 

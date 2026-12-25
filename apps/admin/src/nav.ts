@@ -30,6 +30,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     { text: 'Features', to: '/features', icon: LayoutGrid },
     { text: 'Wiki', to: '/wiki', icon: BookOpen },
     { text: 'Knowledge Hub', to: '/knowledge-hub', icon: Library },
+    { text: 'Team', to: '/team', icon: Users },
     { text: 'About', to: '/about', icon: Info },
     { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },

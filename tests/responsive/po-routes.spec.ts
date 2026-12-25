@@ -6,11 +6,11 @@ const ROUTES = [
   { name: "dashboard", path: "/" },
   { name: "about", path: "/about" },
   { name: "agents", path: "/agents" },
-  { name: "overview", path: "/product-owner/overview" },
+  { name: "overview", path: "/team/product-owner/overview" },
   {
     heading: "Epics",
     name: "po-epics",
-    path: "/product-owner/epics",
+    path: "/team/product-owner/epics",
   },
   { name: "create", path: "/stories/create" },
   { name: "backlog", path: "/stories/backlog" },
@@ -31,11 +31,11 @@ const ROUTES = [
     path: "/product-owner/coverage",
   },
   { heading: "QA Review", name: "qa-review", path: "/stories/qa-review" },
-  { heading: "Epics & main stories", name: "epics", path: "/stories/epics" },
+  { heading: "Epics & main stories", name: "epics", path: "/work/stories/epics" },
   {
     heading: "COM-101 — Add mock API mode for admin demos",
     name: "story-detail",
-    path: "/stories/COM-101",
+    path: "/work/stories/epics/COM-101",
   },
   { name: "focus", path: "/product-owner/focus" },
   { name: "roadmap", path: "/product-owner/roadmap" },
@@ -247,7 +247,7 @@ test("next story matches the backlog row at mobile and desktop widths", async ({
 test("product-owner overview capture panel has no overflow and an accessible create button target at 375px", async ({
   page,
 }) => {
-  await page.goto("/product-owner/overview");
+  await page.goto("/team/product-owner/overview");
   await expect(
     page.getByRole("heading", { name: "Capture & suggestions" }),
   ).toBeVisible({ timeout: 15000 });
@@ -447,7 +447,7 @@ test("COM-7056 lifecycle fix buttons fit the mobile story detail page", async ({
     };
   });
 
-  await page.goto("/stories/COM-7056");
+  await page.goto("/work/stories/epics/COM-7056");
 
   const lifecycle = page.getByRole("region", { name: "Lifecycle v2" });
   await expect(lifecycle).toBeVisible();
@@ -475,7 +475,7 @@ test("COM-7056 lifecycle fix buttons fit the mobile story detail page", async ({
   }));
   expect(
     scrollWidth,
-    `/stories/COM-7056 overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
+    `/work/stories/epics/COM-7056 overflows at 375px: scrollWidth=${scrollWidth}, clientWidth=${clientWidth}`,
   ).toBeLessThanOrEqual(clientWidth);
 });
 
@@ -543,7 +543,7 @@ test("COM-1135 epics Plan/Dependency toggle fits 375px with 44px tabs", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/product-owner/epics");
+  await page.goto("/team/product-owner/epics");
   await page.waitForSelector("#root *", { timeout: 15000 });
 
   await expect(

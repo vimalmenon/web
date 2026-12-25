@@ -12,7 +12,6 @@ import {
   History,
   LineChart,
   MessageCircle,
-  Network,
   PenTool,
   ScrollText,
   Search,
@@ -44,13 +43,6 @@ export const OBSERVABILITY_HUB: {
   icon: Gauge,
   description: 'Health, metrics, logs and alerts across the Complete Automate cluster.',
   children: [
-    {
-      id: 'architecture',
-      text: 'Architecture',
-      to: '/infrastructure/architecture',
-      icon: Network,
-      description: 'Micro-army services and their health status.',
-    },
     {
       id: 'system',
       text: 'System Architecture',

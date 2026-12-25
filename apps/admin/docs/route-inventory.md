@@ -26,11 +26,11 @@ When adding, consolidating, redirecting, or retiring an admin page:
 - **Product Owner** — `/stories/**` and `/product-owner/**` story planning and delivery screens.
 - **AI Team** — `/agents/**`, agent tool pages, and legacy agent aliases.
 - **Observability** — `/observability` hub and all cluster monitoring/logging/alerting pages.
-- **Workspace** — `/leads/**`, `/messages/**`, `/notifications`, and `/portfolio`.
+- **Workspace** — `/leads/**`, `/work/messages/**`, `/notifications`, and `/portfolio`.
 
 ## Inventory
 
-Current baseline: **41 keep, 16 redirect, no merge or retire entries** (57 routes total).
+Current baseline: **44 keep, 16 redirect, no merge or retire entries** (60 routes total).
 
 | Route | Nav group | Classification | Owner | Target/destination |
 | --- | --- | --- | --- | --- |
@@ -43,49 +43,52 @@ Current baseline: **41 keep, 16 redirect, no merge or retire entries** (57 route
 | `/alerts` | Observability | keep | Observability | /alerts |
 | `/analytics` | Overview | keep | Admin Platform | /analytics |
 | `/anomalies` | Observability | keep | Observability | /anomalies |
-| `/architecture` | Observability | keep | Observability | /architecture |
+| `/infrastructure/services` | Observability | keep | Observability | /infrastructure/services |
+| `/infrastructure/architecture` | Observability | keep | Observability | /infrastructure/architecture |
 | `/ask` | AI Team | redirect | AI Team | /sophia-qa?section=sophia |
 | `/blog-writer` | AI Team | redirect | AI Team | /agents?tab=blog-writer |
-| `/code-analyst` | AI Team | keep | AI Team | /code-analyst |
+| `/team` | AI Team | keep | AI Team | /team |
+| `/chat` | Overview | keep | Admin Platform | /chat |
+| `/team/code-analyst` | AI Team | keep | AI Team | /team/code-analyst |
 | `/content-strategy` | AI Team | keep | AI Team | /content-strategy |
 | `/features` | Overview | keep | Admin Platform | /features |
 | `/knowledge-hub` | Overview | keep | Admin Platform | /knowledge-hub |
 | `/leads` | Workspace | keep | Workspace | /leads |
 | `/leads/:leadId` | Workspace | keep | Workspace | /leads/:leadId |
 | `/logs` | Observability | keep | Observability | /logs |
-| `/messages` | Workspace | keep | Workspace | /messages |
-| `/messages/:messageId` | Workspace | keep | Workspace | /messages/:messageId |
+| `/work/messages` | Workspace | keep | Workspace | /work/messages |
+| `/work/messages/:messageId` | Workspace | keep | Workspace | /work/messages/:messageId |
 | `/metrics` | Observability | keep | Observability | /metrics |
 | `/notifications` | Workspace | keep | Workspace | /notifications |
 | `/observability` | Observability | keep | Observability | /observability |
-| `/oracle` | AI Team | keep | AI Team | /oracle |
+| `/team/oracle` | AI Team | keep | AI Team | /team/oracle |
 | `/portfolio` | Workspace | keep | Workspace | /portfolio |
-| `/product-owner` | Product Owner | redirect | Product Owner | /product-owner/overview |
+| `/product-owner` | Product Owner | redirect | Product Owner | /team/product-owner/overview |
 | `/product-owner/backlog` | Product Owner | redirect | Product Owner | /stories/backlog |
-| `/product-owner/coverage` | Product Owner | redirect | Product Owner | /product-owner/backlog?view=readiness#coverage |
+| `/product-owner/coverage` | Product Owner | redirect | Product Owner | /stories/backlog?view=readiness#coverage |
 | `/product-owner/create` | Product Owner | redirect | Product Owner | /stories/create |
-| `/product-owner/epics` | Product Owner | keep | Product Owner | /product-owner/epics |
-| `/product-owner/focus` | Product Owner | redirect | Product Owner | /product-owner/create#focus |
-| `/product-owner/overview` | Product Owner | keep | Product Owner | /product-owner/overview |
-| `/product-owner/readiness` | Product Owner | redirect | Product Owner | /product-owner/backlog?view=readiness |
-| `/product-owner/roadmap` | Product Owner | redirect | Product Owner | /product-owner/epics?tab=plan |
-| `/product-owner/traceability` | Product Owner | redirect | Product Owner | /product-owner/epics?tab=dependency |
+| `/team/product-owner/epics` | Product Owner | keep | Product Owner | /team/product-owner/epics |
+| `/product-owner/focus` | Product Owner | redirect | Product Owner | /stories/create#focus |
+| `/team/product-owner/overview` | Product Owner | keep | Product Owner | /team/product-owner/overview |
+| `/product-owner/readiness` | Product Owner | redirect | Product Owner | /stories/backlog?view=readiness |
+| `/product-owner/roadmap` | Product Owner | redirect | Product Owner | /team/product-owner/epics?tab=plan |
+| `/product-owner/traceability` | Product Owner | redirect | Product Owner | /team/product-owner/epics?tab=dependency |
 | `/qa` | AI Team | redirect | AI Team | /sophia-qa?section=qa |
 | `/release-notes` | Observability | keep | Observability | /release-notes |
-| `/schedules` | Observability | keep | Observability | /schedules |
+| `/work/schedules` | Observability | keep | Observability | /work/schedules |
 | `/screenshots` | AI Team | keep | AI Team | /screenshots |
-| `/seo` | AI Team | keep | AI Team | /seo |
+| `/team/seo-agent` | AI Team | keep | AI Team | /team/seo-agent |
 | `/sophia-qa` | AI Team | keep | AI Team | /sophia-qa |
-| `/services` | Observability | redirect | Observability | /architecture |
+| `/services` | Observability | redirect | Observability | /infrastructure/architecture |
 | `/stories` | Stories | redirect | Product Owner | /stories/backlog |
 | `/stories/backlog` | Stories | keep | Product Owner | /stories/backlog |
 | `/stories/create` | Stories | keep | Product Owner | /stories/create |
-| `/stories/epics` | Stories | keep | Product Owner | /stories/epics |
+| `/work/stories/epics` | Stories | keep | Product Owner | /work/stories/epics |
 | `/stories/grooming` | Stories | keep | Product Owner | /stories/grooming |
 | `/stories/qa-review` | Stories | keep | Product Owner | /stories/qa-review |
 | `/stories/readiness` | Stories | keep | Product Owner | /stories/readiness |
 | `/stories/retro` | Stories | keep | Product Owner | /stories/retro |
-| `/stories/:identifier` | Stories | keep | Product Owner | /stories/:identifier |
+| `/work/stories/epics/:identifier` | Stories | keep | Product Owner | /work/stories/epics/:identifier |
 | `/system` | Observability | keep | Observability | /system |
 | `/ux-designer` | AI Team | keep | AI Team | /ux-designer |
 | `/wiki` | Overview | keep | Admin Platform | /wiki |

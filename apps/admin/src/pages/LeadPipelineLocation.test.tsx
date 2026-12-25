@@ -28,14 +28,17 @@ it('lists Marketing as the only sidebar or AI Team tool target for the pipeline'
   const nav = buildNav('AI Team');
   expect(nav.map(({ text }) => text)).toEqual([
     'Overview',
+    'Chat',
     'Stories',
     'Features',
     'Wiki',
     'Knowledge Hub',
+    'Team',
     'About',
     'Sophia & QA',
     'AI Team',
     'Observability',
+    'Infrastructure',
     'Analytics',
   ]);
   const entries = [

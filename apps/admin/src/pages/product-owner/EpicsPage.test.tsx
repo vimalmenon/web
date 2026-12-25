@@ -231,7 +231,7 @@ describe('EpicsPage', () => {
   it('routes /product-owner/epics to EpicsPage and no longer routes RoadmapPage/TraceabilityPage directly', () => {
     const appPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../App.tsx');
     const appSource = fs.readFileSync(appPath, 'utf8');
-    expect(appSource).toMatch(/path="\/product-owner\/epics"\s+element=\{<EpicsPage \/>\}/);
+    expect(appSource).toMatch(/path="\/team\/product-owner\/epics"\s+element={<EpicsPage \/>}/);
     expect(appSource).not.toContain('element={<RoadmapPage />}');
     expect(appSource).not.toContain('element={<TraceabilityPage />}');
     expect(appSource).not.toMatch(/path="\/product-owner\/(roadmap|traceability)"/);

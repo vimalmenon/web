@@ -51,6 +51,7 @@ import WikiPage from './pages/WikiPage';
 import KnowledgeHubPage from './pages/KnowledgeHubPage';
 import ChatPage from './pages/ChatPage';
 import InfrastructureServicesPage from './pages/InfrastructureServicesPage';
+import TeamPage from './pages/TeamPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -125,6 +126,7 @@ function AuthenticatedApp() {
           <Route path="/work/schedules" element={<SchedulesPage />} />
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
+          <Route path="/team" element={<TeamPage />} />
           <Route path="/team/oracle" element={<OraclePage />} />
           <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
           <Route path="/team/code-analyst" element={<CodeAnalystPage />} />

@@ -47,21 +47,22 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Features', '/features'],
     ['Wiki', '/wiki'],
     ['Knowledge Hub', '/knowledge-hub'],
+    ['Team', '/team'],
     ['About', '/about'],
     ['Sophia & QA', '/sophia-qa'],
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
+    ['Infrastructure', '/infrastructure/services'],
     ['Analytics', '/analytics'],
   ]);
-  expect(nav[8]).not.toHaveProperty('children');
+  expect(nav[9]).not.toHaveProperty('children');
 
-  const observability = nav[9];
+  const observability = nav[10];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
       : undefined;
   expect(children).toEqual([
-    ['Architecture', '/infrastructure/architecture'],
     ['System Architecture', '/system'],
     ['Anomalies', '/anomalies'],
     ['Release Notes', '/release-notes'],
@@ -73,9 +74,21 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ]);
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
+  const infrastructure = nav[11];
+  expect(infrastructure).toMatchObject({ text: 'Infrastructure', to: '/infrastructure/services' });
+  expect(
+    'children' in infrastructure
+      ? infrastructure.children.map(({ text, to }) => [text, to])
+      : undefined
+  ).toEqual([
+    ['Services', '/infrastructure/services'],
+    ['Architecture', '/infrastructure/architecture'],
+  ]);
+
   const customNav = buildNav('Agent Ops');
-  expect(customNav[8]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[9]).toEqual(observability);
+  expect(customNav[9]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[10]).toEqual(observability);
+  expect(customNav[11]).toEqual(infrastructure);
 });
 
 it('links About to a live route', () => {
@@ -116,7 +129,13 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[8].to, '/agents/:id', '/screenshots', ...toolPaths.map(stripQuery)];
+  const reachable = [
+    nav[9].to,
+    nav[6].to,
+    '/agents/:id',
+    '/screenshots',
+    ...toolPaths.map(stripQuery),
+  ];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
@@ -124,6 +143,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
     new Set([
       '/agents',
       '/agents/:id',
+      '/team',
       '/team/code-analyst',
       '/content-strategy',
       '/team/oracle',
@@ -142,7 +162,12 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
 it('Observability hub exposes every ops and monitoring route', () => {
   const childPaths = hubChildren.map(({ to }) => to);
   expect(OBSERVABILITY_HUB.to).toBe('/observability');
-  const reachable = new Set([OBSERVABILITY_HUB.to, ...childPaths]);
+  const infrastructure = nav.find(({ text }) => text === 'Infrastructure');
+  const infraPaths =
+    infrastructure && 'children' in infrastructure
+      ? infrastructure.children.map(({ to }) => to)
+      : [];
+  const reachable = new Set([OBSERVABILITY_HUB.to, ...childPaths, ...infraPaths]);
   expect(reachable).toEqual(keepPaths('Observability'));
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
@@ -152,7 +177,7 @@ it('Observability hub exposes every ops and monitoring route', () => {
   expect(redirects.map(({ path, target }) => [path, target])).toEqual([
     ['/services', '/infrastructure/architecture'],
   ]);
-  for (const { target } of redirects) expect(childPaths).toContain(stripQuery(target));
+  for (const { target } of redirects) expect(reachable).toContain(stripQuery(target));
   expect(new Set(hubChildren.map(({ id }) => id)).size).toBe(hubChildren.length);
   for (const { text, description } of hubChildren) {
     expect(text.trim()).not.toBe('');
@@ -229,7 +254,7 @@ it('all Epic 5 navigation routes are reachable', () => {
     ])
   );
   expect(keepPaths('Overview')).toEqual(
-    new Set(['/', '/about', '/analytics', '/features', '/knowledge-hub', '/wiki'])
+    new Set(['/', '/about', '/analytics', '/chat', '/features', '/knowledge-hub', '/wiki'])
   );
 });
 

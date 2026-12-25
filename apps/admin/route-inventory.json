@@ -57,6 +57,12 @@
       "owner": "Observability"
     },
     {
+      "path": "/infrastructure/services",
+      "navGroup": "Observability",
+      "classification": "keep",
+      "owner": "Observability"
+    },
+    {
       "path": "/infrastructure/architecture",
       "navGroup": "Observability",
       "classification": "keep",
@@ -75,6 +81,18 @@
       "classification": "redirect",
       "target": "/agents?tab=blog-writer",
       "owner": "AI Team"
+    },
+    {
+      "path": "/team",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/chat",
+      "navGroup": "Overview",
+      "classification": "keep",
+      "owner": "Admin Platform"
     },
     {
       "path": "/team/code-analyst",

@@ -119,7 +119,7 @@ describe('AgentDetail', () => {
 
   it.each(AGENT_TOOLS)('links $id to its tool from the Tools card', ({ id, text, to }) => {
     const suggestions: Partial<Record<string, [string, string]>> = {
-      seo: ['SEO suggestions', '/seo'],
+      seo: ['SEO suggestions', '/team/seo-agent'],
       'content-strategist': ['Content Strategy suggestions', '/content-strategy'],
     };
     const [name, href] = suggestions[id] ?? [text, to];

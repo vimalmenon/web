@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Server, Activity, AlertCircle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
-import { Card, Badge, PageHeader } from '../components/ui';
+import { Card, Badge, AdminPageShell } from '../components/ui';
 import { API_BASE, apiHeaders } from '../lib/helios';
 
 interface K8sService {
@@ -106,42 +106,41 @@ export default function InfrastructureServicesPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Infrastructure Services"
-          description="Kubernetes services and their health status"
-        />
+      <AdminPageShell
+        title="Infrastructure Services"
+        description="Kubernetes services and their health status"
+        relatedLinks={[]}
+      >
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
-      </div>
+      </AdminPageShell>
     );
   }
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Infrastructure Services"
-          description="Kubernetes services and their health status"
-        />
+      <AdminPageShell
+        title="Infrastructure Services"
+        description="Kubernetes services and their health status"
+        relatedLinks={[]}
+      >
         <Card>
           <div className="p-6 flex items-center gap-3 text-destructive">
             <XCircle className="h-6 w-6" />
             <p>{error}</p>
           </div>
         </Card>
-      </div>
+      </AdminPageShell>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Infrastructure Services"
-        description="Kubernetes services and their health status"
-      />
-
+    <AdminPageShell
+      title="Infrastructure Services"
+      description="Kubernetes services and their health status"
+      relatedLinks={[]}
+    >
       <div className="grid gap-4">
         {services.length === 0 ? (
           <Card>
@@ -218,6 +217,6 @@ export default function InfrastructureServicesPage() {
           ))
         )}
       </div>
-    </div>
+    </AdminPageShell>
   );
 }
