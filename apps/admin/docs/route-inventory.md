@@ -62,6 +62,7 @@ Current baseline: **44 keep, 16 redirect, no merge or retire entries** (60 route
 | `/notifications` | Workspace | keep | Workspace | /notifications |
 | `/observability` | Observability | keep | Observability | /observability |
 | `/team/oracle` | AI Team | keep | AI Team | /team/oracle |
+| `/team/quality-analyst` | AI Team | keep | AI Team | /team/quality-analyst |
 | `/portfolio` | Workspace | keep | Workspace | /portfolio |
 | `/product-owner` | Product Owner | redirect | Product Owner | /team/product-owner/overview |
 | `/product-owner/backlog` | Product Owner | redirect | Product Owner | /stories/backlog |

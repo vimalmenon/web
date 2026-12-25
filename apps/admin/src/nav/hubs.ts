@@ -119,7 +119,7 @@ export const AGENT_TOOLS: readonly {
   {
     id: 'quality-analyst',
     text: 'Quality Analyst',
-    to: '/stories/qa-review',
+    to: '/team/quality-analyst',
     icon: ShieldCheck,
   },
   { id: 'oracle', text: 'Oracle', to: '/team/oracle', icon: Sparkles },
