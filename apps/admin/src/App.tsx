@@ -63,7 +63,6 @@ import ImprovementsPage from './pages/ImprovementsPage';
 import YouTubeScriptPage from './pages/YouTubeScriptPage';
 
 import AppShell from './components/AppShell';
-import { ActiveProfileProvider } from './lib/activeProfile';
 
 export default function App() {
   const { status, isAdmin } = useAuth();
@@ -96,9 +95,8 @@ function AuthenticatedApp() {
   }, [fetchLeadDetail, leadDetailMatch]);
 
   return (
-    <ActiveProfileProvider>
-      <AppShell>
-        <Routes>
+    <AppShell>
+      <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/work/messages" element={<MessagesPage />} />
@@ -160,6 +158,5 @@ function AuthenticatedApp() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>
-    </ActiveProfileProvider>
   );
 }

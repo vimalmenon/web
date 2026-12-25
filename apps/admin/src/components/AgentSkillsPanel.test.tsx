@@ -3,7 +3,6 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { agentObjectives, agentSkillSummaries } from '../mocks/fixtures';
-import { useOptionalActiveProfile, type ActiveProfileContextValue } from '../lib/activeProfile';
 import AgentSkillsPanel from './AgentSkillsPanel';
 
 vi.mock('../lib/helios', async (importOriginal) => ({
@@ -11,20 +10,13 @@ vi.mock('../lib/helios', async (importOriginal) => ({
   apiHeaders: vi.fn().mockResolvedValue({}),
 }));
 
-vi.mock('../lib/activeProfile', async (importOriginal) => ({
-  ...(await importOriginal()),
-  useOptionalActiveProfile: vi.fn(),
-}));
-
 const summary = agentSkillSummaries.oracle;
 const objectives = agentObjectives.oracle;
 const respond = (url: string) =>
   Response.json(url.includes('/agent-skills/') ? summary : objectives);
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
-const useProfile = vi.mocked(useOptionalActiveProfile);
 
 beforeEach(() => {
-  useProfile.mockReturnValue(null);
   fetchMock.mockReset().mockImplementation(async (url) => respond(url));
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -34,7 +26,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('shows loading and then the skill groups, objective details, and digest state without a provider', async () => {
+it('shows loading and then the skill groups, objective details, and digest state', async () => {
   render(<AgentSkillsPanel agentId="oracle" />);
   expect(screen.getByText('Loading agent skills')).toBeTruthy();
   const panel = within(screen.getByTestId('agent-skills-panel'));
@@ -64,44 +56,6 @@ it('shows loading and then the skill groups, objective details, and digest state
   expect(panel.getByText('Every triaged story has an explicit scope decision.')).toBeTruthy();
   expect(panel.getByText('Kill switch: enabled')).toBeTruthy();
   expect(panel.getByText(`Last digest run ${summary.last_digest_run_id}`)).toBeTruthy();
-});
-
-it('tracks the active profile unless an explicit profile is provided', async () => {
-  const context: ActiveProfileContextValue = {
-    profiles: [],
-    activeProfile: 'completeautomate',
-    serverActiveProfile: 'completeautomate',
-    allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
-    loading: false,
-    error: null,
-    fallbackNotice: null,
-    setActiveProfile: vi.fn(),
-    reload: vi.fn(),
-  };
-  useProfile.mockReturnValue(context);
-  const { rerender } = render(<AgentSkillsPanel agentId="oracle" />);
-  const active = await screen.findByRole('heading', {
-    name: 'completeautomate Complete Automate Active profile',
-  });
-  expect(active.parentElement).toHaveClass('border-primary/40');
-  expect(within(active).getByText('completeautomate', { exact: true })).toBeVisible();
-  expect(screen.getByText('Profile: Complete Automate (completeautomate)')).toBeVisible();
-  expect(screen.getAllByText('Active profile', { exact: true })).toHaveLength(1);
-  useProfile.mockReturnValue({ ...context, activeProfile: 'admin' });
-  rerender(<AgentSkillsPanel agentId="oracle" />);
-  await screen.findByRole('heading', { name: 'Skills created' });
-  expect(screen.queryByText('Active profile', { exact: true })).not.toBeInTheDocument();
-  rerender(<AgentSkillsPanel agentId="oracle" profile="vimalmenon" />);
-  await screen.findByRole('heading', { name: 'Skills created' });
-  expect(screen.getByText('Profile: Vimal Menon (vimalmenon)')).toBeVisible();
-  expect(fetchMock.mock.calls.map(([url]) => new URL(url).searchParams.get('profile'))).toEqual([
-    'completeautomate',
-    'completeautomate',
-    'admin',
-    'admin',
-    'vimalmenon',
-    'vimalmenon',
-  ]);
 });
 
 it('honors server precedence and preserves the order of inherited skills within a scope', async () => {

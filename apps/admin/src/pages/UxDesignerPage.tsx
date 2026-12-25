@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { MemoryRouter, useInRouterContext } from 'react-router-dom';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   AdminPageShell,
   Badge,
@@ -18,11 +17,10 @@ import {
   type UxCoverageResponse,
   type UxSuggestion,
 } from '../lib/helios';
-import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 import { SCREENSHOT_LIBRARY_LINK } from '../nav/hubs';
 
 function loadSuggestions(profile: string) {
-  return listUxSuggestionsForProfile(profile, 'all');
+  return listUxSuggestionsForProfile(profile);
 }
 
 function loadLessons(profile: string) {
@@ -88,19 +86,19 @@ function DataSection<T>({
 }
 
 export default function UxDesignerPage() {
-  const scope = usePageProfile();
   const Router = useInRouterContext() ? Fragment : MemoryRouter;
   return (
     <Router>
-      <UxDesignerContent key={scope.profile} scope={scope} />
+      <UxDesignerContent />
     </Router>
   );
 }
 
-function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
-  const coverage = useSectionData(scope.profile, getUxCoverage);
-  const suggestions = useSectionData(scope.profile, loadSuggestions);
-  const lessons = useSectionData(scope.profile, loadLessons);
+function UxDesignerContent() {
+  const profile = 'admin';
+  const coverage = useSectionData(profile, getUxCoverage);
+  const suggestions = useSectionData(profile, loadSuggestions);
+  const lessons = useSectionData(profile, loadLessons);
   const [status, setStatus] = useState('all');
 
   function refresh() {
@@ -123,12 +121,6 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
       }
       relatedLinks={[SCREENSHOT_LIBRARY_LINK]}
     >
-      <ProfileScopeNotice
-        profile={scope.profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'scoped'}
-        note={scope.error ?? scope.notice}
-      />
       <div className="space-y-4">
         <DataSection
           id="coverage-heading"
@@ -136,7 +128,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
           loadingLabel="Loading coverage"
           request={coverage}
         >
-          {(data) => <CoverageGrid data={data} label={scope.label} />}
+          {(data) => <CoverageGrid data={data} label="Admin" />}
         </DataSection>
         <DataSection
           id="suggestions-heading"
@@ -147,7 +139,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
           {(items) => (
             <Suggestions
               items={items}
-              profile={scope.profile}
+              profile={profile}
               status={status}
               onStatusChange={setStatus}
             />

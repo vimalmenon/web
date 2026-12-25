@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useActiveProfile } from './activeProfile';
-import { API_BASE, apiHeaders, withProfileQuery } from './helios';
+import { API_BASE, apiHeaders } from './helios';
 
 export interface AgentSkillSummaryItem {
   id: string;
@@ -88,14 +87,10 @@ export interface AgentSkillsState extends AgentSkillsData {
 }
 
 export async function getAgentSkillSummary(
-  agentId: string,
-  profile?: string | null
+  agentId: string
 ): Promise<AgentSkillSummary> {
   const resp = await fetch(
-    withProfileQuery(
-      `${API_BASE}/api/v1/agent-skills/${encodeURIComponent(agentId)}/summary`,
-      profile
-    ),
+    `${API_BASE}/api/v1/agent-skills/${encodeURIComponent(agentId)}/summary`,
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Unable to load agent skill summary (${resp.status})`);
@@ -103,11 +98,10 @@ export async function getAgentSkillSummary(
 }
 
 export async function getAgentObjectives(
-  agentId: string,
-  profile?: string | null
+  agentId: string
 ): Promise<AgentObjectivesResponse> {
   const resp = await fetch(
-    withProfileQuery(`${API_BASE}/api/v1/agent-objectives/${encodeURIComponent(agentId)}`, profile),
+    `${API_BASE}/api/v1/agent-objectives/${encodeURIComponent(agentId)}`,
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`Unable to load agent objectives (${resp.status})`);
@@ -116,14 +110,13 @@ export async function getAgentObjectives(
 
 export function useAgentSkillsForProfile(
   agentId: string | null | undefined,
-  profile: string | null | undefined,
   { enabled = true }: { enabled?: boolean } = {}
 ): AgentSkillsState {
   const [nonce, setNonce] = useState(0);
   const reload = useCallback(() => setNonce((value) => value + 1), []);
   const request = useMemo(
-    () => (enabled && agentId ? { agentId, profile, nonce } : null),
-    [agentId, profile, enabled, nonce]
+    () => (enabled && agentId ? { agentId, nonce } : null),
+    [agentId, enabled, nonce]
   );
   const [result, setResult] = useState<{
     request: NonNullable<typeof request>;
@@ -134,8 +127,8 @@ export function useAgentSkillsForProfile(
     if (!request) return;
     let active = true;
     Promise.all([
-      getAgentSkillSummary(request.agentId, request.profile),
-      getAgentObjectives(request.agentId, request.profile),
+      getAgentSkillSummary(request.agentId),
+      getAgentObjectives(request.agentId),
     ]).then(
       ([summary, objectives]) => {
         if (active)
@@ -169,7 +162,7 @@ export function useAgentSkillsForProfile(
     data: { summary: data.summary, objectives: data.objectives },
     skillSummary: data.summary,
     agentObjectives: data.objectives,
-    profile: profile ?? '',
+    profile: '',
     reload,
     refetch: reload,
     retry: reload,
@@ -177,23 +170,7 @@ export function useAgentSkillsForProfile(
 }
 
 export function useAgentSkills(agentId: string | null | undefined): AgentSkillsState {
-  const { activeProfile, loading } = useActiveProfile();
-  const state = useAgentSkillsForProfile(agentId, activeProfile || undefined, {
-    enabled: !loading || Boolean(activeProfile),
-  });
-  if (loading && !activeProfile) {
-    return {
-      ...state,
-      summary: null,
-      objectives: null,
-      data: { summary: null, objectives: null },
-      skillSummary: null,
-      agentObjectives: null,
-      loading: Boolean(agentId),
-      error: null,
-    };
-  }
-  return state;
+  return useAgentSkillsForProfile(agentId);
 }
 
 export const useAgentSkillSummary = useAgentSkills;

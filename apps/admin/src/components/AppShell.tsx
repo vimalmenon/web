@@ -1,18 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
 import { BellRing, ChevronDown, LogOut, Mail, Menu, TrendingUp, X } from 'lucide-react';
 import { buildNav, isStoriesPath } from '../nav';
 import type { NavGroup, NavItem as NavItemType } from '../nav';
 import { getCognitoEmail } from '../auth/cognito';
 import { AI_TEAM_NAME } from '../constants';
-import { DEFAULT_PROFILE_NAME, useActiveProfile } from '../lib/activeProfile';
 import { getWikiArticle } from '../lib/helios';
-import { profileLabel } from '../lib/profileLabels';
 import { useAuth } from '../context/AuthContext';
 import { AlertBadge } from './AlertBadge';
 import ConnectionBanner from './ConnectionBanner';
 import InstallPromptBanner from './InstallPromptBanner';
-import ProfileBadge from './ProfileBadge';
 import UpdatePromptBanner from './UpdatePromptBanner';
 import {
   Breadcrumb,
@@ -22,8 +19,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  ErrorNote,
-  Select,
 } from './ui';
 
 function AppShell({ children }: { children: React.ReactNode }) {
@@ -31,7 +26,6 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const [teamName, setTeamName] = useState(AI_TEAM_NAME);
   const { pathname } = useLocation();
   const { error: authError } = useAuth();
-  const { error: profileError, fallbackNotice, reload } = useActiveProfile();
   const isKnowledgeHub = Boolean(useMatch('/knowledge-hub'));
 
   useEffect(() => {
@@ -124,22 +118,6 @@ function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
 
-        {profileError && (
-          <div className="border-b border-danger bg-danger/5 px-4 py-2">
-            <ErrorNote onRetry={() => void reload()}>
-              <span>{profileError}</span> <span>Using the default profile.</span>
-            </ErrorNote>
-          </div>
-        )}
-        {fallbackNotice && (
-          <p
-            role="status"
-            className="border-b border-warning bg-warning/5 px-4 py-2 text-sm text-warning"
-          >
-            {fallbackNotice}
-          </p>
-        )}
-
         <InstallPromptBanner />
         <UpdatePromptBanner />
         <ConnectionBanner />
@@ -160,64 +138,6 @@ function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         )}
       </div>
-    </div>
-  );
-}
-
-export function ActiveProfileSwitcher() {
-  const { profiles, activeProfile, setActiveProfile, loading, error } = useActiveProfile();
-  const options = profiles.map(({ name }) => ({
-    value: name,
-    label: profileLabel(name, profiles),
-  }));
-  const label = options.find(({ value }) => value === activeProfile)?.label;
-  const [announcement, setAnnouncement] = useState('');
-  const previousProfile = useRef('');
-
-  useEffect(() => {
-    if (loading || !label) return;
-    if (previousProfile.current && previousProfile.current !== activeProfile) {
-      setAnnouncement(`Active profile changed to ${label}.`);
-    }
-    previousProfile.current = activeProfile;
-  }, [activeProfile, label, loading]);
-
-  const empty = !loading && !error && profiles.length === 0;
-  const placeholder = loading
-    ? { value: '', label: 'Loading profiles…' }
-    : empty
-      ? { value: '', label: 'No profiles' }
-      : error && profiles.length === 0
-        ? { value: DEFAULT_PROFILE_NAME, label: profileLabel(DEFAULT_PROFILE_NAME) }
-        : null;
-
-  return (
-    <div className="flex min-w-0 max-w-48 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:max-w-none sm:flex-initial">
-      <span className="sr-only text-xs text-muted xl:not-sr-only">Active profile</span>
-      {loading && <span className="text-xs text-muted">Loading profiles…</span>}
-      {empty && <span className="text-xs text-muted">No profiles available.</span>}
-      <Select
-        aria-label="Product profile"
-        aria-busy={loading}
-        className="min-h-11! w-full max-w-48 sm:w-auto"
-        disabled={loading || profiles.length === 0}
-        value={placeholder?.value ?? activeProfile}
-        onChange={setActiveProfile}
-        options={placeholder ? [placeholder] : options}
-      />
-      {!loading && (label || error) && (
-        <ProfileBadge
-          profile={label ? activeProfile : DEFAULT_PROFILE_NAME}
-          profiles={profiles}
-          prefix="Active: "
-          tone="info"
-          size="sm"
-          className="min-w-0"
-        />
-      )}
-      <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </span>
     </div>
   );
 }

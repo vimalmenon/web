@@ -1,7 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { agentObjectives, agentSkillSummaries } from '../mocks/fixtures';
-import { useActiveProfile, type ActiveProfileContextValue } from './activeProfile';
 import {
   getAgentObjectives,
   getAgentSkillSummary,
@@ -13,11 +12,6 @@ import { API_BASE } from './helios';
 vi.mock('./helios', async (importOriginal) => ({
   ...(await importOriginal()),
   apiHeaders: vi.fn().mockResolvedValue({ Authorization: 'Bearer test-token' }),
-}));
-
-vi.mock('./activeProfile', async (importOriginal) => ({
-  ...(await importOriginal()),
-  useActiveProfile: vi.fn(),
 }));
 
 const summary = agentSkillSummaries.oracle;
@@ -59,26 +53,10 @@ describe('agent skills fetchers', () => {
 });
 
 describe('agent skills hooks', () => {
-  it('waits for the initial active profile and refetches both resources when it switches', async () => {
-    const context: ActiveProfileContextValue = {
-      profiles: [],
-      activeProfile: '',
-      serverActiveProfile: '',
-      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
-      loading: true,
-      error: null,
-      fallbackNotice: null,
-      setActiveProfile: vi.fn(),
-      reload: vi.fn(),
-    };
-    const useProfile = vi.mocked(useActiveProfile);
-    useProfile.mockReturnValue(context);
-    const { result, rerender } = renderHook(() => useAgentSkills('oracle'));
-    expect(result.current.loading).toBe(true);
-    expect(fetchMock).not.toHaveBeenCalled();
-
-    useProfile.mockReturnValue({ ...context, activeProfile: 'completeautomate', loading: false });
-    rerender();
+  it('fetches skills and objectives for the specified profile', async () => {
+    const { result } = renderHook(() =>
+      useAgentSkillsForProfile('oracle', 'completeautomate')
+    );
     expect(result.current.loading).toBe(true);
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current).toMatchObject({
@@ -89,23 +67,13 @@ describe('agent skills hooks', () => {
     });
     expect(result.current.skillSummary).toBe(result.current.summary);
     expect(result.current.agentObjectives).toBe(result.current.objectives);
-
-    useProfile.mockReturnValue({ ...context, activeProfile: 'admin', loading: false });
-    rerender();
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(fetchMock.mock.calls.map(([url]) => url.slice(API_BASE.length))).toEqual([
-      '/api/v1/agent-skills/oracle/summary?profile=completeautomate',
-      '/api/v1/agent-objectives/oracle?profile=completeautomate',
-      '/api/v1/agent-skills/oracle/summary?profile=admin',
-      '/api/v1/agent-objectives/oracle?profile=admin',
-    ]);
   });
 
   it('clears errors on retry and resets data when disabled or without an agent', async () => {
     fetchMock.mockRejectedValueOnce('offline');
     const initialProps: { id: string | null; enabled: boolean } = { id: 'oracle', enabled: true };
     const { result, rerender } = renderHook(
-      ({ id, enabled }) => useAgentSkillsForProfile(id, '', { enabled }),
+      ({ id, enabled }) => useAgentSkillsForProfile(id, ''),
       { initialProps }
     );
     await waitFor(() => expect(result.current.error).toBe('Unable to load agent skills.'));

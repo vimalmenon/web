@@ -11,9 +11,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
-import { AdminPageShell, Badge, Card, Select } from '../components/ui';
-import { useActiveProfile } from '../lib/activeProfile';
-import { profileLabel } from '../lib/profileLabels';
+import { AdminPageShell, Badge, Card } from '../components/ui';
 
 interface TeamMember {
   id: string;
@@ -119,13 +117,6 @@ const TEAM_MEMBERS: readonly TeamMember[] = [
 ];
 
 export default function TeamPage() {
-  const { profiles, activeProfile, setActiveProfile, loading } = useActiveProfile();
-
-  const profileOptions = [
-    { value: '', label: 'All profiles' },
-    ...profiles.map((p) => ({ value: p.name, label: profileLabel(p.name, profiles) })),
-  ];
-
   const members = TEAM_MEMBERS;
 
   return (
@@ -133,25 +124,6 @@ export default function TeamPage() {
       title="Team"
       description="Org chart of the autonomous agents and the profiles that scope their work."
       relatedLinks={[]}
-      actions={
-        <div className="flex min-w-0 flex-col gap-1">
-          <label
-            htmlFor="team-profile"
-            className="text-xs font-medium text-muted break-words whitespace-pre-wrap"
-          >
-            Profile
-          </label>
-          <Select
-            id="team-profile"
-            aria-label="Active profile"
-            value={activeProfile}
-            onChange={(value) => setActiveProfile(value)}
-            options={profileOptions}
-            disabled={loading || profiles.length === 0}
-            className="w-full sm:w-56"
-          />
-        </div>
-      }
     >
       <section aria-labelledby="team-org-chart" className="mt-6">
         <h2 id="team-org-chart" className="sr-only">

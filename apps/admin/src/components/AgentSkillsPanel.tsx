@@ -1,11 +1,4 @@
-import {
-  DEFAULT_PROFILE_NAME,
-  useActiveProfile,
-  useOptionalActiveProfile,
-  type ActiveProfileContextValue,
-} from '../lib/activeProfile';
 import { useAgentSkillsForProfile, type AgentSkillSummaryItem } from '../lib/agentSkills';
-import { profileLabel } from '../lib/profileLabels';
 import { Badge, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
 
 function SkillList({
@@ -14,14 +7,12 @@ function SkillList({
   empty,
   kind,
   profile,
-  profiles,
 }: {
   items: AgentSkillSummaryItem[];
   label: string;
   empty: string;
   kind: 'created' | 'enhanced' | 'shared' | 'inherited';
   profile?: string;
-  profiles?: ActiveProfileContextValue['profiles'];
 }) {
   if (!items.length) return <EmptyNote>{empty}</EmptyNote>;
 
@@ -29,7 +20,6 @@ function SkillList({
     <ul className="space-y-2" role="list" aria-label={label}>
       {items.map((item) => {
         const profileId = item.profile_id || profile;
-        const canonicalProfile = profileLabel(profileId, profiles);
         const sources = [
           ...new Set([item.source, item.source_scope_key, item.scope_key, item.source_agent]),
         ];
@@ -42,7 +32,6 @@ function SkillList({
               {kind === 'inherited' && (
                 <>
                   {profileId && <Badge wrap>{profileId}</Badge>}
-                  {profileId && canonicalProfile !== profileId && <span>{canonicalProfile}</span>}
                   {sources.map(
                     (source) =>
                       source && (
@@ -90,26 +79,8 @@ export default function AgentSkillsPanel({
   compact?: boolean;
   className?: string;
 }) {
-  const optionalProfile = useOptionalActiveProfile();
-  const requiredProfile = useActiveProfile();
-  const {
-    activeProfile,
-    loading: activeProfileLoading,
-    profiles,
-  } = optionalProfile ?? requiredProfile;
-  const effectiveProfile = profile ?? activeProfile ?? undefined;
-  const profileLoading = activeProfileLoading && !activeProfile;
-  const profileKey = effectiveProfile?.trim();
-  const canonicalProfile = profileLabel(profileKey || DEFAULT_PROFILE_NAME, profiles);
-  const displayProfile =
-    profileKey && canonicalProfile !== profileKey
-      ? `${canonicalProfile} (${profileKey})`
-      : canonicalProfile;
-  const { summary, objectives, loading, error, reload } = useAgentSkillsForProfile(
-    agentId,
-    effectiveProfile,
-    { enabled: !profileLoading }
-  );
+  const effectiveProfile = profile?.trim();
+  const { summary, objectives, loading, error, reload } = useAgentSkillsForProfile(agentId);
   const enhanced = Object.entries(summary?.enhanced ?? {});
   const precedence = summary?.precedence ?? ['profile_role', 'profile', 'role', 'shared'];
   const rank = (scope: AgentSkillSummaryItem['scope']) => {
@@ -129,7 +100,7 @@ export default function AgentSkillsPanel({
     shared: summary?.shared?.length ?? 0,
     inherited: summary?.inherited?.length ?? 0,
   };
-  const isLoading = profileLoading || loading;
+  const isLoading = loading;
   const disabled =
     summary?.disabled ||
     summary?.kill_switch_disabled ||
@@ -147,7 +118,9 @@ export default function AgentSkillsPanel({
       className={`min-w-0 space-y-3 ${compact ? '' : 'sm:col-span-2'} ${className}`}
     >
       <h2 className="font-semibold">Skills and objectives</h2>
-      <p className="break-words wrap-anywhere text-sm text-muted">Profile: {displayProfile}</p>
+      {effectiveProfile && (
+        <p className="break-words wrap-anywhere text-sm text-muted">Profile: {effectiveProfile}</p>
+      )}
       {isLoading ? (
         <Skeleton rows={4} label="Loading agent skills" />
       ) : error !== null || !summary || !objectives ? (
@@ -171,7 +144,7 @@ export default function AgentSkillsPanel({
               kind="created"
               items={summary.created ?? []}
               label="Skills created"
-              empty={`No skills learned yet for ${displayProfile}.`}
+              empty={`No skills learned yet for ${effectiveProfile || 'this profile'}.`}
             />
           </section>
           <section className="min-w-0 space-y-2">
@@ -181,18 +154,10 @@ export default function AgentSkillsPanel({
             </div>
             {enhanced.length ? (
               enhanced.map(([profileId, items]) => {
-                const normalizedId = profileId.trim().toLowerCase();
-                const label = normalizedId ? profileLabel(profileId, profiles) : 'role/shared';
-                const isActive = normalizedId !== '' && normalizedId === profileKey?.toLowerCase();
                 return (
-                  <div
-                    key={profileId}
-                    className={`min-w-0 space-y-1 ${isActive ? 'rounded-card border border-primary/40 p-2' : ''}`}
-                  >
+                  <div key={profileId} className="min-w-0 space-y-1">
                     <h4 className="flex flex-wrap items-center gap-2 break-words wrap-anywhere text-sm font-medium">
-                      <Badge wrap>{profileId || label}</Badge>
-                      {profileId && label !== profileId && <span>{label}</span>}
-                      {isActive && <Badge>Active profile</Badge>}
+                      <Badge wrap>{profileId || 'role/shared'}</Badge>
                     </h4>
                     <SkillList
                       kind="enhanced"
@@ -228,8 +193,7 @@ export default function AgentSkillsPanel({
               items={inherited}
               label="Inherited skills"
               empty="No inherited skills yet."
-              profile={summary.profile_id || summary.profile || effectiveProfile}
-              profiles={profiles}
+              profile={summary.profile_id || summary.profile}
             />
           </section>
           <section className="min-w-0 space-y-2">

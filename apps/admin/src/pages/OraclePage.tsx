@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
   Brain,
-  Flag,
   Inbox,
   Lightbulb,
   ListChecks,
   RefreshCw,
-  Scale,
   Sparkles,
   Target,
   Trash2,
+  Scale,
 } from 'lucide-react';
 import {
   Avatar,
@@ -21,31 +20,11 @@ import {
   ErrorNote,
   Input,
   PageHeader,
-  Skeleton,
   Tabs,
   type Tone,
 } from '../components/ui';
-import FocusManagement from '../components/FocusManagement';
-import OracleParametersSection from '../components/OracleParametersSection';
-import OracleScopeEditor from '../components/OracleScopeEditor';
-import ScopeProfileCloneDialog from '../components/ScopeProfileCloneDialog';
-import ScopeActivationApproval from '../components/ScopeActivationApproval';
-import ScopeProfileEditor from '../components/ScopeProfileEditor';
-import ScopeSandbox from '../components/ScopeSandbox';
-import ScopeChangeFeed from '../components/ScopeChangeFeed';
-import ScopeChangeRequestsPanel from '../components/ScopeChangeRequestsPanel';
-import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
-import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
-import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
-import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
-import { useActiveProfile } from '../lib/activeProfile';
-import ProfileBadge from '../components/ProfileBadge';
-import ProfileProgressPanel from '../components/ProfileProgressPanel';
-import { profileLabel } from '../lib/profileLabels';
 import { createStory } from '../lib/helios';
-import { useAuth } from '../context/AuthContext';
 import {
-  activateProfile,
   answerQuestion,
   approveProposal,
   askQuestion,
@@ -55,19 +34,14 @@ import {
   getGapReport,
   getKnowledge,
   getOracleFocus,
-  getProfilesDrift,
-  getProfilesHealth,
-  getScopeQuota,
   listGuidelines,
   listProposals,
   listQuestions,
   proposeImprovements,
-  previewProfileActivation,
   queryOracle,
   rejectProposal,
   upsertGuideline,
 } from '../lib/oracle';
-import { buildQuotaSummary, formatPct } from '../lib/scopeQuota';
 import type {
   GapReportResponse,
   Guideline,
@@ -78,16 +52,10 @@ import type {
   OracleKnowledge,
   OracleQuestion,
   Proposal,
-  ScopeProfile,
-  ScopeProfileActivationPreview,
-  ScopeProfileHealthWarning,
-  ScopeQuotaResponse,
 } from '../lib/oracle';
 
 const inputClass =
   'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none';
-
-const STALE_DAYS = 30;
 
 const severityTone: Record<string, Tone> = {
   high: 'danger',
@@ -128,147 +96,12 @@ export default function OraclePage() {
   const [askingQuestion, setAskingQuestion] = useState(false);
   const [answeringId, setAnsweringId] = useState<string | null>(null);
   const [digesting, setDigesting] = useState(false);
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'ask' | 'knowledge' | 'decisions' | 'scope'
-  >('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'ask' | 'knowledge' | 'decisions' | 'scope'>(
+    'overview'
+  );
 
   const refresh = async () => {
     setGuidelines(await listGuidelines());
-  };
-
-  const {
-    profiles,
-    activeProfile,
-    allocations,
-    loading: profilesLoading,
-    error: contextProfileError,
-    reload: reloadProfiles,
-    setActiveProfile,
-  } = useActiveProfile();
-  const [driftedProfiles, setDriftedProfiles] = useState<Set<string>>(new Set());
-  const [healthWarnings, setHealthWarnings] = useState(
-    () => new Map<string, ScopeProfileHealthWarning[]>()
-  );
-  const [profileActionError, setProfileActionError] = useState('');
-  const profileError = profileActionError || contextProfileError || '';
-  const [activatingProfile, setActivatingProfile] = useState<string | null>(null);
-  const [activationPreview, setActivationPreview] = useState<ScopeProfileActivationPreview | null>(
-    null
-  );
-  const [previewingProfile, setPreviewingProfile] = useState<string | null>(null);
-  const [activationError, setActivationError] = useState('');
-  const [cloningProfile, setCloningProfile] = useState<ScopeProfile | null>(null);
-  const [editingProfile, setEditingProfile] = useState<ScopeProfile | null>(null);
-  const [historyProfile, setHistoryProfile] = useState<ScopeProfile | null>(null);
-  const [creatingProfile, setCreatingProfile] = useState(false);
-  const { isAdmin } = useAuth();
-  const [quota, setQuota] = useState<ScopeQuotaResponse | null>(null);
-  const [quotaLoading, setQuotaLoading] = useState(true);
-
-  const loadHealth = async () => {
-    try {
-      const { profiles } = await getProfilesHealth();
-      setHealthWarnings(new Map(profiles.map(({ name, warnings }) => [name, warnings])));
-    } catch {
-      setHealthWarnings(new Map());
-    }
-  };
-
-  const loadProfileDetails = () => {
-    setQuotaLoading(true);
-    void loadHealth();
-    void getScopeQuota()
-      .then((data) => setQuota(data))
-      .catch(() => setQuota(null))
-      .finally(() => setQuotaLoading(false));
-  };
-
-  const loadProfiles = async () => {
-    setProfileActionError('');
-    loadProfileDetails();
-    await reloadProfiles();
-  };
-
-  const loadDrift = async () => {
-    try {
-      const result = await getProfilesDrift();
-      setDriftedProfiles(
-        new Set(result.profiles.filter((profile) => profile.drifted).map((profile) => profile.name))
-      );
-    } catch {
-      setDriftedProfiles(new Set());
-    }
-  };
-
-  const switchProfile = async (name: string) => {
-    if (activatingProfile !== null || previewingProfile !== null) return;
-    setProfileActionError('');
-    if (name === 'admin') {
-      setActivationPreview(null);
-      setActivationError('');
-      setActivatingProfile(name);
-      try {
-        await activateProfile(name);
-        setActiveProfile(name);
-        await loadProfiles();
-      } catch {
-        setProfileActionError('Could not activate the scope profile.');
-      } finally {
-        setActivatingProfile(null);
-      }
-      return;
-    }
-
-    setPreviewingProfile(name);
-    setActivationError('');
-    try {
-      const preview = await previewProfileActivation(name);
-      if (preview.requires_confirmation) {
-        setActivationPreview(preview);
-      } else {
-        await activateProfile(name);
-        setActiveProfile(name);
-        await loadProfiles();
-      }
-    } catch {
-      setProfileActionError('Could not load the scope change diff.');
-    } finally {
-      setPreviewingProfile(null);
-    }
-  };
-
-  const confirmActivation = async () => {
-    if (!activationPreview || activatingProfile !== null) return;
-    const pending = activationPreview;
-    setActivatingProfile(pending.profile);
-    setActivationError('');
-    try {
-      await activateProfile(pending.profile, { confirm: true, diff_hash: pending.diff_hash });
-      setActiveProfile(pending.profile);
-      setActivationPreview(null);
-      await loadProfiles();
-    } catch (err) {
-      const stalePreview =
-        (err as { preview?: ScopeProfileActivationPreview | null } | null)?.preview ?? null;
-      if (stalePreview) {
-        setActivationPreview(stalePreview);
-        setActivationError(
-          err instanceof Error
-            ? err.message
-            : 'Scope or profile changed since preview; review the updated diff and confirm again.'
-        );
-      } else {
-        setActivationError('Could not activate the scope profile.');
-      }
-    } finally {
-      setActivatingProfile(null);
-    }
-  };
-
-  const cancelActivation = () => {
-    if (activatingProfile !== null) return;
-    setActivationPreview(null);
-    setActivationError('');
   };
 
   // Load data based on active tab (lazy loading)
@@ -295,10 +128,6 @@ export default function OraclePage() {
           setQuestions(nextQuestions);
         })
         .catch(() => setError('Could not load knowledge data.'));
-    } else if (activeTab === 'scope') {
-      // Load profiles and drift when user switches to scope tab
-      void loadProfileDetails();
-      void loadDrift();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
@@ -540,8 +369,6 @@ export default function OraclePage() {
   const answeredQuestions = questions.filter((question) => question.status !== 'pending');
   const focusedTargets = focusResult?.focused ?? focus?.focused ?? [];
   const defocusedTargets = focusResult?.defocused ?? focus?.defocused ?? [];
-  const quotaSummary =
-    quota !== null && !quotaLoading ? buildQuotaSummary(allocations, quota) : null;
 
   return (
     <div className="mx-auto min-w-0 w-full max-w-full">
@@ -604,8 +431,6 @@ export default function OraclePage() {
                 </>
               )}
             </Card>
-
-            <FocusManagement profiles={profiles} activeProfile={activeProfile} />
 
             <Card as="section">
               <div className="flex items-center gap-2">
@@ -1114,275 +939,6 @@ export default function OraclePage() {
                 </div>
               )}
             </Card>
-          </>
-        )}
-        {activeTab === 'scope' && (
-          <>
-            <Card as="section">
-              <div className="flex flex-wrap items-center gap-2">
-                <Scale aria-hidden className="h-5 w-5 shrink-0 text-primary" />
-                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
-                  Scope profiles
-                </h3>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCreatingProfile(true)}
-                  disabled={activatingProfile !== null || previewingProfile !== null}
-                  className="ml-auto w-full sm:w-auto"
-                >
-                  New profile
-                </Button>
-              </div>
-              <p className="mt-2 break-words text-sm text-muted">
-                Choose which scope profile is active for Oracle answers.
-              </p>
-              {profilesLoading ? (
-                <div className="mt-4">
-                  <Skeleton rows={3} />
-                </div>
-              ) : profileError && profiles.length === 0 ? (
-                <div className="mt-4">
-                  <ErrorNote>{profileError}</ErrorNote>
-                </div>
-              ) : profiles.length === 0 ? (
-                <div className="mt-4">
-                  <EmptyNote>No scope profiles yet.</EmptyNote>
-                </div>
-              ) : (
-                <>
-                  <div
-                    className="mt-4 flex flex-col gap-2"
-                    role="group"
-                    aria-label="Scope profiles"
-                  >
-                    {profiles.map((profile) => {
-                      const label = profileLabel(profile.name, profiles);
-                      const quotaLine = quotaSummary?.lines.find(
-                        (line) => line.name === profile.name
-                      );
-                      const active = profile.name === activeProfile;
-                      const switching = activatingProfile === profile.name;
-                      const drifted = driftedProfiles.has(profile.name);
-                      const warnings = healthWarnings.get(profile.name) ?? [];
-                      const qCount = profile.oracle_query_count ?? 0;
-                      const pCount = profile.po_pick_count ?? 0;
-                      const neverUsed = !profile.last_applied_at && qCount === 0 && pCount === 0;
-                      const stale =
-                        !!profile.last_applied_at &&
-                        Date.now() - new Date(profile.last_applied_at).getTime() >
-                          STALE_DAYS * 24 * 60 * 60 * 1000;
-                      return (
-                        <div
-                          key={profile.name}
-                          className={`flex min-w-0 flex-wrap items-center rounded-lg border bg-surface ${
-                            active ? 'border-primary' : 'border-border'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            aria-current={active ? 'true' : undefined}
-                            disabled={activatingProfile !== null}
-                            onClick={() => void switchProfile(profile.name)}
-                            className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {label}
-                          </button>
-                          <div className="ml-auto mr-2 flex shrink-0 items-center gap-1">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                setHistoryProfile(
-                                  historyProfile?.name === profile.name ? null : profile
-                                )
-                              }
-                              aria-label={`History ${label}`}
-                              disabled={activatingProfile !== null || previewingProfile !== null}
-                            >
-                              History
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setEditingProfile(profile)}
-                              aria-label={`Edit ${label}`}
-                              disabled={activatingProfile !== null}
-                            >
-                              Edit
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setCloningProfile(profile)}
-                              aria-label={`Clone ${label}`}
-                              disabled={activatingProfile !== null}
-                            >
-                              Clone
-                            </Button>
-                          </div>
-                          {switching ? (
-                            <Badge className="ml-3 mr-2 shrink-0">Switching…</Badge>
-                          ) : active ? (
-                            <ProfileBadge
-                              profile={profile.name}
-                              profiles={profiles}
-                              prefix="Active: "
-                              tone="success"
-                              size="sm"
-                              className="ml-3 mr-2 min-w-0"
-                            />
-                          ) : null}
-                          {stale ? (
-                            <Badge tone="warning" className="ml-3 mr-2 shrink-0">
-                              Stale
-                            </Badge>
-                          ) : null}
-                          {drifted ? (
-                            <Badge tone="warning" className="ml-3 mr-2 shrink-0">
-                              Scope drift
-                            </Badge>
-                          ) : null}
-                          {warnings.length > 0 && (
-                            <Badge tone="warning" wrap className="ml-3 mr-2 min-w-0">
-                              {warnings.length} health{' '}
-                              {warnings.length === 1 ? 'warning' : 'warnings'}
-                            </Badge>
-                          )}
-                          <div className="basis-full px-3 pb-2 text-xs text-muted">
-                            {neverUsed ? (
-                              <span>Never used</span>
-                            ) : (
-                              <>
-                                <span>
-                                  {qCount} Oracle queries · {pCount} PO picks
-                                </span>
-                                {profile.last_applied_at ? (
-                                  <span>
-                                    {' '}
-                                    · Applied{' '}
-                                    {new Date(profile.last_applied_at).toLocaleDateString()}
-                                    {profile.last_applied_by
-                                      ? ` by ${profile.last_applied_by}`
-                                      : ''}
-                                  </span>
-                                ) : null}
-                              </>
-                            )}
-                          </div>
-                          {quotaSummary && quotaLine && (
-                            <dl className="min-w-0 basis-full px-3 pb-2 text-xs text-muted">
-                              <dt className="sr-only">Allocation quota</dt>
-                              <dd className="flex flex-wrap items-center gap-2 break-words">
-                                <span className="min-w-0">
-                                  Target {formatPct(quotaLine.targetPct)} · Actual{' '}
-                                  {formatPct(quotaLine.actualPct)}
-                                </span>
-                                {quotaSummary.hasData && quotaLine.status === 'off-target' && (
-                                  <Badge tone="warning" className="max-w-full gap-1">
-                                    <Flag aria-hidden className="h-3 w-3 shrink-0" />
-                                    <span className="min-w-0">
-                                      Off target ±{quotaSummary.tolerancePct}pt
-                                    </span>
-                                  </Badge>
-                                )}
-                              </dd>
-                            </dl>
-                          )}
-                          {warnings.length > 0 && (
-                            <ul
-                              aria-label={`Health warnings for ${label}`}
-                              className="min-w-0 basis-full list-disc py-2 pl-7 pr-3 text-sm"
-                            >
-                              {warnings.map(({ kind, reference, field, message }, index) => (
-                                <li
-                                  key={`${kind}:${reference}:${field}:${index}`}
-                                  className="break-words wrap-anywhere"
-                                >
-                                  {message}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {activationPreview && (
-                    <ScopeActivationApproval
-                      preview={activationPreview}
-                      confirming={activatingProfile === activationPreview.profile}
-                      error={activationError}
-                      onConfirm={() => void confirmActivation()}
-                      onCancel={cancelActivation}
-                    />
-                  )}
-                  {historyProfile && (
-                    <ScopeProfileTimeline
-                      profile={historyProfile}
-                      onClose={() => setHistoryProfile(null)}
-                    />
-                  )}
-                  <ScopeQuotaSummary
-                    allocations={allocations}
-                    quota={quota}
-                    loading={quotaLoading}
-                    labels={Object.fromEntries(
-                      profiles.map(({ name }) => [name, profileLabel(name, profiles)])
-                    )}
-                  />
-                  <ScopeAllocationEditor
-                    allocations={allocations}
-                    isAdmin={isAdmin}
-                    onSaved={loadProfiles}
-                  />
-                  <ScopeAllocationProposals isAdmin={isAdmin} onApplied={loadProfiles} />
-                  {profileError && (
-                    <div className="mt-3">
-                      <ErrorNote>{profileError}</ErrorNote>
-                    </div>
-                  )}
-                </>
-              )}
-            </Card>
-            {cloningProfile && (
-              <ScopeProfileCloneDialog
-                source={cloningProfile}
-                onClose={() => setCloningProfile(null)}
-                onCloned={async () => {
-                  setCloningProfile(null);
-                  await loadProfiles();
-                }}
-              />
-            )}
-            {creatingProfile && (
-              <ScopeProfileEditor
-                profile={null}
-                onClose={() => setCreatingProfile(false)}
-                onSaved={async () => {
-                  setCreatingProfile(false);
-                  await loadProfiles();
-                }}
-              />
-            )}
-            {editingProfile && (
-              <ScopeProfileEditor
-                profile={editingProfile}
-                onClose={() => setEditingProfile(null)}
-                onSaved={async () => {
-                  setEditingProfile(null);
-                  await loadProfiles();
-                }}
-              />
-            )}
-            {activeProfile && <ProfileProgressPanel profile={activeProfile} />}
-            <OracleScopeEditor />
-            <OracleParametersSection />
-            <ScopeSandbox />
-            <ScopeChangeRequestsPanel />
-            <div id="scope-audit-log" className="scroll-mt-4">
-              <ScopeChangeFeed />
-            </div>
           </>
         )}
       </div>

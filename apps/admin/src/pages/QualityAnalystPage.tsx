@@ -1,7 +1,5 @@
 import { ShieldCheck, FileCheck, Bug, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { AdminPageShell, Badge, Card, Select } from '../components/ui';
-import { useActiveProfile } from '../lib/activeProfile';
-import { profileLabel } from '../lib/profileLabels';
+import { AdminPageShell, Badge, Card } from '../components/ui';
 
 const responsibilities = [
   {
@@ -57,13 +55,6 @@ const collaborationPoints = [
 ];
 
 export default function QualityAnalystPage() {
-  const { profiles, activeProfile, setActiveProfile, loading } = useActiveProfile();
-
-  const profileOptions = [
-    { value: '', label: 'All profiles' },
-    ...profiles.map((p) => ({ value: p.name, label: profileLabel(p.name, profiles) })),
-  ];
-
   return (
     <AdminPageShell
       title="Quality Analyst"
@@ -72,24 +63,6 @@ export default function QualityAnalystPage() {
         { to: '/stories/qa-review', label: 'QA Review Queue' },
         { to: '/team', label: 'Team Overview' },
       ]}
-      actions={
-        <div className="flex min-w-0 flex-col gap-1">
-          <label
-            htmlFor="qa-profile"
-            className="text-xs font-medium text-muted break-words whitespace-pre-wrap"
-          >
-            Profile
-          </label>
-          <Select
-            id="qa-profile"
-            aria-label="Active profile"
-            value={activeProfile}
-            onChange={(value) => setActiveProfile(value)}
-            options={profileOptions}
-            disabled={loading || profiles.length === 0}
-          />
-        </div>
-      }
     >
       <div className="space-y-6">
         {/* Introduction */}

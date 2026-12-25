@@ -1,5 +1,4 @@
 import type { ScopeAllocations, ScopeQuotaResponse } from './oracle';
-import { profileLabel } from './profileLabels';
 
 export const QUOTA_TOLERANCE_PCT = 10;
 
@@ -72,7 +71,7 @@ export function buildQuotaSummary(
     const status = quotaStatus(actualPct, targetPct, tolerancePct);
     return {
       name,
-      label: labels[name]?.trim() || profileLabel(name),
+      label: labels[name]?.trim() || name,
       targetPct,
       actualPct,
       actualCount,

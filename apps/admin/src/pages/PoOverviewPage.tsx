@@ -6,7 +6,6 @@ import ComplianceSummary from '../components/ComplianceSummary';
 import DuplicateReviewPanel from '../components/DuplicateReviewPanel';
 import GovernanceDriftPanel from '../components/GovernanceDriftPanel';
 import GovernanceHistoryPanel from '../components/GovernanceHistoryPanel';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   Avatar,
   Badge,
@@ -36,7 +35,6 @@ import type {
   WipAgingSort,
 } from '../lib/helios';
 import { getStoryStateTone } from '../lib/po';
-import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 
 const DEFAULT_AGING_THRESHOLDS = { inProgressHours: 48, blockedHours: 24 };
 const DEFAULT_AGING_SORT: WipAgingSort = 'needs_attention';
@@ -62,14 +60,12 @@ function progressTone(pct: number): string {
 
 function FeatureCard({
   feature,
-  profile,
   done,
   total,
   pct,
   disabled = false,
 }: {
   feature: string;
-  profile: string;
   done: number;
   total: number;
   pct: number;
@@ -84,7 +80,7 @@ function FeatureCard({
     setLoadingStories(true);
     setStoriesError(false);
     try {
-      setStories(await getStoryFeatureStories(feature, profile));
+      setStories(await getStoryFeatureStories(feature));
     } catch {
       setStoriesError(true);
     } finally {
@@ -180,12 +176,10 @@ function FeatureCard({
 }
 
 export default function PoOverviewPage() {
-  const scope = usePageProfile();
-  return <PoOverview key={scope.profile} scope={scope} />;
+  return <PoOverview />;
 }
 
-function PoOverview({ scope }: { scope: PageProfileScope }) {
-  const { profile } = scope;
+function PoOverview() {
   const navigate = useNavigate();
   const [rollup, setRollup] = useState<StoryFeaturesRollup | null>(null);
   const [loading, setLoading] = useState(true);
@@ -219,7 +213,7 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
       }
 
       try {
-        setRollup(await getStoryFeaturesRollup(profile));
+        setRollup(await getStoryFeaturesRollup());
       } catch {
         if (isRefresh) {
           setRefreshFailed(true);
@@ -234,7 +228,7 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
         }
       }
     },
-    [profile]
+    []
   );
 
   useEffect(() => {
@@ -244,12 +238,12 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
   const loadRecent = useCallback(async () => {
     setRecent({ status: 'loading' });
     try {
-      const items = await getRecentActivity(10, profile);
+      const items = await getRecentActivity(10);
       setRecent({ status: 'ready', items });
     } catch {
       setRecent({ status: 'error' });
     }
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     void loadRecent();
@@ -260,13 +254,13 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
       const request = ++agingRequest.current;
       setAging({ status: 'loading' });
       try {
-        const data = await getWipAging({ ...thresholds, sort, profile });
+        const data = await getWipAging({ ...thresholds, sort });
         if (request === agingRequest.current) setAging({ status: 'ready', data });
       } catch {
         if (request === agingRequest.current) setAging({ status: 'error' });
       }
     },
-    [profile]
+    []
   );
 
   useEffect(() => {
@@ -349,12 +343,6 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
           </div>
         }
       />
-      <ProfileScopeNotice
-        profile={profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'all-profile'}
-        note={scope.error ?? scope.notice}
-      />
 
       {loading ? (
         <Card className="mt-6">
@@ -401,7 +389,7 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
           {featureProgress.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {featureProgress.map((f) => (
-                <FeatureCard key={f.feature} {...f} profile={profile} disabled={stale} />
+                <FeatureCard key={f.feature} {...f} disabled={stale} />
               ))}
             </div>
           ) : (
@@ -412,7 +400,6 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
               <h2 className="mb-3 text-sm font-semibold text-foreground">Unclassified</h2>
               <FeatureCard
                 feature={rollup.unclassified.feature}
-                profile={profile}
                 done={rollup.unclassified.done}
                 total={rollup.unclassified.total}
                 pct={pctOf(rollup.unclassified.done, rollup.unclassified.total)}

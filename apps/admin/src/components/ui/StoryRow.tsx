@@ -7,12 +7,10 @@ import {
   SECTION_LABEL_TONE,
   STORY_LABELS,
   STORY_STATE,
-  storyProfile,
   type AgentType,
 } from '../../lib/po';
 import { computeDurations } from '../../lib/formatDuration';
 import { isAging, DEFAULT_AGING_THRESHOLD_DAYS } from '../../lib/storyAge';
-import ProfileBadge from '../ProfileBadge';
 import { Badge } from './index';
 
 function extractApolloReview(description: string | null | undefined): string | null {
@@ -71,7 +69,6 @@ export function StoryRow({
   const apolloReview = extractApolloReview(description);
   const durations = computeDurations(createdAt, startedAt, completedAt);
   const categoryLabel = category?.trim() || 'Uncategorised';
-  const profile = storyProfile(labels);
   const ageState = state?.trim() || 'Unknown';
 
   return (
@@ -91,9 +88,6 @@ export function StoryRow({
           <Badge wrap tone={category?.trim() ? 'primary' : 'neutral'} className="text-sm">
             {categoryLabel}
           </Badge>
-          {profile && (
-            <ProfileBadge profile={profile} prefix="Profile: " size="sm" className="px-1.5 py-0" />
-          )}
           {state && (
             <Badge
               wrap

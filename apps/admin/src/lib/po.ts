@@ -1,4 +1,8 @@
-import { PROFILE_LABELS } from './profileLabels';
+const PROFILE_LABELS: Record<string, string> = {
+  admin: 'Admin',
+  completeautomate: 'Complete Automate',
+  vimalmenon: 'Vimal Menon',
+};
 
 export const STORY_STATE = {
   BACKLOG: 'Backlog',

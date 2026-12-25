@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import LifecycleChecklist from '../components/LifecycleChecklist';
-import ProfileBadge from '../components/ProfileBadge';
 import {
   Badge,
   Button,
@@ -128,7 +127,7 @@ export default function StoryDetailPage() {
               <div data-lifecycle-target="profile" tabIndex={-1} className="min-w-0">
                 <dt className="text-muted">Product profile</dt>
                 <dd className="mt-1">
-                  <ProfileBadge profile={profileName} />
+                  <Badge>{profileName || 'Unassigned'}</Badge>
                 </dd>
               </div>
               <div className="min-w-0">

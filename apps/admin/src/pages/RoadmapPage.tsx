@@ -11,8 +11,6 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
-import ProfileBadge from '../components/ProfileBadge';
 import { getRoadmap, syncRoadmap } from '../lib/helios';
 import type { Roadmap, RoadmapEpic, RoadmapStory } from '../lib/helios';
 import {
@@ -31,15 +29,9 @@ import {
 import {
   DONE_STATES,
   PRIORITY_TONE,
-  PROFILE_LABEL_PREFIX,
   STORY_STATE,
   priorityLabel,
 } from '../lib/po';
-import {
-  filterStoriesForProfile,
-  usePageProfile,
-  type PageProfileScope,
-} from '../lib/profileScope';
 import { useStoryFeatures } from '../lib/storyFeatures';
 
 type RoadmapView = 'overview' | 'board' | 'list';
@@ -72,12 +64,10 @@ const BOARD_COLUMNS = [
 ] as const;
 
 export default function RoadmapPage({ embedded = false }: { embedded?: boolean } = {}) {
-  const scope = usePageProfile();
-  return <RoadmapViewContent key={scope.profile} embedded={embedded} scope={scope} />;
+  return <RoadmapViewContent embedded={embedded} />;
 }
 
-function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: PageProfileScope }) {
-  const { profile } = scope;
+function RoadmapViewContent({ embedded }: { embedded: boolean }) {
   const [rawRoadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [loadingRoadmap, setLoadingRoadmap] = useState(false);
   const [syncingRoadmap, setSyncingRoadmap] = useState(false);
@@ -93,28 +83,25 @@ function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: Pag
     setLoadingRoadmap(true);
     setError(false);
     try {
-      setRoadmap(await getRoadmap(profile));
+      setRoadmap(await getRoadmap());
     } catch {
       setError(true);
     } finally {
       setLoadingRoadmap(false);
     }
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     void refreshRoadmap();
   }, [refreshRoadmap]);
 
-  const filterProfile = scope.error ? '' : profile;
   const roadmap = useMemo(() => {
     if (!rawRoadmap) return null;
     return {
-      epics: rawRoadmap.epics
-        .map((epic) => ({ ...epic, stories: filterStoriesForProfile(epic.stories, filterProfile) }))
-        .filter((epic) => epic.stories.length > 0),
-      orphans: filterStoriesForProfile(rawRoadmap.orphans, filterProfile),
+      epics: rawRoadmap.epics,
+      orphans: rawRoadmap.orphans,
     };
-  }, [rawRoadmap, filterProfile]);
+  }, [rawRoadmap]);
 
   useEffect(() => {
     if (!roadmap) return;
@@ -126,7 +113,7 @@ function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: Pag
     setSyncingRoadmap(true);
     setError(false);
     try {
-      setRoadmap(await syncRoadmap(profile));
+      setRoadmap(await syncRoadmap());
     } catch {
       setError(true);
     } finally {
@@ -207,12 +194,6 @@ function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: Pag
       ) : (
         <div className="mb-3 flex justify-end">{syncButton}</div>
       )}
-      <ProfileScopeNotice
-        profile={profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'scoped'}
-        note={scope.error ?? scope.notice}
-      />
 
       {error && (
         <ErrorNote onRetry={() => void refreshRoadmap()}>
@@ -229,9 +210,7 @@ function RoadmapViewContent({ embedded, scope }: { embedded: boolean; scope: Pag
           <EmptyNote>No roadmap yet — click &quot;Sync to wiki&quot; to generate it.</EmptyNote>
         </div>
       ) : allStories.length === 0 ? (
-        <EmptyNote>
-          {scope.error ? 'No roadmap stories yet.' : `No roadmap stories for ${scope.label} yet.`}
-        </EmptyNote>
+        <EmptyNote>No roadmap stories yet.</EmptyNote>
       ) : (
         <>
           <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-5">
@@ -590,23 +569,14 @@ function RoadmapStoryCard({ story, epic }: { story: RoadmapStory; epic?: string 
       </div>
       {story.labels.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
-          {story.labels.map((label) =>
-            label.startsWith(PROFILE_LABEL_PREFIX) ? (
-              <ProfileBadge
-                key={label}
-                profile={label.slice(PROFILE_LABEL_PREFIX.length)}
-                prefix="Profile: "
-                size="sm"
-              />
-            ) : (
-              <span
-                key={label}
-                className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted"
-              >
-                {label}
-              </span>
-            )
-          )}
+          {story.labels.map((label) => (
+            <span
+              key={label}
+              className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-muted"
+            >
+              {label}
+            </span>
+          ))}
         </div>
       )}
       {hasDescription && expanded && (
