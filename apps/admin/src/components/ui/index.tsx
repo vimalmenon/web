@@ -1,6 +1,8 @@
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
 export { default as Breadcrumb } from './Breadcrumb';
+export { Callout } from './Callout';
+export type { CalloutTone } from './Callout';
 export { default as DataTable } from './DataTable';
 export type { Column } from './DataTable';
 export { DismissibleActivable } from './DismissibleActivable';

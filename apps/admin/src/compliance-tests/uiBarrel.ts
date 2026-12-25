@@ -8,6 +8,7 @@
 export {
   Badge,
   Button,
+  Callout,
   Card,
   EmptyNote,
   ErrorNote,
