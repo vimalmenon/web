@@ -42,6 +42,7 @@ it('lists Marketing as the only sidebar or AI Team tool target for the pipeline'
     'Analytics',
     'Work',
     'YouTube Script',
+    'Page Enhancement',
   ]);
   const entries = [
     ...nav.flatMap((item) => ('children' in item ? [item, ...item.children] : [item])),
