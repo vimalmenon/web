@@ -5,6 +5,7 @@ import CaptureStatusPanel from '../components/CaptureStatusPanel';
 import ComplianceSummary from '../components/ComplianceSummary';
 import DuplicateReviewPanel from '../components/DuplicateReviewPanel';
 import GovernanceDriftPanel from '../components/GovernanceDriftPanel';
+import GovernanceHistoryPanel from '../components/GovernanceHistoryPanel';
 import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   Avatar,
@@ -680,6 +681,7 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
         <DuplicateReviewPanel />
       </section>
       <GovernanceDriftPanel />
+      <GovernanceHistoryPanel />
       <CaptureStatusPanel />
     </div>
   );
