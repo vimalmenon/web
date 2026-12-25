@@ -77,6 +77,10 @@ describe('AgentDetail', () => {
     );
 
     await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(`${API_BASE}/agents`, expect.any(Object));
+    });
+
+    await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
         `${API_BASE}/api/v1/agent-skills/oracle/summary?profile=completeautomate`,
         expect.any(Object)
@@ -104,11 +108,11 @@ describe('AgentDetail', () => {
     ['/agents/oracle', 'Oracle', 'Reports to no one'],
     ['/agents/seo', 'SEO Agent', 'Reports to: Oracle'],
     ['/agents/content-strategist', 'Content Strategist', 'Reports to: Oracle'],
-  ])('renders metadata and reporting line at %s', (path, name, reportingLine) => {
+  ])('renders metadata and reporting line at %s', async (path, name, reportingLine) => {
     renderAgentDetail(path);
 
     const agent = AGENTS.find((candidate) => candidate.name === name);
-    expect(screen.getByRole('heading', { name, level: 1 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name, level: 1 })).toBeTruthy();
     expect(screen.getByText(agent!.role)).toBeTruthy();
     expect(screen.getByText(reportingLine)).toBeTruthy();
     expect(screen.getByText(agent!.services[0].name)).toBeTruthy();
@@ -119,13 +123,18 @@ describe('AgentDetail', () => {
 
   it.each(AGENT_TOOLS.filter((tool) => AGENTS.some((agent) => agent.id === tool.id)))(
     'links $id to its tool from the Tools card',
-    ({ id, text, to }) => {
+    async ({ id, text, to }) => {
       const suggestions: Partial<Record<string, [string, string]>> = {
         seo: ['SEO suggestions', '/team/seo-agent'],
         'content-strategist': ['Content Strategy suggestions', '/content-strategy'],
       };
       const [name, href] = suggestions[id] ?? [text, to];
       renderAgentDetail(`/agents/${id}`);
+
+      await screen.findByRole('heading', {
+        name: AGENTS.find((a) => a.id === id)!.name,
+        level: 1,
+      });
 
       const tools = screen.getByRole('heading', { name: 'Tools', level: 2 }).closest('section')!;
       const link = within(tools).getByRole('link', { name });
@@ -144,8 +153,10 @@ describe('AgentDetail', () => {
     }
   );
 
-  it('renders the Tools empty state for an agent without a tool', () => {
+  it('renders the Tools empty state for an agent without a tool', async () => {
     renderAgentDetail('/agents/sophia');
+
+    await screen.findByRole('heading', { name: 'Ask Sophia', level: 1 });
 
     const tools = screen.getByRole('heading', { name: 'Tools', level: 2 }).closest('section')!;
     expect(within(tools).getByRole('status').textContent).toBe(
@@ -161,16 +172,20 @@ describe('AgentDetail', () => {
   it.each([
     ['/agents/seo', 'SEO Agent', 'SA'],
     ['/agents/content-strategist', 'Content Strategist', 'CS'],
-  ])('renders %s details with fallback initials', (path, name, initials) => {
+  ])('renders %s details with fallback initials', async (path, name, initials) => {
     renderAgentDetail(path);
+
+    await screen.findByRole('heading', { name, level: 1 });
 
     const avatar = screen.getByRole('img', { name: `${name} avatar` });
     expect(avatar.tagName).not.toBe('IMG');
     expect(within(avatar).getByText(initials)).toBeTruthy();
   });
 
-  it("renders Sophia's portrait and falls back to initials on image error", () => {
+  it("renders Sophia's portrait and falls back to initials on image error", async () => {
     renderAgentDetail('/agents/sophia');
+
+    await screen.findByRole('heading', { name: 'Ask Sophia', level: 1 });
 
     const image = screen.getByRole('img', { name: 'Ask Sophia avatar' });
     expect(image.tagName).toBe('IMG');
@@ -181,8 +196,10 @@ describe('AgentDetail', () => {
     expect(screen.getByText('AS')).toBeTruthy();
   });
 
-  it('links back to the org chart with a mobile touch target and visible focus', () => {
+  it('links back to the org chart with a mobile touch target and visible focus', async () => {
     renderAgentDetail('/agents/sophia');
+
+    await screen.findByRole('heading', { name: 'Ask Sophia', level: 1 });
 
     const link = screen.getByRole('link', { name: 'Org chart' });
     expect(link.tagName).toBe('A');
@@ -199,10 +216,10 @@ describe('AgentDetail', () => {
     );
   });
 
-  it('shows a not-found note and keeps the org chart link for an unknown agent', () => {
+  it('shows a not-found note and keeps the org chart link for an unknown agent', async () => {
     renderAgentDetail('/agents/unknown');
 
-    expect(within(screen.getByRole('status')).getByText('Agent not found.')).toBeTruthy();
+    expect(await screen.findByText('Agent not found.')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Org chart' });
     expect(link.getAttribute('href')).toBe('/agents?tab=org-chart');
   });
@@ -226,9 +243,34 @@ describe('AgentDetail', () => {
     expect(document.activeElement).toBe(link);
     await user.keyboard('{Enter}');
 
-    expect(screen.getByRole('heading', { name: 'Quality Analyst', level: 1 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Quality Analyst', level: 1 })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Org chart' }).getAttribute('href')).toBe(
       '/agents?tab=org-chart'
     );
+  });
+
+  it('shows a loading skeleton while fetching agents', () => {
+    renderAgentDetail('/agents/sophia');
+    // Before the fetch resolves, the skeleton should be visible
+    expect(screen.getByRole('status', { name: /loading/i })).toBeTruthy();
+  });
+
+  it('shows an error note when the agents fetch fails', async () => {
+    const { http, HttpResponse } = await import('msw');
+    const { setupServer: setupOverrideServer } = await import('msw/node');
+    const overrideServer = setupOverrideServer(
+      http.get(`${API_BASE}/agents`, () => new HttpResponse(null, { status: 503 }))
+    );
+    server.close();
+    overrideServer.listen({ onUnhandledRequest: 'error' });
+
+    try {
+      renderAgentDetail('/agents/sophia');
+      expect(await screen.findByRole('alert')).toBeTruthy();
+      expect(screen.getByText(/failed to load agents/i)).toBeTruthy();
+    } finally {
+      overrideServer.close();
+      server.listen({ onUnhandledRequest: 'error' });
+    }
   });
 });

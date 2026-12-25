@@ -1,17 +1,59 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { Avatar, Badge, Card, EmptyNote, PageHeader } from '../components/ui';
+import { Avatar, Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
 import AgentDetailSelfImprovement from '../components/AgentDetailSelfImprovement';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
-import { AGENTS } from '../lib/agents';
+import { listAgents, type Agent } from '../lib/agents';
 import { agentToolsForAgent, agentToolLabel } from '../nav/hubs';
 
 export default function AgentDetail() {
   const { id } = useParams();
-  const agent = AGENTS.find((agent) => agent.id === id);
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    listAgents()
+      .then((records) => {
+        if (cancelled) return;
+        // The API may return AgentRecord (reports_to) or the richer Agent shape (reportsTo).
+        // Normalize to the Agent shape the rest of the page expects.
+        const normalized = records.map((r) => {
+          const rec = r as unknown as Record<string, unknown>;
+          return {
+            ...(rec as object),
+            reportsTo: (rec.reportsTo ?? rec.reports_to ?? null) as string | null,
+            responsibilities: (rec.responsibilities as string[] | undefined) ?? [],
+            capabilities: (rec.capabilities as string[] | undefined) ?? [],
+            services: (rec.services as Agent['services'] | undefined) ?? [],
+            initials:
+              (rec.initials as string | undefined) ??
+              (rec.name as string | undefined)?.slice(0, 2).toUpperCase() ??
+              '',
+            avatar: rec.avatar as string | undefined,
+          } as Agent;
+        });
+        setAgents(normalized);
+        setLoading(false);
+      })
+      .catch((err: Error) => {
+        if (cancelled) return;
+        setError(err.message || 'Failed to load agents.');
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const agent = agents.find((a) => a.id === id);
   const tools = agent ? agentToolsForAgent(agent.id) : [];
   const reportsTo = agent?.reportsTo;
-  const managerName = AGENTS.find((agent) => agent.id === reportsTo)?.name ?? reportsTo;
+  const managerName = agents.find((a) => a.id === reportsTo)?.name ?? reportsTo;
 
   return (
     <div className="min-w-0">
@@ -23,7 +65,11 @@ export default function AgentDetail() {
         <span className="break-words">Org chart</span>
       </Link>
 
-      {!agent ? (
+      {loading ? (
+        <Skeleton rows={6} label="Loading agent details" />
+      ) : error ? (
+        <ErrorNote onRetry={() => window.location.reload()}>{error}</ErrorNote>
+      ) : !agent ? (
         <EmptyNote>
           <span className="break-words">Agent not found.</span>
         </EmptyNote>
@@ -88,22 +134,24 @@ export default function AgentDetail() {
               {tools.length === 0 ? (
                 <EmptyNote>No tools registered for this agent.</EmptyNote>
               ) : (
-                <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                  {tools.map((tool) => {
-                    const Icon = tool.icon;
-                    return (
-                      <li key={tool.id} className="min-w-0">
-                        <Link
-                          to={tool.to}
-                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
-                        >
-                          <Icon aria-hidden className="h-4 w-4 shrink-0" />
-                          <span className="break-words">{agentToolLabel(tool)}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <div className="overflow-x-auto">
+                  <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    {tools.map((tool) => {
+                      const Icon = tool.icon;
+                      return (
+                        <li key={tool.id} className="min-w-0 shrink-0">
+                          <Link
+                            to={tool.to}
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+                          >
+                            <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                            <span className="break-words">{agentToolLabel(tool)}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               )}
             </Card>
 
