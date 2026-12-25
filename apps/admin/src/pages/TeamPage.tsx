@@ -11,7 +11,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
-import { Badge, Card, PageHeader, Select } from '../components/ui';
+import { AdminPageShell, Badge, Card, Select } from '../components/ui';
 import { useActiveProfile } from '../lib/activeProfile';
 import { profileLabel } from '../lib/profileLabels';
 
@@ -129,30 +129,30 @@ export default function TeamPage() {
   const members = TEAM_MEMBERS;
 
   return (
-    <>
-      <PageHeader
-        title="Team"
-        description="Org chart of the autonomous agents and the profiles that scope their work."
-        actions={
-          <div className="flex min-w-0 flex-col gap-1">
-            <label
-              htmlFor="team-profile"
-              className="text-xs font-medium text-muted break-words whitespace-pre-wrap"
-            >
-              Profile
-            </label>
-            <Select
-              id="team-profile"
-              aria-label="Active profile"
-              value={activeProfile}
-              onChange={(value) => setActiveProfile(value)}
-              options={profileOptions}
-              disabled={loading || profiles.length === 0}
-              className="w-full sm:w-56"
-            />
-          </div>
-        }
-      />
+    <AdminPageShell
+      title="Team"
+      description="Org chart of the autonomous agents and the profiles that scope their work."
+      relatedLinks={[]}
+      actions={
+        <div className="flex min-w-0 flex-col gap-1">
+          <label
+            htmlFor="team-profile"
+            className="text-xs font-medium text-muted break-words whitespace-pre-wrap"
+          >
+            Profile
+          </label>
+          <Select
+            id="team-profile"
+            aria-label="Active profile"
+            value={activeProfile}
+            onChange={(value) => setActiveProfile(value)}
+            options={profileOptions}
+            disabled={loading || profiles.length === 0}
+            className="w-full sm:w-56"
+          />
+        </div>
+      }
+    >
 
       <section aria-labelledby="team-org-chart" className="mt-6">
         <h2 id="team-org-chart" className="sr-only">
@@ -196,7 +196,7 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
-    </>
+    </AdminPageShell>
   );
 }
 
