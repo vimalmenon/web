@@ -42,6 +42,7 @@ function keepPaths(navGroup: string) {
 it('buildNav groups AI Team and Observability correctly', () => {
   expect(nav.map(({ text, to }) => [text, to])).toEqual([
     ['Overview', '/'],
+    ['Chat', '/chat'],
     ['Stories', '/stories/backlog'],
     ['Features', '/features'],
     ['Wiki', '/wiki'],
@@ -52,15 +53,15 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Observability', '/observability'],
     ['Analytics', '/analytics'],
   ]);
-  expect(nav[7]).not.toHaveProperty('children');
+  expect(nav[8]).not.toHaveProperty('children');
 
-  const observability = nav[8];
+  const observability = nav[9];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
       : undefined;
   expect(children).toEqual([
-    ['Architecture', '/architecture'],
+    ['Architecture', '/infrastructure/architecture'],
     ['System Architecture', '/system'],
     ['Anomalies', '/anomalies'],
     ['Release Notes', '/release-notes'],
@@ -73,8 +74,8 @@ it('buildNav groups AI Team and Observability correctly', () => {
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
   const customNav = buildNav('Agent Ops');
-  expect(customNav[7]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[8]).toEqual(observability);
+  expect(customNav[8]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[9]).toEqual(observability);
 });
 
 it('links About to a live route', () => {
@@ -91,21 +92,21 @@ it('links Analytics to a live route', () => {
 
 it('recognizes the Stories section including detail, but excludes similarly named paths', () => {
   expect(['/stories', '/stories/create', '/stories/COM-1124'].every(isStoriesPath)).toBe(true);
-  expect(['/stories-other', '/product-owner/overview'].some(isStoriesPath)).toBe(false);
+  expect(['/stories-other', '/team/product-owner/overview'].some(isStoriesPath)).toBe(false);
 });
 
 it('AI Team hub exposes every agent and role feature at a live route', () => {
   expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
-    ['code-analyst', 'Code Analyst (Apollo)', '/code-analyst'],
-    ['product-owner', 'Product Owner', '/product-owner/overview'],
+    ['code-analyst', 'Code Analyst (Apollo)', '/team/code-analyst'],
+    ['product-owner', 'Product Owner', '/team/product-owner/overview'],
     ['quality-analyst', 'Quality Analyst', '/stories/qa-review'],
-    ['oracle', 'Oracle', '/oracle'],
+    ['oracle', 'Oracle', '/team/oracle'],
     ['ux-designer', 'UX Designer', '/ux-designer'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],
     ['blog-writer', 'Blog Writer', '/agents?tab=blog-writer'],
     ['youtube-script', 'YouTube Script', '/agents?tab=youtube-script'],
     ['marketing', 'Marketing', '/leads'],
-    ['seo', 'SEO', '/seo'],
+    ['seo', 'SEO', '/team/seo-agent'],
     ['content-strategist', 'Content Strategy', '/content-strategy'],
   ]);
   expect(AGENT_ROUTES).toEqual({
@@ -115,7 +116,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
   for (const { id } of AGENTS) expect(AGENT_ROUTES).toHaveProperty(id);
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
-  const reachable = [nav[7].to, '/agents/:id', '/screenshots', ...toolPaths.map(stripQuery)];
+  const reachable = [nav[8].to, '/agents/:id', '/screenshots', ...toolPaths.map(stripQuery)];
   for (const to of reachable) expect(liveRoutes).toContain(to);
 
   const aiTeamPaths = keepPaths('AI Team');
@@ -123,11 +124,11 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
     new Set([
       '/agents',
       '/agents/:id',
-      '/code-analyst',
+      '/team/code-analyst',
       '/content-strategy',
-      '/oracle',
+      '/team/oracle',
       '/screenshots',
-      '/seo',
+      '/team/seo-agent',
       '/sophia-qa',
       '/ux-designer',
     ])
@@ -149,7 +150,7 @@ it('Observability hub exposes every ops and monitoring route', () => {
     .filter((route) => route.classification === 'redirect')
     .filter((route) => route.navGroup === 'Observability');
   expect(redirects.map(({ path, target }) => [path, target])).toEqual([
-    ['/services', '/architecture'],
+    ['/services', '/infrastructure/architecture'],
   ]);
   for (const { target } of redirects) expect(childPaths).toContain(stripQuery(target));
   expect(new Set(hubChildren.map(({ id }) => id)).size).toBe(hubChildren.length);
@@ -203,18 +204,18 @@ it('all Epic 5 navigation routes are reachable', () => {
   }
 
   expect(keepPaths('Product Owner')).toEqual(
-    new Set(['/product-owner/overview', '/product-owner/epics'])
+    new Set(['/team/product-owner/overview', '/team/product-owner/epics'])
   );
   expect(keepPaths('Stories')).toEqual(
     new Set([
       '/stories/backlog',
       '/stories/create',
       '/stories/qa-review',
-      '/stories/epics',
+      '/work/stories/epics',
       '/stories/readiness',
       '/stories/retro',
       '/stories/grooming',
-      '/stories/:identifier',
+      '/work/stories/epics/:identifier',
     ])
   );
   expect(keepPaths('Workspace')).toEqual(

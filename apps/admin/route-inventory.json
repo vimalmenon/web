@@ -57,7 +57,7 @@
       "owner": "Observability"
     },
     {
-      "path": "/architecture",
+      "path": "/infrastructure/architecture",
       "navGroup": "Observability",
       "classification": "keep",
       "owner": "Observability"
@@ -77,7 +77,7 @@
       "owner": "AI Team"
     },
     {
-      "path": "/code-analyst",
+      "path": "/team/code-analyst",
       "navGroup": "AI Team",
       "classification": "keep",
       "owner": "AI Team"
@@ -119,13 +119,13 @@
       "owner": "Observability"
     },
     {
-      "path": "/messages",
+      "path": "/work/messages",
       "navGroup": "Workspace",
       "classification": "keep",
       "owner": "Workspace"
     },
     {
-      "path": "/messages/:messageId",
+      "path": "/work/messages/:messageId",
       "navGroup": "Workspace",
       "classification": "keep",
       "owner": "Workspace"
@@ -149,7 +149,7 @@
       "owner": "Observability"
     },
     {
-      "path": "/oracle",
+      "path": "/team/oracle",
       "navGroup": "AI Team",
       "classification": "keep",
       "owner": "AI Team"
@@ -164,7 +164,7 @@
       "path": "/product-owner",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/overview",
+      "target": "/team/product-owner/overview",
       "owner": "Product Owner"
     },
     {
@@ -178,7 +178,7 @@
       "path": "/product-owner/coverage",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/backlog?view=readiness#coverage",
+      "target": "/stories/backlog?view=readiness#coverage",
       "owner": "Product Owner"
     },
     {
@@ -189,7 +189,7 @@
       "owner": "Product Owner"
     },
     {
-      "path": "/product-owner/epics",
+      "path": "/team/product-owner/epics",
       "navGroup": "Product Owner",
       "classification": "keep",
       "owner": "Product Owner"
@@ -198,11 +198,11 @@
       "path": "/product-owner/focus",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/create#focus",
+      "target": "/stories/create#focus",
       "owner": "Product Owner"
     },
     {
-      "path": "/product-owner/overview",
+      "path": "/team/product-owner/overview",
       "navGroup": "Product Owner",
       "classification": "keep",
       "owner": "Product Owner"
@@ -211,21 +211,21 @@
       "path": "/product-owner/readiness",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/backlog?view=readiness",
+      "target": "/stories/backlog?view=readiness",
       "owner": "Product Owner"
     },
     {
       "path": "/product-owner/roadmap",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/epics?tab=plan",
+      "target": "/team/product-owner/epics?tab=plan",
       "owner": "Product Owner"
     },
     {
       "path": "/product-owner/traceability",
       "navGroup": "Product Owner",
       "classification": "redirect",
-      "target": "/product-owner/epics?tab=dependency",
+      "target": "/team/product-owner/epics?tab=dependency",
       "owner": "Product Owner"
     },
     {
@@ -242,7 +242,7 @@
       "owner": "Observability"
     },
     {
-      "path": "/schedules",
+      "path": "/work/schedules",
       "navGroup": "Observability",
       "classification": "keep",
       "owner": "Observability"
@@ -254,7 +254,7 @@
       "owner": "AI Team"
     },
     {
-      "path": "/seo",
+      "path": "/team/seo-agent",
       "navGroup": "AI Team",
       "classification": "keep",
       "owner": "AI Team"
@@ -269,7 +269,7 @@
       "path": "/services",
       "navGroup": "Observability",
       "classification": "redirect",
-      "target": "/architecture",
+      "target": "/infrastructure/architecture",
       "owner": "Observability"
     },
     {
@@ -292,7 +292,7 @@
       "owner": "Product Owner"
     },
     {
-      "path": "/stories/epics",
+      "path": "/work/stories/epics",
       "navGroup": "Stories",
       "classification": "keep",
       "owner": "Product Owner"
@@ -322,7 +322,7 @@
       "owner": "Product Owner"
     },
     {
-      "path": "/stories/:identifier",
+      "path": "/work/stories/epics/:identifier",
       "navGroup": "Stories",
       "classification": "keep",
       "owner": "Product Owner"
