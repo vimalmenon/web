@@ -54,6 +54,7 @@ import InfrastructureServicesPage from './pages/InfrastructureServicesPage';
 import TeamPage from './pages/TeamPage';
 import QualityAnalystPage from './pages/QualityAnalystPage';
 import PageEnhancementPage from './pages/PageEnhancementPage';
+import BlogScriptPage from './pages/BlogScriptPage';
 import ApolloPage from './pages/ApolloPage';
 import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
@@ -136,6 +137,7 @@ function AuthenticatedApp() {
           <Route path="/work/schedules" element={<SchedulesPage />} />
           <Route path="/work/youtube-script" element={<YouTubeScriptPage />} />
           <Route path="/work/page-enhancement" element={<PageEnhancementPage />} />
+          <Route path="/work/blog-script" element={<BlogScriptPage />} />
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
           <Route path="/team" element={<TeamPage />} />
