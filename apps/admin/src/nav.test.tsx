@@ -55,7 +55,6 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Infrastructure', '/infrastructure/services'],
     ['Analytics', '/analytics'],
     ['Work', '/work/stories'],
-    ['YouTube Script', '/work/youtube-script'],
   ]);
   expect(nav[9]).not.toHaveProperty('children');
 
