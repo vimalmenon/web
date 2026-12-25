@@ -186,7 +186,7 @@ export default function NotificationsPage() {
             {sendError ? (
               <ErrorNote>{sendError}</ErrorNote>
             ) : sendSuccess ? (
-              <p className="text-sm text-green-600 dark:text-green-400">{sendSuccess}</p>
+              <p className="text-sm text-success-dark">{sendSuccess}</p>
             ) : null}
           </div>
         </Card>
@@ -250,7 +250,7 @@ export default function NotificationsPage() {
               {testError ? (
                 <ErrorNote>{testError}</ErrorNote>
               ) : testResultMessage ? (
-                <p className="text-sm text-green-600 dark:text-green-400">{testResultMessage}</p>
+                <p className="text-sm text-success-dark">{testResultMessage}</p>
               ) : null}
 
               {permission === 'denied' && (

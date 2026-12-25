@@ -67,6 +67,12 @@ jobs:
         run: node scripts/responsive-lint.mjs --selfcheck
       - name: Accessibility lint admin
         run: node scripts/accessibility-lint.mjs
+      - name: Design system lint admin
+        run: node scripts/design-system-lint.mjs
+      - name: Design system lint self-check
+        run: node scripts/design-system-lint.mjs --selfcheck
+      - name: Design system lint tests
+        run: node --test scripts/design-system-lint.test.mjs
       - name: Page shell lint admin
         run: node scripts/page-shell-lint.mjs
       - name: Page shell lint self-check

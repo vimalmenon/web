@@ -43,7 +43,7 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
           const isMiddle = index > 0 && !isLast;
-          const className = isMiddle ? 'max-w-[10rem] truncate' : undefined;
+          const className = isMiddle ? 'max-w-48 truncate' : undefined;
           const Icon = crumb.icon;
 
           return (

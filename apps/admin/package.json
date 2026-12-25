@@ -15,6 +15,7 @@
     "lint:baseline": "oxlint --format json . > docs/oxlint-baseline.json",
     "lint:fix": "oxlint --fix src",
     "lint:responsive": "node scripts/responsive-lint.mjs",
+    "lint:design-system": "node scripts/design-system-lint.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
