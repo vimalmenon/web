@@ -733,7 +733,7 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
       },
     ];
     render(
-      <MemoryRouter initialEntries={['/stories/backlog?profile=admin']}>
+      <MemoryRouter initialEntries={['/stories/backlog']}>
         <LocationProbe />
         <StatefulProfileFilterPage backlog={items} />
       </MemoryRouter>
@@ -749,7 +749,7 @@ describe('StoriesPage/BacklogPage profile filtering and EmptyNote empty state (C
     fireEvent.click(screen.getByRole('button', { name: 'Clear profile filter' }));
     expect(select).toHaveTextContent(/^All$/);
     expect(screen.getByText('Completeautomate story')).toBeVisible();
-    expect(screen.getByTestId('location')).toHaveTextContent('/stories/backlog?profile=admin');
+    expect(screen.getByTestId('location')).toHaveTextContent('/stories/backlog');
     expect(setActiveProfile).not.toHaveBeenCalled();
   });
 

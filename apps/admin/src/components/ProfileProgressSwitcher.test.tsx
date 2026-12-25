@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { ActiveProfileProvider, useActiveProfile } from '../lib/activeProfile';
 import { chooseSelectOption } from '../test/select';
@@ -48,7 +48,7 @@ const profileState: ScopeProfileState = {
     created_at: null,
     updated_at: null,
   })),
-  activeProfile: 'completeautomate',
+  activeProfile: 'admin',
   allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
 };
 
@@ -90,6 +90,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  localStorage.clear();
   vi.resetAllMocks();
   vi.mocked(getScopeProfileState).mockResolvedValue(profileState);
 });
@@ -98,10 +99,9 @@ afterEach(cleanup);
 
 function ScopedProgress() {
   const { activeProfile } = useActiveProfile();
-  const { search } = useLocation();
   return (
     <>
-      <div data-testid="search">{search}</div>
+      <div data-testid="search">{localStorage.getItem('activeProfile') ?? ''}</div>
       {activeProfile && <ProfileProgressPanel profile={activeProfile} />}
     </>
   );
@@ -109,7 +109,7 @@ function ScopedProgress() {
 
 function renderProgress() {
   render(
-    <MemoryRouter initialEntries={['/team/oracle?profile=admin']}>
+    <MemoryRouter initialEntries={['/team/oracle']}>
       <ActiveProfileProvider>
         <ActiveProfileSwitcher />
         <ScopedProgress />
@@ -146,7 +146,7 @@ it('switches the scoped feature progress, announces the change, and updates the 
   const announcement = await screen.findByText('Active profile changed to Complete Automate.');
   expect(announcement).toHaveAttribute('role', 'status');
   expect(announcement).toHaveAttribute('aria-live', 'polite');
-  expect(screen.getByTestId('search')).toHaveTextContent('?profile=completeautomate');
+  expect(localStorage.getItem('activeProfile')).toBe('completeautomate');
 });
 
 it('exposes feed states and gives progress links and controls visible focus and touch targets', async () => {
