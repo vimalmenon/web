@@ -1,34 +1,75 @@
 import { X } from 'lucide-react';
+import type * as React from 'react';
+import { cn } from '../../lib/utils';
 
-/** Use `id` with a native label or `aria-labelledby` to reference existing label text. */
+/**
+ * shadcn/ui Textarea primitive.
+ *
+ * Mirrors the shadcn/ui Textarea component (native `<textarea>`, `data-slot`
+ * marker, `cn` class merging, spread native props) using this repo's design
+ * tokens. Use this when you want native `onChange(event)` semantics.
+ */
+export function TextareaPrimitive({ className, ...props }: React.ComponentProps<'textarea'>) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={cn(
+        'min-h-20 w-full rounded-card border border-border bg-surface text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+export type TextareaProps = Omit<
+  React.ComponentProps<'textarea'>,
+  'value' | 'onChange' | 'rows' | 'className'
+> & {
+  value: string;
+  onChange: (value: string) => void;
+  rows?: number;
+  className?: string;
+};
+
+/**
+ * Backwards-compatible admin Textarea built on the shadcn/ui `TextareaPrimitive`.
+ *
+ * Legacy props API stays compatible: `value` plus `onChange(value: string)`,
+ * `id`, `placeholder`, `className`, `aria-label`, `aria-labelledby`, default
+ * `rows={3}` and the built-in 44px clear button. Other native textarea props
+ * (disabled, aria-describedby, name, maxLength, onKeyDown, ...) are forwarded
+ * to the shadcn primitive.
+ *
+ * Migration note: callers that need the raw shadcn event API can import
+ * `TextareaPrimitive` (also re-exported from the ui barrel) and handle
+ * `onChange(event)` directly; existing callers can migrate by switching
+ * `onChange={(value) => ...}` to `TextareaPrimitive` with
+ * `onChange={(event) => ...(event.target.value)}`.
+ */
 export function Textarea({
   id,
   value,
   onChange,
   placeholder,
   className = '',
+  rows = 3,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
-}: {
-  id?: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  className?: string;
-  'aria-label'?: string;
-  'aria-labelledby'?: string;
-}) {
+  ...props
+}: TextareaProps) {
   return (
     <div className="relative min-w-0 flex-1">
-      <textarea
+      <TextareaPrimitive
         id={id}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        rows={3}
-        className={`min-h-20 w-full rounded-card border border-border bg-surface pr-12 text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary ${className}`}
+        rows={rows}
+        className={cn(className, 'pr-12')}
+        {...props}
       />
       {value !== '' && (
         <button

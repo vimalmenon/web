@@ -16,7 +16,8 @@ export { StorySpecs } from './StorySpecs';
 export type { StorySpecValues } from './StorySpecs';
 export { TabLinks, Tabs } from './Tabs';
 export type { TabLinkOption, TabOption } from './Tabs';
-export { Textarea } from './Textarea';
+export { Textarea, TextareaPrimitive } from './Textarea';
+export type { TextareaProps } from './Textarea';
 
 export {
   Calendar,

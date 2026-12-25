@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Textarea } from './Textarea';
+import { Textarea, TextareaPrimitive } from './Textarea';
 
 afterEach(cleanup);
 
@@ -61,5 +61,62 @@ describe('Textarea', () => {
     render(<Textarea value="" onChange={vi.fn()} />);
     const textarea = screen.getByRole('textbox');
     expect(textarea.getAttribute('rows')).toBe('3');
+  });
+
+  it('renders the shadcn/ui primitive marker and base token classes', () => {
+    render(<Textarea value="" onChange={vi.fn()} />);
+    const textarea = screen.getByRole('textbox');
+    expect(textarea.getAttribute('data-slot')).toBe('textarea');
+    expect([...textarea.classList]).toEqual(
+      expect.arrayContaining([
+        'min-h-20',
+        'w-full',
+        'rounded-card',
+        'border-border',
+        'bg-surface',
+        'focus-visible:outline-2',
+        'focus-visible:outline-offset-2',
+        'focus-visible:outline-solid',
+        'focus-visible:outline-primary',
+      ])
+    );
+  });
+
+  it('forwards native textarea props and honors a rows override', () => {
+    render(
+      <Textarea
+        value=""
+        onChange={vi.fn()}
+        rows={5}
+        disabled
+        name="notes"
+        maxLength={120}
+        aria-describedby="notes-help"
+        aria-label="Notes"
+      />
+    );
+    const textarea = screen.getByRole('textbox', { name: 'Notes' }) as HTMLTextAreaElement;
+    expect(textarea.getAttribute('rows')).toBe('5');
+    expect(textarea.disabled).toBe(true);
+    expect(textarea.name).toBe('notes');
+    expect(textarea.maxLength).toBe(120);
+    expect(textarea.getAttribute('aria-describedby')).toBe('notes-help');
+  });
+
+  it('keeps clear-button right padding when callers override horizontal padding', () => {
+    render(<Textarea value="hello" onChange={vi.fn()} className="px-4 py-2.5" />);
+    const textarea = screen.getByRole('textbox');
+    expect([...textarea.classList]).toEqual(expect.arrayContaining(['px-4', 'py-2.5', 'pr-12']));
+  });
+
+  it('exports the raw shadcn/ui primitive with native event onChange', () => {
+    const onChange = vi.fn();
+    render(<TextareaPrimitive aria-label="Raw notes" onChange={onChange} rows={2} />);
+    const textarea = screen.getByRole('textbox', { name: 'Raw notes' });
+    expect(textarea.getAttribute('data-slot')).toBe('textarea');
+    expect(textarea.getAttribute('rows')).toBe('2');
+    fireEvent.change(textarea, { target: { value: 'raw value' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].target.value).toBe('raw value');
   });
 });
