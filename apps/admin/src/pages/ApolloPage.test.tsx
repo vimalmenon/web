@@ -71,9 +71,9 @@ describe('ApolloPage', () => {
 
   it('renders collaboration section', () => {
     renderPage();
-    const collab = screen.getByRole('heading', { name: 'Collaboration', level: 2 }).closest(
-      'section'
-    )!;
+    const collab = screen
+      .getByRole('heading', { name: 'Collaboration', level: 2 })
+      .closest('section')!;
     expect(collab).toBeTruthy();
     expect(within(collab).getByText('Code Analyst')).toBeTruthy();
     expect(within(collab).getByText('Product Owner')).toBeTruthy();
