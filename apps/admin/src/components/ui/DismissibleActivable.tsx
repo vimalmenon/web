@@ -30,13 +30,13 @@ export function DismissibleActivable({
     <div className={`relative ${className}`}>
       {children}
       {(showDismiss || showActivate) && (
-        <div className="absolute right-2 top-2 flex gap-2">
+        <div className="absolute right-1 top-1 flex flex-col gap-1 sm:right-2 sm:top-2 sm:flex-row sm:gap-2 md:gap-3 lg:right-3 lg:top-3">
           {showActivate && onActivate && (
             <button
               type="button"
               onClick={onActivate}
               aria-label={activateLabel}
-              className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12 sm:w-12"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +60,7 @@ export function DismissibleActivable({
               type="button"
               onClick={onDismiss}
               aria-label={dismissLabel}
-              className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12 sm:w-12"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

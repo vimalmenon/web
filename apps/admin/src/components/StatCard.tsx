@@ -35,7 +35,7 @@ function Sparkline({ data, trend }: { data: number[]; trend: StatCardProps['tren
     <svg
       aria-hidden
       viewBox={`0 0 ${width} ${height}`}
-      className="h-8 w-full"
+      className="h-8 w-full sm:h-9"
       preserveAspectRatio="none"
     >
       <path d={area} fill={stroke} opacity="0.12" />
@@ -49,9 +49,9 @@ export default function StatCard({ title, value, interval, trend, data }: StatCa
   const tone = { up: 'success', down: 'danger', neutral: 'neutral' } as const;
 
   return (
-    <div className="flex h-full flex-col gap-2 rounded-card border border-border bg-surface p-4">
+    <div className="flex h-full flex-col gap-2 rounded-card border border-border bg-surface p-3 sm:p-4 md:gap-3 lg:p-5">
       <h2 className="text-sm font-semibold">{title}</h2>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
         <p className="text-2xl font-bold leading-none tracking-tight">{value}</p>
         <Badge tone={tone[trend]}>{trendLabel}</Badge>
       </div>

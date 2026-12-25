@@ -50,14 +50,14 @@ export default function ScopeProfileTimeline({
 
   return (
     <Card className="mt-4" aria-labelledby={headingId}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between md:gap-3">
         <div>
           <h4 id={headingId} className="text-base font-semibold">
             Change history — {profileLabel(profile.name, [profile])}
           </h4>
           <a
             href="#scope-audit-log"
-            className="inline-flex min-h-11 items-center rounded-sm text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-11 items-center rounded-sm px-0 text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-1"
           >
             View audit log
           </a>
@@ -83,7 +83,7 @@ export default function ScopeProfileTimeline({
               const kind = eventKind(event);
               return (
                 <li key={event.id} className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <Badge tone={kind.tone}>{kind.label}</Badge>
                     <span className="break-words font-medium">{event.actor}</span>
                     <time dateTime={event.timestamp ?? undefined} className="text-xs text-muted">
@@ -104,7 +104,7 @@ export default function ScopeProfileTimeline({
                   <a
                     href="#scope-audit-log"
                     aria-label={`View audit log entry ${event.id}`}
-                    className="inline-flex min-h-11 items-center rounded-sm text-xs underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="inline-flex min-h-11 items-center rounded-sm px-0 text-xs underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-1"
                   >
                     Audit log
                   </a>

@@ -39,7 +39,7 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
+      <ol className="flex flex-wrap items-center gap-1 text-xs text-muted sm:gap-2 sm:text-sm md:gap-3">
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
           const isMiddle = index > 0 && !isLast;
@@ -55,14 +55,14 @@ export default function Breadcrumb({ items }: { items: (NavItem | NavGroup)[] })
               )}
               <li>
                 {isLast ? (
-                  <span aria-current="page" className="inline-flex items-center gap-1">
+                  <span aria-current="page" className="inline-flex items-center gap-1 sm:gap-1.5">
                     {Icon && <Icon aria-hidden className="h-4 w-4" />}
                     {crumb.text}
                   </span>
                 ) : crumb.to ? (
                   <Link
                     to={crumb.to}
-                    className="inline-flex min-h-11 items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="inline-flex min-h-11 items-center gap-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-1.5"
                   >
                     {Icon && <Icon aria-hidden className="mr-1 inline h-4 w-4" />}
                     <span className={className}>{crumb.text}</span>

@@ -134,7 +134,7 @@ export default function ContentPipelinePage({
   const title = flow === 'blog' ? 'Blog Writer' : 'YouTube Script';
 
   return (
-    <div className="mx-auto w-full">
+    <div className="mx-auto w-full md:px-1 lg:px-2">
       <PageHeader
         title={title}
         description={`AI ${noun} — collect an idea, then research, outline, draft, revise, and finish, one phase at a time.`}
@@ -149,12 +149,12 @@ export default function ContentPipelinePage({
       {error && <ErrorNote>Could not reach the content backend.</ErrorNote>}
 
       <Card>
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold sm:gap-3">
           <Sparkles aria-hidden className="h-4 w-4 text-primary" />
           New {noun} — start as an idea
         </h3>
 
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <ClearableInput
             value={topic}
             onChange={setTopic}
@@ -180,7 +180,7 @@ export default function ContentPipelinePage({
         </div>
 
         {suggestions.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-2">
+          <ul className="mt-2 flex flex-wrap gap-1.5 sm:gap-2">
             {suggestions.map((s) => (
               <li key={s}>
                 <button
@@ -209,8 +209,8 @@ export default function ContentPipelinePage({
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-4 text-sm">
-          <label className="flex items-center gap-2">
+        <div className="mt-4 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:gap-4 md:gap-6">
+          <label className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="text-xs text-muted">Audience</span>
             <Select
               value={audience}
@@ -220,7 +220,7 @@ export default function ContentPipelinePage({
               className="w-36"
             />
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="text-xs text-muted">Tone</span>
             <Select
               value={tone}
@@ -257,7 +257,7 @@ export default function ContentPipelinePage({
         </Card>
       )}
 
-      <div className="mb-3 mt-6 flex flex-wrap items-center gap-3">
+      <div className="mb-3 mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
         <Select
           value={phaseFilter}
           onChange={setPhaseFilter}
@@ -379,10 +379,10 @@ function ContentCard({
 
   return (
     <li className="rounded-card border border-border bg-surface p-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">{item.topic}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5">
             <Badge tone="primary">{item.phase}</Badge>
             {item.audience && item.audience !== 'general' && (
               <Badge tone="info">{item.audience}</Badge>
@@ -454,14 +454,14 @@ function ContentCard({
             {item.outline.map((s) => (
               <li
                 key={s.title}
-                className="flex items-center justify-between rounded border border-border bg-surface-muted px-2.5 py-1.5"
+                className="flex flex-wrap items-center justify-between gap-1 rounded border border-border bg-surface-muted px-2.5 py-1.5 sm:gap-2"
               >
                 <span className="text-sm text-foreground">{s.title}</span>
                 {item.phase === 'revise' && (
                   <button
                     type="button"
                     onClick={() => toggleKeep(s.title)}
-                    className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:text-foreground"
+                    className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:text-foreground sm:gap-1.5"
                   >
                     {keep.has(s.title) ? (
                       <>
@@ -482,14 +482,14 @@ function ContentCard({
 
       {item.draft && (
         <div className="mt-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <label className="text-xs font-semibold uppercase tracking-wide text-muted">
               {draftLabel}
             </label>
             <button
               type="button"
               onClick={() => void copy()}
-              className="flex items-center gap-1 rounded border border-border px-2 py-1 text-xs text-muted transition-colors hover:text-foreground"
+              className="flex items-center gap-1 rounded border border-border px-2 py-1 text-xs text-muted transition-colors hover:text-foreground sm:gap-1.5"
             >
               <Copy aria-hidden className="h-3 w-3" />
               {copied ? 'Copied' : 'Copy'}
@@ -524,7 +524,7 @@ function ContentCard({
             </p>
           )}
           {meta.tags && meta.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1 sm:gap-1.5">
               {meta.tags.map((t) => (
                 <Badge key={t} tone="neutral">
                   {t}
@@ -536,7 +536,7 @@ function ContentCard({
           {meta.chapters && meta.chapters.length > 0 && (
             <ul className="space-y-1">
               {meta.chapters.map((c) => (
-                <li key={`${c.time}-${c.title}`} className="flex gap-3 text-sm">
+                <li key={`${c.time}-${c.title}`} className="flex gap-2 text-sm sm:gap-3">
                   <span className="shrink-0 font-mono text-muted">{c.time}</span>
                   <span className="text-foreground">{c.title}</span>
                 </li>
@@ -568,7 +568,7 @@ function ContentCard({
 
       {item.phase === 'revise' && (
         <div className="mt-3 space-y-2 border-t border-border pt-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <ClearableInput
               value={scope}
               onChange={setScope}
@@ -585,7 +585,7 @@ function ContentCard({
               {busy === 'revise' ? '…' : 'Revise'}
             </Button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <ClearableInput
               value={enhanceInstr}
               onChange={setEnhanceInstr}
@@ -607,7 +607,7 @@ function ContentCard({
       )}
 
       {item.draft && (
-        <div className="mt-3 flex gap-2 border-t border-border pt-3">
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3 sm:gap-3">
           <Button
             variant="primary"
             size="sm"

@@ -33,7 +33,7 @@ export default function PhaseStepper({
   const atEnd = idx >= PHASES.length - 1;
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 md:gap-2">
       {PHASES.map((p, i) => {
         const active = p === current;
         const done = i < idx;
@@ -53,7 +53,7 @@ export default function PhaseStepper({
         );
       })}
 
-      <span className="ml-2 flex items-center gap-1.5">
+      <span className="ml-0 flex w-full flex-wrap items-center gap-1.5 sm:ml-2 sm:w-auto">
         <Button
           variant="outline"
           size="sm"
