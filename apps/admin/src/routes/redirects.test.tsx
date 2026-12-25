@@ -14,30 +14,25 @@ import {
 afterEach(cleanup);
 
 const expectedRedirects = {
-  '/services': '/architecture',
+  '/services': '/infrastructure/architecture',
   '/agents/org-chart': '/agents?tab=org-chart',
   '/blog-writer': '/agents?tab=blog-writer',
   '/youtube-script': '/agents?tab=youtube-script',
-  '/product-owner': '/product-owner/overview',
+  '/product-owner': '/team/product-owner/overview',
   '/product-owner/backlog': '/stories/backlog',
   '/product-owner/create': '/stories/create',
-  '/product-owner/readiness': '/product-owner/backlog?view=readiness',
-  '/product-owner/roadmap': '/product-owner/epics?tab=plan',
-  '/product-owner/traceability': '/product-owner/epics?tab=dependency',
-  '/product-owner/coverage': '/product-owner/backlog?view=readiness#coverage',
-  '/product-owner/focus': '/product-owner/create#focus',
+  '/product-owner/readiness': '/stories/backlog?view=readiness',
+  '/product-owner/roadmap': '/team/product-owner/epics?tab=plan',
+  '/product-owner/traceability': '/team/product-owner/epics?tab=dependency',
+  '/product-owner/coverage': '/stories/backlog?view=readiness#coverage',
+  '/product-owner/focus': '/stories/create#focus',
   '/stories': '/stories/backlog',
   '/workflow-steps': '/agents?tab=youtube-script',
   '/ask': '/sophia-qa?section=sophia',
   '/qa': '/sophia-qa?section=qa',
 };
 
-const expectedLandings = {
-  ...expectedRedirects,
-  '/product-owner/readiness': '/stories/backlog?view=readiness',
-  '/product-owner/coverage': '/stories/backlog?view=readiness#coverage',
-  '/product-owner/focus': '/stories/create#focus',
-};
+const expectedLandings = { ...expectedRedirects };
 
 describe('redirect table', () => {
   it('contains the expected redirect entries', () => {
@@ -68,12 +63,12 @@ describe('redirect table', () => {
     for (const [from, to] of Object.entries(expectedRedirects)) {
       expect(getRedirectTarget(from)).toBe(to);
     }
-    expect(getRedirectTarget('/services/')).toBe('/architecture');
+    expect(getRedirectTarget('/services/')).toBe('/infrastructure/architecture');
     for (const path of [
-      '/architecture',
+      '/infrastructure/architecture',
       '/agents',
-      '/product-owner/overview',
-      '/product-owner/epics',
+      '/team/product-owner/overview',
+      '/team/product-owner/epics',
       '/logs',
       '/',
       '/nope',
@@ -84,11 +79,11 @@ describe('redirect table', () => {
   });
 
   it.each([
-    ['/product-owner/roadmap', '/product-owner/epics?tab=plan'],
-    ['/product-owner/traceability', '/product-owner/epics?tab=dependency'],
-    ['/product-owner/readiness', '/product-owner/backlog?view=readiness'],
-    ['/product-owner/coverage', '/product-owner/backlog?view=readiness#coverage'],
-    ['/product-owner/focus', '/product-owner/create#focus'],
+    ['/product-owner/roadmap', '/team/product-owner/epics?tab=plan'],
+    ['/product-owner/traceability', '/team/product-owner/epics?tab=dependency'],
+    ['/product-owner/readiness', '/stories/backlog?view=readiness'],
+    ['/product-owner/coverage', '/stories/backlog?view=readiness#coverage'],
+    ['/product-owner/focus', '/stories/create#focus'],
   ])('configures legacy route %s to redirect to %s', (from, to) => {
     expect(getRedirectTarget(from)).toBe(to);
   });
@@ -114,14 +109,13 @@ function LocationProbe() {
 
 describe('redirect routes', () => {
   const targets = [
-    '/architecture',
+    '/infrastructure/architecture',
     '/agents',
-    '/product-owner/overview',
-    '/product-owner/epics',
+    '/team/product-owner/overview',
+    '/team/product-owner/epics',
     '/sophia-qa',
     '/stories/backlog',
     '/stories/create',
-    '/stories/readiness',
   ];
 
   it.each(Object.entries(expectedLandings))('redirects %s to %s', (from, target) => {
@@ -141,11 +135,11 @@ describe('redirect routes', () => {
 
   it('does not redirect a live route', () => {
     render(
-      <MemoryRouter initialEntries={['/architecture']}>
+      <MemoryRouter initialEntries={['/infrastructure/architecture']}>
         <Routes>
           {buildRedirectRoutes()}
           <Route
-            path="/architecture"
+            path="/infrastructure/architecture"
             element={
               <>
                 <LocationProbe />
@@ -156,7 +150,7 @@ describe('redirect routes', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(screen.getByTestId('location').textContent).toBe('/architecture');
+    expect(screen.getByTestId('location').textContent).toBe('/infrastructure/architecture');
     expect(screen.getByText('architecture')).toBeTruthy();
   });
 });

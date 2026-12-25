@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ObservabilityHubPage', () => {
-  it('renders links to all 9 observability routes', async () => {
+  it('renders links to all 8 observability routes', async () => {
     vi.mocked(getAlerts).mockResolvedValue([]);
     vi.mocked(getHealthProbes).mockResolvedValue({ probes: [], status: 'ok', checked_at: '' });
 
@@ -29,10 +29,9 @@ describe('ObservabilityHubPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByRole('link')).toHaveLength(9);
+    expect(screen.getAllByRole('link')).toHaveLength(8);
 
     for (const [label, href] of [
-      ['Architecture', '/architecture'],
       ['System Architecture', '/system'],
       ['Anomalies', '/anomalies'],
       ['Release Notes', '/release-notes'],
@@ -84,7 +83,7 @@ describe('ObservabilityHubPage', () => {
 
     expect(await screen.findByText('Alerts unavailable')).toBeTruthy();
     expect(await screen.findByText('Probes unavailable')).toBeTruthy();
-    expect(screen.getAllByRole('link').length).toBe(9);
+    expect(screen.getAllByRole('link').length).toBe(8);
   });
 
   it('shows loading skeletons while health fetches are pending', () => {

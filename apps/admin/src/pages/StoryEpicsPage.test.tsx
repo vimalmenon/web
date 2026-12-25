@@ -13,7 +13,7 @@ beforeEach(() => {
 
 function renderPage() {
   render(
-    <MemoryRouter initialEntries={['/stories/epics']}>
+    <MemoryRouter initialEntries={['/work/stories/epics']}>
       <StoryEpicsPage />
     </MemoryRouter>
   );
@@ -85,7 +85,7 @@ it('shows epic status, progress and sub-story links, and loads updates on refres
     expect(screen.getByText(text)).toBeTruthy();
   }
   expect(screen.getByRole('link', { name: 'COM-2: Finished work' }).getAttribute('href')).toBe(
-    '/stories/COM-2'
+    '/work/stories/epics/COM-2'
   );
   expect(
     screen

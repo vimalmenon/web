@@ -106,7 +106,7 @@ export default function StoryEpicsPage() {
                     className="flex flex-wrap items-center gap-x-3 gap-y-1"
                   >
                     <Link
-                      to={`/stories/${encodeURIComponent(child.identifier)}`}
+                      to={`/work/stories/epics/${encodeURIComponent(child.identifier)}`}
                       className={`${linkClass} min-w-0`}
                     >
                       <span className="min-w-0 break-words wrap-anywhere">

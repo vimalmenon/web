@@ -33,11 +33,25 @@ describe('Breadcrumb', () => {
   });
 
   it.each([
-    ['/logs', 'Logs', ['/', '/observability']],
-    ['/infrastructure/architecture', 'Architecture', ['/', '/observability']],
-    ['/observability', 'Observability', ['/']],
-    ['/agents?tab=blog-writer', 'AI Team', ['/']],
-  ] as const)('shows the correct breadcrumb trail on %s', (path, current, ancestorPaths) => {
+    [
+      '/logs',
+      'Logs',
+      [
+        ['Home', '/'],
+        ['Observability', '/observability'],
+      ],
+    ],
+    [
+      '/infrastructure/architecture',
+      'Architecture',
+      [
+        ['Home', '/'],
+        ['Infrastructure', '/infrastructure/services'],
+      ],
+    ],
+    ['/observability', 'Observability', [['Home', '/']]],
+    ['/agents?tab=blog-writer', 'AI Team', [['Home', '/']]],
+  ] as const)('shows the correct breadcrumb trail on %s', (path, current, ancestors) => {
     render(
       <MemoryRouter initialEntries={[path]}>
         <Breadcrumb items={buildNav('AI Team')} />
@@ -46,14 +60,11 @@ describe('Breadcrumb', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Breadcrumb' });
     const crumbs = within(navigation);
-    expect(crumbs.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
-    if (ancestorPaths.length === 2) {
-      expect(crumbs.getByRole('link', { name: 'Observability' }).getAttribute('href')).toBe(
-        '/observability'
-      );
+    for (const [name, href] of ancestors) {
+      expect(crumbs.getByRole('link', { name }).getAttribute('href')).toBe(href);
     }
     expect(crumbs.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
-      ancestorPaths
+      ancestors.map(([, href]) => href)
     );
     expect(Array.from(navigation.querySelectorAll('[aria-current="page"]'))).toEqual([
       crumbs.getByText(current),
