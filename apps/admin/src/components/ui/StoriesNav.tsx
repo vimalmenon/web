@@ -2,6 +2,7 @@ import {
   ClipboardList,
   History,
   Layers3,
+  Lightbulb,
   ListChecks,
   ShieldCheck,
   Sparkles,
@@ -20,6 +21,7 @@ const tabs = [
   { label: 'Readiness', to: '/stories/readiness', icon: ListChecks },
   { label: 'Retro', to: '/stories/retro', icon: History },
   { label: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
+  { label: 'Improvements', to: '/work/stories/improvements', icon: Lightbulb },
 ];
 
 export function StoriesNav() {

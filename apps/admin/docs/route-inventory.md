@@ -30,7 +30,7 @@ When adding, consolidating, redirecting, or retiring an admin page:
 
 ## Inventory
 
-Current baseline: **48 keep, 16 redirect, no merge or retire entries** (64 routes total).
+Current baseline: **49 keep, 16 redirect, no merge or retire entries** (65 routes total).
 
 | Route | Nav group | Classification | Owner | Target/destination |
 | --- | --- | --- | --- | --- |
@@ -93,6 +93,7 @@ Current baseline: **48 keep, 16 redirect, no merge or retire entries** (64 route
 | `/work/stories/epics/:identifier` | Stories | keep | Product Owner | /work/stories/epics/:identifier |
 | `/work/stories` | Stories | keep | Product Owner | /work/stories |
 | `/work/stories/burndown` | Stories | keep | Product Owner | /work/stories/burndown |
+| `/work/stories/improvements` | Stories | keep | Product Owner | /work/stories/improvements |
 | `/system` | Observability | keep | Observability | /system |
 | `/ux-designer` | AI Team | keep | AI Team | /ux-designer |
 | `/wiki` | Overview | keep | Admin Platform | /wiki |
