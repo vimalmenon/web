@@ -59,7 +59,7 @@ export default function SophiaQAPage() {
               aria-label="Sophia section"
               tabIndex={-1}
               ref={sophiaRef}
-              className="min-w-0 scroll-mt-4 focus:outline-none"
+              className="min-w-0 scroll-mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <SectionErrorBoundary title="Sophia">
                 <AskPage />
@@ -75,7 +75,7 @@ export default function SophiaQAPage() {
               aria-label="Q&A section"
               tabIndex={-1}
               ref={qaRef}
-              className="min-w-0 border-t border-border pt-6 scroll-mt-4 focus:outline-none"
+              className="min-w-0 border-t border-border pt-6 scroll-mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <SectionErrorBoundary title="Q&A">
                 <QAPage />
