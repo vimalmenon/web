@@ -1,0 +1,2252 @@
+{
+  "generated": "2026-12-25T23:05:45.584Z",
+  "summary": {
+    "totalFiles": 71,
+    "totalIssues": 209,
+    "byType": {
+      "hardcoded_width": 2,
+      "hardcoded_height": 0,
+      "small_text": 154,
+      "missing_responsive_classes": 20,
+      "potential_overflow": 0,
+      "small_touch_target": 33
+    },
+    "bySeverity": {
+      "high": 35,
+      "medium": 174,
+      "low": 0
+    }
+  },
+  "components": [
+    {
+      "name": "StorySpecs",
+      "path": "ui/StorySpecs.tsx",
+      "lines": 272,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "a",
+          "severity": "high",
+          "message": "a may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 15
+    },
+    {
+      "name": "StoryRow",
+      "path": "ui/StoryRow.tsx",
+      "lines": 251,
+      "issues": [
+        {
+          "type": "hardcoded_width",
+          "value": "w-1/2",
+          "severity": "high",
+          "message": "Hardcoded width \"w-1/2\" may break on small screens",
+          "suggestion": "Use responsive width classes (w-full, w-auto, sm:w-1/2, etc.)"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 14
+    },
+    {
+      "name": "AgentSelfImprovementPanel",
+      "path": "AgentSelfImprovementPanel.tsx",
+      "lines": 243,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 12
+    },
+    {
+      "name": "ContentItemCard",
+      "path": "ContentItemCard.tsx",
+      "lines": 290,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "button",
+          "severity": "high",
+          "message": "button may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "button",
+          "severity": "high",
+          "message": "button may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 11
+    },
+    {
+      "name": "StoryLinterPanel",
+      "path": "StoryLinterPanel.tsx",
+      "lines": 168,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 9
+    },
+    {
+      "name": "OracleScopeEditor",
+      "path": "OracleScopeEditor.tsx",
+      "lines": 226,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 8
+    },
+    {
+      "name": "ScopeProfileFormFields",
+      "path": "ScopeProfileFormFields.tsx",
+      "lines": 263,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 8
+    },
+    {
+      "name": "ContentPipelinePage",
+      "path": "ContentPipelinePage.tsx",
+      "lines": 278,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "button",
+          "severity": "high",
+          "message": "button may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 6
+    },
+    {
+      "name": "ScopeChangeIntakeFlags",
+      "path": "ScopeChangeRequests/ScopeChangeIntakeFlags.tsx",
+      "lines": 200,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 6
+    },
+    {
+      "name": "ScopeSandbox",
+      "path": "ScopeSandbox.tsx",
+      "lines": 281,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 6
+    },
+    {
+      "name": "BacklogReadinessView",
+      "path": "BacklogReadinessView.tsx",
+      "lines": 295,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 5
+    },
+    {
+      "name": "AppShellChrome",
+      "path": "AppShellChrome.tsx",
+      "lines": 126,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "ContentItemMetadata",
+      "path": "ContentItemMetadata.tsx",
+      "lines": 75,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "a",
+          "severity": "high",
+          "message": "a may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "DuplicateReviewPanel",
+      "path": "DuplicateReviewPanel.tsx",
+      "lines": 130,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "OracleParametersSection",
+      "path": "OracleParametersSection.tsx",
+      "lines": 290,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "ScopeAllocationEditor",
+      "path": "ScopeAllocationEditor.tsx",
+      "lines": 187,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "ScopeChangeImpactPreview",
+      "path": "ScopeChangeRequests/ScopeChangeImpactPreview.tsx",
+      "lines": 171,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "primitives",
+      "path": "ui/internal/primitives.tsx",
+      "lines": 171,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "button",
+          "severity": "high",
+          "message": "button may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "a",
+          "severity": "high",
+          "message": "a may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 4
+    },
+    {
+      "name": "ActiveProfileSwitcher",
+      "path": "ActiveProfileSwitcher.tsx",
+      "lines": 64,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "AgentDetailSelfImprovement",
+      "path": "AgentDetailSelfImprovement.tsx",
+      "lines": 223,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "AgentSelfImprovementLessons",
+      "path": "AgentSelfImprovementLessons.tsx",
+      "lines": 72,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "AlertRoutingSettings",
+      "path": "AlertRoutingSettings.tsx",
+      "lines": 204,
+      "issues": [
+        {
+          "type": "small_touch_target",
+          "value": "input",
+          "severity": "high",
+          "message": "input may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "input",
+          "severity": "high",
+          "message": "input may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "input",
+          "severity": "high",
+          "message": "input may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "Analytics",
+      "path": "Analytics.tsx",
+      "lines": 135,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "AppShell",
+      "path": "AppShell.tsx",
+      "lines": 270,
+      "issues": [
+        {
+          "type": "hardcoded_width",
+          "value": "w-2/3",
+          "severity": "high",
+          "message": "Hardcoded width \"w-2/3\" may break on small screens",
+          "suggestion": "Use responsive width classes (w-full, w-auto, sm:w-1/2, etc.)"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "CodeFindingRow",
+      "path": "CodeFindingRow.tsx",
+      "lines": 126,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "DesignWikiSection",
+      "path": "DesignWikiSection.tsx",
+      "lines": 275,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "ScopeProfileTimeline",
+      "path": "ScopeProfileTimeline.tsx",
+      "lines": 120,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
+      "name": "AgentSelfImprovementOutcomes",
+      "path": "AgentSelfImprovementOutcomes.tsx",
+      "lines": 53,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "ArchitectureDiagram",
+      "path": "ArchitectureDiagram.tsx",
+      "lines": 234,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "ConnectionBanner",
+      "path": "ConnectionBanner.tsx",
+      "lines": 54,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "ScopeChangeFeed",
+      "path": "ScopeChangeFeed.tsx",
+      "lines": 99,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "ScopeQuotaSummary",
+      "path": "ScopeQuotaSummary.tsx",
+      "lines": 90,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "WorkflowStepsPanel",
+      "path": "WorkflowStepsPanel.tsx",
+      "lines": 270,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "input",
+          "severity": "high",
+          "message": "input may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "codeMarkerHelpers",
+      "path": "codeMarkerHelpers.tsx",
+      "lines": 171,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "DataTable",
+      "path": "ui/DataTable.tsx",
+      "lines": 147,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "KpiStrip",
+      "path": "ui/KpiStrip.tsx",
+      "lines": 64,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "form-controls",
+      "path": "ui/internal/form-controls.tsx",
+      "lines": 204,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "input",
+          "severity": "high",
+          "message": "input may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "AccessDeniedPage",
+      "path": "AccessDeniedPage.tsx",
+      "lines": 34,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "AgentTreeNode",
+      "path": "AgentTreeNode.tsx",
+      "lines": 127,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "CodeCoveragePanel",
+      "path": "CodeCoveragePanel.tsx",
+      "lines": 93,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ComplianceSummary",
+      "path": "ComplianceSummary.tsx",
+      "lines": 91,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "EpicInfrastructureMap",
+      "path": "EpicInfrastructureMap.tsx",
+      "lines": 268,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "FocusManagement",
+      "path": "FocusManagement.tsx",
+      "lines": 253,
+      "issues": [
+        {
+          "type": "small_touch_target",
+          "value": "button",
+          "severity": "high",
+          "message": "button may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "GovernanceDriftPanel",
+      "path": "GovernanceDriftPanel.tsx",
+      "lines": 168,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "GovernanceHistoryPanel",
+      "path": "GovernanceHistoryPanel.tsx",
+      "lines": 156,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "InstallPromptBanner",
+      "path": "InstallPromptBanner.tsx",
+      "lines": 42,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "LeadStageCounts",
+      "path": "LeadStageCounts.tsx",
+      "lines": 81,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "PhaseStepper",
+      "path": "PhaseStepper.tsx",
+      "lines": 81,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ProfileProgressParts",
+      "path": "ProfileProgressParts.tsx",
+      "lines": 118,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ScopeChangeLinkedStories",
+      "path": "ScopeChangeRequests/ScopeChangeLinkedStories.tsx",
+      "lines": 41,
+      "issues": [
+        {
+          "type": "small_touch_target",
+          "value": "a",
+          "severity": "high",
+          "message": "a may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ScopeChangeRequestsPanel",
+      "path": "ScopeChangeRequestsPanel.tsx",
+      "lines": 289,
+      "issues": [
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ScopeChangeSlaPanel",
+      "path": "ScopeChangeSlaPanel.tsx",
+      "lines": 146,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ScopeDiffView",
+      "path": "ScopeDiffView.tsx",
+      "lines": 170,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ScopeProfileCloneDialog",
+      "path": "ScopeProfileCloneDialog.tsx",
+      "lines": 139,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ScopeSandboxResults",
+      "path": "ScopeSandboxResults.tsx",
+      "lines": 82,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ServiceAdvisorPanel",
+      "path": "ServiceAdvisorPanel.tsx",
+      "lines": 244,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "ServiceDecompositionCard",
+      "path": "ServiceDecompositionCard.tsx",
+      "lines": 105,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "SignInPage",
+      "path": "SignInPage.tsx",
+      "lines": 66,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "StatCard",
+      "path": "StatCard.tsx",
+      "lines": 65,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "UpdatePromptBanner",
+      "path": "UpdatePromptBanner.tsx",
+      "lines": 37,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "Avatar",
+      "path": "ui/Avatar.tsx",
+      "lines": 46,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "Breadcrumb",
+      "path": "ui/Breadcrumb.tsx",
+      "lines": 81,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "DismissibleActivable",
+      "path": "ui/DismissibleActivable.tsx",
+      "lines": 87,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "RelatedLinks",
+      "path": "ui/RelatedLinks.tsx",
+      "lines": 37,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "Tabs",
+      "path": "ui/Tabs.tsx",
+      "lines": 178,
+      "issues": [
+        {
+          "type": "small_touch_target",
+          "value": "button",
+          "severity": "high",
+          "message": "button may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "Textarea",
+      "path": "ui/Textarea.tsx",
+      "lines": 46,
+      "issues": [
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "calendar",
+      "path": "ui/calendar.tsx",
+      "lines": 88,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "dialog",
+      "path": "ui/dialog.tsx",
+      "lines": 76,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "dropdown-menu",
+      "path": "ui/dropdown-menu.tsx",
+      "lines": 69,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "select",
+      "path": "ui/select.tsx",
+      "lines": 135,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "tooltip",
+      "path": "ui/tooltip.tsx",
+      "lines": 38,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    }
+  ],
+  "storySuggestions": [
+    {
+      "component": "StorySpecs",
+      "path": "ui/StorySpecs.tsx",
+      "issueCount": 5,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in StorySpecs",
+      "description": "Address 5 high-severity responsive design issues in StorySpecs"
+    },
+    {
+      "component": "StoryRow",
+      "path": "ui/StoryRow.tsx",
+      "issueCount": 1,
+      "issues": [
+        "hardcoded_width"
+      ],
+      "suggestedStory": "Fix responsive issues in StoryRow",
+      "description": "Address 1 high-severity responsive design issues in StoryRow"
+    },
+    {
+      "component": "ContentItemCard",
+      "path": "ContentItemCard.tsx",
+      "issueCount": 3,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ContentItemCard",
+      "description": "Address 3 high-severity responsive design issues in ContentItemCard"
+    },
+    {
+      "component": "OracleScopeEditor",
+      "path": "OracleScopeEditor.tsx",
+      "issueCount": 3,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in OracleScopeEditor",
+      "description": "Address 3 high-severity responsive design issues in OracleScopeEditor"
+    },
+    {
+      "component": "ScopeProfileFormFields",
+      "path": "ScopeProfileFormFields.tsx",
+      "issueCount": 4,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ScopeProfileFormFields",
+      "description": "Address 4 high-severity responsive design issues in ScopeProfileFormFields"
+    },
+    {
+      "component": "ContentPipelinePage",
+      "path": "ContentPipelinePage.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ContentPipelinePage",
+      "description": "Address 1 high-severity responsive design issues in ContentPipelinePage"
+    },
+    {
+      "component": "ScopeSandbox",
+      "path": "ScopeSandbox.tsx",
+      "issueCount": 4,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ScopeSandbox",
+      "description": "Address 4 high-severity responsive design issues in ScopeSandbox"
+    },
+    {
+      "component": "ContentItemMetadata",
+      "path": "ContentItemMetadata.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ContentItemMetadata",
+      "description": "Address 1 high-severity responsive design issues in ContentItemMetadata"
+    },
+    {
+      "component": "primitives",
+      "path": "ui/internal/primitives.tsx",
+      "issueCount": 2,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in primitives",
+      "description": "Address 2 high-severity responsive design issues in primitives"
+    },
+    {
+      "component": "AlertRoutingSettings",
+      "path": "AlertRoutingSettings.tsx",
+      "issueCount": 3,
+      "issues": [
+        "small_touch_target",
+        "small_touch_target",
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in AlertRoutingSettings",
+      "description": "Address 3 high-severity responsive design issues in AlertRoutingSettings"
+    },
+    {
+      "component": "AppShell",
+      "path": "AppShell.tsx",
+      "issueCount": 1,
+      "issues": [
+        "hardcoded_width"
+      ],
+      "suggestedStory": "Fix responsive issues in AppShell",
+      "description": "Address 1 high-severity responsive design issues in AppShell"
+    },
+    {
+      "component": "WorkflowStepsPanel",
+      "path": "WorkflowStepsPanel.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in WorkflowStepsPanel",
+      "description": "Address 1 high-severity responsive design issues in WorkflowStepsPanel"
+    },
+    {
+      "component": "form-controls",
+      "path": "ui/internal/form-controls.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in form-controls",
+      "description": "Address 1 high-severity responsive design issues in form-controls"
+    },
+    {
+      "component": "FocusManagement",
+      "path": "FocusManagement.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in FocusManagement",
+      "description": "Address 1 high-severity responsive design issues in FocusManagement"
+    },
+    {
+      "component": "ScopeChangeLinkedStories",
+      "path": "ScopeChangeRequests/ScopeChangeLinkedStories.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ScopeChangeLinkedStories",
+      "description": "Address 1 high-severity responsive design issues in ScopeChangeLinkedStories"
+    },
+    {
+      "component": "ScopeChangeRequestsPanel",
+      "path": "ScopeChangeRequestsPanel.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in ScopeChangeRequestsPanel",
+      "description": "Address 1 high-severity responsive design issues in ScopeChangeRequestsPanel"
+    },
+    {
+      "component": "Tabs",
+      "path": "ui/Tabs.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in Tabs",
+      "description": "Address 1 high-severity responsive design issues in Tabs"
+    },
+    {
+      "component": "Textarea",
+      "path": "ui/Textarea.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in Textarea",
+      "description": "Address 1 high-severity responsive design issues in Textarea"
+    }
+  ]
+}
