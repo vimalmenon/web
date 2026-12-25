@@ -1,7 +1,5 @@
 import { Bot, Hammer, ListChecks, Rocket, Wrench } from 'lucide-react';
-import { AdminPageShell, Badge, Card, Select } from '../components/ui';
-import { useActiveProfile } from '../lib/activeProfile';
-import { profileLabel } from '../lib/profileLabels';
+import { AdminPageShell, Badge, Card } from '../components/ui';
 
 const responsibilities = [
   {
@@ -57,13 +55,6 @@ const collaborationPoints = [
 ];
 
 export default function ApolloPage() {
-  const { profiles, activeProfile, setActiveProfile, loading } = useActiveProfile();
-
-  const profileOptions = [
-    { value: '', label: 'All profiles' },
-    ...profiles.map((p) => ({ value: p.name, label: profileLabel(p.name, profiles) })),
-  ];
-
   return (
     <AdminPageShell
       title="Apollo"
@@ -72,25 +63,6 @@ export default function ApolloPage() {
         { to: '/team/code-analyst', label: 'Code Analyst' },
         { to: '/team', label: 'Team Overview' },
       ]}
-      actions={
-        <div className="flex min-w-0 flex-col gap-1">
-          <label
-            htmlFor="apollo-profile"
-            className="text-xs font-medium text-muted break-words whitespace-pre-wrap"
-          >
-            Profile
-          </label>
-          <Select
-            id="apollo-profile"
-            aria-label="Active profile"
-            value={activeProfile}
-            onChange={(value) => setActiveProfile(value)}
-            options={profileOptions}
-            disabled={loading || profiles.length === 0}
-            className="w-full sm:w-56"
-          />
-        </div>
-      }
     >
       <div className="space-y-6">
         {/* Introduction */}

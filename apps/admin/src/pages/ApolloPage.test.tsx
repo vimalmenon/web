@@ -1,37 +1,16 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import ApolloPage from './ApolloPage';
-import { ActiveProfileProvider } from '../lib/activeProfile';
-
-vi.mock('../lib/helios', async (importOriginal) => ({
-  ...(await importOriginal()),
-  listItems: vi.fn().mockResolvedValue([]),
-  getProfilesHealth: vi.fn().mockResolvedValue({
-    profiles: [
-      { name: 'admin', warnings: [] },
-      { name: 'vimalmenon', warnings: [] },
-      { name: 'completeautomate', warnings: [] },
-    ],
-    active_profile: 'admin',
-    generated_at: '2026-12-25T00:00:00+00:00',
-  }),
-  getProfilesDrift: vi.fn().mockResolvedValue({
-    profiles: [],
-    generated_at: '2026-12-25T00:00:00+00:00',
-  }),
-}));
 
 afterEach(cleanup);
 
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/team/apollo']}>
-      <ActiveProfileProvider>
-        <Routes>
-          <Route path="/team/apollo" element={<ApolloPage />} />
-        </Routes>
-      </ActiveProfileProvider>
+      <Routes>
+        <Route path="/team/apollo" element={<ApolloPage />} />
+      </Routes>
     </MemoryRouter>
   );
 }
@@ -40,11 +19,6 @@ describe('ApolloPage', () => {
   it('renders the page heading', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Apollo', level: 1 })).toBeTruthy();
-  });
-
-  it('shows the profile dropdown', () => {
-    renderPage();
-    expect(screen.getByLabelText('Active profile')).toBeTruthy();
   });
 
   it('renders the role overview section', () => {
