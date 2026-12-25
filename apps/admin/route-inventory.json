@@ -364,6 +364,12 @@
       "owner": "Product Owner"
     },
     {
+      "path": "/work/stories/burndown",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
       "path": "/system",
       "navGroup": "Observability",
       "classification": "keep",
