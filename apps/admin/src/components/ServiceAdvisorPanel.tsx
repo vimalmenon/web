@@ -147,10 +147,15 @@ export default function ServiceAdvisorPanel() {
             placeholder="Focus (optional)"
             aria-label="Focus"
           />
-          <Button variant="primary" onClick={() => void generateProposals()} disabled={generating}>
+          <Button
+            variant="primary"
+            className="min-h-11"
+            onClick={() => void generateProposals()}
+            disabled={generating}
+          >
             {generating ? 'Proposing...' : 'Propose changes'}
           </Button>
-          <Button variant="outline" onClick={() => void refreshProposals()}>
+          <Button variant="outline" className="min-h-11" onClick={() => void refreshProposals()}>
             Refresh
           </Button>
         </div>
@@ -201,6 +206,7 @@ export default function ServiceAdvisorPanel() {
                     <Button
                       variant="primary"
                       size="sm"
+                      className="min-h-11"
                       onClick={() => void acceptProposal(proposal.id)}
                       disabled={actionBusy === proposal.id}
                     >
@@ -209,6 +215,7 @@ export default function ServiceAdvisorPanel() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="min-h-11"
                       onClick={() => void dismissProposal(proposal.id)}
                       disabled={actionBusy === proposal.id}
                     >
@@ -230,7 +237,12 @@ export default function ServiceAdvisorPanel() {
           </p>
         </div>
 
-        <Button variant="primary" onClick={() => void runDecomposition()} disabled={decompBusy}>
+        <Button
+          variant="primary"
+          className="min-h-11"
+          onClick={() => void runDecomposition()}
+          disabled={decompBusy}
+        >
           {decompBusy ? 'Analysing...' : 'Analyse'}
         </Button>
 
@@ -261,6 +273,7 @@ export default function ServiceAdvisorPanel() {
                       <Button
                         variant="primary"
                         size="sm"
+                        className="min-h-11"
                         disabled={candidateBusy === index || createdCandidates[index] !== undefined}
                         onClick={() => void acceptCandidate(index)}
                       >
