@@ -35,7 +35,7 @@ export default function ScopeActivationApproval({
       <p className="mt-2 break-words text-sm text-muted">
         Activating this profile changes the live Oracle scope and needs owner confirmation.
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
         {preview.diff.scope_text_changed && <Badge>Scope description changed</Badge>}
         {summary.map((item) => (
           <Badge key={item}>{item}</Badge>
@@ -50,7 +50,7 @@ export default function ScopeActivationApproval({
           <ErrorNote>{error}</ErrorNote>
         </div>
       )}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap md:gap-3">
         <Button variant="outline" onClick={onCancel} disabled={confirming}>
           Cancel
         </Button>

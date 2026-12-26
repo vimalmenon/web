@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { TreeNode } from '../lib/agents';
 import AgentSkillsPanel from './AgentSkillsPanel';
-import { Avatar, Badge, Card } from './ui';
+import { Avatar, Badge, Button, Card } from './ui';
 
 export default function AgentTreeNode({
   node,
@@ -18,20 +18,22 @@ export default function AgentTreeNode({
   return (
     <li>
       <Card className="w-full max-w-full">
-        <div className="flex items-start gap-3">
-          <button
-            type="button"
+        <div className="flex items-start gap-2 sm:gap-3 md:gap-4">
+          <Button
+            iconOnly
+            variant="outline"
+            ariaLabel={`${isExpanded ? 'Hide' : 'Show'} details for ${agent.name}`}
             aria-expanded={isExpanded}
-            aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${agent.name}`}
+            fullWidth={false}
             onClick={() => onToggle(agent.id)}
-            className="grid min-h-11 w-11 shrink-0 place-items-center rounded-lg border border-border hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="w-11 sm:w-12"
           >
             {isExpanded ? (
               <ChevronDown aria-hidden className="h-4 w-4" />
             ) : (
               <ChevronRight aria-hidden className="h-4 w-4" />
             )}
-          </button>
+          </Button>
           <Avatar
             src={agent.avatar}
             alt={`${agent.name} avatar`}
@@ -39,12 +41,12 @@ export default function AgentTreeNode({
             size="md"
             decorative
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 sm:min-w-0">
             <div className="min-w-0">
               <span className="break-words font-semibold">{agent.name}</span>
               <p className="mt-1 break-words text-sm text-muted">{agent.role}</p>
             </div>
-            <div className="mt-2 flex min-w-0 flex-wrap gap-2">
+            <div className="mt-2 flex min-w-0 flex-wrap gap-1.5 sm:gap-2">
               {agent.services.map((service) => (
                 <Badge key={service.name}>{service.greekName ?? service.name}</Badge>
               ))}
@@ -86,7 +88,7 @@ export default function AgentTreeNode({
               <ul className="mt-2 min-w-0 space-y-2 text-sm text-muted">
                 {agent.services.map((service) => (
                   <li key={service.name} className="min-w-0">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                       <Badge>{service.greekName ?? service.name}</Badge>
                       <span className="break-words font-medium text-foreground">
                         {service.name}
@@ -108,7 +110,7 @@ export default function AgentTreeNode({
       </Card>
 
       {node.children.length > 0 && (
-        <ul className="ml-4 mt-3 space-y-3 border-l border-border pl-4">
+        <ul className="ml-2 mt-2 space-y-2 border-l border-border pl-2 sm:ml-4 sm:mt-3 sm:space-y-3 sm:pl-4">
           {node.children.map((child) => (
             <AgentTreeNode
               key={child.agent.id}

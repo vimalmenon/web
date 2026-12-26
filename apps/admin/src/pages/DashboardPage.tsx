@@ -264,9 +264,9 @@ function Meter({ label, percent, detail }: { label: string; percent: number; det
   const value = Math.min(percent ?? 0, 100);
   return (
     <div className="min-w-0">
-      <p className="mb-0.5 min-w-0 break-words wrap-anywhere text-[11px] text-muted">{label}</p>
+      <p className="mb-0.5 min-w-0 break-words wrap-anywhere text-xs text-muted">{label}</p>
       <p className="text-xs font-semibold">{percent}%</p>
-      <p className="min-w-0 break-words wrap-anywhere text-[10px] text-muted">{detail}</p>
+      <p className="min-w-0 break-words wrap-anywhere text-xs text-muted">{detail}</p>
       <div
         role="progressbar"
         aria-label={label}
@@ -352,7 +352,7 @@ function NodeInfoBar() {
                   detail={`${node.memory_used} / ${node.memory}`}
                 />
                 <div className="min-w-0">
-                  <p className="mb-0.5 break-words wrap-anywhere text-[11px] text-muted">Storage</p>
+                  <p className="mb-0.5 break-words wrap-anywhere text-xs text-muted">Storage</p>
                   <p className="break-words wrap-anywhere text-xs font-semibold">{node.storage}</p>
                 </div>
               </div>

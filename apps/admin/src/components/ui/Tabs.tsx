@@ -2,6 +2,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useRef } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { Tabs as TabsRoot, TabsList, TabsTrigger } from './tabs-primitives';
 
 interface TabOptionBase {
   label: ReactNode;
@@ -49,18 +50,27 @@ export function Tabs<T extends string | number>({
 }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const selectAndFocus = (index: number) => {
+    const option = options[index];
+    if (!option || option.disabled) return;
+    onValueChange(option.value);
+    tabRefs.current[index]?.focus();
+  };
+
   const moveSelection = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     let direction = 0;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') direction = 1;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') direction = -1;
     if (event.key === 'Home') {
       event.preventDefault();
+      event.stopPropagation();
       const index = options.findIndex((option) => !option.disabled);
       if (index >= 0) selectAndFocus(index);
       return;
     }
     if (event.key === 'End') {
       event.preventDefault();
+      event.stopPropagation();
       for (let index = options.length - 1; index >= 0; index -= 1) {
         if (!options[index].disabled) {
           selectAndFocus(index);
@@ -72,6 +82,7 @@ export function Tabs<T extends string | number>({
     if (direction === 0) return;
 
     event.preventDefault();
+    event.stopPropagation();
     for (let offset = 1; offset <= options.length; offset += 1) {
       const index = (currentIndex + direction * offset + options.length) % options.length;
       if (!options[index].disabled) {
@@ -81,51 +92,45 @@ export function Tabs<T extends string | number>({
     }
   };
 
-  const selectAndFocus = (index: number) => {
-    const option = options[index];
-    if (!option || option.disabled) return;
-    onValueChange(option.value);
-    requestAnimationFrame(() => {
-      tabRefs.current[index]?.focus();
-    });
+  const handleRootValueChange = (nextValue: string) => {
+    const option = options.find((candidate) => String(candidate.value) === nextValue);
+    if (option && !option.disabled) onValueChange(option.value);
   };
 
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      className={`${wrap ? 'flex w-full flex-wrap gap-1 rounded-card border border-border bg-surface p-1 sm:w-fit' : gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
-        grow && !gridMobile ? 'w-full' : ''
-      } ${className}`}
-    >
-      {options.map((option, index) => {
-        const selected = option.value === value;
-        const Icon = option.icon;
+    <TabsRoot value={String(value)} onValueChange={handleRootValueChange} activationMode="manual">
+      <TabsList
+        aria-label={ariaLabel}
+        className={`${wrap ? 'flex w-full flex-wrap gap-1 rounded-card border border-border bg-surface p-1 sm:w-fit' : gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
+          grow && !gridMobile ? 'w-full' : ''
+        } ${className}`}
+      >
+        {options.map((option, index) => {
+          const selected = option.value === value;
+          const Icon = option.icon;
 
-        return (
-          <button
-            key={String(option.value)}
-            ref={(element) => {
-              tabRefs.current[index] = element;
-            }}
-            type="button"
-            role="tab"
-            aria-current={selected ? 'true' : undefined}
-            aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
-            disabled={option.disabled}
-            onClick={() => onValueChange(option.value)}
-            onKeyDown={(event) => moveSelection(event, index)}
-            className={`${itemClassName} ${grow ? 'flex-1' : ''} ${
-              selected ? (option.activeClassName ?? activeClassName) : inactiveClassName
-            }`}
-          >
-            {Icon && <Icon aria-hidden className="h-4 w-4" />}
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
+          return (
+            <TabsTrigger
+              key={String(option.value)}
+              value={String(option.value)}
+              ref={(element) => {
+                tabRefs.current[index] = element;
+              }}
+              aria-current={selected ? 'true' : undefined}
+              disabled={option.disabled}
+              onClick={() => onValueChange(option.value)}
+              onKeyDown={(event) => moveSelection(event, index)}
+              className={`${itemClassName} ${grow ? 'flex-1' : ''} ${
+                selected ? (option.activeClassName ?? activeClassName) : inactiveClassName
+              }`}
+            >
+              {Icon && <Icon aria-hidden className="h-4 w-4" />}
+              {option.label}
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+    </TabsRoot>
   );
 }
 

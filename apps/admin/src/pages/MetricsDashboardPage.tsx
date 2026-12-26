@@ -193,7 +193,7 @@ export default function MetricsDashboardPage() {
                     <div className="mt-3">
                       <Sparkline series={series} />
                     </div>
-                    <p className="mt-1 text-[11px] text-muted">
+                    <p className="mt-1 text-xs text-muted">
                       {series.point_count ?? series.values.length} points · {series.unit}
                       {f && <> · updated {f.label}</>}
                     </p>

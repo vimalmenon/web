@@ -52,6 +52,15 @@ import KnowledgeHubPage from './pages/KnowledgeHubPage';
 import ChatPage from './pages/ChatPage';
 import InfrastructureServicesPage from './pages/InfrastructureServicesPage';
 import TeamPage from './pages/TeamPage';
+import QualityAnalystPage from './pages/QualityAnalystPage';
+import PageEnhancementPage from './pages/PageEnhancementPage';
+import BlogScriptPage from './pages/BlogScriptPage';
+import MarketingPage from './pages/MarketingPage';
+import ApolloPage from './pages/ApolloPage';
+import WorkStoriesPage from './pages/WorkStoriesPage';
+import BurndownPage from './pages/BurndownPage';
+import ImprovementsPage from './pages/ImprovementsPage';
+import YouTubeScriptPage from './pages/YouTubeScriptPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -113,6 +122,9 @@ function AuthenticatedApp() {
           <Route path="/stories/create" element={<CreateStoryPage />} />
           <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
           <Route path="/work/stories/epics" element={<Epics />} />
+          <Route path="/work/stories" element={<WorkStoriesPage />} />
+          <Route path="/work/stories/burndown" element={<BurndownPage />} />
+          <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
           <Route path="/stories/retro" element={<RetroPage />} />
           <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
@@ -124,6 +136,10 @@ function AuthenticatedApp() {
           <Route path="/metrics" element={<MetricsDashboardPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/work/schedules" element={<SchedulesPage />} />
+          <Route path="/work/youtube-script" element={<YouTubeScriptPage />} />
+          <Route path="/work/page-enhancement" element={<PageEnhancementPage />} />
+          <Route path="/work/blog-script" element={<BlogScriptPage />} />
+          <Route path="/work/marketing" element={<MarketingPage />} />
           <Route path="/ux-designer" element={<UxDesignerPage />} />
           <Route path="/screenshots" element={<ScreenshotsPage />} />
           <Route path="/team" element={<TeamPage />} />
@@ -131,6 +147,8 @@ function AuthenticatedApp() {
           <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
           <Route path="/team/code-analyst" element={<CodeAnalystPage />} />
           <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
+          <Route path="/team/quality-analyst" element={<QualityAnalystPage />} />
+          <Route path="/team/apollo" element={<ApolloPage />} />
           <Route
             path="/content-strategy"
             element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}

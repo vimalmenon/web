@@ -133,7 +133,7 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
                     </div>
 
                     <div className="mt-3">
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
+                      <div className="flex items-center justify-between gap-2 text-xs text-muted">
                         <span>
                           {feature.done} of {feature.total} complete
                         </span>

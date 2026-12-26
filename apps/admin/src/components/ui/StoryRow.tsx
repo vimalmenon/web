@@ -98,23 +98,23 @@ export function StoryRow({
             <Badge
               wrap
               tone={getStoryStateTone(state) ?? 'neutral'}
-              className="px-1.5 py-0 text-[10px]"
+              className="px-1.5 py-0 text-xs"
             >
               {state}
             </Badge>
           )}
           {ageDays !== undefined &&
             (ageDays === null ? (
-              <span className="min-w-0 break-words text-[11px] text-muted" title="Age unavailable">
+              <span className="min-w-0 break-words text-xs text-muted" title="Age unavailable">
                 {'—'}
               </span>
             ) : ageState === STORY_STATE.DONE ? (
-              <span className="min-w-0 break-words text-[11px] text-muted">
+              <span className="min-w-0 break-words text-xs text-muted">
                 {`${ageDays}d in ${STORY_STATE.DONE}`}
               </span>
             ) : (
               <span className="flex min-w-0 flex-wrap items-center gap-1 break-words">
-                <span className="text-[11px] text-muted">{`${ageDays}d in ${ageState}`}</span>
+                <span className="text-xs text-muted">{`${ageDays}d in ${ageState}`}</span>
                 {isAging(ageDays, agingThresholdDays) && (
                   <>
                     <Badge wrap tone="warning" className="min-w-0 whitespace-normal break-words">
@@ -156,7 +156,7 @@ export function StoryRow({
                 key={label}
                 wrap
                 tone={SECTION_LABEL_TONE[label] ?? 'neutral'}
-                className="px-1.5 py-0 text-[10px]"
+                className="px-1.5 py-0 text-xs"
               >
                 {label}
               </Badge>
@@ -166,7 +166,7 @@ export function StoryRow({
       </div>
       {apolloReview && (
         <div className="mt-2 w-full max-w-full rounded border border-accent bg-accent/5 p-2">
-          <Badge wrap tone="info" className="px-1.5 py-0 text-[10px]">
+          <Badge wrap tone="info" className="px-1.5 py-0 text-xs">
             Apollo review
           </Badge>
           <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted">
@@ -174,11 +174,11 @@ export function StoryRow({
           </p>
         </div>
       )}
-      {epic && <p className="text-[11px] text-muted">epic {epic}</p>}
+      {epic && <p className="text-xs text-muted">epic {epic}</p>}
       {(createdAt || startedAt || completedAt || groomingStartedAt || groomingCompletedAt) && (
         <div className="mt-1 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-right">
           {createdAt && (
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               Created{' '}
               <strong className="font-semibold text-foreground">
                 {new Date(createdAt).toLocaleString()}
@@ -186,7 +186,7 @@ export function StoryRow({
             </span>
           )}
           {startedAt && (
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               Started{' '}
               <strong className="font-semibold text-foreground">
                 {new Date(startedAt).toLocaleString()}
@@ -194,7 +194,7 @@ export function StoryRow({
             </span>
           )}
           {completedAt && (
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               Completed{' '}
               <strong className="font-semibold text-foreground">
                 {new Date(completedAt).toLocaleString()}
@@ -202,7 +202,7 @@ export function StoryRow({
             </span>
           )}
           {groomingStartedAt && (
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               Grooming started{' '}
               <strong className="font-semibold text-foreground">
                 {new Date(groomingStartedAt).toLocaleString()}
@@ -210,7 +210,7 @@ export function StoryRow({
             </span>
           )}
           {groomingCompletedAt && (
-            <span className="text-[11px] text-muted">
+            <span className="text-xs text-muted">
               Grooming completed{' '}
               <strong className="font-semibold text-foreground">
                 {new Date(groomingCompletedAt).toLocaleString()}

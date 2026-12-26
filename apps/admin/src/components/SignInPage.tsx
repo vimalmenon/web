@@ -1,5 +1,6 @@
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Button } from './ui';
 
 export default function SignInPage() {
   const { status, error, signInWithGoogle, retry } = useAuth();
@@ -7,10 +8,10 @@ export default function SignInPage() {
   const loading = status === 'loading';
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 py-10">
-      <section className="w-full max-w-sm rounded-card border border-border bg-surface p-8 shadow-sm">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+    <main className="grid min-h-screen place-items-center bg-background px-3 py-6 sm:px-4 sm:py-10 md:px-6 md:py-12">
+      <section className="w-full max-w-sm rounded-card border border-border bg-surface p-5 shadow-sm sm:p-8 lg:p-10">
+        <div className="mb-6 flex items-center gap-3 sm:mb-8">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground sm:h-12 sm:w-12">
             CA
           </span>
           <div>
@@ -42,24 +43,21 @@ export default function SignInPage() {
           </p>
         )}
 
-        <button
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+        <Button
+          variant="primary"
+          fullWidth
+          className="w-full sm:px-4"
           disabled={!configured || loading}
           onClick={() => void signInWithGoogle()}
-          type="button"
         >
           <LogIn aria-hidden className="h-4 w-4" />
           {loading ? 'Checking session…' : 'Continue with Google'}
-        </button>
+        </Button>
 
         {status === 'error' && (
-          <button
-            className="mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium text-muted hover:bg-surface-muted hover:text-foreground"
-            onClick={() => void retry()}
-            type="button"
-          >
+          <Button variant="ghost" fullWidth className="mt-3 w-full" onClick={() => void retry()}>
             Try again
-          </button>
+          </Button>
         )}
       </section>
     </main>

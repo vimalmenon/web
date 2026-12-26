@@ -11,6 +11,7 @@ import type {
   ScopeProfileUpdateRequest,
 } from '../lib/oracle';
 import * as fixtures from './fixtures';
+import { AGENTS } from '../lib/agents';
 
 const storySpecsPath = `${API_BASE}/po/story/:identifier/specs`;
 const storySpecs = new Map(fixtures.storySpecs.map((specs) => [specs.identifier, specs]));
@@ -459,8 +460,23 @@ export const handlers = [
     })
   ),
   http.get(`${API_BASE}/portfolio`, () => HttpResponse.json(fixtures.portfolio)),
+  http.get(`${API_BASE}/agents`, () => HttpResponse.json({ items: AGENTS })),
   http.get(`${API_BASE}/api/v1/agent-self-improvement/summary`, () =>
     HttpResponse.json(fixtures.agentSelfImprovement)
+  ),
+  http.get(`${API_BASE}/api/v1/agent-self-improvement/trends`, () =>
+    HttpResponse.json({
+      generated_at: '2026-12-22T12:00:00+00:00',
+      range: 'weeks',
+      bucket_unit: 'week',
+      period_count: 12,
+      profile: null,
+      enabled_agents: [],
+      agent_count: 0,
+      total: 0,
+      items: [],
+      errors: [],
+    })
   ),
   http.get(`${API_BASE}/api/v1/agent-skills/:agentId/summary`, ({ params }) => {
     const agentId = String(params.agentId);

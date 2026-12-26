@@ -173,6 +173,18 @@
       "owner": "AI Team"
     },
     {
+      "path": "/team/quality-analyst",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
+      "path": "/team/apollo",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/portfolio",
       "navGroup": "Workspace",
       "classification": "keep",
@@ -266,6 +278,30 @@
       "owner": "Observability"
     },
     {
+      "path": "/work/youtube-script",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/page-enhancement",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/blog-script",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/marketing",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
       "path": "/screenshots",
       "navGroup": "AI Team",
       "classification": "keep",
@@ -341,6 +377,24 @@
     },
     {
       "path": "/work/stories/epics/:identifier",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/work/stories",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/work/stories/burndown",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
+      "path": "/work/stories/improvements",
       "navGroup": "Stories",
       "classification": "keep",
       "owner": "Product Owner"

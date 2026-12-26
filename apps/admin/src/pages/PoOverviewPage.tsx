@@ -5,6 +5,7 @@ import CaptureStatusPanel from '../components/CaptureStatusPanel';
 import ComplianceSummary from '../components/ComplianceSummary';
 import DuplicateReviewPanel from '../components/DuplicateReviewPanel';
 import GovernanceDriftPanel from '../components/GovernanceDriftPanel';
+import GovernanceHistoryPanel from '../components/GovernanceHistoryPanel';
 import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   Avatar,
@@ -113,7 +114,7 @@ function FeatureCard({
               <Badge>{`${pct}%`}</Badge>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>
                 {done} of {total} complete
               </span>
@@ -163,7 +164,7 @@ function FeatureCard({
                     </div>
                     <Badge
                       tone={getStoryStateTone(story.state) ?? 'neutral'}
-                      className="px-1.5 py-0 text-[10px] shrink-0"
+                      className="px-1.5 py-0 text-xs shrink-0"
                     >
                       {story.state}
                     </Badge>
@@ -680,6 +681,7 @@ function PoOverview({ scope }: { scope: PageProfileScope }) {
         <DuplicateReviewPanel />
       </section>
       <GovernanceDriftPanel />
+      <GovernanceHistoryPanel />
       <CaptureStatusPanel />
     </div>
   );

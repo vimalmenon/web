@@ -79,7 +79,7 @@ export default function ReleaseNotesPage() {
                 key={`${r.repo}-${r.number}`}
                 className="flex items-start gap-3 rounded-card border border-border bg-surface p-3"
               >
-                <span className="mt-0.5 shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] text-muted">
+                <span className="mt-0.5 shrink-0 rounded border border-border px-1.5 py-0.5 text-xs text-muted">
                   {repoLabel(r.repo)}
                 </span>
                 <a

@@ -1,13 +1,7 @@
-import { useEffect, useState } from 'react';
-import {
-  approveScopeSimulation,
-  getOracleScope,
-  rejectScopeSimulation,
-  simulateScopeChange,
-  type SimulationResult,
-} from '../lib/oracle';
-import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
-import ScopeDiffView, { type ScopeSnapshot } from './ScopeDiffView';
+import { Badge, Button, Card, ErrorNote, Skeleton } from './ui';
+import ScopeDiffView from './ScopeDiffView';
+import { ScopeSandboxResults } from './ScopeSandboxResults';
+import { useScopeSandbox } from './useScopeSandbox';
 
 function parseList(raw: string): string[] {
   return raw
@@ -24,102 +18,33 @@ const textareaClass =
   'mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none';
 
 export default function ScopeSandbox() {
-  const [scopeText, setScopeText] = useState('');
-  const [inScope, setInScope] = useState<string[]>([]);
-  const [outOfScope, setOutOfScope] = useState<string[]>([]);
-  const [currentScope, setCurrentScope] = useState<ScopeSnapshot | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [loadError, setLoadError] = useState('');
-  const [result, setResult] = useState<SimulationResult | null>(null);
-  const [simulating, setSimulating] = useState(false);
-  const [approving, setApproving] = useState(false);
-  const [confirmingApprove, setConfirmingApprove] = useState(false);
-  const [rejecting, setRejecting] = useState(false);
-  const [confirmingReject, setConfirmingReject] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
-  const [rejectError, setRejectError] = useState('');
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    void getOracleScope()
-      .then((scope) => {
-        setScopeText(scope.scope_text);
-        setInScope(scope.in_scope);
-        setOutOfScope(scope.out_of_scope);
-        setCurrentScope({
-          scope_text: scope.scope_text,
-          in_scope: scope.in_scope,
-          out_of_scope: scope.out_of_scope,
-        });
-        setLoaded(true);
-      })
-      .catch((err) => {
-        setLoadError(err instanceof Error ? err.message : 'Failed to load Oracle scope.');
-      });
-  }, []);
-
-  const simulate = async () => {
-    if (!scopeText.trim() || simulating) return;
-
-    setSimulating(true);
-    setError('');
-    setRejectError('');
-    setResult(null);
-    setConfirmingApprove(false);
-    setConfirmingReject(false);
-
-    try {
-      setResult(
-        await simulateScopeChange({
-          scope_text: scopeText.trim(),
-          in_scope: inScope,
-          out_of_scope: outOfScope,
-        })
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to simulate scope change.');
-    } finally {
-      setSimulating(false);
-    }
-  };
-
-  const approve = async () => {
-    if (!result || result.status !== 'staged' || approving) return;
-
-    setApproving(true);
-    setError('');
-
-    try {
-      setResult(await approveScopeSimulation(result.id));
-      setConfirmingApprove(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to approve scope simulation.');
-    } finally {
-      setApproving(false);
-    }
-  };
-
-  const reject = async () => {
-    if (!result || result.status !== 'staged' || rejecting) return;
-
-    if (rejectReason.trim() === '') {
-      setRejectError('A reason is required to reject the change.');
-      return;
-    }
-
-    setRejecting(true);
-    setRejectError('');
-    setError('');
-
-    try {
-      setResult(await rejectScopeSimulation(result.id, rejectReason.trim()));
-      setConfirmingReject(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to reject scope simulation.');
-    } finally {
-      setRejecting(false);
-    }
-  };
+  const {
+    scopeText,
+    setScopeText,
+    inScope,
+    setInScope,
+    outOfScope,
+    setOutOfScope,
+    currentScope,
+    loaded,
+    loadError,
+    result,
+    simulating,
+    approving,
+    confirmingApprove,
+    setConfirmingApprove,
+    rejecting,
+    confirmingReject,
+    setConfirmingReject,
+    rejectReason,
+    setRejectReason,
+    rejectError,
+    setRejectError,
+    error,
+    simulate,
+    approve,
+    reject,
+  } = useScopeSandbox();
 
   const diff = result?.diff ?? null;
   const applied = result?.status === 'applied';
@@ -349,84 +274,7 @@ export default function ScopeSandbox() {
         />
       )}
 
-      {diff && (
-        <>
-          <Card>
-            <h3 className="text-lg font-semibold">Affected features</h3>
-            {diff.features.added.length === 0 && diff.features.removed.length === 0 ? (
-              <div className="mt-3">
-                <EmptyNote>No feature changes</EmptyNote>
-              </div>
-            ) : (
-              <div className="mt-3 space-y-2 text-sm">
-                {diff.features.added.map((feature) => (
-                  <div key={`added-${feature}`} className="flex flex-wrap items-center gap-2">
-                    <span aria-hidden>+</span>
-                    <span>Added</span>
-                    <Badge tone="success" className="break-words">
-                      {feature}
-                    </Badge>
-                  </div>
-                ))}
-                {diff.features.removed.map((feature) => (
-                  <div key={`removed-${feature}`} className="flex flex-wrap items-center gap-2">
-                    <span aria-hidden>−</span>
-                    <span>Removed</span>
-                    <Badge tone="danger" className="break-words">
-                      {feature}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-
-          <Card>
-            <h3 className="text-lg font-semibold">Affected stories</h3>
-            {diff.stories.length === 0 ? (
-              <div className="mt-3">
-                <EmptyNote>No affected stories</EmptyNote>
-              </div>
-            ) : (
-              <div className="mt-3 space-y-2">
-                {diff.stories.map((story) => (
-                  <div key={story.identifier} className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="break-words font-medium">{story.identifier}</span>
-                    <span className="break-words">{story.title}</span>
-                    <Badge tone={story.effect === 'orphaned' ? 'danger' : 'warning'}>
-                      {story.effect}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-            <p className="mt-3 text-sm text-muted">
-              {diff.orphaned_count} orphaned · {diff.reclassified_count} reclassified
-            </p>
-          </Card>
-
-          <Card>
-            <h3 className="text-lg font-semibold">Affected focus areas</h3>
-            {diff.focus_areas.length === 0 ? (
-              <div className="mt-3">
-                <EmptyNote>No affected focus areas</EmptyNote>
-              </div>
-            ) : (
-              <div className="mt-3 space-y-2 text-sm">
-                {diff.focus_areas.map((area) => (
-                  <div key={area.name} className="flex flex-wrap items-center gap-2">
-                    <span className="break-words font-medium">{area.name}</span>
-                    {area.feature && (
-                      <span className="break-words text-muted">({area.feature})</span>
-                    )}
-                    <span>{area.effect}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </>
-      )}
+      {diff && <ScopeSandboxResults diff={diff} />}
     </div>
   );
 }

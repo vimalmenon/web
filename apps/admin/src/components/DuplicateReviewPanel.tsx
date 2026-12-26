@@ -39,7 +39,7 @@ export default function DuplicateReviewPanel() {
 
   return (
     <Card>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-3">
         <div>
           <h3 className="text-base font-semibold">Duplicate Review Queue</h3>
           <p className="mt-1 text-sm text-muted">
@@ -79,7 +79,7 @@ export default function DuplicateReviewPanel() {
               key={`${pair.story_a.identifier}-${pair.story_b.identifier}-${idx}`}
               className="rounded border border-border/60 p-3"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
                 <span className="text-xs text-muted">
                   {pair.shared_tokens.length} shared token
                   {pair.shared_tokens.length === 1 ? '' : 's'}
@@ -88,12 +88,12 @@ export default function DuplicateReviewPanel() {
                   {formatSimilarity(pair.similarity)} similar
                 </Badge>
               </div>
-              <div className="mt-2 space-y-2">
+              <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3 lg:gap-4">
                 <StoryCard story={pair.story_a} />
                 <StoryCard story={pair.story_b} />
               </div>
               {pair.shared_tokens.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-1 sm:gap-1.5">
                   <span className="text-xs text-muted">Shared:</span>
                   {pair.shared_tokens.slice(0, MAX_SHARED_TOKENS).map((token) => (
                     <Badge key={token} tone="neutral" size="sm">
@@ -119,7 +119,7 @@ function StoryCard({ story }: { story: DuplicateStoryInfo }) {
   return (
     <div className="rounded border border-border/40 bg-surface-muted/40 p-2">
       <div className="text-sm font-medium break-words">{story.title}</div>
-      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+      <div className="mt-1 flex flex-wrap items-center gap-1 sm:gap-2 text-xs text-muted">
         <span>{story.identifier}</span>
         {story.state && <span>{story.state}</span>}
         {story.priority !== null && story.priority !== undefined && <span>P{story.priority}</span>}

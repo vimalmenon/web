@@ -35,6 +35,7 @@ vi.mock('../lib/helios', () => ({
   getUxSuggestions: vi.fn(),
   getWipAging: vi.fn(),
   takeGovernanceSnapshot: vi.fn(),
+  getAuditEntries: vi.fn().mockResolvedValue([]),
 }));
 
 const standardRollup: StoryFeaturesRollup = {
@@ -146,7 +147,7 @@ describe('PoOverviewPage', () => {
     expect(rows).toHaveLength(6);
     for (const row of rows ?? []) {
       expect([...row.classList]).toEqual(
-        expect.arrayContaining(['h-10', 'animate-pulse', 'rounded', 'bg-muted/70'])
+        expect.arrayContaining(['h-10', 'animate-pulse', 'rounded', 'bg-primary/10'])
       );
     }
     expect(container.querySelectorAll('.animate-pulse')).toHaveLength(6);

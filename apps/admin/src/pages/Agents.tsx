@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
+import AgentImprovementTrendsPanel from '../components/AgentImprovementTrendsPanel';
 import AgentSelfImprovementPanel from '../components/AgentSelfImprovementPanel';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
 import {
@@ -22,12 +23,14 @@ import { AGENT_ROUTES, AGENT_TOOLS, agentToolsForAgent, agentToolLabel } from '.
 import BlogWriterPage from './BlogWriterPage';
 import ScriptWriterPage from './ScriptWriterPage';
 
-type TabValue = 'directory' | 'org-chart' | 'self-improvement' | 'blog-writer' | 'youtube-script';
+type TabValue =
+  'directory' | 'org-chart' | 'self-improvement' | 'trends' | 'blog-writer' | 'youtube-script';
 
 function parseTab(value: string | null): TabValue {
   return value === 'directory' ||
     value === 'org-chart' ||
     value === 'self-improvement' ||
+    value === 'trends' ||
     value === 'blog-writer' ||
     value === 'youtube-script'
     ? value
@@ -93,6 +96,7 @@ export default function Agents({
           { value: 'directory', label: 'Directory' },
           { value: 'org-chart', label: 'Org chart' },
           { value: 'self-improvement', label: 'Self-improvement' },
+          { value: 'trends', label: 'Over time' },
           ...(isAgentEnabledForProfile('blog-writer')
             ? [{ value: 'blog-writer' as const, label: 'Blog Writer' }]
             : []),
@@ -108,6 +112,8 @@ export default function Agents({
           <ErrorNote>Unable to load the agent registry.</ErrorNote>
         ) : tab === 'self-improvement' ? (
           <AgentSelfImprovementPanel />
+        ) : tab === 'trends' ? (
+          <AgentImprovementTrendsPanel />
         ) : tab === 'blog-writer' ? (
           <BlogWriterPage />
         ) : tab === 'youtube-script' ? (
@@ -126,7 +132,6 @@ export default function Agents({
                   <Card key={agent.id} className="flex h-full min-w-0 flex-col gap-2">
                     <Link
                       to={`/agents/${agent.id}`}
-                      aria-label={`Open ${agent.name}`}
                       className="group flex min-w-0 flex-1 flex-col gap-2 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <div className="flex min-w-0 items-center gap-2">
@@ -185,7 +190,6 @@ export default function Agents({
                 <Link
                   key={id}
                   to={to}
-                  aria-label={`Open ${text}`}
                   className="group block min-w-0 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">

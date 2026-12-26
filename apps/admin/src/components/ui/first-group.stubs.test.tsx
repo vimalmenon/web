@@ -25,7 +25,7 @@ describe('Badge', () => {
     render(<Badge wrap>Long status label</Badge>);
 
     expect([...screen.getByText('Long status label').classList]).toEqual(
-      expect.arrayContaining(['max-w-full', 'wrap-anywhere', 'text-[11px]', 'text-muted'])
+      expect.arrayContaining(['max-w-full', 'wrap-anywhere', 'text-xs', 'text-muted'])
     );
   });
 });

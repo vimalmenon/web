@@ -62,4 +62,14 @@ describe('ChatMessageInput', () => {
     expect(screen.getByLabelText('Prompt')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Send' })).toBeTruthy();
   });
+
+  it('has explicit aria-labels for accessibility', () => {
+    render(<ChatMessageInput value="test" onChange={vi.fn()} onSubmit={vi.fn()} />);
+
+    const submitButton = screen.getByRole('button', { name: 'Ask' });
+    expect(submitButton.getAttribute('aria-label')).toBe('Ask');
+
+    const textarea = screen.getByLabelText('Ask a question');
+    expect(textarea.getAttribute('aria-label')).toBe('Ask a question');
+  });
 });

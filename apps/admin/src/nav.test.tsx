@@ -54,8 +54,17 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Observability', '/observability'],
     ['Infrastructure', '/infrastructure/services'],
     ['Analytics', '/analytics'],
+    ['Work', '/work/stories'],
   ]);
   expect(nav[9]).not.toHaveProperty('children');
+
+  const team = nav[6];
+  expect(team).toMatchObject({ text: 'Team', to: '/team' });
+  expect('children' in team ? team.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Team Overview', '/team'],
+    ['Apollo', '/team/apollo'],
+    ['Quality Analyst', '/team/quality-analyst'],
+  ]);
 
   const observability = nav[10];
   const children =
@@ -85,6 +94,18 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Architecture', '/infrastructure/architecture'],
   ]);
 
+  const work = nav[13];
+  expect(work).toMatchObject({ text: 'Work', to: '/work/stories' });
+  expect('children' in work ? work.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Stories', '/work/stories'],
+    ['Burndown', '/work/stories/burndown'],
+    ['Improvements', '/work/stories/improvements'],
+    ['YouTube Script', '/work/youtube-script'],
+    ['Blog Script', '/work/blog-script'],
+    ['Marketing', '/work/marketing'],
+    ['Page Enhancement', '/work/page-enhancement'],
+  ]);
+
   const customNav = buildNav('Agent Ops');
   expect(customNav[9]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
   expect(customNav[10]).toEqual(observability);
@@ -111,8 +132,9 @@ it('recognizes the Stories section including detail, but excludes similarly name
 it('AI Team hub exposes every agent and role feature at a live route', () => {
   expect(AGENT_TOOLS.map(({ id, text, to }) => [id, text, to])).toEqual([
     ['code-analyst', 'Code Analyst (Apollo)', '/team/code-analyst'],
+    ['apollo', 'Apollo', '/team/apollo'],
     ['product-owner', 'Product Owner', '/team/product-owner/overview'],
-    ['quality-analyst', 'Quality Analyst', '/stories/qa-review'],
+    ['quality-analyst', 'Quality Analyst', '/team/quality-analyst'],
     ['oracle', 'Oracle', '/team/oracle'],
     ['ux-designer', 'UX Designer', '/ux-designer'],
     ['qa', 'Q&A', '/sophia-qa?section=qa'],
@@ -149,6 +171,8 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
       '/team/oracle',
       '/screenshots',
       '/team/seo-agent',
+      '/team/quality-analyst',
+      '/team/apollo',
       '/sophia-qa',
       '/ux-designer',
     ])
@@ -241,6 +265,9 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/stories/retro',
       '/stories/grooming',
       '/work/stories/epics/:identifier',
+      '/work/stories',
+      '/work/stories/burndown',
+      '/work/stories/improvements',
     ])
   );
   expect(keepPaths('Workspace')).toEqual(
@@ -251,6 +278,10 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/work/messages/:messageId',
       '/notifications',
       '/portfolio',
+      '/work/youtube-script',
+      '/work/page-enhancement',
+      '/work/blog-script',
+      '/work/marketing',
     ])
   );
   expect(keepPaths('Overview')).toEqual(

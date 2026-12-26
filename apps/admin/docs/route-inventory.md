@@ -30,7 +30,7 @@ When adding, consolidating, redirecting, or retiring an admin page:
 
 ## Inventory
 
-Current baseline: **44 keep, 16 redirect, no merge or retire entries** (60 routes total).
+Current baseline: **53 keep, 16 redirect, no merge or retire entries** (69 routes total).
 
 | Route | Nav group | Classification | Owner | Target/destination |
 | --- | --- | --- | --- | --- |
@@ -62,6 +62,8 @@ Current baseline: **44 keep, 16 redirect, no merge or retire entries** (60 route
 | `/notifications` | Workspace | keep | Workspace | /notifications |
 | `/observability` | Observability | keep | Observability | /observability |
 | `/team/oracle` | AI Team | keep | AI Team | /team/oracle |
+| `/team/quality-analyst` | AI Team | keep | AI Team | /team/quality-analyst |
+| `/team/apollo` | AI Team | keep | AI Team | /team/apollo |
 | `/portfolio` | Workspace | keep | Workspace | /portfolio |
 | `/product-owner` | Product Owner | redirect | Product Owner | /team/product-owner/overview |
 | `/product-owner/backlog` | Product Owner | redirect | Product Owner | /stories/backlog |
@@ -76,6 +78,10 @@ Current baseline: **44 keep, 16 redirect, no merge or retire entries** (60 route
 | `/qa` | AI Team | redirect | AI Team | /sophia-qa?section=qa |
 | `/release-notes` | Observability | keep | Observability | /release-notes |
 | `/work/schedules` | Observability | keep | Observability | /work/schedules |
+| `/work/youtube-script` | Workspace | keep | Workspace | /work/youtube-script |
+| `/work/page-enhancement` | Workspace | keep | Workspace | /work/page-enhancement |
+| `/work/blog-script` | Workspace | keep | Workspace | /work/blog-script |
+| `/work/marketing` | Workspace | keep | Workspace | /work/marketing |
 | `/screenshots` | AI Team | keep | AI Team | /screenshots |
 | `/team/seo-agent` | AI Team | keep | AI Team | /team/seo-agent |
 | `/sophia-qa` | AI Team | keep | AI Team | /sophia-qa |
@@ -89,6 +95,9 @@ Current baseline: **44 keep, 16 redirect, no merge or retire entries** (60 route
 | `/stories/readiness` | Stories | keep | Product Owner | /stories/readiness |
 | `/stories/retro` | Stories | keep | Product Owner | /stories/retro |
 | `/work/stories/epics/:identifier` | Stories | keep | Product Owner | /work/stories/epics/:identifier |
+| `/work/stories` | Stories | keep | Product Owner | /work/stories |
+| `/work/stories/burndown` | Stories | keep | Product Owner | /work/stories/burndown |
+| `/work/stories/improvements` | Stories | keep | Product Owner | /work/stories/improvements |
 | `/system` | Observability | keep | Observability | /system |
 | `/ux-designer` | AI Team | keep | AI Team | /ux-designer |
 | `/wiki` | Overview | keep | Admin Platform | /wiki |

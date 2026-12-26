@@ -8,6 +8,14 @@ export interface ServiceRef {
   function: string;
 }
 
+export interface Objective {
+  text: string;
+  metric?: string | null;
+  source: string;
+  responsibility?: string | null;
+  profile?: string;
+}
+
 export interface Agent {
   id: string;
   name: string;
@@ -18,6 +26,7 @@ export interface Agent {
   reportsTo: string | null;
   initials: string;
   avatar?: string;
+  objectives?: Objective[];
   profileEnabled?: string[];
 }
 
@@ -71,8 +80,20 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [sophia, hestia],
     reportsTo: 'oracle',
     initials: 'AS',
-    avatar: '/avatars/sophia.jpg',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    avatar: '/avatars/sophia.jpg',
+    objectives: [
+      {
+        text: 'Route requests to the right specialist',
+        source: 'role_default',
+        responsibility: 'Route requests to the right specialist',
+      },
+      {
+        text: 'Coordinate multi-step work',
+        source: 'role_default',
+        responsibility: 'Coordinate multi-step work',
+      },
+    ],
   },
   {
     id: 'product-owner',
@@ -91,8 +112,25 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'oracle',
     initials: 'PO',
-    avatar: '/avatars/product-owner.jpg',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    avatar: '/avatars/product-owner.jpg',
+    objectives: [
+      {
+        text: 'Own the backlog at story level',
+        source: 'role_default',
+        responsibility: 'Own the backlog at story level',
+      },
+      {
+        text: 'Break work into stories with acceptance criteria',
+        source: 'role_default',
+        responsibility: 'Break work into stories with acceptance criteria',
+      },
+      {
+        text: 'Choose priority, sequencing and dependencies',
+        source: 'role_default',
+        responsibility: 'Choose priority, sequencing and dependencies',
+      },
+    ],
   },
   {
     id: 'quality-analyst',
@@ -108,6 +146,23 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'product-owner',
     initials: 'QA',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Verify every completed story against its structured acceptance criteria',
+        source: 'role_default',
+        responsibility: 'Verify every completed story against its structured acceptance criteria',
+      },
+      {
+        text: 'Require clickable evidence (tests/coverage, CI runs, live tag read-back) before sign-off',
+        source: 'role_default',
+        responsibility: 'Require clickable evidence before sign-off',
+      },
+      {
+        text: 'Send failed reviews back to In Progress with actionable findings',
+        source: 'role_default',
+        responsibility: 'Send failed reviews back to In Progress with actionable findings',
+      },
+    ],
   },
   {
     id: 'code-analyst',
@@ -123,6 +178,23 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'product-owner',
     initials: 'CA',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Inspect the code and name the affected files',
+        source: 'role_default',
+        responsibility: 'Inspect the code and name the affected files',
+      },
+      {
+        text: 'Decide the implementation approach and sizing (effort, risk)',
+        source: 'role_default',
+        responsibility: 'Decide the implementation approach and sizing',
+      },
+      {
+        text: 'Review story drafts for technical feasibility',
+        source: 'role_default',
+        responsibility: 'Review story drafts for technical feasibility',
+      },
+    ],
   },
   {
     id: 'ux-designer',
@@ -143,6 +215,23 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'product-owner',
     initials: 'UX',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Review screens across mobile, tablet, desktop and other views',
+        source: 'role_default',
+        responsibility: 'Review screens across mobile, tablet, desktop and other views',
+      },
+      {
+        text: 'Propose visual and UX improvements grounded in design-wiki standards',
+        source: 'role_default',
+        responsibility: 'Propose visual and UX improvements',
+      },
+      {
+        text: 'Track whether proposed visual/UX improvements landed',
+        source: 'role_default',
+        responsibility: 'Track whether proposed visual/UX improvements landed',
+      },
+    ],
   },
   {
     id: 'blog-writer',
@@ -154,6 +243,14 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'product-owner',
     initials: 'BW',
     profileEnabled: ['vimalmenon'],
+    objectives: [
+      { text: 'Draft blog content', source: 'role_default', responsibility: 'Draft blog content' },
+      {
+        text: 'Refine content for publication',
+        source: 'role_default',
+        responsibility: 'Refine content for publication',
+      },
+    ],
   },
   {
     id: 'youtube-script',
@@ -165,6 +262,18 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'product-owner',
     initials: 'YT',
     profileEnabled: ['vimalmenon'],
+    objectives: [
+      {
+        text: 'Plan video narratives',
+        source: 'role_default',
+        responsibility: 'Plan video narratives',
+      },
+      {
+        text: 'Write presenter-ready scripts',
+        source: 'role_default',
+        responsibility: 'Write presenter-ready scripts',
+      },
+    ],
   },
   {
     id: 'marketing',
@@ -176,6 +285,18 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'product-owner',
     initials: 'MK',
     profileEnabled: ['completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Manage lead-oriented content',
+        source: 'role_default',
+        responsibility: 'Manage lead-oriented content',
+      },
+      {
+        text: 'Support contact and subscriber workflows',
+        source: 'role_default',
+        responsibility: 'Support contact and subscriber workflows',
+      },
+    ],
   },
   {
     id: 'oracle',
@@ -186,8 +307,20 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [pythia],
     reportsTo: null,
     initials: 'OR',
-    avatar: '/avatars/oracle.jpg',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    avatar: '/avatars/oracle.jpg',
+    objectives: [
+      {
+        text: 'Apply business guidelines',
+        source: 'role_default',
+        responsibility: 'Apply business guidelines',
+      },
+      {
+        text: 'Explain decision recommendations',
+        source: 'role_default',
+        responsibility: 'Explain decision recommendations',
+      },
+    ],
   },
   {
     id: 'qa',
@@ -202,6 +335,18 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'sophia',
     initials: 'Q&A',
     profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Answer questions from trusted knowledge',
+        source: 'role_default',
+        responsibility: 'Answer questions from trusted knowledge',
+      },
+      {
+        text: 'Point out relevant source context',
+        source: 'role_default',
+        responsibility: 'Point out relevant source context',
+      },
+    ],
   },
   {
     id: 'seo',
@@ -222,6 +367,29 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'oracle',
     initials: 'SA',
     profileEnabled: ['completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Crawl home.completeautomate.com and vimalmenon.com',
+        source: 'role_default',
+        responsibility: 'Crawl home.completeautomate.com and vimalmenon.com',
+      },
+      {
+        text: 'Audit titles, meta descriptions, headings, internal links and Open Graph tags',
+        source: 'role_default',
+        responsibility:
+          'Audit titles, meta descriptions, headings, internal links and Open Graph tags',
+      },
+      {
+        text: 'Propose prioritized search-visibility fixes as site suggestions',
+        source: 'role_default',
+        responsibility: 'Propose prioritized search-visibility fixes',
+      },
+      {
+        text: 'Turn approved suggestions into backlog stories for the Product Owner',
+        source: 'role_default',
+        responsibility: 'Turn approved suggestions into backlog stories',
+      },
+    ],
   },
   {
     id: 'content-strategist',
@@ -241,6 +409,23 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'oracle',
     initials: 'CS',
     profileEnabled: ['completeautomate', 'vimalmenon'],
+    objectives: [
+      {
+        text: 'Review home.completeautomate.com and vimalmenon.com content weekly and on demand',
+        source: 'role_default',
+        responsibility: 'Review site content weekly and on demand',
+      },
+      {
+        text: 'Assess message clarity, audience fit, page structure and CTA strength',
+        source: 'role_default',
+        responsibility: 'Assess message clarity, audience fit, page structure and CTA strength',
+      },
+      {
+        text: 'Identify missing or duplicated topics and propose content improvements',
+        source: 'role_default',
+        responsibility: 'Identify missing or duplicated topics',
+      },
+    ],
   },
 ];
 
@@ -318,6 +503,7 @@ export interface AgentRecord {
   reports_to: string | null;
   created_at?: string | null;
   updated_at?: string | null;
+  objectives?: Objective[];
 }
 
 /** `{ items: [...] }` envelope returned by `GET /agents`. */
@@ -338,8 +524,14 @@ export interface AgentRegistryEntry extends AgentRecord {
 export type AgentRegistryListResponse = AgentListResponse;
 
 /** Fetch `/agents` and unwrap the `.items` ListResponse into a plain array. */
-export async function listAgents(fetchImpl: typeof fetch = fetch): Promise<AgentRecord[]> {
-  const resp = await fetchImpl(`${API_BASE}/agents`, {
+export async function listAgents(
+  fetchImpl: typeof fetch = fetch,
+  profile?: string
+): Promise<AgentRecord[]> {
+  const url = profile
+    ? `${API_BASE}/agents?profile=${encodeURIComponent(profile)}`
+    : `${API_BASE}/agents`;
+  const resp = await fetchImpl(url, {
     headers: await apiHeaders(),
   });
   if (!resp.ok) {
