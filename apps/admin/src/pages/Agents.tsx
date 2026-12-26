@@ -113,7 +113,6 @@ export default function Agents({
                   <Card key={agent.id} className="flex h-full min-w-0 flex-col gap-2">
                     <Link
                       to={`/agents/${agent.id}`}
-                      aria-label={`Open ${agent.name}`}
                       className="group flex min-w-0 flex-1 flex-col gap-2 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <div className="flex min-w-0 items-center gap-2">
@@ -172,7 +171,6 @@ export default function Agents({
                 <Link
                   key={id}
                   to={to}
-                  aria-label={`Open ${text}`}
                   className="group block min-w-0 rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <Card className="flex h-full flex-col gap-2 transition-colors group-hover:bg-surface-muted/20">

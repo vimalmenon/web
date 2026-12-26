@@ -389,7 +389,7 @@ describe('FocusManagement', () => {
     expect(remove.title).toBe('Inherited from global fallback; add a profile focus first');
 
     const derive = screen.getByRole<HTMLButtonElement>('button', {
-      name: 'Derive focuses from business intent',
+      name: 'Derive from business intent',
     });
     fireEvent.click(derive);
     expect(deriveFocusAreas).toHaveBeenCalledWith('admin');
@@ -426,7 +426,7 @@ describe('FocusManagement', () => {
     await screen.findByRole('button', { name: 'Feature A' });
 
     const derive = screen.getByRole<HTMLButtonElement>('button', {
-      name: 'Derive focuses from business intent',
+      name: 'Derive from business intent',
     });
     fireEvent.click(derive);
 
