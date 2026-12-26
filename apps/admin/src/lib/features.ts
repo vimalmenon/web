@@ -19,12 +19,6 @@ export interface FeatureCatalogEntry {
   total: number;
   last_updated: string | null;
   source: string;
-  scope?: string | null;
-}
-
-export function normalizeScope(scope?: string | null): string {
-  const trimmed = scope?.trim() ?? '';
-  return trimmed === '' ? 'Unscoped' : trimmed;
 }
 
 export const FEATURE_STATUSES = ['live', 'beta', 'planned', 'deprecated'] as const;
