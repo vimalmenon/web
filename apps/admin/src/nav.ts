@@ -47,6 +47,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
         { text: 'Team Overview', to: '/team', icon: Users },
         { text: 'Apollo', to: '/team/apollo', icon: Bot },
         { text: 'Quality Analyst', to: '/team/quality-analyst', icon: ShieldCheck },
+        { text: 'QA Gap Register', to: '/team/quality-analyst/gaps', icon: ShieldCheck },
       ],
     },
     { text: 'About', to: '/about', icon: Info },

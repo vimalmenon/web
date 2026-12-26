@@ -47,6 +47,7 @@ import ScreenshotsPage from './pages/ScreenshotsPage';
 import OraclePage from './pages/OraclePage';
 import CodeAnalystPage from './pages/CodeAnalystPage';
 import SiteSuggestionsPage from './pages/SiteSuggestionsPage';
+import QaGapRegisterPage from './pages/QaGapRegisterPage';
 import WikiPage from './pages/WikiPage';
 import KnowledgeHubPage from './pages/KnowledgeHubPage';
 import ChatPage from './pages/ChatPage';
@@ -148,6 +149,7 @@ function AuthenticatedApp() {
           <Route path="/team/code-analyst" element={<CodeAnalystPage />} />
           <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
           <Route path="/team/quality-analyst" element={<QualityAnalystPage />} />
+          <Route path="/team/quality-analyst/gaps" element={<QaGapRegisterPage />} />
           <Route path="/team/apollo" element={<ApolloPage />} />
           <Route
             path="/content-strategy"

@@ -70,6 +70,7 @@ export default function QualityAnalystPage() {
       description="Quality assurance, testing, and regression risk management for the team."
       relatedLinks={[
         { to: '/stories/qa-review', label: 'QA Review Queue' },
+        { to: '/team/quality-analyst/gaps', label: 'Gap Register' },
         { to: '/team', label: 'Team Overview' },
       ]}
       actions={
