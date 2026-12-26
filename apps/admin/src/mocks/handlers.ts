@@ -11,12 +11,14 @@ import type {
   ScopeProfileUpdateRequest,
 } from '../lib/oracle';
 import * as fixtures from './fixtures';
+import type { QaGap } from '../lib/qaGaps';
 import { AGENTS } from '../lib/agents';
 
 const storySpecsPath = `${API_BASE}/po/story/:identifier/specs`;
 const storySpecs = new Map(fixtures.storySpecs.map((specs) => [specs.identifier, specs]));
 const scopeChangeRequests = [...fixtures.scopeChangeRequests];
 const scopeAuditEvents: ScopeAuditEvent[] = [];
+const qaGaps: QaGap[] = [...fixtures.qaGaps];
 const scopeProfilesPath = `${API_BASE}/api/v1/oracle/scope/profiles`;
 const scopeProfiles = new Map(fixtures.scopeProfiles.map((profile) => [profile.name, profile]));
 const focusAreasPath = `${API_BASE}/api/v1/oracle/focus-areas`;
@@ -532,5 +534,34 @@ export const handlers = [
       status: 'retired',
       retired_at: new Date().toISOString(),
     });
+  }),
+  http.get(`${API_BASE}/api/v1/qa/gaps`, () =>
+    HttpResponse.json({ items: qaGaps, total: qaGaps.length })
+  ),
+  http.post(`${API_BASE}/api/v1/qa/gaps/scan`, () =>
+    HttpResponse.json({
+      scanned_at: new Date().toISOString(),
+      created: 0,
+      updated: qaGaps.length,
+      suppressed: 0,
+      total: qaGaps.length,
+      by_category: {},
+      errors: [],
+      items: qaGaps,
+    })
+  ),
+  http.post(`${API_BASE}/api/v1/qa/gaps/:id/triage`, async ({ params, request }) => {
+    const gap = qaGaps.find((item) => item.id === String(params.id));
+    if (!gap) return HttpResponse.json({ detail: 'gap not found' }, { status: 404 });
+    const body = (await request.json()) as { action?: string; note?: string };
+    const statusMap: Record<string, QaGap['status']> = {
+      accept: 'accepted',
+      dismiss: 'dismissed',
+      reopen: 'open',
+    };
+    gap.status = statusMap[body.action ?? ''] ?? gap.status;
+    gap.triage_note = body.note ?? '';
+    gap.updated_at = new Date().toISOString();
+    return HttpResponse.json(gap);
   }),
 ];

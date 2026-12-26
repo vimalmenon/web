@@ -430,6 +430,12 @@
       "classification": "redirect",
       "target": "/agents?tab=youtube-script",
       "owner": "AI Team"
+    },
+    {
+      "path": "/team/quality-analyst/gaps",
+      "navGroup": "Team",
+      "classification": "keep",
+      "owner": "Quality"
     }
   ]
 }

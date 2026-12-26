@@ -64,6 +64,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Team Overview', '/team'],
     ['Apollo', '/team/apollo'],
     ['Quality Analyst', '/team/quality-analyst'],
+    ['QA Gap Register', '/team/quality-analyst/gaps'],
   ]);
 
   const observability = nav[10];
