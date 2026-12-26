@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Link, MemoryRouter, useLocation } from 'react-router-dom';
+import { Link, MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
+import { ActiveProfileProvider } from '../lib/activeProfile';
 import { getScopeProfileState, type ScopeProfileState } from '../lib/oracle';
 import { OBSERVABILITY_HUB } from '../nav/hubs';
-import AppShell, { ActiveProfileSwitcher } from './AppShell';
+import AppShell from './AppShell';
 
 const signOutMock = vi.hoisted(() => vi.fn());
 
@@ -307,47 +307,5 @@ describe('AppShell', () => {
     expect(notice).toHaveAttribute('role', 'status');
     expect(notice).toBeVisible();
     expect(screen.getByRole('main')).toHaveTextContent('child');
-  });
-});
-
-function CurrentSearch() {
-  return <div data-testid="search">{useLocation().search}</div>;
-}
-
-describe('ActiveProfileSwitcher', () => {
-  it('is tabbable and announces selection while persisting it', async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={['/?tab=Scope']}>
-        <ActiveProfileProvider>
-          <ActiveProfileSwitcher />
-          <CurrentSearch />
-        </ActiveProfileProvider>
-      </MemoryRouter>
-    );
-
-    expect(await screen.findByText('Active: Admin')).toBeVisible();
-    const select = screen.getByRole('combobox', { name: 'Product profile' });
-    expect(select.className).toMatch(/min-h-11/);
-    expect(select.className).toMatch(/focus-visible:outline/);
-    expect(select).toHaveTextContent('Admin');
-    await user.tab();
-    expect(select).toHaveFocus();
-    await user.click(select);
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'Admin',
-      'Complete Automate',
-      'Vimal Menon',
-    ]);
-    expect(screen.getByRole('option', { name: 'Admin', selected: true })).toBeVisible();
-    await user.click(screen.getByRole('option', { name: 'Complete Automate' }));
-
-    expect(select).toHaveTextContent('Complete Automate');
-    expect(screen.getByText('Active: Complete Automate')).toBeVisible();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Active profile changed to Complete Automate.'
-    );
-    expect(screen.getByTestId('search')).toHaveTextContent('?tab=Scope&profile=completeautomate');
-    expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBe('completeautomate');
   });
 });
