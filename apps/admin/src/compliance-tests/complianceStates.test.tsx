@@ -144,3 +144,82 @@ describe('compliance states', () => {
     expect(container.querySelector('[aria-busy="true"]')).toBeNull();
   });
 });
+
+describe('scope-optional compliance states', () => {
+  function ScopedComplianceState({
+    scope,
+    loading = false,
+    error = false,
+    items = [],
+  }: {
+    scope?: string;
+    loading?: boolean;
+    error?: boolean;
+    items?: string[];
+  }) {
+    return (
+      <section aria-label="Scoped compliance states">
+        {scope ? (
+          <p>
+            Scope: <span>{scope}</span>
+          </p>
+        ) : null}
+        {loading ? (
+          <Skeleton rows={2} />
+        ) : error ? (
+          <ErrorNote onRetry={() => undefined}>Could not load compliance results.</ErrorNote>
+        ) : items.length === 0 ? (
+          <EmptyNote>No compliance findings</EmptyNote>
+        ) : (
+          <ul>
+            {items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  }
+
+  it('renders empty, error, and loading states correctly without scope', () => {
+    const { rerender } = render(<ScopedComplianceState />);
+
+    expect(screen.getByText('No compliance findings')).toBeTruthy();
+    expect(screen.queryByText(/Scope:/)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('Loading')).toBeNull();
+
+    rerender(<ScopedComplianceState error />);
+    expect(screen.getByRole('alert').textContent).toContain('Could not load compliance results.');
+    expect(screen.queryByText(/Scope:/)).toBeNull();
+
+    rerender(<ScopedComplianceState loading />);
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy();
+    expect(screen.queryByText(/Scope:/)).toBeNull();
+    expect(screen.queryByText('No compliance findings')).toBeNull();
+  });
+
+  it('renders states with scope present and keeps the scope context visible', () => {
+    const { rerender } = render(<ScopedComplianceState scope="profile:admin" />);
+
+    expect(screen.getByText('profile:admin')).toBeTruthy();
+    expect(screen.getByText('No compliance findings')).toBeTruthy();
+
+    rerender(<ScopedComplianceState scope="profile:admin" error />);
+    expect(screen.getByRole('alert').textContent).toContain('Could not load compliance results.');
+    expect(screen.getByText('profile:admin')).toBeTruthy();
+    expect(
+      within(screen.getByRole('alert'))
+        .getByRole('button', { name: 'Retry' })
+        .classList.contains('min-h-11')
+    ).toBe(true);
+
+    rerender(<ScopedComplianceState scope="profile:admin" loading />);
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy();
+    expect(screen.getByText('profile:admin')).toBeTruthy();
+
+    rerender(<ScopedComplianceState scope="profile:admin" items={['Story COM-1']} />);
+    expect(within(screen.getByRole('list')).getByRole('listitem').textContent).toBe('Story COM-1');
+    expect(screen.getByText('profile:admin')).toBeTruthy();
+  });
+});
