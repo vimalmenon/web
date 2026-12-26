@@ -56,4 +56,17 @@ describe('admin shared form controls', () => {
     expect(isSourcePath('pages/Example.spec.tsx')).toBe(false);
     expect(isSourcePath('pages/Example.tsx')).toBe(true);
   });
+
+  it('confirms the feature form uses shared form controls', () => {
+    const path = 'pages/FeaturesPage.tsx';
+    const paths = sourcePaths();
+    expect(paths).toContain(path);
+    const source = readFileSync(new URL(path, src), 'utf8');
+    expect(source).toContain("from '../components/ui'");
+    expect(source).toMatch(/import\s*\{[^}]*ClearableInput[^}]*\}\s*from '..\/components\/ui'/s);
+    expect(source).toMatch(/import\s*\{[^}]*Select[^}]*\}\s*from '..\/components\/ui'/s);
+    expect(source).toMatch(/<ClearableInput[\s\S]*?\/>/);
+    expect(source).toMatch(/<Select[\s\S]*?\/>/);
+    expect(rawControlLines(source)).toEqual([]);
+  });
 });
