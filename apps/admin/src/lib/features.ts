@@ -19,6 +19,14 @@ export interface FeatureCatalogEntry {
   total: number;
   last_updated: string | null;
   source: string;
+  scope?: string | null;
+}
+
+/** Normalize a missing/empty scope to 'Unscoped'; trims whitespace otherwise. */
+export function normalizeScope(scope?: string | null): string {
+  if (scope == null) return 'Unscoped';
+  const trimmed = scope.trim();
+  return trimmed.length > 0 ? trimmed : 'Unscoped';
 }
 
 export const FEATURE_STATUSES = ['live', 'beta', 'planned', 'deprecated'] as const;
