@@ -8,7 +8,7 @@ export function calendarDayName(iso: string) {
 }
 
 export function datePickerDisplay(iso: string) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

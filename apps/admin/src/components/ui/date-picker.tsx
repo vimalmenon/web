@@ -106,7 +106,7 @@ export function DatePicker({
         >
           <span className={cn('min-w-0 truncate', !selected && 'text-muted')}>
             {selected
-              ? selected.toLocaleDateString(undefined, {
+              ? selected.toLocaleDateString('en-US', {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',

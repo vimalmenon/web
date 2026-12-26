@@ -26,6 +26,9 @@ export const SHARED_UI_COMPONENTS = [
   "ClearableInput",
   "DateInput",
   "Select",
+  "DatePicker",
+  "Calendar",
+  "Popover",
 ];
 
 export function extractReuseSection(body) {
