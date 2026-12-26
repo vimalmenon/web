@@ -291,7 +291,7 @@ beforeEach(() => {
 
 describe('OraclePage scope profile switcher', () => {
   it('renders no profile-scoped progress panel or profile notice in the Scope tab', async () => {
-    renderOracle('Scope', '/oracle?profile=vimalmenon');
+    renderOracle('Scope', '/oracle');
 
     expect(await screen.findByRole('group', { name: 'Scope profiles' })).toBeTruthy();
     expect(screen.queryByText(/No progress feed yet/)).toBeNull();
@@ -304,7 +304,7 @@ describe('OraclePage scope profile switcher', () => {
       ...scopeProfileStateDefault,
       activeProfile: 'completeautomate',
     });
-    renderOracle(undefined, '/oracle?profile=vimalmenon');
+    renderOracle(undefined, '/oracle');
 
     await waitFor(() => expect(vi.mocked(FocusManagement)).toHaveBeenCalled());
     expect(vi.mocked(FocusManagement).mock.lastCall?.[0] ?? {}).toEqual({});

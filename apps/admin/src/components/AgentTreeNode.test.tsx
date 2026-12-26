@@ -144,8 +144,9 @@ describe('AgentTreeNode', () => {
         })
       )
     );
+    localStorage.setItem(activeProfile.ACTIVE_PROFILE_STORAGE_KEY, 'completeautomate');
     render(
-      <MemoryRouter initialEntries={['/?profile=completeautomate']}>
+      <MemoryRouter initialEntries={['/']}>
         <activeProfile.ActiveProfileProvider>
           <ControlledNode node={fixture} />
         </activeProfile.ActiveProfileProvider>
@@ -298,11 +299,12 @@ describe('AgentTreeNode', () => {
       const context = renderHook(activeProfile.useActiveProfile).result.current;
       const mock = source === 'mocked hook' ? vi.spyOn(activeProfile, 'useActiveProfile') : null;
       mock?.mockReturnValue({ ...context, activeProfile: 'completeautomate' });
+      localStorage.setItem(activeProfile.ACTIVE_PROFILE_STORAGE_KEY, 'completeautomate');
       const { rerender } = render(
         mock ? (
           node
         ) : (
-          <MemoryRouter initialEntries={['/?profile=completeautomate']}>
+          <MemoryRouter initialEntries={['/']}>
             <activeProfile.ActiveProfileProvider>
               <SwitchProfile />
               {node}
