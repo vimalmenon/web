@@ -2,12 +2,32 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
 import { AGENT_ROUTES, AGENT_TOOLS } from '../nav/hubs';
 import { handlers } from '../mocks/handlers';
 import { assertNoFixedWidths } from '../test-utils/responsiveClasses';
+
+const activeProfileState = vi.hoisted(() => ({ current: 'vimalmenon' }));
+
+vi.mock('../lib/activeProfile', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/activeProfile')>();
+  return {
+    ...actual,
+    useActiveProfile: () => ({
+      profiles: [],
+      activeProfile: activeProfileState.current,
+      serverActiveProfile: activeProfileState.current,
+      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+      loading: false,
+      error: null,
+      fallbackNotice: null,
+      setActiveProfile: () => {},
+      reload: async () => {},
+    }),
+  };
+});
 
 vi.mock('../lib/helios', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -42,6 +62,9 @@ vi.mock('../lib/agentSelfImprovement', async (importOriginal) => ({
 
 const server = setupServer(...handlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeEach(() => {
+  activeProfileState.current = 'vimalmenon';
+});
 afterEach(cleanup);
 afterAll(() => server.close());
 
@@ -119,6 +142,43 @@ describe('Agents', () => {
 
     expect(screen.getByRole('heading', { name: 'AI Team' })).toBeTruthy();
     expect(screen.getByText('12 agents')).toBeTruthy();
+  });
+
+  it('shows only profile-enabled agents for the admin profile', () => {
+    activeProfileState.current = 'admin';
+    const { container } = render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('7 agents')).toBeTruthy();
+    const [directory] = container.querySelectorAll<HTMLElement>('.grid');
+    expect(screen.getAllByText('Product Owner').length).toBeGreaterThan(0);
+    expect(within(directory).queryByText('SEO Agent')).toBeNull();
+    expect(within(directory).queryByText('Content Strategist')).toBeNull();
+    expect(within(directory).queryByText('Blog Writer')).toBeNull();
+    expect(within(directory).queryByText('YouTube Script')).toBeNull();
+    expect(within(directory).queryByText('Marketing')).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Blog Writer' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'YouTube Script' })).toBeNull();
+  });
+
+  it('shows completeautomate-focused agents without vimalmenon-only tabs', () => {
+    activeProfileState.current = 'completeautomate';
+    const { container } = render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('10 agents')).toBeTruthy();
+    const [directory] = container.querySelectorAll<HTMLElement>('.grid');
+    expect(within(directory).getAllByText('SEO Agent').length).toBeGreaterThan(0);
+    expect(within(directory).getAllByText('Content Strategist').length).toBeGreaterThan(0);
+    expect(within(directory).queryByText('Blog Writer')).toBeNull();
+    expect(within(directory).queryByText('YouTube Script')).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Blog Writer' })).toBeNull();
   });
 
   it('lists every agent by name', () => {

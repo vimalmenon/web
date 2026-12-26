@@ -12,9 +12,11 @@ import {
   buildTree,
   fetchAgentRegistry,
   fetchAgents,
+  listAgentRegistryRecords,
   listAgents,
   type Agent,
   type AgentRecord,
+  type AgentRegistryEntry,
   type AgentRegistryListResponse,
 } from './agents';
 
@@ -316,5 +318,79 @@ describe('agent objectives', () => {
     await listAgents(fetch, 'completeautomate');
 
     expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/agents?profile=completeautomate');
+  });
+});
+
+describe('listAgentRegistryRecords', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('fetches /agent-registry/records with the profile filter', async () => {
+    const records: AgentRegistryEntry[] = [
+      {
+        id: 'seo',
+        agent_id: 'seo',
+        name: 'SEO Agent',
+        role: 'Search visibility',
+        reports_to: 'product-owner',
+        parent_id: 'product-owner',
+        profile_enabled: ['completeautomate', 'vimalmenon'],
+        lessons_enabled: true,
+      },
+    ];
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ items: records, total: 1 }), { status: 200 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await listAgentRegistryRecords('completeautomate');
+
+    expect(result).toEqual(records);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://focus.test/agent-registry/records?profile=completeautomate'
+    );
+    expect(result[0].profile_enabled).toEqual(['completeautomate', 'vimalmenon']);
+    expect(result[0].lessons_enabled).toBe(true);
+  });
+
+  it('omits the profile query when no profile is given', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(listAgentRegistryRecords()).resolves.toEqual([]);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/agent-registry/records');
+  });
+
+  it('propagates non-ok responses', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 500 })));
+
+    await expect(listAgentRegistryRecords('admin')).rejects.toThrow(
+      'Failed to load agent registry: 500'
+    );
+  });
+});
+
+describe('agent static profile enablement', () => {
+  it('disables SEO and content agents for the admin profile', () => {
+    const byId = new Map(AGENTS.map((agent) => [agent.id, agent]));
+    expect(byId.get('seo')?.profileEnabled).toEqual(['completeautomate', 'vimalmenon']);
+    expect(byId.get('content-strategist')?.profileEnabled).toEqual([
+      'completeautomate',
+      'vimalmenon',
+    ]);
+    expect(byId.get('marketing')?.profileEnabled).toEqual(['completeautomate', 'vimalmenon']);
+    expect(byId.get('blog-writer')?.profileEnabled).toEqual(['vimalmenon']);
+    expect(byId.get('youtube-script')?.profileEnabled).toEqual(['vimalmenon']);
+    expect(byId.get('product-owner')?.profileEnabled).toEqual([
+      'admin',
+      'completeautomate',
+      'vimalmenon',
+    ]);
   });
 });
