@@ -69,7 +69,7 @@ function feature(overrides: Partial<FeatureCatalogEntry>): FeatureCatalogEntry {
 }
 
 describe('FeaturesPage', () => {
-  it('reports all-profile totals and an empty catalog selection for unmatched scope', async () => {
+  it('shows the full catalog without profile filtering or scope notice', async () => {
     vi.spyOn(activeProfile, 'useOptionalActiveProfile').mockReturnValue({
       activeProfile: 'vimalmenon',
       serverActiveProfile: 'admin',
@@ -91,13 +91,18 @@ describe('FeaturesPage', () => {
       setActiveProfile: vi.fn(),
       reload: vi.fn(),
     });
-    vi.mocked(getFeatures).mockResolvedValue([feature({})]);
+    vi.mocked(getFeatures).mockResolvedValue([
+      feature({ name: 'Product Owner' }),
+      feature({ key: 'oracle', name: 'Oracle' }),
+    ]);
     renderPage();
 
-    expect(await screen.findByText('No features for Vimal Menon yet.')).toBeTruthy();
-    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
-    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
-    expect(getFeatures).toHaveBeenCalledWith('vimalmenon');
+    expect(await screen.findByText('Product Owner')).toBeTruthy();
+    expect(screen.getByText('Oracle')).toBeTruthy();
+    expect(screen.queryByText('Showing Vimal Menon')).toBeNull();
+    expect(screen.queryByText(/All-profile totals/)).toBeNull();
+    expect(screen.queryByText(/No features for/)).toBeNull();
+    expect(getFeatures).toHaveBeenCalledWith();
   });
 
   it('shows loading skeleton while fetch is pending', () => {

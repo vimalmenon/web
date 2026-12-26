@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   Badge,
   Card,
@@ -13,19 +12,8 @@ import {
 } from '../components/ui';
 import { FEATURE_STATUSES, getFeatures, statusTone } from '../lib/features';
 import type { FeatureCatalogEntry } from '../lib/features';
-import {
-  filterFeaturesForProfile,
-  usePageProfile,
-  type PageProfileScope,
-} from '../lib/profileScope';
 
 export default function FeaturesPage() {
-  const scope = usePageProfile();
-  return <FeaturesCatalog key={scope.profile} scope={scope} />;
-}
-
-function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
-  const { profile } = scope;
   const [features, setFeatures] = useState<FeatureCatalogEntry[] | null>(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
@@ -36,21 +24,20 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
     setLoading(true);
     setError(false);
     try {
-      setFeatures(await getFeatures(profile));
+      setFeatures(await getFeatures());
     } catch {
       setError(true);
     } finally {
       setLoading(false);
     }
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
   const normalizedQuery = query.toLowerCase();
-  const scopedFeatures = filterFeaturesForProfile(features ?? [], scope);
-  const filteredFeatures = scopedFeatures.filter((feature) => {
+  const filteredFeatures = (features ?? []).filter((feature) => {
     const matchesStatus = status === '' || feature.status === status;
     const matchesQuery =
       normalizedQuery === '' ||
@@ -67,12 +54,6 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
         title="Features"
         description="Browse the feature catalog and its implementation progress."
       />
-      <ProfileScopeNotice
-        profile={profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'all-profile'}
-        note={scope.error ?? scope.notice}
-      />
 
       {loading && !features ? (
         <Card className="mt-6">
@@ -82,8 +63,6 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
         <ErrorNote onRetry={() => void refresh()}>Could not load the feature catalog.</ErrorNote>
       ) : !features || features.length === 0 ? (
         <EmptyNote>No features recorded yet.</EmptyNote>
-      ) : scopedFeatures.length === 0 ? (
-        <EmptyNote>No features for {scope.label} yet.</EmptyNote>
       ) : (
         <>
           <div className="mb-4 flex min-w-0 w-full flex-col gap-2 sm:flex-row sm:items-center">

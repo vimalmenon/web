@@ -24,25 +24,6 @@
     {
       "routes": [
         "/",
-        "/features"
-      ],
-      "classifications": {
-        "/": "keep",
-        "/features": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/",
         "/stories/grooming"
       ],
       "classifications": {
@@ -172,25 +153,6 @@
         "activeProfile.useActiveProfile",
         "activeProfile.useOptionalActiveProfile",
         "agentSkills.useAgentSkillsForProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/agents",
-        "/features"
-      ],
-      "classifications": {
-        "/agents": "keep",
-        "/features": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
@@ -560,44 +522,6 @@
     {
       "routes": [
         "/features",
-        "/stories/grooming"
-      ],
-      "classifications": {
-        "/features": "keep",
-        "/stories/grooming": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/features",
-        "/team/code-analyst"
-      ],
-      "classifications": {
-        "/features": "keep",
-        "/team/code-analyst": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/features",
         "/team/oracle"
       ],
       "classifications": {
@@ -610,65 +534,7 @@
       "sharedHeading": null,
       "sharedKpiStrip": [],
       "sharedDataSources": [
-        "features.getFeatures",
-        "profileScope.usePageProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/features",
-        "/team/product-owner/epics"
-      ],
-      "classifications": {
-        "/features": "keep",
-        "/team/product-owner/epics": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/features",
-        "/team/product-owner/overview"
-      ],
-      "classifications": {
-        "/features": "keep",
-        "/team/product-owner/overview": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/features",
-        "/ux-designer"
-      ],
-      "classifications": {
-        "/features": "keep",
-        "/ux-designer": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "profileScope.usePageProfile"
+        "features.getFeatures"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
