@@ -76,7 +76,7 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
           aria-busy={mutation === 'derive'}
           disabled={busy}
           onClick={() => void mutate('derive', () => deriveFocusAreas(selectedProfile))}
-          className="w-full sm:w-auto"
+          className="min-h-11 w-full sm:w-auto"
         >
           {mutation === 'derive' ? 'Deriving…' : 'Derive from business intent'}
         </Button>
@@ -191,7 +191,11 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
                   variant="outline"
                   disabled={busy}
                   onClick={confirmingClear ? clear : () => setConfirmingClear(true)}
-                  className={confirmingClear ? 'text-danger' : 'w-full sm:w-auto'}
+                  className={
+                    confirmingClear
+                      ? 'min-h-11 text-danger w-full sm:w-auto'
+                      : 'min-h-11 w-full sm:w-auto'
+                  }
                 >
                   {mutation === 'clear'
                     ? 'Clearing…'
@@ -205,6 +209,7 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
                     variant="outline"
                     disabled={busy}
                     onClick={() => setConfirmingClear(false)}
+                    className="min-h-11 w-full sm:w-auto"
                   >
                     Cancel
                   </Button>
@@ -235,7 +240,7 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
           type="submit"
           variant="primary"
           disabled={busy}
-          className="w-full shrink-0 sm:w-auto"
+          className="min-h-11 w-full shrink-0 sm:w-auto"
         >
           {mutation === 'add' ? 'Adding…' : 'Add'}
         </Button>
