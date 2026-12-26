@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type * as React from 'react';
-import { Input } from './internal/form-controls';
+import { Input } from './index';
 
 const TEXTAREA_CLASSES =
   'min-h-11 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger';
