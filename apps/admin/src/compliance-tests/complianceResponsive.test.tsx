@@ -249,11 +249,11 @@ describe('feature flow without profile scope', () => {
     expect(screen.getByText('Product Owner')).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: 'SEO completion' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '/seo' }).getAttribute('href')).toBe('/seo');
-    expect(getFeatures).toHaveBeenCalledWith('admin');
-    expect(screen.getByText('Showing Admin')).toBeTruthy();
+    expect(getFeatures).toHaveBeenCalledWith();
+    expect(screen.queryByText('Showing Admin')).toBeNull();
   });
 
-  it('keeps existing scope-present feature flow filtering working', async () => {
+  it('keeps showing the full feature catalog when a profile scope is present', async () => {
     ensureMatchMedia();
     vi.spyOn(activeProfile, 'useOptionalActiveProfile').mockReturnValue({
       activeProfile: 'completeautomate',
@@ -293,9 +293,9 @@ describe('feature flow without profile scope', () => {
     );
 
     expect(await screen.findByText('SEO')).toBeTruthy();
-    expect(screen.queryByText('Product Owner')).toBeNull();
-    expect(getFeatures).toHaveBeenCalledWith('completeautomate');
-    expect(screen.getByText('Showing Complete Automate')).toBeTruthy();
+    expect(screen.getByText('Product Owner')).toBeTruthy();
+    expect(getFeatures).toHaveBeenCalledWith();
+    expect(screen.queryByText('Showing Complete Automate')).toBeNull();
   });
 });
 
