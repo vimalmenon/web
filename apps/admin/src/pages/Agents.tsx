@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import AgentTreeNode from '../components/AgentTreeNode';
+import AgentImprovementTrendsPanel from '../components/AgentImprovementTrendsPanel';
 import AgentSelfImprovementPanel from '../components/AgentSelfImprovementPanel';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
 import {
@@ -21,12 +22,14 @@ import { AGENT_ROUTES, AGENT_TOOLS, agentToolsForAgent, agentToolLabel } from '.
 import BlogWriterPage from './BlogWriterPage';
 import ScriptWriterPage from './ScriptWriterPage';
 
-type TabValue = 'directory' | 'org-chart' | 'self-improvement' | 'blog-writer' | 'youtube-script';
+type TabValue =
+  'directory' | 'org-chart' | 'self-improvement' | 'trends' | 'blog-writer' | 'youtube-script';
 
 function parseTab(value: string | null): TabValue {
   return value === 'directory' ||
     value === 'org-chart' ||
     value === 'self-improvement' ||
+    value === 'trends' ||
     value === 'blog-writer' ||
     value === 'youtube-script'
     ? value
@@ -84,6 +87,7 @@ export default function Agents({
           { value: 'directory', label: 'Directory' },
           { value: 'org-chart', label: 'Org chart' },
           { value: 'self-improvement', label: 'Self-improvement' },
+          { value: 'trends', label: 'Over time' },
           { value: 'blog-writer', label: 'Blog Writer' },
           { value: 'youtube-script', label: 'YouTube Script' },
         ]}
@@ -95,6 +99,8 @@ export default function Agents({
           <ErrorNote>Unable to load the agent registry.</ErrorNote>
         ) : tab === 'self-improvement' ? (
           <AgentSelfImprovementPanel />
+        ) : tab === 'trends' ? (
+          <AgentImprovementTrendsPanel />
         ) : tab === 'blog-writer' ? (
           <BlogWriterPage />
         ) : tab === 'youtube-script' ? (
