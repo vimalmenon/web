@@ -13,6 +13,5 @@ export {
   ErrorNote,
   PageHeader,
   PONav,
-  ScopeField,
   Skeleton,
 } from '../components/ui/index';

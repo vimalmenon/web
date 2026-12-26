@@ -21,8 +21,6 @@ export { PONav } from './PONav';
 export { ReadinessIndicator } from './ReadinessIndicator';
 export { RelatedLinks } from './RelatedLinks';
 export type { RelatedLink } from './RelatedLinks';
-export { ScopeField } from './ScopeField';
-export type { ScopeFieldProps } from './ScopeField';
 export { Skeleton } from './Skeleton';
 export { StoriesNav } from './StoriesNav';
 export { StoryRow } from './StoryRow';
