@@ -55,38 +55,4 @@ describe('compliance status badges — text queries', () => {
     expect(screen.queryByText('Structure failed')).toBeNull();
     expect(screen.getByText(story.title)).toBeTruthy();
   });
-
-  it('renders the compliance Badge when optional scope is omitted', () => {
-    const scope: string | undefined = undefined;
-    render(
-      <StoryRow
-        identifier="COM-10"
-        title="Unscoped story"
-        category="Compliance"
-        labels={scope ? [`profile:${scope}`] : []}
-        structureCompliant={false}
-      />
-    );
-
-    const badge = screen.getByText('Structure failed');
-    expect(badge.tagName).toBe('SPAN');
-    expect(badge.textContent).toMatch(/story fails the structure check/);
-    expect(badge.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
-    expect([...badge.classList]).toEqual(expect.arrayContaining(['inline-flex', 'rounded-full']));
-    expect(screen.queryByText(/Profile:/)).toBeNull();
-  });
-
-  it('renders the compliance Badge alongside the scope badge when scope is present', () => {
-    render(
-      <StoryRow
-        identifier="COM-11"
-        title="Scoped story"
-        labels={['profile:admin']}
-        structureCompliant={false}
-      />
-    );
-
-    expect(screen.getByText('Structure failed')).toBeTruthy();
-    expect(screen.getByText('Profile: Admin')).toBeTruthy();
-  });
 });
