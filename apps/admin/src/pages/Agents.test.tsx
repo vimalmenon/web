@@ -252,9 +252,22 @@ describe('Agents', () => {
 
     expect(screen.getByRole('tab', { name: 'Directory' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Org chart' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Manage' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Self-improvement' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Blog Writer' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'YouTube Script' })).toBeTruthy();
+  });
+
+  it('opens the agent management view from the Manage tab', async () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=manage']}>
+        <Agents />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Agent management' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Hierarchy' })).toBeTruthy();
+    expect(await screen.findByText('Oracle')).toBeTruthy();
   });
 
   it('renders the directory and tool cards by default', () => {
