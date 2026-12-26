@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { statusTone, FEATURE_STATUSES, normalizeScope } from './features';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { API_BASE } from './helios';
+import { createFeature, statusTone, FEATURE_STATUSES, normalizeScope } from './features';
+
+vi.mock('aws-amplify/auth', () => ({ fetchAuthSession: vi.fn() }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('statusTone', () => {
   it('maps feature statuses to tones', () => {
@@ -39,5 +46,33 @@ describe('normalizeScope', () => {
 
   it('trims and returns a populated scope', () => {
     expect(normalizeScope('  Oracle  ')).toBe('Oracle');
+  });
+});
+
+describe('createFeature', () => {
+  it('posts a feature without a scope field when scope is empty', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ key: 'billing', name: 'Billing' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await createFeature({ key: 'billing', name: 'Billing', scope: '   ' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_BASE}/api/v1/features`,
+      expect.objectContaining({ method: 'POST' })
+    );
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body).toEqual({ key: 'billing', name: 'Billing' });
+    expect(body).not.toHaveProperty('scope');
+  });
+
+  it('posts a trimmed scope when provided and rejects on failure', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ key: 'seo', name: 'SEO' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await createFeature({ key: 'seo', name: 'SEO', scope: '  Oracle  ' });
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.scope).toBe('Oracle');
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 502 })));
+    await expect(createFeature({ key: 'seo', name: 'SEO' })).rejects.toThrow(
+      'Feature create failed: 502'
+    );
   });
 });
