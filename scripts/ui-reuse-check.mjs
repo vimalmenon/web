@@ -25,6 +25,7 @@ export const SHARED_UI_COMPONENTS = [
   "Skeleton",
   "ClearableInput",
   "DateInput",
+  "Input",
   "Select",
 ];
 
