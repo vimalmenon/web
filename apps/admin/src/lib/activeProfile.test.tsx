@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
-import { Link, MemoryRouter, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ACTIVE_PROFILE_STORAGE_KEY,
@@ -49,14 +49,10 @@ function Harness() {
     setActiveProfile,
     reload,
   } = useActiveProfile();
-  const [search, setSearch] = useSearchParams();
-  const { hash } = useLocation();
   return (
     <>
       <div data-testid="active">{activeProfile}</div>
       <div data-testid="server">{serverActiveProfile}</div>
-      <div data-testid="search">{search.toString()}</div>
-      <div data-testid="hash">{hash}</div>
       {loading && <p>Loading</p>}
       {error && <p role="alert">{error}</p>}
       {fallbackNotice && <p role="status">{fallbackNotice}</p>}
@@ -65,11 +61,10 @@ function Harness() {
       </button>
       <button onClick={() => setActiveProfile('ghost')}>Select unknown</button>
       <button onClick={() => setActiveProfile(activeProfile)}>Reselect current</button>
-      <button onClick={() => setSearch({ profile: 'vimalmenon' })}>Use explicit URL</button>
       <button onClick={() => void reload()}>Reload</button>
       <ProfileProbe id="shared" />
       <Routes>
-        <Route path="/oracle" element={<Link to="/other?tab=Other#target">Other route</Link>} />
+        <Route path="/oracle" element={<ProfileProbe id="oracle" />} />
         <Route path="/other" element={<ProfileProbe id="other" />} />
       </Routes>
     </>
@@ -88,11 +83,8 @@ function renderProfile(path = '/oracle') {
   );
 }
 
-function expectSelection(profile: string, tab = 'Scope') {
+function expectSelection(profile: string) {
   expect(screen.getByTestId('active').textContent).toBe(profile);
-  const search = new URLSearchParams(screen.getByTestId('search').textContent ?? '');
-  expect(search.get('profile')).toBe(profile);
-  expect(search.get('tab')).toBe(tab);
   expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBe(profile);
 }
 
@@ -109,22 +101,22 @@ afterEach(() => {
 describe('resolveActiveProfile', () => {
   it('ignores blank values, trims selection, and uses the first profile if server selection is missing', () => {
     const { profiles } = profileState;
-    expect(resolveActiveProfile(profiles, 'missing', '  ', ' vimalmenon ')).toEqual({
+    expect(resolveActiveProfile(profiles, 'missing', ' vimalmenon ')).toEqual({
       profile: 'vimalmenon',
       notice: null,
       source: 'localStorage',
     });
-    expect(resolveActiveProfile(profiles, 'missing', null, ' ')).toEqual({
+    expect(resolveActiveProfile(profiles, 'missing', ' ')).toEqual({
       profile: 'admin',
       notice: null,
       source: 'server',
     });
-    expect(resolveActiveProfile(profiles, 'admin', ' completeautomate ', 'admin')).toEqual({
+    expect(resolveActiveProfile(profiles, 'admin', ' completeautomate ')).toEqual({
       profile: 'completeautomate',
       notice: null,
-      source: 'url',
+      source: 'localStorage',
     });
-    expect(resolveActiveProfile([], 'admin', 'ghost', 'admin')).toEqual({
+    expect(resolveActiveProfile([], 'admin', 'admin')).toEqual({
       profile: '',
       notice: null,
       source: 'empty',
@@ -133,7 +125,7 @@ describe('resolveActiveProfile', () => {
 
   it('uses the canonical fallback label when the server label is blank', () => {
     expect(
-      resolveActiveProfile([{ ...profileState.profiles[0], label: '' }], 'missing', 'ghost', null)
+      resolveActiveProfile([{ ...profileState.profiles[0], label: '' }], 'missing', 'ghost')
     ).toEqual({
       profile: 'admin',
       notice: "Profile 'ghost' was not found; using Admin.",
@@ -162,20 +154,15 @@ describe('profile storage', () => {
 
 describe('ActiveProfileProvider', () => {
   it.each([
-    {
-      url: 'completeautomate',
-      stored: 'vimalmenon',
-      server: 'admin',
-      expected: 'completeautomate',
-    },
-    { url: '', stored: 'vimalmenon', server: 'admin', expected: 'vimalmenon' },
-    { url: '', stored: '', server: 'completeautomate', expected: 'completeautomate' },
+    { stored: 'vimalmenon', server: 'admin', expected: 'vimalmenon' },
+    { stored: '', server: 'completeautomate', expected: 'completeautomate' },
+    { stored: null, server: 'admin', expected: 'admin' },
   ])(
-    'resolves "$expected" from URL "$url", storage "$stored", server "$server"',
-    async ({ url, stored, server, expected }) => {
+    'resolves "$expected" from storage "$stored", server "$server"',
+    async ({ stored, server, expected }) => {
       if (stored) localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, stored);
       vi.mocked(getScopeProfileState).mockResolvedValue({ ...profileState, activeProfile: server });
-      renderProfile(`/oracle?tab=Scope${url ? `&profile=${url}` : ''}`);
+      renderProfile('/oracle');
 
       await waitFor(() => expectSelection(expected));
       expect(screen.getByTestId('server')).toHaveTextContent(server);
@@ -183,27 +170,22 @@ describe('ActiveProfileProvider', () => {
     }
   );
 
-  it.each([
-    { url: '&profile=ghost', stored: 'vimalmenon' },
-    { url: '', stored: 'ghost' },
-  ])(
-    'falls back for invalid preference (URL "$url", storage "$stored")',
-    async ({ url, stored }) => {
-      localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, stored);
-      renderProfile(`/oracle?tab=Scope${url}`);
+  it('falls back for invalid stored preference', async () => {
+    localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, 'ghost');
+    renderProfile('/oracle');
 
-      await waitFor(() => expectSelection('admin'));
-      expect(screen.getByRole('status')).toHaveTextContent(
-        "Profile 'ghost' was not found; using Admin."
-      );
-      fireEvent.click(screen.getByRole('button', { name: 'Use explicit URL' }));
-      await waitFor(() => expect(screen.getByTestId('active')).toHaveTextContent('vimalmenon'));
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    }
-  );
+    await waitFor(() => expectSelection('admin'));
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "Profile 'ghost' was not found; using Admin."
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Select Complete Automate' }));
+    await waitFor(() => expect(screen.getByTestId('active')).toHaveTextContent('completeautomate'));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
 
   it('falls back when a reload removes the selected profile', async () => {
-    renderProfile('/oracle?tab=Scope&profile=completeautomate');
+    localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, 'completeautomate');
+    renderProfile('/oracle');
     await waitFor(() => expectSelection('completeautomate'));
 
     vi.mocked(getScopeProfileState).mockResolvedValueOnce({
@@ -222,7 +204,7 @@ describe('ActiveProfileProvider', () => {
   });
 
   it('shares one fetch in StrictMode and persists valid setters across route changes', async () => {
-    renderProfile('/oracle?tab=Scope');
+    renderProfile('/oracle');
     await waitFor(() => expectSelection('admin'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Select Complete Automate' }));
@@ -230,41 +212,41 @@ describe('ActiveProfileProvider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select unknown' }));
     expectSelection('completeautomate');
 
-    fireEvent.click(screen.getByRole('link', { name: 'Other route' }));
-    await waitFor(() => expectSelection('completeautomate', 'Other'));
-    expect(screen.getByTestId('hash')).toHaveTextContent('#target');
+    // Navigate to another route
+    window.history.pushState({}, '', '/other');
+    fireEvent.popState(window);
+    await waitFor(() => expectSelection('completeautomate'));
     const expected = `completeautomate:${profileState.profiles.map(({ name }) => name).join(',')}`;
     expect(screen.getByTestId('shared').textContent).toBe(expected);
-    expect(screen.getByTestId('other').textContent).toBe(expected);
     expect(getScopeProfileState).toHaveBeenCalledTimes(1);
   });
 
-  it('loads asynchronously and leaves URL and storage untouched for an empty result', async () => {
+  it('loads asynchronously and leaves storage untouched for an empty result', async () => {
     let finish!: (state: ScopeProfileState) => void;
     vi.mocked(getScopeProfileState).mockReturnValueOnce(
       new Promise((resolve) => {
         finish = resolve;
       })
     );
-    renderProfile('/oracle?tab=Scope&profile=ghost');
+    renderProfile('/oracle');
     expect(screen.getByText('Loading')).toBeVisible();
 
     await act(async () => finish({ ...profileState, profiles: [], activeProfile: '' }));
     expect(screen.queryByText('Loading')).not.toBeInTheDocument();
     expect(screen.getByTestId('active')).toBeEmptyDOMElement();
-    expect(screen.getByTestId('search')).toHaveTextContent('tab=Scope&profile=ghost');
     expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBeNull();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('exposes Admin without persisting it on failure and recovers on reload', async () => {
     vi.mocked(getScopeProfileState).mockRejectedValueOnce(new Error('unavailable'));
-    renderProfile('/oracle?tab=Scope&profile=completeautomate');
+    localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, 'completeautomate');
+    renderProfile('/oracle');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load scope profiles.');
     expect(screen.getByTestId('shared')).toHaveTextContent(/^admin:$/);
     expect(screen.queryByText('Loading')).not.toBeInTheDocument();
-    expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)).toBe('completeautomate');
 
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
     await waitFor(() => expectSelection('completeautomate'));

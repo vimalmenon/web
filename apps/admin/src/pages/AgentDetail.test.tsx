@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import AgentDetail from './AgentDetail';
 import Agents from './Agents';
 import { AGENTS } from '../lib/agents';
-import { ActiveProfileProvider } from '../lib/activeProfile';
+import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
 import { API_BASE } from '../lib/helios';
 import { handlers } from '../mocks/handlers';
 import { AGENT_TOOLS } from '../nav/hubs';
@@ -66,8 +66,9 @@ function renderAgentDetail(path: string) {
 describe('AgentDetail', () => {
   it('renders the shared skill groups with both endpoints scoped to the active profile', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, 'completeautomate');
     render(
-      <MemoryRouter initialEntries={['/agents/oracle?profile=completeautomate']}>
+      <MemoryRouter initialEntries={['/agents/oracle']}>
         <ActiveProfileProvider>
           <Routes>
             <Route path="/agents/:id" element={<AgentDetail />} />

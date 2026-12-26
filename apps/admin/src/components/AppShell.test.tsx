@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ActiveProfileProvider } from '../lib/activeProfile';
+import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
 import { getScopeProfileState, type ScopeProfileState } from '../lib/oracle';
 import { OBSERVABILITY_HUB } from '../nav/hubs';
 import AppShell from './AppShell';
@@ -301,7 +301,8 @@ describe('AppShell', () => {
   });
 
   it('shows a fallback notice without hiding the page', async () => {
-    renderShell('/?profile=ghost');
+    localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, 'ghost');
+    renderShell('/');
 
     const notice = await screen.findByText("Profile 'ghost' was not found; using Admin.");
     expect(notice).toHaveAttribute('role', 'status');

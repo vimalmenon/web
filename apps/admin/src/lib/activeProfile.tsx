@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getScopeProfileState, type ScopeAllocations, type ScopeProfile } from './oracle';
 import { profileLabel } from './profileLabels';
 
@@ -32,22 +31,20 @@ export function storeProfile(name: string): void {
   }
 }
 
-export type ActiveProfileSource = 'url' | 'localStorage' | 'server' | 'fallback' | 'empty';
+export type ActiveProfileSource = 'localStorage' | 'server' | 'fallback' | 'empty';
 
 export function resolveActiveProfile(
   profiles: ScopeProfile[],
   serverActiveProfile: string,
-  urlProfile: string | null,
   storedProfile: string | null
 ): { profile: string; notice: string | null; source: ActiveProfileSource } {
   const server = profiles.find(({ name }) => name === serverActiveProfile) ?? profiles[0];
   if (!server) return { profile: '', notice: null, source: 'empty' };
 
-  const url = urlProfile?.trim();
-  const requested = url || storedProfile?.trim();
+  const requested = storedProfile?.trim();
   if (!requested) return { profile: server.name, notice: null, source: 'server' };
   if (profiles.some(({ name }) => name === requested)) {
-    return { profile: requested, notice: null, source: url ? 'url' : 'localStorage' };
+    return { profile: requested, notice: null, source: 'localStorage' };
   }
   return {
     profile: server.name,
@@ -83,15 +80,10 @@ const DEFAULT_CONTEXT: ActiveProfileContextValue = {
 };
 
 export function ActiveProfileProvider({ children }: { children: ReactNode }) {
-  const [searchParams] = useSearchParams();
-  const { hash, state } = useLocation();
-  const navigate = useNavigate();
-  const profileParam = searchParams.get('profile');
   const [profiles, setProfiles] = useState<ScopeProfile[]>([]);
   const [serverActiveProfile, setServerActiveProfile] = useState(DEFAULT_PROFILE_NAME);
   const [allocations, setAllocations] = useState<ScopeAllocations>(DEFAULT_ALLOCATIONS);
   const [activeProfile, setActiveProfileState] = useState('');
-  const [pendingProfile, setPendingProfile] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
@@ -128,53 +120,18 @@ export function ActiveProfileProvider({ children }: { children: ReactNode }) {
     void reload();
   }, [reload]);
 
-  const syncProfileParam = useCallback(
-    (name: string) => {
-      if (profileParam === name) return;
-      const next = new URLSearchParams(searchParams);
-      next.set('profile', name);
-      // A query-only navigation would drop the page's anchor.
-      void navigate({ search: next.toString(), hash }, { replace: true, state });
-    },
-    [profileParam, searchParams, hash, state, navigate]
-  );
-
   useEffect(() => {
-    // Router updates can lag behind a selection and its immediate reload.
-    if (pendingProfile) {
-      if (profileParam === pendingProfile) setPendingProfile(null);
-      else syncProfileParam(pendingProfile);
-      return;
-    }
     if (loading || error) return;
-    const result = resolveActiveProfile(
-      profiles,
-      serverActiveProfile,
-      profileParam,
-      readStoredProfile()
-    );
-    if (
-      result.notice ||
-      result.source === 'empty' ||
-      (result.source === 'url' && result.profile !== previousProfile.current)
-    ) {
+    const result = resolveActiveProfile(profiles, serverActiveProfile, readStoredProfile());
+    if (result.notice || result.source === 'empty') {
       setFallbackNotice(result.notice);
     }
     previousProfile.current = result.profile;
     setActiveProfileState(result.profile);
     if (result.profile) {
       storeProfile(result.profile);
-      syncProfileParam(result.profile);
     }
-  }, [
-    profiles,
-    serverActiveProfile,
-    pendingProfile,
-    profileParam,
-    loading,
-    error,
-    syncProfileParam,
-  ]);
+  }, [profiles, serverActiveProfile, loading, error]);
 
   const setActiveProfile = useCallback(
     (name: string) => {
@@ -184,7 +141,6 @@ export function ActiveProfileProvider({ children }: { children: ReactNode }) {
       }
       previousProfile.current = next;
       setActiveProfileState(next);
-      setPendingProfile(next);
       setFallbackNotice(null);
       storeProfile(next);
     },
