@@ -1,9 +1,13 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge, Button, EmptyNote, ErrorNote, PageHeader } from './uiBarrel';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import { listAllocationProposals } from '../lib/oracle';
+import FeaturesPage from '../pages/FeaturesPage';
+import * as activeProfile from '../lib/activeProfile';
+import { getFeatures, type FeatureCatalogEntry } from '../lib/features';
 
 vi.mock('../lib/oracle', () => ({
   listAllocationProposals: vi.fn(),
@@ -11,7 +15,52 @@ vi.mock('../lib/oracle', () => ({
   rejectAllocationProposal: vi.fn(),
 }));
 
+vi.mock('../lib/features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/features')>();
+  return { ...actual, getFeatures: vi.fn() };
+});
+
 afterEach(cleanup);
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function ensureMatchMedia() {
+  if (typeof window.matchMedia === 'function') return;
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
+function featureEntry(overrides: Partial<FeatureCatalogEntry> = {}): FeatureCatalogEntry {
+  return {
+    key: 'seo',
+    name: 'SEO',
+    description: 'Search visibility improvements.',
+    status: 'live',
+    owning_agent: 'SEO Agent',
+    canonical_feature_key: 'SEO',
+    aliases: [],
+    docs_slug: 'seo',
+    docs_title: null,
+    routes: ['/seo'],
+    api_endpoints: ['GET /api/v1/site-suggestions'],
+    done: 2,
+    total: 4,
+    last_updated: null,
+    source: 'auto',
+    ...overrides,
+  };
+}
 
 describe('responsive and accessible compliance components', () => {
   it('gives compliance action buttons touch targets and mobile stacking classes', () => {
@@ -164,5 +213,81 @@ describe('responsive and accessible compliance components', () => {
       expect(button.classList.contains('w-full')).toBe(true);
       expect(button.classList.contains('sm:w-auto')).toBe(true);
     }
+  });
+});
+
+describe('feature flow without profile scope', () => {
+  it('renders the feature flow when profile scope is omitted', async () => {
+    ensureMatchMedia();
+    vi.spyOn(activeProfile, 'useOptionalActiveProfile').mockReturnValue(null);
+    vi.mocked(getFeatures).mockResolvedValue([
+      featureEntry(),
+      featureEntry({
+        key: 'product-owner',
+        name: 'Product Owner',
+        canonical_feature_key: 'Product Owner',
+        routes: ['/product-owner/overview'],
+        api_endpoints: ['GET /po/backlog'],
+      }),
+    ]);
+
+    render(
+      <MemoryRouter>
+        <FeaturesPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Features' })).toBeTruthy();
+    expect(await screen.findByText('SEO')).toBeTruthy();
+    expect(screen.getByText('Product Owner')).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'SEO completion' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '/seo' }).getAttribute('href')).toBe('/seo');
+    expect(getFeatures).toHaveBeenCalledWith('admin');
+    expect(screen.getByText('Showing Admin')).toBeTruthy();
+  });
+
+  it('keeps existing scope-present feature flow filtering working', async () => {
+    ensureMatchMedia();
+    vi.spyOn(activeProfile, 'useOptionalActiveProfile').mockReturnValue({
+      activeProfile: 'completeautomate',
+      serverActiveProfile: 'completeautomate',
+      profiles: [
+        {
+          name: 'completeautomate',
+          label: 'Complete Automate',
+          scope_text: '',
+          in_scope: ['SEO'],
+          out_of_scope: [],
+          created_at: null,
+          updated_at: null,
+        },
+      ],
+      allocations: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+      loading: false,
+      error: null,
+      fallbackNotice: null,
+      setActiveProfile: vi.fn(),
+      reload: vi.fn(),
+    });
+    vi.mocked(getFeatures).mockResolvedValue([
+      featureEntry(),
+      featureEntry({
+        key: 'product-owner',
+        name: 'Product Owner',
+        canonical_feature_key: 'Product Owner',
+        routes: ['/product-owner/overview'],
+      }),
+    ]);
+
+    render(
+      <MemoryRouter>
+        <FeaturesPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('SEO')).toBeTruthy();
+    expect(screen.queryByText('Product Owner')).toBeNull();
+    expect(getFeatures).toHaveBeenCalledWith('completeautomate');
+    expect(screen.getByText('Showing Complete Automate')).toBeTruthy();
   });
 });
