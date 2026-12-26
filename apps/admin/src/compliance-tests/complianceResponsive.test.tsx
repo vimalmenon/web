@@ -1,10 +1,11 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge, Button, EmptyNote, ErrorNote, PageHeader } from './uiBarrel';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
-import { listAllocationProposals } from '../lib/oracle';
+import FocusManagement from '../components/FocusManagement';
+import { listAllocationProposals, listFocusAreas } from '../lib/oracle';
 import FeaturesPage from '../pages/FeaturesPage';
 import * as activeProfile from '../lib/activeProfile';
 import { getFeatures, type FeatureCatalogEntry } from '../lib/features';
@@ -13,6 +14,12 @@ vi.mock('../lib/oracle', () => ({
   listAllocationProposals: vi.fn(),
   applyAllocationProposal: vi.fn(),
   rejectAllocationProposal: vi.fn(),
+  listFocusAreas: vi.fn(),
+  addFocusArea: vi.fn(),
+  activateFocusArea: vi.fn(),
+  deleteFocusArea: vi.fn(),
+  clearActiveFocus: vi.fn(),
+  deriveFocusAreas: vi.fn(),
 }));
 
 vi.mock('../lib/features', async (importOriginal) => {
@@ -289,5 +296,41 @@ describe('feature flow without profile scope', () => {
     expect(screen.queryByText('Product Owner')).toBeNull();
     expect(getFeatures).toHaveBeenCalledWith('completeautomate');
     expect(screen.getByText('Showing Complete Automate')).toBeTruthy();
+  });
+});
+
+describe('feature form responsive action buttons', () => {
+  it('gives the feature form action buttons min-h-11 touch targets and mobile-first width classes', async () => {
+    ensureMatchMedia();
+    vi.mocked(listFocusAreas).mockResolvedValue({
+      focuses: ['Feature A'],
+      active: 'Feature A',
+      features: {},
+    });
+    vi.mocked(getFeatures).mockResolvedValue([featureEntry()]);
+
+    render(<FocusManagement profiles={[{ name: 'admin' }]} activeProfile="admin" />);
+
+    const derive = await screen.findByRole('button', { name: 'Derive from business intent' });
+    const clear = await screen.findByRole('button', { name: 'Clear active focus' });
+    const add = screen.getByRole('button', { name: 'Add' });
+
+    for (const button of [derive, clear, add]) {
+      expect(button.classList.contains('min-h-11')).toBe(true);
+      expect(button.classList.contains('w-full')).toBe(true);
+      expect(button.classList.contains('sm:w-auto')).toBe(true);
+    }
+
+    fireEvent.click(clear);
+    const confirmClear = await screen.findByRole('button', {
+      name: 'Confirm clear active focus?',
+    });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+
+    for (const button of [confirmClear, cancel]) {
+      expect(button.classList.contains('min-h-11')).toBe(true);
+      expect(button.classList.contains('w-full')).toBe(true);
+      expect(button.classList.contains('sm:w-auto')).toBe(true);
+    }
   });
 });
