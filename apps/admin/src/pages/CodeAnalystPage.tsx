@@ -36,9 +36,7 @@ import {
 import CodeCoveragePanel from '../components/CodeCoveragePanel';
 import CodeFindingRow from '../components/CodeFindingRow';
 import CodeMarkersSection from '../components/CodeMarkersSection';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import ServiceAdvisorPanel from '../components/ServiceAdvisorPanel';
-import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 
 const backendStandards = [
   'pytest with bare asyncio.run() + unittest.mock',
@@ -115,12 +113,10 @@ function riskTone(risk: string): 'success' | 'warning' | 'danger' | 'neutral' {
 }
 
 export default function CodeAnalystPage() {
-  const scope = usePageProfile();
-  return <CodeAnalyst key={scope.profile} scope={scope} />;
+  return <CodeAnalyst />;
 }
 
-function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
-  const { profile } = scope;
+function CodeAnalyst() {
   const [analyses, setAnalyses] = useState<CodeAnalysis[] | null>(null);
   const [ciCd, setCiCd] = useState<{ ci: string[]; cd: string[] } | null>(null);
   const [suggestions, setSuggestions] = useState<CodeSuggestion[]>([]);
@@ -154,7 +150,7 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
   const load = async () => {
     setError(false);
     try {
-      setAnalyses(await listCodeAnalyses(profile));
+      setAnalyses(await listCodeAnalyses());
     } catch {
       setError(true);
     }
@@ -163,7 +159,7 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
   const loadSuggestions = async () => {
     setSuggestionsError(false);
     try {
-      setSuggestions(await listCodeSuggestions(profile));
+      setSuggestions(await listCodeSuggestions());
     } catch {
       setSuggestionsError(true);
     }
@@ -204,7 +200,7 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
     getWikiArticle('ci-cd-practices')
       .then((a) => setCiCd(parseCiCd(a.content)))
       .catch(() => setCiCd(null));
-  }, [profile]);
+  }, []);
 
   const filteredAnalyses = useMemo(() => {
     const result = (analyses ?? []).filter((analysis) => {
@@ -379,12 +375,6 @@ function CodeAnalyst({ scope }: { scope: PageProfileScope }) {
             Refresh
           </Button>
         }
-      />
-      <ProfileScopeNotice
-        profile={profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'all-profile'}
-        note={scope.error ?? scope.notice}
       />
 
       {analyses !== null && !error && (

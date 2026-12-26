@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { MemoryRouter, useInRouterContext } from 'react-router-dom';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   AdminPageShell,
   Badge,
@@ -18,24 +17,27 @@ import {
   type UxCoverageResponse,
   type UxSuggestion,
 } from '../lib/helios';
-import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 import { SCREENSHOT_LIBRARY_LINK } from '../nav/hubs';
 
-function loadSuggestions(profile: string) {
-  return listUxSuggestionsForProfile(profile, 'all');
+function loadCoverage() {
+  return getUxCoverage();
 }
 
-function loadLessons(profile: string) {
-  return getAgentLessonPrecedence('ux-designer', profile);
+function loadSuggestions() {
+  return listUxSuggestionsForProfile(undefined, 'all');
 }
 
-function useSectionData<T>(profile: string, load: (profile: string) => Promise<T>) {
+function loadLessons() {
+  return getAgentLessonPrecedence('ux-designer');
+}
+
+function useSectionData<T>(load: () => Promise<T>) {
   const [result, setResult] = useState<{ data: T } | { error: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    void load(profile).then(
+    void load().then(
       (data) => {
         if (active) setResult({ data });
       },
@@ -46,7 +48,7 @@ function useSectionData<T>(profile: string, load: (profile: string) => Promise<T
     return () => {
       active = false;
     };
-  }, [profile, load, attempt]);
+  }, [load, attempt]);
 
   return {
     result,
@@ -88,19 +90,18 @@ function DataSection<T>({
 }
 
 export default function UxDesignerPage() {
-  const scope = usePageProfile();
   const Router = useInRouterContext() ? Fragment : MemoryRouter;
   return (
     <Router>
-      <UxDesignerContent key={scope.profile} scope={scope} />
+      <UxDesignerContent />
     </Router>
   );
 }
 
-function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
-  const coverage = useSectionData(scope.profile, getUxCoverage);
-  const suggestions = useSectionData(scope.profile, loadSuggestions);
-  const lessons = useSectionData(scope.profile, loadLessons);
+function UxDesignerContent() {
+  const coverage = useSectionData(loadCoverage);
+  const suggestions = useSectionData(loadSuggestions);
+  const lessons = useSectionData(loadLessons);
   const [status, setStatus] = useState('all');
 
   function refresh() {
@@ -112,7 +113,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
   return (
     <AdminPageShell
       title="UX Designer"
-      description="What the UX agent sees and proposes for the active profile."
+      description="What the UX agent sees and proposes."
       actions={
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <Button href="/screenshots" variant="outline">
@@ -123,12 +124,6 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
       }
       relatedLinks={[SCREENSHOT_LIBRARY_LINK]}
     >
-      <ProfileScopeNotice
-        profile={scope.profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'scoped'}
-        note={scope.error ?? scope.notice}
-      />
       <div className="space-y-4">
         <DataSection
           id="coverage-heading"
@@ -136,7 +131,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
           loadingLabel="Loading coverage"
           request={coverage}
         >
-          {(data) => <CoverageGrid data={data} label={scope.label} />}
+          {(data) => <CoverageGrid data={data} />}
         </DataSection>
         <DataSection
           id="suggestions-heading"
@@ -144,14 +139,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
           loadingLabel="Loading suggestions"
           request={suggestions}
         >
-          {(items) => (
-            <Suggestions
-              items={items}
-              profile={scope.profile}
-              status={status}
-              onStatusChange={setStatus}
-            />
-          )}
+          {(items) => <Suggestions items={items} status={status} onStatusChange={setStatus} />}
         </DataSection>
         <DataSection
           id="lessons-heading"
@@ -166,7 +154,7 @@ function UxDesignerContent({ scope }: { scope: PageProfileScope }) {
   );
 }
 
-function CoverageGrid({ data, label }: { data: UxCoverageResponse; label: string }) {
+function CoverageGrid({ data }: { data: UxCoverageResponse }) {
   const specs = new Map(data.viewports.map((viewport) => [viewport.name, viewport]));
   return (
     <>
@@ -175,7 +163,7 @@ function CoverageGrid({ data, label }: { data: UxCoverageResponse; label: string
         across {data.total_screens} screens and {data.total_viewports} viewports.
       </p>
       {data.screens.length === 0 ? (
-        <EmptyNote>No screens captured for this profile yet.</EmptyNote>
+        <EmptyNote>No screens captured yet.</EmptyNote>
       ) : (
         <div
           role="region"
@@ -184,7 +172,7 @@ function CoverageGrid({ data, label }: { data: UxCoverageResponse; label: string
           className="min-w-0 max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary"
         >
           <table className="w-full text-left text-sm">
-            <caption className="sr-only">Coverage grid for {label}</caption>
+            <caption className="sr-only">Coverage grid</caption>
             <thead>
               <tr className="border-b border-border align-top">
                 <th scope="col" className="p-2">
@@ -246,12 +234,10 @@ const suggestionStatuses = [
 
 function Suggestions({
   items,
-  profile,
   status,
   onStatusChange,
 }: {
   items: UxSuggestion[];
-  profile: string;
   status: string;
   onStatusChange: (status: string) => void;
 }) {
@@ -274,7 +260,7 @@ function Suggestions({
         {groups.map(({ label, items }) => `${label}: ${items.length}`).join(' · ')}
       </p>
       {items.length === 0 ? (
-        <EmptyNote>No suggestions for this profile yet.</EmptyNote>
+        <EmptyNote>No suggestions yet.</EmptyNote>
       ) : (
         <>
           <Tabs
@@ -295,7 +281,7 @@ function Suggestions({
           ) : (
             <ul className="space-y-3">
               {filtered.map((suggestion) => (
-                <SuggestionCard key={suggestion.id} suggestion={suggestion} profile={profile} />
+                <SuggestionCard key={suggestion.id} suggestion={suggestion} />
               ))}
             </ul>
           )}
@@ -305,7 +291,7 @@ function Suggestions({
   );
 }
 
-function SuggestionCard({ suggestion, profile }: { suggestion: UxSuggestion; profile: string }) {
+function SuggestionCard({ suggestion }: { suggestion: UxSuggestion }) {
   const status = suggestionStatuses.find(({ value }) => value === suggestion.status);
   const evidence = suggestion.evidence_screenshot_ids ?? [];
   return (
@@ -320,7 +306,6 @@ function SuggestionCard({ suggestion, profile }: { suggestion: UxSuggestion; pro
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-muted">
         <span>Screen: {suggestion.screen?.trim() || 'Not specified'}</span>
         <span>Viewport: {suggestion.viewport?.trim() || 'Not specified'}</span>
-        <span>Profile: {suggestion.profile || profile}</span>
       </div>
       <p className="break-words">{suggestion.description}</p>
       <div className="flex flex-wrap items-center gap-2">

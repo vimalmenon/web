@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from './DashboardPage';
-import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
+import { ACTIVE_PROFILE_STORAGE_KEY } from '../lib/activeProfile';
 import { getLatestDigest, type SelfHealth } from '../lib/helios';
 
 const healthMock = vi.hoisted(() => ({ current: null as SelfHealth | null }));
@@ -175,21 +175,13 @@ describe('DashboardPage self-monitoring', () => {
 });
 
 describe('DashboardPage', () => {
-  it('reloads the digest when the active profile changes and identifies all-profile totals', async () => {
-    const { rerender } = renderPage();
+  it('loads the daily digest without a profile scope and shows no profile notice', async () => {
+    renderPage();
     await screen.findByText(/No digest yet/);
-    expect(getLatestDigest).toHaveBeenLastCalledWith('admin');
-
-    storeProfile('vimalmenon');
-    rerender(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>
-    );
-    await screen.findByText(/No digest yet/);
-    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
-    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
-    expect(getLatestDigest).toHaveBeenLastCalledWith('vimalmenon');
+    expect(getLatestDigest).toHaveBeenLastCalledWith();
+    expect(screen.queryByText(/Showing /)).toBeNull();
+    expect(document.querySelector('[data-profile-scope]')).toBeNull();
+    expect(screen.queryByText(/All-profile totals/)).toBeNull();
   });
 
   it('shows the scope change SLA card', async () => {

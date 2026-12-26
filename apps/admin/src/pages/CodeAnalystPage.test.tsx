@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
+import { ACTIVE_PROFILE_STORAGE_KEY } from '../lib/activeProfile';
 import {
   approveCodeFinding,
   dismissCodeFinding,
@@ -80,15 +80,15 @@ describe('CodeAnalystPage', () => {
     localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
   });
 
-  it('requests analyses and suggestions for the active profile and identifies all-profile totals', async () => {
-    storeProfile('vimalmenon');
+  it('requests analyses and suggestions without a profile scope and shows no profile notice', async () => {
     render(<CodeAnalystPage />);
 
     await screen.findByText('Analysed');
-    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
-    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
-    expect(listCodeAnalyses).toHaveBeenCalledWith('vimalmenon');
-    expect(listCodeSuggestions).toHaveBeenCalledWith('vimalmenon');
+    expect(screen.queryByText(/Showing /)).toBeNull();
+    expect(document.querySelector('[data-profile-scope]')).toBeNull();
+    expect(screen.queryByText(/All-profile totals/)).toBeNull();
+    expect(listCodeAnalyses).toHaveBeenCalledWith();
+    expect(listCodeSuggestions).toHaveBeenCalledWith();
   });
 
   it('renders the CI/CD best practices card', async () => {

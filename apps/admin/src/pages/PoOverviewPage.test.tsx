@@ -7,7 +7,7 @@ function LocationProbe() {
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PoOverviewPage from './PoOverviewPage';
 import { chooseSelectOption } from '../test/select';
-import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
+import { ACTIVE_PROFILE_STORAGE_KEY } from '../lib/activeProfile';
 import {
   createStoryFromUxSuggestion,
   getCaptureStatus,
@@ -298,8 +298,7 @@ describe('PoOverviewPage', () => {
     expect(screen.getByText(/Unclassified/)).toBeTruthy();
   });
 
-  it('requests the active profile for progress and expanded feature stories', async () => {
-    storeProfile('vimalmenon');
+  it('requests unscoped progress and expanded feature stories without a profile notice', async () => {
     render(
       <MemoryRouter>
         <PoOverviewPage />
@@ -309,12 +308,15 @@ describe('PoOverviewPage', () => {
     fireEvent.click(await screen.findByText('Product Owner'));
 
     expect(await screen.findByText('COM-101')).toBeTruthy();
-    expect(screen.getByText('Showing Vimal Menon')).toBeTruthy();
-    expect(screen.getByText(/All-profile totals/)).toBeTruthy();
-    expect(getStoryFeaturesRollup).toHaveBeenCalledWith('vimalmenon');
-    expect(getRecentActivity).toHaveBeenCalledWith(10, 'vimalmenon');
-    expect(getWipAging).toHaveBeenCalledWith(expect.objectContaining({ profile: 'vimalmenon' }));
-    expect(getStoryFeatureStories).toHaveBeenCalledWith('Product Owner', 'vimalmenon');
+    expect(screen.queryByText(/Showing /)).toBeNull();
+    expect(document.querySelector('[data-profile-scope]')).toBeNull();
+    expect(screen.queryByText(/All-profile totals/)).toBeNull();
+    expect(getStoryFeaturesRollup).toHaveBeenCalledWith();
+    expect(getRecentActivity).toHaveBeenCalledWith(10);
+    expect(getWipAging).toHaveBeenCalledWith(
+      expect.not.objectContaining({ profile: expect.anything() })
+    );
+    expect(getStoryFeatureStories).toHaveBeenCalledWith('Product Owner');
     expect(screen.getByText('COM-102')).toBeTruthy();
     expect(screen.getByText('Done')).toBeTruthy();
     expect(screen.getByText('In Progress')).toBeTruthy();
@@ -416,7 +418,6 @@ describe('PoOverviewPage WIP aging', () => {
       inProgressHours: 48,
       blockedHours: 24,
       sort: 'needs_attention',
-      profile: 'admin',
     });
   });
 
@@ -435,7 +436,7 @@ describe('PoOverviewPage WIP aging', () => {
     fireEvent.change(inProgress, { target: { value: '2' } });
     fireEvent.change(blocked, { target: { value: '1.5' } });
     fireEvent.click(apply);
-    const thresholds = { inProgressHours: 2, blockedHours: 1.5, profile: 'admin' };
+    const thresholds = { inProgressHours: 2, blockedHours: 1.5 };
     await waitFor(() =>
       expect(getWipAging).toHaveBeenLastCalledWith({ ...thresholds, sort: 'needs_attention' })
     );
