@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type * as React from 'react';
-import { Input } from './internal/form-controls';
+import { Input } from './index';
 
 export interface ScopeFieldProps extends React.ComponentPropsWithoutRef<'input'> {
   /** The visible label text associated with the input via htmlFor. */
