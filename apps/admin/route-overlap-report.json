@@ -26,25 +26,6 @@
     {
       "routes": [
         "/agents",
-        "/stories/create"
-      ],
-      "classifications": {
-        "/agents": "keep",
-        "/stories/create": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useOptionalActiveProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/agents",
         "/team"
       ],
       "classifications": {
@@ -115,25 +96,6 @@
       "sharedKpiStrip": [],
       "sharedDataSources": [
         "activeProfile.useActiveProfile"
-      ],
-      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
-    },
-    {
-      "routes": [
-        "/agents/:id",
-        "/stories/create"
-      ],
-      "classifications": {
-        "/agents/:id": "keep",
-        "/stories/create": "keep"
-      },
-      "reasons": [
-        "shared-data-source"
-      ],
-      "sharedHeading": null,
-      "sharedKpiStrip": [],
-      "sharedDataSources": [
-        "activeProfile.useOptionalActiveProfile"
       ],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
