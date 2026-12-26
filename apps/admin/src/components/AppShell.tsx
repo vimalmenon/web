@@ -173,8 +173,6 @@ function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export { ActiveProfileSwitcher } from './ActiveProfileSwitcher';
-
 function ProfileMenu() {
   const [email, setEmail] = useState('');
   const { signOut } = useAuth();
