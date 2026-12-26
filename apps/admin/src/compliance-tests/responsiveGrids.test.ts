@@ -27,6 +27,41 @@ function classTokens(source: string): string[] {
   );
 }
 
+const FEATURE_FORM_PATH = new URL('../pages/FeaturesPage.tsx', import.meta.url);
+
+function featureFormViolations(source: string): {
+  bareGridCols: string[];
+  fixedPixelWidths: string[];
+  nonResponsiveGridCols: string[];
+  multiColumnCount: number;
+} {
+  const bareGridCols: string[] = [];
+  const fixedPixelWidths: string[] = [];
+  const nonResponsiveGridCols: string[] = [];
+  let multiColumnCount = 0;
+  source.split('\n').forEach((line, index) => {
+    for (const match of line.matchAll(/(?:^|[\s"'`])(grid-cols-[2-9])(?=$|[\s"'`])/g)) {
+      bareGridCols.push(`${index + 1}:${match[1]}`);
+    }
+    for (const match of line.matchAll(/(?:^|[^-])((?:min-)?w-\[[0-9][^\]]*\])/g)) {
+      fixedPixelWidths.push(`${index + 1}:${match[1]}`);
+    }
+    const tokens = classTokens(line);
+    for (const token of tokens) {
+      if (token === 'grid') continue;
+      multiColumnCount += 1;
+      if (!/^(?:sm|md|lg|xl|2xl):grid-cols-[2-9]$/.test(token)) {
+        nonResponsiveGridCols.push(`${index + 1}:${token}`);
+      }
+    }
+  });
+  return { bareGridCols, fixedPixelWidths, nonResponsiveGridCols, multiColumnCount };
+}
+
+function featureFormSource(): string {
+  return readFileSync(FEATURE_FORM_PATH, 'utf8');
+}
+
 describe('admin responsive grids', () => {
   const files = tsxFiles(new URL('../', import.meta.url));
 
@@ -70,5 +105,32 @@ describe('admin responsive grids', () => {
       expect(token, `${file}:${line}`).toMatch(/^(?:sm|md|lg|xl|2xl):grid-cols-[2-9]$/);
     }
     expect(withoutGrid).toEqual([]);
+  });
+
+  it('covers the feature form grid layout and fails on bare grid-cols or fixed pixel widths', () => {
+    const source = featureFormSource();
+    expect(source.length).toBeGreaterThan(100);
+    expect(source).toMatch(/\bgrid\b/);
+
+    const result = featureFormViolations(source);
+    expect(result.bareGridCols).toEqual([]);
+    expect(result.fixedPixelWidths).toEqual([]);
+    expect(result.nonResponsiveGridCols).toEqual([]);
+    expect(result.multiColumnCount).toBeGreaterThan(0);
+  });
+
+  it('feature form scanner flags bare grid-cols, fixed pixel widths and non-responsive columns', () => {
+    const violations = featureFormViolations(
+      [
+        '<div className="grid grid-cols-2 gap-3">',
+        '<div className="w-[320px] min-w-[200px]">',
+        '<div className="grid lg:grid-cols-3 md:grid-cols-2">',
+        '<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">',
+      ].join('\n')
+    );
+    expect(violations.bareGridCols).toEqual(['1:grid-cols-2']);
+    expect(violations.fixedPixelWidths).toEqual(['2:w-[320px]', '2:min-w-[200px]']);
+    expect(violations.nonResponsiveGridCols).toEqual(['1:grid-cols-2']);
+    expect(violations.multiColumnCount).toBe(5);
   });
 });
