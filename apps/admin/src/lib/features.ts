@@ -19,21 +19,6 @@ export interface FeatureCatalogEntry {
   total: number;
   last_updated: string | null;
   source: string;
-  scope?: string | null;
-}
-
-export function normalizeScope(scope?: string | null): string {
-  const trimmed = scope?.trim() ?? '';
-  return trimmed === '' ? 'Unscoped' : trimmed;
-}
-
-export interface FeatureFormPayload {
-  key: string;
-  name: string;
-  description?: string;
-  owning_agent?: string;
-  status?: string;
-  scope?: string | null;
 }
 
 export const FEATURE_STATUSES = ['live', 'beta', 'planned', 'deprecated'] as const;
@@ -64,20 +49,5 @@ export async function getFeature(key: string): Promise<FeatureCatalogEntry> {
     headers: await apiHeaders(),
   });
   if (!resp.ok) throw new Error(`Feature fetch failed: ${resp.status}`);
-  return (await resp.json()) as FeatureCatalogEntry;
-}
-
-export async function createFeature(payload: FeatureFormPayload): Promise<FeatureCatalogEntry> {
-  const { scope, ...rest } = payload;
-  const body: Record<string, unknown> = { ...rest };
-  const trimmedScope = scope?.trim();
-  if (trimmedScope) body.scope = trimmedScope;
-
-  const resp = await fetch(`${API_BASE}/api/v1/features`, {
-    method: 'POST',
-    headers: { ...(await apiHeaders()), 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!resp.ok) throw new Error(`Feature create failed: ${resp.status}`);
   return (await resp.json()) as FeatureCatalogEntry;
 }

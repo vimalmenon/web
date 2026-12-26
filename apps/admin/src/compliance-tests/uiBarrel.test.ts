@@ -11,7 +11,6 @@ describe('compliance UI barrel', () => {
     'ErrorNote',
     'PageHeader',
     'PONav',
-    'ScopeField',
     'Skeleton',
   ] as const)('re-exports the shared %s component', (name) => {
     expect(barrel[name]).toBeDefined();
