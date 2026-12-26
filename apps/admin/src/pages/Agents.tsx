@@ -17,6 +17,7 @@ import {
 } from '../components/ui';
 import { AGENTS, buildTree, type Agent } from '../lib/agents';
 import { unwrapListResponse } from '../lib/api';
+import { useActiveProfile } from '../lib/activeProfile';
 import { AGENT_ROUTES, AGENT_TOOLS, agentToolsForAgent, agentToolLabel } from '../nav/hubs';
 import BlogWriterPage from './BlogWriterPage';
 import ScriptWriterPage from './ScriptWriterPage';
@@ -46,6 +47,7 @@ export default function Agents({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [skillsAgentId, setSkillsAgentId] = useState<string | null>(null);
   const [tab, setTab] = useState<TabValue>(() => parseTab(searchParams.get('tab')));
+  const { activeProfile } = useActiveProfile();
 
   useEffect(() => {
     setTab(parseTab(searchParams.get('tab')));
@@ -53,15 +55,22 @@ export default function Agents({
 
   const resolvedAgents =
     registryResponse !== undefined ? unwrapListResponse<Agent>(registryResponse) : registryAgents;
+  const profileByAgent = useMemo(
+    () => new Map(resolvedAgents.map((agent) => [agent.id, agent.profileEnabled])),
+    [resolvedAgents]
+  );
+  const isAgentEnabledForProfile = (agentId: string) => {
+    const enabled = profileByAgent.get(agentId);
+    return !enabled || enabled.length === 0 || enabled.includes(activeProfile);
+  };
   const agents = resolvedAgents
     .map((agent) => ({ ...agent, to: AGENT_ROUTES[agent.id] }))
-    .filter((agent) => agent.to);
-  const tree = useMemo(() => buildTree(resolvedAgents), [resolvedAgents]);
+    .filter((agent) => agent.to)
+    .filter((agent) => isAgentEnabledForProfile(agent.id));
+  const tree = useMemo(() => buildTree(agents), [agents]);
   const serviceCount = useMemo(
-    () =>
-      new Set(resolvedAgents.flatMap((agent) => agent.services.map((service) => service.name)))
-        .size,
-    [resolvedAgents]
+    () => new Set(agents.flatMap((agent) => agent.services.map((service) => service.name))).size,
+    [agents]
   );
   const changeTab = (nextTab: TabValue) => {
     setTab(nextTab);
@@ -84,8 +93,12 @@ export default function Agents({
           { value: 'directory', label: 'Directory' },
           { value: 'org-chart', label: 'Org chart' },
           { value: 'self-improvement', label: 'Self-improvement' },
-          { value: 'blog-writer', label: 'Blog Writer' },
-          { value: 'youtube-script', label: 'YouTube Script' },
+          ...(isAgentEnabledForProfile('blog-writer')
+            ? [{ value: 'blog-writer' as const, label: 'Blog Writer' }]
+            : []),
+          ...(isAgentEnabledForProfile('youtube-script')
+            ? [{ value: 'youtube-script' as const, label: 'YouTube Script' }]
+            : []),
         ]}
       />
       <div className="mt-4">
@@ -105,7 +118,7 @@ export default function Agents({
               <Users aria-hidden className="h-5 w-5 text-primary" />
               <Badge tone="primary">{agents.length} agents</Badge>
             </div>
-            {resolvedAgents.length === 0 ? (
+            {agents.length === 0 ? (
               <EmptyNote>No agents available yet.</EmptyNote>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -193,7 +206,7 @@ export default function Agents({
         ) : (
           <>
             <Card className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
-              <Badge tone="primary">{resolvedAgents.length} agents</Badge>
+              <Badge tone="primary">{agents.length} agents</Badge>
               <span aria-hidden>·</span>
               <Badge>{serviceCount} services</Badge>
             </Card>

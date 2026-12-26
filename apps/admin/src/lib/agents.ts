@@ -18,6 +18,7 @@ export interface Agent {
   reportsTo: string | null;
   initials: string;
   avatar?: string;
+  profileEnabled?: string[];
 }
 
 export interface TreeNode {
@@ -71,6 +72,7 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'oracle',
     initials: 'AS',
     avatar: '/avatars/sophia.jpg',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'product-owner',
@@ -90,6 +92,7 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: 'oracle',
     initials: 'PO',
     avatar: '/avatars/product-owner.jpg',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'quality-analyst',
@@ -104,6 +107,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'product-owner',
     initials: 'QA',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'code-analyst',
@@ -118,6 +122,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'product-owner',
     initials: 'CA',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'ux-designer',
@@ -137,6 +142,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia, argus],
     reportsTo: 'product-owner',
     initials: 'UX',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'blog-writer',
@@ -147,6 +153,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'product-owner',
     initials: 'BW',
+    profileEnabled: ['vimalmenon'],
   },
   {
     id: 'youtube-script',
@@ -157,6 +164,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'product-owner',
     initials: 'YT',
+    profileEnabled: ['vimalmenon'],
   },
   {
     id: 'marketing',
@@ -167,6 +175,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia],
     reportsTo: 'product-owner',
     initials: 'MK',
+    profileEnabled: ['completeautomate', 'vimalmenon'],
   },
   {
     id: 'oracle',
@@ -178,6 +187,7 @@ const RAW_AGENTS: readonly Agent[] = [
     reportsTo: null,
     initials: 'OR',
     avatar: '/avatars/oracle.jpg',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'qa',
@@ -191,6 +201,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [athena],
     reportsTo: 'sophia',
     initials: 'Q&A',
+    profileEnabled: ['admin', 'completeautomate', 'vimalmenon'],
   },
   {
     id: 'seo',
@@ -210,6 +221,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia, pythia],
     reportsTo: 'oracle',
     initials: 'SA',
+    profileEnabled: ['completeautomate', 'vimalmenon'],
   },
   {
     id: 'content-strategist',
@@ -228,6 +240,7 @@ const RAW_AGENTS: readonly Agent[] = [
     services: [hestia, pythia],
     reportsTo: 'oracle',
     initials: 'CS',
+    profileEnabled: ['completeautomate', 'vimalmenon'],
   },
 ];
 
@@ -313,7 +326,13 @@ export interface AgentListResponse {
 }
 
 /** Agent registry entry shape returned inside `AgentRegistryListResponse.items`. */
-export type AgentRegistryEntry = AgentRecord;
+export interface AgentRegistryEntry extends AgentRecord {
+  agent_id?: string;
+  responsibilities?: string[];
+  parent_id?: string | null;
+  profile_enabled?: string[];
+  lessons_enabled?: boolean;
+}
 
 /** Alias matching the Hestia `/agents` response model name. */
 export type AgentRegistryListResponse = AgentListResponse;
@@ -331,6 +350,21 @@ export async function listAgents(fetchImpl: typeof fetch = fetch): Promise<Agent
 
 /** Alias for {@link listAgents}. */
 export const fetchAgents = listAgents;
+
+/** Fetch `/agent-registry/records` with optional profile filter. */
+export async function listAgentRegistryRecords(
+  profile?: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<AgentRegistryEntry[]> {
+  const params = profile ? `?profile=${encodeURIComponent(profile)}` : '';
+  const resp = await fetchImpl(`${API_BASE}/agent-registry/records${params}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to load agent registry: ${resp.status}`);
+  }
+  return unwrapListResponse<AgentRegistryEntry>(await resp.json());
+}
 
 /** Alias making the agent-registry fetch name explicit. */
 export const fetchAgentRegistry = listAgents;
