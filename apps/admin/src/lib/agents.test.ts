@@ -284,3 +284,37 @@ describe('listAgents', () => {
     await expect(listAgents()).rejects.toThrow('Failed to load agents: 503');
   });
 });
+
+describe('agent objectives', () => {
+  it('defines role-specific objectives for every agent', () => {
+    for (const agent of AGENTS) {
+      expect(agent.objectives, `${agent.id} missing objectives`).toBeDefined();
+      expect(agent.objectives!.length).toBeGreaterThan(0);
+      for (const objective of agent.objectives!) {
+        expect(objective.text).not.toBe('');
+        expect(objective.source).toBe('role_default');
+      }
+    }
+  });
+
+  it('keeps objectives role-specific (SEO, code analyst, UX designer)', () => {
+    const seo = AGENTS.find((agent) => agent.id === 'seo');
+    const codeAnalyst = AGENTS.find((agent) => agent.id === 'code-analyst');
+    const uxDesigner = AGENTS.find((agent) => agent.id === 'ux-designer');
+
+    expect(seo?.objectives?.some((o) => /search-visibility/i.test(o.text))).toBe(true);
+    expect(codeAnalyst?.objectives?.some((o) => /affected files/i.test(o.text))).toBe(true);
+    expect(uxDesigner?.objectives?.some((o) => /visual and UX/i.test(o.text))).toBe(true);
+  });
+
+  it('passes the requested profile to listAgents', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await listAgents(fetch, 'completeautomate');
+
+    expect(fetchMock.mock.calls[0][0]).toBe('https://focus.test/agents?profile=completeautomate');
+  });
+});
