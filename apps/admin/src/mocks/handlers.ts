@@ -461,6 +461,20 @@ export const handlers = [
   ),
   http.get(`${API_BASE}/portfolio`, () => HttpResponse.json(fixtures.portfolio)),
   http.get(`${API_BASE}/agents`, () => HttpResponse.json({ items: AGENTS })),
+  http.get(`${API_BASE}/api/v1/agent-registry/records`, () =>
+    HttpResponse.json({
+      items: AGENTS.map((agent) => ({
+        agent_id: agent.id,
+        name: agent.name,
+        role: agent.role,
+        responsibilities: agent.responsibilities,
+        parent_id: agent.reportsTo,
+        profile_enabled: ['admin', 'completeautomate', 'vimalmenon'],
+        objectives: [],
+        lessons_enabled: true,
+      })),
+    })
+  ),
   http.get(`${API_BASE}/api/v1/agent-self-improvement/summary`, () =>
     HttpResponse.json(fixtures.agentSelfImprovement)
   ),
