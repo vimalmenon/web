@@ -86,26 +86,27 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
         <EmptyNote>No features for {scope.label} yet.</EmptyNote>
       ) : (
         <>
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="mb-4 flex min-w-0 w-full flex-col gap-2 sm:flex-row sm:items-center">
             <ClearableInput
               value={query}
               onChange={setQuery}
               placeholder="Search features"
               aria-label="Search features"
+              className="min-w-0 w-full"
             />
             <Select
               value={status}
               onChange={setStatus}
               options={[{ value: '', label: 'All statuses' }, ...FEATURE_STATUSES]}
               aria-label="Filter by status"
-              className="min-h-11 w-full sm:w-auto"
+              className="min-w-0 min-h-11 w-full sm:w-auto"
             />
           </div>
 
           {filteredFeatures.length === 0 ? (
             <EmptyNote>No features match the current filters.</EmptyNote>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid min-w-0 w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredFeatures.map((feature) => {
                 const percentage =
                   feature.total > 0
@@ -113,7 +114,7 @@ function FeaturesCatalog({ scope }: { scope: PageProfileScope }) {
                     : 0;
 
                 return (
-                  <Card key={feature.key} className="min-w-0">
+                  <Card key={feature.key} className="min-w-0 w-full">
                     <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                       <h3 className="min-w-0 flex-1 break-words wrap-anywhere text-sm font-semibold text-foreground">
                         {feature.name}
