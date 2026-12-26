@@ -7,9 +7,6 @@ import {
   type ProfileProgressFeedItem,
 } from '../lib/oracle';
 import { ChatAnswer, Citations, Counts, Stories } from './ProfileProgressParts';
-import { ProfileScopeNotice } from './ProfileScopeNotice';
-import { profileLabel } from '../lib/profileLabels';
-import { usePageProfile } from '../lib/profileScope';
 import { Badge, Button, Card, EmptyNote, ErrorNote, Input, Skeleton } from './ui';
 
 type FeedState =
@@ -29,8 +26,6 @@ export default function ProfileProgressPanel({ profile }: { profile: string }) {
 
 function ProfileProgress({ profile }: { profile: string }) {
   const questionId = useId();
-  const pageScope = usePageProfile();
-  const displayLabel = profileLabel(profile, pageScope.profiles);
   const [feed, setFeed] = useState<FeedState>({ status: 'loading' });
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,12 +102,6 @@ function ProfileProgress({ profile }: { profile: string }) {
 
   return (
     <Card className="min-w-0 space-y-4 break-words wrap-anywhere text-sm">
-      <ProfileScopeNotice
-        profile={displayLabel}
-        label={displayLabel}
-        mode="scoped"
-        note="Counts come from the feature rollup."
-      />
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="min-w-0 font-semibold">Progress for {profile}</h3>
         {latest && feedAction}

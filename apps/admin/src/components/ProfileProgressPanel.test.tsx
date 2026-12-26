@@ -87,7 +87,7 @@ describe('ProfileProgressPanel', () => {
     render(<ProfileProgressPanel profile={profile} />);
 
     expect(await screen.findByText(feed.summary)).toHaveAttribute('role', 'status');
-    expect(screen.getByText('Showing Vimal Menon')).toBeInTheDocument();
+    expect(screen.queryByText('Showing Vimal Menon')).not.toBeInTheDocument();
     expect(screen.getByText('7/20 done')).toBeInTheDocument();
     expect(screen.getByText('SE0 3/5 done')).toBeInTheDocument();
     for (const [name, title] of [

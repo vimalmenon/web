@@ -19,7 +19,6 @@ import {
   getKnowledge,
   getOracleFocus,
   getOracleParameters,
-  getProfileProgressFeed,
   getProfilesDrift,
   getProfilesHealth,
   getProfileTimeline,
@@ -55,7 +54,6 @@ vi.mock('../lib/oracle', () => ({
   getKnowledge: vi.fn(),
   getOracleFocus: vi.fn(),
   getOracleParameters: vi.fn(),
-  getProfileProgressFeed: vi.fn(),
   getProfilesDrift: vi.fn(),
   getProfilesHealth: vi.fn(),
   getProfileTimeline: vi.fn(),
@@ -211,7 +209,6 @@ beforeEach(() => {
   vi.mocked(listGuidelines).mockResolvedValue([]);
   vi.mocked(getOracleFocus).mockResolvedValue(focusDefault);
   vi.mocked(getOracleParameters).mockResolvedValue([]);
-  vi.mocked(getProfileProgressFeed).mockResolvedValue({ items: [], latest: null });
   vi.mocked(listProposals).mockResolvedValue([]);
   vi.mocked(listQuestions).mockResolvedValue([]);
   vi.mocked(getKnowledge).mockResolvedValue({ content: '', updated_at: null });
@@ -293,26 +290,24 @@ beforeEach(() => {
 });
 
 describe('OraclePage scope profile switcher', () => {
-  it('loads progress for the selected profile in the Scope tab', async () => {
+  it('renders no profile-scoped progress panel or profile notice in the Scope tab', async () => {
     renderOracle('Scope', '/oracle?profile=vimalmenon');
 
-    expect(await screen.findByText('No progress feed yet for vimalmenon.')).toBeTruthy();
-    expect(getProfileProgressFeed).toHaveBeenLastCalledWith('vimalmenon');
+    expect(await screen.findByRole('group', { name: 'Scope profiles' })).toBeTruthy();
+    expect(screen.queryByText(/No progress feed yet/)).toBeNull();
+    expect(screen.queryByText(/Progress for /)).toBeNull();
+    expect(document.querySelector('[data-profile-scope]')).toBeNull();
   });
 
-  it('passes the loaded profiles and active profile to focus management', async () => {
+  it('renders focus management without a profile filter', async () => {
     vi.mocked(getScopeProfileState).mockResolvedValue({
       ...scopeProfileStateDefault,
       activeProfile: 'completeautomate',
     });
     renderOracle(undefined, '/oracle?profile=vimalmenon');
 
-    await waitFor(() =>
-      expect(vi.mocked(FocusManagement).mock.lastCall?.[0]).toEqual({
-        profiles: PROFILES,
-        activeProfile: 'vimalmenon',
-      })
-    );
+    await waitFor(() => expect(vi.mocked(FocusManagement)).toHaveBeenCalled());
+    expect(vi.mocked(FocusManagement).mock.lastCall?.[0] ?? {}).toEqual({});
     expect(getScopeProfileState).toHaveBeenCalledTimes(1);
     expect(activateProfile).not.toHaveBeenCalled();
   });

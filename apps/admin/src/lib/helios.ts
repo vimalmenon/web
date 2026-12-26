@@ -627,13 +627,10 @@ export async function getCaptureStatus(): Promise<CaptureSourceStatus[]> {
   return unwrapListResponse<CaptureSourceStatus>(await resp.json());
 }
 
-export async function getUxCoverage(profile: string): Promise<UxCoverageResponse> {
-  const resp = await fetch(
-    `${API_BASE}/api/v1/ux/coverage?profile=${encodeURIComponent(profile)}`,
-    {
-      headers: await apiHeaders(),
-    }
-  );
+export async function getUxCoverage(profile?: string | null): Promise<UxCoverageResponse> {
+  const resp = await fetch(withProfileQuery(`${API_BASE}/api/v1/ux/coverage`, profile), {
+    headers: await apiHeaders(),
+  });
   if (!resp.ok) {
     const body: unknown = await resp.json().catch(() => null);
     const detail =
@@ -646,11 +643,14 @@ export async function getUxCoverage(profile: string): Promise<UxCoverageResponse
 }
 
 export async function listUxSuggestionsForProfile(
-  profile: string,
+  profile?: string | null,
   status = 'all'
 ): Promise<UxSuggestion[]> {
   const resp = await fetch(
-    `${API_BASE}/api/v1/ux/suggest-stories?status=${encodeURIComponent(status)}&profile=${encodeURIComponent(profile)}`,
+    withProfileQuery(
+      `${API_BASE}/api/v1/ux/suggest-stories?status=${encodeURIComponent(status)}`,
+      profile
+    ),
     { headers: await apiHeaders() }
   );
   if (!resp.ok) throw new Error(`UX suggestions failed: ${resp.status}`);

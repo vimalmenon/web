@@ -177,17 +177,14 @@ it('COM-7061: unfiltered empty renders No stories yet', async () => {
 
 it('COM-7061: Clear filters resets filters and restores rows', async () => {
   const story = todoStory('COM-2', 'Restored backlog story');
-  const base = makeCtx({ backlog: [story], backlogFilter: 'done', profileFilter: 'vimalmenon' });
+  const base = makeCtx({ backlog: [story], backlogFilter: 'done' });
 
   function StatefulBacklogPage() {
     const [backlogFilter, setBacklogFilter] = useState<BacklogFilter>(base.backlogFilter);
-    const [profileFilter, setProfileFilter] = useState(base.profileFilter);
     ctx.current = {
       ...base,
       backlogFilter,
       setBacklogFilter,
-      profileFilter,
-      setProfileFilter,
     };
     return <BacklogPage />;
   }
@@ -205,7 +202,7 @@ it('COM-7061: Clear filters resets filters and restores rows', async () => {
   expect(await screen.findByText('Restored backlog story')).toBeTruthy();
   fireEvent.click(screen.getByText('Filters'));
   expect(screen.getByRole('combobox', { name: 'Backlog status' })).toHaveTextContent(/^Active$/);
-  expect(screen.getByRole('combobox', { name: 'Backlog profile' })).toHaveTextContent(/^All$/);
+  expect(screen.queryByRole('combobox', { name: 'Backlog profile' })).toBeNull();
 });
 
 it('COM-7061: loading renders Skeleton and error renders ErrorNote alert', async () => {

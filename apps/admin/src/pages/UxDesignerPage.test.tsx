@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAgentLessonPrecedence, type AgentLesson } from '../lib/agentSelfImprovement';
 import {
@@ -7,7 +7,6 @@ import {
   type UxCoverageResponse,
   type UxSuggestion,
 } from '../lib/helios';
-import { usePageProfile, type PageProfileScope } from '../lib/profileScope';
 import UxDesignerPage from './UxDesignerPage';
 
 vi.mock('../lib/helios', () => ({
@@ -17,23 +16,10 @@ vi.mock('../lib/helios', () => ({
 vi.mock('../lib/agentSelfImprovement', () => ({
   getAgentLessonPrecedence: vi.fn(),
 }));
-vi.mock('../lib/profileScope', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../lib/profileScope')>();
-  return { ...actual, usePageProfile: vi.fn() };
-});
 
 const loadCoverage = vi.mocked(getUxCoverage);
 const loadSuggestions = vi.mocked(listUxSuggestionsForProfile);
 const loadLessons = vi.mocked(getAgentLessonPrecedence);
-const pageProfile = vi.mocked(usePageProfile);
-const admin: PageProfileScope = {
-  profile: 'admin',
-  label: 'Admin',
-  loading: false,
-  error: null,
-  notice: null,
-  profiles: [],
-};
 const emptyCoverage: UxCoverageResponse = {
   profile: 'admin',
   viewports: [],
@@ -106,7 +92,6 @@ const profileLesson: AgentLesson = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  pageProfile.mockReturnValue(admin);
   loadCoverage.mockResolvedValue(emptyCoverage);
   loadSuggestions.mockResolvedValue([]);
   loadLessons.mockResolvedValue({
@@ -146,7 +131,7 @@ describe('UxDesignerPage', () => {
     loadCoverage.mockResolvedValue(coverage);
     render(<UxDesignerPage />);
 
-    const table = within(await screen.findByRole('table', { name: 'Coverage grid for Admin' }));
+    const table = within(await screen.findByRole('table', { name: 'Coverage grid' }));
     expect(
       screen.getByText('Captured 2 of 6 cells (33.3% coverage) across 2 screens and 3 viewports.')
     ).toBeTruthy();
@@ -170,8 +155,8 @@ describe('UxDesignerPage', () => {
   it('describes empty results separately', async () => {
     render(<UxDesignerPage />);
 
-    expect(await screen.findByText('No screens captured for this profile yet.')).toBeTruthy();
-    expect(await screen.findByText('No suggestions for this profile yet.')).toBeTruthy();
+    expect(await screen.findByText('No screens captured yet.')).toBeTruthy();
+    expect(await screen.findByText('No suggestions yet.')).toBeTruthy();
     expect(await screen.findByText('No lessons recorded for the UX Designer yet.')).toBeTruthy();
   });
 
@@ -226,7 +211,6 @@ describe('UxDesignerPage', () => {
       'Severity: high',
       'Screen: Dashboard',
       'Viewport: mobile',
-      'Profile: admin',
       'shot-1',
       'shot-2',
     ]) {
@@ -259,11 +243,6 @@ describe('UxDesignerPage', () => {
   });
 
   it('renders profile, role and shared lessons in precedence order, including retired history', async () => {
-    pageProfile.mockReturnValue({
-      ...admin,
-      profile: 'completeautomate',
-      label: 'CompleteAutomate',
-    });
     const roleLesson: AgentLesson = {
       ...profileLesson,
       id: 'role-lesson',
@@ -327,8 +306,8 @@ describe('UxDesignerPage', () => {
   });
 
   it.each([
-    ['Coverage grid', loadCoverage, 'No screens captured for this profile yet.'],
-    ['Suggestions', loadSuggestions, 'No suggestions for this profile yet.'],
+    ['Coverage grid', loadCoverage, 'No screens captured yet.'],
+    ['Suggestions', loadSuggestions, 'No suggestions yet.'],
     ['Lessons', loadLessons, 'No lessons recorded for the UX Designer yet.'],
   ] as const)('retries only %s after an error', async (heading, request, emptyText) => {
     request.mockRejectedValueOnce(new Error('Network error'));
@@ -348,43 +327,23 @@ describe('UxDesignerPage', () => {
     }
   });
 
-  it('clears previous profile content and ignores an old response when switching profiles', async () => {
-    let resolveAdminCoverage: (value: UxCoverageResponse) => void = () => {};
-    loadCoverage.mockReturnValueOnce(
-      new Promise((resolve) => {
-        resolveAdminCoverage = resolve;
-      })
-    );
-    loadSuggestions.mockResolvedValueOnce([openSuggestion]);
-    const { rerender } = render(<UxDesignerPage />);
+  it('loads unscoped UX data and renders no profile notice or profile label', async () => {
+    loadCoverage.mockResolvedValue(coverage);
+    loadSuggestions.mockResolvedValue([openSuggestion]);
+    render(<UxDesignerPage />);
 
     expect(await screen.findByText(openSuggestion.title)).toBeTruthy();
-    expect(loadCoverage).toHaveBeenCalledWith('admin');
-    expect(loadSuggestions).toHaveBeenCalledWith('admin', 'all');
-    expect(loadLessons).toHaveBeenCalledWith('ux-designer', 'admin');
-
-    pageProfile.mockReturnValue({
-      ...admin,
-      profile: 'completeautomate',
-      label: 'CompleteAutomate',
-    });
-    loadCoverage.mockResolvedValue({ ...coverage, profile: 'completeautomate' });
-    loadSuggestions.mockResolvedValue([{ ...openSuggestion, title: 'New profile suggestion' }]);
-    rerender(<UxDesignerPage />);
-
-    expect(loadCoverage).toHaveBeenLastCalledWith('completeautomate');
-    expect(loadSuggestions).toHaveBeenLastCalledWith('completeautomate', 'all');
-    expect(loadLessons).toHaveBeenLastCalledWith('ux-designer', 'completeautomate');
-    expect(screen.queryByText(openSuggestion.title)).toBeNull();
-    expect(await screen.findByText('New profile suggestion')).toBeTruthy();
-    expect(screen.getByText('Profile: completeautomate')).toBeTruthy();
-    await act(async () => resolveAdminCoverage(emptyCoverage));
-    expect(screen.getByRole('table', { name: 'Coverage grid for CompleteAutomate' })).toBeTruthy();
+    expect(loadCoverage).toHaveBeenCalledWith();
+    expect(loadSuggestions).toHaveBeenCalledWith(undefined, 'all');
+    expect(loadLessons).toHaveBeenCalledWith('ux-designer');
+    expect(screen.queryByText(/Showing /)).toBeNull();
+    expect(document.querySelector('[data-profile-scope]')).toBeNull();
+    expect(screen.queryByText(/Profile: /)).toBeNull();
   });
 
-  it('refreshes all three sections for the active profile', async () => {
+  it('refreshes all three sections', async () => {
     render(<UxDesignerPage />);
-    await screen.findByText('No suggestions for this profile yet.');
+    await screen.findByText('No suggestions yet.');
     loadSuggestions.mockResolvedValue([openSuggestion]);
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 

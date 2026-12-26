@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACTIVE_PROFILE_STORAGE_KEY, storeProfile } from '../lib/activeProfile';
+import { ACTIVE_PROFILE_STORAGE_KEY } from '../lib/activeProfile';
 import { getGroomingStatus } from '../lib/helios';
 import type { BacklogItem, GroomingStatusSummary } from '../lib/helios';
 import { StoriesGroomingPage } from './StoriesGroomingPage';
@@ -100,21 +100,20 @@ it('uses a singular count for one story', () => {
   expect(screen.getByText('1 story in Grooming')).toBeTruthy();
 });
 
-it('requests the active profile status and shows an empty list when only other profiles have work', async () => {
-  storeProfile('vimalmenon');
+it('shows every Grooming story regardless of profile and requests an unscoped status', async () => {
   state.backlog = [
-    story('COM-G1', 'Grooming', 'Other profile story', { labels: ['profile:admin'] }),
+    story('COM-G1', 'Grooming', 'Admin profile story', { labels: ['profile:admin'] }),
+    story('COM-G2', 'Grooming', 'Other profile story', { labels: ['profile:vimalmenon'] }),
   ];
   vi.mocked(getGroomingStatus).mockResolvedValue({ promoted: 0, flagged: 0, split: 0 });
   renderPage();
 
   await screen.findByText('Latest grooming pass');
-  expect(
-    screen.getByText('Showing Vimal Menon').closest('[data-profile-scope="scoped"]')
-  ).toBeTruthy();
-  expect(screen.getByText('No Grooming stories for Vimal Menon yet.')).toBeTruthy();
-  expect(screen.queryByText('Other profile story')).toBeNull();
-  expect(getGroomingStatus).toHaveBeenCalledWith('vimalmenon');
+  expect(screen.getByText('Admin profile story')).toBeTruthy();
+  expect(screen.getByText('Other profile story')).toBeTruthy();
+  expect(screen.queryByText(/Showing /)).toBeNull();
+  expect(document.querySelector('[data-profile-scope]')).toBeNull();
+  expect(getGroomingStatus).toHaveBeenCalledWith();
 });
 
 it('shows a zero count and empty note when no stories are in Grooming', () => {

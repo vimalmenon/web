@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ProfileScopeNotice } from '../components/ProfileScopeNotice';
 import {
   Badge,
   Button,
@@ -16,7 +15,6 @@ import { useProductOwnerData } from '../context/ProductOwnerDataContext';
 import { applySplitItems, fetchSplitPreview, type ProposedSplitItem } from '../lib/api';
 import { getGroomingStatus, type GroomingStatusSummary } from '../lib/helios';
 import { STATE_TONE, STORY_STATE } from '../lib/po';
-import { filterStoriesForProfile, usePageProfile } from '../lib/profileScope';
 
 export const SMALL_SCOPE_THRESHOLD = 5;
 export const SPLIT_PREVIEW_WARNING_THRESHOLD = SMALL_SCOPE_THRESHOLD;
@@ -38,13 +36,8 @@ function hasValidGroomingStatus(
 }
 
 export function StoriesGroomingPage() {
-  const scope = usePageProfile();
-  const { profile } = scope;
   const { backlog, loadingBacklog, backlogLoadError, refreshBacklog } = useProductOwnerData();
-  const groomingStories = filterStoriesForProfile(
-    backlog.filter((story) => story.state === STORY_STATE.GROOMING),
-    scope.error ? '' : profile
-  );
+  const groomingStories = backlog.filter((story) => story.state === STORY_STATE.GROOMING);
   const countLabel = `${groomingStories.length} ${groomingStories.length === 1 ? 'story' : 'stories'} in ${STORY_STATE.GROOMING}`;
   const [status, setStatus] = useState<GroomingStatusSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,7 +55,7 @@ export function StoriesGroomingPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getGroomingStatus(profile)
+    getGroomingStatus()
       .then((summary) => {
         if (cancelled) return;
         setStatus(summary);
@@ -79,7 +72,7 @@ export function StoriesGroomingPage() {
     return () => {
       cancelled = true;
     };
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,12 +134,6 @@ export function StoriesGroomingPage() {
         title={STORY_STATE.GROOMING}
         description="Stories awaiting grooming before they are ready for planning."
       />
-      <ProfileScopeNotice
-        profile={profile}
-        label={scope.label}
-        mode={scope.error ? 'fallback' : 'scoped'}
-        note={scope.error ?? scope.notice}
-      />
       {loading ? (
         <div className="mb-3">
           <Skeleton rows={2} label="Loading latest grooming pass summary" />
@@ -198,10 +185,7 @@ export function StoriesGroomingPage() {
           <Skeleton />
         </Card>
       ) : groomingStories.length === 0 ? (
-        <>
-          <EmptyNote>No stories awaiting grooming right now.</EmptyNote>
-          {!scope.error && <EmptyNote>No Grooming stories for {scope.label} yet.</EmptyNote>}
-        </>
+        <EmptyNote>No stories awaiting grooming right now.</EmptyNote>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {groomingStories.map((story) => (
