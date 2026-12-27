@@ -186,9 +186,7 @@ export default function WorkStoryDetailPage() {
               <dl className="space-y-4" aria-labelledby="story-details-heading">
                 {story.parent && (
                   <div className="flex flex-col sm:flex-row sm:gap-2">
-                    <dt className="font-medium text-muted-foreground sm:w-1/4">
-                      Parent Epic:
-                    </dt>
+                    <dt className="font-medium text-muted-foreground sm:w-1/4">Parent Epic:</dt>
                     <dd className="mt-1 sm:mt-0">
                       <Link
                         to={`/work/epics/${epicId}`}
