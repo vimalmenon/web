@@ -208,7 +208,7 @@ describe('WorkPage', () => {
       // Click the Filters button to open the dropdown (there are two: mobile and desktop)
       const filtersButtons = await screen.findAllByRole('button', { name: /Filters/i });
       fireEvent.click(filtersButtons[0]);
-      
+
       // Now the filter dropdowns should be visible
       const statusFilters = await screen.findAllByLabelText('Filter by status');
       expect(statusFilters.length).toBeGreaterThan(0);
