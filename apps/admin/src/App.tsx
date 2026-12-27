@@ -62,6 +62,9 @@ import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
 import ImprovementsPage from './pages/ImprovementsPage';
 import YouTubeScriptPage from './pages/YouTubeScriptPage';
+import WorkPage from './pages/WorkPage';
+import EpicDetailPage from './pages/EpicDetailPage';
+import WorkStoryDetailPage from './pages/WorkStoryDetailPage';
 
 import AppShell from './components/AppShell';
 import { ActiveProfileProvider } from './lib/activeProfile';
@@ -126,6 +129,9 @@ function AuthenticatedApp() {
           <Route path="/work/stories" element={<WorkStoriesPage />} />
           <Route path="/work/stories/burndown" element={<BurndownPage />} />
           <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
+          <Route path="/work" element={<WorkPage />} />
+          <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
+          <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
           <Route path="/stories/retro" element={<RetroPage />} />
           <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
