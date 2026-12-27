@@ -36,12 +36,16 @@ export default function WorkStoryDetailPage() {
       if (!epicId || !storyId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/po/issues/${epicId}`, { headers: await apiHeaders() });
+        const epicResp = await fetch(`${API_BASE}/po/issues/${epicId}`, {
+          headers: await apiHeaders(),
+        });
         if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
         const epicData = await epicResp.json();
         setEpic(epicData);
 
-        const storyResp = await fetch(`${API_BASE}/po/issues/${storyId}`, { headers: await apiHeaders() });
+        const storyResp = await fetch(`${API_BASE}/po/issues/${storyId}`, {
+          headers: await apiHeaders(),
+        });
         if (!storyResp.ok) throw new Error(`Failed to fetch story: ${storyResp.status}`);
         const storyData = await storyResp.json();
         setStory(storyData);
@@ -58,17 +62,17 @@ export default function WorkStoryDetailPage() {
   const breadcrumbItems = [
     { label: 'Work', href: '/work' },
     { label: epic?.title || epicId || 'Epic', href: `/work/epics/${epicId}` },
-    { label: story?.title || storyId || 'Story' }
+    { label: story?.title || storyId || 'Story' },
   ];
 
   const getStateBadgeTone = (state: string) => {
     const tones: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
-      'Backlog': 'info',
-      'Ready': 'warning',
+      Backlog: 'info',
+      Ready: 'warning',
       'In Progress': 'primary',
       'In Review': 'warning',
-      'Done': 'success',
-      'Archived': 'info'
+      Done: 'success',
+      Archived: 'info',
     };
     return tones[state] || 'info';
   };
@@ -79,7 +83,7 @@ export default function WorkStoryDetailPage() {
       1: 'Urgent',
       2: 'High',
       3: 'Medium',
-      4: 'Low'
+      4: 'Low',
     };
     return labels[priority] || 'Unknown';
   };
@@ -98,9 +102,7 @@ export default function WorkStoryDetailPage() {
       <div className="container mx-auto p-6">
         <Breadcrumb items={breadcrumbItems} />
         <Card>
-          <div className="p-4 text-center text-red-600">
-            Error: {error || 'Story not found'}
-          </div>
+          <div className="p-4 text-center text-red-600">Error: {error || 'Story not found'}</div>
         </Card>
       </div>
     );
@@ -109,7 +111,7 @@ export default function WorkStoryDetailPage() {
   return (
     <div className="container mx-auto p-6">
       <Breadcrumb items={breadcrumbItems} />
-      
+
       <div className="mb-6">
         <Link to={`/work/epics/${epicId}`}>
           <Button variant="ghost" size="sm" className="mb-4">
@@ -117,15 +119,11 @@ export default function WorkStoryDetailPage() {
             Back to Epic
           </Button>
         </Link>
-        
+
         <h1 className="text-3xl font-bold">{story.title}</h1>
         <div className="flex items-center gap-2 mt-3">
-          <Badge tone={getStateBadgeTone(story.state)}>
-            {story.state}
-          </Badge>
-          <Badge tone="info">
-            Priority: {getPriorityLabel(story.priority)}
-          </Badge>
+          <Badge tone={getStateBadgeTone(story.state)}>{story.state}</Badge>
+          <Badge tone="info">Priority: {getPriorityLabel(story.priority)}</Badge>
           <span className="text-sm text-muted-foreground">{story.identifier}</span>
         </div>
       </div>

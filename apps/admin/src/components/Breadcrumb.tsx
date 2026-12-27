@@ -22,10 +22,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
               {isLast || !item.href ? (
                 <span className="font-medium text-foreground">{item.label}</span>
               ) : (
-                <Link
-                  to={item.href}
-                  className="hover:text-foreground transition-colors"
-                >
+                <Link to={item.href} className="hover:text-foreground transition-colors">
                   {item.label}
                 </Link>
               )}

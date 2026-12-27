@@ -36,7 +36,9 @@ export default function EpicDetailPage() {
       if (!epicId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/po/issues/${epicId}`, { headers: await apiHeaders() });
+        const epicResp = await fetch(`${API_BASE}/po/issues/${epicId}`, {
+          headers: await apiHeaders(),
+        });
         if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
         const epicData = await epicResp.json();
         setEpic(epicData);
@@ -45,10 +47,10 @@ export default function EpicDetailPage() {
         if (!issuesResp.ok) throw new Error(`Failed to fetch issues: ${issuesResp.status}`);
         const issuesData = await issuesResp.json();
         const allIssues = issuesData.items || [];
-        const childStories = allIssues.filter((issue: any) => 
-          issue.parent === epicId && !issue.labels?.includes('epic')
+        const childStories = allIssues.filter(
+          (issue: Issue) => issue.parent === epicId && !issue.labels?.includes('epic')
         );
-        
+
         setStories(childStories);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch epic');
@@ -62,17 +64,17 @@ export default function EpicDetailPage() {
 
   const breadcrumbItems = [
     { label: 'Work', href: '/work' },
-    { label: epic?.title || epicId || 'Epic' }
+    { label: epic?.title || epicId || 'Epic' },
   ];
 
   const getStateBadgeTone = (state: string) => {
     const tones: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
-      'Backlog': 'info',
-      'Ready': 'warning',
+      Backlog: 'info',
+      Ready: 'warning',
       'In Progress': 'primary',
       'In Review': 'warning',
-      'Done': 'success',
-      'Archived': 'info'
+      Done: 'success',
+      Archived: 'info',
     };
     return tones[state] || 'info';
   };
@@ -83,7 +85,7 @@ export default function EpicDetailPage() {
       1: 'Urgent',
       2: 'High',
       3: 'Medium',
-      4: 'Low'
+      4: 'Low',
     };
     return labels[priority] || 'Unknown';
   };
@@ -102,9 +104,7 @@ export default function EpicDetailPage() {
       <div className="container mx-auto p-6">
         <Breadcrumb items={breadcrumbItems} />
         <Card>
-          <div className="p-4 text-center text-red-600">
-            Error: {error || 'Epic not found'}
-          </div>
+          <div className="p-4 text-center text-red-600">Error: {error || 'Epic not found'}</div>
         </Card>
       </div>
     );
@@ -113,7 +113,7 @@ export default function EpicDetailPage() {
   return (
     <div className="container mx-auto p-6">
       <Breadcrumb items={breadcrumbItems} />
-      
+
       <div className="mb-6">
         <Link to="/work">
           <Button variant="ghost" size="sm" className="mb-4">
@@ -121,15 +121,11 @@ export default function EpicDetailPage() {
             Back to Work
           </Button>
         </Link>
-        
+
         <h1 className="text-3xl font-bold">{epic.title}</h1>
         <div className="flex items-center gap-2 mt-3">
-          <Badge tone={getStateBadgeTone(epic.state)}>
-            {epic.state}
-          </Badge>
-          <Badge tone="info">
-            Priority: {getPriorityLabel(epic.priority)}
-          </Badge>
+          <Badge tone={getStateBadgeTone(epic.state)}>{epic.state}</Badge>
+          <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
           <span className="text-sm text-muted-foreground">{epic.identifier}</span>
         </div>
       </div>
@@ -154,13 +150,9 @@ export default function EpicDetailPage() {
 
       <Card>
         <div className="p-4">
-          <h2 className="text-lg font-semibold mb-4">
-            Child Stories ({stories.length})
-          </h2>
+          <h2 className="text-lg font-semibold mb-4">Child Stories ({stories.length})</h2>
           {stories.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              No child stories yet
-            </div>
+            <div className="text-center py-8 text-muted-foreground">No child stories yet</div>
           ) : (
             <div className="space-y-3">
               {stories.map((story) => (
@@ -173,15 +165,9 @@ export default function EpicDetailPage() {
                       <div className="flex-1">
                         <h3 className="font-medium">{story.title}</h3>
                         <div className="flex items-center gap-2 mt-2">
-                          <Badge tone={getStateBadgeTone(story.state)}>
-                            {story.state}
-                          </Badge>
-                          <Badge tone="info">
-                            Priority: {getPriorityLabel(story.priority)}
-                          </Badge>
-                          <span className="text-sm text-muted-foreground">
-                            {story.identifier}
-                          </span>
+                          <Badge tone={getStateBadgeTone(story.state)}>{story.state}</Badge>
+                          <Badge tone="info">Priority: {getPriorityLabel(story.priority)}</Badge>
+                          <span className="text-sm text-muted-foreground">{story.identifier}</span>
                         </div>
                       </div>
                     </div>
