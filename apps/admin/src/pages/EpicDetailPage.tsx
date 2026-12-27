@@ -44,19 +44,20 @@ export default function EpicDetailPage() {
       if (!epicId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/po/story/${epicId}`, {
+        // Fetch all issues and filter for the specific epic and its children
+        const backlogResp = await fetch(`${API_BASE}/po/backlog?limit=500`, {
           headers: await apiHeaders(),
         });
-        if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
-        const epicData = await epicResp.json();
+        if (!backlogResp.ok) throw new Error(`Failed to fetch backlog: ${backlogResp.status}`);
+        const backlogData = await backlogResp.json();
+        const allIssues = backlogData.items || [];
+
+        // Find the epic
+        const epicData = allIssues.find((issue: Issue) => issue.identifier === epicId);
+        if (!epicData) throw new Error('Epic not found');
         setEpic(epicData);
 
-        const issuesResp = await fetch(`${API_BASE}/po/backlog?limit=100`, {
-          headers: await apiHeaders(),
-        });
-        if (!issuesResp.ok) throw new Error(`Failed to fetch issues: ${issuesResp.status}`);
-        const issuesData = await issuesResp.json();
-        const allIssues = issuesData.items || [];
+        // Find child stories
         const childStories = allIssues.filter(
           (issue: Issue) => issue.parent === epicId && !issue.labels?.includes('epic')
         );
