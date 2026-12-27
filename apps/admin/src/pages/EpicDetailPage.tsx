@@ -104,7 +104,7 @@ export default function EpicDetailPage() {
       <div className="container mx-auto p-6">
         <Breadcrumb items={breadcrumbItems} />
         <Card>
-          <div className="p-4 text-center text-red-600">Error: {error || 'Epic not found'}</div>
+          <div className="p-4 text-center text-danger">Error: {error || 'Epic not found'}</div>
         </Card>
       </div>
     );
