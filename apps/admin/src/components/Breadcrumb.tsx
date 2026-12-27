@@ -16,7 +16,7 @@ interface BreadcrumbProps {
  * - Uses <ol> for ordered list
  * - Truncates long labels on small screens (max-w-32 sm:max-w-none)
  * - Current page marked with aria-current="page"
- * - Touch-friendly link targets (min-h-[44px])
+ * - Touch-friendly link targets (min-h-11)
  */
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
@@ -43,7 +43,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
               ) : (
                 <Link
                   to={item.href}
-                  className="hover:text-foreground transition-colors truncate max-w-32 sm:max-w-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-[44px] inline-flex items-center"
+                  className="hover:text-foreground transition-colors truncate max-w-32 sm:max-w-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-h-11 inline-flex items-center"
                   title={item.label}
                 >
                   {item.label}

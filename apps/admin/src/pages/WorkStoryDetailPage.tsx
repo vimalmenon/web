@@ -133,7 +133,7 @@ export default function WorkStoryDetailPage() {
         <>
           <div className="mb-6">
             <Link to={`/work/epics/${epicId}`} className={`inline-block ${focusRing} rounded`}>
-              <Button variant="ghost" size="sm" className="mb-4 min-h-[44px]">
+              <Button variant="ghost" size="sm" className="mb-4 min-h-11">
                 <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
                 Back to Epic
               </Button>

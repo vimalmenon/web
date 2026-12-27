@@ -124,7 +124,7 @@ export default function WorkPage() {
             <div key={epic.identifier} role="listitem">
               <Link
                 to={`/work/epics/${epic.identifier}`}
-                className={`block min-h-[44px] rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+                className={`block min-h-11 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
                 aria-label={`${epic.title}, ${epic.state}, Priority ${getPriorityLabel(epic.priority)}`}
               >
                 <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">

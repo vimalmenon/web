@@ -137,7 +137,7 @@ export default function EpicDetailPage() {
         <>
           <div className="mb-6">
             <Link to="/work/epics" className={`inline-block ${focusRing} rounded`}>
-              <Button variant="ghost" size="sm" className="mb-4 min-h-[44px]">
+              <Button variant="ghost" size="sm" className="mb-4 min-h-11">
                 <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
                 Back to Epics
               </Button>
@@ -199,7 +199,7 @@ export default function EpicDetailPage() {
                     <div key={story.identifier} role="listitem">
                       <Link
                         to={`/work/epics/${epicId}/stories/${story.identifier}`}
-                        className={`block min-h-[44px] rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+                        className={`block min-h-11 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
                         aria-label={`${story.title}, ${story.state}, Priority ${getPriorityLabel(story.priority)}`}
                       >
                         <div className="p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer">
