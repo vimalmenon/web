@@ -98,6 +98,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
   const work = nav[13];
   expect(work).toMatchObject({ text: 'Work', to: '/work/stories' });
   expect('children' in work ? work.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['Epics', '/work/epics'],
     ['Stories', '/work/stories'],
     ['Burndown', '/work/stories/burndown'],
     ['Improvements', '/work/stories/improvements'],
@@ -279,6 +280,9 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/work/messages/:messageId',
       '/notifications',
       '/portfolio',
+      '/work/epics',
+      '/work/epics/:epicId',
+      '/work/epics/:epicId/stories/:storyId',
       '/work/youtube-script',
       '/work/page-enhancement',
       '/work/blog-script',

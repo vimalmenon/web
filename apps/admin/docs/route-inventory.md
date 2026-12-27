@@ -104,3 +104,6 @@ Current baseline: **54 keep, 16 redirect, no merge or retire entries** (70 route
 | `/workflow-steps` | AI Team | redirect | AI Team | /agents?tab=youtube-script |
 | `/youtube-script` | AI Team | redirect | AI Team | /agents?tab=youtube-script |
 | `/team/quality-analyst/gaps` | Team | keep | Quality | /team/quality-analyst/gaps |
+| `/work/epics` | Workspace | keep | Workspace | /work/epics |
+| `/work/epics/:epicId` | Workspace | keep | Workspace | /work/epics/:epicId |
+| `/work/epics/:epicId/stories/:storyId` | Workspace | keep | Workspace | /work/epics/:epicId/stories/:storyId |

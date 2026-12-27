@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routesAnalyzed": 54,
+  "routesAnalyzed": 57,
   "overlapCandidates": [
     {
       "routes": [
@@ -1597,6 +1597,23 @@
       "sharedDataSources": [
         "po.getStoryStateTone"
       ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/work/epics/:epicId",
+        "/work/epics/:epicId/stories/:storyId"
+      ],
+      "classifications": {
+        "/work/epics/:epicId": "keep",
+        "/work/epics/:epicId/stories/:storyId": "keep"
+      },
+      "reasons": [
+        "shared-heading"
+      ],
+      "sharedHeading": "Description",
+      "sharedKpiStrip": [],
+      "sharedDataSources": [],
       "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
     },
     {
