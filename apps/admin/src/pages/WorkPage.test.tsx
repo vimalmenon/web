@@ -117,7 +117,10 @@ describe('WorkPage', () => {
       // Mobile shows first letter only (D, I, B), desktop shows full text
       // The Badge component renders text with spans, so we need to check for the count
       // Use a more flexible approach: find all elements and check their content
-
+      
+      // Wait for the epic card to render (it needs to fetch data first)
+      await screen.findByText('Test Epic');
+      
       // Check that we have badges with counts (the exact text format varies by viewport)
       // Look for any element containing "1" that's likely a badge
       // The epic card should show "1/3" for completion, so check for that
