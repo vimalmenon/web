@@ -36,14 +36,14 @@ export default function EpicDetailPage() {
       if (!epicId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/po/issues/${epicId}`, {
+        const epicResp = await fetch(`${API_BASE}/api/v1/issues/${epicId}`, {
           headers: await apiHeaders(),
         });
         if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
         const epicData = await epicResp.json();
         setEpic(epicData);
 
-        const issuesResp = await fetch(`${API_BASE}/po/issues`, { headers: await apiHeaders() });
+        const issuesResp = await fetch(`${API_BASE}/api/v1/issues?limit=100`, { headers: await apiHeaders() });
         if (!issuesResp.ok) throw new Error(`Failed to fetch issues: ${issuesResp.status}`);
         const issuesData = await issuesResp.json();
         const allIssues = issuesData.items || [];
