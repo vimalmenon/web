@@ -80,7 +80,7 @@ function FilterDropdown({
         </svg>
         <span>Filters</span>
         {activeFilterCount > 0 && (
-          <Badge variant="primary" className="ml-1 text-xs">
+          <Badge variant="default" className="ml-1 text-xs">
             {activeFilterCount}
           </Badge>
         )}
