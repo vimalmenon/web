@@ -37,14 +37,14 @@ export default function WorkStoryDetailPage() {
       if (!epicId || !storyId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/api/v1/issues/${epicId}`, {
+        const epicResp = await fetch(`${API_BASE}/po/story/${epicId}`, {
           headers: await apiHeaders(),
         });
         if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
         const epicData = await epicResp.json();
         setEpic(epicData);
 
-        const storyResp = await fetch(`${API_BASE}/api/v1/issues/${storyId}`, {
+        const storyResp = await fetch(`${API_BASE}/po/story/${storyId}`, {
           headers: await apiHeaders(),
         });
         if (!storyResp.ok) throw new Error(`Failed to fetch story: ${storyResp.status}`);

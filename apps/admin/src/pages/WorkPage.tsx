@@ -29,7 +29,7 @@ export default function WorkPage() {
   useEffect(() => {
     async function fetchEpics() {
       try {
-        const resp = await fetch(`${API_BASE}/api/v1/issues?limit=100`, {
+        const resp = await fetch(`${API_BASE}/po/backlog?limit=100`, {
           headers: await apiHeaders(),
         });
         if (!resp.ok) throw new Error(`Failed to fetch issues: ${resp.status}`);
