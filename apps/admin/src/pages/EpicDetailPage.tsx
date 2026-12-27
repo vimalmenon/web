@@ -63,7 +63,7 @@ export default function EpicDetailPage() {
   }, [epicId]);
 
   const breadcrumbItems = [
-    { label: 'Work', href: '/work' },
+    { label: 'Epics', href: '/work/epics' },
     { label: epic?.title || epicId || 'Epic' },
   ];
 
@@ -96,7 +96,7 @@ export default function EpicDetailPage() {
       description="Epic details and child stories"
       breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[
-        { to: '/work', label: 'All Epics' },
+        { to: '/work/epics', label: 'All Epics' },
         { to: '/work/stories', label: 'Work Stories' },
       ]}
     >
@@ -117,10 +117,10 @@ export default function EpicDetailPage() {
       {!loading && !error && epic && (
         <>
           <div className="mb-6">
-            <Link to="/work">
+            <Link to="/work/epics">
               <Button variant="ghost" size="sm" className="mb-4">
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Work
+                Back to Epics
               </Button>
             </Link>
 

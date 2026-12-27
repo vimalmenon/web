@@ -33,7 +33,7 @@ export default function WorkPage() {
         const data = await resp.json();
         const issues = data.items || [];
 
-        const epicList = issues.filter((issue: Issue) => issue.labels?.includes('epic'));
+        const epicList = issues.filter((issue: Epic) => issue.labels?.includes('epic'));
 
         setEpics(epicList);
       } catch (err) {
@@ -46,7 +46,7 @@ export default function WorkPage() {
     fetchEpics();
   }, []);
 
-  const breadcrumbItems = [{ label: 'Work' }];
+  const breadcrumbItems = [{ label: 'Epics' }];
 
   const getStateBadgeTone = (state: string) => {
     const tones: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
@@ -73,7 +73,7 @@ export default function WorkPage() {
 
   return (
     <AdminPageShell
-      title="Work"
+      title="Epics"
       description="View and manage epics and their child stories"
       breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[

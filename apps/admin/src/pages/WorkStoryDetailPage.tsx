@@ -60,7 +60,7 @@ export default function WorkStoryDetailPage() {
   }, [epicId, storyId]);
 
   const breadcrumbItems = [
-    { label: 'Work', href: '/work' },
+    { label: 'Epics', href: '/work/epics' },
     { label: epic?.title || epicId || 'Epic', href: `/work/epics/${epicId}` },
     { label: story?.title || storyId || 'Story' },
   ];
@@ -95,7 +95,7 @@ export default function WorkStoryDetailPage() {
       breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[
         { to: `/work/epics/${epicId}`, label: 'Back to Epic' },
-        { to: '/work', label: 'All Epics' },
+        { to: '/work/epics', label: 'All Epics' },
       ]}
     >
       {loading && <div className="text-center py-12">Loading story...</div>}

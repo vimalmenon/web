@@ -438,7 +438,7 @@
       "owner": "Quality"
     },
     {
-      "path": "/work",
+      "path": "/work/epics",
       "navGroup": "Workspace",
       "classification": "keep",
       "owner": "Workspace"

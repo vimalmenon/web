@@ -129,7 +129,7 @@ function AuthenticatedApp() {
           <Route path="/work/stories" element={<WorkStoriesPage />} />
           <Route path="/work/stories/burndown" element={<BurndownPage />} />
           <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
-          <Route path="/work" element={<WorkPage />} />
+          <Route path="/work/epics" element={<WorkPage />} />
           <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
           <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
