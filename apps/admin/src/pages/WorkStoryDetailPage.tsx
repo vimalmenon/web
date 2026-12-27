@@ -186,7 +186,7 @@ export default function WorkStoryDetailPage() {
               <dl className="space-y-4" aria-labelledby="story-details-heading">
                 {story.parent && (
                   <div className="flex flex-col sm:flex-row sm:gap-2">
-                    <dt className="font-medium text-muted-foreground sm:min-w-[120px]">
+                    <dt className="font-medium text-muted-foreground sm:w-1/4">
                       Parent Epic:
                     </dt>
                     <dd className="mt-1 sm:mt-0">
@@ -201,7 +201,7 @@ export default function WorkStoryDetailPage() {
                 )}
                 {story.labels && story.labels.length > 0 && (
                   <div className="flex flex-col sm:flex-row sm:gap-2">
-                    <dt className="font-medium text-muted-foreground sm:min-w-[120px]">Labels:</dt>
+                    <dt className="font-medium text-muted-foreground sm:w-1/4">Labels:</dt>
                     <dd className="flex flex-wrap gap-2 mt-1 sm:mt-0">
                       {story.labels.map((label) => (
                         <Badge key={label} tone="info" size="sm">
