@@ -4,6 +4,7 @@ import { AdminPageShell, Card, Badge, Button } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { ArrowLeft } from 'lucide-react';
 import { API_BASE } from '../lib/helios';
+import { focusRing } from '../styles/design-tokens';
 
 interface Issue {
   identifier: string;
@@ -36,14 +37,14 @@ export default function WorkStoryDetailPage() {
       if (!epicId || !storyId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/po/issues/${epicId}`, {
+        const epicResp = await fetch(`${API_BASE}/api/v1/issues/${epicId}`, {
           headers: await apiHeaders(),
         });
         if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
         const epicData = await epicResp.json();
         setEpic(epicData);
 
-        const storyResp = await fetch(`${API_BASE}/po/issues/${storyId}`, {
+        const storyResp = await fetch(`${API_BASE}/api/v1/issues/${storyId}`, {
           headers: await apiHeaders(),
         });
         if (!storyResp.ok) throw new Error(`Failed to fetch story: ${storyResp.status}`);
@@ -98,42 +99,70 @@ export default function WorkStoryDetailPage() {
         { to: '/work/epics', label: 'All Epics' },
       ]}
     >
-      {loading && <div className="text-center py-12">Loading story...</div>}
+      {loading && (
+        <div
+          className="text-center py-12 text-muted-foreground"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="mt-4">Loading story...</p>
+        </div>
+      )}
 
       {error && (
-        <Card>
-          <div className="p-4 text-center text-danger">Error: {error}</div>
+        <Card role="alert" aria-live="assertive">
+          <div className="p-4 text-center text-danger">
+            <p className="font-medium">Error loading story</p>
+            <p className="mt-1 text-sm">{error}</p>
+          </div>
         </Card>
       )}
 
       {!loading && !error && !story && (
-        <Card>
-          <div className="p-4 text-center text-danger">Story not found</div>
+        <Card role="alert">
+          <div className="p-4 text-center text-danger">
+            <p className="font-medium">Story not found</p>
+            <p className="mt-1 text-sm">The story you're looking for doesn't exist.</p>
+          </div>
         </Card>
       )}
 
       {!loading && !error && story && (
         <>
           <div className="mb-6">
-            <Link to={`/work/epics/${epicId}`}>
-              <Button variant="ghost" size="sm" className="mb-4">
-                <ArrowLeft className="h-4 w-4 mr-2" />
+            <Link
+              to={`/work/epics/${epicId}`}
+              className={`inline-block ${focusRing} rounded`}
+            >
+              <Button variant="ghost" size="sm" className="mb-4 min-h-[44px]">
+                <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
                 Back to Epic
               </Button>
             </Link>
 
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex flex-wrap items-center gap-2 mt-3">
               <Badge tone={getStateBadgeTone(story.state)}>{story.state}</Badge>
               <Badge tone="info">Priority: {getPriorityLabel(story.priority)}</Badge>
-              <span className="text-sm text-muted-foreground">{story.identifier}</span>
+              <span className="text-sm text-muted-foreground break-words">
+                {story.identifier}
+              </span>
             </div>
           </div>
 
           {story.description && (
             <Card className="mb-6">
               <div className="p-4">
-                <h2 className="text-lg font-semibold mb-2">Description</h2>
-                <div className="whitespace-pre-wrap break-words text-sm">{story.description}</div>
+                <h2 className="text-lg font-semibold mb-2" id="story-description-heading">
+                  Description
+                </h2>
+                <div
+                  className="whitespace-pre-wrap break-words text-sm"
+                  aria-labelledby="story-description-heading"
+                >
+                  {story.description}
+                </div>
               </div>
             </Card>
           )}
@@ -141,8 +170,13 @@ export default function WorkStoryDetailPage() {
           {story.acceptance_criteria && (
             <Card className="mb-6">
               <div className="p-4">
-                <h2 className="text-lg font-semibold mb-2">Acceptance Criteria</h2>
-                <div className="whitespace-pre-wrap break-words text-sm">
+                <h2 className="text-lg font-semibold mb-2" id="story-ac-heading">
+                  Acceptance Criteria
+                </h2>
+                <div
+                  className="whitespace-pre-wrap break-words text-sm"
+                  aria-labelledby="story-ac-heading"
+                >
                   {story.acceptance_criteria}
                 </div>
               </div>
@@ -151,22 +185,31 @@ export default function WorkStoryDetailPage() {
 
           <Card>
             <div className="p-4">
-              <h2 className="text-lg font-semibold mb-4">Story Details</h2>
-              <dl className="space-y-3">
+              <h2 className="text-lg font-semibold mb-4" id="story-details-heading">
+                Story Details
+              </h2>
+              <dl className="space-y-4" aria-labelledby="story-details-heading">
                 {story.parent && (
-                  <div className="flex gap-2">
-                    <dt className="font-medium text-muted-foreground">Parent Epic:</dt>
-                    <dd>
-                      <Link to={`/work/epics/${epicId}`} className="text-primary hover:underline">
+                  <div className="flex flex-col sm:flex-row sm:gap-2">
+                    <dt className="font-medium text-muted-foreground sm:min-w-[120px]">
+                      Parent Epic:
+                    </dt>
+                    <dd className="mt-1 sm:mt-0">
+                      <Link
+                        to={`/work/epics/${epicId}`}
+                        className={`text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing} rounded`}
+                      >
                         {epic?.title || epicId}
                       </Link>
                     </dd>
                   </div>
                 )}
                 {story.labels && story.labels.length > 0 && (
-                  <div className="flex gap-2">
-                    <dt className="font-medium text-muted-foreground">Labels:</dt>
-                    <dd className="flex flex-wrap gap-2">
+                  <div className="flex flex-col sm:flex-row sm:gap-2">
+                    <dt className="font-medium text-muted-foreground sm:min-w-[120px]">
+                      Labels:
+                    </dt>
+                    <dd className="flex flex-wrap gap-2 mt-1 sm:mt-0">
                       {story.labels.map((label) => (
                         <Badge key={label} tone="info" size="sm">
                           {label}

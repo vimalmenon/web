@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AdminPageShell, Card, Badge } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { API_BASE } from '../lib/helios';
+import { focusRing } from '../styles/design-tokens';
 
 interface Epic {
   identifier: string;
@@ -28,7 +29,7 @@ export default function WorkPage() {
   useEffect(() => {
     async function fetchEpics() {
       try {
-        const resp = await fetch(`${API_BASE}/po/issues`, { headers: await apiHeaders() });
+        const resp = await fetch(`${API_BASE}/api/v1/issues?limit=100`, { headers: await apiHeaders() });
         if (!resp.ok) throw new Error(`Failed to fetch issues: ${resp.status}`);
         const data = await resp.json();
         const issues = data.items || [];
@@ -81,37 +82,63 @@ export default function WorkPage() {
         { to: '/stories/backlog', label: 'Backlog' },
       ]}
     >
-      {loading && <div className="text-center py-12">Loading epics...</div>}
+      {loading && (
+        <div
+          className="text-center py-12 text-muted-foreground"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="mt-4">Loading epics...</p>
+        </div>
+      )}
 
       {error && (
-        <Card>
-          <div className="p-4 text-center text-danger">Error: {error}</div>
+        <Card role="alert" aria-live="assertive">
+          <div className="p-4 text-center text-danger">
+            <p className="font-medium">Error loading epics</p>
+            <p className="mt-1 text-sm">{error}</p>
+          </div>
         </Card>
       )}
 
       {!loading && !error && epics.length === 0 && (
         <Card>
-          <div className="p-4 text-center text-muted-foreground">
-            No epics found. Create an epic to get started.
+          <div className="p-8 text-center text-muted-foreground">
+            <p className="font-medium">No epics found</p>
+            <p className="mt-2 text-sm">Create an epic to get started tracking your work.</p>
           </div>
         </Card>
       )}
 
       {!loading && !error && epics.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+          role="list"
+          aria-label="Epics list"
+        >
           {epics.map((epic) => (
-            <Link key={epic.identifier} to={`/work/epics/${epic.identifier}`}>
-              <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-                <div className="p-4">
-                  <h2 className="text-lg font-semibold">{epic.title}</h2>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Badge tone={getStateBadgeTone(epic.state)}>{epic.state}</Badge>
-                    <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
+            <div key={epic.identifier} role="listitem">
+              <Link
+                to={`/work/epics/${epic.identifier}`}
+                className={`block min-h-[44px] rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+                aria-label={`${epic.title}, ${epic.state}, Priority ${getPriorityLabel(epic.priority)}`}
+              >
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+                  <div className="p-4">
+                    <h2 className="text-lg font-semibold break-words">{epic.title}</h2>
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <Badge tone={getStateBadgeTone(epic.state)}>{epic.state}</Badge>
+                      <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
+                    </div>
+                    <div className="text-sm text-muted-foreground mt-3 break-words">
+                      {epic.identifier}
+                    </div>
                   </div>
-                  <div className="text-sm text-muted-foreground mt-3">{epic.identifier}</div>
-                </div>
-              </Card>
-            </Link>
+                </Card>
+              </Link>
+            </div>
           ))}
         </div>
       )}
