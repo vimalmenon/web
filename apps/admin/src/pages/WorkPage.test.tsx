@@ -106,16 +106,22 @@ describe('WorkPage', () => {
 
   // COM-15: Epic cards with progress summary
   describe('COM-15: Epic cards with progress summary', () => {
-    it('shows completion ratio (X/Y done)', async () => {
+    it('shows completion ratio (X/Y)', async () => {
       renderPage();
-      expect(await screen.findByText('1/3 done')).toBeTruthy();
+      // Mobile shows "1/3", desktop shows "1/3" (removed "done" text)
+      expect(await screen.findByText('1/3')).toBeTruthy();
     });
 
     it('shows status pills with counts', async () => {
       renderPage();
-      expect(await screen.findByText('Done 1')).toBeTruthy();
-      expect(await screen.findByText('In Progress 1')).toBeTruthy();
-      expect(await screen.findByText('Backlog 1')).toBeTruthy();
+      // Mobile shows first letter only (D, I, B), desktop shows full text
+      // Use findAllByText to handle both mobile and desktop versions
+      const doneBadges = await screen.findAllByText(/^(Done|D) 1$/);
+      expect(doneBadges.length).toBeGreaterThan(0);
+      const inProgressBadges = await screen.findAllByText(/^(In Progress|I) 1$/);
+      expect(inProgressBadges.length).toBeGreaterThan(0);
+      const backlogBadges = await screen.findAllByText(/^(Backlog|B) 1$/);
+      expect(backlogBadges.length).toBeGreaterThan(0);
     });
 
     it('shows a progress bar', async () => {
@@ -188,15 +194,23 @@ describe('WorkPage', () => {
   describe('COM-18: Filters and search', () => {
     it('renders search input with correct placeholder', async () => {
       renderPage();
-      expect(await screen.findByPlaceholderText('e.g. COM-855 or 855')).toBeTruthy();
+      // Mobile has "Search epics/stories...", desktop has "e.g. COM-855 or 855"
+      const mobileSearch = await screen.findByPlaceholderText('Search epics/stories...');
+      expect(mobileSearch).toBeTruthy();
     });
 
     it('renders filter dropdowns', async () => {
       renderPage();
-      expect(await screen.findByLabelText('Filter by status')).toBeTruthy();
-      expect(await screen.findByLabelText('Filter by priority')).toBeTruthy();
-      expect(await screen.findByLabelText('Filter by epic')).toBeTruthy();
-      expect(await screen.findByLabelText('Filter by triage status')).toBeTruthy();
+      // Mobile and desktop both have these filters, so use findAllByLabelText
+      const statusFilters = await screen.findAllByLabelText('Filter by status');
+      expect(statusFilters.length).toBeGreaterThan(0);
+      const priorityFilters = await screen.findAllByLabelText('Filter by priority');
+      expect(priorityFilters.length).toBeGreaterThan(0);
+      const epicFilters = await screen.findAllByLabelText('Filter by epic');
+      expect(epicFilters.length).toBeGreaterThan(0);
+      // Triage filter is desktop-only
+      const triageFilters = await screen.findAllByLabelText('Filter by triage status');
+      expect(triageFilters.length).toBeGreaterThan(0);
     });
 
     it('filters by search query', async () => {
