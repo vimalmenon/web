@@ -3289,10 +3289,7 @@ export const fetchAnalytics = getAnalytics;
 // --- QA Gaps API (issues-backed, COM-19) ---
 
 export type QAGapCategory =
-  | 'api-contract'
-  | 'information-architecture'
-  | 'authentication'
-  | 'epic-level';
+  'api-contract' | 'information-architecture' | 'authentication' | 'epic-level';
 
 export type QAGapSeverity = 'low' | 'medium' | 'high' | 'critical';
 
@@ -3372,40 +3369,30 @@ export async function listQAGaps(params?: {
 
 /** Get a specific QA gap by identifier (issues-backed). */
 export async function getQAGap(identifier: string): Promise<QAGap> {
-  const resp = await fetch(
-    `${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`,
-    { headers: await apiHeaders() }
-  );
+  const resp = await fetch(`${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`, {
+    headers: await apiHeaders(),
+  });
   if (!resp.ok) throw new Error(`Get QA gap failed: ${resp.status}`);
   return (await resp.json()) as QAGap;
 }
 
 /** Update a QA gap (issues-backed). */
-export async function updateQAGap(
-  identifier: string,
-  input: QAGapUpdateInput
-): Promise<QAGap> {
-  const resp = await fetch(
-    `${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`,
-    {
-      method: 'PATCH',
-      headers: await apiHeaders(),
-      body: JSON.stringify(input),
-    }
-  );
+export async function updateQAGap(identifier: string, input: QAGapUpdateInput): Promise<QAGap> {
+  const resp = await fetch(`${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`, {
+    method: 'PATCH',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
   if (!resp.ok) throw new Error(`Update QA gap failed: ${resp.status}`);
   return (await resp.json()) as QAGap;
 }
 
 /** Delete a QA gap (issues-backed). */
 export async function deleteQAGap(identifier: string): Promise<void> {
-  const resp = await fetch(
-    `${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`,
-    {
-      method: 'DELETE',
-      headers: await apiHeaders(),
-    }
-  );
+  const resp = await fetch(`${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
   if (!resp.ok) throw new Error(`Delete QA gap failed: ${resp.status}`);
 }
 
