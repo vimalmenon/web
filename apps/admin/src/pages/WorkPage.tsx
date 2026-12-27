@@ -134,7 +134,9 @@ function EpicCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] sm:text-xs text-muted-foreground break-words">{epic.identifier}</div>
+              <div className="text-[10px] sm:text-xs text-muted-foreground break-words">
+                {epic.identifier}
+              </div>
               <Link
                 to={`/work/epics/${epic.identifier}`}
                 className="text-sm sm:text-base font-semibold break-words whitespace-pre-wrap hover:underline"
@@ -155,7 +157,8 @@ function EpicCard({
               if (!count) return null;
               return (
                 <Badge key={status} tone={getStateBadgeTone(status)} size="sm">
-                  <span className="hidden sm:inline">{status} </span>{count}
+                  <span className="hidden sm:inline">{status} </span>
+                  {count}
                 </Badge>
               );
             })}
@@ -163,7 +166,8 @@ function EpicCard({
               .filter(([status]) => !statusOrder.includes(status))
               .map(([status, count]) => (
                 <Badge key={status} tone={getStateBadgeTone(status)} size="sm">
-                  <span className="hidden sm:inline">{status} </span>{count}
+                  <span className="hidden sm:inline">{status} </span>
+                  {count}
                 </Badge>
               ))}
           </div>
@@ -197,7 +201,10 @@ function EpicCard({
           ) : (
             <ul className="space-y-1 sm:space-y-1.5" role="list">
               {epic.children.map((child) => (
-                <li key={child.identifier} className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                <li
+                  key={child.identifier}
+                  className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm"
+                >
                   <Link
                     to={`/work/stories/${child.identifier}`}
                     className={`min-w-0 flex-1 truncate text-foreground hover:underline ${focusRing}`}
@@ -484,7 +491,7 @@ export default function WorkPage() {
                   />
                 </div>
               </div>
-              
+
               {/* Desktop: Full filter row */}
               <div className="hidden sm:flex flex-row flex-wrap gap-3 items-end">
                 <div className="min-w-0 flex-1 sm:min-w-48">
