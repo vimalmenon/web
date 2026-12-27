@@ -119,10 +119,10 @@ describe('WorkPage', () => {
       // Use a more flexible approach: find all badges and check their content
       const badges = await screen.findAllByRole('status');
       expect(badges.length).toBeGreaterThan(0);
-      
+
       // Check that we have badges with counts (the exact text format varies by viewport)
-      const badgeTexts = badges.map(b => b.textContent);
-      expect(badgeTexts.some(t => t?.includes('1'))).toBeTruthy();
+      const badgeTexts = badges.map((b) => b.textContent);
+      expect(badgeTexts.some((t) => t?.includes('1'))).toBeTruthy();
     });
 
     it('shows a progress bar', async () => {
