@@ -135,9 +135,13 @@ function EpicCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-xs text-muted-foreground break-words">{epic.identifier}</div>
-              <h2 className="text-base font-semibold break-words whitespace-pre-wrap">
+              <Link
+                to={`/work/epics/${epic.identifier}`}
+                className="text-base font-semibold break-words whitespace-pre-wrap hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {epic.title}
-              </h2>
+              </Link>
             </div>
             <div className="shrink-0 text-right">
               <div className="text-sm font-semibold text-success">
