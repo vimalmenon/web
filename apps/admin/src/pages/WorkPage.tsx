@@ -491,7 +491,7 @@ export default function WorkPage() {
               {hasActiveFilters && (
                 <div className="mt-3 flex items-center gap-2">
                   <Button
-                    variant="link"
+                    variant="ghost"
                     onClick={() => setSearchParams(new URLSearchParams())}
                     className={`text-sm text-primary hover:underline ${focusRing}`}
                   >
