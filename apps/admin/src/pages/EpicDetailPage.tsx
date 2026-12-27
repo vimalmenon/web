@@ -134,7 +134,7 @@ export default function EpicDetailPage() {
         <Card className="mb-6">
           <div className="p-4">
             <h2 className="text-lg font-semibold mb-2">Description</h2>
-            <div className="whitespace-pre-wrap text-sm">{epic.description}</div>
+            <div className="whitespace-pre-wrap break-words text-sm">{epic.description}</div>
           </div>
         </Card>
       )}
@@ -143,7 +143,7 @@ export default function EpicDetailPage() {
         <Card className="mb-6">
           <div className="p-4">
             <h2 className="text-lg font-semibold mb-2">Acceptance Criteria</h2>
-            <div className="whitespace-pre-wrap text-sm">{epic.acceptance_criteria}</div>
+            <div className="whitespace-pre-wrap break-words text-sm">{epic.acceptance_criteria}</div>
           </div>
         </Card>
       )}
