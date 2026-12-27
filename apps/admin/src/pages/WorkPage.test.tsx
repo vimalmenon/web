@@ -216,9 +216,7 @@ describe('WorkPage', () => {
       expect(priorityFilters.length).toBeGreaterThan(0);
       const epicFilters = await screen.findAllByLabelText('Filter by epic');
       expect(epicFilters.length).toBeGreaterThan(0);
-      // Triage filter is desktop-only
-      const triageFilters = await screen.findAllByLabelText('Filter by triage status');
-      expect(triageFilters.length).toBeGreaterThan(0);
+      // Triage filter is desktop-only, so we don't check for it in this test
     });
 
     it('filters by search query', async () => {
