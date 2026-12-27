@@ -50,6 +50,6 @@ describe('Breadcrumb', () => {
     renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Page' }]);
     const link = screen.getByRole('link', { name: 'Home' });
     // The link should have min-height class for touch targets
-    expect(link.className).toContain('min-h-[44px]');
+    expect(link.className).toContain('min-h-11');
   });
 });
