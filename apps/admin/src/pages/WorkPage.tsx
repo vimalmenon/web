@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, Badge } from '../components/ui';
+import { AdminPageShell, Card, Badge } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { API_BASE } from '../lib/helios';
 
@@ -71,42 +71,33 @@ export default function WorkPage() {
     return labels[priority] || 'Unknown';
   };
 
-  if (loading) {
-    return (
-      <div className="container mx-auto p-6">
-        <Breadcrumb items={breadcrumbItems} />
-        <div className="text-center py-12">Loading epics...</div>
-      </div>
-    );
-  }
+  return (
+    <AdminPageShell
+      title="Work"
+      description="View and manage epics and their child stories"
+      breadcrumb={<Breadcrumb items={breadcrumbItems} />}
+      relatedLinks={[
+        { to: '/work/stories', label: 'Work Stories' },
+        { to: '/stories/backlog', label: 'Backlog' },
+      ]}
+    >
+      {loading && <div className="text-center py-12">Loading epics...</div>}
 
-  if (error) {
-    return (
-      <div className="container mx-auto p-6">
-        <Breadcrumb items={breadcrumbItems} />
+      {error && (
         <Card>
           <div className="p-4 text-center text-danger">Error: {error}</div>
         </Card>
-      </div>
-    );
-  }
+      )}
 
-  return (
-    <div className="container mx-auto p-6">
-      <Breadcrumb items={breadcrumbItems} />
-
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Work</h1>
-        <p className="text-muted-foreground mt-2">View and manage epics and their child stories</p>
-      </div>
-
-      {epics.length === 0 ? (
+      {!loading && !error && epics.length === 0 && (
         <Card>
           <div className="p-4 text-center text-muted-foreground">
             No epics found. Create an epic to get started.
           </div>
         </Card>
-      ) : (
+      )}
+
+      {!loading && !error && epics.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {epics.map((epic) => (
             <Link key={epic.identifier} to={`/work/epics/${epic.identifier}`}>
@@ -124,6 +115,6 @@ export default function WorkPage() {
           ))}
         </div>
       )}
-    </div>
+    </AdminPageShell>
   );
 }
