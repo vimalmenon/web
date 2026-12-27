@@ -284,11 +284,11 @@ function EpicCard({
         onKeyDown={handleKeyDown}
         aria-expanded={isExpanded}
         aria-controls={`epic-body-${epic.identifier}`}
-        className={`flex w-full items-start gap-2 sm:gap-3 p-3 sm:p-4 text-left transition-colors hover:bg-surface-muted ${focusRing}`}
+        className={`flex w-full items-start gap-2 sm:gap-3 p-2 sm:p-3 text-left transition-colors hover:bg-surface-muted ${focusRing}`}
       >
         <span
           aria-hidden
-          className={`mt-0.5 sm:mt-1 inline-block h-3 w-3 sm:h-4 sm:w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+          className={`mt-0.5 inline-block h-3 w-3 sm:h-4 sm:w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
         >
           ▶
         </span>
@@ -312,7 +312,7 @@ function EpicCard({
               </div>
             </div>
           </div>
-          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-1 sm:gap-1.5">
             {statusOrder.map((status) => {
               const count = statusCounts[status];
               if (!count) return null;
@@ -332,7 +332,7 @@ function EpicCard({
                 </Badge>
               ))}
           </div>
-          <div className="mt-2 sm:mt-3">
+          <div className="mt-1.5 sm:mt-2">
             <div
               className="h-1.5 sm:h-2 w-full overflow-hidden rounded-full bg-surface-muted"
               role="progressbar"
@@ -346,21 +346,21 @@ function EpicCard({
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <div className="mt-1 text-xs text-muted-foreground">{progressPct}% complete</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">{progressPct}% complete</div>
           </div>
         </div>
       </Button>
       {isExpanded && (
         <div
           id={`epic-body-${epic.identifier}`}
-          className="border-t border-border px-3 sm:px-4 py-2 sm:py-3"
+          className="border-t border-border px-2 sm:px-3 py-1.5 sm:py-2"
           role="region"
           aria-label={`${epic.title} child stories`}
         >
           {epic.children.length === 0 ? (
             <p className="text-xs sm:text-sm text-muted-foreground">No child stories</p>
           ) : (
-            <ul className="space-y-1 sm:space-y-1.5" role="list">
+            <ul className="space-y-0.5 sm:space-y-1" role="list">
               {epic.children.map((child) => (
                 <li
                   key={child.identifier}
@@ -709,7 +709,7 @@ export default function WorkPage() {
 
           {(filteredEpics.length > 0 || filteredOrphans.length > 0) && (
             <div
-              className="grid gap-4 grid-cols-1 lg:grid-cols-2"
+              className="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2"
               role="list"
               aria-label="Epics list"
             >
