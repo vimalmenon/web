@@ -97,8 +97,7 @@ function FilterDropdown({
                 setIsOpen(false);
               }
             }}
-            role="button"
-            tabIndex={0}
+            role="dialog"
             aria-label="Close filters"
           />
           <div className="absolute right-0 mt-2 w-72 rounded-md border bg-background shadow-lg z-20">

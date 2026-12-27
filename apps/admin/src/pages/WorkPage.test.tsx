@@ -205,7 +205,11 @@ describe('WorkPage', () => {
 
     it('renders filter dropdowns', async () => {
       renderPage();
-      // Mobile and desktop both have these filters, so use findAllByLabelText
+      // Click the Filters button to open the dropdown
+      const filtersButton = await screen.findByRole('button', { name: /Filters/i });
+      fireEvent.click(filtersButton);
+      
+      // Now the filter dropdowns should be visible
       const statusFilters = await screen.findAllByLabelText('Filter by status');
       expect(statusFilters.length).toBeGreaterThan(0);
       const priorityFilters = await screen.findAllByLabelText('Filter by priority');
