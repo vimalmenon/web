@@ -9,6 +9,7 @@ import {
   Home,
   Info,
   LayoutGrid,
+  Layers3,
   Library,
   LineChart,
   MessageCircle,
@@ -74,6 +75,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       icon: Briefcase,
       to: '/work/stories',
       children: [
+        { text: 'Epics', to: '/work/epics', icon: Layers3 },
         { text: 'Stories', to: '/work/stories', icon: ClipboardList },
         { text: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
         { text: 'Improvements', to: '/work/stories/improvements', icon: TrendingUp },
