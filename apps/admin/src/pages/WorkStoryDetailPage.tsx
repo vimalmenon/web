@@ -124,7 +124,7 @@ export default function WorkStoryDetailPage() {
         <Card role="alert">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Story not found</p>
-            <p className="mt-1 text-sm">The story you're looking for doesn't exist.</p>
+            <p className="mt-1 text-sm">The story you&apos;re looking for doesn&apos;t exist.</p>
           </div>
         </Card>
       )}
@@ -132,10 +132,7 @@ export default function WorkStoryDetailPage() {
       {!loading && !error && story && (
         <>
           <div className="mb-6">
-            <Link
-              to={`/work/epics/${epicId}`}
-              className={`inline-block ${focusRing} rounded`}
-            >
+            <Link to={`/work/epics/${epicId}`} className={`inline-block ${focusRing} rounded`}>
               <Button variant="ghost" size="sm" className="mb-4 min-h-[44px]">
                 <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
                 Back to Epic
@@ -145,9 +142,7 @@ export default function WorkStoryDetailPage() {
             <div className="flex flex-wrap items-center gap-2 mt-3">
               <Badge tone={getStateBadgeTone(story.state)}>{story.state}</Badge>
               <Badge tone="info">Priority: {getPriorityLabel(story.priority)}</Badge>
-              <span className="text-sm text-muted-foreground break-words">
-                {story.identifier}
-              </span>
+              <span className="text-sm text-muted-foreground break-words">{story.identifier}</span>
             </div>
           </div>
 
@@ -206,9 +201,7 @@ export default function WorkStoryDetailPage() {
                 )}
                 {story.labels && story.labels.length > 0 && (
                   <div className="flex flex-col sm:flex-row sm:gap-2">
-                    <dt className="font-medium text-muted-foreground sm:min-w-[120px]">
-                      Labels:
-                    </dt>
+                    <dt className="font-medium text-muted-foreground sm:min-w-[120px]">Labels:</dt>
                     <dd className="flex flex-wrap gap-2 mt-1 sm:mt-0">
                       {story.labels.map((label) => (
                         <Badge key={label} tone="info" size="sm">

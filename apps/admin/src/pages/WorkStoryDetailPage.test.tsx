@@ -9,10 +9,7 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/work/epics/COM-1/stories/COM-1-1']}>
       <Routes>
-        <Route
-          path="/work/epics/:epicId/stories/:storyId"
-          element={<WorkStoryDetailPage />}
-        />
+        <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
       </Routes>
     </MemoryRouter>
   );

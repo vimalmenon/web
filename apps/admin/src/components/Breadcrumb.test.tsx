@@ -32,20 +32,13 @@ describe('Breadcrumb', () => {
   });
 
   it('marks last item with aria-current', () => {
-    renderBreadcrumb([
-      { label: 'Home', href: '/' },
-      { label: 'Current Page' },
-    ]);
+    renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Current Page' }]);
     const current = screen.getByText('Current Page');
     expect(current.getAttribute('aria-current')).toBe('page');
   });
 
   it('renders chevron separators between items', () => {
-    renderBreadcrumb([
-      { label: 'A', href: '/a' },
-      { label: 'B', href: '/b' },
-      { label: 'C' },
-    ]);
+    renderBreadcrumb([{ label: 'A', href: '/a' }, { label: 'B', href: '/b' }, { label: 'C' }]);
     // Two separators for three items
     const list = screen.getByRole('list');
     const items = screen.getAllByRole('listitem');
@@ -54,10 +47,7 @@ describe('Breadcrumb', () => {
   });
 
   it('has touch-friendly link targets', () => {
-    renderBreadcrumb([
-      { label: 'Home', href: '/' },
-      { label: 'Page' },
-    ]);
+    renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Page' }]);
     const link = screen.getByRole('link', { name: 'Home' });
     // The link should have min-height class for touch targets
     expect(link.className).toContain('min-h-[44px]');

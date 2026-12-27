@@ -45,9 +45,7 @@ function renderPage() {
 describe('WorkPage', () => {
   it('renders the page heading', async () => {
     renderPage();
-    expect(
-      await screen.findByRole('heading', { name: 'Epics', level: 1 })
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Epics', level: 1 })).toBeTruthy();
   });
 
   it('renders breadcrumb navigation', async () => {

@@ -44,7 +44,9 @@ export default function EpicDetailPage() {
         const epicData = await epicResp.json();
         setEpic(epicData);
 
-        const issuesResp = await fetch(`${API_BASE}/api/v1/issues?limit=100`, { headers: await apiHeaders() });
+        const issuesResp = await fetch(`${API_BASE}/api/v1/issues?limit=100`, {
+          headers: await apiHeaders(),
+        });
         if (!issuesResp.ok) throw new Error(`Failed to fetch issues: ${issuesResp.status}`);
         const issuesData = await issuesResp.json();
         const allIssues = issuesData.items || [];
@@ -126,7 +128,7 @@ export default function EpicDetailPage() {
         <Card role="alert">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Epic not found</p>
-            <p className="mt-1 text-sm">The epic you're looking for doesn't exist.</p>
+            <p className="mt-1 text-sm">The epic you&apos;re looking for doesn&apos;t exist.</p>
           </div>
         </Card>
       )}
@@ -184,9 +186,7 @@ export default function EpicDetailPage() {
             <div className="p-4">
               <h2 className="text-lg font-semibold mb-4" id="child-stories-heading">
                 Child Stories
-                <span className="ml-2 text-muted-foreground font-normal">
-                  ({stories.length})
-                </span>
+                <span className="ml-2 text-muted-foreground font-normal">({stories.length})</span>
               </h2>
               {stories.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
@@ -194,11 +194,7 @@ export default function EpicDetailPage() {
                   <p className="mt-1 text-sm">Stories added to this epic will appear here.</p>
                 </div>
               ) : (
-                <div
-                  className="space-y-3"
-                  role="list"
-                  aria-labelledby="child-stories-heading"
-                >
+                <div className="space-y-3" role="list" aria-labelledby="child-stories-heading">
                   {stories.map((story) => (
                     <div key={story.identifier} role="listitem">
                       <Link
