@@ -6,6 +6,156 @@ import { Breadcrumb } from '../components/Breadcrumb';
 import { API_BASE } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
 
+interface FilterDropdownProps {
+  statusFilter: string;
+  priorityFilter: string;
+  epicFilter: string;
+  needsTriageFilter: string;
+  statusOptions: { value: string; label: string }[];
+  priorityOptions: { value: string; label: string }[];
+  epicOptions: { value: string; label: string }[];
+  needsTriageOptions: { value: string; label: string }[];
+  onStatusChange: (value: string) => void;
+  onPriorityChange: (value: string) => void;
+  onEpicChange: (value: string) => void;
+  onNeedsTriageChange: (value: string) => void;
+  showTriageFilter?: boolean;
+}
+
+function FilterDropdown({
+  statusFilter,
+  priorityFilter,
+  epicFilter,
+  needsTriageFilter,
+  statusOptions,
+  priorityOptions,
+  epicOptions,
+  needsTriageOptions,
+  onStatusChange,
+  onPriorityChange,
+  onEpicChange,
+  onNeedsTriageChange,
+  showTriageFilter = false,
+}: FilterDropdownProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const activeFilterCount = [
+    statusFilter,
+    priorityFilter,
+    epicFilter,
+    showTriageFilter ? needsTriageFilter : '',
+  ].filter(Boolean).length;
+
+  const handleClearAll = () => {
+    onStatusChange('');
+    onPriorityChange('');
+    onEpicChange('');
+    if (showTriageFilter) {
+      onNeedsTriageChange('');
+    }
+  };
+
+  return (
+    <div className="relative">
+      <Button
+        variant="outline"
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-2 text-sm"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+      >
+        <svg
+          className="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+          />
+        </svg>
+        <span>Filters</span>
+        {activeFilterCount > 0 && (
+          <Badge variant="primary" className="ml-1 text-xs">
+            {activeFilterCount}
+          </Badge>
+        )}
+      </Button>
+
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
+          <div className="absolute right-0 mt-2 w-72 rounded-md border bg-background shadow-lg z-20">
+            <div className="p-3 space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Status
+                </label>
+                <Select
+                  value={statusFilter}
+                  onChange={onStatusChange}
+                  options={statusOptions}
+                  aria-label="Filter by status"
+                  className="w-full text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Priority
+                </label>
+                <Select
+                  value={priorityFilter}
+                  onChange={onPriorityChange}
+                  options={priorityOptions}
+                  aria-label="Filter by priority"
+                  className="w-full text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Epic</label>
+                <Select
+                  value={epicFilter}
+                  onChange={onEpicChange}
+                  options={epicOptions}
+                  aria-label="Filter by epic"
+                  className="w-full text-sm"
+                />
+              </div>
+              {showTriageFilter && (
+                <div>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1">
+                    Triage
+                  </label>
+                  <Select
+                    value={needsTriageFilter}
+                    onChange={onNeedsTriageChange}
+                    options={needsTriageOptions}
+                    aria-label="Filter by triage status"
+                    className="w-full text-sm"
+                  />
+                </div>
+              )}
+              {activeFilterCount > 0 && (
+                <Button
+                  variant="ghost"
+                  onClick={handleClearAll}
+                  className="w-full text-xs text-primary hover:underline"
+                >
+                  Clear all filters
+                </Button>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 interface Issue {
   identifier: string;
   title: string;
@@ -458,7 +608,7 @@ export default function WorkPage() {
           {/* COM-18: Filter bar - optimized for mobile */}
           <Card className="mb-4 sm:mb-6">
             <div className="p-3 sm:p-4">
-              {/* Mobile: Compact single-row search + filter button */}
+              {/* Mobile: Compact search + filter dropdown */}
               <div className="flex flex-col gap-2 sm:hidden">
                 <ClearableInput
                   value={searchQuery}
@@ -467,32 +617,34 @@ export default function WorkPage() {
                   aria-label="Search epics and stories"
                   className="text-sm"
                 />
-                <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-                  <Select
-                    value={statusFilter}
-                    onChange={(v) => updateFilter('status', v)}
-                    options={statusOptions}
-                    aria-label="Filter by status"
-                    className="min-w-28 text-sm"
+                <div className="flex items-center justify-between gap-2">
+                  <FilterDropdown
+                    statusFilter={statusFilter}
+                    priorityFilter={priorityFilter}
+                    epicFilter={epicFilter}
+                    needsTriageFilter={needsTriageFilter}
+                    statusOptions={statusOptions}
+                    priorityOptions={priorityOptions}
+                    epicOptions={epicOptions}
+                    needsTriageOptions={needsTriageOptions}
+                    onStatusChange={(v) => updateFilter('status', v)}
+                    onPriorityChange={(v) => updateFilter('priority', v)}
+                    onEpicChange={(v) => updateFilter('epic', v)}
+                    onNeedsTriageChange={(v) => updateFilter('needsTriage', v)}
                   />
-                  <Select
-                    value={priorityFilter}
-                    onChange={(v) => updateFilter('priority', v)}
-                    options={priorityOptions}
-                    aria-label="Filter by priority"
-                    className="min-w-28 text-sm"
-                  />
-                  <Select
-                    value={epicFilter}
-                    onChange={(v) => updateFilter('epic', v)}
-                    options={epicOptions}
-                    aria-label="Filter by epic"
-                    className="min-w-32 text-sm"
-                  />
+                  {hasActiveFilters && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSearchParams(new URLSearchParams())}
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Clear all
+                    </Button>
+                  )}
                 </div>
               </div>
 
-              {/* Desktop: Full filter row */}
+              {/* Desktop: Full filter row with unified dropdown */}
               <div className="hidden sm:flex flex-row flex-wrap gap-3 items-end">
                 <div className="min-w-0 flex-1 sm:min-w-48">
                   <ClearableInput
@@ -502,38 +654,21 @@ export default function WorkPage() {
                     aria-label="Search epics and stories"
                   />
                 </div>
-                <div className="min-w-0 sm:w-40">
-                  <Select
-                    value={statusFilter}
-                    onChange={(v) => updateFilter('status', v)}
-                    options={statusOptions}
-                    aria-label="Filter by status"
-                  />
-                </div>
-                <div className="min-w-0 sm:w-36">
-                  <Select
-                    value={priorityFilter}
-                    onChange={(v) => updateFilter('priority', v)}
-                    options={priorityOptions}
-                    aria-label="Filter by priority"
-                  />
-                </div>
-                <div className="min-w-0 sm:w-48">
-                  <Select
-                    value={epicFilter}
-                    onChange={(v) => updateFilter('epic', v)}
-                    options={epicOptions}
-                    aria-label="Filter by epic"
-                  />
-                </div>
-                <div className="min-w-0 sm:w-36">
-                  <Select
-                    value={needsTriageFilter}
-                    onChange={(v) => updateFilter('needsTriage', v)}
-                    options={needsTriageOptions}
-                    aria-label="Filter by triage status"
-                  />
-                </div>
+                <FilterDropdown
+                  statusFilter={statusFilter}
+                  priorityFilter={priorityFilter}
+                  epicFilter={epicFilter}
+                  needsTriageFilter={needsTriageFilter}
+                  statusOptions={statusOptions}
+                  priorityOptions={priorityOptions}
+                  epicOptions={epicOptions}
+                  needsTriageOptions={needsTriageOptions}
+                  onStatusChange={(v) => updateFilter('status', v)}
+                  onPriorityChange={(v) => updateFilter('priority', v)}
+                  onEpicChange={(v) => updateFilter('epic', v)}
+                  onNeedsTriageChange={(v) => updateFilter('needsTriage', v)}
+                  showTriageFilter
+                />
               </div>
               {hasActiveFilters && (
                 <div className="mt-2 sm:mt-3 flex items-center gap-2">
