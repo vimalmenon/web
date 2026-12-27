@@ -134,7 +134,7 @@ function EpicCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] sm:text-xs text-muted-foreground break-words">
+              <div className="text-xs sm:text-xs text-muted-foreground break-words">
                 {epic.identifier}
               </div>
               <Link
