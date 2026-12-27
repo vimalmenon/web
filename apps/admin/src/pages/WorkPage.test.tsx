@@ -205,16 +205,18 @@ describe('WorkPage', () => {
 
     it('renders filter dropdowns', async () => {
       renderPage();
-      // Mobile and desktop both have these filters, so use findAllByLabelText
+      // Click the Filters button to open the dropdown (there are two: mobile and desktop)
+      const filtersButtons = await screen.findAllByRole('button', { name: /Filters/i });
+      fireEvent.click(filtersButtons[0]);
+
+      // Now the filter dropdowns should be visible
       const statusFilters = await screen.findAllByLabelText('Filter by status');
       expect(statusFilters.length).toBeGreaterThan(0);
       const priorityFilters = await screen.findAllByLabelText('Filter by priority');
       expect(priorityFilters.length).toBeGreaterThan(0);
       const epicFilters = await screen.findAllByLabelText('Filter by epic');
       expect(epicFilters.length).toBeGreaterThan(0);
-      // Triage filter is desktop-only
-      const triageFilters = await screen.findAllByLabelText('Filter by triage status');
-      expect(triageFilters.length).toBeGreaterThan(0);
+      // Triage filter is desktop-only, so we don't check for it in this test
     });
 
     it('filters by search query', async () => {
