@@ -123,39 +123,39 @@ function EpicCard({
         onKeyDown={handleKeyDown}
         aria-expanded={isExpanded}
         aria-controls={`epic-body-${epic.identifier}`}
-        className={`flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-surface-muted ${focusRing}`}
+        className={`flex w-full items-start gap-2 sm:gap-3 p-3 sm:p-4 text-left transition-colors hover:bg-surface-muted ${focusRing}`}
       >
         <span
           aria-hidden
-          className={`mt-1 inline-block h-4 w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+          className={`mt-0.5 sm:mt-1 inline-block h-3 w-3 sm:h-4 sm:w-4 shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
         >
           ▶
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-xs text-muted-foreground break-words">{epic.identifier}</div>
+              <div className="text-[10px] sm:text-xs text-muted-foreground break-words">{epic.identifier}</div>
               <Link
                 to={`/work/epics/${epic.identifier}`}
-                className="text-base font-semibold break-words whitespace-pre-wrap hover:underline"
+                className="text-sm sm:text-base font-semibold break-words whitespace-pre-wrap hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 {epic.title}
               </Link>
             </div>
             <div className="shrink-0 text-right">
-              <div className="text-sm font-semibold text-success">
-                {done}/{total} done
+              <div className="text-xs sm:text-sm font-semibold text-success">
+                {done}/{total}
               </div>
             </div>
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1 sm:gap-1.5">
             {statusOrder.map((status) => {
               const count = statusCounts[status];
               if (!count) return null;
               return (
                 <Badge key={status} tone={getStateBadgeTone(status)} size="sm">
-                  {status} {count}
+                  <span className="hidden sm:inline">{status} </span>{count}
                 </Badge>
               );
             })}
@@ -163,13 +163,13 @@ function EpicCard({
               .filter(([status]) => !statusOrder.includes(status))
               .map(([status, count]) => (
                 <Badge key={status} tone={getStateBadgeTone(status)} size="sm">
-                  {status} {count}
+                  <span className="hidden sm:inline">{status} </span>{count}
                 </Badge>
               ))}
           </div>
-          <div className="mt-3">
+          <div className="mt-2 sm:mt-3">
             <div
-              className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
+              className="h-1.5 sm:h-2 w-full overflow-hidden rounded-full bg-surface-muted"
               role="progressbar"
               aria-valuenow={progressPct}
               aria-valuemin={0}
@@ -188,16 +188,16 @@ function EpicCard({
       {isExpanded && (
         <div
           id={`epic-body-${epic.identifier}`}
-          className="border-t border-border px-4 py-3"
+          className="border-t border-border px-3 sm:px-4 py-2 sm:py-3"
           role="region"
           aria-label={`${epic.title} child stories`}
         >
           {epic.children.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No child stories</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">No child stories</p>
           ) : (
-            <ul className="space-y-1.5" role="list">
+            <ul className="space-y-1 sm:space-y-1.5" role="list">
               {epic.children.map((child) => (
-                <li key={child.identifier} className="flex items-center gap-2 text-sm">
+                <li key={child.identifier} className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                   <Link
                     to={`/work/stories/${child.identifier}`}
                     className={`min-w-0 flex-1 truncate text-foreground hover:underline ${focusRing}`}
@@ -207,7 +207,8 @@ function EpicCard({
                     <span className="break-words">{child.title}</span>
                   </Link>
                   <Badge tone={getStateBadgeTone(child.state)} size="sm" className="shrink-0">
-                    {child.state}
+                    <span className="hidden sm:inline">{child.state}</span>
+                    <span className="sm:hidden">{child.state.charAt(0)}</span>
                   </Badge>
                 </li>
               ))}
@@ -447,10 +448,45 @@ export default function WorkPage() {
 
       {!loading && !error && (
         <>
-          {/* COM-18: Filter bar */}
-          <Card className="mb-6">
-            <div className="p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+          {/* COM-18: Filter bar - optimized for mobile */}
+          <Card className="mb-4 sm:mb-6">
+            <div className="p-3 sm:p-4">
+              {/* Mobile: Compact single-row search + filter button */}
+              <div className="flex flex-col gap-2 sm:hidden">
+                <ClearableInput
+                  value={searchQuery}
+                  onChange={(v) => updateFilter('q', v)}
+                  placeholder="Search epics/stories..."
+                  aria-label="Search epics and stories"
+                  className="text-sm"
+                />
+                <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                  <Select
+                    value={statusFilter}
+                    onChange={(v) => updateFilter('status', v)}
+                    options={statusOptions}
+                    aria-label="Filter by status"
+                    className="min-w-[120px] text-sm"
+                  />
+                  <Select
+                    value={priorityFilter}
+                    onChange={(v) => updateFilter('priority', v)}
+                    options={priorityOptions}
+                    aria-label="Filter by priority"
+                    className="min-w-[110px] text-sm"
+                  />
+                  <Select
+                    value={epicFilter}
+                    onChange={(v) => updateFilter('epic', v)}
+                    options={epicOptions}
+                    aria-label="Filter by epic"
+                    className="min-w-[130px] text-sm"
+                  />
+                </div>
+              </div>
+              
+              {/* Desktop: Full filter row */}
+              <div className="hidden sm:flex flex-row flex-wrap gap-3 items-end">
                 <div className="min-w-0 flex-1 sm:min-w-48">
                   <ClearableInput
                     value={searchQuery}
@@ -493,16 +529,16 @@ export default function WorkPage() {
                 </div>
               </div>
               {hasActiveFilters && (
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-2 sm:mt-3 flex items-center gap-2">
                   <Button
                     variant="ghost"
                     onClick={() => setSearchParams(new URLSearchParams())}
-                    className={`text-sm text-primary hover:underline ${focusRing}`}
+                    className={`text-xs sm:text-sm text-primary hover:underline ${focusRing}`}
                   >
                     Clear all filters
                   </Button>
-                  <span className="text-sm text-muted-foreground">
-                    {filteredEpics.length} epics, {filteredOrphans.length} orphaned stories
+                  <span className="text-xs sm:text-sm text-muted-foreground">
+                    {filteredEpics.length} epics, {filteredOrphans.length} orphaned
                   </span>
                 </div>
               )}
