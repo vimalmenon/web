@@ -473,21 +473,21 @@ export default function WorkPage() {
                     onChange={(v) => updateFilter('status', v)}
                     options={statusOptions}
                     aria-label="Filter by status"
-                    className="min-w-[120px] text-sm"
+                    className="min-w-28 text-sm"
                   />
                   <Select
                     value={priorityFilter}
                     onChange={(v) => updateFilter('priority', v)}
                     options={priorityOptions}
                     aria-label="Filter by priority"
-                    className="min-w-[110px] text-sm"
+                    className="min-w-28 text-sm"
                   />
                   <Select
                     value={epicFilter}
                     onChange={(v) => updateFilter('epic', v)}
                     options={epicOptions}
                     aria-label="Filter by epic"
-                    className="min-w-[130px] text-sm"
+                    className="min-w-32 text-sm"
                   />
                 </div>
               </div>
