@@ -141,7 +141,9 @@ export default function WorkStoryDetailPage() {
         <Card className="mb-6">
           <div className="p-4">
             <h2 className="text-lg font-semibold mb-2">Acceptance Criteria</h2>
-            <div className="whitespace-pre-wrap break-words text-sm">{story.acceptance_criteria}</div>
+            <div className="whitespace-pre-wrap break-words text-sm">
+              {story.acceptance_criteria}
+            </div>
           </div>
         </Card>
       )}
