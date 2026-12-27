@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { AdminPageShell, Card, Badge, Button } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { ArrowLeft } from 'lucide-react';
@@ -18,11 +19,17 @@ interface Issue {
 }
 
 async function apiHeaders() {
-  const token = localStorage.getItem('access_token');
-  return {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+  try {
+    const session = await fetchAuthSession();
+    const token = session.tokens?.accessToken?.toString();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  } catch {
+    // No token — the backend will reject with 401.
+  }
+  return headers;
 }
 
 export default function EpicDetailPage() {
