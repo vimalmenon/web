@@ -436,6 +436,24 @@
       "navGroup": "Team",
       "classification": "keep",
       "owner": "Quality"
+    },
+    {
+      "path": "/work",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/epics/:epicId",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
+    },
+    {
+      "path": "/work/epics/:epicId/stories/:storyId",
+      "navGroup": "Workspace",
+      "classification": "keep",
+      "owner": "Workspace"
     }
   ]
 }
