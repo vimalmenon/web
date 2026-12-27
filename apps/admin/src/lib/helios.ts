@@ -3285,3 +3285,135 @@ export async function getAnalytics(): Promise<AnalyticsSummary> {
 
 /** Alias for imperative call sites. */
 export const fetchAnalytics = getAnalytics;
+
+// --- QA Gaps API (issues-backed, COM-19) ---
+
+export type QAGapCategory =
+  | 'api-contract'
+  | 'information-architecture'
+  | 'authentication'
+  | 'epic-level';
+
+export type QAGapSeverity = 'low' | 'medium' | 'high' | 'critical';
+
+export type QAGapStatus = 'open' | 'in-progress' | 'resolved' | 'wont-fix';
+
+export interface QAGap {
+  identifier: string;
+  title: string;
+  description: string;
+  category: string;
+  severity: string;
+  status: string;
+  discovered_in_story: string | null;
+  prevention_procedure: string;
+  resolved_in_story: string | null;
+  created_at: string | null;
+  created_by: string | null;
+  updated_at: string | null;
+}
+
+export interface QAGapListResponse {
+  items: QAGap[];
+  total: number;
+}
+
+export interface QAGapCreateInput {
+  title: string;
+  description?: string;
+  category: QAGapCategory;
+  severity?: QAGapSeverity;
+  discovered_in_story?: string | null;
+  prevention_procedure?: string;
+}
+
+export interface QAGapUpdateInput {
+  title?: string;
+  description?: string;
+  category?: QAGapCategory;
+  severity?: QAGapSeverity;
+  status?: QAGapStatus;
+  prevention_procedure?: string;
+  resolved_in_story?: string | null;
+}
+
+/** Create a new QA gap (issues-backed). */
+export async function createQAGap(input: QAGapCreateInput): Promise<QAGap> {
+  const resp = await fetch(`${API_BASE}/api/v1/qa-gaps`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) throw new Error(`Create QA gap failed: ${resp.status}`);
+  return (await resp.json()) as QAGap;
+}
+
+/** List QA gaps with optional filters (issues-backed). */
+export async function listQAGaps(params?: {
+  category?: string;
+  severity?: string;
+  status?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<QAGapListResponse> {
+  const search = new URLSearchParams();
+  if (params?.category) search.set('category', params.category);
+  if (params?.severity) search.set('severity', params.severity);
+  if (params?.status) search.set('status', params.status);
+  if (params?.limit !== undefined) search.set('limit', String(params.limit));
+  if (params?.offset !== undefined) search.set('offset', String(params.offset));
+  const query = search.size ? `?${search}` : '';
+  const resp = await fetch(`${API_BASE}/api/v1/qa-gaps${query}`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`List QA gaps failed: ${resp.status}`);
+  return (await resp.json()) as QAGapListResponse;
+}
+
+/** Get a specific QA gap by identifier (issues-backed). */
+export async function getQAGap(identifier: string): Promise<QAGap> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Get QA gap failed: ${resp.status}`);
+  return (await resp.json()) as QAGap;
+}
+
+/** Update a QA gap (issues-backed). */
+export async function updateQAGap(
+  identifier: string,
+  input: QAGapUpdateInput
+): Promise<QAGap> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`,
+    {
+      method: 'PATCH',
+      headers: await apiHeaders(),
+      body: JSON.stringify(input),
+    }
+  );
+  if (!resp.ok) throw new Error(`Update QA gap failed: ${resp.status}`);
+  return (await resp.json()) as QAGap;
+}
+
+/** Delete a QA gap (issues-backed). */
+export async function deleteQAGap(identifier: string): Promise<void> {
+  const resp = await fetch(
+    `${API_BASE}/api/v1/qa-gaps/${encodeURIComponent(identifier)}`,
+    {
+      method: 'DELETE',
+      headers: await apiHeaders(),
+    }
+  );
+  if (!resp.ok) throw new Error(`Delete QA gap failed: ${resp.status}`);
+}
+
+/** List available QA gap categories. */
+export async function listQAGapCategories(): Promise<string[]> {
+  const resp = await fetch(`${API_BASE}/api/v1/qa-gaps/categories`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) throw new Error(`List QA gap categories failed: ${resp.status}`);
+  return (await resp.json()) as string[];
+}
