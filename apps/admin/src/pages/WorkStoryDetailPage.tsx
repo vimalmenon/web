@@ -40,22 +40,26 @@ export default function WorkStoryDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchData() {
+    async function fetchStory() {
       if (!epicId || !storyId) return;
 
       try {
-        const epicResp = await fetch(`${API_BASE}/po/story/${epicId}`, {
+        // Fetch all issues and filter for the specific epic and story
+        const backlogResp = await fetch(`${API_BASE}/po/backlog?limit=500`, {
           headers: await apiHeaders(),
         });
-        if (!epicResp.ok) throw new Error(`Failed to fetch epic: ${epicResp.status}`);
-        const epicData = await epicResp.json();
+        if (!backlogResp.ok) throw new Error(`Failed to fetch backlog: ${backlogResp.status}`);
+        const backlogData = await backlogResp.json();
+        const allIssues = backlogData.items || [];
+
+        // Find the epic
+        const epicData = allIssues.find((issue: Issue) => issue.identifier === epicId);
+        if (!epicData) throw new Error('Epic not found');
         setEpic(epicData);
 
-        const storyResp = await fetch(`${API_BASE}/po/story/${storyId}`, {
-          headers: await apiHeaders(),
-        });
-        if (!storyResp.ok) throw new Error(`Failed to fetch story: ${storyResp.status}`);
-        const storyData = await storyResp.json();
+        // Find the story
+        const storyData = allIssues.find((issue: Issue) => issue.identifier === storyId);
+        if (!storyData) throw new Error('Story not found');
         setStory(storyData);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch story');
@@ -64,7 +68,7 @@ export default function WorkStoryDetailPage() {
       }
     }
 
-    fetchData();
+    fetchStory();
   }, [epicId, storyId]);
 
   const breadcrumbItems = [
