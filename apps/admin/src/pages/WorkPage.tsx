@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { AdminPageShell, Card, Badge, Select, ClearableInput } from '../components/ui';
+import { AdminPageShell, Card, Badge, Button, Select, ClearableInput } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { API_BASE } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
@@ -117,8 +117,8 @@ function EpicCard({
 
   return (
     <Card className="h-full overflow-hidden" data-testid={`epic-card-${epic.identifier}`}>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={onToggle}
         onKeyDown={handleKeyDown}
         aria-expanded={isExpanded}
@@ -173,14 +173,14 @@ function EpicCard({
               aria-label={`${epic.title} progress`}
             >
               <div
-                className="h-full bg-success transition-all duration-300"
+                className="h-full bg-success transition-[width] duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
             <div className="mt-1 text-xs text-muted-foreground">{progressPct}% complete</div>
           </div>
         </div>
-      </button>
+      </Button>
       {isExpanded && (
         <div
           id={`epic-body-${epic.identifier}`}
@@ -490,13 +490,13 @@ export default function WorkPage() {
               </div>
               {hasActiveFilters && (
                 <div className="mt-3 flex items-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="link"
                     onClick={() => setSearchParams(new URLSearchParams())}
                     className={`text-sm text-primary hover:underline ${focusRing}`}
                   >
                     Clear all filters
-                  </button>
+                  </Button>
                   <span className="text-sm text-muted-foreground">
                     {filteredEpics.length} epics, {filteredOrphans.length} orphaned stories
                   </span>
