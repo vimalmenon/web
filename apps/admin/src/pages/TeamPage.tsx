@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   Bot,
   Brain,
@@ -10,12 +11,11 @@ import {
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
-import { AdminPageShell, Select } from '../components/ui';
-import TeamOrgChart from '../components/TeamOrgChart';
+import { AdminPageShell, Badge, Card, Select } from '../components/ui';
 import { useActiveProfile } from '../lib/activeProfile';
 import { profileLabel } from '../lib/profileLabels';
 
-export interface TeamMember {
+interface TeamMember {
   id: string;
   name: string;
   role: string;
@@ -157,8 +157,79 @@ export default function TeamPage() {
         <h2 id="team-org-chart" className="sr-only">
           Organisation chart
         </h2>
-        <TeamOrgChart members={members} />
+
+        {/* Leadership row */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {members
+            .filter((m) => !m.reportsTo)
+            .map((member) => (
+              <MemberCard key={member.id} member={member} />
+            ))}
+        </div>
+
+        {/* Reports row */}
+        <div className="mt-8">
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted break-words whitespace-pre-wrap">
+            Reports to Product Owner
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {members
+              .filter((m) => m.reportsTo === 'product-owner')
+              .map((member) => (
+                <MemberCard key={member.id} member={member} />
+              ))}
+          </div>
+        </div>
+
+        {/* Sub-reports */}
+        <div className="mt-8">
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted break-words whitespace-pre-wrap">
+            Engineering sub-team
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {members
+              .filter((m) => m.reportsTo && m.reportsTo !== 'product-owner')
+              .map((member) => (
+                <MemberCard key={member.id} member={member} />
+              ))}
+          </div>
+        </div>
       </section>
     </AdminPageShell>
+  );
+}
+
+function MemberCard({ member }: { member: TeamMember }) {
+  const Icon = member.icon;
+  return (
+    <Link
+      to={member.to}
+      className="group block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <Card className="h-full transition-colors group-hover:border-primary">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted"
+          >
+            <Icon className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="min-w-0 truncate text-sm font-semibold text-foreground break-words">
+                {member.name}
+              </span>
+              <Badge tone={member.tone}>{member.role}</Badge>
+            </div>
+            <p className="mt-1 break-words text-sm text-muted whitespace-pre-wrap">
+              {member.description}
+            </p>
+            <span className="mt-2 inline-block text-xs font-medium text-primary break-words whitespace-pre-wrap">
+              Open profile →
+            </span>
+          </div>
+        </div>
+      </Card>
+    </Link>
   );
 }
