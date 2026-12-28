@@ -191,28 +191,28 @@ export default function ImprovementsListPage() {
               value={statusFilter}
               onChange={(value) => updateFilter('status', value)}
               options={STATUS_OPTIONS}
-              className="min-w-[150px]"
+              className="w-full sm:w-auto"
             />
             <Select
               label="Priority"
               value={priorityFilter}
               onChange={(value) => updateFilter('priority', value)}
               options={PRIORITY_OPTIONS}
-              className="min-w-[150px]"
+              className="w-full sm:w-auto"
             />
             <Select
               label="Scope"
               value={scopeFilter}
               onChange={(value) => updateFilter('scope', value)}
               options={SCOPE_OPTIONS}
-              className="min-w-[150px]"
+              className="w-full sm:w-auto"
             />
             <Select
               label="Sort by"
               value={sortField}
               onChange={(value) => updateFilter('sort', value)}
               options={SORT_OPTIONS}
-              className="min-w-[150px]"
+              className="w-full sm:w-auto"
             />
             <Button
               variant="outline"
