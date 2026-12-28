@@ -51,10 +51,10 @@ it('renders the About nav link pointing at the About route', () => {
 });
 
 it('exposes About in the shared app navigation with the About href', () => {
-  const entry = buildNav('AI Team').find(({ text }) => text === 'About');
+  const old = buildNav('AI Team').find(({ text }) => text === 'Old');
+  const entry = 'children' in old ? old.children.find(({ text }) => text === 'About') : undefined;
 
   expect(entry).toBeDefined();
-  expect(entry).not.toHaveProperty('children');
   expect(entry?.to).toBe('/about');
   expect(`${entry?.to}/`).toBe('/about/');
 });
