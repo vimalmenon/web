@@ -3404,3 +3404,45 @@ export async function listQAGapCategories(): Promise<string[]> {
   if (!resp.ok) throw new Error(`List QA gap categories failed: ${resp.status}`);
   return (await resp.json()) as string[];
 }
+
+/** Fetch approved improvements from Hestia */
+export interface Improvement {
+  improvement_id: string;
+  title: string;
+  description: string;
+  category: string;
+  scope: string;
+  priority: string;
+  status: string;
+  proposer: string;
+  created_at: string;
+}
+
+export interface ImprovementListResponse {
+  items: Improvement[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export async function listImprovements(params?: {
+  status?: string;
+  category?: string;
+  scope?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<ImprovementListResponse> {
+  const query = new URLSearchParams();
+  if (params?.status) query.set('status', params.status);
+  if (params?.category) query.set('category', params.category);
+  if (params?.scope) query.set('scope', params.scope);
+  if (params?.limit) query.set('limit', String(params.limit));
+  if (params?.offset) query.set('offset', String(params.offset));
+
+  const resp = await fetch(
+    `${API_BASE}/api/v1/improvements${query.toString() ? `?${query.toString()}` : ''}`,
+    { headers: await apiHeaders() }
+  );
+  if (!resp.ok) throw new Error(`Failed to load improvements: ${resp.status}`);
+  return (await resp.json()) as ImprovementListResponse;
+}

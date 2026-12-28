@@ -18,6 +18,7 @@ import {
   getFocus,
   getMainStories,
   getStorySpecs,
+  listImprovements,
   pickMainStory,
   pickStory,
   pickUpStory,
@@ -31,6 +32,7 @@ import {
 import type {
   BacklogItem,
   DuplicateSuggestion,
+  Improvement,
   MainStoryChild,
   MainStoryGroup,
   QAReviewInput,
@@ -634,6 +636,8 @@ export default function BacklogPage() {
   const [mainStoriesError, setMainStoriesError] = useState(false);
   const [focusArea, setFocusArea] = useState<string | null>(null);
   const [focusLoading, setFocusLoading] = useState(true);
+  const [improvements, setImprovements] = useState<Improvement[]>([]);
+  const [improvementsLoading, setImprovementsLoading] = useState(true);
   const mainStoriesRequestId = useRef(0);
   const [epicFilter, setEpicFilterState] = useState(() => epicParam ?? 'all');
   const setEpicFilter = useCallback(
@@ -768,6 +772,24 @@ export default function BacklogPage() {
       })
       .finally(() => {
         if (!cancelled) setFocusLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setImprovementsLoading(true);
+    listImprovements({ status: 'proposed,approved', limit: 50 })
+      .then((response) => {
+        if (!cancelled) setImprovements(response.items);
+      })
+      .catch(() => {
+        if (!cancelled) setImprovements([]);
+      })
+      .finally(() => {
+        if (!cancelled) setImprovementsLoading(false);
       });
     return () => {
       cancelled = true;
@@ -1282,6 +1304,21 @@ export default function BacklogPage() {
         return item.state !== STORY_STATE.READY && !DONE_STATES.has(item.state ?? '');
       })
     : [];
+
+  // Compute UI/UX and code improvements
+  const uiUxImprovements = improvements.filter((imp) => {
+    const titleLower = imp.title.toLowerCase();
+    return ['ux', 'ui', 'user experience', 'interface', 'design'].some((kw) =>
+      titleLower.includes(kw)
+    );
+  });
+
+  const codeImprovements = improvements.filter((imp) => {
+    const titleLower = imp.title.toLowerCase();
+    return ['code', 'refactor', 'test', 'bug', 'performance', 'optimization'].some((kw) =>
+      titleLower.includes(kw)
+    );
+  });
 
   const ageNow = new Date();
   const pageCount = Math.ceil(filteredBacklog.length / PAGE_SIZE);
@@ -2677,6 +2714,90 @@ export default function BacklogPage() {
                     })}
                   </ul>
                 )}
+              </Card>
+            ) : null}
+
+            {/* UI/UX Improvements section */}
+            {improvementsLoading ? (
+              <Card className="mb-4">
+                <Skeleton rows={3} label="Loading UI/UX improvements" />
+              </Card>
+            ) : uiUxImprovements.length > 0 ? (
+              <Card className="mb-4" as="section" aria-label="UI/UX improvements">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="text-sm font-semibold text-foreground">UI/UX Improvements</h2>
+                  <Badge tone="info">{uiUxImprovements.length} proposed</Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Proposed improvements to enhance user experience and interface design.
+                </p>
+                <ul className="mt-3 space-y-1">
+                  {uiUxImprovements.slice(0, 5).map((imp) => (
+                    <li
+                      key={imp.improvement_id}
+                      className="min-w-0 rounded border border-border bg-surface-muted px-3 py-2"
+                    >
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="min-w-0 break-words text-sm font-medium text-foreground">
+                          {imp.title}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          <Badge tone={imp.status === 'approved' ? 'success' : 'warning'}>
+                            {imp.status}
+                          </Badge>
+                          <Badge tone="neutral">{imp.priority}</Badge>
+                          <Badge tone="neutral">{imp.category}</Badge>
+                        </div>
+                        <span className="min-w-0 break-words text-xs text-muted">
+                          {imp.description.slice(0, 150)}
+                          {imp.description.length > 150 ? '...' : ''}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
+
+            {/* Code Improvements section */}
+            {improvementsLoading ? (
+              <Card className="mb-4">
+                <Skeleton rows={3} label="Loading code improvements" />
+              </Card>
+            ) : codeImprovements.length > 0 ? (
+              <Card className="mb-4" as="section" aria-label="Code improvements">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="text-sm font-semibold text-foreground">Code Improvements</h2>
+                  <Badge tone="info">{codeImprovements.length} proposed</Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Proposed improvements to code quality, performance, and maintainability.
+                </p>
+                <ul className="mt-3 space-y-1">
+                  {codeImprovements.slice(0, 5).map((imp) => (
+                    <li
+                      key={imp.improvement_id}
+                      className="min-w-0 rounded border border-border bg-surface-muted px-3 py-2"
+                    >
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="min-w-0 break-words text-sm font-medium text-foreground">
+                          {imp.title}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          <Badge tone={imp.status === 'approved' ? 'success' : 'warning'}>
+                            {imp.status}
+                          </Badge>
+                          <Badge tone="neutral">{imp.priority}</Badge>
+                          <Badge tone="neutral">{imp.category}</Badge>
+                        </div>
+                        <span className="min-w-0 break-words text-xs text-muted">
+                          {imp.description.slice(0, 150)}
+                          {imp.description.length > 150 ? '...' : ''}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </Card>
             ) : null}
 
