@@ -157,7 +157,7 @@ describe('RoadmapPage', () => {
     expect(
       screen
         .getByText('Completed', { selector: 'p' })
-        .parentElement?.previousElementSibling?.className.includes('text-badge-success')
+        .parentElement?.previousElementSibling?.className.includes('text-success-dark')
     ).toBe(true);
   });
 

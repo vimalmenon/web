@@ -101,7 +101,7 @@ it.each([
       }
       expect([...title.classList]).toEqual(expect.arrayContaining(['flex-1', 'wrap-anywhere']));
       expect([...badge.classList]).toEqual(
-        expect.arrayContaining(['shrink-0', 'text-info', 'text-sm'])
+        expect.arrayContaining(['shrink-0', 'text-badge-info', 'text-sm'])
       );
     }
   }

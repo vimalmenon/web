@@ -35,7 +35,7 @@ describe('Badge tone text colors', () => {
       </>
     );
 
-    expect(screen.getByText('In Progress').className.includes('text-info')).toBe(true);
+    expect(screen.getByText('In Progress').className.includes('text-badge-info')).toBe(true);
     expect(screen.getByText('Completed').className.includes('text-badge-success')).toBe(true);
     expect(screen.getByText('Primary').className.includes('text-primary')).toBe(true);
     expect(screen.getByText('Warning').className.includes('text-badge-warning')).toBe(true);
