@@ -472,9 +472,7 @@ export default function WorkPage() {
   // Orphaned stories (no parent or parent not an epic)
   const orphanedStories = useMemo<Issue[]>(() => {
     const epicIdSet = new Set(
-      allIssues
-        .filter((i) => i.labels?.includes('epic') && !i.parent)
-        .map((i) => i.identifier)
+      allIssues.filter((i) => i.labels?.includes('epic') && !i.parent).map((i) => i.identifier)
     );
     return allIssues.filter(
       (i) => !(i.labels?.includes('epic') && !i.parent) && (!i.parent || !epicIdSet.has(i.parent))
