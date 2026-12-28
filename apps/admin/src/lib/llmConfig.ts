@@ -36,6 +36,26 @@ export interface LLMConfigCreate {
   agent_id?: string | null;
 }
 
+export interface LLMConfigUpdate {
+  provider?: string;
+  model?: string;
+  api_key_ref?: string;
+}
+
+export interface AgentLLMOverview {
+  agent_id: string;
+  agent_name: string;
+  has_override: boolean;
+  agent_config: LLMConfig | null;
+  effective_config: LLMConfig | null;
+  inherited: boolean;
+}
+
+export interface AgentLLMOverviewResponse {
+  items: AgentLLMOverview[];
+  total: number;
+}
+
 export interface LLMConfigListResponse {
   items: LLMConfig[];
   total: number;
@@ -132,4 +152,37 @@ export async function testLLMConnection(
     throw new Error(`Failed to test connection: ${resp.status} ${error}`);
   }
   return (await resp.json()) as TestConnectionResponse;
+}
+
+export async function listAgentsLLMOverview(): Promise<AgentLLMOverviewResponse> {
+  const resp = await fetch(`${API_BASE}/api/v1/llm-configs/agents/overview`, {
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to fetch agents overview: ${resp.status}`);
+  }
+  return (await resp.json()) as AgentLLMOverviewResponse;
+}
+
+export async function updateLLMConfig(id: string, data: LLMConfigUpdate): Promise<LLMConfig> {
+  const resp = await fetch(`${API_BASE}/api/v1/llm-configs/${id}`, {
+    method: 'PATCH',
+    headers: await apiHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!resp.ok) {
+    const detail = await resp.text();
+    throw new Error(`Failed to update LLM config: ${resp.status}${detail ? ` ${detail}` : ''}`);
+  }
+  return (await resp.json()) as LLMConfig;
+}
+
+export async function deleteLLMConfig(id: string): Promise<void> {
+  const resp = await fetch(`${API_BASE}/api/v1/llm-configs/${id}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to delete LLM config: ${resp.status}`);
+  }
 }
