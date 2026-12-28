@@ -4,6 +4,7 @@ import OrgChart from '@dabeng/react-orgchart';
 import type { OrgChartNode } from '@dabeng/react-orgchart';
 import '@dabeng/react-orgchart/dist/ChartContainer.css';
 import type { TeamMember } from '../pages/TeamPage';
+import { Button } from './ui';
 
 interface TeamOrgChartProps {
   members: readonly TeamMember[];
@@ -77,14 +78,15 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
   return (
     <div className="team-org-chart-container">
       <div className="team-org-chart-controls">
-        <button
+        <Button
           onClick={() => orgchartRef.current?.expandAllNodes()}
-          className="org-chart-btn"
           aria-label="Expand all nodes"
+          variant="outline"
+          size="sm"
         >
           Expand All
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => {
             // Collapse all by resetting datasource
             if (orgchartRef.current) {
@@ -92,11 +94,12 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
               orgchartRef.current.expandAllNodes();
             }
           }}
-          className="org-chart-btn"
           aria-label="Reset view"
+          variant="outline"
+          size="sm"
         >
           Reset View
-        </button>
+        </Button>
       </div>
 
       <div className="team-org-chart-wrapper">
@@ -180,7 +183,7 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
         
         .org-node:hover {
           border-color: var(--primary);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.1));
           transform: translateY(-2px);
         }
         
