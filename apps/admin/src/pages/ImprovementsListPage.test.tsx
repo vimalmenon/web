@@ -1,15 +1,17 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ImprovementsListPage from './ImprovementsListPage';
-import { getImprovements, convertImprovements } from '../lib/improvements';
+import { getImprovements, convertImprovements, createImprovement } from '../lib/improvements';
 import type { Improvement } from '../lib/improvements';
 import { chooseSelectOption } from '../test/select';
 
 vi.mock('../lib/improvements', () => ({
   getImprovements: vi.fn(),
   convertImprovements: vi.fn(),
+  createImprovement: vi.fn(),
 }));
 
 const mockImprovements: Improvement[] = [
@@ -354,5 +356,74 @@ describe('ImprovementsListPage', () => {
     // Check that the table container has overflow-x-auto for horizontal scroll
     const tableContainer = screen.getByRole('table').parentElement;
     expect(tableContainer).toHaveClass('overflow-x-auto');
+  });
+
+  it('opens the proposal form from the list view and cancels without submitting', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Propose Improvement' }));
+    expect(await screen.findByRole('dialog', { name: 'Propose Improvement' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Propose Improvement' })).not.toBeInTheDocument()
+    );
+    expect(createImprovement).not.toHaveBeenCalled();
+  });
+
+  it('submits a proposal from the dialog and returns to the refreshed list', async () => {
+    vi.mocked(createImprovement).mockResolvedValue(mockImprovements[0]);
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Propose Improvement' }));
+    await screen.findByRole('dialog', { name: 'Propose Improvement' });
+
+    await userEvent.type(screen.getByLabelText('Title'), 'Speed up build');
+    await userEvent.type(screen.getByLabelText('Description'), 'Builds are slow');
+    await userEvent.type(screen.getByLabelText('Acceptance criteria'), 'Given a change');
+    await userEvent.type(screen.getByLabelText('Category'), 'New Category');
+    await userEvent.type(screen.getByLabelText('Evidence'), 'Builds take 10 minutes');
+    await userEvent.click(screen.getByRole('button', { name: 'Submit improvement' }));
+
+    await waitFor(() => expect(createImprovement).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Propose Improvement' })).not.toBeInTheDocument()
+    );
+    await waitFor(() => expect(getImprovements).toHaveBeenCalledTimes(2));
+  });
+
+  it('closes the proposal dialog on Escape without submitting', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Propose Improvement' }));
+    await screen.findByRole('dialog', { name: 'Propose Improvement' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Propose Improvement' })).not.toBeInTheDocument()
+    );
+    expect(createImprovement).not.toHaveBeenCalled();
   });
 });

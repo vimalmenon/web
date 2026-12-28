@@ -136,6 +136,29 @@ export function improvementEvidence(improvement: Improvement): string[] {
   return [];
 }
 
+export interface ImprovementCreate {
+  title: string;
+  description: string;
+  acceptance_criteria: string;
+  priority: Priority;
+  category: string;
+  scope: Scope;
+  evidence: string;
+  proposer: string;
+}
+
+export async function createImprovement(input: ImprovementCreate): Promise<Improvement> {
+  const resp = await fetch(`${API_BASE}/api/v1/improvements`, {
+    method: 'POST',
+    headers: await apiHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to create improvement: ${resp.status}`);
+  }
+  return (await resp.json()) as Improvement;
+}
+
 export interface ConversionRequest {
   improvement_ids: string[];
   create_epic: boolean;
