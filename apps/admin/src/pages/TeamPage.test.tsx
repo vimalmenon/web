@@ -51,7 +51,8 @@ describe('TeamPage', () => {
     renderTeam();
     // Org chart renders nodes with team member names
     expect(screen.getByText(/Oracle/i)).toBeTruthy();
-    expect(screen.getByText(/Product Owner/i)).toBeTruthy();
+    // Product Owner appears in both card and heading, so use getAllByText
+    expect(screen.getAllByText(/Product Owner/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Code Analyst/i)).toBeTruthy();
   });
 
