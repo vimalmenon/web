@@ -50,11 +50,11 @@ async function bootstrap() {
     // Show error to user
     rootElement.innerHTML = `
       <div style="padding: 2rem; text-align: center; font-family: system-ui;">
-        <h1 style="color: #dc2626;">Application Error</h1>
+        <h1 style="color: var(--destructive);">Application Error</h1>
         <p>Failed to load the application. Please try refreshing the page.</p>
         <details style="margin-top: 1rem; text-align: left;">
           <summary>Error Details</summary>
-          <pre style="background: #f3f4f6; padding: 1rem; overflow: auto; margin-top: 0.5rem;">${
+          <pre style="background: var(--muted); padding: 1rem; overflow: auto; margin-top: 0.5rem;">${
             error instanceof Error ? error.stack : String(error)
           }</pre>
         </details>
