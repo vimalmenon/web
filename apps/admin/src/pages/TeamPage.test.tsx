@@ -59,7 +59,9 @@ describe('TeamPage', () => {
     renderTeam();
     expect(screen.getByText(/SEO Agent/i)).toBeTruthy();
     expect(screen.getByText(/Quality Analyst/i)).toBeTruthy();
-    expect(screen.getByText(/Apollo/i)).toBeTruthy();
+    // Apollo appears in both "Code Analyst (Apollo)" and standalone "Apollo"
+    const apolloElements = screen.getAllByText(/Apollo/i);
+    expect(apolloElements.length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/Sophia/i)).toBeTruthy();
     expect(screen.getByText(/UX Designer/i)).toBeTruthy();
     expect(screen.getByText(/Content Strategist/i)).toBeTruthy();
