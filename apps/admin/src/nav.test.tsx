@@ -128,7 +128,8 @@ it('links About to a live route', () => {
 
 it('links Analytics to a live route', () => {
   const old = nav.find(({ text }) => text === 'Old');
-  const analytics = 'children' in old ? old.children.find(({ text }) => text === 'Analytics') : undefined;
+  const analytics =
+    'children' in old ? old.children.find(({ text }) => text === 'Analytics') : undefined;
   expect(analytics?.to).toBe('/analytics');
   expect(liveRoutes).toContain(analytics?.to);
 });
