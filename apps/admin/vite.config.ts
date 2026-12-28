@@ -53,4 +53,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
   },
+  optimizeDeps: {
+    include: ['@dabeng/react-orgchart', 'prop-types'],
+  },
 });
