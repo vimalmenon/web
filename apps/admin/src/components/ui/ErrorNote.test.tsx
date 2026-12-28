@@ -57,7 +57,7 @@ describe('ErrorNote', () => {
         'my-custom-class',
         'border-danger',
         'bg-danger/5',
-        'text-badge-danger',
+        'text-danger',
       ])
     );
   });

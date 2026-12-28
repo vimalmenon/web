@@ -141,7 +141,7 @@ describe('TraceabilityPage', () => {
     expect(
       screen
         .getByText('Shared infra')
-        .parentElement?.previousElementSibling?.className.includes('text-badge-success')
+        .parentElement?.previousElementSibling?.className.includes('text-success-dark')
     ).toBe(true);
   });
 
