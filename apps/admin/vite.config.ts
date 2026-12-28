@@ -52,8 +52,17 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), pwaServiceWorker()],
   build: {
     outDir: 'dist',
-    commonjsOptions: {
-      include: [/prop-types/, /@dabeng\/react-orgchart/, /node_modules/],
+    rollupOptions: {
+      plugins: [
+        {
+          name: 'resolve-prop-types',
+          resolveId(source) {
+            if (source === 'prop-types') {
+              return this.resolve('prop-types/index.js', undefined, { skipSelf: true });
+            }
+          },
+        },
+      ],
     },
   },
   optimizeDeps: {
