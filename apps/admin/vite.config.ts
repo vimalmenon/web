@@ -52,14 +52,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), pwaServiceWorker()],
   build: {
     outDir: 'dist',
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          orgchart: ['@dabeng/react-orgchart', 'prop-types'],
-        },
-      },
-    },
   },
   optimizeDeps: {
     include: ['@dabeng/react-orgchart', 'prop-types'],
