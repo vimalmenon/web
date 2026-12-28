@@ -99,6 +99,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Stories', '/work/stories'],
     ['Burndown', '/work/stories/burndown'],
     ['Improvements', '/work/improvements'],
+    ['LLM Config', '/work/llm-config'],
     ['YouTube Script', '/work/youtube-script'],
     ['Blog Script', '/work/blog-script'],
     ['Marketing', '/work/marketing'],
