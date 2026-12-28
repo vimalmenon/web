@@ -81,7 +81,7 @@ describe('StoryRow render and states', () => {
     expect(screen.getByText('COM-9')).toBeTruthy();
     expect(screen.getByText('Minimal story')).toBeTruthy();
     expect(screen.getByText('Uncategorised')).toBeTruthy();
-    expect(screen.getByText('—', { selector: 'p.text-badge-neutral' })).toBeTruthy();
+    expect(screen.getByText('—', { selector: 'p.text-muted' })).toBeTruthy();
     expect(screen.queryByText('Structure failed')).toBeNull();
     expect(screen.queryByText(/Created by/)).toBeNull();
     expect(screen.queryByText('Apollo review')).toBeNull();
@@ -173,7 +173,7 @@ describe('StoryRow durations', () => {
   it('renders — for a story with no dates', () => {
     render(<StoryRow identifier="COM-1" title="Undated story" />);
 
-    expect(screen.getByText('—', { selector: 'p.text-badge-neutral' })).toBeTruthy();
+    expect(screen.getByText('—', { selector: 'p.text-muted' })).toBeTruthy();
   });
 
   it('renders and emphasizes the available date values', () => {
