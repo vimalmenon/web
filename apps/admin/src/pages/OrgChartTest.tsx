@@ -1,3 +1,5 @@
+import { OrgChart } from '@dabeng/react-orgchart';
+import '@dabeng/react-orgchart/style.css';
 import { Card, Badge } from '../components/ui';
 
 // Test data structure for org chart
@@ -123,78 +125,73 @@ const TEST_AGENTS: AgentNode[] = [
   },
 ];
 
-function AgentCard({ agent }: { agent: AgentNode }) {
+// Convert our data structure to the format expected by @dabeng/react-orgchart
+function convertToOrgChartData(agents: AgentNode[]): any {
+  return agents.map(agent => ({
+    id: agent.id,
+    title: agent.name,
+    name: agent.name,
+    role: agent.role,
+    responsibilities: agent.responsibilities,
+    children: agent.children ? convertToOrgChartData(agent.children) : [],
+  }));
+}
+
+function CustomNode(data: any, context: { hasChildren: boolean }) {
   return (
     <Card className="min-w-[280px] max-w-[320px]">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 p-3">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-semibold">
-            {agent.name.charAt(0)}
+            {data.name?.charAt(0) || '?'}
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold">{agent.name}</h3>
-            <p className="text-xs text-muted">{agent.id}</p>
+            <h3 className="font-semibold">{data.name}</h3>
+            <p className="text-xs text-muted">{data.id}</p>
           </div>
         </div>
-        <p className="text-sm text-muted">{agent.role}</p>
+        <p className="text-sm text-muted">{data.role}</p>
         <div className="flex flex-wrap gap-1">
-          <Badge tone="info">{agent.responsibilities.length} responsibilities</Badge>
+          <Badge tone="info">{data.responsibilities?.length || 0} responsibilities</Badge>
+          {context.hasChildren && <Badge tone="neutral">Has reports</Badge>}
         </div>
       </div>
     </Card>
   );
 }
 
-function OrgNode({ node, level = 0 }: { node: AgentNode; level?: number }) {
-  return (
-    <div className="flex flex-col items-center">
-      <AgentCard agent={node} />
-      {node.children && node.children.length > 0 && (
-        <>
-          <div className="h-8 w-px bg-border" />
-          <div className="flex gap-4">
-            {node.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
-                <div className="h-8 w-px bg-border" />
-                <OrgNode node={child} level={level + 1} />
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
 export default function OrgChartTest() {
-  const agents = TEST_AGENTS;
+  const orgChartData = convertToOrgChartData(TEST_AGENTS);
 
   return (
     <div className="min-h-screen bg-background p-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Agent Organization Chart (Test)</h1>
+        <h1 className="text-3xl font-bold">Agent Organization Chart (with @dabeng/react-orgchart)</h1>
         <p className="text-muted mt-2">
-          Visual test of agent hierarchy using CSS-based org chart
+          Interactive org chart using @dabeng/react-orgchart library
         </p>
       </div>
 
-      <div className="overflow-x-auto">
-        <div className="inline-block min-w-full">
-          {agents.map((agent) => (
-            <OrgNode key={agent.id} node={agent} />
-          ))}
-        </div>
+      <div className="overflow-auto border border-border rounded-lg bg-surface p-4">
+        <OrgChart
+          data={orgChartData}
+          nodeTemplate={CustomNode}
+          pan={true}
+          zoom={true}
+          draggable={false}
+        />
       </div>
 
       <div className="mt-8 p-4 bg-surface-muted rounded-lg">
-        <h2 className="font-semibold mb-2">Test Notes:</h2>
+        <h2 className="font-semibold mb-2">Implementation Notes:</h2>
         <ul className="list-disc list-inside space-y-1 text-sm text-muted">
-          <li>This is a CSS-based prototype (no external library)</li>
+          <li>Using @dabeng/react-orgchart v9.0.0 library</li>
           <li>Shows 11 agents in hierarchical structure</li>
           <li>Oracle is root with 6 direct reports</li>
           <li>Product Owner has 4 direct reports</li>
           <li>Each card shows name, role, and responsibility count</li>
-          <li>Next step: Replace with @dabeng/react-orgchart for better UX</li>
+          <li>Library supports pan, zoom, and expand/collapse</li>
+          <li>Custom node rendering with our Card and Badge components</li>
         </ul>
       </div>
     </div>
