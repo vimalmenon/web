@@ -20,6 +20,7 @@ import {
   type Scope,
   type Status,
 } from '../lib/improvements';
+import ImprovementProposalDialog from '../components/ImprovementProposalDialog';
 
 const STATUS_OPTIONS: { value: Status | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -78,6 +79,7 @@ export default function ImprovementsListPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [converting, setConverting] = useState(false);
+  const [showProposal, setShowProposal] = useState(false);
 
   // Parse filters from URL
   const statusFilter = searchParams.get('status') || 'all';
@@ -228,14 +230,19 @@ export default function ImprovementsListPage() {
         </Card>
 
         {/* Actions */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm text-muted">
             {total} improvement{total !== 1 ? 's' : ''}
             {selectedIds.size > 0 && ` · ${selectedIds.size} selected`}
           </div>
-          <Button variant="primary" onClick={handleConvert} disabled={!canConvert || converting}>
-            {converting ? 'Converting...' : 'Convert to Epic'}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" onClick={() => setShowProposal(true)}>
+              Propose Improvement
+            </Button>
+            <Button variant="primary" onClick={handleConvert} disabled={!canConvert || converting}>
+              {converting ? 'Converting...' : 'Convert to Epic'}
+            </Button>
+          </div>
         </div>
 
         {/* Content */}
@@ -357,6 +364,18 @@ export default function ImprovementsListPage() {
           </div>
         )}
       </div>
+      <ImprovementProposalDialog
+        open={showProposal}
+        onClose={() => {
+          setShowProposal(false);
+          navigate('/work/improvements');
+        }}
+        onSubmitted={() => {
+          setShowProposal(false);
+          navigate('/work/improvements');
+          void fetchImprovements();
+        }}
+      />
     </AdminPageShell>
   );
 }

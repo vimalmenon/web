@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   convertImprovements,
+  createImprovement,
   getImprovement,
   getImprovements,
   improvementEvidence,
@@ -147,5 +148,44 @@ describe('improvement helpers', () => {
       'https://a',
       'https://b',
     ]);
+  });
+});
+
+describe('createImprovement', () => {
+  it('posts the improvement proposal body and returns the created record', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(improvement));
+    vi.stubGlobal('fetch', fetchMock);
+    const input = {
+      title: 'Improve tests',
+      description: 'Add coverage',
+      acceptance_criteria: 'Given X, When Y, Then Z',
+      priority: 'P1' as const,
+      category: 'New Category',
+      scope: 'admin' as const,
+      evidence: 'Coverage is low',
+      proposer: 'admin',
+    };
+    const result = await createImprovement(input);
+    expect(result.id).toBe('imp-1');
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/v1\/improvements$/),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify(input) })
+    );
+  });
+
+  it('throws when the create request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 422 })));
+    await expect(
+      createImprovement({
+        title: 'Improve tests',
+        description: 'Add coverage',
+        acceptance_criteria: 'Given X',
+        priority: 'P2',
+        category: 'Testing',
+        scope: 'home',
+        evidence: 'Because',
+        proposer: 'admin',
+      })
+    ).rejects.toThrow('Failed to create improvement: 422');
   });
 });
