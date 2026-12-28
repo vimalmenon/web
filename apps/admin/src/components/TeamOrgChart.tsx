@@ -12,7 +12,7 @@ interface TeamOrgChartProps {
 // Transform flat TEAM_MEMBERS array into nested org chart structure
 function buildOrgChartData(members: readonly TeamMember[]): OrgChartNode {
   const memberMap = new Map<string, OrgChartNode>();
-  
+
   // First pass: create all nodes
   members.forEach((member) => {
     memberMap.set(member.id, {
@@ -25,7 +25,7 @@ function buildOrgChartData(members: readonly TeamMember[]): OrgChartNode {
       children: [],
     });
   });
-  
+
   // Second pass: build hierarchy
   const roots: OrgChartNode[] = [];
   members.forEach((member) => {
@@ -39,7 +39,7 @@ function buildOrgChartData(members: readonly TeamMember[]): OrgChartNode {
       roots.push(node);
     }
   });
-  
+
   // Return root node (should be Product Owner)
   return roots[0] || { id: 'root', name: 'Root', children: [] };
 }
@@ -61,19 +61,19 @@ function NodeTemplate({ nodeData }: { nodeData: OrgChartNode }) {
 
 export default function TeamOrgChart({ members }: TeamOrgChartProps) {
   const navigate = useNavigate();
-  const orgchartRef = useRef<any>(null);
-  
+  const orgchartRef = useRef<{ expandAllNodes: () => void } | null>(null);
+
   const datasource = buildOrgChartData(members);
-  
+
   const handleNodeClick = (event: React.MouseEvent, nodeData: OrgChartNode) => {
     event.preventDefault();
     event.stopPropagation();
-    
+
     if (nodeData.to) {
       navigate(nodeData.to as string);
     }
   };
-  
+
   return (
     <div className="team-org-chart-container">
       <div className="team-org-chart-controls">
@@ -98,7 +98,7 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
           Reset View
         </button>
       </div>
-      
+
       <div className="team-org-chart-wrapper">
         <OrgChart
           ref={orgchartRef}

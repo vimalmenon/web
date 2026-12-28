@@ -4,7 +4,10 @@ declare module '@dabeng/react-orgchart' {
   interface OrgChartNode {
     id: string | number;
     name?: string;
-    [key: string]: any;
+    role?: string;
+    description?: string;
+    tone?: string;
+    to?: string;
     children?: OrgChartNode[];
   }
 
@@ -34,3 +37,4 @@ declare module '@dabeng/react-orgchart' {
   export default OrgChart;
   export { OrgChartNode, OrgChartProps, OrgChartRef };
 }
+
