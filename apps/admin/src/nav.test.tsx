@@ -98,7 +98,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Epics', '/work/epics'],
     ['Stories', '/work/stories'],
     ['Burndown', '/work/stories/burndown'],
-    ['Improvements', '/work/stories/improvements'],
+    ['Improvements', '/work/improvements'],
     ['YouTube Script', '/work/youtube-script'],
     ['Blog Script', '/work/blog-script'],
     ['Marketing', '/work/marketing'],
@@ -279,6 +279,7 @@ it('all Epic 5 navigation routes are reachable', () => {
       '/work/stories/burndown',
       '/work/stories/improvements',
       '/work/stories/improvements/:id',
+      '/work/improvements',
     ])
   );
   expect(keepPaths('Workspace')).toEqual(

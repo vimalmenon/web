@@ -75,7 +75,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
         { text: 'Epics', to: '/work/epics', icon: Layers3 },
         { text: 'Stories', to: '/work/stories', icon: ClipboardList },
         { text: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
-        { text: 'Improvements', to: '/work/stories/improvements', icon: TrendingUp },
+        { text: 'Improvements', to: '/work/improvements', icon: TrendingUp },
         { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
         { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
         { text: 'Marketing', to: '/work/marketing', icon: Target },
