@@ -3529,7 +3529,7 @@ describe('BacklogPage story aging indicator (COM-1132)', () => {
 
     const stuck = await rowFor('Stuck story');
     expect(stuck.getByText('21d in Backlog')).toBeTruthy();
-    expect(stuck.getByText('Stuck 21d').classList.contains('text-warning')).toBe(true);
+    expect(stuck.getByText('Stuck 21d').classList.contains('text-badge-warning')).toBe(true);
     expect(
       stuck
         .getByText('Stuck in Backlog for 21 days (threshold 14 days)')

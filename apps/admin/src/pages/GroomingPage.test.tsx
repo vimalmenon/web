@@ -73,9 +73,9 @@ const proposedItems = Array.from({ length: 6 }, (_, index) => ({
 }));
 
 it.each([
-  [1, 'sub-story', 'text-muted', 'border-border'],
-  [5, 'sub-stories', 'text-muted', 'border-border'],
-  [6, 'sub-stories', 'text-warning', 'border-warning'],
+  [1, 'sub-story', 'text-badge-neutral', 'border-border'],
+  [5, 'sub-stories', 'text-badge-neutral', 'border-border'],
+  [6, 'sub-stories', 'text-badge-warning', 'border-warning'],
 ])(
   'renders %i proposed splits with the expected count tone and layout',
   async (count, noun, text, border) => {

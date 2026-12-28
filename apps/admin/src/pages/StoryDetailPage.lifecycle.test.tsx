@@ -64,7 +64,7 @@ function renderPage() {
 const panelClasses = [
   'text-sm',
   'leading-relaxed',
-  'text-muted',
+  'text-badge-neutral',
   'min-w-0',
   'max-w-full',
   'w-full',
