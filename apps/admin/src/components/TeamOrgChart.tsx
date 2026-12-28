@@ -4,7 +4,6 @@ import OrgChart from '@dabeng/react-orgchart';
 import type { OrgChartNode, OrgChartRef } from '@dabeng/react-orgchart';
 import '@dabeng/react-orgchart/dist/ChartContainer.css';
 import type { TeamMember } from '../pages/TeamPage';
-import { Button } from './ui';
 
 interface TeamOrgChartProps {
   members: readonly TeamMember[];
@@ -77,31 +76,6 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
 
   return (
     <div className="team-org-chart-container">
-      <div className="team-org-chart-controls">
-        <Button
-          onClick={() => orgchartRef.current?.expandAllNodes()}
-          aria-label="Expand all nodes"
-          variant="outline"
-          size="sm"
-        >
-          Expand All
-        </Button>
-        <Button
-          onClick={() => {
-            // Collapse all by resetting datasource
-            if (orgchartRef.current) {
-              // Library doesn't have collapseAll, so we just expand
-              orgchartRef.current.expandAllNodes();
-            }
-          }}
-          aria-label="Reset view"
-          variant="outline"
-          size="sm"
-        >
-          Reset View
-        </Button>
-      </div>
-
       <div className="team-org-chart-wrapper">
         <OrgChart
           ref={orgchartRef}
@@ -126,30 +100,6 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
           min-height: 500px;
           display: flex;
           flex-direction: column;
-        }
-        
-        .team-org-chart-controls {
-          display: flex;
-          gap: 0.5rem;
-          margin-bottom: 1rem;
-          flex-wrap: wrap;
-        }
-        
-        .org-chart-btn {
-          padding: 0.5rem 1rem;
-          border: 1px solid var(--border);
-          background: var(--surface);
-          color: var(--foreground);
-          border-radius: 0.375rem;
-          cursor: pointer;
-          font-size: 0.875rem;
-          transition: all 0.2s;
-        }
-        
-        .org-chart-btn:hover {
-          background: var(--primary);
-          color: white;
-          border-color: var(--primary);
         }
         
         .team-org-chart-wrapper {
