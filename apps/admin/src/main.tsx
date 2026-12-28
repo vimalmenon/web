@@ -14,10 +14,13 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 
+// Initialize error tracking IMMEDIATELY before any other code runs
+// This ensures we capture errors during module loading and initialization
+initErrorTracking();
+
 configureCognito();
 
 async function bootstrap() {
-  initErrorTracking();
   initPageViewTracking();
   initInteractionTracking();
 
@@ -32,15 +35,35 @@ async function bootstrap() {
     throw new Error('Root element not found');
   }
 
-  createRoot(rootElement).render(
-    <StrictMode>
-      <BrowserRouter>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </BrowserRouter>
-    </StrictMode>
-  );
+  try {
+    createRoot(rootElement).render(
+      <StrictMode>
+        <BrowserRouter>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </BrowserRouter>
+      </StrictMode>
+    );
+  } catch (error) {
+    console.error('Failed to mount React app:', error);
+    // Show error to user
+    rootElement.innerHTML = `
+      <div style="padding: 2rem; text-align: center; font-family: system-ui;">
+        <h1 style="color: var(--destructive);">Application Error</h1>
+        <p>Failed to load the application. Please try refreshing the page.</p>
+        <details style="margin-top: 1rem; text-align: left;">
+          <summary>Error Details</summary>
+          <pre style="background: var(--muted); padding: 1rem; overflow: auto; margin-top: 0.5rem;">${
+            error instanceof Error ? error.stack : String(error)
+          }</pre>
+        </details>
+      </div>
+    `;
+    throw error;
+  }
 }
 
-void bootstrap();
+void bootstrap().catch((error) => {
+  console.error('Bootstrap failed:', error);
+});

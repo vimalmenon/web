@@ -43,7 +43,8 @@ export function extractReuseSection(body) {
 export function isUiChange(file) {
   return (
     /^apps\/admin\/src\/.+\.tsx$/.test(file) &&
-    !/\.(test|spec)\.tsx$/.test(file)
+    !/\.(test|spec)\.tsx$/.test(file) &&
+    !/\/main\.tsx$/.test(file)
   );
 }
 
