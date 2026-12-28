@@ -51,7 +51,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
         { text: 'QA Gap Register', to: '/team/quality-analyst/gaps', icon: ShieldCheck },
       ],
     },
-    { text: 'About', to: '/about', icon: Info },
     { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
     { text: teamName, to: '/agents', icon: Users },
     {
@@ -69,7 +68,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
         { text: 'Architecture', to: '/infrastructure/architecture', icon: Network },
       ],
     },
-    { text: 'Analytics', to: '/analytics', icon: LineChart },
     {
       text: 'Work',
       icon: Briefcase,
@@ -83,6 +81,15 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
         { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
         { text: 'Marketing', to: '/work/marketing', icon: Target },
         { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
+      ],
+    },
+    {
+      text: 'Old',
+      icon: Library,
+      to: '/about',
+      children: [
+        { text: 'About', to: '/about', icon: Info },
+        { text: 'Analytics', to: '/analytics', icon: LineChart },
       ],
     },
   ];
