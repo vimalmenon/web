@@ -37,4 +37,3 @@ declare module '@dabeng/react-orgchart' {
   export default OrgChart;
   export { OrgChartNode, OrgChartProps, OrgChartRef };
 }
-

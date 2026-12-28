@@ -115,7 +115,7 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
           containerClass="team-org-chart-outer"
         />
       </div>
-      
+
       <style>{`
         .team-org-chart-container {
           width: 100%;
