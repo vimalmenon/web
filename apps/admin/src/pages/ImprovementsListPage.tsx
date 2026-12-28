@@ -257,18 +257,21 @@ export default function ImprovementsListPage() {
               <thead>
                 <tr className="border-b border-border text-left">
                   <th className="p-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
                       onClick={toggleSelectAll}
-                      className="flex items-center"
-                      aria-label="Select all"
+                      ariaLabel="Select all"
+                      aria-pressed={selectedIds.size === improvements.length}
                     >
                       {selectedIds.size === improvements.length ? (
                         <CheckSquare className="h-4 w-4 text-primary" />
                       ) : (
                         <Square className="h-4 w-4" />
                       )}
-                    </button>
+                    </Button>
                   </th>
                   <th className="p-2">Title</th>
                   <th className="p-2">Proposer</th>
@@ -281,22 +284,37 @@ export default function ImprovementsListPage() {
                 {improvements.map((imp) => (
                   <tr
                     key={imp.id}
-                    className="cursor-pointer border-b border-border transition-colors hover:bg-surface-muted"
-                    onClick={() => navigate(`/work/improvements/${imp.id}`)}
+                    tabIndex={0}
+                    role="link"
+                    aria-label={`View improvement ${imp.title}`}
+                    className="cursor-pointer border-b border-border transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('button')) return;
+                      navigate(`/work/improvements/${imp.id}`);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(`/work/improvements/${imp.id}`);
+                      }
+                    }}
                   >
-                    <td className="p-2" onClick={(e) => e.stopPropagation()}>
-                      <button
+                    <td className="p-2">
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
+                        iconOnly
                         onClick={() => toggleSelect(imp.id)}
-                        className="flex items-center"
-                        aria-label={`Select ${imp.title}`}
+                        ariaLabel={`Select ${imp.title}`}
+                        aria-pressed={selectedIds.has(imp.id)}
                       >
                         {selectedIds.has(imp.id) ? (
                           <CheckSquare className="h-4 w-4 text-primary" />
                         ) : (
                           <Square className="h-4 w-4" />
                         )}
-                      </button>
+                      </Button>
                     </td>
                     <td className="p-2 font-medium">{imp.title}</td>
                     <td className="p-2 text-muted">{imp.proposer}</td>

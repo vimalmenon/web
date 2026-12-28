@@ -208,7 +208,7 @@ describe('ImprovementsListPage', () => {
       expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
     });
 
-    const sortButton = screen.getByLabelText(/sort/i);
+    const sortButton = screen.getByRole('button', { name: /sort (ascending|descending)/i });
     fireEvent.click(sortButton);
 
     await waitFor(() => {
@@ -234,7 +234,7 @@ describe('ImprovementsListPage', () => {
     const checkboxes = screen.getAllByRole('button', { name: /select/i });
     fireEvent.click(checkboxes[1]); // Select first improvement
 
-    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(screen.getByText(/1 selected/)).toBeInTheDocument();
   });
 
   it('enables convert button only when approved improvements selected', async () => {
