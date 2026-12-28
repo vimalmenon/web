@@ -226,6 +226,98 @@ describe('WorkPage', () => {
     });
   });
 
+  // PR #756: parent field takes precedence over epic label
+  describe('PR #756: parent takes precedence over epic label', () => {
+    it('shows all children even if they have epic label', async () => {
+      // Scenario: COM-13 is an epic with 2 children
+      // COM-14 has parent='COM-13' and originally had 'epic' label (now removed)
+      // COM-15 has parent='COM-13' and no 'epic' label
+      // Both should appear as children of COM-13
+      const issuesWithEpicChild = {
+        items: [
+          {
+            identifier: 'COM-13',
+            title: 'Parent Epic',
+            state: 'In Progress',
+            priority: 2,
+            labels: ['epic'],
+            parent: null,
+          },
+          {
+            identifier: 'COM-14',
+            title: 'Child with epic label removed',
+            state: 'Backlog',
+            priority: 3,
+            labels: [], // epic label was removed
+            parent: 'COM-13',
+          },
+          {
+            identifier: 'COM-15',
+            title: 'Child without epic label',
+            state: 'Backlog',
+            priority: 3,
+            labels: [],
+            parent: 'COM-13',
+          },
+        ],
+      };
+      mockFetch(issuesWithEpicChild);
+      renderPage();
+
+      // Wait for the epic to render
+      await screen.findByText('Parent Epic');
+
+      // Should show 0/2 progress (0 done out of 2 total)
+      expect(await screen.findByText('0/2')).toBeTruthy();
+
+      // Both children should be visible
+      expect(await screen.findByText('Child with epic label removed')).toBeTruthy();
+      expect(await screen.findByText('Child without epic label')).toBeTruthy();
+      expect(await screen.findByText('COM-14')).toBeTruthy();
+      expect(await screen.findByText('COM-15')).toBeTruthy();
+    });
+
+    it('does not treat item with parent as top-level epic even if it has epic label', async () => {
+      // Scenario: COM-20 has both 'epic' label and parent='COM-13'
+      // It should NOT appear as a separate top-level epic
+      const issuesWithMislabelledChild = {
+        items: [
+          {
+            identifier: 'COM-13',
+            title: 'Parent Epic',
+            state: 'In Progress',
+            priority: 2,
+            labels: ['epic'],
+            parent: null,
+          },
+          {
+            identifier: 'COM-20',
+            title: 'Mislabelled child',
+            state: 'Backlog',
+            priority: 3,
+            labels: ['epic'], // has epic label BUT also has parent
+            parent: 'COM-13',
+          },
+        ],
+      };
+      mockFetch(issuesWithMislabelledChild);
+      renderPage();
+
+      // Wait for the epic to render
+      await screen.findByText('Parent Epic');
+
+      // Should show 0/1 progress (COM-20 is a child, not a separate epic)
+      expect(await screen.findByText('0/1')).toBeTruthy();
+
+      // COM-20 should appear as a child, not as a separate epic card
+      expect(await screen.findByText('Mislabelled child')).toBeTruthy();
+
+      // There should be only 1 epic card (COM-13), not 2
+      const epicCards = await screen.findAllByTestId(/epic-card-/);
+      expect(epicCards.length).toBe(1);
+    });
+  });
+
   // Existing tests
   it('shows loading state initially', () => {
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
