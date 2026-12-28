@@ -33,7 +33,7 @@ declare module '@dabeng/react-orgchart' {
     exportTo: (filename: string, fileextension: 'png' | 'pdf') => void;
   }
 
-  const OrgChart: ComponentType<OrgChartProps & { ref?: RefObject<OrgChartRef> }>;
+  const OrgChart: ComponentType<OrgChartProps & { ref?: RefObject<OrgChartRef | null> }>;
   export default OrgChart;
   export { OrgChartNode, OrgChartProps, OrgChartRef };
 }
