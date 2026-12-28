@@ -47,35 +47,27 @@ describe('TeamPage', () => {
     expect(screen.getByLabelText('Active profile')).toBeTruthy();
   });
 
-  it('lists team members with links to their pages', () => {
+  it('renders the org chart with team members', () => {
     renderTeam();
-    const oracleLink = screen.getByRole('link', { name: /Oracle/i });
-    expect(oracleLink).toBeTruthy();
-    expect(oracleLink.getAttribute('href')).toBe('/team/oracle');
-
-    const poLink = screen.getByRole('link', { name: /Product Owner/i });
-    expect(poLink).toBeTruthy();
-    expect(poLink.getAttribute('href')).toBe('/team/product-owner/overview');
-
-    const codeAnalystLink = screen.getByRole('link', { name: /Code Analyst/i });
-    expect(codeAnalystLink).toBeTruthy();
-    expect(codeAnalystLink.getAttribute('href')).toBe('/team/code-analyst');
+    // Org chart renders nodes with team member names
+    expect(screen.getByText(/Oracle/i)).toBeTruthy();
+    expect(screen.getByText(/Product Owner/i)).toBeTruthy();
+    expect(screen.getByText(/Code Analyst/i)).toBeTruthy();
   });
 
-  it('includes SEO agent, Quality Analyst, and Apollo links', () => {
+  it('includes all team members in the org chart', () => {
     renderTeam();
-    expect(screen.getByRole('link', { name: /SEO Agent/i })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Quality Analyst/i })).toBeTruthy();
-    // Apollo appears both as "Code Analyst (Apollo)" and as a standalone "Apollo" card
-    const apolloLinks = screen.getAllByRole('link', { name: /Apollo/i });
-    expect(apolloLinks.length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/SEO Agent/i)).toBeTruthy();
+    expect(screen.getByText(/Quality Analyst/i)).toBeTruthy();
+    expect(screen.getByText(/Apollo/i)).toBeTruthy();
+    expect(screen.getByText(/Sophia/i)).toBeTruthy();
+    expect(screen.getByText(/UX Designer/i)).toBeTruthy();
+    expect(screen.getByText(/Content Strategist/i)).toBeTruthy();
   });
 
-  it('groups members under the expected sections', () => {
+  it('shows expand and reset controls', () => {
     renderTeam();
-    expect(
-      screen.getByRole('heading', { name: /Reports to Product Owner/i, level: 3 })
-    ).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Engineering sub-team/i, level: 3 })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Expand all nodes/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Reset view/i })).toBeTruthy();
   });
 });
