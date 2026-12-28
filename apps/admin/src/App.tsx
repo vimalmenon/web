@@ -62,6 +62,7 @@ import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
 import ImprovementsPage from './pages/ImprovementsPage';
 import ImprovementDetailPage from './pages/ImprovementDetailPage';
+import LLMConfigPage from './pages/LLMConfigPage';
 import ImprovementsListPage from './pages/ImprovementsListPage';
 import YouTubeScriptPage from './pages/YouTubeScriptPage';
 import WorkPage from './pages/WorkPage';
@@ -136,6 +137,7 @@ function AuthenticatedApp() {
           <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
           <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
           <Route path="/work/improvements" element={<ImprovementsListPage />} />
+          <Route path="/work/llm-config" element={<LLMConfigPage />} />
           <Route path="/stories/readiness" element={<ReadinessPage />} />
           <Route path="/stories/retro" element={<RetroPage />} />
           <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
