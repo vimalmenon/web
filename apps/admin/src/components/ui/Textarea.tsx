@@ -14,7 +14,7 @@ export function TextareaPrimitive({ className, ...props }: React.ComponentProps<
     <textarea
       data-slot="textarea"
       className={cn(
-        'min-h-20 w-full rounded-card border border-border bg-surface text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger',
+        'min-h-20 w-full rounded-card border border-border bg-surface text-foreground placeholder:text-placeholder focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger',
         className
       )}
       {...props}
