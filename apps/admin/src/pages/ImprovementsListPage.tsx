@@ -13,7 +13,7 @@ import {
 } from '../components/ui';
 import {
   getImprovements,
-  convertImprovements,
+  type ConversionResponse,
   type Improvement,
   type ImprovementFilters,
   type Priority,
@@ -21,6 +21,7 @@ import {
   type Status,
 } from '../lib/improvements';
 import ImprovementProposalDialog from '../components/ImprovementProposalDialog';
+import ImprovementConversionDialog from '../components/ImprovementConversionDialog';
 
 const STATUS_OPTIONS: { value: Status | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -78,8 +79,9 @@ export default function ImprovementsListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [converting, setConverting] = useState(false);
   const [showProposal, setShowProposal] = useState(false);
+  const [conversionOpen, setConversionOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Parse filters from URL
   const statusFilter = searchParams.get('status') || 'all';
@@ -153,27 +155,23 @@ export default function ImprovementsListPage() {
     }
   };
 
-  const handleConvert = async () => {
-    if (selectedIds.size === 0) return;
-    setConverting(true);
-    try {
-      await convertImprovements({
-        improvement_ids: Array.from(selectedIds),
-        create_epic: true,
-      });
-      setSelectedIds(new Set());
-      await fetchImprovements();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to convert improvements');
-    } finally {
-      setConverting(false);
-    }
+  const selectedApproved = improvements.filter(
+    (improvement) => selectedIds.has(improvement.id) && improvement.status === 'approved'
+  );
+
+  const handleConverted = (result: ConversionResponse) => {
+    setConversionOpen(false);
+    setSelectedIds(new Set());
+    setSuccessMessage(
+      result.epic_id
+        ? `Improvements converted successfully. Created epic ${result.epic_id}.`
+        : 'Improvements converted successfully.'
+    );
+    void fetchImprovements();
   };
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
-  const canConvert =
-    selectedIds.size > 0 &&
-    improvements.some((imp) => selectedIds.has(imp.id) && imp.status === 'approved');
+  const canConvert = selectedApproved.length > 0;
 
   return (
     <AdminPageShell
@@ -239,11 +237,27 @@ export default function ImprovementsListPage() {
             <Button variant="primary" onClick={() => setShowProposal(true)}>
               Propose Improvement
             </Button>
-            <Button variant="primary" onClick={handleConvert} disabled={!canConvert || converting}>
-              {converting ? 'Converting...' : 'Convert to Epic'}
+            <Button
+              variant="primary"
+              onClick={() => {
+                setSuccessMessage(null);
+                setConversionOpen(true);
+              }}
+              disabled={!canConvert}
+            >
+              Convert to Epic
             </Button>
           </div>
         </div>
+
+        {successMessage && (
+          <p
+            role="status"
+            className="break-words rounded-card border border-success bg-success/5 p-3 text-sm text-success"
+          >
+            {successMessage}
+          </p>
+        )}
 
         {/* Content */}
         {loading ? (
@@ -376,6 +390,13 @@ export default function ImprovementsListPage() {
           void fetchImprovements();
         }}
       />
+      {conversionOpen && selectedApproved.length > 0 && (
+        <ImprovementConversionDialog
+          improvements={selectedApproved}
+          onClose={() => setConversionOpen(false)}
+          onConverted={handleConverted}
+        />
+      )}
     </AdminPageShell>
   );
 }

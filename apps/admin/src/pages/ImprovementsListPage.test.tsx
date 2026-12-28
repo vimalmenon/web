@@ -260,7 +260,7 @@ describe('ImprovementsListPage', () => {
     expect(convertButton).toBeEnabled();
   });
 
-  it('calls convert API when convert button clicked', async () => {
+  it('opens the conversion dialog and calls convert API when Convert is clicked', async () => {
     vi.mocked(convertImprovements).mockResolvedValue({
       epic_id: 'epic-1',
       story_ids: ['story-1'],
@@ -282,11 +282,16 @@ describe('ImprovementsListPage', () => {
     const convertButton = screen.getByRole('button', { name: /convert to epic/i });
     fireEvent.click(convertButton);
 
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^convert$/i }));
+
     await waitFor(() => {
-      expect(convertImprovements).toHaveBeenCalledWith({
-        improvement_ids: ['1'],
-        create_epic: true,
-      });
+      expect(convertImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          improvement_ids: ['1'],
+          create_epic: true,
+        })
+      );
     });
   });
 
