@@ -15,7 +15,7 @@ export function SelectTrigger({
     <SelectPrimitive.Trigger
       // Tailwind Merge treats outline and outline-solid as conflicting.
       className={`focus-visible:outline ${cn(
-        'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded border border-border bg-surface px-3 py-2 text-left text-sm text-foreground transition-colors placeholder:text-muted focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger sm:w-auto sm:max-w-xs',
+        'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded border border-border bg-surface px-3 py-2 text-left text-sm text-foreground transition-colors placeholder:text-placeholder focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger sm:w-auto sm:max-w-xs',
         className
       )}`}
       {...props}

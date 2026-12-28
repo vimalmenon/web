@@ -19,7 +19,9 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'z-50 w-full min-w-48 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg sm:w-auto md:min-w-52',
+          'z-50 min-w-48 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg sm:min-w-52',
+          'animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
+          'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
           className
         )}
         {...props}
@@ -34,7 +36,10 @@ export function DropdownMenuLabel({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) {
   return (
     <DropdownMenuPrimitive.Label
-      className={cn('px-3 py-2 text-xs font-medium text-muted', className)}
+      className={cn(
+        'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted',
+        className
+      )}
       {...props}
     />
   );
@@ -47,7 +52,9 @@ export function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       className={cn(
-        'relative flex min-h-11 cursor-default select-none items-center gap-2 rounded px-2.5 py-2 text-sm outline-none focus:bg-surface-muted focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 sm:gap-3 sm:px-3 md:px-4',
+        'relative flex min-h-11 cursor-default select-none items-center gap-2 rounded-md px-3 py-2.5 text-sm outline-none transition-colors focus:bg-surface-muted focus:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',
+        'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'sm:gap-3 sm:px-4',
         className
       )}
       {...props}
@@ -61,7 +68,7 @@ export function DropdownMenuSeparator({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
-      className={cn('-mx-1 my-1 h-px bg-border', className)}
+      className={cn('-mx-1 my-1.5 h-px bg-border', className)}
       {...props}
     />
   );

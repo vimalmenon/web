@@ -104,7 +104,7 @@ export default function ChatPage() {
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.length === 0 && (
             <div className="text-center text-muted-foreground py-12">
-              <Bot className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <Bot aria-hidden className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>Start a conversation with Sophia</p>
               <p className="text-sm mt-2">
                 Ask questions about the system, stories, or anything else
@@ -118,7 +118,7 @@ export default function ChatPage() {
             >
               {message.role === 'assistant' && (
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Bot className="h-5 w-5 text-primary" />
+                  <Bot aria-hidden className="h-5 w-5 text-primary" />
                 </div>
               )}
               <div
@@ -131,7 +131,7 @@ export default function ChatPage() {
               </div>
               {message.role === 'user' && (
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                  <User className="h-5 w-5 text-primary-foreground" />
+                  <User aria-hidden className="h-5 w-5 text-primary-foreground" />
                 </div>
               )}
             </div>
@@ -139,7 +139,7 @@ export default function ChatPage() {
           {loading && (
             <div className="flex gap-3 justify-start">
               <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                <Bot className="h-5 w-5 text-primary animate-pulse" />
+                <Bot aria-hidden className="h-5 w-5 text-primary animate-pulse" />
               </div>
               <div className="rounded-lg px-4 py-2 bg-muted">
                 <div className="flex gap-1">
@@ -170,8 +170,12 @@ export default function ChatPage() {
             disabled={loading}
             className="flex-1"
           />
-          <Button onClick={sendMessage} disabled={loading || !input.trim()}>
-            <Send className="h-4 w-4" />
+          <Button
+            onClick={sendMessage}
+            disabled={loading || !input.trim()}
+            ariaLabel="Send message"
+          >
+            <Send aria-hidden className="h-4 w-4" />
           </Button>
         </div>
       </Card>

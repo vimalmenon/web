@@ -35,12 +35,12 @@ describe('Badge tone text colors', () => {
       </>
     );
 
-    expect(screen.getByText('In Progress').className.includes('text-info')).toBe(true);
-    expect(screen.getByText('Completed').className.includes('text-success-dark')).toBe(true);
+    expect(screen.getByText('In Progress').className.includes('text-badge-info')).toBe(true);
+    expect(screen.getByText('Completed').className.includes('text-badge-success')).toBe(true);
     expect(screen.getByText('Primary').className.includes('text-primary')).toBe(true);
-    expect(screen.getByText('Warning').className.includes('text-warning')).toBe(true);
-    expect(screen.getByText('Danger').className.includes('text-danger')).toBe(true);
-    expect(screen.getByText('Neutral').className.includes('text-muted')).toBe(true);
+    expect(screen.getByText('Warning').className.includes('text-badge-warning')).toBe(true);
+    expect(screen.getByText('Danger').className.includes('text-badge-danger')).toBe(true);
+    expect(screen.getByText('Neutral').className.includes('text-badge-neutral')).toBe(true);
   });
 
   it('applies the md text size and wrap classes when requested', () => {
@@ -90,10 +90,10 @@ describe('Badge tone text colors', () => {
     );
 
     expect(screen.getByText('Default variant').className).toContain('text-primary');
-    expect(screen.getByText('Secondary variant').className).toContain('text-muted');
-    expect(screen.getByText('Destructive variant').className).toContain('text-danger');
-    expect(screen.getByText('Outline variant').className).toContain('text-muted');
-    expect(screen.getByText('Tone wins').className).toContain('text-success-dark');
+    expect(screen.getByText('Secondary variant').className).toContain('text-badge-neutral');
+    expect(screen.getByText('Destructive variant').className).toContain('text-badge-danger');
+    expect(screen.getByText('Outline variant').className).toContain('text-badge-neutral');
+    expect(screen.getByText('Tone wins').className).toContain('text-badge-success');
   });
 
   it('forwards native span props and exposes badgeVariants for class composition', () => {

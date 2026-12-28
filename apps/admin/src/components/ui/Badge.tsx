@@ -5,12 +5,12 @@ import { cn } from '../../lib/utils';
 /** Small shared pieces so seven pages do not each invent their own chip and card. */
 
 const toneClasses = {
-  neutral: 'border-border text-muted',
+  neutral: 'border-border text-badge-neutral',
   primary: 'border-primary bg-primary/5 text-primary',
-  info: 'border-info bg-accent/5 text-info',
-  success: 'border-success bg-success/5 text-success-dark',
-  warning: 'border-warning bg-warning/5 text-warning',
-  danger: 'border-danger bg-danger/5 text-danger',
+  info: 'border-info bg-accent/5 text-badge-info',
+  success: 'border-success bg-success/5 text-badge-success',
+  warning: 'border-warning bg-warning/5 text-badge-warning',
+  danger: 'border-danger bg-danger/5 text-badge-danger',
 } as const;
 
 export type Tone = keyof typeof toneClasses;

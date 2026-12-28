@@ -63,13 +63,13 @@ export default function InfrastructureServicesPage() {
   const getStatusIcon = (health: string) => {
     switch (health) {
       case 'healthy':
-        return <CheckCircle2 className="h-5 w-5 text-success-dark" />;
+        return <CheckCircle2 aria-hidden className="h-5 w-5 text-success-dark" />;
       case 'degraded':
-        return <AlertCircle className="h-5 w-5 text-warning" />;
+        return <AlertCircle aria-hidden className="h-5 w-5 text-warning" />;
       case 'down':
-        return <XCircle className="h-5 w-5 text-danger" />;
+        return <XCircle aria-hidden className="h-5 w-5 text-danger" />;
       default:
-        return <Activity className="h-5 w-5 text-muted" />;
+        return <Activity aria-hidden className="h-5 w-5 text-muted" />;
     }
   };
 
@@ -112,7 +112,7 @@ export default function InfrastructureServicesPage() {
         relatedLinks={[]}
       >
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <Loader2 aria-hidden className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       </AdminPageShell>
     );
@@ -127,7 +127,7 @@ export default function InfrastructureServicesPage() {
       >
         <Card>
           <div className="p-6 flex items-center gap-3 text-destructive">
-            <XCircle className="h-6 w-6" />
+            <XCircle aria-hidden className="h-6 w-6" />
             <p>{error}</p>
           </div>
         </Card>
@@ -152,7 +152,7 @@ export default function InfrastructureServicesPage() {
               <div className="p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Server className="h-6 w-6 text-muted-foreground" />
+                    <Server aria-hidden className="h-6 w-6 text-muted-foreground" />
                     <div>
                       <h3 className="text-lg font-semibold">{item.service.name}</h3>
                       <p className="text-sm text-muted-foreground">

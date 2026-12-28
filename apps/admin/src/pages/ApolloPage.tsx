@@ -72,7 +72,7 @@ export default function ApolloPage() {
               aria-hidden="true"
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted"
             >
-              <Bot className="h-6 w-6" />
+              <Bot aria-hidden className="h-6 w-6" />
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-semibold">Role Overview</h2>

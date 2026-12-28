@@ -234,7 +234,7 @@ describe('StoryRow structure compliance', () => {
     const badge = screen.getByText('Structure failed').closest('span');
     const detail = screen.getByText(/story fails the structure check/);
 
-    expect(badge?.matches('span.inline-flex.rounded-full.shrink-0.text-danger')).toBe(true);
+    expect(badge?.matches('span.inline-flex.rounded-full.shrink-0.text-badge-danger')).toBe(true);
     expect(badge?.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     expect(detail.classList.contains('sr-only')).toBe(true);
     expect(badge?.contains(detail)).toBe(true);

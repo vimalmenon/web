@@ -437,7 +437,7 @@ describe('OraclePage scope profile switcher', () => {
       const flag = within(row).queryByText('Off target ±10pt');
       if (name === 'admin') {
         expect(flag?.closest('dd')).toBe(definition);
-        expect(flag?.parentElement?.classList.contains('text-warning')).toBe(true);
+        expect(flag?.parentElement?.classList.contains('text-badge-warning')).toBe(true);
         expect(flag?.parentElement?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
       } else {
         expect(flag).toBeNull();
@@ -510,7 +510,7 @@ describe('OraclePage scope profile switcher', () => {
       if (status === 'Off target') {
         const badge = row.getByText('Off target ±10pt').parentElement;
         expect(badge?.closest('dd')).toBe(detail.closest('dd'));
-        expect(badge?.classList.contains('text-warning')).toBe(true);
+        expect(badge?.classList.contains('text-badge-warning')).toBe(true);
         expect(badge?.querySelector('svg.lucide-flag')?.getAttribute('aria-hidden')).toBe('true');
       } else {
         expect(row.queryByText(/Off target/)).toBeNull();
@@ -1166,9 +1166,9 @@ describe('OraclePage decisions', () => {
     expect(await screen.findByText('Could not generate the gap report.')).toBeTruthy();
     clickButton('Generate report');
     expect(await screen.findByText(gaps[0].title)).toBeTruthy();
-    expect(screen.getByText('High').classList.contains('text-danger')).toBe(true);
-    expect(screen.getByText('Medium').classList.contains('text-warning')).toBe(true);
-    expect(screen.getByText('Low').classList.contains('text-muted')).toBe(true);
+    expect(screen.getByText('High').classList.contains('text-badge-danger')).toBe(true);
+    expect(screen.getByText('Medium').classList.contains('text-badge-warning')).toBe(true);
+    expect(screen.getByText('Low').classList.contains('text-badge-neutral')).toBe(true);
 
     const rollbackCard = screen.getByText(gaps[0].title).closest('div.rounded-lg');
     const launchCard = screen.getByText(gaps[1].title).closest('div.rounded-lg');

@@ -132,7 +132,7 @@ describe('BacklogPage board view', () => {
 
     expect(screen.getAllByText(/^Grooming/).length).toBeGreaterThan(0);
     expect(
-      screen.getByText('Ready (marked manually)').classList.contains('text-success-dark')
+      screen.getByText('Ready (marked manually)').classList.contains('text-badge-success')
     ).toBe(true);
     expect(screen.getAllByText(/In Progress/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Blocked/).length).toBeGreaterThan(0);
