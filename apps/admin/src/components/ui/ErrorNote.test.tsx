@@ -53,7 +53,12 @@ describe('ErrorNote', () => {
 
     const { classList } = screen.getByRole('alert');
     expect(Array.from(classList)).toEqual(
-      expect.arrayContaining(['my-custom-class', 'border-danger', 'bg-danger/5', 'text-badge-danger'])
+      expect.arrayContaining([
+        'my-custom-class',
+        'border-danger',
+        'bg-danger/5',
+        'text-badge-danger',
+      ])
     );
   });
 
