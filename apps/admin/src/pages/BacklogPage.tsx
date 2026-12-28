@@ -15,6 +15,7 @@ import {
   checkDuplicateStories,
   createStoryIntake,
   deleteStory,
+  getFocus,
   getMainStories,
   getStorySpecs,
   pickMainStory,
@@ -73,6 +74,7 @@ import { resolveAcceptanceCriteria } from '../lib/qa';
 import { summarizeDependencies, type DependencyStoryNode } from '../lib/dependencyReadiness';
 import { daysInState } from '../lib/storyAge';
 import { needsAttention, storyGaps } from '../lib/storyGaps';
+import { derivePendingReason } from '../lib/backlogInsights';
 import {
   matchesBacklogFilter,
   useProductOwnerData,
@@ -630,6 +632,8 @@ export default function BacklogPage() {
   }, [view, loadingBacklog, locationHash]);
   const [mainStories, setMainStories] = useState<MainStoryGroup[]>([]);
   const [mainStoriesError, setMainStoriesError] = useState(false);
+  const [focusArea, setFocusArea] = useState<string | null>(null);
+  const [focusLoading, setFocusLoading] = useState(true);
   const mainStoriesRequestId = useRef(0);
   const [epicFilter, setEpicFilterState] = useState(() => epicParam ?? 'all');
   const setEpicFilter = useCallback(
@@ -751,6 +755,24 @@ export default function BacklogPage() {
   useEffect(() => {
     void loadMainStories();
   }, [loadMainStories]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setFocusLoading(true);
+    getFocus()
+      .then((focus) => {
+        if (!cancelled) setFocusArea(focus);
+      })
+      .catch(() => {
+        if (!cancelled) setFocusArea(null);
+      })
+      .finally(() => {
+        if (!cancelled) setFocusLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!targetId) {
@@ -1250,6 +1272,16 @@ export default function BacklogPage() {
   if (backlogFilter === 'active') {
     filteredBacklog = orderByPickup(filteredBacklog, pickupOrder);
   }
+
+  // Compute pending stories in the active focus area
+  const pendingInFocus = focusArea
+    ? backlog.filter((item) => {
+        const feature = featureFor(item.identifier);
+        if (feature !== focusArea) return false;
+        // Only show stories that are not yet pickable (not in Ready state)
+        return item.state !== STORY_STATE.READY && !DONE_STATES.has(item.state ?? '');
+      })
+    : [];
 
   const ageNow = new Date();
   const pageCount = Math.ceil(filteredBacklog.length / PAGE_SIZE);
@@ -2575,6 +2607,79 @@ export default function BacklogPage() {
                 </ErrorNote>
               )}
             </div>
+
+            {/* Pending in focus area section */}
+            {focusLoading ? (
+              <Card className="mb-4">
+                <Skeleton rows={4} label="Loading pending stories" />
+              </Card>
+            ) : focusArea ? (
+              <Card className="mb-4" as="section" aria-label="Pending in focus area">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Pending in focus area
+                  </h2>
+                  <Badge tone="info">{pendingInFocus.length} pending</Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Stories in the active focus track ({focusArea}) that are not yet pickable.
+                </p>
+                {pendingInFocus.length === 0 ? (
+                  <EmptyNote>
+                    No stories in the active focus track yet — stories appear here once assigned to
+                    the focus area; set a focus track in Scope Allocation to surface them.
+                  </EmptyNote>
+                ) : (
+                  <ul className="mt-3 space-y-1">
+                    {pendingInFocus.map((item) => {
+                      const reason = derivePendingReason({
+                        state: item.state,
+                        description: item.description,
+                        acceptance_criteria: null, // Will be loaded from specs if needed
+                        blocked_by: [], // Will be loaded from dependencies if needed
+                        assignee: item.assignee,
+                      });
+                      return (
+                        <li
+                          key={item.identifier}
+                          className="min-w-0 rounded border border-border bg-surface-muted px-3 py-2"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setExpandedId(item.identifier)}
+                            className="flex w-full min-w-0 flex-col gap-1 text-left"
+                          >
+                            <StoryRow
+                              identifier={item.identifier}
+                              title={item.title}
+                              description={item.description}
+                              state={item.state}
+                              ageDays={daysInState(item, ageNow)}
+                              priority={item.priority}
+                              labels={item.labels}
+                              createdAt={item.created_at}
+                              createdBy={item.created_by?.trim() || 'Unknown'}
+                              startedAt={item.started_at}
+                              completedAt={item.completed_at}
+                              groomingStartedAt={item.grooming_started_at}
+                              groomingCompletedAt={item.grooming_completed_at}
+                              category={featureFor(item.identifier)}
+                              agent={item.finished_by_agent ?? item.picked_by_agent}
+                            />
+                            {reason && (
+                              <span className="min-w-0 break-words text-sm text-muted">
+                                {reason}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Card>
+            ) : null}
+
             <Card
               tabIndex={0}
               role="region"

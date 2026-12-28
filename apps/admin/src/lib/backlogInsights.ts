@@ -104,3 +104,48 @@ export function deriveCoverageGaps(items: readonly BacklogItem[]): CoverageGaps 
   };
   return { orphans, empty_epics, epics_missing_ac, summary };
 }
+
+/**
+ * Derive a human-readable reason why a story is not yet pickable.
+ * Returns null if the story is pickable (in Ready state with acceptance criteria).
+ */
+export function derivePendingReason(story: {
+  state: string | null;
+  description?: string | null;
+  acceptance_criteria?: string | null;
+  blocked_by?: string[];
+  assignee?: string | null;
+}): string | null {
+  if (!story.state) return 'No state set';
+  
+  // If in Ready state, it's pickable
+  if (story.state === 'Ready') return null;
+  
+  // Check for blocking issues
+  if (story.blocked_by && story.blocked_by.length > 0) {
+    return `Blocked by ${story.blocked_by.join(', ')}`;
+  }
+  
+  // Check for missing acceptance criteria
+  if (!story.acceptance_criteria && !story.description?.includes('Acceptance Criteria')) {
+    return 'Missing acceptance criteria';
+  }
+  
+  // State-specific reasons
+  switch (story.state) {
+    case 'Backlog':
+      return 'Not yet prioritized';
+    case 'Grooming':
+      return 'Being groomed';
+    case 'In Progress':
+      return 'Already in progress';
+    case 'In Review':
+      return 'Under review';
+    case 'Blocked':
+      return 'Blocked';
+    case 'Done':
+      return 'Already completed';
+    default:
+      return `In ${story.state} state`;
+  }
+}
