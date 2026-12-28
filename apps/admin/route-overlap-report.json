@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "routesAnalyzed": 57,
+  "routesAnalyzed": 58,
   "overlapCandidates": [
     {
       "routes": [
@@ -1053,6 +1053,40 @@
       "classifications": {
         "/work/epics/:epicId": "keep",
         "/work/epics/:epicId/stories/:storyId": "keep"
+      },
+      "reasons": [
+        "shared-heading"
+      ],
+      "sharedHeading": "Description",
+      "sharedKpiStrip": [],
+      "sharedDataSources": [],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/work/epics/:epicId",
+        "/work/stories/improvements/:id"
+      ],
+      "classifications": {
+        "/work/epics/:epicId": "keep",
+        "/work/stories/improvements/:id": "keep"
+      },
+      "reasons": [
+        "shared-heading"
+      ],
+      "sharedHeading": "Description",
+      "sharedKpiStrip": [],
+      "sharedDataSources": [],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/work/epics/:epicId/stories/:storyId",
+        "/work/stories/improvements/:id"
+      ],
+      "classifications": {
+        "/work/epics/:epicId/stories/:storyId": "keep",
+        "/work/stories/improvements/:id": "keep"
       },
       "reasons": [
         "shared-heading"

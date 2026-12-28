@@ -400,6 +400,12 @@
       "owner": "Product Owner"
     },
     {
+      "path": "/work/stories/improvements/:id",
+      "navGroup": "Stories",
+      "classification": "keep",
+      "owner": "Product Owner"
+    },
+    {
       "path": "/system",
       "navGroup": "Observability",
       "classification": "keep",
