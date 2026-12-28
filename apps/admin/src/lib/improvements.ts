@@ -92,6 +92,50 @@ export async function getImprovement(id: string): Promise<Improvement> {
   return (await resp.json()) as Improvement;
 }
 
+export async function updateImprovementStatus(id: string, status: Status): Promise<Improvement> {
+  const resp = await fetch(`${API_BASE}/api/v1/improvements/${id}`, {
+    method: 'PATCH',
+    headers: await apiHeaders(),
+    body: JSON.stringify({ status }),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to update improvement: ${resp.status}`);
+  }
+  return (await resp.json()) as Improvement;
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  proposed: 'Proposed',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  delayed: 'Delayed',
+  converted: 'Converted',
+};
+
+export function improvementStatusLabel(status: string | null | undefined): string {
+  return STATUS_LABELS[(status ?? '').trim().toLowerCase()] ?? 'Proposed';
+}
+
+export function improvementStatusKey(status: string | null | undefined): Status {
+  const normalized = (status ?? '').trim().toLowerCase();
+  return normalized in STATUS_LABELS ? (normalized as Status) : 'proposed';
+}
+
+export function improvementEvidence(improvement: Improvement): string[] {
+  const value = improvement.evidence as unknown;
+  if (Array.isArray(value)) {
+    return value.filter(
+      (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0
+    );
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const trimmed = value.trim();
+    const urls = trimmed.match(/https?:\/\/[^\s]+/g);
+    return urls && urls.length > 0 ? urls : [trimmed];
+  }
+  return [];
+}
+
 export interface ConversionRequest {
   improvement_ids: string[];
   create_epic: boolean;

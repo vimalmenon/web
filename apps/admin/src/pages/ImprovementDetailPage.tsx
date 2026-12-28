@@ -1,125 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2, Clock, ExternalLink, XCircle } from 'lucide-react';
+import { AdminPageShell, Badge, Button, Card, ErrorNote, Skeleton } from '../components/ui';
 import {
-  AdminPageShell,
-  Badge,
-  Button,
-  Card,
-  EmptyNote,
-  ErrorNote,
-  Skeleton,
-} from '../components/ui';
+  getImprovement,
+  improvementEvidence,
+  improvementStatusKey,
+  improvementStatusLabel,
+  updateImprovementStatus,
+  type Improvement,
+  type Status,
+} from '../lib/improvements';
 
-export type ImprovementStatus = 'proposed' | 'approved' | 'rejected' | 'delayed' | 'converted';
-
-export interface Improvement {
-  id: string;
-  title: string;
-  description: string;
-  acceptance_criteria: string;
-  priority: number;
-  category: string;
-  scope: string;
-  evidence: string[];
-  proposer: string;
-  status: ImprovementStatus;
-  created_at: string;
-  updated_at: string;
-  story_id?: string;
-  epic_id?: string;
-}
-
-const statusTone: Record<ImprovementStatus, 'info' | 'success' | 'danger' | 'warning' | 'primary'> =
-  {
-    proposed: 'info',
-    approved: 'success',
-    rejected: 'danger',
-    delayed: 'warning',
-    converted: 'primary',
-  };
-
-const statusLabel: Record<ImprovementStatus, string> = {
-  proposed: 'Proposed',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  delayed: 'Delayed',
-  converted: 'Converted',
+const statusTone: Record<string, 'info' | 'success' | 'danger' | 'warning' | 'primary'> = {
+  proposed: 'info',
+  approved: 'success',
+  rejected: 'danger',
+  delayed: 'warning',
+  converted: 'primary',
 };
 
-// Mock data - in production this would come from GET /api/v1/improvements/:id
-const mockImprovements: Improvement[] = [
-  {
-    id: 'imp-1',
-    title: 'Raise test coverage on route inventory',
-    description:
-      'Add regression tests for the route manifest and overlap report so route moves fail fast.',
-    acceptance_criteria:
-      '- Route manifest has 90%+ coverage\n- Overlap report has tests for duplicate detection\n- CI passes with new tests',
-    priority: 2,
-    category: 'Code Quality',
-    scope: 'Backend',
-    evidence: ['https://github.com/vimalmenon/web/pull/123', 'https://sonarcloud.io/project/tests'],
-    proposer: 'Code Analyst',
-    status: 'proposed',
-    created_at: '2026-12-20T10:00:00Z',
-    updated_at: '2026-12-20T10:00:00Z',
-  },
-  {
-    id: 'imp-2',
-    title: 'Extract shared progress-bar primitive',
-    description:
-      'Progress bars are duplicated across pages; consolidate them into a shared ui/* component.',
-    acceptance_criteria:
-      '- Shared ProgressBar component in components/ui\n- All existing progress bars migrated\n- Visual regression tests pass',
-    priority: 3,
-    category: 'Code Quality',
-    scope: 'Frontend',
-    evidence: ['https://github.com/vimalmenon/web/issues/456'],
-    proposer: 'Code Analyst',
-    status: 'approved',
-    created_at: '2026-12-19T14:30:00Z',
-    updated_at: '2026-12-21T09:15:00Z',
-  },
-  {
-    id: 'imp-3',
-    title: 'Split large stories into smaller deliveries',
-    description:
-      'Stories spanning more than one page of work should be broken down so each lands in one PR.',
-    acceptance_criteria:
-      '- Stories > 1 page of work are split\n- Each story has clear acceptance criteria\n- Stories can be completed in single PR',
-    priority: 1,
-    category: 'Process',
-    scope: 'Product',
-    evidence: [],
-    proposer: 'Product Owner',
-    status: 'converted',
-    created_at: '2026-12-18T11:00:00Z',
-    updated_at: '2026-12-22T16:45:00Z',
-    story_id: 'COM-100',
-    epic_id: 'COM-10',
-  },
-];
-
-async function fetchImprovement(id: string): Promise<Improvement | null> {
-  // Mock API call - in production: GET /api/v1/improvements/:id
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  return mockImprovements.find((imp) => imp.id === id) ?? null;
-}
-
-async function updateImprovementStatus(
-  id: string,
-  status: ImprovementStatus
-): Promise<Improvement> {
-  // Mock API call - in production: PATCH /api/v1/improvements/:id
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  const improvement = mockImprovements.find((imp) => imp.id === id);
-  if (!improvement) throw new Error('Improvement not found');
-  return { ...improvement, status, updated_at: new Date().toISOString() };
-}
-
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -133,34 +37,48 @@ export default function ImprovementDetailPage() {
   const [improvement, setImprovement] = useState<Improvement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setNotFound(false);
     if (!id) {
       setError('No improvement ID provided.');
       setLoading(false);
       return;
     }
-    fetchImprovement(id)
+    getImprovement(id)
       .then((result) => {
         if (cancelled) return;
-        setImprovement(result);
+        if (!result) {
+          setImprovement(null);
+          setNotFound(true);
+        } else {
+          setImprovement(result);
+        }
         setLoading(false);
       })
-      .catch((err: Error) => {
+      .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err.message || 'Failed to load improvement.');
+        const message = err instanceof Error ? err.message : 'Failed to load improvement.';
+        if (/\b404\b/.test(message) || /not found/i.test(message)) {
+          setImprovement(null);
+          setNotFound(true);
+        } else {
+          setError(message);
+        }
         setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, reloadToken]);
 
-  const handleStatusChange = async (newStatus: ImprovementStatus) => {
+  const handleStatusChange = async (newStatus: Status) => {
     if (!id || updating) return;
     setUpdating(true);
     try {
@@ -173,12 +91,11 @@ export default function ImprovementDetailPage() {
     }
   };
 
+  const relatedLinks = [{ to: '/work/stories/improvements', label: 'Back to Improvements' }];
+
   if (loading) {
     return (
-      <AdminPageShell
-        title="Loading..."
-        relatedLinks={[{ to: '/work/stories/improvements', label: 'Back to Improvements' }]}
-      >
+      <AdminPageShell title="Improvement details" relatedLinks={relatedLinks}>
         <Skeleton rows={8} label="Loading improvement details" />
       </AdminPageShell>
     );
@@ -186,67 +103,68 @@ export default function ImprovementDetailPage() {
 
   if (error) {
     return (
-      <AdminPageShell
-        title="Error"
-        relatedLinks={[{ to: '/work/stories/improvements', label: 'Back to Improvements' }]}
-      >
-        <ErrorNote onRetry={() => window.location.reload()}>{error}</ErrorNote>
+      <AdminPageShell title="Improvement details" relatedLinks={relatedLinks}>
+        <ErrorNote onRetry={() => setReloadToken((token) => token + 1)}>{error}</ErrorNote>
       </AdminPageShell>
     );
   }
 
-  if (!improvement) {
+  if (notFound || !improvement) {
     return (
-      <AdminPageShell
-        title="Not Found"
-        relatedLinks={[{ to: '/work/stories/improvements', label: 'Back to Improvements' }]}
-      >
-        <EmptyNote>Improvement not found.</EmptyNote>
+      <AdminPageShell title="Improvement not found" relatedLinks={relatedLinks}>
+        <ErrorNote>Improvement not found.</ErrorNote>
       </AdminPageShell>
     );
   }
+
+  const statusKey = improvementStatusKey(improvement.status);
+  const statusLabel = improvementStatusLabel(improvement.status);
+  const evidence = improvementEvidence(improvement);
+  const storyId = improvement.story_id ?? null;
+  const epicId = improvement.epic_id ?? null;
 
   return (
-    <AdminPageShell
-      title={improvement.title}
-      relatedLinks={[{ to: '/work/stories/improvements', label: 'Back to Improvements' }]}
-    >
+    <AdminPageShell title={improvement.title} relatedLinks={relatedLinks}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge tone={statusTone[improvement.status]}>{statusLabel[improvement.status]}</Badge>
-        <Badge tone="neutral">Priority {improvement.priority}</Badge>
-        <Badge tone="neutral">{improvement.category}</Badge>
-        <Badge tone="neutral">{improvement.scope}</Badge>
+        <Badge tone={statusTone[statusKey]}>{statusLabel}</Badge>
+        <Badge tone="neutral">Priority {improvement.priority ?? '—'}</Badge>
+        {improvement.category && <Badge tone="neutral">{improvement.category}</Badge>}
+        {improvement.scope && <Badge tone="neutral">{improvement.scope}</Badge>}
       </div>
 
       <Card className="mb-4 min-w-0">
         <h2 className="break-words font-semibold">Description</h2>
         <p className="mt-2 break-words whitespace-pre-wrap text-sm text-muted">
-          {improvement.description}
+          {improvement.description || 'No description.'}
         </p>
       </Card>
 
       <Card className="mb-4 min-w-0">
-        <h2 className="break-words font-semibold">Acceptance Criteria</h2>
+        <h2 className="break-words font-semibold">Acceptance criteria</h2>
         <p className="mt-2 break-words whitespace-pre-wrap text-sm text-muted">
-          {improvement.acceptance_criteria}
+          {improvement.acceptance_criteria || 'No acceptance criteria.'}
         </p>
       </Card>
 
-      {improvement.evidence.length > 0 && (
+      {evidence.length > 0 && (
         <Card className="mb-4 min-w-0">
           <h2 className="break-words font-semibold">Evidence</h2>
           <ul className="mt-2 space-y-2">
-            {improvement.evidence.map((url) => (
-              <li key={url} className="min-w-0 break-words">
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <ExternalLink aria-hidden className="h-3 w-3 shrink-0" />
-                  <span className="break-words">{url}</span>
-                </a>
+            {evidence.map((entry) => (
+              <li key={entry} className="min-w-0 break-words">
+                {/^https?:\/\//i.test(entry) ? (
+                  <a
+                    href={entry}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <ExternalLink aria-hidden className="h-3 w-3 shrink-0" />
+                    <span className="break-words">{entry}</span>
+                  </a>
+                ) : (
+                  <span className="break-words text-sm text-muted">{entry}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -258,7 +176,7 @@ export default function ImprovementDetailPage() {
         <dl className="mt-2 space-y-2 text-sm">
           <div className="flex flex-wrap gap-2">
             <dt className="min-w-0 break-words text-muted">Proposer:</dt>
-            <dd className="min-w-0 break-words">{improvement.proposer}</dd>
+            <dd className="min-w-0 break-words">{improvement.proposer || 'Unknown'}</dd>
           </div>
           <div className="flex flex-wrap gap-2">
             <dt className="min-w-0 break-words text-muted">Created:</dt>
@@ -271,14 +189,14 @@ export default function ImprovementDetailPage() {
         </dl>
       </Card>
 
-      {improvement.status === 'proposed' && (
+      {statusKey === 'proposed' && (
         <Card className="mb-4 min-w-0">
           <h2 className="mb-3 break-words font-semibold">Actions</h2>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="primary"
               disabled={updating}
-              onClick={() => handleStatusChange('approved')}
+              onClick={() => void handleStatusChange('approved')}
               className="min-h-11 w-full sm:w-auto"
             >
               <CheckCircle2 aria-hidden className="h-4 w-4 shrink-0" />
@@ -287,7 +205,7 @@ export default function ImprovementDetailPage() {
             <Button
               variant="outline"
               disabled={updating}
-              onClick={() => handleStatusChange('rejected')}
+              onClick={() => void handleStatusChange('rejected')}
               className="min-h-11 w-full sm:w-auto"
             >
               <XCircle aria-hidden className="h-4 w-4 shrink-0" />
@@ -296,7 +214,7 @@ export default function ImprovementDetailPage() {
             <Button
               variant="outline"
               disabled={updating}
-              onClick={() => handleStatusChange('delayed')}
+              onClick={() => void handleStatusChange('delayed')}
               className="min-h-11 w-full sm:w-auto"
             >
               <Clock aria-hidden className="h-4 w-4 shrink-0" />
@@ -306,29 +224,29 @@ export default function ImprovementDetailPage() {
         </Card>
       )}
 
-      {improvement.status === 'converted' && (
+      {statusKey === 'converted' && (
         <Card className="mb-4 min-w-0">
           <h2 className="mb-3 break-words font-semibold">Converted To</h2>
           <div className="space-y-2 text-sm">
-            {improvement.story_id && (
+            {storyId && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 break-words text-muted">Story:</span>
                 <Link
-                  to={`/work/stories/epics/${improvement.story_id}`}
+                  to={`/work/stories/epics/${storyId}`}
                   className="min-w-0 break-words text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  {improvement.story_id}
+                  {storyId}
                 </Link>
               </div>
             )}
-            {improvement.epic_id && (
+            {epicId && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 break-words text-muted">Epic:</span>
                 <Link
-                  to={`/work/stories/epics/${improvement.epic_id}`}
+                  to={`/work/epics/${epicId}`}
                   className="min-w-0 break-words text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  {improvement.epic_id}
+                  {epicId}
                 </Link>
               </div>
             )}
