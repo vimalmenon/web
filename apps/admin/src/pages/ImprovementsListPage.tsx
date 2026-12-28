@@ -290,12 +290,12 @@ export default function ImprovementsListPage() {
                     className="cursor-pointer border-b border-border transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                     onClick={(event) => {
                       if ((event.target as HTMLElement).closest('button')) return;
-                      navigate(`/work/improvements/${imp.id}`);
+                      navigate(`/work/stories/improvements/${imp.id}`);
                     }}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
-                        navigate(`/work/improvements/${imp.id}`);
+                        navigate(`/work/stories/improvements/${imp.id}`);
                       }
                     }}
                   >

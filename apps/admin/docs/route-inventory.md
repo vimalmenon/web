@@ -99,6 +99,7 @@ Current baseline: **54 keep, 16 redirect, no merge or retire entries** (70 route
 | `/work/stories/burndown`               | Stories       | keep           | Product Owner  | /work/stories/burndown                   |
 | `/work/stories/improvements`           | Stories       | keep           | Product Owner  | /work/stories/improvements               |
 | `/work/stories/improvements/:id`       | Stories       | keep           | Product Owner  | /work/stories/improvements/:id           |
+| `/work/improvements`                   | Stories       | keep           | Product Owner  | /work/improvements                       |
 | `/system`                              | Observability | keep           | Observability  | /system                                  |
 | `/ux-designer`                         | AI Team       | keep           | AI Team        | /ux-designer                             |
 | `/wiki`                                | Overview      | keep           | Admin Platform | /wiki                                    |
