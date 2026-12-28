@@ -36,7 +36,10 @@ export function DropdownMenuLabel({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) {
   return (
     <DropdownMenuPrimitive.Label
-      className={cn('px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted', className)}
+      className={cn(
+        'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted',
+        className
+      )}
       {...props}
     />
   );

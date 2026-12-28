@@ -170,7 +170,11 @@ export default function ChatPage() {
             disabled={loading}
             className="flex-1"
           />
-          <Button onClick={sendMessage} disabled={loading || !input.trim()} ariaLabel="Send message">
+          <Button
+            onClick={sendMessage}
+            disabled={loading || !input.trim()}
+            ariaLabel="Send message"
+          >
             <Send aria-hidden className="h-4 w-4" />
           </Button>
         </div>
