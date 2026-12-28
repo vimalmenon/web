@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getSelfHealth } from '../lib/helios';
 import type { SelfHealth } from '../lib/helios';
@@ -13,23 +13,33 @@ export function useSelfHealth(intervalMs = 15000) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  const mountedRef = useRef(true);
 
   const refresh = useCallback(async () => {
     setError(null);
     try {
-      setHealth(await getSelfHealth());
-      setLastUpdated(Date.now());
+      const result = await getSelfHealth();
+      if (mountedRef.current) {
+        setHealth(result);
+        setLastUpdated(Date.now());
+        setLoading(false);
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load self-health');
-    } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setError(e instanceof Error ? e.message : 'Failed to load self-health');
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     void refresh();
-    const interval = window.setInterval(() => void refresh(), intervalMs);
-    return () => window.clearInterval(interval);
+    const interval = globalThis.setInterval(() => void refresh(), intervalMs);
+    return () => {
+      mountedRef.current = false;
+      globalThis.clearInterval(interval);
+    };
   }, [intervalMs, refresh]);
 
   return { health, loading, error, lastUpdated, refresh };
