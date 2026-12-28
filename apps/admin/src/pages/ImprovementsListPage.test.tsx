@@ -1,0 +1,358 @@
+import '@testing-library/jest-dom/vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import ImprovementsListPage from './ImprovementsListPage';
+import { getImprovements, convertImprovements } from '../lib/improvements';
+import type { Improvement } from '../lib/improvements';
+import { chooseSelectOption } from '../test/select';
+
+vi.mock('../lib/improvements', () => ({
+  getImprovements: vi.fn(),
+  convertImprovements: vi.fn(),
+}));
+
+const mockImprovements: Improvement[] = [
+  {
+    id: '1',
+    title: 'Improve test coverage',
+    description: 'Add more tests',
+    acceptance_criteria: 'Given X, When Y, Then Z',
+    priority: 'P1',
+    category: 'Testing',
+    scope: 'admin',
+    evidence: 'Current coverage is 60%',
+    proposer: 'code-analyst',
+    status: 'approved',
+    story_id: null,
+    epic_id: null,
+    created_at: '2026-12-20T10:00:00Z',
+    updated_at: '2026-12-20T10:00:00Z',
+  },
+  {
+    id: '2',
+    title: 'Optimize build times',
+    description: 'Reduce build duration',
+    acceptance_criteria: 'Given X, When Y, Then Z',
+    priority: 'P2',
+    category: 'Performance',
+    scope: 'home',
+    evidence: 'Builds take 10 minutes',
+    proposer: 'devops',
+    status: 'proposed',
+    story_id: null,
+    epic_id: null,
+    created_at: '2026-12-19T10:00:00Z',
+    updated_at: '2026-12-19T10:00:00Z',
+  },
+];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getImprovements).mockResolvedValue({
+    items: mockImprovements,
+    total: 2,
+    limit: 20,
+    offset: 0,
+  });
+});
+
+afterEach(cleanup);
+
+describe('ImprovementsListPage', () => {
+  it('renders loading state initially', () => {
+    vi.mocked(getImprovements).mockImplementation(
+      () => new Promise(() => {}) // Never resolves
+    );
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Improvements')).toBeInTheDocument();
+    expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
+  });
+
+  it('renders improvements list with mock data', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+      expect(screen.getByText('Optimize build times')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('2 improvements')).toBeInTheDocument();
+    expect(screen.getByText('code-analyst')).toBeInTheDocument();
+    expect(screen.getByText('devops')).toBeInTheDocument();
+  });
+
+  it('renders empty state when no improvements', async () => {
+    vi.mocked(getImprovements).mockResolvedValue({
+      items: [],
+      total: 0,
+      limit: 20,
+      offset: 0,
+    });
+
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('No improvements found. Adjust filters or check back later.')
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('renders error state with retry button', async () => {
+    vi.mocked(getImprovements).mockRejectedValue(new Error('Network error'));
+
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Network error')).toBeInTheDocument();
+    });
+
+    const retryButton = screen.getByRole('button', { name: /retry/i });
+    expect(retryButton).toBeInTheDocument();
+  });
+
+  it('applies status filter', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const statusSelect = screen.getByRole('combobox', { name: 'Status' });
+    await chooseSelectOption(statusSelect, 'Approved');
+
+    await waitFor(() => {
+      expect(getImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: ['approved'],
+        })
+      );
+    });
+  });
+
+  it('applies priority filter', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const prioritySelect = screen.getByRole('combobox', { name: 'Priority' });
+    await chooseSelectOption(prioritySelect, 'P1 - High');
+
+    await waitFor(() => {
+      expect(getImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          priority: ['P1'],
+        })
+      );
+    });
+  });
+
+  it('applies scope filter', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const scopeSelect = screen.getByRole('combobox', { name: 'Scope' });
+    await chooseSelectOption(scopeSelect, 'Admin');
+
+    await waitFor(() => {
+      expect(getImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          scope: 'admin',
+        })
+      );
+    });
+  });
+
+  it('toggles sort order', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const sortButton = screen.getByLabelText(/sort/i);
+    fireEvent.click(sortButton);
+
+    await waitFor(() => {
+      expect(getImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          order: 'asc',
+        })
+      );
+    });
+  });
+
+  it('handles checkbox selection', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const checkboxes = screen.getAllByRole('button', { name: /select/i });
+    fireEvent.click(checkboxes[1]); // Select first improvement
+
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+  });
+
+  it('enables convert button only when approved improvements selected', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const convertButton = screen.getByRole('button', { name: /convert to epic/i });
+    expect(convertButton).toBeDisabled();
+
+    // Select the approved improvement (first one)
+    const checkboxes = screen.getAllByRole('button', { name: /select/i });
+    fireEvent.click(checkboxes[1]);
+
+    expect(convertButton).toBeEnabled();
+  });
+
+  it('calls convert API when convert button clicked', async () => {
+    vi.mocked(convertImprovements).mockResolvedValue({
+      epic_id: 'epic-1',
+      story_ids: ['story-1'],
+    });
+
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    const checkboxes = screen.getAllByRole('button', { name: /select/i });
+    fireEvent.click(checkboxes[1]);
+
+    const convertButton = screen.getByRole('button', { name: /convert to epic/i });
+    fireEvent.click(convertButton);
+
+    await waitFor(() => {
+      expect(convertImprovements).toHaveBeenCalledWith({
+        improvement_ids: ['1'],
+        create_epic: true,
+      });
+    });
+  });
+
+  it('navigates to detail page on row click', async () => {
+    vi.mocked(getImprovements).mockResolvedValue({
+      items: mockImprovements,
+      total: 2,
+      limit: 20,
+      offset: 0,
+    });
+
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    // Row click would navigate, but we can't easily test navigation in this setup
+    // The important thing is that the row is clickable
+    const row = screen.getByText('Improve test coverage').closest('tr');
+    expect(row).toHaveClass('cursor-pointer');
+  });
+
+  it('renders pagination when total exceeds page size', async () => {
+    vi.mocked(getImprovements).mockResolvedValue({
+      items: mockImprovements,
+      total: 50,
+      limit: 20,
+      offset: 0,
+    });
+
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole('button', { name: /next/i })).toBeInTheDocument();
+  });
+
+  it('is mobile responsive at 375px', async () => {
+    // Set viewport to mobile size
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    // Check that the table container has overflow-x-auto for horizontal scroll
+    const tableContainer = screen.getByRole('table').parentElement;
+    expect(tableContainer).toHaveClass('overflow-x-auto');
+  });
+});

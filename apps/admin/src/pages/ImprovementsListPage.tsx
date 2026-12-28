@@ -1,0 +1,344 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowUpDown, CheckSquare, Square } from 'lucide-react';
+import {
+  AdminPageShell,
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  Select,
+  Skeleton,
+} from '../components/ui';
+import {
+  getImprovements,
+  convertImprovements,
+  type Improvement,
+  type ImprovementFilters,
+  type Priority,
+  type Scope,
+  type Status,
+} from '../lib/improvements';
+
+const STATUS_OPTIONS: { value: Status | 'all'; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'proposed', label: 'Proposed' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'delayed', label: 'Delayed' },
+  { value: 'converted', label: 'Converted' },
+];
+
+const PRIORITY_OPTIONS: { value: Priority | 'all'; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'P0', label: 'P0 - Critical' },
+  { value: 'P1', label: 'P1 - High' },
+  { value: 'P2', label: 'P2 - Medium' },
+  { value: 'P3', label: 'P3 - Low' },
+];
+
+const SCOPE_OPTIONS: { value: Scope | 'all'; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'home', label: 'Home' },
+  { value: 'vimalmenon', label: 'Vimal Menon' },
+];
+
+const SORT_OPTIONS: { value: 'created_at' | 'priority' | 'status'; label: string }[] = [
+  { value: 'created_at', label: 'Created Date' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'status', label: 'Status' },
+];
+
+const PAGE_SIZE = 20;
+
+const statusTone: Record<Status, 'info' | 'success' | 'danger' | 'warning' | 'neutral'> = {
+  proposed: 'info',
+  approved: 'success',
+  rejected: 'danger',
+  delayed: 'warning',
+  converted: 'neutral',
+};
+
+const priorityTone: Record<Priority, 'danger' | 'warning' | 'info' | 'neutral'> = {
+  P0: 'danger',
+  P1: 'warning',
+  P2: 'info',
+  P3: 'neutral',
+};
+
+export default function ImprovementsListPage() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [improvements, setImprovements] = useState<Improvement[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [converting, setConverting] = useState(false);
+
+  // Parse filters from URL
+  const statusFilter = searchParams.get('status') || 'all';
+  const priorityFilter = searchParams.get('priority') || 'all';
+  const scopeFilter = searchParams.get('scope') || 'all';
+  const sortField =
+    (searchParams.get('sort') as 'created_at' | 'priority' | 'status') || 'created_at';
+  const sortOrder = (searchParams.get('order') as 'asc' | 'desc') || 'desc';
+  const page = parseInt(searchParams.get('page') || '1', 10);
+
+  const fetchImprovements = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const filters: ImprovementFilters = {
+        sort: sortField,
+        order: sortOrder,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      };
+      if (statusFilter !== 'all') filters.status = [statusFilter as Status];
+      if (priorityFilter !== 'all') filters.priority = [priorityFilter as Priority];
+      if (scopeFilter !== 'all') filters.scope = scopeFilter as Scope;
+
+      const response = await getImprovements(filters);
+      setImprovements(response.items);
+      setTotal(response.total);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load improvements');
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, priorityFilter, scopeFilter, sortField, sortOrder, page]);
+
+  useEffect(() => {
+    void fetchImprovements();
+  }, [fetchImprovements]);
+
+  const updateFilter = (key: string, value: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value === 'all' || value === 'created_at' || value === 'desc' || value === '1') {
+      newParams.delete(key);
+    } else {
+      newParams.set(key, value);
+    }
+    if (key !== 'page') {
+      newParams.delete('page');
+    }
+    setSearchParams(newParams);
+  };
+
+  const toggleSort = () => {
+    updateFilter('order', sortOrder === 'asc' ? 'desc' : 'asc');
+  };
+
+  const toggleSelect = (id: string) => {
+    const newSelected = new Set(selectedIds);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedIds(newSelected);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === improvements.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(improvements.map((imp) => imp.id)));
+    }
+  };
+
+  const handleConvert = async () => {
+    if (selectedIds.size === 0) return;
+    setConverting(true);
+    try {
+      await convertImprovements({
+        improvement_ids: Array.from(selectedIds),
+        create_epic: true,
+      });
+      setSelectedIds(new Set());
+      await fetchImprovements();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to convert improvements');
+    } finally {
+      setConverting(false);
+    }
+  };
+
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const canConvert =
+    selectedIds.size > 0 &&
+    improvements.some((imp) => selectedIds.has(imp.id) && imp.status === 'approved');
+
+  return (
+    <AdminPageShell
+      title="Improvements"
+      description="Track and manage improvement proposals from agents"
+      relatedLinks={[
+        { to: '/work/stories', label: 'Work Stories' },
+        { to: '/stories/backlog', label: 'Backlog' },
+      ]}
+    >
+      <div className="space-y-4">
+        {/* Filters */}
+        <Card>
+          <div className="flex flex-wrap gap-3">
+            <Select
+              label="Status"
+              value={statusFilter}
+              onChange={(value) => updateFilter('status', value)}
+              options={STATUS_OPTIONS}
+              className="min-w-[150px]"
+            />
+            <Select
+              label="Priority"
+              value={priorityFilter}
+              onChange={(value) => updateFilter('priority', value)}
+              options={PRIORITY_OPTIONS}
+              className="min-w-[150px]"
+            />
+            <Select
+              label="Scope"
+              value={scopeFilter}
+              onChange={(value) => updateFilter('scope', value)}
+              options={SCOPE_OPTIONS}
+              className="min-w-[150px]"
+            />
+            <Select
+              label="Sort by"
+              value={sortField}
+              onChange={(value) => updateFilter('sort', value)}
+              options={SORT_OPTIONS}
+              className="min-w-[150px]"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleSort}
+              className="mt-6"
+              aria-label={`Sort ${sortOrder === 'asc' ? 'descending' : 'ascending'}`}
+            >
+              <ArrowUpDown className="mr-2 h-4 w-4" />
+              {sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+            </Button>
+          </div>
+        </Card>
+
+        {/* Actions */}
+        <div className="flex items-center justify-between">
+          <div className="text-sm text-muted">
+            {total} improvement{total !== 1 ? 's' : ''}
+            {selectedIds.size > 0 && ` · ${selectedIds.size} selected`}
+          </div>
+          <Button variant="primary" onClick={handleConvert} disabled={!canConvert || converting}>
+            {converting ? 'Converting...' : 'Convert to Epic'}
+          </Button>
+        </div>
+
+        {/* Content */}
+        {loading ? (
+          <Card>
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <Skeleton key={i} rows={1} />
+              ))}
+            </div>
+          </Card>
+        ) : error ? (
+          <ErrorNote onRetry={fetchImprovements}>{error}</ErrorNote>
+        ) : improvements.length === 0 ? (
+          <EmptyNote>No improvements found. Adjust filters or check back later.</EmptyNote>
+        ) : (
+          <Card className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2">
+                    <button
+                      type="button"
+                      onClick={toggleSelectAll}
+                      className="flex items-center"
+                      aria-label="Select all"
+                    >
+                      {selectedIds.size === improvements.length ? (
+                        <CheckSquare className="h-4 w-4 text-primary" />
+                      ) : (
+                        <Square className="h-4 w-4" />
+                      )}
+                    </button>
+                  </th>
+                  <th className="p-2">Title</th>
+                  <th className="p-2">Proposer</th>
+                  <th className="p-2">Status</th>
+                  <th className="p-2">Priority</th>
+                  <th className="p-2">Scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                {improvements.map((imp) => (
+                  <tr
+                    key={imp.id}
+                    className="cursor-pointer border-b border-border transition-colors hover:bg-surface-muted"
+                    onClick={() => navigate(`/work/improvements/${imp.id}`)}
+                  >
+                    <td className="p-2" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => toggleSelect(imp.id)}
+                        className="flex items-center"
+                        aria-label={`Select ${imp.title}`}
+                      >
+                        {selectedIds.has(imp.id) ? (
+                          <CheckSquare className="h-4 w-4 text-primary" />
+                        ) : (
+                          <Square className="h-4 w-4" />
+                        )}
+                      </button>
+                    </td>
+                    <td className="p-2 font-medium">{imp.title}</td>
+                    <td className="p-2 text-muted">{imp.proposer}</td>
+                    <td className="p-2">
+                      <Badge tone={statusTone[imp.status]}>{imp.status}</Badge>
+                    </td>
+                    <td className="p-2">
+                      <Badge tone={priorityTone[imp.priority]}>{imp.priority}</Badge>
+                    </td>
+                    <td className="p-2 text-muted">{imp.scope}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => updateFilter('page', String(page - 1))}
+              disabled={page === 1}
+            >
+              Previous
+            </Button>
+            <span className="text-sm text-muted">
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => updateFilter('page', String(page + 1))}
+              disabled={page === totalPages}
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </div>
+    </AdminPageShell>
+  );
+}
