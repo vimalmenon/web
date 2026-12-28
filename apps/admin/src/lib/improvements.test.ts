@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { convertImprovements, getImprovement, getImprovements } from './improvements';
+import {
+  convertImprovements,
+  getImprovement,
+  getImprovements,
+  improvementEvidence,
+  improvementStatusKey,
+  improvementStatusLabel,
+  updateImprovementStatus,
+} from './improvements';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -105,5 +113,39 @@ describe('convertImprovements', () => {
     await expect(
       convertImprovements({ improvement_ids: ['imp-1'], create_epic: false })
     ).rejects.toThrow('Failed to convert improvements: 500');
+  });
+});
+
+describe('updateImprovementStatus', () => {
+  it('PATCHes the improvement with the new status', async () => {
+    const updated = { ...improvement, status: 'rejected' };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(updated));
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await updateImprovementStatus('imp-1', 'rejected');
+    expect(result.status).toBe('rejected');
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/v1\/improvements\/imp-1$/),
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) })
+    );
+  });
+
+  it('throws when the status update fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
+    await expect(updateImprovementStatus('imp-1', 'approved')).rejects.toThrow(
+      'Failed to update improvement: 500'
+    );
+  });
+});
+
+describe('improvement helpers', () => {
+  it('maps statuses and evidence', () => {
+    expect(improvementStatusLabel('proposed')).toBe('Proposed');
+    expect(improvementStatusLabel('CONVERTED')).toBe('Converted');
+    expect(improvementStatusKey('unknown')).toBe('proposed');
+    expect(improvementEvidence(improvement)).toEqual(['Coverage is low']);
+    expect(improvementEvidence({ ...improvement, evidence: 'https://a https://b' })).toEqual([
+      'https://a',
+      'https://b',
+    ]);
   });
 });
