@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import OrgChart from '@dabeng/react-orgchart';
-import type { OrgChartNode } from '@dabeng/react-orgchart';
+import type { OrgChartNode, OrgChartRef } from '@dabeng/react-orgchart';
 import '@dabeng/react-orgchart/dist/ChartContainer.css';
 import type { TeamMember } from '../pages/TeamPage';
 import { Button } from './ui';
@@ -62,7 +62,7 @@ function NodeTemplate({ nodeData }: { nodeData: OrgChartNode }) {
 
 export default function TeamOrgChart({ members }: TeamOrgChartProps) {
   const navigate = useNavigate();
-  const orgchartRef = useRef<{ expandAllNodes: () => void } | null>(null);
+  const orgchartRef = useRef<OrgChartRef>(null);
 
   const datasource = buildOrgChartData(members);
 
