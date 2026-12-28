@@ -52,8 +52,7 @@ export function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       className={cn(
-        'relative flex min-h-11 cursor-default select-none items-center gap-2 rounded-md px-3 py-2.5 text-sm outline-none transition-colors',
-        'focus:bg-surface-muted focus:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',
+        'relative flex min-h-11 cursor-default select-none items-center gap-2 rounded-md px-3 py-2.5 text-sm outline-none transition-colors focus:bg-surface-muted focus:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         'sm:gap-3 sm:px-4',
         className
