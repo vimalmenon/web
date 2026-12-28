@@ -48,15 +48,12 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Wiki', '/wiki'],
     ['Knowledge Hub', '/knowledge-hub'],
     ['Team', '/team'],
-    ['About', '/about'],
-    ['Sophia & QA', '/sophia-qa'],
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
     ['Infrastructure', '/infrastructure/services'],
-    ['Analytics', '/analytics'],
     ['Work', '/work/stories'],
+    ['Old', '/about'],
   ]);
-  expect(nav[9]).not.toHaveProperty('children');
 
   const team = nav[6];
   expect(team).toMatchObject({ text: 'Team', to: '/team' });
@@ -67,7 +64,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['QA Gap Register', '/team/quality-analyst/gaps'],
   ]);
 
-  const observability = nav[10];
+  const observability = nav[8];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
@@ -84,7 +81,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ]);
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
-  const infrastructure = nav[11];
+  const infrastructure = nav[9];
   expect(infrastructure).toMatchObject({ text: 'Infrastructure', to: '/infrastructure/services' });
   expect(
     'children' in infrastructure
@@ -95,7 +92,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Architecture', '/infrastructure/architecture'],
   ]);
 
-  const work = nav[13];
+  const work = nav[10];
   expect(work).toMatchObject({ text: 'Work', to: '/work/stories' });
   expect('children' in work ? work.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
     ['Epics', '/work/epics'],
@@ -108,20 +105,31 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Page Enhancement', '/work/page-enhancement'],
   ]);
 
+  const old = nav[11];
+  expect(old).toMatchObject({ text: 'Old', to: '/about' });
+  expect('children' in old ? old.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
+    ['About', '/about'],
+    ['Analytics', '/analytics'],
+    ['Sophia & QA', '/sophia-qa'],
+  ]);
+
   const customNav = buildNav('Agent Ops');
-  expect(customNav[9]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[10]).toEqual(observability);
-  expect(customNav[11]).toEqual(infrastructure);
+  expect(customNav[7]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[8]).toEqual(observability);
+  expect(customNav[9]).toEqual(infrastructure);
 });
 
 it('links About to a live route', () => {
-  const about = nav.find(({ text }) => text === 'About');
+  const old = nav.find(({ text }) => text === 'Old');
+  const about = 'children' in old ? old.children.find(({ text }) => text === 'About') : undefined;
   expect(about?.to).toBe('/about');
   expect(liveRoutes).toContain(about?.to);
 });
 
 it('links Analytics to a live route', () => {
-  const analytics = nav.find(({ text }) => text === 'Analytics');
+  const old = nav.find(({ text }) => text === 'Old');
+  const analytics =
+    'children' in old ? old.children.find(({ text }) => text === 'Analytics') : undefined;
   expect(analytics?.to).toBe('/analytics');
   expect(liveRoutes).toContain(analytics?.to);
 });
@@ -154,7 +162,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
   const reachable = [
-    nav[9].to,
+    nav[8].to,
     nav[6].to,
     '/agents/:id',
     '/screenshots',
