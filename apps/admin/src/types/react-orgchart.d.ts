@@ -29,7 +29,6 @@ declare module '@dabeng/react-orgchart' {
   }
 
   interface OrgChartRef {
-    expandAllNodes: () => void;
     exportTo: (filename: string, fileextension: 'png' | 'pdf') => void;
   }
 

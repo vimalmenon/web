@@ -66,10 +66,4 @@ describe('TeamPage', () => {
     expect(screen.getByText(/UX Designer/i)).toBeTruthy();
     expect(screen.getByText(/Content Strategist/i)).toBeTruthy();
   });
-
-  it('shows expand and reset controls', () => {
-    renderTeam();
-    expect(screen.getByRole('button', { name: /Expand all nodes/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Reset view/i })).toBeTruthy();
-  });
 });
