@@ -159,9 +159,19 @@ export async function createImprovement(input: ImprovementCreate): Promise<Impro
   return (await resp.json()) as Improvement;
 }
 
+export interface ConversionStoryUpdate {
+  improvement_id: string;
+  title: string;
+  priority: Priority;
+}
+
 export interface ConversionRequest {
   improvement_ids: string[];
   create_epic: boolean;
+  new_epic_title?: string;
+  new_epic_description?: string;
+  existing_epic_id?: string;
+  stories?: ConversionStoryUpdate[];
 }
 
 export interface ConversionResponse {
