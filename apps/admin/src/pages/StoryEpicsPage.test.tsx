@@ -115,7 +115,7 @@ it('shows Done instead of Not started when every sub-story is done', async () =>
   const heading = await screen.findByRole('heading', { name: 'COM-9: Finished epic' });
   const card = heading.closest('li') as HTMLElement;
   const statusBadge = within(card).getAllByText('Done')[0];
-  expect(statusBadge.className).toContain('text-success-dark');
+  expect(statusBadge.className).toContain('text-badge-success');
   expect(within(card).getAllByText('Done')).toHaveLength(3);
   expect(within(card).queryByText('Not started')).toBeNull();
   expect(within(card).getByText('2 of 2 sub-stories done')).toBeTruthy();
