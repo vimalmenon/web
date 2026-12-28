@@ -52,6 +52,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), pwaServiceWorker()],
   build: {
     outDir: 'dist',
+    commonjsOptions: {
+      include: [/prop-types/, /@dabeng\/react-orgchart/, /node_modules/],
+    },
   },
   optimizeDeps: {
     include: ['@dabeng/react-orgchart', 'prop-types'],
