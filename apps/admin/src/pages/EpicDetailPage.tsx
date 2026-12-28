@@ -58,9 +58,7 @@ export default function EpicDetailPage() {
         setEpic(epicData);
 
         // Find child stories
-        const childStories = allIssues.filter(
-          (issue: Issue) => issue.parent === epicId && !issue.labels?.includes('epic')
-        );
+        const childStories = allIssues.filter((issue: Issue) => issue.parent === epicId);
 
         setStories(childStories);
       } catch (err) {

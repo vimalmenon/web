@@ -455,13 +455,13 @@ export default function WorkPage() {
     const epicMap = new Map<string, EpicWithChildren>();
 
     for (const issue of allIssues) {
-      if (issue.labels?.includes('epic')) {
+      if (issue.labels?.includes('epic') && !issue.parent) {
         epicMap.set(issue.identifier, { ...issue, children: [] });
       }
     }
 
     for (const issue of allIssues) {
-      if (!issue.labels?.includes('epic') && issue.parent && epicMap.has(issue.parent)) {
+      if (issue.parent && epicMap.has(issue.parent)) {
         epicMap.get(issue.parent)!.children.push(issue);
       }
     }
@@ -472,10 +472,10 @@ export default function WorkPage() {
   // Orphaned stories (no parent or parent not an epic)
   const orphanedStories = useMemo<Issue[]>(() => {
     const epicIdSet = new Set(
-      allIssues.filter((i) => i.labels?.includes('epic')).map((i) => i.identifier)
+      allIssues.filter((i) => i.labels?.includes('epic') && !i.parent).map((i) => i.identifier)
     );
     return allIssues.filter(
-      (i) => !i.labels?.includes('epic') && (!i.parent || !epicIdSet.has(i.parent))
+      (i) => !(i.labels?.includes('epic') && !i.parent) && (!i.parent || !epicIdSet.has(i.parent))
     );
   }, [allIssues]);
 
