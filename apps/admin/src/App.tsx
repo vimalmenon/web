@@ -61,6 +61,7 @@ import ApolloPage from './pages/ApolloPage';
 import WorkStoriesPage from './pages/WorkStoriesPage';
 import BurndownPage from './pages/BurndownPage';
 import ImprovementsPage from './pages/ImprovementsPage';
+import ImprovementDetailPage from './pages/ImprovementDetailPage';
 import YouTubeScriptPage from './pages/YouTubeScriptPage';
 import WorkPage from './pages/WorkPage';
 import EpicDetailPage from './pages/EpicDetailPage';
@@ -129,6 +130,7 @@ function AuthenticatedApp() {
           <Route path="/work/stories" element={<WorkStoriesPage />} />
           <Route path="/work/stories/burndown" element={<BurndownPage />} />
           <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
+          <Route path="/work/stories/improvements/:id" element={<ImprovementDetailPage />} />
           <Route path="/work/epics" element={<WorkPage />} />
           <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
           <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />

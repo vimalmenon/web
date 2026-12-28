@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Code2, ClipboardList, Lightbulb, Sparkles } from 'lucide-react';
 import { AdminPageShell, Badge, Card } from '../components/ui';
 
@@ -104,12 +105,16 @@ export default function ImprovementsPage() {
               </div>
               <div className="mt-4 space-y-3">
                 {items.map((item) => (
-                  <div key={item.id} className="rounded-lg border border-border bg-surface/40 p-3">
+                  <Link
+                    key={item.id}
+                    to={`/work/stories/improvements/${item.id}`}
+                    className="block rounded-lg border border-border bg-surface/40 p-3 hover:bg-surface-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
                     <h3 className="break-words font-medium">{item.title}</h3>
                     <p className="mt-1 break-words text-sm text-muted whitespace-pre-wrap">
                       {item.description}
                     </p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </Card>
