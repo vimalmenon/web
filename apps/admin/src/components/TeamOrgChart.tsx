@@ -183,7 +183,6 @@ export default function TeamOrgChart({ members }: TeamOrgChartProps) {
         
         .org-node:hover {
           border-color: var(--primary);
-          box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.1));
           transform: translateY(-2px);
         }
         
