@@ -17,7 +17,7 @@ describe('Badge', () => {
     expect(badge.tagName).toBe('SPAN');
     expect(badge.tabIndex).toBe(-1);
     expect([...badge.classList]).toEqual(
-      expect.arrayContaining(['text-sm', 'text-warning', 'border-warning'])
+      expect.arrayContaining(['text-sm', 'text-badge-warning', 'border-warning'])
     );
   });
 
@@ -25,7 +25,7 @@ describe('Badge', () => {
     render(<Badge wrap>Long status label</Badge>);
 
     expect([...screen.getByText('Long status label').classList]).toEqual(
-      expect.arrayContaining(['max-w-full', 'wrap-anywhere', 'text-xs', 'text-muted'])
+      expect.arrayContaining(['max-w-full', 'wrap-anywhere', 'text-xs', 'text-badge-neutral'])
     );
   });
 });
