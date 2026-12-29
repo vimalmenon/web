@@ -15,9 +15,9 @@ const KNOWN_COMPLIANCE_TESTS = [
 ];
 
 describe('COMPLIANCE_TEST_FILE_PATHS', () => {
-  it('exports exactly ten literal compliance-test file paths', () => {
+  it('exports exactly eleven literal compliance-test file paths', () => {
     expect(Array.isArray(COMPLIANCE_TEST_FILE_PATHS)).toBe(true);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(10);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(11);
 
     for (const entry of COMPLIANCE_TEST_FILE_PATHS) {
       expect(typeof entry).toBe('string');
@@ -50,6 +50,6 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
       .sort();
 
     expect([...COMPLIANCE_TEST_FILE_PATHS].sort()).toEqual(testFiles);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(10);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(11);
   });
 });
