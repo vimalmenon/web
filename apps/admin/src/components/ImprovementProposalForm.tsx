@@ -10,10 +10,9 @@ import {
 import { Button, ErrorNote, Input, Select, Textarea } from './ui';
 
 const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
-  { value: 'P0', label: 'P0 - Critical' },
-  { value: 'P1', label: 'P1 - High' },
-  { value: 'P2', label: 'P2 - Medium' },
-  { value: 'P3', label: 'P3 - Low' },
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
 ];
 
 const SCOPE_OPTIONS: { value: Scope; label: string }[] = [
@@ -63,7 +62,7 @@ export default function ImprovementProposalForm({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [acceptanceCriteria, setAcceptanceCriteria] = useState('');
-  const [priority, setPriority] = useState<Priority>('P2');
+  const [priority, setPriority] = useState<Priority>('medium');
   const [category, setCategory] = useState('');
   const [scope, setScope] = useState<Scope>('admin');
   const [evidence, setEvidence] = useState('');

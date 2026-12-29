@@ -33,10 +33,9 @@ interface ImprovementConversionDialogProps {
 }
 
 const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
-  { value: 'P0', label: 'P0 - Critical' },
-  { value: 'P1', label: 'P1 - High' },
-  { value: 'P2', label: 'P2 - Medium' },
-  { value: 'P3', label: 'P3 - Low' },
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
 ];
 
 function epicsFromBacklog(items: Awaited<ReturnType<typeof getBacklog>>): ConversionEpicOption[] {

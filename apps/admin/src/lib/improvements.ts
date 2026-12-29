@@ -1,6 +1,6 @@
 import { API_BASE, apiHeaders } from './helios';
 
-export type Priority = 'P0' | 'P1' | 'P2' | 'P3';
+export type Priority = 'high' | 'medium' | 'low';
 export type Scope = 'admin' | 'home' | 'vimalmenon';
 export type Status = 'proposed' | 'approved' | 'rejected' | 'delayed' | 'converted';
 
@@ -189,4 +189,17 @@ export async function convertImprovements(request: ConversionRequest): Promise<C
     throw new Error(`Failed to convert improvements: ${resp.status}`);
   }
   return (await resp.json()) as ConversionResponse;
+}
+
+/** Alias matching the standardized list endpoint name. */
+export const listImprovements = getImprovements;
+
+export async function deleteImprovement(id: string): Promise<void> {
+  const resp = await fetch(`${API_BASE}/api/v1/improvements/${id}`, {
+    method: 'DELETE',
+    headers: await apiHeaders(),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to delete improvement: ${resp.status}`);
+  }
 }

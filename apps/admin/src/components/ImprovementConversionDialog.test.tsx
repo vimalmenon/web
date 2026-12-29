@@ -14,7 +14,7 @@ const improvements: Improvement[] = [
     title: 'Raise test coverage',
     description: 'Add tests',
     acceptance_criteria: 'Tests pass',
-    priority: 'P1',
+    priority: 'high',
     category: 'Testing',
     scope: 'admin',
     evidence: '',
@@ -30,7 +30,7 @@ const improvements: Improvement[] = [
     title: 'Optimize builds',
     description: 'Faster builds',
     acceptance_criteria: 'Builds faster',
-    priority: 'P0',
+    priority: 'high',
     category: 'Performance',
     scope: 'home',
     evidence: '',
@@ -84,7 +84,7 @@ describe('ImprovementConversionDialog', () => {
     const titleInput = screen.getByRole('textbox', { name: /title for raise test coverage/i });
     expect(titleInput).toHaveValue('Raise test coverage');
     const priority = screen.getByRole('combobox', { name: /priority for raise test coverage/i });
-    expect(priority).toHaveTextContent('P1 - High');
+    expect(priority).toHaveTextContent('High');
   });
 
   it('creates a new epic with edited story fields and calls convert API', async () => {
@@ -94,7 +94,7 @@ describe('ImprovementConversionDialog', () => {
       target: { value: 'Raise coverage to 90%' },
     });
     const priority = screen.getByRole('combobox', { name: /priority for raise test coverage/i });
-    await chooseSelectOption(priority, 'P2 - Medium');
+    await chooseSelectOption(priority, 'Medium');
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Epic title' }), {
       target: { value: 'Quality epic' },
@@ -112,8 +112,8 @@ describe('ImprovementConversionDialog', () => {
           new_epic_title: 'Quality epic',
           new_epic_description: 'Improve quality',
           stories: [
-            { improvement_id: 'imp-1', title: 'Raise coverage to 90%', priority: 'P2' },
-            { improvement_id: 'imp-2', title: 'Optimize builds', priority: 'P0' },
+            { improvement_id: 'imp-1', title: 'Raise coverage to 90%', priority: 'medium' },
+            { improvement_id: 'imp-2', title: 'Optimize builds', priority: 'high' },
           ],
         })
       );

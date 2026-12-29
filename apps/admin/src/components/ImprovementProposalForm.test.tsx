@@ -17,7 +17,7 @@ const created: Improvement = {
   title: 'Speed up build',
   description: 'Builds are slow',
   acceptance_criteria: 'Given a change, When CI runs, Then build is faster',
-  priority: 'P1',
+  priority: 'high',
   category: 'Brand New Category',
   scope: 'vimalmenon',
   evidence: 'Builds take 10 minutes',
@@ -53,7 +53,7 @@ describe('ImprovementProposalForm', () => {
     expect(screen.getByLabelText('Title')).toBeInTheDocument();
     expect(screen.getByLabelText('Description')).toBeInTheDocument();
     expect(screen.getByLabelText('Acceptance criteria')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Priority' })).toHaveTextContent('P2 - Medium');
+    expect(screen.getByRole('combobox', { name: 'Priority' })).toHaveTextContent('Medium');
     expect(screen.getByLabelText('Category')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Scope' })).toHaveTextContent('Admin');
     expect(screen.getByLabelText('Evidence')).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe('ImprovementProposalForm', () => {
       screen.getByLabelText('Acceptance criteria'),
       '  Given a change, When CI runs, Then build is faster  '
     );
-    await chooseSelectOption(screen.getByRole('combobox', { name: 'Priority' }), 'P1 - High');
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Priority' }), 'High');
     await userEvent.type(screen.getByLabelText('Category'), '  Brand New Category  ');
     await chooseSelectOption(screen.getByRole('combobox', { name: 'Scope' }), 'Vimal Menon');
     await userEvent.type(screen.getByLabelText('Evidence'), '  Builds take 10 minutes  ');
@@ -105,7 +105,7 @@ describe('ImprovementProposalForm', () => {
         title: 'Speed up build',
         description: 'Builds are slow',
         acceptance_criteria: 'Given a change, When CI runs, Then build is faster',
-        priority: 'P1',
+        priority: 'high',
         category: 'Brand New Category',
         scope: 'vimalmenon',
         evidence: 'Builds take 10 minutes',

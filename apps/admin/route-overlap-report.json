@@ -1269,6 +1269,25 @@
     },
     {
       "routes": [
+        "/work/improvements",
+        "/work/stories/improvements"
+      ],
+      "classifications": {
+        "/work/improvements": "keep",
+        "/work/stories/improvements": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "improvements.getImprovements"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
         "/work/stories/epics",
         "/work/stories/epics/:identifier"
       ],
