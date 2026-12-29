@@ -75,6 +75,56 @@ describe('compliance status badges — text queries', () => {
     expect(onSelect).toHaveBeenCalledOnce();
   });
 
+  it('renders interactive Badge with the 44x44 hit-area pseudo-element contract', () => {
+    render(
+      <Badge interactive onSelect={() => undefined}>
+        Hit area
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Hit area' });
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining([
+        'badge-interactive',
+        'relative',
+        'after:absolute',
+        'after:h-11',
+        'after:w-11',
+        'after:min-h-11',
+        'after:min-w-11',
+        'after:-translate-x-1/2',
+        'after:-translate-y-1/2',
+        'after:pointer-events-auto',
+      ])
+    );
+  });
+
+  it('renders decorative Badge as a non-focusable span with no click handler', () => {
+    render(<Badge>Decorative</Badge>);
+
+    const badge = screen.getByText('Decorative');
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.hasAttribute('tabindex')).toBe(false);
+    expect(badge.getAttribute('role')).toBeNull();
+    expect(badge.getAttribute('aria-pressed')).toBeNull();
+    expect(badge.className).not.toContain('badge-interactive');
+    expect(badge.className).not.toContain('cursor-pointer');
+  });
+
+  it('keeps interactive Badge from overflowing at 375px with wrap classes', () => {
+    render(
+      <Badge interactive wrap>
+        A very long interactive badge label that must wrap on narrow mobile viewports without
+        overflowing the container
+      </Badge>
+    );
+
+    const badge = screen.getByRole('button', { name: /A very long interactive badge label/ });
+    expect(badge.classList.contains('max-w-full')).toBe(true);
+    expect(badge.classList.contains('wrap-anywhere')).toBe(true);
+    expect(badge.classList.contains('badge-interactive')).toBe(true);
+  });
+
   it('renders interactive Badge as disabled when disabled prop is set', () => {
     const onSelect = vi.fn();
     render(
