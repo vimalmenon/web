@@ -380,4 +380,142 @@ describe('EpicDetailPage', () => {
     expect(chevron).toBeTruthy();
     expect(chevron?.getAttribute('class')).toContain('lucide-chevron-right');
   });
+
+  it('renders a sticky header with epic context and a 44px back target', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const header = screen.getByTestId('epic-sticky-header');
+    expect(header.tagName).toBe('HEADER');
+    expect(header.className).toContain('sticky');
+    expect(header.className).toContain('top-14');
+    expect(header.className).toContain('z-20');
+    expect(within(header).getByText('Improvement tracking epic')).toBeTruthy();
+
+    const backLink = within(header).getByRole('link', { name: 'Back to Epics' });
+    expect(backLink.getAttribute('href')).toBe('/work/epics');
+    expect(backLink.className).toContain('min-h-11');
+    expect(backLink.className).toContain('min-w-11');
+    expect(backLink.className).toContain('w-11');
+    expect(backLink.className).toContain('h-11');
+  });
+
+  it('uses a compact badge layout on small screens', async () => {
+    const labeledEpic = {
+      ...epic,
+      labels: ['feature:admin-ui', 'epic', 'priority:high', 'area:mobile'],
+    };
+    vi.stubGlobal('fetch', mockFetch([labeledEpic, child]));
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const first = screen.getByText('feature:admin-ui');
+    const second = screen.getByText('epic');
+    const third = screen.getByText('priority:high');
+    const fourth = screen.getByText('area:mobile');
+    const more = screen.getByText('+2');
+
+    expect(first.className).toContain('max-sm:px-1.5');
+    expect(second.className).toContain('max-sm:px-1.5');
+    expect(third.className).toContain('hidden');
+    expect(third.className).toContain('sm:inline-flex');
+    expect(fourth.className).toContain('hidden');
+    expect(more.className).toContain('sm:hidden');
+  });
+
+  it('shows an optimized mobile loading spinner with reduced-motion support', () => {
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+    renderPage();
+
+    const spinner = screen.getByTestId('epic-mobile-loading-spinner');
+    expect(spinner.className).toContain('sm:hidden');
+    expect(spinner.className).toContain('min-h-32');
+    const icon = spinner.querySelector('svg');
+    expect(icon?.getAttribute('class')).toContain('animate-spin');
+    expect(icon?.getAttribute('class')).toContain('motion-reduce:animate-none');
+
+    const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.textContent).toContain('Loading epic...');
+  });
+
+  it('keeps touch targets at least 44px on interactive controls', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const backLink = screen.getByRole('link', { name: 'Back to Epics' });
+    const sortSelect = screen.getByRole('combobox', { name: 'Sort stories by' });
+    const sortButton = screen.getByRole('button', { name: /Sort descending/i });
+    const storyLink = screen.getByRole('link', { name: /Add list page/i });
+    const evidenceLink = screen.getByRole('link', { name: /pull\/1/ });
+
+    expect(backLink.className).toContain('min-h-11');
+    expect(backLink.className).toContain('min-w-11');
+    expect(sortSelect.className).toContain('min-h-11');
+    expect(sortButton.className).toContain('min-h-11');
+    expect(sortButton.className).toContain('min-w-11');
+    expect(storyLink.className).toContain('min-h-11');
+    expect(evidenceLink.className).toContain('min-h-11');
+  });
+
+  it('renders collapsible Timeline, QA and Activity sections for touch devices', async () => {
+    const audit = [
+      {
+        id: 'audit-1',
+        story_id: 'COM-1',
+        field: 'state',
+        old_value: 'Backlog',
+        new_value: 'In Progress',
+        actor: 'elara',
+        source: 'qa',
+        created_at: '2026-01-02T12:00:00Z',
+      },
+    ];
+    vi.stubGlobal('fetch', mockFetch([epic, child], audit));
+    const { container } = renderPage();
+
+    await screen.findByText('Activity Log');
+    const details = container.querySelectorAll('details');
+    expect(details.length).toBeGreaterThanOrEqual(3);
+    for (const section of details) {
+      expect(section.hasAttribute('open')).toBe(true);
+      const summary = section.querySelector('summary');
+      expect(summary).toBeTruthy();
+      expect(summary?.className).toContain('min-h-11');
+      expect(summary?.className).toContain('cursor-pointer');
+    }
+    expect(screen.getByText('Timeline')).toBeTruthy();
+    expect(screen.getByText('QA Review')).toBeTruthy();
+    expect(screen.getByText('Activity Log')).toBeTruthy();
+  });
+
+  it.each([375, 768, 1024])('reflows cleanly at %ipx without fixed widths', async (width) => {
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: width,
+    });
+    vi.stubGlobal('fetch', mockFetch());
+    const { container } = renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.className).toContain('min-w-0');
+    expect(root.className).toContain('w-full');
+    expect(root.className).toContain('max-w-full');
+
+    const header = screen.getByTestId('epic-sticky-header');
+    expect(header.className).toContain('sticky');
+
+    const timelineGrid = container.querySelector('.grid');
+    expect(timelineGrid?.className).toContain('grid-cols-1');
+    expect(timelineGrid?.className).toContain('sm:grid-cols-2');
+    expect(timelineGrid?.className).toContain('lg:grid-cols-4');
+
+    const markup = container.innerHTML;
+    expect(markup).not.toMatch(/w-\[\d+px\]/);
+    expect(markup).not.toMatch(/overflow-x-scroll/);
+  });
 });
