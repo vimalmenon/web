@@ -31,6 +31,15 @@ export const LINTABLE_EXTENSIONS = new Set([
   ".md",
 ]);
 
+export const OXLINT_EXTENSIONS = new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+]);
+
 /** Keep only files with a lintable extension, preserving order and de-duplicating. */
 export function filterLintableFiles(changedFiles) {
   const seen = new Set();
@@ -63,18 +72,23 @@ export function listChangedFiles({
 
 /** Commands and argv arrays for the lint/format tools, run from repo root. */
 export function buildToolInvocations(lintableFiles) {
-  return [
-    {
+  const oxlintFiles = lintableFiles.filter((file) =>
+    OXLINT_EXTENSIONS.has(path.extname(file).toLowerCase()),
+  );
+  const invocations = [];
+  if (oxlintFiles.length > 0) {
+    invocations.push({
       label: "oxlint",
       command: "npx",
-      args: ["oxlint", ...lintableFiles],
-    },
-    {
-      label: "prettier --check",
-      command: "npx",
-      args: ["prettier", "--check", ...lintableFiles],
-    },
-  ];
+      args: ["oxlint", ...oxlintFiles],
+    });
+  }
+  invocations.push({
+    label: "prettier --check",
+    command: "npx",
+    args: ["prettier", "--check", ...lintableFiles],
+  });
+  return invocations;
 }
 
 /** Collect, filter, invoke lint/format tools, and propagate any failure. */
