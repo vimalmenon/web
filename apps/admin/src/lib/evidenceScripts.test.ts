@@ -96,3 +96,31 @@ describe('grep-evidence.mjs', () => {
     expect(source).toContain('compliance-tests');
   });
 });
+
+describe('package.json evidence-run script (COM-1062)', () => {
+  it('contains a script entry that runs scripts/evidence-run.mjs', () => {
+    const packageJsonPath = join(process.cwd(), '..', '..', 'package.json');
+    const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    const script = pkg.scripts?.['evidence:run'];
+    expect(script).toBeDefined();
+    expect(script).toContain('scripts/evidence-run.mjs');
+  });
+
+  it('script target runs vitest then grep evidence and writes the combined evidence file', () => {
+    const packageJsonPath = join(process.cwd(), '..', '..', 'package.json');
+    const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    const script = pkg.scripts?.['evidence:run'] ?? '';
+    expect(script.startsWith('node scripts/evidence-run.mjs')).toBe(true);
+
+    const evidenceRunPath = join(process.cwd(), '..', '..', 'scripts', 'evidence-run.mjs');
+    const source = readFileSync(evidenceRunPath, 'utf8');
+    expect(source).toContain('## Vitest Evidence');
+    expect(source).toContain('## Grep Evidence');
+    expect(source).toContain('appendFileSync(EVIDENCE_FILE');
+    expect(source).toContain('grep-evidence.mjs');
+  });
+});
