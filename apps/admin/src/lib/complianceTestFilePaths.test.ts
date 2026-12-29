@@ -42,8 +42,9 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     const directory = new URL('../compliance-tests/', import.meta.url);
     const files = readdirSync(directory, { withFileTypes: true });
     const testFiles = files
-      .filter((entry: { isFile: () => boolean; name: string }) => 
-        entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
+      .filter(
+        (entry: { isFile: () => boolean; name: string }) =>
+          entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
       )
       .map((entry: { name: string }) => entry.name)
       .sort();
