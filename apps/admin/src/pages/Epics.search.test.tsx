@@ -78,7 +78,7 @@ describe('Epics search', () => {
     await epicButton('COM-1');
 
     const input = searchInput();
-    expect(input).toHaveAttribute('placeholder', 'Search epics...');
+    expect(input).toHaveAttribute('placeholder', 'Search epics by title, description, or ID...');
     expect(input).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K');
     expect(container.querySelector('svg.lucide-search')).toBeTruthy();
     expect(screen.getByText(/to search/)).toBeInTheDocument();
