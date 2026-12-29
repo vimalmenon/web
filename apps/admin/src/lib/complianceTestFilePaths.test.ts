@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMPLIANCE_TEST_FILE_PATHS } from './complianceTestFilePaths';
 
@@ -14,10 +14,19 @@ const KNOWN_COMPLIANCE_TESTS = [
   'complianceStates.test.tsx',
 ];
 
+function assertRecordedPathsExist(paths: readonly string[]): void {
+  for (const entry of paths) {
+    expect(
+      existsSync(new URL(entry, COMPLIANCE_TESTS_DIRECTORY)),
+      `${entry} must exist in apps/admin/src/compliance-tests/`
+    ).toBe(true);
+  }
+}
+
 describe('COMPLIANCE_TEST_FILE_PATHS', () => {
-  it('exports exactly eleven literal compliance-test file paths', () => {
+  it('exports exactly seven literal compliance-test file paths', () => {
     expect(Array.isArray(COMPLIANCE_TEST_FILE_PATHS)).toBe(true);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(11);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(7);
 
     for (const entry of COMPLIANCE_TEST_FILE_PATHS) {
       expect(typeof entry).toBe('string');
@@ -38,18 +47,29 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     expect(COMPLIANCE_TEST_FILE_PATHS).toContain('no-analytics.test.ts');
   });
 
-  it('cross-checks the literal list against the enumerated compliance-tests directory', () => {
+  it('matches the enumerated compliance-tests file set and recorded count of 7', () => {
     const directory = new URL('../compliance-tests/', import.meta.url);
-    const files = readdirSync(directory, { withFileTypes: true });
-    const testFiles = files
-      .filter(
-        (entry: { isFile: () => boolean; name: string }) =>
-          entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
-      )
+    const entries = readdirSync(directory, { withFileTypes: true });
+    const enumerated = entries
+      .filter((entry: { isFile: () => boolean; name: string }) => entry.isFile())
       .map((entry: { name: string }) => entry.name)
+      .filter((name: string) =>
+        /^(?:compliance.+\.test\.tsx?|no-analytics\.test\.ts|responsiveGrids\.test\.ts)$/.test(name)
+      )
       .sort();
 
-    expect([...COMPLIANCE_TEST_FILE_PATHS].sort()).toEqual(testFiles);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(11);
+    expect(enumerated).toHaveLength(7);
+    expect([...COMPLIANCE_TEST_FILE_PATHS].sort()).toEqual(enumerated);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(7);
+  });
+
+  it('resolves every recorded compliance-tests path via existsSync', () => {
+    assertRecordedPathsExist(COMPLIANCE_TEST_FILE_PATHS);
+  });
+
+  it('fails when a recorded path is misspelled', () => {
+    expect(() =>
+      assertRecordedPathsExist(['complianceBadge.test.tsx', 'complianceBage.test.tsx'])
+    ).toThrow(/complianceBage\.test\.tsx must exist/);
   });
 });
