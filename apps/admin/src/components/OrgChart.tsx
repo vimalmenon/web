@@ -60,8 +60,8 @@ function OrgNode({ node }: { node: OrgChartNodeData }) {
               decorative
             />
             <div className="min-w-0 flex-1">
-              <h3 className="truncate font-semibold">{node.name}</h3>
-              <p className="truncate text-xs text-muted">{node.role}</p>
+              <h3 className="min-w-0 truncate font-semibold">{node.name}</h3>
+              <p className="min-w-0 truncate text-xs text-muted">{node.role}</p>
             </div>
           </div>
           <Badge tone="primary" className="mt-2 self-start text-xs">
