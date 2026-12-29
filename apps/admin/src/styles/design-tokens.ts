@@ -26,6 +26,8 @@ export type SpacingToken = keyof typeof spacing;
 export const colors = {
   background: 'var(--background)',
   foreground: 'var(--foreground)',
+  card: 'var(--card)',
+  'card-foreground': 'var(--card-foreground)',
   surface: 'var(--card)',
   'surface-muted': 'var(--muted)',
   border: 'var(--border)',
@@ -34,11 +36,21 @@ export const colors = {
   'primary-light': 'var(--primary-light)',
   'primary-dark': 'var(--primary-dark)',
   accent: 'var(--accent)',
+  'accent-foreground': 'var(--accent-foreground)',
+  destructive: 'var(--destructive)',
+  'destructive-foreground': 'var(--destructive-foreground)',
   muted: 'var(--muted-foreground)',
+  placeholder: 'var(--placeholder)',
   info: 'var(--info)',
   success: 'var(--success)',
+  'success-dark': 'var(--success-dark)',
   warning: 'var(--warning)',
   danger: 'var(--danger)',
+  'badge-neutral': 'var(--badge-neutral)',
+  'badge-info': 'var(--badge-info)',
+  'badge-success': 'var(--badge-success)',
+  'badge-warning': 'var(--badge-warning)',
+  'badge-danger': 'var(--badge-danger)',
 } as const;
 
 export type ColorToken = keyof typeof colors;
