@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   LiveRegion,
+  Select,
   Skeleton,
   Tabs,
   type TabOption,
@@ -16,6 +17,7 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Circle,
   Clock,
   FileText,
@@ -47,6 +49,8 @@ interface Issue {
 }
 
 type EpicDetailTab = 'description' | 'acceptance';
+type StorySortField = 'priority' | 'state' | 'title' | 'created_at';
+type SortDirection = 'asc' | 'desc';
 
 interface AcceptanceCriterion {
   text: string;
@@ -102,6 +106,8 @@ export default function EpicDetailPage() {
   const [activeTab, setActiveTab] = useState<EpicDetailTab>('description');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sortField, setSortField] = useState<StorySortField>('priority');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   useEffect(() => {
     async function fetchData() {
@@ -196,6 +202,25 @@ export default function EpicDetailPage() {
     if (diffDays === 1) return '1 day';
     return `${diffDays} days`;
   };
+
+  const sortedStories = [...stories].sort((a, b) => {
+    let comparison = 0;
+    switch (sortField) {
+      case 'priority':
+        comparison = a.priority - b.priority;
+        break;
+      case 'state':
+        comparison = a.state.localeCompare(b.state);
+        break;
+      case 'title':
+        comparison = a.title.localeCompare(b.title);
+        break;
+      case 'created_at':
+        comparison = (a.created_at || '').localeCompare(b.created_at || '');
+        break;
+    }
+    return sortDirection === 'asc' ? comparison : -comparison;
+  });
 
   const tabOptions: TabOption<EpicDetailTab>[] = [];
   if (epic?.description) {
@@ -452,14 +477,42 @@ export default function EpicDetailPage() {
           {/* Child Stories Section */}
           <Card className="mb-6">
             <div className="p-4">
-              <h2
-                className="text-lg font-semibold mb-4 flex flex-wrap items-center gap-2"
-                id="child-stories-heading"
-              >
-                <GitBranch className="h-5 w-5 shrink-0" aria-hidden="true" />
-                Child Stories
-                <span className="ml-2 text-muted-foreground font-normal">({stories.length})</span>
-              </h2>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <h2
+                  className="text-lg font-semibold flex flex-wrap items-center gap-2"
+                  id="child-stories-heading"
+                >
+                  <GitBranch className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  Child Stories
+                  <span className="ml-2 text-muted-foreground font-normal">({stories.length})</span>
+                </h2>
+                {stories.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <Select
+                      label="Sort by"
+                      value={sortField}
+                      onChange={(value) => setSortField(value as StorySortField)}
+                      options={[
+                        { value: 'priority', label: 'Priority' },
+                        { value: 'state', label: 'State' },
+                        { value: 'title', label: 'Title' },
+                        { value: 'created_at', label: 'Created' },
+                      ]}
+                      className="w-full sm:w-40 min-h-11"
+                      aria-label="Sort stories by"
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
+                      className="min-h-11 min-w-11 px-2"
+                      aria-label={`Sort ${sortDirection === 'asc' ? 'descending' : 'ascending'}`}
+                    >
+                      {sortDirection === 'asc' ? '↑' : '↓'}
+                    </Button>
+                  </div>
+                )}
+              </div>
               {stories.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <p className="font-medium">No child stories yet</p>
@@ -467,18 +520,31 @@ export default function EpicDetailPage() {
                 </div>
               ) : (
                 <div className="space-y-3" role="list" aria-labelledby="child-stories-heading">
-                  {stories.map((story) => (
+                  {sortedStories.map((story) => (
                     <div key={story.identifier} role="listitem">
                       <Link
                         to={`/work/epics/${epicId}/stories/${story.identifier}`}
-                        className={`block min-h-11 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+                        className={`block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
                         aria-label={`${story.title}, ${story.state}, Priority ${getPriorityLabel(story.priority)}`}
                       >
-                        <div className="p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer">
-                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div className="p-4 border rounded-lg hover:bg-surface-muted/50 hover:border-primary/30 hover:shadow-md transition-colors cursor-pointer group">
+                          <div className="flex items-start gap-3">
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-medium break-words">{story.title}</h3>
-                              <div className="flex flex-wrap items-center gap-2 mt-2">
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <h3 className="font-medium break-words group-hover:text-primary transition-colors">
+                                  {story.title}
+                                </h3>
+                                <ChevronRight
+                                  className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-colors"
+                                  aria-hidden="true"
+                                />
+                              </div>
+                              {story.description && (
+                                <p className="text-sm text-muted-foreground line-clamp-2 mb-3 break-words">
+                                  {story.description}
+                                </p>
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
                                 <Badge tone={getStateBadgeTone(story.state)}>{story.state}</Badge>
                                 <Badge tone="info">
                                   Priority: {getPriorityLabel(story.priority)}
@@ -486,14 +552,12 @@ export default function EpicDetailPage() {
                                 <span className="text-sm text-muted-foreground break-words">
                                   {story.identifier}
                                 </span>
-                              </div>
-                              {story.qa_verdict && (
-                                <div className="mt-2">
+                                {story.qa_verdict && (
                                   <Badge tone={story.qa_verdict === 'pass' ? 'success' : 'danger'}>
                                     QA: {story.qa_verdict}
                                   </Badge>
-                                </div>
-                              )}
+                                )}
+                              </div>
                             </div>
                           </div>
                         </div>
