@@ -80,18 +80,18 @@ export default function AgentDetail() {
           <span className="break-words">Agent not found.</span>
         </EmptyNote>
       ) : (
-        <>
-          <PageHeader
-            title={agent.name}
-            avatar={
-              <Avatar
-                key={agent.id}
-                src={agent.avatar}
-                initials={agent.initials}
-                alt={`${agent.name} avatar`}
-              />
-            }
-          />
+        <AdminPageShell
+          title={agent.name}
+          avatar={
+            <Avatar
+              key={agent.id}
+              src={agent.avatar}
+              initials={agent.initials}
+              alt={`${agent.name} avatar`}
+            />
+          }
+          relatedLinks={[]}
+        >
           <p className="break-words text-sm text-muted">{agent.role}</p>
           <p className="mb-4 mt-1 break-words text-sm text-muted">
             {managerName == null ? 'Reports to no one' : `Reports to: ${managerName}`}
@@ -164,7 +164,7 @@ export default function AgentDetail() {
             <AgentSkillsPanel agentId={agent.id} />
             <AgentDetailSelfImprovement agentId={agent.id} />
           </div>
-        </>
+        </AdminPageShell>
       )}
     </div>
   );

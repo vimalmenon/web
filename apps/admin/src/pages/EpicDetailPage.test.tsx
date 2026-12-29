@@ -71,7 +71,7 @@ function mockFetch(backlogItems: unknown[] = [epic, child], auditItems: unknown[
 }
 
 describe('EpicDetailPage', () => {
-  it('renders the page shell with breadcrumb', () => {
+  it('does not render a page-level breadcrumb (AppShell owns the global breadcrumb)', () => {
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
     renderPage();
     expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
@@ -392,7 +392,7 @@ describe('EpicDetailPage', () => {
 
     await screen.findByRole('heading', { name: /Improvement tracking epic/i });
     const header = screen.getByTestId('epic-sticky-header');
-    expect(header.tagName).toBe('HEADER');
+    expect(header.tagName).toBe('DIV');
     expect(header.className).toContain('sticky');
     expect(header.className).toContain('top-14');
     expect(header.className).toContain('z-20');

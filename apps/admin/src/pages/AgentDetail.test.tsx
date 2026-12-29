@@ -280,10 +280,10 @@ describe('AgentDetail', () => {
     }
   });
 
-  it('renders breadcrumb navigation', async () => {
+  it('does not render a page-level breadcrumb (AppShell owns the global breadcrumb)', async () => {
     renderAgentDetail('/agents/sophia');
-    const breadcrumb = await screen.findByRole('navigation', { name: 'Breadcrumb' });
-    expect(breadcrumb).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'AI Team' })).toBeTruthy();
+    await screen.findByRole('heading', { name: 'Ask Sophia', level: 1 });
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Org chart' })).toBeTruthy();
   });
 });

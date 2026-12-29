@@ -4,12 +4,12 @@ import LifecycleChecklist from '../components/LifecycleChecklist';
 import ProfileBadge from '../components/ProfileBadge';
 import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import {
+  AdminPageShell,
   Badge,
   Button,
   Card,
   EmptyNote,
   ErrorNote,
-  PageHeader,
   Skeleton,
   StoriesNav,
   StorySpecs,
@@ -106,18 +106,6 @@ export default function StoryDetailPage() {
   return (
     <>
       <StoriesNav />
-      <PageHeader
-        title={story ? `${story.identifier} — ${story.title}` : (identifier ?? 'Story')}
-        description="Story details, acceptance criteria, dependencies and specs."
-        actions={
-          <Link
-            to="/stories/backlog"
-            className="inline-flex min-h-11 items-center text-primary underline"
-          >
-            Back to backlog
-          </Link>
-        }
-      />
       {backlogLoadError && (
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
       )}
