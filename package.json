@@ -28,6 +28,7 @@
     "test:smoke": "npm run build && playwright test --config=playwright.smoke.config.ts",
     "test:smoke:ci": "playwright test --config=playwright.smoke.config.ts",
     "test:coverage:changed": "node scripts/coverage-changed.mjs",
+    "evidence:run": "node scripts/evidence-run.mjs",
     "build:admin": "npm run build -w @repo/admin",
     "build:admin:mock": "VITE_USE_MOCK_API=true npm run build -w @repo/admin",
     "dev:admin": "npm run dev -w @repo/admin",
