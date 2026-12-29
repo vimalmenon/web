@@ -49,6 +49,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Knowledge Hub', '/knowledge-hub'],
     ['Team', '/team'],
     ['AI Team', '/agents'],
+    ['Org Chart (Test)', '/org-chart-test'],
     ['Observability', '/observability'],
     ['Infrastructure', '/infrastructure/services'],
     ['Work', '/work/stories'],
@@ -176,6 +177,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
     new Set([
       '/agents',
       '/agents/:id',
+      '/org-chart-test',
       '/team',
       '/team/code-analyst',
       '/content-strategy',
