@@ -196,9 +196,7 @@ describe('compliance status badges — text queries', () => {
 
   it('captures the badge column container when rendering StoryRow with 1, 2, and 3 badges', () => {
     // 1 badge: category only (default)
-    const { container: c1 } = render(
-      <StoryRow identifier="COM-301" title="One badge story" />
-    );
+    const { container: c1 } = render(<StoryRow identifier="COM-301" title="One badge story" />);
     const badgeColumn1 = c1.querySelector(
       '.flex.w-full.min-w-0.break-words.flex-wrap.items-center.justify-end.gap-1'
     );
