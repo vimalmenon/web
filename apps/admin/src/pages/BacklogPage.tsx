@@ -2229,7 +2229,7 @@ export default function BacklogPage() {
         </div>
 
         {view !== 'grouped' && view !== 'epics' && filteredBacklog.length > 0 && (
-          <div className="sticky bottom-0 z-10 mb-3 flex flex-col gap-2 rounded-card border-t border-border bg-white/95 px-3 py-2 pb-[env(safe-area-inset-bottom)] text-xs text-muted backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky bottom-0 z-10 mb-3 flex flex-col gap-2 rounded-card border-t border-border bg-surface/95 px-3 py-2 pb-[env(safe-area-inset-bottom)] text-xs text-muted backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <span className="text-center font-medium sm:text-left">
               Showing {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filteredBacklog.length)} of{' '}
               {filteredBacklog.length}

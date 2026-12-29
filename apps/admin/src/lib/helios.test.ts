@@ -25,10 +25,13 @@ import {
   optimisticPickUpItems,
   pickUpStory,
   qaReview,
+  scoreColor,
   SOPHIA_BASE,
+  stateColor,
   suggestNext,
   syncRoadmap,
   transitionStory,
+  urgencyColor,
   type BacklogItem,
 } from './helios';
 
@@ -864,5 +867,25 @@ describe('bulkUpdatePriority and bulkAssignEpic', () => {
     await expect(bulkAssignEpic(['COM-1'], 'COM-10')).rejects.toThrow(
       'Bulk assign epic failed: 500'
     );
+  });
+});
+
+describe('semantic colour helpers', () => {
+  it('uses WCAG AA design-token utilities for urgency, state and score tones', () => {
+    expect(urgencyColor('high')).toBe('text-danger bg-danger/10');
+    expect(urgencyColor('medium')).toBe('text-warning bg-warning/10');
+    expect(urgencyColor('low')).toBe('text-muted bg-surface-muted');
+    expect(urgencyColor('unknown')).toBe('text-muted bg-surface-muted');
+
+    expect(stateColor('discovery')).toBe('text-info bg-info/10');
+    expect(stateColor('contacted')).toBe('text-primary bg-primary/10');
+    expect(stateColor('qualified')).toBe('text-success bg-success/10');
+    expect(stateColor('not_interested')).toBe('text-muted bg-surface-muted');
+    expect(stateColor('won')).toBe('text-warning bg-warning/10');
+    expect(stateColor('unknown')).toBe('text-muted bg-surface-muted');
+
+    expect(scoreColor(9)).toBe('text-success');
+    expect(scoreColor(6)).toBe('text-warning');
+    expect(scoreColor(2)).toBe('text-muted');
   });
 });

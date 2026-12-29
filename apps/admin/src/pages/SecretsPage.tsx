@@ -114,7 +114,7 @@ export default function SecretsPage() {
         <button
           type="submit"
           disabled={creating}
-          className="min-h-11 w-full rounded bg-primary px-4 text-sm text-white sm:w-auto"
+          className="min-h-11 w-full rounded bg-primary px-4 text-sm text-primary-foreground sm:w-auto"
         >
           {creating ? 'Creating…' : 'Create secret'}
         </button>

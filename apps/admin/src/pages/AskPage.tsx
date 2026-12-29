@@ -301,7 +301,7 @@ export default function AskPage() {
                   type="button"
                   onClick={() => void runPendingAction()}
                   disabled={runningAction}
-                  className="rounded bg-danger px-3 py-1.5 text-xs font-semibold text-white hover:bg-danger/90 disabled:opacity-50"
+                  className="rounded bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
                 >
                   {runningAction ? 'Running…' : 'Confirm'}
                 </button>

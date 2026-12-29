@@ -66,12 +66,7 @@ function Sparkline({ series }: { series: MetricSeries }) {
     .join(' ');
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-10 w-full" preserveAspectRatio="none">
-      <polyline
-        points={points}
-        fill="none"
-        stroke="var(--color-primary, #6366f1)"
-        strokeWidth="1.5"
-      />
+      <polyline points={points} fill="none" stroke="var(--color-primary)" strokeWidth="1.5" />
     </svg>
   );
 }
