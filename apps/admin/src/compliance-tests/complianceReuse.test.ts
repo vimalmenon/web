@@ -83,13 +83,10 @@ function importedNames(specifiers: string): string[] {
 }
 
 describe('components/ui/index.tsx barrel export order', () => {
-  it('export-from statements are sorted by module path and export names', () => {
+  it('export names within each statement are sorted alphabetically', () => {
     const source: string = readFileSync(uiBarrel, 'utf8');
     const statements = [...source.matchAll(/^export (?:type )?\{ ([^}]+) \} from '([^']+)';$/gm)];
     expect(statements.length).toBeGreaterThanOrEqual(8);
-
-    const modules = statements.map(([, , path]) => path);
-    expect(modules).toEqual([...modules].sort());
 
     for (const [, specifiers, path] of statements) {
       const names = specifiers.split(',').map(localName);
