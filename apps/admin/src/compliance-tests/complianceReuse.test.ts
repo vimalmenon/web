@@ -46,11 +46,10 @@ function tsxFiles(directory: URL, recursive = false): URL[] {
  */
 export const CANONICAL_COMPLIANCE_TEST_FILE_COUNT = readdirSync(new URL('./', import.meta.url), {
   withFileTypes: true,
-})
-  .filter(
-    (entry: { isFile: () => boolean; name: string }) =>
-      entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
-  ).length;
+}).filter(
+  (entry: { isFile: () => boolean; name: string }) =>
+    entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
+).length;
 
 /**
  * Compliance-test files count using glob pattern matching.
@@ -58,11 +57,10 @@ export const CANONICAL_COMPLIANCE_TEST_FILE_COUNT = readdirSync(new URL('./', im
  */
 export const COMPLIANCE_TEST_GLOB_COUNT = readdirSync(new URL('./', import.meta.url), {
   withFileTypes: true,
-})
-  .filter(
-    (entry: { isFile: () => boolean; name: string }) =>
-      entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
-  ).length;
+}).filter(
+  (entry: { isFile: () => boolean; name: string }) =>
+    entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
+).length;
 
 /**
  * Non-canonical compliance-test files count (glob count).
