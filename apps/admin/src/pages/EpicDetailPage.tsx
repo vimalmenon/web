@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { AdminPageShell, Card, Badge, Button } from '../components/ui';
+import { AdminPageShell, Badge, Button, Card, Tabs, type TabOption } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
-import { ArrowLeft, Calendar, CheckCircle2, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  Circle,
+  Clock,
+  FileText,
+  GitBranch,
+  ListChecks,
+} from 'lucide-react';
 import { API_BASE, getAuditEntries, type AuditEntry } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
 
@@ -28,6 +37,13 @@ interface Issue {
   created_at?: string | null;
 }
 
+type EpicDetailTab = 'description' | 'acceptance';
+
+interface AcceptanceCriterion {
+  text: string;
+  checked: boolean;
+}
+
 async function apiHeaders() {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -42,11 +58,39 @@ async function apiHeaders() {
   return headers;
 }
 
+function parseAcceptanceCriteria(raw: string | undefined): AcceptanceCriterion[] {
+  if (!raw) return [];
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      let text = line;
+      let checked = true;
+
+      const uncheckedMatch = /^[-*•]?\s*\[\s*\]\s*/.exec(text);
+      if (uncheckedMatch) {
+        checked = false;
+        text = text.slice(uncheckedMatch[0].length);
+      } else {
+        text = text.replace(/^[-*•]\s*\[\s*[xX]\s*\]\s*/, '');
+      }
+
+      text = text
+        .replace(/^[-*•]\s*/, '')
+        .replace(/^\d+[.)]\s*/, '')
+        .trim();
+      return { text, checked };
+    })
+    .filter((item) => item.text.length > 0);
+}
+
 export default function EpicDetailPage() {
   const { epicId } = useParams<{ epicId: string }>();
   const [epic, setEpic] = useState<Issue | null>(null);
   const [stories, setStories] = useState<Issue[]>([]);
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
+  const [activeTab, setActiveTab] = useState<EpicDetailTab>('description');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -144,9 +188,25 @@ export default function EpicDetailPage() {
     return `${diffDays} days`;
   };
 
+  const tabOptions: TabOption<EpicDetailTab>[] = [];
+  if (epic?.description) {
+    tabOptions.push({ value: 'description', label: 'Description', icon: FileText });
+  }
+  if (epic?.acceptance_criteria) {
+    tabOptions.push({
+      value: 'acceptance',
+      label: 'Acceptance Criteria',
+      icon: ListChecks,
+    });
+  }
+  const visibleTab = tabOptions.some((option) => option.value === activeTab)
+    ? activeTab
+    : tabOptions[0]?.value;
+  const acceptanceCriteria = parseAcceptanceCriteria(epic?.acceptance_criteria);
+
   return (
     <AdminPageShell
-      title={epic?.title || epicId || 'Epic'}
+      title="Epic overview"
       description="Epic details and child stories"
       breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[
@@ -186,7 +246,8 @@ export default function EpicDetailPage() {
 
       {!loading && !error && epic && (
         <>
-          <div className="mb-6">
+          {/* Hero Section */}
+          <div className="mb-8">
             <Link to="/work/epics" className={`inline-block ${focusRing} rounded`}>
               <Button variant="ghost" size="sm" className="mb-4 min-h-11">
                 <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
@@ -194,53 +255,91 @@ export default function EpicDetailPage() {
               </Button>
             </Link>
 
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-              <Badge tone={getStateBadgeTone(epic.state)}>{epic.state}</Badge>
-              <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
-              <span className="text-sm text-muted-foreground break-words">{epic.identifier}</span>
-            </div>
-
-            {epic.labels.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {epic.labels.map((label) => (
-                  <Badge key={label} tone="neutral">
-                    {label}
-                  </Badge>
-                ))}
+            <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-surface to-surface">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Epic overview
+                  </p>
+                  <h2 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">
+                    {epic.title}
+                  </h2>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Badge tone={getStateBadgeTone(epic.state)}>{epic.state}</Badge>
+                    <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
+                    <Badge tone="neutral">{epic.identifier}</Badge>
+                  </div>
+                  {epic.labels.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {epic.labels.map((label) => (
+                        <Badge key={label} tone="neutral">
+                          {label}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+            </Card>
           </div>
 
-          {epic.description && (
-            <Card className="mb-6">
-              <div className="p-4">
-                <h2 className="text-lg font-semibold mb-2" id="epic-description-heading">
-                  Description
+          {/* Tabbed Description / Acceptance Criteria */}
+          {visibleTab && (
+            <section className="mb-8" aria-labelledby="epic-details-heading">
+              <div className="mb-3 flex items-center gap-2">
+                <FileText className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <h2 id="epic-details-heading" className="text-lg font-semibold">
+                  Epic Details
                 </h2>
-                <div
-                  className="whitespace-pre-wrap break-words text-sm"
-                  aria-labelledby="epic-description-heading"
-                >
-                  {epic.description}
-                </div>
               </div>
-            </Card>
-          )}
-
-          {epic.acceptance_criteria && (
-            <Card className="mb-6">
-              <div className="p-4">
-                <h2 className="text-lg font-semibold mb-2" id="epic-ac-heading">
-                  Acceptance Criteria
-                </h2>
-                <div
-                  className="whitespace-pre-wrap break-words text-sm"
-                  aria-labelledby="epic-ac-heading"
-                >
-                  {epic.acceptance_criteria}
-                </div>
-              </div>
-            </Card>
+              <Tabs
+                aria-label="Epic details sections"
+                options={tabOptions}
+                value={visibleTab}
+                onValueChange={setActiveTab}
+                grow
+                className="mb-3 w-full"
+              />
+              <Card
+                role="tabpanel"
+                aria-label={visibleTab === 'description' ? 'Description' : 'Acceptance Criteria'}
+              >
+                {visibleTab === 'description' && epic.description && (
+                  <div className="whitespace-pre-wrap break-words text-sm">{epic.description}</div>
+                )}
+                {visibleTab === 'acceptance' && epic.acceptance_criteria && (
+                  <>
+                    {acceptanceCriteria.length > 0 ? (
+                      <ul className="space-y-2" aria-label="Acceptance criteria checklist">
+                        {acceptanceCriteria.map((item, index) => (
+                          <li
+                            key={`${item.text}-${index}`}
+                            className="flex items-start gap-2 text-sm"
+                          >
+                            {item.checked ? (
+                              <CheckCircle2
+                                className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Circle
+                                className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="min-w-0 break-words">{item.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="whitespace-pre-wrap break-words text-sm">
+                        {epic.acceptance_criteria}
+                      </div>
+                    )}
+                  </>
+                )}
+              </Card>
+            </section>
           )}
 
           {/* Timeline Section */}
@@ -344,9 +443,16 @@ export default function EpicDetailPage() {
             </Card>
           )}
 
-          <Card>
+          <div className="my-8 border-t border-border" aria-hidden="true" />
+
+          {/* Child Stories Section */}
+          <Card className="mb-6">
             <div className="p-4">
-              <h2 className="text-lg font-semibold mb-4" id="child-stories-heading">
+              <h2
+                className="text-lg font-semibold mb-4 flex flex-wrap items-center gap-2"
+                id="child-stories-heading"
+              >
+                <GitBranch className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Child Stories
                 <span className="ml-2 text-muted-foreground font-normal">({stories.length})</span>
               </h2>
