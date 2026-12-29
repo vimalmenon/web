@@ -126,6 +126,25 @@ describe('compliance shared-primitive reuse gaps', () => {
     );
   });
 
+  it('records no-analytics.test.ts and noRawFormControls.test.ts as literal file paths', () => {
+    const remaining = ['no-analytics.test.ts', 'noRawFormControls.test.ts'];
+    for (const file of remaining) {
+      expect(COMPLIANCE_SCOPE_FILES).toContain(file);
+      const recorded = COMPLIANCE_SCOPE_FILES.find((entry) => entry === file);
+      expect(recorded).toBe(file);
+      expect(recorded).not.toMatch(/[*?[\]{}]/);
+      expect(recorded).not.toContain('/');
+    }
+  });
+
+  it('contains no glob characters or directory entries in the full compliance-test list', () => {
+    for (const entry of COMPLIANCE_SCOPE_FILES) {
+      expect(entry).not.toMatch(/[*?[\]{}]/);
+      expect(entry.endsWith('/')).toBe(false);
+      expect(entry).not.toContain('/');
+    }
+  });
+
   it('records a literal compliance-test path list whose length matches the re-enumeration count', () => {
     const entries = readdirSync(new URL('./', import.meta.url), { withFileTypes: true });
     const fileNames = entries
