@@ -44,6 +44,43 @@ describe('WorkStoryDetailPage', () => {
     );
     renderPage();
     expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+  });
+
+  it('renders story details on success', async () => {
+    const epic = {
+      identifier: 'COM-1',
+      title: 'Improvement tracking epic',
+      state: 'In Progress',
+      priority: 2,
+      labels: ['feature:admin-ui'],
+    };
+    const story = {
+      identifier: 'COM-1-1',
+      title: 'Add retry button',
+      description: 'Add a retry button to every error state',
+      acceptance_criteria: '1. Show a retry button\n2. Retry re-attempts the fetch',
+      state: 'In Progress',
+      priority: 2,
+      labels: ['feature:admin-ui'],
+      parent: 'COM-1',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ items: [epic, story] }),
+      })
+    );
+    renderPage();
+
+    expect(await screen.findByText('Add a retry button to every error state')).toBeTruthy();
+    expect(screen.getByText(/1\. Show a retry button/)).toBeTruthy();
+    expect(
+      screen.getAllByRole('link', { name: /Improvement tracking epic/i }).length
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText('feature:admin-ui').length).toBeGreaterThan(0);
   });
 
   it('announces the loading state and loaded story politely, and errors assertively', async () => {
