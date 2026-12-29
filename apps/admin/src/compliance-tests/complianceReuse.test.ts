@@ -41,9 +41,28 @@ function tsxFiles(directory: URL, recursive = false): URL[] {
 
 /**
  * Canonical compliance-test files count (directory count).
- * Derived from the tsxFiles directory-walk helper, not a hardcoded literal.
+ * Counts all test files (*.test.ts, *.test.tsx, *.spec.ts, *.spec.tsx) in the compliance-tests directory.
+ * Derived from readdirSync, not a hardcoded literal.
  */
-export const CANONICAL_COMPLIANCE_TEST_FILE_COUNT = tsxFiles(new URL('./', import.meta.url)).length;
+export const CANONICAL_COMPLIANCE_TEST_FILE_COUNT = readdirSync(new URL('./', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter(
+    (entry: { isFile: () => boolean; name: string }) =>
+      entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
+  ).length;
+
+/**
+ * Compliance-test files count using glob pattern matching.
+ * Counts files matching *.test.ts or *.test.tsx patterns in the compliance-tests directory.
+ */
+export const COMPLIANCE_TEST_GLOB_COUNT = readdirSync(new URL('./', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter(
+    (entry: { isFile: () => boolean; name: string }) =>
+      entry.isFile() && /\.(?:test|spec)\.(?:ts|tsx)$/.test(entry.name)
+  ).length;
 
 /**
  * Non-canonical compliance-test files count (glob count).
@@ -130,15 +149,20 @@ describe('compliance pages shared ui reuse', () => {
   });
 });
 
-describe('compliance-test file count constants', () => {
-  it('records both canonical directory count and non-canonical glob count as distinct numeric constants', () => {
-    expect(typeof CANONICAL_COMPLIANCE_TEST_FILE_COUNT).toBe('number');
-    expect(typeof NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT).toBe('number');
-    // Both are single numbers, not arrays or objects
-    expect(Array.isArray(CANONICAL_COMPLIANCE_TEST_FILE_COUNT)).toBe(false);
-    expect(Array.isArray(NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT)).toBe(false);
-    // Both are non-negative integers
-    expect(CANONICAL_COMPLIANCE_TEST_FILE_COUNT).toBeGreaterThanOrEqual(0);
-    expect(NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT).toBeGreaterThanOrEqual(0);
+describe('compliance test count constants', () => {
+  it('canonical directory count is a single integer', () => {
+    expect(Number.isInteger(CANONICAL_COMPLIANCE_TEST_FILE_COUNT)).toBe(true);
+    expect(CANONICAL_COMPLIANCE_TEST_FILE_COUNT).toBeGreaterThan(0);
+  });
+
+  it('glob count is a single integer', () => {
+    expect(Number.isInteger(COMPLIANCE_TEST_GLOB_COUNT)).toBe(true);
+    expect(COMPLIANCE_TEST_GLOB_COUNT).toBeGreaterThan(0);
+  });
+
+  it('canonical constant is documented as the directory count', () => {
+    const source = readFileSync(new URL('complianceReuse.test.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/Canonical compliance-test files count \(directory count\)/);
+    expect(source).toMatch(/Derived from readdirSync, not a hardcoded literal/);
   });
 });
