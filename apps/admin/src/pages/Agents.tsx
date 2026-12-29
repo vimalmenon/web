@@ -6,6 +6,7 @@ import AgentImprovementTrendsPanel from '../components/AgentImprovementTrendsPan
 import AgentManagementPanel from '../components/AgentManagementPanel';
 import AgentSelfImprovementPanel from '../components/AgentSelfImprovementPanel';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
+import OrgChart from '../components/OrgChart';
 import {
   Avatar,
   Badge,
@@ -114,6 +115,8 @@ export default function Agents({
           <BlogWriterPage />
         ) : tab === 'youtube-script' ? (
           <ScriptWriterPage />
+        ) : tab === 'org-chart' ? (
+          <OrgChart agents={agents} />
         ) : tab === 'directory' ? (
           <>
             <div className="flex items-center gap-2">
