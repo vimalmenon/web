@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Card,
+  ClearableInput,
   EmptyNote,
   ErrorNote,
   Select,
@@ -34,10 +35,9 @@ const STATUS_OPTIONS: { value: Status | 'all'; label: string }[] = [
 
 const PRIORITY_OPTIONS: { value: Priority | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'P0', label: 'P0 - Critical' },
-  { value: 'P1', label: 'P1 - High' },
-  { value: 'P2', label: 'P2 - Medium' },
-  { value: 'P3', label: 'P3 - Low' },
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
 ];
 
 const SCOPE_OPTIONS: { value: Scope | 'all'; label: string }[] = [
@@ -64,10 +64,9 @@ const statusTone: Record<Status, 'info' | 'success' | 'danger' | 'warning' | 'ne
 };
 
 const priorityTone: Record<Priority, 'danger' | 'warning' | 'info' | 'neutral'> = {
-  P0: 'danger',
-  P1: 'warning',
-  P2: 'info',
-  P3: 'neutral',
+  high: 'danger',
+  medium: 'warning',
+  low: 'info',
 };
 
 export default function ImprovementsListPage() {
@@ -87,6 +86,8 @@ export default function ImprovementsListPage() {
   const statusFilter = searchParams.get('status') || 'all';
   const priorityFilter = searchParams.get('priority') || 'all';
   const scopeFilter = searchParams.get('scope') || 'all';
+  const proposerFilter = searchParams.get('proposer') || '';
+  const categoryFilter = searchParams.get('category') || '';
   const sortField =
     (searchParams.get('sort') as 'created_at' | 'priority' | 'status') || 'created_at';
   const sortOrder = (searchParams.get('order') as 'asc' | 'desc') || 'desc';
@@ -105,6 +106,8 @@ export default function ImprovementsListPage() {
       if (statusFilter !== 'all') filters.status = [statusFilter as Status];
       if (priorityFilter !== 'all') filters.priority = [priorityFilter as Priority];
       if (scopeFilter !== 'all') filters.scope = scopeFilter as Scope;
+      if (proposerFilter) filters.proposer = proposerFilter;
+      if (categoryFilter) filters.category = categoryFilter;
 
       const response = await getImprovements(filters);
       setImprovements(response.items);
@@ -114,7 +117,16 @@ export default function ImprovementsListPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, priorityFilter, scopeFilter, sortField, sortOrder, page]);
+  }, [
+    statusFilter,
+    priorityFilter,
+    scopeFilter,
+    proposerFilter,
+    categoryFilter,
+    sortField,
+    sortOrder,
+    page,
+  ]);
 
   useEffect(() => {
     void fetchImprovements();
@@ -122,7 +134,13 @@ export default function ImprovementsListPage() {
 
   const updateFilter = (key: string, value: string) => {
     const newParams = new URLSearchParams(searchParams);
-    if (value === 'all' || value === 'created_at' || value === 'desc' || value === '1') {
+    if (
+      value === '' ||
+      value === 'all' ||
+      value === 'created_at' ||
+      value === 'desc' ||
+      value === '1'
+    ) {
       newParams.delete(key);
     } else {
       newParams.set(key, value);
@@ -207,6 +225,26 @@ export default function ImprovementsListPage() {
               options={SCOPE_OPTIONS}
               className="w-full sm:w-auto"
             />
+            <div className="min-w-0 w-full sm:w-48">
+              <span className="text-xs text-muted">Proposer</span>
+              <ClearableInput
+                value={proposerFilter}
+                onChange={(value) => updateFilter('proposer', value)}
+                placeholder="Filter by proposer"
+                aria-label="Filter by proposer"
+                className="mt-1 w-full"
+              />
+            </div>
+            <div className="min-w-0 w-full sm:w-48">
+              <span className="text-xs text-muted">Category</span>
+              <ClearableInput
+                value={categoryFilter}
+                onChange={(value) => updateFilter('category', value)}
+                placeholder="Filter by category"
+                aria-label="Filter by category"
+                className="mt-1 w-full"
+              />
+            </div>
             <Select
               label="Sort by"
               value={sortField}

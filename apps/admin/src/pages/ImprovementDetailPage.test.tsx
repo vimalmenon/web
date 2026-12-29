@@ -22,7 +22,7 @@ const improvements: Record<string, Improvement> = {
       'Add regression tests for the route manifest and overlap report so route moves fail fast.',
     acceptance_criteria:
       '- Route manifest has 90%+ coverage\n- Overlap report has tests for duplicate detection\n- CI passes with new tests',
-    priority: 'P2',
+    priority: 'medium',
     category: 'Code Quality',
     scope: 'admin',
     evidence: 'https://github.com/vimalmenon/web/pull/123',
@@ -40,7 +40,7 @@ const improvements: Record<string, Improvement> = {
       'Progress bars are duplicated across pages; consolidate them into a shared ui/* component.',
     acceptance_criteria:
       '- Shared ProgressBar component in components/ui\n- All existing progress bars migrated\n- Visual regression tests pass',
-    priority: 'P3',
+    priority: 'low',
     category: 'Code Quality',
     scope: 'vimalmenon',
     evidence: 'https://github.com/vimalmenon/web/issues/456',
@@ -58,7 +58,7 @@ const improvements: Record<string, Improvement> = {
       'Stories spanning more than one page of work should be broken down so each lands in one PR.',
     acceptance_criteria:
       '- Stories > 1 page of work are split\n- Each story has clear acceptance criteria\n- Stories can be completed in single PR',
-    priority: 'P1',
+    priority: 'high',
     category: 'Process',
     scope: 'home',
     evidence: '',
@@ -116,7 +116,7 @@ describe('ImprovementDetailPage', () => {
     expect(screen.getByText(/Add regression tests for the route manifest/i)).toBeTruthy();
     expect(screen.getByText(/Route manifest has 90%\+ coverage/i)).toBeTruthy();
     expect(screen.getByText('Proposed')).toBeTruthy();
-    expect(screen.getByText('Priority P2')).toBeTruthy();
+    expect(screen.getByText('Priority medium')).toBeTruthy();
     expect(screen.getByText('Code Quality')).toBeTruthy();
     expect(screen.getByText('admin')).toBeTruthy();
     expect(screen.getByText('Code Analyst')).toBeTruthy();

@@ -37,7 +37,7 @@ const proposed: Improvement = {
   title: 'Improve test coverage',
   description: 'Add more tests',
   acceptance_criteria: 'Given X, When Y, Then Z',
-  priority: 'P1',
+  priority: 'high',
   category: 'Testing',
   scope: 'admin',
   evidence: 'Current coverage is 60%',
@@ -54,7 +54,7 @@ const approved: Improvement = {
   title: 'Optimize build times',
   description: 'Reduce build duration',
   acceptance_criteria: 'Given X, When Y, Then Z',
-  priority: 'P2',
+  priority: 'medium',
   category: 'Performance',
   scope: 'home',
   evidence: 'Builds take 10 minutes',
@@ -71,7 +71,7 @@ const approved2: Improvement = {
   title: 'Add keyboard shortcuts',
   description: 'Improve keyboard navigation',
   acceptance_criteria: 'Given X, When Y, Then Z',
-  priority: 'P3',
+  priority: 'low',
   category: 'UX',
   scope: 'admin',
   evidence: 'No shortcuts today',
@@ -88,7 +88,7 @@ const converted: Improvement = {
   title: 'Refactor auth module',
   description: 'Simplify auth flow',
   acceptance_criteria: 'Given X, When Y, Then Z',
-  priority: 'P1',
+  priority: 'high',
   category: 'Security',
   scope: 'admin',
   evidence: 'Auth is complex',
@@ -522,7 +522,7 @@ describe('Improvement workflow end-to-end', () => {
 
     // Filter by priority P1 → shows "Improve test coverage" (P1, admin) and "Refactor auth module" (P1, admin)
     const prioritySelect = screen.getByRole('combobox', { name: 'Priority' });
-    await chooseSelectOption(prioritySelect, 'P1 - High');
+    await chooseSelectOption(prioritySelect, 'High');
 
     await waitFor(() => {
       expect(screen.getByText('Improve test coverage')).toBeInTheDocument();

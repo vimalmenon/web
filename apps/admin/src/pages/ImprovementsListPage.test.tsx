@@ -20,7 +20,7 @@ const mockImprovements: Improvement[] = [
     title: 'Improve test coverage',
     description: 'Add more tests',
     acceptance_criteria: 'Given X, When Y, Then Z',
-    priority: 'P1',
+    priority: 'high',
     category: 'Testing',
     scope: 'admin',
     evidence: 'Current coverage is 60%',
@@ -36,7 +36,7 @@ const mockImprovements: Improvement[] = [
     title: 'Optimize build times',
     description: 'Reduce build duration',
     acceptance_criteria: 'Given X, When Y, Then Z',
-    priority: 'P2',
+    priority: 'medium',
     category: 'Performance',
     scope: 'home',
     evidence: 'Builds take 10 minutes',
@@ -165,12 +165,12 @@ describe('ImprovementsListPage', () => {
     });
 
     const prioritySelect = screen.getByRole('combobox', { name: 'Priority' });
-    await chooseSelectOption(prioritySelect, 'P1 - High');
+    await chooseSelectOption(prioritySelect, 'High');
 
     await waitFor(() => {
       expect(getImprovements).toHaveBeenCalledWith(
         expect.objectContaining({
-          priority: ['P1'],
+          priority: ['high'],
         })
       );
     });
@@ -194,6 +194,54 @@ describe('ImprovementsListPage', () => {
       expect(getImprovements).toHaveBeenCalledWith(
         expect.objectContaining({
           scope: 'admin',
+        })
+      );
+    });
+  });
+
+  it('applies proposer filter', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter by proposer' }), {
+      target: { value: 'code-analyst' },
+    });
+
+    await waitFor(() => {
+      expect(getImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          proposer: 'code-analyst',
+        })
+      );
+    });
+  });
+
+  it('applies category filter', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Improve test coverage')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filter by category' }), {
+      target: { value: 'Testing' },
+    });
+
+    await waitFor(() => {
+      expect(getImprovements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          category: 'Testing',
         })
       );
     });

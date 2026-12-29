@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   convertImprovements,
   createImprovement,
+  deleteImprovement,
   getImprovement,
   getImprovements,
   improvementEvidence,
   improvementStatusKey,
   improvementStatusLabel,
+  listImprovements,
   updateImprovementStatus,
 } from './improvements';
 
@@ -19,7 +21,7 @@ const improvement = {
   title: 'Improve tests',
   description: 'Add coverage',
   acceptance_criteria: 'Given X, When Y, Then Z',
-  priority: 'P1',
+  priority: 'high',
   category: 'Testing',
   scope: 'admin',
   evidence: 'Coverage is low',
@@ -50,7 +52,7 @@ describe('getImprovements', () => {
     const result = await getImprovements({
       status: ['approved', 'proposed'],
       proposer: 'code-analyst',
-      priority: ['P1'],
+      priority: ['high'],
       category: 'Testing',
       scope: 'admin',
       sort: 'priority',
@@ -62,7 +64,7 @@ describe('getImprovements', () => {
     const url = String(fetchMock.mock.calls[0][0]);
     expect(url).toContain('status=approved%2Cproposed');
     expect(url).toContain('proposer=code-analyst');
-    expect(url).toContain('priority=P1');
+    expect(url).toContain('priority=high');
     expect(url).toContain('category=Testing');
     expect(url).toContain('scope=admin');
     expect(url).toContain('sort=priority');
@@ -138,6 +140,34 @@ describe('updateImprovementStatus', () => {
   });
 });
 
+describe('deleteImprovement', () => {
+  it('sends DELETE to the standardized endpoint', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ id: 'imp-1', deleted: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    await deleteImprovement('imp-1');
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/v1\/improvements\/imp-1$/),
+      expect.objectContaining({ method: 'DELETE' })
+    );
+  });
+
+  it('throws when delete fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+    await expect(deleteImprovement('missing')).rejects.toThrow('Failed to delete improvement: 404');
+  });
+});
+
+describe('listImprovements', () => {
+  it('aliases the standardized list client', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ items: [], total: 0 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await listImprovements({ proposer: 'code-analyst', category: 'Testing' });
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toContain('proposer=code-analyst');
+    expect(url).toContain('category=Testing');
+  });
+});
+
 describe('improvement helpers', () => {
   it('maps statuses and evidence', () => {
     expect(improvementStatusLabel('proposed')).toBe('Proposed');
@@ -159,7 +189,7 @@ describe('createImprovement', () => {
       title: 'Improve tests',
       description: 'Add coverage',
       acceptance_criteria: 'Given X, When Y, Then Z',
-      priority: 'P1' as const,
+      priority: 'high' as const,
       category: 'New Category',
       scope: 'admin' as const,
       evidence: 'Coverage is low',
@@ -180,7 +210,7 @@ describe('createImprovement', () => {
         title: 'Improve tests',
         description: 'Add coverage',
         acceptance_criteria: 'Given X',
-        priority: 'P2',
+        priority: 'medium',
         category: 'Testing',
         scope: 'home',
         evidence: 'Because',
