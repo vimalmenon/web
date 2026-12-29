@@ -55,6 +55,10 @@ describe('admin app landmarks', () => {
     const navigation = screen.getByRole('navigation', { name: 'Sections' });
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
 
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getAllByRole('navigation', { name: 'Sections' })).toHaveLength(1);
+    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
     expect(banner).toBeTruthy();
     expect(main).toBeTruthy();
     expect(navigation).toBeTruthy();

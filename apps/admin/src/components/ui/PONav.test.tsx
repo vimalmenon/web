@@ -19,7 +19,9 @@ function renderNav(path: string) {
       <PONav />
     </MemoryRouter>
   );
-  return screen.getByRole('navigation', { name: 'Product owner pages' });
+  const navigations = screen.getAllByRole('navigation', { name: 'Product owner pages' });
+  expect(navigations).toHaveLength(1);
+  return navigations[0];
 }
 
 afterEach(cleanup);

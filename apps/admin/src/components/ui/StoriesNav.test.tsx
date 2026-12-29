@@ -21,7 +21,9 @@ function renderNav(path: string) {
       <StoriesNav />
     </MemoryRouter>
   );
-  return screen.getByRole('navigation', { name: 'Story pages' });
+  const navigations = screen.getAllByRole('navigation', { name: 'Story pages' });
+  expect(navigations).toHaveLength(1);
+  return navigations[0];
 }
 
 afterEach(cleanup);
