@@ -64,7 +64,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           if [ -f scripts/lint-changed.mjs ]; then
-            npm run lint:changed
+            if node -e "process.exit(require('./package.json').scripts?.['lint:changed'] ? 0 : 1)"; then
+              npm run lint:changed
+            else
+              node scripts/lint-changed.mjs
+            fi
           else
             echo "scripts/lint-changed.mjs not present; skipping lint:changed"
           fi
