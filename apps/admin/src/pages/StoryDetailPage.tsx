@@ -4,12 +4,12 @@ import LifecycleChecklist from '../components/LifecycleChecklist';
 import ProfileBadge from '../components/ProfileBadge';
 import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import {
+  AdminPageShell,
   Badge,
   Button,
   Card,
   EmptyNote,
   ErrorNote,
-  PageHeader,
   Skeleton,
   StoriesNav,
   StorySpecs,
@@ -104,20 +104,23 @@ export default function StoryDetailPage() {
   useBreadcrumbTrail(breadcrumbItems);
 
   return (
-    <>
+    <AdminPageShell
+      title={story ? `${story.identifier} — ${story.title}` : (identifier ?? 'Story')}
+      description="Story details, acceptance criteria, dependencies and specs."
+      actions={
+        <Link
+          to="/stories/backlog"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          Back to backlog
+        </Link>
+      }
+      relatedLinks={[
+        { to: '/stories/backlog', label: 'Story backlog' },
+        { to: '/work/epics', label: 'Epics' },
+      ]}
+    >
       <StoriesNav />
-      <PageHeader
-        title={story ? `${story.identifier} — ${story.title}` : (identifier ?? 'Story')}
-        description="Story details, acceptance criteria, dependencies and specs."
-        actions={
-          <Link
-            to="/stories/backlog"
-            className="inline-flex min-h-11 items-center text-primary underline"
-          >
-            Back to backlog
-          </Link>
-        }
-      />
       {backlogLoadError && (
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
       )}
@@ -236,7 +239,7 @@ export default function StoryDetailPage() {
       ) : !backlogLoadError ? (
         <EmptyNote>Story {identifier} was not found in the backlog.</EmptyNote>
       ) : null}
-    </>
+    </AdminPageShell>
   );
 }
 
