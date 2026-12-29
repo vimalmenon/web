@@ -49,26 +49,23 @@ try {
 
 appendFileSync(EVIDENCE_FILE, `\nVitest exit code: ${vitestExitCode}\n\n`);
 
-// Step 2: Run grep commands with deterministic sorting
-console.log("\nStep 2: Running grep commands...");
+// Step 2: Run grep-evidence.mjs after the vitest step completes
+console.log("\nStep 2: Running grep-evidence.mjs...");
 const grepHeader = `=== GREP EVIDENCE ===
 Date: ${new Date().toISOString()}
-Command: grep -r 'node:fs' src/compliance-tests | LC_ALL=C sort
-Working directory: ${ADMIN_DIR}
+Command: node scripts/grep-evidence.mjs
+Working directory: ${process.cwd()}
 
 `;
 
 appendFileSync(EVIDENCE_FILE, grepHeader);
 
 try {
-  const grepOutput = execSync(
-    "grep -r 'node:fs' src/compliance-tests | LC_ALL=C sort",
-    {
-      cwd: ADMIN_DIR,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-    },
-  );
+  const grepOutput = execSync("node scripts/grep-evidence.mjs", {
+    cwd: process.cwd(),
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  });
   appendFileSync(EVIDENCE_FILE, grepOutput);
   console.log("✓ Grep completed successfully");
 } catch (error) {
