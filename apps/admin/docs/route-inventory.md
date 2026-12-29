@@ -40,6 +40,7 @@ Current baseline: **61 keep, 16 redirect, no merge or retire entries** (77 route
 | `/agents`                              | AI Team       | keep           | AI Team        | /agents                                  |
 | `/agents/:id`                          | AI Team       | keep           | AI Team        | /agents/:id                              |
 | `/agents/org-chart`                    | AI Team       | redirect       | AI Team        | /agents?tab=org-chart                    |
+| `/org-chart-test`                      | AI Team       | keep           | AI Team        | /org-chart-test                          |
 | `/alerts`                              | Observability | keep           | Observability  | /alerts                                  |
 | `/analytics`                           | Overview      | keep           | Admin Platform | /analytics                               |
 | `/anomalies`                           | Observability | keep           | Observability  | /anomalies                               |
@@ -61,7 +62,6 @@ Current baseline: **61 keep, 16 redirect, no merge or retire entries** (77 route
 | `/metrics`                             | Observability | keep           | Observability  | /metrics                                 |
 | `/notifications`                       | Workspace     | keep           | Workspace      | /notifications                           |
 | `/observability`                       | Observability | keep           | Observability  | /observability                           |
-| `/org-chart-test`                      | AI Team       | keep           | AI Team        | /org-chart-test                          |
 | `/team/oracle`                         | AI Team       | keep           | AI Team        | /team/oracle                             |
 | `/team/quality-analyst`                | AI Team       | keep           | AI Team        | /team/quality-analyst                    |
 | `/team/apollo`                         | AI Team       | keep           | AI Team        | /team/apollo                             |
