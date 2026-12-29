@@ -1,12 +1,10 @@
-import { OrgChart as ReactOrgChart } from '@dabeng/react-orgchart';
-import '../styles/orgchart.css';
 import { Link } from 'react-router-dom';
 import { Avatar, Badge, Card, EmptyNote } from './ui';
 import type { Agent } from '../lib/agents';
+import './OrgChart.css';
 
 interface OrgChartNodeData {
   id: string;
-  title: string;
   name: string;
   role: string;
   parent_id?: string | null;
@@ -21,7 +19,6 @@ function buildHierarchy(agents: Agent[]): OrgChartNodeData[] {
   for (const agent of agents) {
     nodeMap.set(agent.id, {
       id: agent.id,
-      title: agent.name,
       name: agent.name,
       role: agent.role,
       parent_id: agent.reports_to || null,
@@ -45,36 +42,41 @@ function buildHierarchy(agents: Agent[]): OrgChartNodeData[] {
   return roots;
 }
 
-function CustomNode(props: Record<string, unknown> & { nodeData?: OrgChartNodeData }) {
-  const nodeData = props.nodeData ?? (props as unknown as OrgChartNodeData);
+function OrgNode({ node }: { node: OrgChartNodeData }) {
   return (
-    <Card className="w-full min-w-0 max-w-full sm:min-w-64 sm:max-w-xs">
-      <Link
-        to={`/agents/${nodeData.id}`}
-        className="flex flex-col gap-2 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <div className="flex items-center gap-2">
-          <Avatar
-            initials={nodeData.name
-              .split(' ')
-              .map((n) => n[0])
-              .join('')
-              .slice(0, 2)
-              .toUpperCase()}
-            alt={`${nodeData.name} avatar`}
-            size="sm"
-            decorative
-          />
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate font-semibold">{nodeData.name}</h3>
-            <p className="truncate text-xs text-muted">{nodeData.role}</p>
+    <li className="org-node">
+      <Link to={`/agents/${node.id}`} className="org-node-link">
+        <Card className="org-node-card">
+          <div className="flex items-center gap-2">
+            <Avatar
+              initials={node.name
+                .split(' ')
+                .map((n) => n[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+              alt={`${node.name} avatar`}
+              size="sm"
+              decorative
+            />
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate font-semibold">{node.name}</h3>
+              <p className="truncate text-xs text-muted">{node.role}</p>
+            </div>
           </div>
-        </div>
-        <Badge tone="primary" className="self-start text-xs">
-          View details
-        </Badge>
+          <Badge tone="primary" className="mt-2 self-start text-xs">
+            View details
+          </Badge>
+        </Card>
       </Link>
-    </Card>
+      {node.children && node.children.length > 0 && (
+        <ul className="org-children">
+          {node.children.map((child) => (
+            <OrgNode key={child.id} node={child} />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
@@ -89,27 +91,13 @@ export default function OrgChart({ agents }: { agents: Agent[] }) {
     );
   }
 
-  // Wrap in a single root if multiple roots exist
-  const datasource =
-    hierarchy.length === 1
-      ? hierarchy[0]
-      : {
-          id: 'root',
-          title: 'Organization',
-          name: 'Organization',
-          role: '',
-          children: hierarchy,
-        };
-
   return (
-    <div className="overflow-auto rounded-lg border border-border bg-surface p-4">
-      <ReactOrgChart
-        datasource={datasource}
-        NodeTemplate={CustomNode}
-        pan={true}
-        zoom={true}
-        draggable={false}
-      />
+    <div className="org-chart-container">
+      <ul className="org-tree">
+        {hierarchy.map((root) => (
+          <OrgNode key={root.id} node={root} />
+        ))}
+      </ul>
     </div>
   );
 }

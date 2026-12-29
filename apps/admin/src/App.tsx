@@ -23,7 +23,6 @@ import SophiaQAPage from './pages/SophiaQAPage';
 import SystemArchitecturePage from './pages/SystemArchitecturePage';
 import AgentDetail from './pages/AgentDetail';
 import Agents from './pages/Agents';
-import OrgChartTest from './pages/OrgChartTest';
 import FeaturesPage from './pages/FeaturesPage';
 import CreateStoryPage from './pages/CreateStoryPage';
 import PoOverviewPage from './pages/PoOverviewPage';
@@ -124,7 +123,6 @@ function AuthenticatedApp() {
           <Route path="/sophia-qa" element={<SophiaQAPage />} />
           <Route path="/agents" element={<Agents />} />
           <Route path="/agents/:id" element={<AgentDetail />} />
-          <Route path="/org-chart-test" element={<OrgChartTest />} />
           <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
           <Route path="/team/product-owner/epics" element={<EpicsPage />} />
           <Route path="/stories/backlog" element={<BacklogPage />} />
