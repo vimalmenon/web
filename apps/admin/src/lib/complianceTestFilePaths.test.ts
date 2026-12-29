@@ -14,6 +14,26 @@ const KNOWN_COMPLIANCE_TESTS = [
   'complianceStates.test.tsx',
 ];
 
+// Reconciliation: the story recorded five compliance-test paths (the
+// KNOWN_COMPLIANCE_TESTS above). The actual readdirSync listing on disk has
+// 11 files: the five recorded paths, plus focusRingToken.test.ts,
+// no-analytics.test.ts, noRawFormControls.test.ts, responsiveGrids.test.ts,
+// uiBarrel.test.ts, and the non-test helper uiBarrel.ts. The expected set
+// below reflects the real repository contents.
+const EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES = [
+  'complianceBadge.test.tsx',
+  'complianceResponsive.test.tsx',
+  'complianceReuse.test.ts',
+  'complianceReuseGaps.test.ts',
+  'complianceStates.test.tsx',
+  'focusRingToken.test.ts',
+  'no-analytics.test.ts',
+  'noRawFormControls.test.ts',
+  'responsiveGrids.test.ts',
+  'uiBarrel.test.ts',
+  'uiBarrel.ts',
+];
+
 function assertRecordedPathsExist(paths: readonly string[]): void {
   for (const entry of paths) {
     expect(
@@ -24,6 +44,15 @@ function assertRecordedPathsExist(paths: readonly string[]): void {
 }
 
 describe('COMPLIANCE_TEST_FILE_PATHS', () => {
+  it('reconciles the recorded five paths with the actual directory listing', () => {
+    const actual = readdirSync(COMPLIANCE_TESTS_DIRECTORY, { withFileTypes: true })
+      .filter((entry: { isFile: () => boolean }) => entry.isFile())
+      .map((entry: { name: string }) => entry.name)
+      .sort();
+
+    expect(actual).toEqual([...EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES].sort());
+  });
+
   it('exports exactly seven literal compliance-test file paths', () => {
     expect(Array.isArray(COMPLIANCE_TEST_FILE_PATHS)).toBe(true);
     expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(7);
