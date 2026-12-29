@@ -289,4 +289,96 @@ describe('EpicDetailPage', () => {
     expect(card?.getAttribute('aria-live')).toBe('assertive');
     expect(card?.getAttribute('aria-atomic')).toBe('true');
   });
+
+  it('shows description preview for child stories', async () => {
+    const storyWithDescription = {
+      ...child,
+      description:
+        'This is a longer description that should be truncated to two lines in the preview',
+    };
+    vi.stubGlobal('fetch', mockFetch([epic, storyWithDescription]));
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const descriptionPreview = screen.getByText(/This is a longer description/i);
+    expect(descriptionPreview).toBeTruthy();
+    expect(descriptionPreview.className).toContain('line-clamp-2');
+  });
+
+  it('shows sorting controls when child stories exist', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const sortSelect = screen.getByRole('combobox', { name: /Sort stories by/i });
+    expect(sortSelect).toBeTruthy();
+    // Initial state is ascending, so button label says "Sort descending" (what it will do when clicked)
+    expect(screen.getByRole('button', { name: /Sort descending/i })).toBeTruthy();
+  });
+
+  it('sorts child stories by selected field', async () => {
+    const stories = [
+      {
+        identifier: 'COM-2',
+        title: 'Zebra story',
+        state: 'Done',
+        priority: 3,
+        labels: [],
+        parent: 'COM-1',
+        description: 'Last alphabetically',
+      },
+      {
+        identifier: 'COM-3',
+        title: 'Alpha story',
+        state: 'Backlog',
+        priority: 1,
+        labels: [],
+        parent: 'COM-1',
+        description: 'First alphabetically',
+      },
+    ];
+    vi.stubGlobal('fetch', mockFetch([epic, ...stories]));
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+
+    // Get the child stories list
+    const childStoriesSection = screen.getByRole('list', { name: /Child Stories/i });
+    const storyLinks = within(childStoriesSection).getAllByRole('link');
+
+    // Default sort is by priority ascending, so COM-3 (priority 1) should come first
+    expect(storyLinks[0].textContent).toContain('Alpha story');
+    expect(storyLinks[1].textContent).toContain('Zebra story');
+  });
+
+  it('toggles sort direction', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    // Initial state is ascending, so button label says "Sort descending" (what it will do when clicked)
+    const sortButton = screen.getByRole('button', { name: /Sort descending/i });
+    expect(sortButton).toBeTruthy();
+    expect(sortButton.textContent).toBe('↑');
+
+    fireEvent.click(sortButton);
+
+    await waitFor(() => {
+      // After clicking, state is descending, so button label says "Sort ascending"
+      const ascendingButton = screen.getByRole('button', { name: /Sort ascending/i });
+      expect(ascendingButton).toBeTruthy();
+      expect(ascendingButton.textContent).toBe('↓');
+    });
+  });
+
+  it('shows chevron icon on child story links', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const storyLink = screen.getByRole('link', { name: /Add list page/i });
+    const chevron = storyLink.querySelector('svg');
+    expect(chevron).toBeTruthy();
+    expect(chevron?.getAttribute('class')).toContain('lucide-chevron-right');
+  });
 });

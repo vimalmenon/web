@@ -96,7 +96,7 @@ function SearchProbe() {
   return <output aria-label="Current search">{useLocation().search}</output>;
 }
 
-function renderPage(path = '/stories/epics') {
+function renderPage(path = '/stories/epics', openFilters = true) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Epics />
@@ -104,6 +104,7 @@ function renderPage(path = '/stories/epics') {
       <SearchProbe />
     </MemoryRouter>
   );
+  if (openFilters) fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
 }
 
 it('renders only main epics as collapsed disclosure buttons', async () => {

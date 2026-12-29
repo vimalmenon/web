@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -51,7 +51,7 @@ function LocationProbe() {
   return <output aria-label="Current search">{useLocation().search}</output>;
 }
 
-function renderAt(path = '/stories/epics', items = fixtures) {
+function renderAt(path = '/stories/epics', items = fixtures, openFilters = true) {
   vi.mocked(getBacklog).mockResolvedValueOnce(items);
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -59,6 +59,7 @@ function renderAt(path = '/stories/epics', items = fixtures) {
       <LocationProbe />
     </MemoryRouter>
   );
+  if (openFilters) fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
 }
 
 const stateSelect = () => screen.getByRole('combobox', { name: 'State' });
@@ -256,4 +257,66 @@ it('shows a filtered empty state and restores epics after clearing', async () =>
   fireEvent.click(clearButton());
   expect(screen.queryByText('No epics match the current filters.')).not.toBeInTheDocument();
   expectEpics('COM-1', 'COM-2', 'COM-3', 'COM-4');
+});
+
+it('collapses the filter panel by default with a count badge and toggles with animation classes', async () => {
+  renderAt('/stories/epics', fixtures, false);
+  await firstEpic();
+
+  const toggle = screen.getByRole('button', { name: /^Filters/ });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(toggle).toHaveAttribute('aria-controls', 'epic-filter-panel');
+  expect(within(toggle).getByText('0')).toBeVisible();
+  const panel = document.getElementById('epic-filter-panel');
+  expect(panel).toHaveAttribute('aria-hidden', 'true');
+  expect(panel).toHaveStyle({ gridTemplateRows: '0fr', opacity: '0' });
+  expect(panel).toHaveClass('transition-[grid-template-rows,opacity]', 'duration-200', 'ease-out');
+  expect(screen.queryByRole('combobox', { name: 'State' })).toBeNull();
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(panel).toHaveAttribute('aria-hidden', 'false');
+  expect(panel).toHaveStyle({ gridTemplateRows: '1fr', opacity: '1' });
+  expect(screen.getByRole('combobox', { name: 'State' })).toBeVisible();
+  expect(toggle.querySelector('svg.lucide-chevron-down')).toHaveClass('rotate-180');
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(panel).toHaveStyle({ gridTemplateRows: '0fr' });
+});
+
+it('renders removable filter pills for active filters and updates the count badge', async () => {
+  renderAt('/stories/epics?state=Done&date=last7');
+  await firstEpic();
+
+  const toggle = screen.getByRole('button', { name: /^Filters/ });
+  expect(within(toggle).getByText('2')).toBeVisible();
+  const pills = within(screen.getByRole('list', { name: 'Active filters' }));
+  expect(pills.getByText('State: Done')).toBeVisible();
+  expect(pills.getByText('Date: Last 7 days')).toBeVisible();
+
+  fireEvent.click(pills.getByRole('button', { name: 'Remove State: Done' }));
+  expect(currentSearch()).toBe('?date=last7');
+  expect(within(toggle).getByText('1')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Remove State: Done' })).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Date: Last 7 days' }));
+  expect(currentSearch()).toBe('');
+  expect(within(toggle).getByText('0')).toBeVisible();
+  expect(screen.queryByRole('list', { name: 'Active filters' })).toBeNull();
+  expectEpics('COM-1', 'COM-2', 'COM-3', 'COM-4');
+});
+
+it('removes a custom date range pill and clears both bounds', async () => {
+  renderAt(
+    '/stories/epics?date=custom&from=2026-12-01&to=2026-12-10',
+    fixtures.map((item) => ({ ...item, created_at: '2026-12-05T00:00:00Z' }))
+  );
+  await firstEpic();
+
+  const remove = screen.getByRole('button', { name: 'Remove Date: 2026-12-01 – 2026-12-10' });
+  fireEvent.click(remove);
+  expect(currentSearch()).toBe('');
+  expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('To')).not.toBeInTheDocument();
 });
