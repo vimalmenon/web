@@ -330,6 +330,15 @@ describe('admin service worker', () => {
 });
 
 describe('build output', () => {
+  it('emits dist/sw.js from the admin build', () => {
+    const distIndexPath = fileURLToPath(new URL('../dist/index.html', import.meta.url));
+    if (!existsSync(distIndexPath)) {
+      return;
+    }
+    const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    expect(existsSync(distSwPath), 'dist/sw.js must exist after the admin build').toBe(true);
+  });
+
   it('does not contain the literal __BUILD_VERSION__ placeholder in dist/sw.js', () => {
     const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
     if (!existsSync(distSwPath)) {
