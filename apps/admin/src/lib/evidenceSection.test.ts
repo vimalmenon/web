@@ -102,4 +102,34 @@ describe('evidence-section helper', () => {
     expect(result).toContain('New content');
     expect(result).toContain('Grep content');
   });
+
+  it('updates section content to latest output on re-run and maintains single marker', async () => {
+    writeFileSync(evidenceFile, '# Initial content\n', 'utf8');
+
+    const mod = await import('../../../../scripts/evidence-section.mjs');
+
+    // First write with initial content
+    const firstContent = 'First run output\nLine 2 of first run';
+    mod.replaceVitestSection(firstContent, evidenceFile);
+
+    // Second write with updated content
+    const secondContent = 'Second run output\nLine 2 of second run\nLine 3 of second run';
+    mod.replaceVitestSection(secondContent, evidenceFile);
+
+    const result = readFileSync(evidenceFile, 'utf8');
+
+    // Assert vitest section appears exactly once
+    const vitestCount = (result.match(/## Vitest Evidence/g) || []).length;
+    expect(vitestCount).toBe(1);
+
+    // Assert content is updated to latest output
+    expect(result).not.toContain('First run output');
+    expect(result).not.toContain('Line 2 of first run');
+    expect(result).toContain('Second run output');
+    expect(result).toContain('Line 2 of second run');
+    expect(result).toContain('Line 3 of second run');
+
+    // Assert initial content is preserved
+    expect(result).toContain('# Initial content');
+  });
 });
