@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/sw.test.ts", "src/compliance-tests/complianceReuseGaps.test.ts"],
+  "exclude": []
+}

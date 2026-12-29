@@ -9,7 +9,8 @@
  */
 // @vitest-environment node
 
-// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
+// oxlint-disable-next-line typescript/ban-ts-comment
+// @ts-ignore Node typings are resolved via tsconfig.node-tests.json; kept as a defensive guard for test-only imports.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
