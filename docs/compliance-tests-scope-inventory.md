@@ -53,3 +53,20 @@ cd apps/admin && npx vitest run src/compliance-tests/complianceStates.test.tsx
 ```
 
 Final inventory check across the four compliance-tests files confirms the three story-scope hits listed above (all in `complianceResponsive.test.tsx` at lines 5, 207, 230) and zero hits in `complianceStates.test.tsx`, `complianceBadge.test.tsx`, and `complianceReuseGaps.test.ts`; OAuth scope references outside compliance-tests remain out of scope.
+
+## Verification (COM-162)
+
+Read-only close-out for `complianceReuseGaps.test.ts`:
+
+```sh
+git status --short apps/admin/src/compliance-tests/complianceReuseGaps.test.ts
+# (empty — unmodified)
+```
+
+```sh
+cd apps/admin && npx vitest run src/compliance-tests/complianceReuseGaps.test.ts
+# Test Files  1 passed (1)
+# Tests  1 passed | 1 skipped (2)
+```
+
+Grep `grep -niE "scope|oauth|profile" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` returns no matches (0 scope-related hits); the recorded inventory still lists all 3 scope-related matches with file path, line number, and label (all story scope, `complianceResponsive.test.tsx` lines 5, 207, 230), with OAuth scope references outside compliance-tests out of scope.
