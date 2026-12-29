@@ -7,6 +7,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table';
 import { EmptyNote, ErrorNote, Select, Skeleton } from './index';
+import { focusRing } from '../../lib/focusRing';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 
 export interface Column<T> {
@@ -147,14 +148,14 @@ export default function DataTable<T>({
             />
           </label>
           <button
-            className="w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto"
+            className={`w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto ${focusRing}`}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={safePage === 0}
           >
             Previous
           </button>
           <button
-            className="w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto"
+            className={`w-full rounded border border-border min-h-11 px-2 py-1 disabled:opacity-40 sm:w-auto ${focusRing}`}
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
             disabled={safePage >= pageCount - 1}
           >

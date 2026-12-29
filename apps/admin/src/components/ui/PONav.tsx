@@ -1,5 +1,6 @@
 import { ClipboardList, FilePlus, Info, Layers3, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
+import { focusRing } from '../../lib/focusRing';
 import { STORY_STATE } from '../../lib/po';
 import { TabLinks } from './index';
 
@@ -21,7 +22,7 @@ export function PONav() {
         aria-controls="po-nav-panel"
         aria-label={expanded ? 'Collapse Product Owner pages' : 'Expand Product Owner pages'}
         onClick={() => setExpanded((v) => !v)}
-        className="mb-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted sm:w-auto"
+        className={`mb-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:bg-surface-muted sm:w-auto ${focusRing}`}
       >
         {expanded ? 'Hide pages' : 'Show pages'}
       </button>

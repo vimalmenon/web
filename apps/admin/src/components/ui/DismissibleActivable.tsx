@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { focusRing } from '../../lib/focusRing';
 
 /**
  * A wrapper component that provides dismissible and activable behavior with
@@ -36,7 +37,7 @@ export function DismissibleActivable({
               type="button"
               onClick={onActivate}
               aria-label={activateLabel}
-              className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12 sm:w-12"
+              className={`flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover sm:h-12 sm:w-12 ${focusRing}`}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +61,7 @@ export function DismissibleActivable({
               type="button"
               onClick={onDismiss}
               aria-label={dismissLabel}
-              className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-12 sm:w-12"
+              className={`flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-surface text-muted hover:bg-surface-hover sm:h-12 sm:w-12 ${focusRing}`}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

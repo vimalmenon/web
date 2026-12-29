@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import type { ReactNode } from 'react';
+import { focusRing } from '../../../lib/focusRing';
 import { type RelatedLink, RelatedLinks } from '../RelatedLinks';
 import { Button } from './primitives';
 
@@ -25,7 +26,7 @@ export function Card({
 }) {
   return (
     <Tag
-      className={`rounded-card border border-border bg-surface p-4 ${className}`}
+      className={`rounded-card border border-border bg-surface p-4 ${focusRing} ${className}`}
       tabIndex={tabIndex}
       role={role}
       aria-label={ariaLabel}
