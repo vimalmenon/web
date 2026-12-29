@@ -5,6 +5,7 @@ import { STORY_STATES } from './po';
 export interface Epic {
   identifier: string;
   title: string;
+  description?: string | null;
   state?: string | null;
   priority?: number | null;
   parent?: string | null;
@@ -153,6 +154,21 @@ export function filterByDateRange(
     const created = parseIso(epic?.created_at);
     return created !== undefined && created >= lower && created <= upper;
   });
+}
+
+/** Filters epics by a case-insensitive query across identifier, title and description. */
+export function filterBySearch(
+  epics: readonly Epic[] | null | undefined,
+  query: string | null | undefined
+): Epic[] {
+  const list = asList(epics);
+  const needle = trim(query).toLowerCase();
+  if (!needle) return [...list];
+  return list.filter((epic) =>
+    [epic.identifier, epic.title, epic.description ?? ''].some((value) =>
+      trim(value).toLowerCase().includes(needle)
+    )
+  );
 }
 
 /** Applies both the state and date filters without changing the input. */

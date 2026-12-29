@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClearableInput, DateInput, Input, Select, Textarea } from './index';
@@ -66,6 +67,28 @@ describe('ClearableInput', () => {
 
     expect(onChange).toHaveBeenCalledWith('world');
     expect(screen.getByRole('button', { name: 'Clear input' })).toBeTruthy();
+  });
+
+  it('supports a leading search icon, input id/ref and keyboard shortcut metadata', () => {
+    const ref = createRef<HTMLInputElement>();
+    render(
+      <ClearableInput
+        id="search-input"
+        inputRef={ref}
+        value=""
+        onChange={vi.fn()}
+        aria-label="Search epics"
+        aria-keyshortcuts="Meta+K Control+K"
+        leadingIcon={<svg data-testid="search-icon" aria-hidden="true" />}
+      />
+    );
+
+    const input = screen.getByLabelText('Search epics');
+    expect(input.id).toBe('search-input');
+    expect(ref.current).toBe(input);
+    expect(input.getAttribute('aria-keyshortcuts')).toBe('Meta+K Control+K');
+    expect(input.classList.contains('pl-10')).toBe(true);
+    expect(screen.getByTestId('search-icon').closest('[aria-hidden="true"]')).toBeTruthy();
   });
 });
 

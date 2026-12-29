@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyFilters,
   filterByDateRange,
+  filterBySearch,
   filterByState,
   isMainEpic,
   selectMainEpics,
@@ -241,5 +242,27 @@ describe('applyFilters', () => {
 
   it('treats non-array input as empty', () => {
     expect(applyFilters(nonArray, { state: 'Done', dateRange: 'last7' }, now)).toEqual([]);
+  });
+});
+
+describe('filterBySearch', () => {
+  const epics = Object.freeze([
+    makeEpic('COM-10', { title: 'Analytics dashboard', description: 'Build charts' }),
+    makeEpic('COM-20', { title: 'Billing flow', description: 'Improve analytics exports' }),
+    makeEpic('COM-30', { title: 'Search improvements' }),
+  ]);
+
+  it('matches identifier, title and description case-insensitively', () => {
+    expect(filterBySearch(epics, 'com-10')).toEqual([epics[0]]);
+    expect(filterBySearch(epics, 'BILLING')).toEqual([epics[1]]);
+    expect(filterBySearch(epics, 'analytics')).toEqual([epics[0], epics[1]]);
+    expect(filterBySearch(epics, 'charts')).toEqual([epics[0]]);
+  });
+
+  it('returns all epics for blank queries and handles non-array input', () => {
+    expect(filterBySearch(epics, '')).toEqual(epics);
+    expect(filterBySearch(epics, '   ')).toEqual(epics);
+    expect(filterBySearch(epics, null)).toEqual(epics);
+    expect(filterBySearch(nonArray, 'com')).toEqual([]);
   });
 });
