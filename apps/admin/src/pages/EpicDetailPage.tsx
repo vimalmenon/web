@@ -163,8 +163,7 @@ export default function EpicDetailPage() {
 
       // Find the epic
       const epicData = allIssues.find((issue: Issue) => issue.identifier === epicId);
-      if (!epicData) throw new Error('Epic not found');
-      setEpic(epicData);
+      setEpic(epicData || null);
 
       // Find child stories
       const childStories = allIssues.filter((issue: Issue) => issue.parent === epicId);
@@ -321,6 +320,12 @@ export default function EpicDetailPage() {
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Epic not found</p>
             <p className="mt-1 text-sm">The epic you&apos;re looking for doesn&apos;t exist.</p>
+            <Link
+              to="/work/epics"
+              className="mt-4 inline-block rounded bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
+            >
+              Go Back
+            </Link>
           </div>
         </Card>
       )}
