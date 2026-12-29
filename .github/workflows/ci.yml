@@ -138,6 +138,13 @@ jobs:
         run: npx playwright install chromium
       - name: Run admin visual regression tests
         run: npm run test:visual:admin:ci
+      - name: Upload visual test diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-visual-results
+          path: test-results
+          retention-days: 7
 
   smoke:
     runs-on: ubuntu-latest
