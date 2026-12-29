@@ -136,8 +136,8 @@ interface OrgChartNodeData {
   children?: OrgChartNodeData[];
 }
 
-function CustomNode(props: OrgChartNodeData & { nodeData?: OrgChartNodeData }) {
-  const nodeData = props.nodeData ?? props;
+function CustomNode(props: Record<string, unknown> & { nodeData?: OrgChartNodeData }) {
+  const nodeData = props.nodeData ?? (props as unknown as OrgChartNodeData);
   return (
     <Card className="w-full min-w-0 max-w-full sm:min-w-64 sm:max-w-xs">
       <div className="flex flex-col gap-2 p-3">

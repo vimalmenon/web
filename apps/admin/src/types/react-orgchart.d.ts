@@ -1,13 +1,15 @@
 declare module '@dabeng/react-orgchart' {
-  import { ComponentType, ReactNode } from 'react';
+  import { ComponentType } from 'react';
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  type AnyProps = Record<string, any>;
 
   export interface OrgChartProps {
-    datasource?: any;
+    datasource?: AnyProps | AnyProps[];
     pan?: boolean;
     zoom?: boolean;
     draggable?: boolean;
-    NodeTemplate?: ComponentType<any>;
-    [key: string]: any;
+    NodeTemplate?: ComponentType<AnyProps>;
   }
 
   export const OrgChart: ComponentType<OrgChartProps>;
