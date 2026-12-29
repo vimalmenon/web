@@ -347,4 +347,36 @@ describe('build output', () => {
     const distSw = readFileSync(distSwPath, 'utf8');
     expect(distSw).not.toContain('__BUILD_VERSION__');
   });
+
+  it('verifies the precache manifest in dist/sw.js is non-empty', () => {
+    const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    if (!existsSync(distSwPath)) {
+      // Skip if dist/sw.js doesn't exist (e.g., in CI before build)
+      return;
+    }
+    const distSw = readFileSync(distSwPath, 'utf8');
+
+    // Extract the PRECACHE_URLS array from the emitted service worker source.
+    // The array is emitted as a JSON array literal starting with "const PRECACHE_URLS = ["
+    const match = distSw.match(/const PRECACHE_URLS\s*=\s*(\[[\s\S]*?\]);/);
+    if (!match) {
+      throw new Error(
+        'Could not find PRECACHE_URLS array in dist/sw.js. The build may have failed to inject the manifest.'
+      );
+    }
+
+    const manifestJson = match[1];
+    let manifest: string[];
+    try {
+      manifest = JSON.parse(manifestJson);
+    } catch (error) {
+      throw new Error(
+        `Failed to parse PRECACHE_URLS array from dist/sw.js: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+
+    expect(Array.isArray(manifest)).toBe(true);
+    expect(manifest.length).toBeGreaterThan(0);
+    expect(manifest).toContain('/');
+  });
 });
