@@ -17,6 +17,8 @@ export type { Column } from './DataTable';
 export { DismissibleActivable } from './DismissibleActivable';
 export { KpiStrip } from './KpiStrip';
 export type { KpiItem } from './KpiStrip';
+export { LiveRegion } from './LiveRegion';
+export type { LivePoliteness, LiveRegionProps } from './LiveRegion';
 export { PONav } from './PONav';
 export { ReadinessIndicator } from './ReadinessIndicator';
 export { RelatedLinks } from './RelatedLinks';

@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -341,5 +342,26 @@ describe('WorkPage', () => {
     );
     renderPage();
     expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
+  it('politely announces loaded epic and orphan counts and assertive errors', async () => {
+    renderPage();
+    const announcement = await screen.findByTestId('work-epics-announcement');
+    expect(announcement).toHaveAttribute('aria-live', 'polite');
+    expect(announcement).toHaveAttribute('aria-atomic', 'true');
+    expect(announcement.textContent).toContain('found.');
+
+    cleanup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+      })
+    );
+    renderPage();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveAttribute('aria-live', 'assertive');
+    expect(alert).toHaveAttribute('aria-atomic', 'true');
   });
 });

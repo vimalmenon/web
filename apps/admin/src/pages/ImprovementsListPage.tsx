@@ -9,6 +9,7 @@ import {
   ClearableInput,
   EmptyNote,
   ErrorNote,
+  LiveRegion,
   Select,
   Skeleton,
 } from '../components/ui';
@@ -190,6 +191,13 @@ export default function ImprovementsListPage() {
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const canConvert = selectedApproved.length > 0;
+  const activeFilterCount = [
+    statusFilter !== 'all',
+    priorityFilter !== 'all',
+    scopeFilter !== 'all',
+    Boolean(proposerFilter),
+    Boolean(categoryFilter),
+  ].filter(Boolean).length;
 
   return (
     <AdminPageShell
@@ -200,6 +208,21 @@ export default function ImprovementsListPage() {
         { to: '/stories/backlog', label: 'Backlog' },
       ]}
     >
+      <LiveRegion
+        message={
+          loading
+            ? 'Loading improvements...'
+            : error
+              ? ''
+              : `${total} ${total === 1 ? 'improvement' : 'improvements'} found${
+                  activeFilterCount > 0
+                    ? ` with ${activeFilterCount} active ${activeFilterCount === 1 ? 'filter' : 'filters'}`
+                    : ''
+                }`
+        }
+        politeness="polite"
+        data-testid="improvements-result-announcement"
+      />
       <div className="space-y-4">
         {/* Filters */}
         <Card>
@@ -267,7 +290,7 @@ export default function ImprovementsListPage() {
 
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm text-muted">
+          <div className="text-sm text-muted" aria-live="polite" aria-atomic="true">
             {total} improvement{total !== 1 ? 's' : ''}
             {selectedIds.size > 0 && ` · ${selectedIds.size} selected`}
           </div>
@@ -291,6 +314,8 @@ export default function ImprovementsListPage() {
         {successMessage && (
           <p
             role="status"
+            aria-live="polite"
+            aria-atomic="true"
             className="break-words rounded-card border border-success bg-success/5 p-3 text-sm text-success"
           >
             {successMessage}

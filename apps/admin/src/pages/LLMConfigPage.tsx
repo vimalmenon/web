@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AdminPageShell, Badge, Button, Card, ErrorNote, Select, Skeleton } from '../components/ui';
+import {
+  AdminPageShell,
+  Badge,
+  Button,
+  Card,
+  ErrorNote,
+  LiveRegion,
+  Select,
+  Skeleton,
+} from '../components/ui';
 import {
   createLLMConfig,
   deleteLLMConfig,
@@ -239,6 +248,15 @@ export default function LLMConfigPage() {
 
   return (
     <AdminPageShell title="LLM Configuration" relatedLinks={relatedLinks}>
+      <LiveRegion
+        message={`LLM configuration loaded. ${configs.length} configuration${
+          configs.length === 1 ? '' : 's'
+        } and ${agentsOverview.length} agent configuration${
+          agentsOverview.length === 1 ? '' : 's'
+        } found.`}
+        politeness="polite"
+        data-testid="llm-config-loaded-announcement"
+      />
       <Card className="mb-6">
         <h2 className="mb-4 text-lg font-semibold">Global Default</h2>
         {globalDefault ? (
@@ -368,7 +386,12 @@ export default function LLMConfigPage() {
           </span>
         </div>
         {savedMessage && (
-          <p role="status" className="mt-2 break-words text-sm text-success">
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-2 break-words text-sm text-success"
+          >
             {savedMessage}
           </p>
         )}

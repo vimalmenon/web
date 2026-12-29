@@ -479,4 +479,26 @@ describe('ImprovementsListPage', () => {
     );
     expect(createImprovement).not.toHaveBeenCalled();
   });
+
+  it('announces loading and result counts politely with active filter count', async () => {
+    render(
+      <MemoryRouter>
+        <ImprovementsListPage />
+      </MemoryRouter>
+    );
+
+    const announcement = await screen.findByTestId('improvements-result-announcement');
+    await waitFor(() => {
+      expect(announcement).toHaveTextContent('2 improvements found');
+    });
+    expect(announcement).toHaveAttribute('aria-live', 'polite');
+    expect(announcement).toHaveAttribute('aria-atomic', 'true');
+
+    await chooseSelectOption(screen.getByRole('combobox', { name: 'Status' }), 'Approved');
+    await waitFor(() => {
+      expect(screen.getByTestId('improvements-result-announcement')).toHaveTextContent(
+        /found with 1 active filter/
+      );
+    });
+  });
 });

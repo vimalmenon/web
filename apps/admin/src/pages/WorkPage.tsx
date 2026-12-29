@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { AdminPageShell, Card, Badge, Button, Select, ClearableInput } from '../components/ui';
+import {
+  AdminPageShell,
+  Card,
+  Badge,
+  Button,
+  Select,
+  ClearableInput,
+  LiveRegion,
+} from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { API_BASE } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
@@ -598,6 +606,7 @@ export default function WorkPage() {
           className="text-center py-12 text-muted-foreground"
           role="status"
           aria-live="polite"
+          aria-atomic="true"
           aria-busy="true"
         >
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
@@ -606,7 +615,7 @@ export default function WorkPage() {
       )}
 
       {error && (
-        <Card role="alert" aria-live="assertive">
+        <Card role="alert" aria-live="assertive" aria-atomic="true">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Error loading epics</p>
             <p className="mt-1 text-sm">{error}</p>
@@ -616,6 +625,15 @@ export default function WorkPage() {
 
       {!loading && !error && (
         <>
+          <LiveRegion
+            message={`Epics loaded. ${filteredEpics.length} ${
+              filteredEpics.length === 1 ? 'epic' : 'epics'
+            } and ${filteredOrphans.length} orphaned ${
+              filteredOrphans.length === 1 ? 'story' : 'stories'
+            } found.`}
+            politeness="polite"
+            data-testid="work-epics-announcement"
+          />
           {/* COM-18: Filter bar - optimized for mobile */}
           <Card className="mb-4 sm:mb-6">
             <div className="p-3 sm:p-4">
@@ -690,7 +708,11 @@ export default function WorkPage() {
                   >
                     Clear all filters
                   </Button>
-                  <span className="text-xs sm:text-sm text-muted-foreground">
+                  <span
+                    className="text-xs sm:text-sm text-muted-foreground"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
                     {filteredEpics.length} epics, {filteredOrphans.length} orphaned
                   </span>
                 </div>

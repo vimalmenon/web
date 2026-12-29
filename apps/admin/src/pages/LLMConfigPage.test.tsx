@@ -452,4 +452,15 @@ describe('LLMConfigPage', () => {
     expect(await screen.findByText('Save failed')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save override' })).toBeEnabled();
   });
+
+  it('announces loaded configuration and agent counts politely', async () => {
+    renderPage();
+
+    const announcement = await screen.findByTestId('llm-config-loaded-announcement');
+    expect(announcement).toHaveAttribute('aria-live', 'polite');
+    expect(announcement).toHaveAttribute('aria-atomic', 'true');
+    expect(announcement).toHaveTextContent(
+      'LLM configuration loaded. 0 configurations and 0 agent configurations found.'
+    );
+  });
 });

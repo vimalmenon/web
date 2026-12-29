@@ -415,3 +415,30 @@ it('politely announces the result and active filter counts on an unfiltered load
   expect(count).toHaveAttribute('aria-atomic', 'true');
   expect(screen.getByText('Active filters: 0')).toHaveAttribute('aria-live', 'polite');
 });
+
+it('announces the epic result count politely and updates it on filter changes', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic, child, otherEpic, otherChild]);
+  renderPage();
+
+  const announcement = await screen.findByTestId('epics-result-announcement');
+  expect(announcement).toHaveAttribute('aria-live', 'polite');
+  expect(announcement).toHaveAttribute('aria-atomic', 'true');
+  expect(announcement).toHaveTextContent('2 epics found');
+
+  await chooseSelectOption(screen.getByRole('combobox', { name: 'State' }), 'Done');
+
+  await waitFor(() => {
+    expect(screen.getByTestId('epics-result-announcement')).toHaveTextContent(
+      '1 epic found with 1 active filter'
+    );
+  });
+});
+
+it('exposes the loading skeleton as a polite status while backlog loads', () => {
+  vi.mocked(getBacklog).mockReturnValueOnce(new Promise(() => undefined));
+  renderPage();
+
+  const loading = screen.getByRole('status', { name: 'Loading' });
+  expect(loading).toHaveAttribute('aria-live', 'polite');
+  expect(loading).toHaveAttribute('aria-busy', 'true');
+});
