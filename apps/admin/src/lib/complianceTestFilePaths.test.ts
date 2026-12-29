@@ -16,10 +16,11 @@ const KNOWN_COMPLIANCE_TESTS = [
 
 // Reconciliation: the story recorded five compliance-test paths (the
 // KNOWN_COMPLIANCE_TESTS above). The actual readdirSync listing on disk has
-// 12 files: the five recorded paths, plus directoryListingGuard.test.ts,
-// focusRingToken.test.ts, no-analytics.test.ts, noRawFormControls.test.ts,
-// responsiveGrids.test.ts, uiBarrel.test.ts, and the non-test helper
-// uiBarrel.ts. The expected set below reflects the real repository contents.
+// 13 files: the five recorded paths, plus directoryListingGuard.test.ts,
+// evidenceSectionCounts.test.ts, focusRingToken.test.ts, no-analytics.test.ts,
+// noRawFormControls.test.ts, responsiveGrids.test.ts, uiBarrel.test.ts, and
+// the non-test helper uiBarrel.ts. The expected set below reflects the real
+// repository contents.
 const EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES = [
   'complianceBadge.test.tsx',
   'complianceResponsive.test.tsx',
@@ -27,6 +28,7 @@ const EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES = [
   'complianceReuseGaps.test.ts',
   'complianceStates.test.tsx',
   'directoryListingGuard.test.ts',
+  'evidenceSectionCounts.test.ts',
   'focusRingToken.test.ts',
   'no-analytics.test.ts',
   'noRawFormControls.test.ts',
