@@ -1,6 +1,6 @@
 import { OrgChart } from '@dabeng/react-orgchart';
 import '@dabeng/react-orgchart/style.css';
-import { Card, Badge } from '../components/ui';
+import { AdminPageShell, Card, Badge } from '../components/ui';
 
 // Test data structure for org chart
 interface AgentNode {
@@ -136,8 +136,8 @@ interface OrgChartNodeData {
   children?: OrgChartNodeData[];
 }
 
-function CustomNode(props: { nodeData?: OrgChartNodeData } | OrgChartNodeData) {
-  const nodeData = 'nodeData' in props ? props.nodeData || props : props;
+function CustomNode(props: OrgChartNodeData & { nodeData?: OrgChartNodeData }) {
+  const nodeData = props.nodeData ?? props;
   return (
     <Card className="w-full min-w-0 max-w-full sm:min-w-64 sm:max-w-xs">
       <div className="flex flex-col gap-2 p-3">
@@ -166,17 +166,12 @@ export default function OrgChartTest() {
   const orgChartData = convertToOrgChartData(TEST_AGENTS);
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">
-          Agent Organization Chart (with @dabeng/react-orgchart)
-        </h1>
-        <p className="text-muted mt-2">
-          Interactive org chart using @dabeng/react-orgchart library
-        </p>
-      </div>
-
-      <div className="overflow-auto border border-border rounded-lg bg-surface p-4">
+    <AdminPageShell
+      title="Agent Organization Chart (Test)"
+      description="Interactive org chart using the @dabeng/react-orgchart library."
+      relatedLinks={[{ to: '/agents', label: 'AI Team' }]}
+    >
+      <div className="overflow-auto rounded-lg border border-border bg-surface p-4">
         <OrgChart
           // @ts-expect-error - @dabeng/react-orgchart v1.0.3 has no TypeScript definitions
           datasource={orgChartData}
@@ -187,10 +182,10 @@ export default function OrgChartTest() {
         />
       </div>
 
-      <div className="mt-8 p-4 bg-surface-muted rounded-lg">
-        <h2 className="font-semibold mb-2">Implementation Notes:</h2>
-        <ul className="list-disc list-inside space-y-1 text-sm text-muted">
-          <li>Using @dabeng/react-orgchart v9.0.0 library</li>
+      <div className="mt-8 rounded-lg bg-surface-muted p-4">
+        <h2 className="mb-2 font-semibold">Implementation Notes:</h2>
+        <ul className="list-inside list-disc space-y-1 text-sm text-muted">
+          <li>Using @dabeng/react-orgchart v1.0.3 library</li>
           <li>Shows 11 agents in hierarchical structure</li>
           <li>Oracle is root with 6 direct reports</li>
           <li>Product Owner has 4 direct reports</li>
@@ -199,6 +194,6 @@ export default function OrgChartTest() {
           <li>Custom node rendering with our Card and Badge components</li>
         </ul>
       </div>
-    </div>
+    </AdminPageShell>
   );
 }
