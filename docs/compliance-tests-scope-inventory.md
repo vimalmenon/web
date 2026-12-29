@@ -11,20 +11,20 @@ Each hit below is listed with its file path, line number, surrounding context, i
 
 ## Consolidated inventory
 
-| # | File | Line | Context | Identifier | Label |
-|---|------|------|---------|------------|-------|
-| 1 | `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 5 | `import ScopeAllocationProposals from '../components/ScopeAllocationProposals';` | `ScopeAllocationProposals` | story scope |
-| 2 | `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 207 | `render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);` | `ScopeAllocationProposals` | story scope |
-| 3 | `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 230 | `render(<FocusManagement profiles={[{ name: 'admin' }]} activeProfile="admin" />);` | `profiles`, `activeProfile` | story scope |
+| #   | File                                                            | Line | Context                                                                             | Identifier                  | Label       |
+| --- | --------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------- | --------------------------- | ----------- |
+| 1   | `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 5    | `import ScopeAllocationProposals from '../components/ScopeAllocationProposals';`    | `ScopeAllocationProposals`  | story scope |
+| 2   | `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 207  | `render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);`                 | `ScopeAllocationProposals`  | story scope |
+| 3   | `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 230  | `render(<FocusManagement profiles={[{ name: 'admin' }]} activeProfile="admin" />);` | `profiles`, `activeProfile` | story scope |
 
 Per-file counts:
 
-| File | Hits | OAuth scope | Story scope |
-|------|------|-------------|-------------|
-| `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 0 | 0 | 0 |
-| `apps/admin/src/compliance-tests/complianceBadge.test.tsx` | 0 | 0 | 0 |
-| `apps/admin/src/compliance-tests/complianceStates.test.tsx` | 0 | 0 | 0 |
-| `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 3 | 0 | 3 |
+| File                                                            | Hits | OAuth scope | Story scope |
+| --------------------------------------------------------------- | ---- | ----------- | ----------- |
+| `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts`   | 0    | 0           | 0           |
+| `apps/admin/src/compliance-tests/complianceBadge.test.tsx`      | 0    | 0           | 0           |
+| `apps/admin/src/compliance-tests/complianceStates.test.tsx`     | 0    | 0           | 0           |
+| `apps/admin/src/compliance-tests/complianceResponsive.test.tsx` | 3    | 0           | 3           |
 
 ## Scope boundary
 
@@ -36,3 +36,20 @@ Per-file counts:
 - **Story scope:** 3
 - **OAuth scope:** 0
 - **Compliance-tests source files modified:** none (this is a documentation-only inventory)
+
+## Verification (COM-159)
+
+Read-only close-out for `complianceStates.test.tsx`:
+
+```sh
+git status --short apps/admin/src/compliance-tests/complianceStates.test.tsx
+# (empty — unmodified)
+```
+
+```sh
+cd apps/admin && npx vitest run src/compliance-tests/complianceStates.test.tsx
+# Test Files  1 passed (1)
+# Tests  12 passed (12)
+```
+
+Final inventory check across the four compliance-tests files confirms the three story-scope hits listed above (all in `complianceResponsive.test.tsx` at lines 5, 207, 230) and zero hits in `complianceStates.test.tsx`, `complianceBadge.test.tsx`, and `complianceReuseGaps.test.ts`; OAuth scope references outside compliance-tests remain out of scope.
