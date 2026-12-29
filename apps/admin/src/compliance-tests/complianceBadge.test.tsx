@@ -193,4 +193,36 @@ describe('compliance status badges — text queries', () => {
     expect(screen.queryByText(/Stuck/)).toBeNull();
     expect(container.querySelector('p.mt-1')?.textContent).toBe('—');
   });
+
+  it('captures the badge column container when rendering StoryRow with 1, 2, and 3 badges', () => {
+    // 1 badge: category only (default)
+    const { container: c1 } = render(
+      <StoryRow identifier="COM-301" title="One badge story" />
+    );
+    const badgeColumn1 = c1.querySelector(
+      '.flex.w-full.min-w-0.break-words.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(badgeColumn1).toBeTruthy();
+    expect(badgeColumn1?.querySelectorAll('[class*="badge"]')).toHaveLength(1);
+
+    // 2 badges: category + state
+    const { container: c2 } = render(
+      <StoryRow identifier="COM-302" title="Two badge story" state="In Progress" />
+    );
+    const badgeColumn2 = c2.querySelector(
+      '.flex.w-full.min-w-0.break-words.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(badgeColumn2).toBeTruthy();
+    expect(badgeColumn2?.querySelectorAll('[class*="badge"]')).toHaveLength(2);
+
+    // 3 badges: category + state + priority
+    const { container: c3 } = render(
+      <StoryRow identifier="COM-303" title="Three badge story" state="In Progress" priority={2} />
+    );
+    const badgeColumn3 = c3.querySelector(
+      '.flex.w-full.min-w-0.break-words.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(badgeColumn3).toBeTruthy();
+    expect(badgeColumn3?.querySelectorAll('[class*="badge"]')).toHaveLength(3);
+  });
 });
