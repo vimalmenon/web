@@ -41,6 +41,34 @@ Exit code: 0
 
 
 
+
+ RUN  v5.1.2 /Users/vimalmenon/code/vimalmenon.com/web-mac4/apps/admin
+
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > queries the failing structure-compliance Badge by text and asserts its expected status label 57ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders shared Badge labels for status, priority, and category queried by text 6ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > omits the compliance Badge label when the story passes the structure check 7ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders interactive Badge as a button with min-h-11 touch target and fires onSelect 54ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders interactive Badge with the 44x44 hit-area pseudo-element contract 5ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders decorative Badge as a non-focusable span with no click handler 2ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > keeps interactive Badge from overflowing at 375px with wrap classes 5ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders interactive Badge as disabled when disabled prop is set 4ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders interactive Badge with onClick when provided 4ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders createdBy badge when provided 3ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > omits createdBy badge when not provided 2ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders full story metadata, Apollo review, labels, aging, epic and durations 35ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders age variants, unknown state, no-review descriptions and in-progress duration 8ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > captures the badge column container when rendering StoryRow with 1, 2, and 3 badges 7ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > asserts the badge column container className is identical for 1, 2, and 3 badge renders 3ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > asserts the StoryRow badge column class list includes shrink-0 2ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > asserts the interactive Badge ::after hit area is at least 44px wide and tall 4ms
+ ✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > asserts the decorative Badge has no ::after hit-area expansion 2ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  06:28:35
+   Duration  4.23s (import 84%, environment 9%, tests 5%, transform 2%)
+
+
 ## Grep Evidence (2026-12-29T21:49:48.945Z)
 
 Exit code: 0
