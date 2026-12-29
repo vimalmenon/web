@@ -88,12 +88,14 @@ describe('WorkPage', () => {
 
   it('renders the page heading', async () => {
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'Epics', level: 1 })).toBeTruthy();
+    const headings = await screen.findAllByRole('heading', { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]).toHaveAccessibleName('Epics');
   });
 
   it('renders breadcrumb navigation', async () => {
     renderPage();
-    expect(await screen.findByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+    expect(await screen.findAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
   });
 
   it('renders the epics list with proper roles', async () => {

@@ -28,6 +28,10 @@ it('composes the breadcrumb, page header, related navigation, and content in ord
   const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
   const header = screen.getByRole('banner');
   const related = screen.getByRole('navigation', { name: 'Inbox shortcuts' });
+  expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
+  expect(screen.getAllByRole('navigation', { name: 'Inbox shortcuts' })).toHaveLength(1);
+  expect(screen.getAllByRole('banner')).toHaveLength(1);
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(Array.from(shell?.children ?? [])).toEqual([
     breadcrumb,
     header,
