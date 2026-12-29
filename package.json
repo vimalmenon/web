@@ -13,6 +13,7 @@
     "dev:vimalmenon": "npm run dev -w @repo/vimalmenon",
     "dev:completeautomate": "npm run dev -w @repo/completeautomate",
     "lint": "npm run lint -w @repo/vimalmenon && npm run lint -w @repo/completeautomate && npm run lint -w @repo/admin",
+    "gate:changed": "node scripts/gate-changed.mjs",
     "tsc": "npm run tsc -w @repo/vimalmenon && npm run tsc -w @repo/completeautomate",
     "test:visual": "npm run build && playwright test",
     "test:visual:update": "npm run build && playwright test --update-snapshots",
