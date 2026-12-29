@@ -60,28 +60,37 @@ Working directory: ${ADMIN_DIR}
 
 appendFileSync(EVIDENCE_FILE, grepHeader);
 
+let grepExitCode = 0;
 try {
-  const grepOutput = execSync(
-    "grep -r 'node:fs' src/compliance-tests | LC_ALL=C sort",
-    {
-      cwd: ADMIN_DIR,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-    },
-  );
+  const grepRawOutput = execSync("grep -r 'node:fs' src/compliance-tests", {
+    cwd: ADMIN_DIR,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  const grepOutput = execSync("LC_ALL=C sort", {
+    cwd: ADMIN_DIR,
+    input: grepRawOutput,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+  });
   appendFileSync(EVIDENCE_FILE, grepOutput);
   console.log("✓ Grep completed successfully");
 } catch (error) {
+  grepExitCode = error.status || 1;
+  appendFileSync(EVIDENCE_FILE, error.stdout || "");
+  appendFileSync(EVIDENCE_FILE, error.stderr || "");
   console.error(`✗ Grep failed: ${error.message}`);
 }
 
-appendFileSync(EVIDENCE_FILE, "\n");
+appendFileSync(EVIDENCE_FILE, `\nGrep exit code: ${grepExitCode}\n`);
 
 console.log(`\n=== Evidence collection complete ===`);
 console.log(`Evidence file: ${EVIDENCE_FILE}`);
 console.log(`Vitest exit code: ${vitestExitCode}`);
+console.log(`Grep exit code: ${grepExitCode}`);
 
-// Exit with vitest exit code if it failed
-if (vitestExitCode !== 0) {
-  process.exit(vitestExitCode);
+// Exit non-zero if either step failed
+const exitCode = vitestExitCode || grepExitCode;
+if (exitCode !== 0) {
+  process.exit(exitCode);
 }
