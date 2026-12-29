@@ -70,3 +70,30 @@ cd apps/admin && npx vitest run src/compliance-tests/complianceReuseGaps.test.ts
 ```
 
 Grep `grep -niE "scope|oauth|profile" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` returns no matches (0 scope-related hits); the recorded inventory still lists all 3 scope-related matches with file path, line number, and label (all story scope, `complianceResponsive.test.tsx` lines 5, 207, 230), with OAuth scope references outside compliance-tests out of scope.
+
+## Verification (COM-237)
+
+Fresh audit close-out for `complianceReuseGaps.test.ts` (after COM-232 added the scope-match capture harness):
+
+```sh
+grep -nE "scope|Scope|SCOPE" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts
+# 30 matches
+grep -niE "scope|oauth|profile" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts
+# 30 matches (same lines)
+```
+
+Every captured match has file path `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts`, a numeric line number, and a valid label:
+
+- **Story scope** — label `story scope`, 24 matches at lines 18, 21, 24, 32, 39, 43, 44, 45, 47, 54, 62, 63, 96, 97, 100, 103, 104, 107, 110, 111, 112, 115, 116, 117.
+- **OAuth scope** — label `OAuth scope`, 6 matches at lines 16, 30, 40, 50, 71, 118.
+- **Unlabeled matches:** 0.
+
+Focused test run:
+
+```sh
+cd apps/admin && npx vitest run src/compliance-tests/complianceReuseGaps.test.ts
+# Test Files  1 passed (1)
+# Tests  3 passed | 1 skipped (4)
+```
+
+`apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` was not modified by COM-237 (its current content includes the COM-232 capture harness).
