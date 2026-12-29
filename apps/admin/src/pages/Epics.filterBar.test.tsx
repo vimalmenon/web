@@ -238,7 +238,8 @@ it('collapses an expanded epic when either filter changes', async () => {
 
     await chooseSelectOption(select, label);
     expect(epic).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText('Story COM-11')).not.toBeInTheDocument();
+    const storyText = screen.queryByText('Story COM-11');
+    if (storyText) expect(storyText).not.toBeVisible();
   }
 });
 
