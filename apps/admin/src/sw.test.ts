@@ -1,9 +1,7 @@
 // @vitest-environment node
-// oxlint-disable-next-line typescript/ban-ts-comment
-// @ts-ignore Node typings are resolved via tsconfig.node-tests.json; kept as a defensive guard for test-only imports.
+// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { existsSync, readFileSync } from 'node:fs';
-// oxlint-disable-next-line typescript/ban-ts-comment
-// @ts-ignore Node typings are resolved via tsconfig.node-tests.json; kept as a defensive guard for test-only imports.
+// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
