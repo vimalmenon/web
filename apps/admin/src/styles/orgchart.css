@@ -1,0 +1,3 @@
+/* Import org chart styles from @dabeng/react-orgchart */
+@import '../../../node_modules/@dabeng/react-orgchart/dist/ChartContainer.css';
+@import '../../../node_modules/@dabeng/react-orgchart/dist/ChartNode.css';

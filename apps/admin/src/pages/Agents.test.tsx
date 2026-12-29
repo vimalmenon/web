@@ -14,6 +14,23 @@ vi.mock('../lib/helios', async (importOriginal) => ({
   listItems: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('../components/OrgChart', () => ({
+  default: ({ agents }: { agents: Array<{ id: string; name: string; role: string }> }) => {
+    if (agents.length === 0) {
+      return <div data-testid="org-chart-empty">No agents registered yet.</div>;
+    }
+    return (
+      <div data-testid="org-chart">
+        {agents.map((agent) => (
+          <div key={agent.id} data-testid={`org-node-${agent.id}`}>
+            {agent.name} - {agent.role}
+          </div>
+        ))}
+      </div>
+    );
+  },
+}));
+
 vi.mock('../lib/workflowSteps', async (importOriginal) => ({
   ...(await importOriginal()),
   listWorkflowSteps: vi.fn().mockResolvedValue([]),

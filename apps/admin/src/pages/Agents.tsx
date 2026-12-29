@@ -6,6 +6,7 @@ import AgentImprovementTrendsPanel from '../components/AgentImprovementTrendsPan
 import AgentManagementPanel from '../components/AgentManagementPanel';
 import AgentSelfImprovementPanel from '../components/AgentSelfImprovementPanel';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
+import OrgChart from '../components/OrgChart';
 import {
   Avatar,
   Badge,
@@ -114,6 +115,8 @@ export default function Agents({
           <BlogWriterPage />
         ) : tab === 'youtube-script' ? (
           <ScriptWriterPage />
+        ) : tab === 'org-chart' ? (
+          <OrgChart agents={agents} />
         ) : tab === 'directory' ? (
           <>
             <div className="flex items-center gap-2">
@@ -203,29 +206,7 @@ export default function Agents({
               ))}
             </div>
           </>
-        ) : (
-          <>
-            <Card className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
-              <Badge tone="primary">{agents.length} agents</Badge>
-              <span aria-hidden>·</span>
-              <Badge>{serviceCount} services</Badge>
-            </Card>
-            {tree.length === 0 ? (
-              <EmptyNote>No agents registered yet.</EmptyNote>
-            ) : (
-              <ul className="space-y-3">
-                {tree.map((node) => (
-                  <AgentTreeNode
-                    key={node.agent.id}
-                    node={node}
-                    expandedId={expandedId}
-                    onToggle={toggle}
-                  />
-                ))}
-              </ul>
-            )}
-          </>
-        )}
+        ) : null}
       </div>
     </>
   );
