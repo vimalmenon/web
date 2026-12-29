@@ -243,4 +243,39 @@ describe('compliance status badges — text queries', () => {
     expect(screen.queryByText(/Stuck/)).toBeNull();
     expect(container.querySelector('p.mt-1')?.textContent).toBe('—');
   });
+
+  it('asserts the badge column container className is identical for 1, 2, and 3 badge renders', () => {
+    const base = { identifier: 'COM-203', title: 'Badge count story' };
+
+    const { container: oneContainer, rerender: rerenderOne } = render(
+      <StoryRow {...base} category="Oracle" />
+    );
+    const oneBadgeContainer = oneContainer.querySelector(
+      'div.flex.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(oneBadgeContainer).not.toBeNull();
+    const oneClasses = oneBadgeContainer!.getAttribute('class');
+
+    rerenderOne(<StoryRow {...base} category="Oracle" state="In Progress" />);
+    const twoBadgeContainer = oneContainer.querySelector(
+      'div.flex.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(twoBadgeContainer).not.toBeNull();
+    const twoClasses = twoBadgeContainer!.getAttribute('class');
+
+    rerenderOne(<StoryRow {...base} category="Oracle" state="In Progress" priority={2} />);
+    const threeBadgeContainer = oneContainer.querySelector(
+      'div.flex.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(threeBadgeContainer).not.toBeNull();
+    const threeClasses = threeBadgeContainer!.getAttribute('class');
+
+    expect(oneClasses).toBe(twoClasses);
+    expect(twoClasses).toBe(threeClasses);
+    expect(oneClasses).toContain('flex');
+    expect(oneClasses).toContain('flex-wrap');
+    expect(oneClasses).toContain('items-center');
+    expect(oneClasses).toContain('justify-end');
+    expect(oneClasses).toContain('gap-1');
+  });
 });
