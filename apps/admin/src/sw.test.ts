@@ -328,3 +328,11 @@ describe('admin service worker', () => {
     expect(await worker.caches.keys()).toContain('admin-health-v1');
   });
 });
+
+describe('build output', () => {
+  it('does not contain the literal __BUILD_VERSION__ placeholder in dist/sw.js', () => {
+    const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    const distSw = readFileSync(distSwPath, 'utf8');
+    expect(distSw).not.toContain('__BUILD_VERSION__');
+  });
+});
