@@ -28,6 +28,7 @@ FROM nginx:alpine
 # Static SPA only — no backend proxy. The dashboard calls the Hestia API directly.
 COPY apps/admin/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /repo/apps/admin/dist /usr/share/nginx/html
+COPY --from=builder /repo/apps/admin/visual-baselines /usr/share/nginx/html/visual-baselines
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

@@ -39,6 +39,13 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
+    # Visual baselines — PNG images for UX review, not content-hashed, cache for 1 day.
+    location /visual-baselines/ {
+        expires 1d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
     # SPA fallback — serve index.html for all non-file routes.
     #
     # index.html MUST revalidate. With no explicit Cache-Control, browsers apply

@@ -38,6 +38,14 @@ test("gallery writes manifest, html and page/viewport images", () => {
     assert.ok(page.viewports.mobile);
     assert.match(page.viewports.desktop.image, /^desktop\/.+\.png$/);
     assert.match(page.viewports.mobile.image, /^mobile\/.+\.png$/);
+    assert.equal(page.viewports.desktop.flat_image, `desktop-${page.slug}.png`);
+    assert.equal(page.viewports.mobile.flat_image, `mobile-${page.slug}.png`);
+    assert.ok(
+      fs.existsSync(path.join(output, page.viewports.desktop.flat_image)),
+    );
+    assert.ok(
+      fs.existsSync(path.join(output, page.viewports.mobile.flat_image)),
+    );
   }
   // Linux baseline is preferred over darwin.
   const desktopFile = path.join(

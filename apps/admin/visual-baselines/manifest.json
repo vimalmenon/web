@@ -11,12 +11,14 @@
         "desktop": {
           "label": "Desktop · 1440×1000",
           "image": "desktop/backlog-page.png",
+          "flat_image": "desktop-backlog-page.png",
           "width": 1440,
           "height": 1000
         },
         "mobile": {
           "label": "Mobile · 375×812",
           "image": "mobile/backlog-page.png",
+          "flat_image": "mobile-backlog-page.png",
           "width": 375,
           "height": 812
         }
@@ -31,12 +33,14 @@
         "desktop": {
           "label": "Desktop · 1440×1000",
           "image": "desktop/work-epics-list.png",
+          "flat_image": "desktop-work-epics-list.png",
           "width": 1440,
           "height": 1000
         },
         "mobile": {
           "label": "Mobile · 375×812",
           "image": "mobile/work-epics-list.png",
+          "flat_image": "mobile-work-epics-list.png",
           "width": 375,
           "height": 812
         }
@@ -51,12 +55,14 @@
         "desktop": {
           "label": "Desktop · 1440×1000",
           "image": "desktop/epic-detail-COM-90.png",
+          "flat_image": "desktop-epic-detail-COM-90.png",
           "width": 1440,
           "height": 1000
         },
         "mobile": {
           "label": "Mobile · 375×812",
           "image": "mobile/epic-detail-COM-90.png",
+          "flat_image": "mobile-epic-detail-COM-90.png",
           "width": 375,
           "height": 812
         }
@@ -71,12 +77,14 @@
         "desktop": {
           "label": "Desktop · 1440×1000",
           "image": "desktop/story-detail-COM-101.png",
+          "flat_image": "desktop-story-detail-COM-101.png",
           "width": 1440,
           "height": 1000
         },
         "mobile": {
           "label": "Mobile · 375×812",
           "image": "mobile/story-detail-COM-101.png",
+          "flat_image": "mobile-story-detail-COM-101.png",
           "width": 375,
           "height": 812
         }
@@ -91,12 +99,14 @@
         "desktop": {
           "label": "Desktop · 1440×1000",
           "image": "desktop/agent-detail-sophia.png",
+          "flat_image": "desktop-agent-detail-sophia.png",
           "width": 1440,
           "height": 1000
         },
         "mobile": {
           "label": "Mobile · 375×812",
           "image": "mobile/agent-detail-sophia.png",
+          "flat_image": "mobile-agent-detail-sophia.png",
           "width": 375,
           "height": 812
         }

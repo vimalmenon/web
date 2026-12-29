@@ -169,9 +169,14 @@ export function buildGallery({
       const target = path.join(outputDir, targetRelative);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(source, target);
+      // Also expose a flat copy at the root so tools that scan the visual-baselines
+      // directory directly (non-recursive) still discover every baseline PNG.
+      const flatRelative = `${viewport.id}-${page.slug}.png`;
+      fs.copyFileSync(source, path.join(outputDir, flatRelative));
       viewportsOut[viewport.id] = {
         label: viewport.label,
         image: targetRelative,
+        flat_image: flatRelative,
         width: viewport.width,
         height: viewport.height,
       };
