@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -27,6 +28,8 @@ function createWorkspace({ grepExit = 0, npxExit = 0 } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), "evidence-run-"));
   tempDirs.push(root);
   mkdirSync(path.join(root, "apps/admin"), { recursive: true });
+  mkdirSync(path.join(root, "scripts"), { recursive: true });
+  copyFileSync(SCRIPT, path.join(root, "scripts/evidence-run.mjs"));
 
   const binDir = path.join(root, "bin");
   mkdirSync(binDir);
@@ -50,12 +53,11 @@ function createWorkspace({ grepExit = 0, npxExit = 0 } = {}) {
   );
 
   writeTool(
-    "grep",
+    "node",
     [
-      `printf 'grep:%s\\n' "$*" >> "${logFile}"`,
+      `printf 'node:%s\\n' "$*" >> "${logFile}"`,
       "cat <<'EOF'",
-      "z.test.ts:node:fs",
-      "a.test.ts:node:fs",
+      "GREP_OK",
       "EOF",
       `exit ${grepExit}`,
     ].join("\n"),
@@ -65,11 +67,15 @@ function createWorkspace({ grepExit = 0, npxExit = 0 } = {}) {
 }
 
 function runEvidenceScript({ binDir, root }) {
-  return spawnSync(process.execPath, [SCRIPT], {
-    cwd: root,
-    env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
-    encoding: "utf8",
-  });
+  return spawnSync(
+    process.execPath,
+    [path.join(root, "scripts/evidence-run.mjs")],
+    {
+      cwd: root,
+      env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
+      encoding: "utf8",
+    },
+  );
 }
 
 function readEvidence(root) {
@@ -87,9 +93,9 @@ describe("evidence-run.mjs", () => {
     expect(result.status).toBe(0);
     const log = readFileSync(workspace.logFile, "utf8");
     const lines = log.trim().split("\n");
-    expect(lines[0]).toMatch(/^npx:/);
-    expect(lines[1]).toMatch(/^grep:/);
-    expect(log.indexOf("npx:")).toBeLessThan(log.indexOf("grep:"));
+    expect(lines[0]).toMatch(/^npx:.*vitest/);
+    expect(lines[1]).toMatch(/^node:.*scripts\/grep-evidence\.mjs/);
+    expect(log.indexOf("npx:")).toBeLessThan(log.indexOf("node:"));
   });
 
   it("writes a vitest section followed by a grep section in the combined evidence file", () => {
@@ -98,17 +104,16 @@ describe("evidence-run.mjs", () => {
 
     expect(result.status).toBe(0);
     const evidence = readEvidence(workspace.root);
-    const vitestIndex = evidence.indexOf("=== VITEST EVIDENCE ===");
-    const grepIndex = evidence.indexOf("=== GREP EVIDENCE ===");
+    const vitestIndex = evidence.indexOf("## Vitest Evidence");
+    const grepIndex = evidence.indexOf("## Grep Evidence");
 
-    expect(vitestIndex).toBe(0);
+    expect(vitestIndex).toBeGreaterThan(-1);
     expect(grepIndex).toBeGreaterThan(vitestIndex);
-    expect(evidence.slice(vitestIndex, grepIndex)).toContain("VITEST_OK");
-    const grepSection = evidence.slice(grepIndex);
-    expect(grepSection).toContain("Grep exit code: 0");
-    expect(grepSection.indexOf("a.test.ts:node:fs")).toBeLessThan(
-      grepSection.indexOf("z.test.ts:node:fs"),
-    );
+    const vitestSection = evidence.slice(vitestIndex, grepIndex);
+    expect(vitestSection).toContain("VITEST_OK");
+    expect(vitestSection).toContain("Exit code: 0");
+    expect(evidence.slice(grepIndex)).toContain("GREP_OK");
+    expect(evidence.slice(grepIndex)).toContain("Exit code: 0");
   });
 
   it("exits non-zero when the vitest step fails", () => {
@@ -116,14 +121,19 @@ describe("evidence-run.mjs", () => {
     const result = runEvidenceScript(workspace);
 
     expect(result.status).toBe(3);
-    expect(readEvidence(workspace.root)).toContain("Vitest exit code: 3");
+    const evidence = readEvidence(workspace.root);
+    expect(evidence).toContain("## Vitest Evidence");
+    expect(evidence).toContain("Exit code: 3");
+    expect(evidence).toContain("## Grep Evidence");
   });
 
-  it("exits non-zero when the grep step fails", () => {
+  it("exits non-zero when the grep-evidence step fails", () => {
     const workspace = createWorkspace({ grepExit: 2 });
     const result = runEvidenceScript(workspace);
 
     expect(result.status).toBe(2);
-    expect(readEvidence(workspace.root)).toContain("Grep exit code: 2");
+    const evidence = readEvidence(workspace.root);
+    expect(evidence).toContain("## Grep Evidence");
+    expect(evidence).toContain("Exit code: 2");
   });
 });
