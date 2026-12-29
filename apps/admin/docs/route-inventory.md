@@ -30,7 +30,7 @@ When adding, consolidating, redirecting, or retiring an admin page:
 
 ## Inventory
 
-Current baseline: **54 keep, 16 redirect, no merge or retire entries** (70 routes total).
+Current baseline: **61 keep, 16 redirect, no merge or retire entries** (77 routes total).
 
 | Route                                  | Nav group     | Classification | Owner          | Target/destination                       |
 | -------------------------------------- | ------------- | -------------- | -------------- | ---------------------------------------- |
@@ -40,6 +40,7 @@ Current baseline: **54 keep, 16 redirect, no merge or retire entries** (70 route
 | `/agents`                              | AI Team       | keep           | AI Team        | /agents                                  |
 | `/agents/:id`                          | AI Team       | keep           | AI Team        | /agents/:id                              |
 | `/agents/org-chart`                    | AI Team       | redirect       | AI Team        | /agents?tab=org-chart                    |
+| `/org-chart-test`                      | AI Team       | keep           | AI Team        | /org-chart-test                          |
 | `/alerts`                              | Observability | keep           | Observability  | /alerts                                  |
 | `/analytics`                           | Overview      | keep           | Admin Platform | /analytics                               |
 | `/anomalies`                           | Observability | keep           | Observability  | /anomalies                               |

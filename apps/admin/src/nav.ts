@@ -53,6 +53,7 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       ],
     },
     { text: teamName, to: '/agents', icon: Users },
+    { text: 'Org Chart (Test)', to: '/org-chart-test', icon: Network },
     {
       text: OBSERVABILITY_HUB.text,
       icon: OBSERVABILITY_HUB.icon,

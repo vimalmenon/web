@@ -39,6 +39,12 @@
       "owner": "AI Team"
     },
     {
+      "path": "/org-chart-test",
+      "navGroup": "AI Team",
+      "classification": "keep",
+      "owner": "AI Team"
+    },
+    {
       "path": "/alerts",
       "navGroup": "Observability",
       "classification": "keep",

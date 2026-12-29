@@ -35,6 +35,7 @@ it('lists Marketing as the only sidebar or AI Team tool target for the pipeline'
     'Knowledge Hub',
     'Team',
     'AI Team',
+    'Org Chart (Test)',
     'Observability',
     'Infrastructure',
     'Work',
