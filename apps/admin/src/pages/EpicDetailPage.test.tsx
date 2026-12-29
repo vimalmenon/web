@@ -88,6 +88,7 @@ describe('EpicDetailPage', () => {
     );
     renderPage();
     expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
   });
 
   it('renders hero section with large title and metadata badges', async () => {
@@ -263,7 +264,7 @@ describe('EpicDetailPage', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.getAttribute('aria-live')).toBe('assertive');
     expect(alert.getAttribute('aria-atomic')).toBe('true');
-    expect(alert.textContent).toContain('Error loading epic');
+    expect(alert.textContent).toContain('Failed to fetch backlog: 500');
   });
 
   it('announces loaded content with child story counts', async () => {

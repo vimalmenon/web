@@ -342,6 +342,7 @@ describe('WorkPage', () => {
     );
     renderPage();
     expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
   });
 
   it('politely announces loaded epic and orphan counts and assertive errors', async () => {

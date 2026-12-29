@@ -8,6 +8,7 @@ import {
   Button,
   Select,
   ClearableInput,
+  ErrorNote,
   LiveRegion,
 } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
@@ -425,25 +426,25 @@ export default function WorkPage() {
     [setSearchParams]
   );
 
-  useEffect(() => {
-    async function fetchIssues() {
-      try {
-        const resp = await fetch(`${API_BASE}/po/backlog?limit=500`, {
-          headers: await apiHeaders(),
-        });
-        if (!resp.ok) throw new Error(`Failed to fetch issues: ${resp.status}`);
-        const data = await resp.json();
-        const issues: Issue[] = data.items || [];
-        setAllIssues(issues);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch epics');
-      } finally {
-        setLoading(false);
-      }
+  const fetchIssues = useCallback(async () => {
+    try {
+      const resp = await fetch(`${API_BASE}/po/backlog?limit=500`, {
+        headers: await apiHeaders(),
+      });
+      if (!resp.ok) throw new Error(`Failed to fetch issues: ${resp.status}`);
+      const data = await resp.json();
+      const issues: Issue[] = data.items || [];
+      setAllIssues(issues);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch epics');
+    } finally {
+      setLoading(false);
     }
-
-    fetchIssues();
   }, []);
+
+  useEffect(() => {
+    fetchIssues();
+  }, [fetchIssues]);
 
   const toggleEpic = useCallback((identifier: string) => {
     setCollapsedEpics((prev) => {
@@ -614,14 +615,7 @@ export default function WorkPage() {
         </div>
       )}
 
-      {error && (
-        <Card role="alert" aria-live="assertive" aria-atomic="true">
-          <div className="p-4 text-center text-danger">
-            <p className="font-medium">Error loading epics</p>
-            <p className="mt-1 text-sm">{error}</p>
-          </div>
-        </Card>
-      )}
+      {error && <ErrorNote onRetry={fetchIssues}>{error}</ErrorNote>}
 
       {!loading && !error && (
         <>
