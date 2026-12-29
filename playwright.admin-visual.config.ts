@@ -4,8 +4,8 @@ export default defineConfig({
   testDir: "./tests/admin-visual",
   expect: {
     toHaveScreenshot: {
-      maxDiffPixels: 25000,
-      threshold: 0.2,
+      maxDiffPixels: 200,
+      threshold: 0.1,
     },
   },
   use: {
