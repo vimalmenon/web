@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Server, Activity, AlertCircle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
-import { Card, Badge, AdminPageShell } from '../components/ui';
+import { Card, Badge, AdminPageShell, ErrorNote } from '../components/ui';
 import { API_BASE, apiHeaders } from '../lib/helios';
 
 interface K8sService {
@@ -34,31 +34,31 @@ export default function InfrastructureServicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function fetchServices() {
-      try {
-        const headers = await apiHeaders();
-        const response = await fetch(`${API_BASE}/api/v1/infrastructure/services`, {
-          headers,
-        });
+  const fetchServices = useCallback(async () => {
+    try {
+      const headers = await apiHeaders();
+      const response = await fetch(`${API_BASE}/api/v1/infrastructure/services`, {
+        headers,
+      });
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch services: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        setServices(data.items || []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unknown error');
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch services: ${response.statusText}`);
       }
-    }
 
+      const data = await response.json();
+      setServices(data.items || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
     fetchServices();
     const interval = setInterval(fetchServices, 30000); // Refresh every 30s
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchServices]);
 
   const getStatusIcon = (health: string) => {
     switch (health) {
@@ -125,12 +125,7 @@ export default function InfrastructureServicesPage() {
         description="Kubernetes services and their health status"
         relatedLinks={[]}
       >
-        <Card>
-          <div className="p-6 flex items-center gap-3 text-destructive">
-            <XCircle aria-hidden className="h-6 w-6" />
-            <p>{error}</p>
-          </div>
-        </Card>
+        <ErrorNote onRetry={fetchServices}>{error}</ErrorNote>
       </AdminPageShell>
     );
   }
