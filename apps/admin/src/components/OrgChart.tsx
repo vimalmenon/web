@@ -21,15 +21,15 @@ function buildHierarchy(agents: Agent[]): OrgChartNodeData[] {
       id: agent.id,
       name: agent.name,
       role: agent.role,
-      parent_id: agent.reports_to || null,
+      parent_id: agent.reportsTo || null,
     });
   }
 
   // Build tree
   for (const agent of agents) {
     const node = nodeMap.get(agent.id)!;
-    if (agent.reports_to && nodeMap.has(agent.reports_to)) {
-      const parent = nodeMap.get(agent.reports_to)!;
+    if (agent.reportsTo && nodeMap.has(agent.reportsTo)) {
+      const parent = nodeMap.get(agent.reportsTo)!;
       if (!parent.children) {
         parent.children = [];
       }
