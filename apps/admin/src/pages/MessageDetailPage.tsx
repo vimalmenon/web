@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle, Mail, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatDate, formatTime } from '../lib/helios';
 import type { Message } from '../lib/types';
+import { Breadcrumb } from '../components/Breadcrumb';
 import {
   Badge,
   Button,
@@ -19,10 +20,16 @@ export function MessageDetailPage() {
   const { messages, msgLoading, msgError, fetchMessages, markRead, deleteMessage } =
     useHeliosData();
   const message = (messages ?? []).find((m: Message) => m.id === messageId) ?? null;
+  const breadcrumbItems = [
+    { label: 'Work', href: '/work/epics' },
+    { label: 'Messages', href: '/work/messages' },
+    { label: message?.subject || messageId || 'Message' },
+  ];
 
   if (msgLoading && !message) {
     return (
       <div className="w-full">
+        <Breadcrumb items={breadcrumbItems} />
         <Button
           variant="ghost"
           size="sm"
@@ -41,6 +48,7 @@ export function MessageDetailPage() {
   if (!message) {
     return (
       <div className="w-full">
+        <Breadcrumb items={breadcrumbItems} />
         <Button
           variant="ghost"
           size="sm"
@@ -72,6 +80,7 @@ export function MessageDetailPage() {
 
   return (
     <div className="w-full">
+      <Breadcrumb items={breadcrumbItems} />
       <Button
         variant="ghost"
         size="sm"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2, Clock, ExternalLink, XCircle } from 'lucide-react';
 import { AdminPageShell, Badge, Button, Card, ErrorNote, Skeleton } from '../components/ui';
+import { Breadcrumb } from '../components/Breadcrumb';
 import {
   getImprovement,
   improvementEvidence,
@@ -92,10 +93,19 @@ export default function ImprovementDetailPage() {
   };
 
   const relatedLinks = [{ to: '/work/stories/improvements', label: 'Back to Improvements' }];
+  const breadcrumbItems = [
+    { label: 'Work', href: '/work/epics' },
+    { label: 'Improvements', href: '/work/stories/improvements' },
+    { label: improvement?.title || id || 'Improvement' },
+  ];
 
   if (loading) {
     return (
-      <AdminPageShell title="Improvement details" relatedLinks={relatedLinks}>
+      <AdminPageShell
+        title="Improvement details"
+        relatedLinks={relatedLinks}
+        breadcrumb={<Breadcrumb items={breadcrumbItems} />}
+      >
         <Skeleton rows={8} label="Loading improvement details" />
       </AdminPageShell>
     );
@@ -103,7 +113,11 @@ export default function ImprovementDetailPage() {
 
   if (error) {
     return (
-      <AdminPageShell title="Improvement details" relatedLinks={relatedLinks}>
+      <AdminPageShell
+        title="Improvement details"
+        relatedLinks={relatedLinks}
+        breadcrumb={<Breadcrumb items={breadcrumbItems} />}
+      >
         <ErrorNote onRetry={() => setReloadToken((token) => token + 1)}>{error}</ErrorNote>
       </AdminPageShell>
     );
@@ -111,7 +125,11 @@ export default function ImprovementDetailPage() {
 
   if (notFound || !improvement) {
     return (
-      <AdminPageShell title="Improvement not found" relatedLinks={relatedLinks}>
+      <AdminPageShell
+        title="Improvement not found"
+        relatedLinks={relatedLinks}
+        breadcrumb={<Breadcrumb items={breadcrumbItems} />}
+      >
         <ErrorNote>Improvement not found.</ErrorNote>
       </AdminPageShell>
     );
@@ -124,7 +142,11 @@ export default function ImprovementDetailPage() {
   const epicId = improvement.epic_id ?? null;
 
   return (
-    <AdminPageShell title={improvement.title} relatedLinks={relatedLinks}>
+    <AdminPageShell
+      title={improvement.title}
+      relatedLinks={relatedLinks}
+      breadcrumb={<Breadcrumb items={breadcrumbItems} />}
+    >
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge tone={statusTone[statusKey]}>{statusLabel}</Badge>
         <Badge tone="neutral">Priority {improvement.priority ?? '—'}</Badge>

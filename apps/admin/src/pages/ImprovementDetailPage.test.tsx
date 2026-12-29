@@ -268,4 +268,17 @@ describe('ImprovementDetailPage', () => {
     expect(approveButton.classList.contains('w-full')).toBe(true);
     expect(approveButton.classList.contains('sm:w-auto')).toBe(true);
   });
+
+  it('renders breadcrumb navigation', async () => {
+    renderPage('imp-1');
+
+    await waitFor(() => {
+      expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+    });
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumb).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Work' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Improvements' })).toBeTruthy();
+  });
 });

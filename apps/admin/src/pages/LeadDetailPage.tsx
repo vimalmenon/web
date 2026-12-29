@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink, Mail, Target } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { LEAD_STATES, formatDate, formatTime } from '../lib/helios';
 import type { Lead } from '../lib/types';
+import { Breadcrumb } from '../components/Breadcrumb';
 import {
   Badge,
   Button,
@@ -88,10 +89,15 @@ export function LeadDetailPage() {
     leadDetail?.id === leadId
       ? leadDetail
       : ((leads ?? []).find((l: Lead) => l.id === leadId) ?? null);
+  const breadcrumbItems = [
+    { label: 'Leads', href: '/leads' },
+    { label: lead?.title || leadId || 'Lead' },
+  ];
 
   if (detailLoading) {
     return (
       <div className="w-full">
+        <Breadcrumb items={breadcrumbItems} />
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         <h1 className="mb-3 text-xl font-bold tracking-tight">Loading lead…</h1>
         <Skeleton rows={5} />
@@ -102,6 +108,7 @@ export function LeadDetailPage() {
   if (!lead) {
     return (
       <div className="w-full">
+        <Breadcrumb items={breadcrumbItems} />
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         {detailError ? (
           <>
@@ -129,6 +136,7 @@ export function LeadDetailPage() {
 
   return (
     <div className="w-full">
+      <Breadcrumb items={breadcrumbItems} />
       <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
       <RelatedLinks
         links={[
@@ -166,22 +174,23 @@ export function LeadDetailPage() {
           {LEAD_STATES.map((state) => {
             const active = lead.state === state;
             return (
-              <button
+              <Button
                 key={state}
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
                   if (!active) updateState(lead.id, state);
                 }}
-                className={[
-                  'rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
+                variant="outline"
+                size="sm"
+                className={
                   active
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground',
-                ].join(' ')}
+                    : 'border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground'
+                }
               >
                 {state}
-              </button>
+              </Button>
             );
           })}
         </div>

@@ -63,11 +63,9 @@ describe('MessageDetailPage', () => {
 
     renderPage();
 
-    expect(screen.getByText('Hello')).toBeTruthy();
+    expect(screen.getAllByText('Hello').length).toBeGreaterThan(0);
     expect(screen.getByText('Unread')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Messages' }).getAttribute('href')).toBe(
-      '/work/messages'
-    );
+    expect(screen.getAllByRole('link', { name: 'Messages' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Leads' }).getAttribute('href')).toBe('/leads');
     expect(screen.getByRole('button', { name: /Mark Read/ })).toBeTruthy();
   });
@@ -116,5 +114,15 @@ describe('MessageDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
 
     expect(deleteMessage).toHaveBeenCalledWith('m1');
+  });
+
+  it('renders breadcrumb navigation', () => {
+    vi.mocked(useHeliosData).mockReturnValue(mockCtx([MSG]));
+    renderPage();
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumb).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Work' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'Messages' }).length).toBeGreaterThan(0);
   });
 });
