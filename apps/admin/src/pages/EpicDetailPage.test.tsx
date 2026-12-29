@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import EpicDetailPage from './EpicDetailPage';
@@ -30,7 +30,8 @@ const epic = {
   state: 'In Progress',
   priority: 2,
   labels: ['feature:admin-ui', 'epic'],
-  acceptance_criteria: 'Given X, When Y, Then Z',
+  acceptance_criteria:
+    'Given X, When Y, Then Z\n- [x] Works on mobile\n- [ ] Works on desktop\n1. Keyboard accessible',
   grooming_started_at: '2026-01-01T12:00:00Z',
   grooming_completed_at: '2026-01-02T12:00:00Z',
   started_at: '2026-01-02T12:00:00Z',
@@ -89,6 +90,69 @@ describe('EpicDetailPage', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
+  it('renders hero section with large title and metadata badges', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    const heading = await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    expect(heading.className).toContain('text-3xl');
+
+    const hero = heading.closest('section');
+    expect(hero).toBeTruthy();
+    expect(within(hero as HTMLElement).getByText('In Progress')).toBeTruthy();
+    expect(within(hero as HTMLElement).getByText('Priority: High')).toBeTruthy();
+    expect(within(hero as HTMLElement).getByText('COM-1')).toBeTruthy();
+    expect(within(hero as HTMLElement).getByText('feature:admin-ui')).toBeTruthy();
+    expect(within(hero as HTMLElement).getByText('epic')).toBeTruthy();
+  });
+
+  it('renders description and acceptance criteria in tabs with a checklist', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    // Description tab is active by default
+    const descriptionTab = await screen.findByRole('tab', { name: 'Description' });
+    const acceptanceTab = screen.getByRole('tab', { name: 'Acceptance Criteria' });
+    expect(descriptionTab.getAttribute('aria-selected')).toBe('true');
+    expect(acceptanceTab.getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByText('Build the improvement workflow')).toBeTruthy();
+    expect(screen.queryByText('Works on mobile')).toBeNull();
+
+    // Switch to Acceptance Criteria tab and verify checklist
+    fireEvent.click(acceptanceTab);
+    expect(acceptanceTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByText('Build the improvement workflow')).toBeNull();
+
+    const panel = screen.getByRole('tabpanel', { name: 'Acceptance Criteria' });
+    const items = within(panel).getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    expect(within(items[0]).getByText('Given X, When Y, Then Z')).toBeTruthy();
+    expect(within(items[1]).getByText('Works on mobile')).toBeTruthy();
+    expect(within(items[2]).getByText('Works on desktop')).toBeTruthy();
+    expect(within(items[3]).getByText('Keyboard accessible')).toBeTruthy();
+
+    expect(items[0].querySelector('svg')?.getAttribute('class')).toContain('text-success');
+    expect(items[1].querySelector('svg')?.getAttribute('class')).toContain('text-success');
+    expect(items[2].querySelector('svg')?.getAttribute('class')).toContain('text-muted-foreground');
+  });
+
+  it('defaults to acceptance tab when only acceptance criteria exist', async () => {
+    const acceptanceOnlyEpic = {
+      identifier: 'COM-1',
+      title: 'Acceptance only epic',
+      state: 'Backlog',
+      priority: 3,
+      labels: [],
+      acceptance_criteria: '- [ ] First criterion',
+    };
+    vi.stubGlobal('fetch', mockFetch([acceptanceOnlyEpic]));
+    renderPage();
+
+    const acceptanceTab = await screen.findByRole('tab', { name: 'Acceptance Criteria' });
+    expect(acceptanceTab.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('First criterion')).toBeTruthy();
+  });
+
   it('renders comprehensive epic details including labels, timeline, QA and children', async () => {
     vi.stubGlobal('fetch', mockFetch());
     renderPage();
@@ -97,7 +161,6 @@ describe('EpicDetailPage', () => {
     expect(screen.getByText('feature:admin-ui')).toBeTruthy();
     expect(screen.getByText('epic')).toBeTruthy();
     expect(screen.getByText('Build the improvement workflow')).toBeTruthy();
-    expect(screen.getByText('Given X, When Y, Then Z')).toBeTruthy();
 
     // Timeline: dates and total duration
     expect(screen.getByText('Timeline')).toBeTruthy();
@@ -114,6 +177,7 @@ describe('EpicDetailPage', () => {
     expect(screen.getByRole('link', { name: /pull\/1/ })).toBeTruthy();
 
     // Child stories with state and QA badge
+    expect(screen.getByText('Child Stories')).toBeTruthy();
     expect(screen.getByText('Add list page')).toBeTruthy();
     expect(screen.getByText('QA: pass')).toBeTruthy();
   });
@@ -163,6 +227,7 @@ describe('EpicDetailPage', () => {
     expect(screen.getByText('No child stories yet')).toBeTruthy();
     expect(screen.queryByText('Timeline')).toBeNull();
     expect(screen.queryByText('QA Review')).toBeNull();
+    expect(screen.queryByRole('tablist')).toBeNull();
   });
 
   it('navigates to story detail when clicking a child story', async () => {
