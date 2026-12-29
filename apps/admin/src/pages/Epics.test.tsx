@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getBacklog } from '../lib/helios';
 import type { BacklogItem } from '../lib/helios';
+import { STORY_STATE } from '../lib/po';
 import { datePickerDisplay } from '../test/datePicker';
 import { chooseSelectOption } from '../test/select';
 import Epics from './Epics';
@@ -95,6 +96,9 @@ function LocationProbe() {
 function SearchProbe() {
   return <output aria-label="Current search">{useLocation().search}</output>;
 }
+function currentSearch() {
+  return screen.getByLabelText('Current search').textContent;
+}
 
 function renderPage(path = '/stories/epics', openFilters = true) {
   render(
@@ -133,9 +137,12 @@ it('renders only main epics as collapsed disclosure buttons', async () => {
     expect(button).toHaveClass('min-h-11', 'w-full', 'focus-visible:outline-2');
     expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   }
-  expect(screen.queryByText(/Derived epic by parent/)).not.toBeInTheDocument();
-  expect(screen.queryByText(/Derived epic by flag/)).not.toBeInTheDocument();
-  expect(screen.queryByText('Child story')).not.toBeInTheDocument();
+  const derivedByParentText = screen.queryByText(/Derived epic by parent/);
+  const derivedByFlagText = screen.queryByText(/Derived epic by flag/);
+  const childStoryText = screen.queryByText('Child story');
+  if (derivedByParentText) expect(derivedByParentText).not.toBeVisible();
+  if (derivedByFlagText) expect(derivedByFlagText).not.toBeVisible();
+  if (childStoryText) expect(childStoryText).not.toBeVisible();
 });
 
 it('expands and collapses sub-stories in place without navigating', async () => {
@@ -154,14 +161,15 @@ it('expands and collapses sub-stories in place without navigating', async () => 
   const list = row?.parentElement;
   expect(list?.tagName).toBe('UL');
   expect(list).toHaveClass('ml-4', 'border-l', 'pl-3', 'min-w-0');
-  const region = list?.parentElement;
+  const region = list?.parentElement?.parentElement;
   expect(region).toHaveAttribute('id', button.getAttribute('aria-controls'));
+  expect(region).toHaveStyle({ gridTemplateRows: '1fr', opacity: '1' });
   expect(path).toHaveTextContent('/stories/epics');
 
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-expanded', 'false');
   expect(button.querySelector('svg')).not.toHaveClass('rotate-90');
-  expect(region).not.toBeInTheDocument();
+  expect(region).toHaveStyle({ gridTemplateRows: '0fr' });
   expect(path).toHaveTextContent('/stories/epics');
 });
 
@@ -207,8 +215,8 @@ it('derives main epics and sub-stories from the lean /po/backlog payload', async
   const button = await screen.findByRole('button', { name: /COM-6682: Admin Epics screen/ });
   expect(button).toHaveAttribute('aria-expanded', 'false');
   for (const [identifier, title] of children) {
-    expect(screen.queryByText(title)).not.toBeInTheDocument();
-    expect(screen.queryByText(identifier)).not.toBeInTheDocument();
+    expect(screen.queryByText(title)).not.toBeVisible();
+    expect(screen.queryByText(identifier)).not.toBeVisible();
   }
 
   fireEvent.click(button);
@@ -442,4 +450,57 @@ it('exposes the loading skeleton as a polite status while backlog loads', () => 
   const loading = screen.getByRole('status', { name: 'Loading' });
   expect(loading).toHaveAttribute('aria-live', 'polite');
   expect(loading).toHaveAttribute('aria-busy', 'true');
+});
+
+it('persists expanded state in URL params and restores on reload', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic, child, otherEpic, otherChild]);
+  renderPage();
+  const first = await screen.findByRole('button', { name: /COM-1: First epic/ });
+  const second = screen.getByRole('button', { name: /COM-3: Second epic/ });
+
+  fireEvent.click(first);
+  expect(currentSearch()).toBe('?expanded=COM-1');
+  expect(first).toHaveAttribute('aria-expanded', 'true');
+
+  fireEvent.click(second);
+  expect(currentSearch()).toBe('?expanded=COM-1%2CCOM-3');
+  expect(second).toHaveAttribute('aria-expanded', 'true');
+
+  fireEvent.click(first);
+  expect(currentSearch()).toBe('?expanded=COM-3');
+  expect(first).toHaveAttribute('aria-expanded', 'false');
+  expect(second).toHaveAttribute('aria-expanded', 'true');
+
+  fireEvent.click(second);
+  expect(currentSearch()).toBe('');
+  expect(second).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('restores expanded state from URL on initial render', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic, child, otherEpic, otherChild]);
+  renderPage('/stories/epics?expanded=COM-1', false);
+  const first = await screen.findByRole('button', { name: /COM-1: First epic/ });
+  await vi.waitFor(() => {
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+  });
+  const second = screen.getByRole('button', { name: /COM-3: Second epic/ });
+  expect(second).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByText('Child story')).toBeVisible();
+});
+
+it('clears expanded state from URL when filters change', async () => {
+  vi.mocked(getBacklog).mockResolvedValueOnce([mainEpic, child, otherEpic, otherChild]);
+  renderPage('/stories/epics?expanded=COM-1', false);
+  const first = await screen.findByRole('button', { name: /COM-1: First epic/ });
+  await vi.waitFor(() => {
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+  });
+  expect(currentSearch()).toBe('?expanded=COM-1');
+
+  fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+  await chooseSelectOption(screen.getByRole('combobox', { name: 'State' }), STORY_STATE.DONE);
+  expect(currentSearch()).toBe('?state=Done');
+  // COM-1 is filtered out (state=In Progress), COM-3 is visible (state=Done) but not expanded
+  const second = await screen.findByRole('button', { name: /COM-3: Second epic/ });
+  expect(second).toHaveAttribute('aria-expanded', 'false');
 });
