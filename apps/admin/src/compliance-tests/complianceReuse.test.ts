@@ -39,6 +39,12 @@ function tsxFiles(directory: URL, recursive = false): URL[] {
   return files;
 }
 
+/**
+ * Canonical compliance-test files count (directory count).
+ * Derived from the tsxFiles directory-walk helper, not a hardcoded literal.
+ */
+export const CANONICAL_COMPLIANCE_TEST_FILE_COUNT = tsxFiles(new URL('./', import.meta.url)).length;
+
 function localName(specifier: string): string {
   return specifier
     .trim()
