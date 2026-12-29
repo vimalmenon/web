@@ -155,7 +155,7 @@ export default function InfrastructureServicesPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {getStatusIcon(item.health)}
                     <Badge tone={getHealthTone(item.health)}>{item.health}</Badge>
                   </div>
@@ -192,7 +192,7 @@ export default function InfrastructureServicesPage() {
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <span className="font-mono text-xs truncate min-w-0">{pod.name}</span>
                           </div>
-                          <div className="flex items-center gap-3 flex-shrink-0">
+                          <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
                             <span className="text-xs text-muted-foreground">{pod.ready}</span>
                             {getPodStatusBadge(pod.status)}
                             {pod.restarts > 0 && (

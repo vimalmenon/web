@@ -77,7 +77,7 @@ export default function ImprovementsPage() {
     >
       <div className="space-y-6">
         <Card as="section">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Lightbulb aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
             <h2 className="text-lg font-semibold">Suggestions</h2>
             <Badge tone="primary">{loading ? 'Loading…' : `${improvements.length} open`}</Badge>

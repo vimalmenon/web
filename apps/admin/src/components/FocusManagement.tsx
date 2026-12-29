@@ -42,7 +42,7 @@ export default function FocusManagement({ profiles = [], activeProfile }: FocusM
 
   return (
     <Card as="section">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <SlidersHorizontal aria-hidden className="h-5 w-5 text-primary" />
         <h3 className="text-lg font-semibold">Focus areas (categories)</h3>
         {typeof version === 'number' && Number.isFinite(version) && <Badge>v{version}</Badge>}

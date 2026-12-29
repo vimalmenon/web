@@ -241,6 +241,25 @@
     overflow-wrap: anywhere;
   }
 
+  /* Interactive badges keep the visual pill dimensions but expose a centered
+     44x44px touch target through an absolutely positioned pseudo-element. */
+  .badge-interactive {
+    position: relative;
+  }
+
+  .badge-interactive::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+  }
+
   /* Placeholder text: WCAG AA ≥ 4.5:1 contrast. */
   ::placeholder {
     color: var(--placeholder);
