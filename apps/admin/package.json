@@ -23,7 +23,8 @@
     "test:coverage": "vitest run --coverage",
     "coverage": "vitest run --coverage",
     "test:coverage:scoped": "vitest run --coverage --coverage.include=src/components/ui/StoryRow.tsx --coverage.include=src/lib/hubKnowledge.ts --coverage.include=src/pages/AgentDetail.tsx --coverage.include=src/pages/RetroPage.tsx --coverage.include=src/pages/StoryDetailPage.tsx",
-    "coverage:scoped": "vitest run --coverage --coverage.include=src/components/ui/StoryRow.tsx --coverage.include=src/lib/hubKnowledge.ts --coverage.include=src/pages/AgentDetail.tsx --coverage.include=src/pages/RetroPage.tsx --coverage.include=src/pages/StoryDetailPage.tsx"
+    "coverage:scoped": "vitest run --coverage --coverage.include=src/components/ui/StoryRow.tsx --coverage.include=src/lib/hubKnowledge.ts --coverage.include=src/pages/AgentDetail.tsx --coverage.include=src/pages/RetroPage.tsx --coverage.include=src/pages/StoryDetailPage.tsx",
+    "coverage:full": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=json-summary"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

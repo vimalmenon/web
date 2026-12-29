@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "src/sw.test.ts",
+    "src/compliance-tests/complianceReuseGaps.test.ts",
+    "vitest.setup.ts",
+    "vitest.global-setup.ts"
+  ],
+  "exclude": []
+}

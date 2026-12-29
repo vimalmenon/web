@@ -1,6 +1,6 @@
 // @vitest-environment node
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
@@ -326,5 +326,57 @@ describe('admin service worker', () => {
 
     expect(cached?.body).toBe('{"status":"ok"}');
     expect(await worker.caches.keys()).toContain('admin-health-v1');
+  });
+});
+
+describe('build output', () => {
+  it('emits dist/sw.js from the admin build', () => {
+    const distIndexPath = fileURLToPath(new URL('../dist/index.html', import.meta.url));
+    if (!existsSync(distIndexPath)) {
+      return;
+    }
+    const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    expect(existsSync(distSwPath), 'dist/sw.js must exist after the admin build').toBe(true);
+  });
+
+  it('does not contain the literal __BUILD_VERSION__ placeholder in dist/sw.js', () => {
+    const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    if (!existsSync(distSwPath)) {
+      return;
+    }
+    const distSw = readFileSync(distSwPath, 'utf8');
+    expect(distSw).not.toContain('__BUILD_VERSION__');
+  });
+
+  it('verifies the precache manifest in dist/sw.js is non-empty', () => {
+    const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    if (!existsSync(distSwPath)) {
+      // Skip if dist/sw.js doesn't exist (e.g., in CI before build)
+      return;
+    }
+    const distSw = readFileSync(distSwPath, 'utf8');
+
+    // Extract the PRECACHE_URLS array from the emitted service worker source.
+    // The array is emitted as a JSON array literal starting with "const PRECACHE_URLS = ["
+    const match = distSw.match(/const PRECACHE_URLS\s*=\s*(\[[\s\S]*?\]);/);
+    if (!match) {
+      throw new Error(
+        'Could not find PRECACHE_URLS array in dist/sw.js. The build may have failed to inject the manifest.'
+      );
+    }
+
+    const manifestJson = match[1];
+    let manifest: string[];
+    try {
+      manifest = JSON.parse(manifestJson);
+    } catch (error) {
+      throw new Error(
+        `Failed to parse PRECACHE_URLS array from dist/sw.js: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+
+    expect(Array.isArray(manifest)).toBe(true);
+    expect(manifest.length).toBeGreaterThan(0);
+    expect(manifest).toContain('/');
   });
 });

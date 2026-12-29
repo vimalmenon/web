@@ -261,6 +261,18 @@ describe('EpicDetailPage', () => {
     });
   });
 
+  it('renders Go Back action in not-found state and navigates to epics list', async () => {
+    vi.stubGlobal('fetch', mockFetch([child]));
+    renderPage();
+
+    const notFound = await screen.findByText('Epic not found');
+    expect(notFound).toBeTruthy();
+
+    const goBackLink = await screen.findByText('Go Back');
+    expect(goBackLink).toBeTruthy();
+    expect(goBackLink.closest('a')?.getAttribute('href')).toBe('/work/epics');
+  });
+
   it('handles epic without optional timeline or QA fields', async () => {
     const minimalEpic = {
       identifier: 'COM-1',

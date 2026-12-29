@@ -147,7 +147,10 @@ describe('Badge interactive variant', () => {
     expect(badge.className).toContain('after:-translate-y-1/2');
     expect(badge.className).toContain('after:pointer-events-auto');
     expect(badge.className).toContain('focus-visible:outline-2');
-    expect(badge.className).toContain('focus-visible:outline-primary');
+    expect(badge.className).toContain('focus-visible:outline-offset-2');
+    expect(badge.className).toContain('focus-visible:outline-[var(--focus-ring)]');
+    expect(badge.className).not.toContain('focus-visible:outline-primary');
+    expect(badge.textContent).toBe('Interactive');
     // Pill geometry classes stay identical to the decorative variant.
     expect(badge.className).toContain('px-2');
     expect(badge.className).toContain('py-0.5');
@@ -181,5 +184,82 @@ describe('Badge interactive variant', () => {
     );
     const disabled = screen.getByRole('button', { name: 'Disabled' });
     expect(disabled.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('uses no negative margins for the hit-area expansion', () => {
+    render(<Badge interactive>Interactive pill</Badge>);
+
+    const badge = screen.getByRole('button', { name: 'Interactive pill' });
+    const negativeMarginClasses = [...badge.classList].filter(
+      (cls) => /^-m[trblxy]?-/.test(cls) || /^m-.*-/.test(cls)
+    );
+    expect(negativeMarginClasses).toEqual([]);
+    // The hit-area expansion uses an absolutely positioned ::after pseudo-element
+    // (after:absolute + after:-translate-x-1/2 + after:-translate-y-1/2), not
+    // negative margins on the badge itself.
+    expect(badge.className).toContain('after:absolute');
+    expect(badge.className).toContain('after:-translate-x-1/2');
+    expect(badge.className).toContain('after:-translate-y-1/2');
+    expect(badge.className).not.toMatch(/-m[trblxy]?-/);
+  });
+
+  it('keeps pill geometry identical to the decorative variant and does not displace siblings', () => {
+    const pillGeometryClasses = [
+      'inline-flex',
+      'items-center',
+      'rounded-full',
+      'border',
+      'px-2',
+      'py-0.5',
+      'font-medium',
+      'text-xs',
+    ];
+
+    render(<Badge>Decorative</Badge>);
+    const decoBadge = screen.getByText('Decorative');
+    for (const cls of pillGeometryClasses) {
+      expect(decoBadge.className).toContain(cls);
+    }
+    cleanup();
+
+    render(<Badge interactive>Interactive</Badge>);
+    const interBadge = screen.getByRole('button', { name: 'Interactive' });
+    for (const cls of pillGeometryClasses) {
+      expect(interBadge.className).toContain(cls);
+    }
+
+    // The interactive variant adds only the hit-area classes (badge-interactive,
+    // relative, min-h-0, focus-visible:outline-*, after:*) and cursor-pointer.
+    // It must not add any layout-affecting classes (width, margin, padding,
+    // display) that would displace siblings or change the pill's rendered size.
+    // Note: min-h-0 is allowed because it overrides the default button min-height
+    // (2.75rem from global CSS) to match the decorative span's height.
+    const layoutAffectingPrefixes = [
+      /^w-/,
+      /^h-/,
+      /^min-w-/,
+      /^max-w-/,
+      /^min-h-(?!0$)/,
+      /^max-h-/,
+      /^m[trblxy]?-/,
+      /^-m[trblxy]?-/,
+      /^display-/,
+      /^block$/,
+      /^inline$/,
+      /^grid/,
+      /^flex-/,
+    ];
+    const decoExtraClasses = [...decoBadge.classList].filter((cls) =>
+      layoutAffectingPrefixes.some((re) => re.test(cls))
+    );
+    const interExtraClasses = [...interBadge.classList].filter((cls) =>
+      layoutAffectingPrefixes.some((re) => re.test(cls))
+    );
+    // The interactive variant must not have any layout-affecting classes that
+    // the decorative variant doesn't have (beyond min-h-0 which is intentional).
+    const addedLayoutClasses = interExtraClasses.filter(
+      (cls) => !decoExtraClasses.includes(cls) && cls !== 'min-h-0'
+    );
+    expect(addedLayoutClasses).toEqual([]);
   });
 });
