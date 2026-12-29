@@ -116,9 +116,9 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ]);
 
   const customNav = buildNav('Agent Ops');
-  expect(customNav[8]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[9]).toEqual(observability);
-  expect(customNav[10]).toEqual(infrastructure);
+  expect(customNav[9]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[10]).toEqual(observability);
+  expect(customNav[11]).toEqual(infrastructure);
 });
 
 it('links About to a live route', () => {
@@ -164,7 +164,8 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
   const reachable = [
-    nav[9].to,
+    nav[7].to,
+    nav[8].to,
     nav[6].to,
     '/agents/:id',
     '/screenshots',
