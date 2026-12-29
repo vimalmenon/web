@@ -252,4 +252,13 @@ describe('AgentDetailSelfImprovement', () => {
     });
     expect(refreshButton.getAttribute('aria-label')).toBe('Refresh self-improvement data');
   });
+
+  it('does not render any raw ISO 8601 timestamps in the self-improvement output (COM-98)', async () => {
+    const { container } = renderPanel();
+    expect(await screen.findByText('Self-improvement')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('75%')).toBeTruthy());
+
+    const rendered = container.textContent ?? '';
+    expect(rendered).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
+  });
 });
