@@ -1,0 +1,107 @@
+{
+  "schema": "visual-baselines/v1",
+  "generated_by": "scripts/build-visual-gallery.mjs",
+  "pages": [
+    {
+      "slug": "backlog-page",
+      "title": "Story backlog",
+      "route": "/stories/backlog",
+      "description": "Admin story backlog with filters and search.",
+      "viewports": {
+        "desktop": {
+          "label": "Desktop · 1440×1000",
+          "image": "desktop/backlog-page.png",
+          "width": 1440,
+          "height": 1000
+        },
+        "mobile": {
+          "label": "Mobile · 375×812",
+          "image": "mobile/backlog-page.png",
+          "width": 375,
+          "height": 812
+        }
+      }
+    },
+    {
+      "slug": "work-epics-list",
+      "title": "Work — Epics list",
+      "route": "/work/stories/epics",
+      "description": "Epic list with search and filter controls.",
+      "viewports": {
+        "desktop": {
+          "label": "Desktop · 1440×1000",
+          "image": "desktop/work-epics-list.png",
+          "width": 1440,
+          "height": 1000
+        },
+        "mobile": {
+          "label": "Mobile · 375×812",
+          "image": "mobile/work-epics-list.png",
+          "width": 375,
+          "height": 812
+        }
+      }
+    },
+    {
+      "slug": "epic-detail-COM-90",
+      "title": "Epic detail — COM-90",
+      "route": "/work/epics/COM-90",
+      "description": "Single epic view with child stories.",
+      "viewports": {
+        "desktop": {
+          "label": "Desktop · 1440×1000",
+          "image": "desktop/epic-detail-COM-90.png",
+          "width": 1440,
+          "height": 1000
+        },
+        "mobile": {
+          "label": "Mobile · 375×812",
+          "image": "mobile/epic-detail-COM-90.png",
+          "width": 375,
+          "height": 812
+        }
+      }
+    },
+    {
+      "slug": "story-detail-COM-101",
+      "title": "Story detail — COM-101",
+      "route": "/work/stories/epics/COM-101",
+      "description": "Individual story view with specs and metadata.",
+      "viewports": {
+        "desktop": {
+          "label": "Desktop · 1440×1000",
+          "image": "desktop/story-detail-COM-101.png",
+          "width": 1440,
+          "height": 1000
+        },
+        "mobile": {
+          "label": "Mobile · 375×812",
+          "image": "mobile/story-detail-COM-101.png",
+          "width": 375,
+          "height": 812
+        }
+      }
+    },
+    {
+      "slug": "agent-detail-sophia",
+      "title": "Agent detail — Ask Sophia",
+      "route": "/agents/sophia",
+      "description": "Agent profile with objectives, tools and skills.",
+      "viewports": {
+        "desktop": {
+          "label": "Desktop · 1440×1000",
+          "image": "desktop/agent-detail-sophia.png",
+          "width": 1440,
+          "height": 1000
+        },
+        "mobile": {
+          "label": "Mobile · 375×812",
+          "image": "mobile/agent-detail-sophia.png",
+          "width": 375,
+          "height": 812
+        }
+      }
+    }
+  ],
+  "current": []
+}

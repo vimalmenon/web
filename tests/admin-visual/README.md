@@ -42,13 +42,29 @@ The CI environment runs tests without rebuilding (assumes the app is already bui
 
 - **Config file**: `playwright.admin-visual.config.ts`
 - **Port**: 4176 (admin app with mock API)
-- **Viewport**: 1440x1000 (desktop)
+- **Viewports**: 1440×1000 (desktop) and 375×812 (mobile) — each page is captured at both
 - **Max diff pixels**: 200 (allows for antialiasing variations)
 - **Threshold**: 0.1 (pixel color difference threshold)
 
+## Review gallery and UX workflow
+
+Visual baselines are exposed for design review in `apps/admin/visual-baselines/`:
+
+- `index.html` — static gallery of desktop + mobile baselines; open it directly, no app needed
+- `manifest.json` — machine-readable page/viewport index for UX review agents
+- Regenerate with `npm run visual:gallery`
+
+When a PR changes visuals, the `admin-visual` CI job automatically:
+1. Builds the review gallery with the run's before/after/diff images (`--current test-results`)
+2. Uploads the gallery as the `admin-visual-gallery` artifact
+3. Commits the diff images to a `visual-review/pr-<number>` assets branch and posts a PR
+   comment with inline **Before / After / Diff** images
+4. Updates `visual-review/pr-<number>` images for UX designers to annotate; follow-up
+   improvements are filed as stories under the UX epic (`COM-49`) or visual QA epic (`COM-68`).
+
 ## Baseline Screenshots
 
-Baselines are stored in `tests/admin-visual/admin-pages.spec.ts-snapshots/` with platform-specific suffixes (e.g., `backlog-page-darwin.png` for macOS).
+Baselines are stored in `tests/admin-visual/admin-pages.spec.ts-snapshots/` with platform-specific suffixes (e.g., `backlog-page-linux.png` for CI Linux, `backlog-page-mobile-darwin.png` for macOS mobile).
 
 ### When to update baselines
 
@@ -112,7 +128,7 @@ test("new page matches baseline", async ({ page }) => {
   await page.waitForSelector("#root *", { timeout: 15000 });
   await expect(page.locator("main h1")).toBeVisible();
   await page.waitForTimeout(800);
-  
+
   await expect(page).toHaveScreenshot("new-page.png", {
     animations: "disabled",
     caret: "hide",
@@ -120,6 +136,11 @@ test("new page matches baseline", async ({ page }) => {
   });
 });
 ```
+
+Pages are automatically captured for both desktop and mobile viewports — add the
+page to the `PAGES` array in `admin-pages.spec.ts`, add it to `PAGES` in
+`scripts/build-visual-gallery.mjs`, then run `npm run test:visual:admin:update`
+and `npm run visual:gallery`.
 
 ## Related Documentation
 
