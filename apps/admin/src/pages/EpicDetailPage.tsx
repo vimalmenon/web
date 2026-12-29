@@ -333,7 +333,7 @@ export default function EpicDetailPage() {
             data-testid="epic-loaded-announcement"
           />
           {/* Sticky header keeps epic context and navigation accessible while scrolling */}
-          <header
+          <div
             data-testid="epic-sticky-header"
             className="sticky top-14 z-20 -mx-4 mb-4 flex min-h-14 items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:gap-3 sm:px-6"
           >
@@ -355,7 +355,7 @@ export default function EpicDetailPage() {
                 </Badge>
               </div>
             </div>
-          </header>
+          </div>
           {/* Hero Section */}
           <div className="mb-8">
             <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-surface to-surface">
