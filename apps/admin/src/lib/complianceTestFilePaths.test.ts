@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMPLIANCE_TEST_FILE_PATHS } from './complianceTestFilePaths';
 
@@ -71,5 +71,24 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     expect(() =>
       assertRecordedPathsExist(['complianceBadge.test.tsx', 'complianceBage.test.tsx'])
     ).toThrow(/complianceBage\.test\.tsx must exist/);
+  });
+
+  it('confirms uiBarrel.ts is present as the non-test helper referenced by uiBarrel.test.ts', () => {
+    const listing = readdirSync(COMPLIANCE_TESTS_DIRECTORY, { withFileTypes: true })
+      .filter((entry: { isFile: () => boolean }) => entry.isFile())
+      .map((entry: { name: string }) => entry.name);
+
+    // uiBarrel.ts is the shared non-test helper imported by uiBarrel.test.ts.
+    expect(listing).toContain('uiBarrel.ts');
+    expect('uiBarrel.ts').not.toMatch(/\.(?:test|spec)\./);
+    expect(existsSync(new URL('uiBarrel.ts', COMPLIANCE_TESTS_DIRECTORY))).toBe(true);
+
+    // uiBarrel.test.ts imports the helper from ./uiBarrel.
+    expect(listing).toContain('uiBarrel.test.ts');
+    const testSource = readFileSync(
+      new URL('uiBarrel.test.ts', COMPLIANCE_TESTS_DIRECTORY),
+      'utf8'
+    );
+    expect(testSource).toMatch(/from\s+['"]\.\/uiBarrel['"]/);
   });
 });
