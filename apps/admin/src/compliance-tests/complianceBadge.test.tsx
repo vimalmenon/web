@@ -408,6 +408,15 @@ describe('compliance status badges — text queries', () => {
   });
 });
 
+describe('verbose complianceBadge evidence', () => {
+  it('asserts verbose complianceBadge output is present in the combined evidence file', () => {
+    const evidence = readFileSync(EVIDENCE_FILE_URL, 'utf8');
+    expect(evidence).toContain(
+      '✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders decorative Badge as a non-focusable span with no click handler'
+    );
+  });
+});
+
 describe('compliance evidence baseline', () => {
   it('captures the evidence file byte size and line count before the compliance run executes', () => {
     expect(evidenceBaseline.byteSize).toBeGreaterThan(0);
