@@ -414,10 +414,11 @@ it('shows an error and keeps the form enabled for retry when answer submission f
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Submit' }).disabled).toBe(false);
 });
 
-it('does not render a page-level breadcrumb (AppShell owns the global breadcrumb)', async () => {
+it('renders breadcrumb navigation', async () => {
   renderPage();
 
-  await screen.findByText(specs.acceptance_criteria);
-  expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
-  expect(screen.getByRole('navigation', { name: 'Story pages' })).toBeTruthy();
+  const breadcrumb = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+  expect(breadcrumb).toBeTruthy();
+  expect(screen.getAllByRole('link', { name: 'Epics' }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('link', { name: 'Stories' }).length).toBeGreaterThan(0);
 });

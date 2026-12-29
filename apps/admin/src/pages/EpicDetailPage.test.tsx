@@ -71,7 +71,7 @@ function mockFetch(backlogItems: unknown[] = [epic, child], auditItems: unknown[
 }
 
 describe('EpicDetailPage', () => {
-  it('does not render a page-level breadcrumb (AppShell owns the global breadcrumb)', () => {
+  it('renders the page shell with breadcrumb', () => {
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
     renderPage();
     expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);

@@ -4,6 +4,7 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import AppShell from '../components/AppShell';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
 import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
 import { getScopeProfileState, listFocusAreas, type ScopeProfileState } from '../lib/oracle';
 import * as fixtures from '../mocks/fixtures';
@@ -164,16 +165,18 @@ function renderHierarchy(initialPath: string) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <ActiveProfileProvider>
-        <AppShell>
-          <Routes>
-            <Route path="/work/epics" element={<h1>Epics directory</h1>} />
-            <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
-            <Route path="/work/stories/epics/:identifier" element={<StoryDetailPage />} />
-            <Route path="/stories/backlog" element={<h1>Story backlog</h1>} />
-            <Route path="/agents" element={<h1>AI Team directory</h1>} />
-            <Route path="/agents/:id" element={<AgentDetail />} />
-          </Routes>
-        </AppShell>
+        <BreadcrumbProvider>
+          <AppShell>
+            <Routes>
+              <Route path="/work/epics" element={<h1>Epics directory</h1>} />
+              <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
+              <Route path="/work/stories/epics/:identifier" element={<StoryDetailPage />} />
+              <Route path="/stories/backlog" element={<h1>Story backlog</h1>} />
+              <Route path="/agents" element={<h1>AI Team directory</h1>} />
+              <Route path="/agents/:id" element={<AgentDetail />} />
+            </Routes>
+          </AppShell>
+        </BreadcrumbProvider>
       </ActiveProfileProvider>
     </MemoryRouter>
   );

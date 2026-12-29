@@ -104,7 +104,22 @@ export default function StoryDetailPage() {
   useBreadcrumbTrail(breadcrumbItems);
 
   return (
-    <>
+    <AdminPageShell
+      title={story ? `${story.identifier} — ${story.title}` : (identifier ?? 'Story')}
+      description="Story details, acceptance criteria, dependencies and specs."
+      actions={
+        <Link
+          to="/stories/backlog"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          Back to backlog
+        </Link>
+      }
+      relatedLinks={[
+        { to: '/stories/backlog', label: 'Story backlog' },
+        { to: '/work/epics', label: 'Epics' },
+      ]}
+    >
       <StoriesNav />
       {backlogLoadError && (
         <ErrorNote onRetry={refreshBacklog}>Could not load the backlog.</ErrorNote>
@@ -224,7 +239,7 @@ export default function StoryDetailPage() {
       ) : !backlogLoadError ? (
         <EmptyNote>Story {identifier} was not found in the backlog.</EmptyNote>
       ) : null}
-    </>
+    </AdminPageShell>
   );
 }
 

@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { Avatar, Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import {
+  AdminPageShell,
+  Avatar,
+  Badge,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  Skeleton,
+} from '../components/ui';
 import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import AgentDetailSelfImprovement from '../components/AgentDetailSelfImprovement';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
