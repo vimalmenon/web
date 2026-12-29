@@ -84,8 +84,8 @@ grep -niE "scope|oauth|profile" apps/admin/src/compliance-tests/complianceReuseG
 
 Every captured match has file path `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts`, a numeric line number, and a valid label:
 
-- **Story scope** — label `story scope`, 24 matches at lines 18, 21, 24, 32, 39, 43, 44, 45, 47, 54, 62, 63, 96, 97, 100, 103, 104, 107, 110, 111, 112, 115, 116, 117.
-- **OAuth scope** — label `OAuth scope`, 6 matches at lines 16, 30, 40, 50, 71, 118.
+- **Story scope** — label `story scope`, 24 matches at lines 19, 22, 25, 33, 40, 44, 45, 46, 48, 55, 63, 64, 97, 98, 101, 104, 105, 108, 111, 112, 113, 116, 117, 118.
+- **OAuth scope** — label `OAuth scope`, 6 matches at lines 17, 31, 41, 51, 72, 119.
 - **Unlabeled matches:** 0.
 
 Focused test run:
