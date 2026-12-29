@@ -70,3 +70,24 @@ cd apps/admin && npx vitest run src/compliance-tests/complianceReuseGaps.test.ts
 ```
 
 Grep `grep -niE "scope|oauth|profile" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` returns no matches (0 scope-related hits); the recorded inventory still lists all 3 scope-related matches with file path, line number, and label (all story scope, `complianceResponsive.test.tsx` lines 5, 207, 230), with OAuth scope references outside compliance-tests out of scope.
+
+## Verification (COM-237)
+
+Read-only audit close-out for `complianceReuseGaps.test.ts`:
+
+```sh
+grep -nE "scope|Scope|SCOPE" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts
+# (no output; exit 1 — zero matches)
+grep -niE "scope|oauth|profile" apps/admin/src/compliance-tests/complianceReuseGaps.test.ts
+# (no output; exit 1 — zero matches)
+```
+
+The file contains **0 story-scope matches**, so there are no unlabeled story-scope matches in `complianceReuseGaps.test.ts` (every recorded story-scope match in the consolidated inventory carries its file path, line number, and `story scope` label). Focused test run:
+
+```sh
+cd apps/admin && npx vitest run src/compliance-tests/complianceReuseGaps.test.ts
+# Test Files  1 passed (1)
+# Tests  1 passed | 1 skipped (2)
+```
+
+`apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` was not modified.
