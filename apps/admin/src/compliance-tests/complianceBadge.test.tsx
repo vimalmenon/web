@@ -25,6 +25,26 @@ function captureEvidenceBaseline(evidenceUrl: NodeURL = EVIDENCE_FILE_URL): Evid
 
 const evidenceBaseline = captureEvidenceBaseline();
 
+const VITEST_SECTION_MARKER = '## Vitest Evidence';
+
+function capturePriorEvidenceMarkers(evidenceUrl: NodeURL = EVIDENCE_FILE_URL): string[] {
+  const text = readFileSync(evidenceUrl, 'utf8');
+  const markerIndex = text.indexOf(VITEST_SECTION_MARKER);
+  const prior = markerIndex === -1 ? text : text.slice(0, markerIndex);
+  return prior
+    .split(/\r?\n/)
+    .map((line: string) => line.trim())
+    .filter(Boolean);
+}
+
+function assertPriorMarkersPreserved(afterText: string, markers: string[]): void {
+  for (const marker of markers) {
+    expect(afterText, `prior evidence marker missing after run: ${marker}`).toContain(marker);
+  }
+}
+
+const priorEvidenceMarkers = capturePriorEvidenceMarkers();
+
 afterEach(cleanup);
 
 describe('compliance status badges — text queries', () => {
@@ -422,6 +442,27 @@ describe('compliance evidence baseline', () => {
     expect(evidenceBaseline.byteSize).toBe(raw.length);
     expect(evidenceBaseline.lineCount).toBe(
       text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+    );
+  });
+});
+
+describe('compliance evidence append-only preservation (COM-1074)', () => {
+  it('captures prior evidence content markers before the run', () => {
+    expect(priorEvidenceMarkers.length).toBeGreaterThan(0);
+    expect(priorEvidenceMarkers).toContain('# Compliance-tests combined evidence (append-only)');
+  });
+
+  it('keeps every prior evidence marker present in the evidence file after the run', () => {
+    const afterText = readFileSync(EVIDENCE_FILE_URL, 'utf8');
+    assertPriorMarkersPreserved(afterText, priorEvidenceMarkers);
+  });
+
+  it('fails when prior content is removed or overwritten', () => {
+    expect(() => assertPriorMarkersPreserved('', priorEvidenceMarkers)).toThrow(
+      /prior evidence marker missing after run/
+    );
+    expect(() => assertPriorMarkersPreserved('overwritten', priorEvidenceMarkers)).toThrow(
+      /prior evidence marker missing after run/
     );
   });
 });
