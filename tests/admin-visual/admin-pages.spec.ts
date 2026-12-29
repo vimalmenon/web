@@ -1,68 +1,49 @@
 import { expect, test } from "playwright/test";
 
-test.describe("Admin visual regression tests", () => {
-  test("backlog page matches baseline", async ({ page }) => {
-    await page.goto("/stories/backlog");
-    await page.waitForSelector("#root *", { timeout: 15000 });
-    await expect(page.locator("main h1")).toBeVisible();
-    await page.waitForTimeout(800);
-    
-    await expect(page).toHaveScreenshot("backlog-page.png", {
-      animations: "disabled",
-      caret: "hide",
-      fullPage: true,
-    });
-  });
+const PAGES = [
+  { name: "backlog-page", path: "/stories/backlog" },
+  { name: "work-epics-list", path: "/work/stories/epics" },
+  { name: "epic-detail-COM-90", path: "/work/epics/COM-90" },
+  { name: "story-detail-COM-101", path: "/work/stories/epics/COM-101" },
+  { name: "agent-detail-sophia", path: "/agents/sophia" },
+];
 
-  test("work/epics list page matches baseline", async ({ page }) => {
-    await page.goto("/work/stories/epics");
-    await page.waitForSelector("#root *", { timeout: 15000 });
-    await expect(page.locator("main h1")).toBeVisible();
-    await page.waitForTimeout(800);
-    
-    await expect(page).toHaveScreenshot("work-epics-list.png", {
-      animations: "disabled",
-      caret: "hide",
-      fullPage: true,
-    });
-  });
+async function capture(
+  page: import("playwright/test").Page,
+  targetPath: string,
+) {
+  await page.goto(targetPath);
+  await page.waitForSelector("#root *", { timeout: 15000 });
+  await expect(page.locator("main h1")).toBeVisible();
+  await page.waitForTimeout(800);
+}
 
-  test("epic detail page matches baseline", async ({ page }) => {
-    await page.goto("/work/epics/COM-90");
-    await page.waitForSelector("#root *", { timeout: 15000 });
-    await expect(page.locator("main h1")).toBeVisible();
-    await page.waitForTimeout(800);
-    
-    await expect(page).toHaveScreenshot("epic-detail-COM-90.png", {
-      animations: "disabled",
-      caret: "hide",
-      fullPage: true,
-    });
-  });
+test.describe("Admin visual regression tests — desktop", () => {
+  for (const { name, path } of PAGES) {
+    test(`${name} matches baseline`, async ({ page }) => {
+      await capture(page, path);
 
-  test("story detail page matches baseline", async ({ page }) => {
-    await page.goto("/work/stories/epics/COM-101");
-    await page.waitForSelector("#root *", { timeout: 15000 });
-    await expect(page.locator("main h1")).toBeVisible();
-    await page.waitForTimeout(800);
-    
-    await expect(page).toHaveScreenshot("story-detail-COM-101.png", {
-      animations: "disabled",
-      caret: "hide",
-      fullPage: true,
+      await expect(page).toHaveScreenshot(`${name}.png`, {
+        animations: "disabled",
+        caret: "hide",
+        fullPage: true,
+      });
     });
-  });
+  }
+});
 
-  test("agent detail page matches baseline", async ({ page }) => {
-    await page.goto("/agents/sophia");
-    await page.waitForSelector("#root *", { timeout: 15000 });
-    await expect(page.locator("main h1")).toBeVisible();
-    await page.waitForTimeout(800);
-    
-    await expect(page).toHaveScreenshot("agent-detail-sophia.png", {
-      animations: "disabled",
-      caret: "hide",
-      fullPage: true,
+test.describe("Admin visual regression tests — mobile", () => {
+  test.use({ viewport: { height: 812, width: 375 } });
+
+  for (const { name, path } of PAGES) {
+    test(`${name} matches mobile baseline`, async ({ page }) => {
+      await capture(page, path);
+
+      await expect(page).toHaveScreenshot(`${name}-mobile.png`, {
+        animations: "disabled",
+        caret: "hide",
+        fullPage: true,
+      });
     });
-  });
+  }
 });
