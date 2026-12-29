@@ -1,0 +1,25 @@
+# Compliance-tests combined evidence (append-only)
+
+This combined evidence file is append-only; new suite captures are appended with `>>` without truncating prior content.
+
+
+ RUN  v5.1.2 /Users/vimalmenon/code/vimalmenon.com/web-mac3/apps/admin
+
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders the shared EmptyNote with expected text and actions when the list is empty 93ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders the shared ErrorNote with alert role and expected text on error state 12ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders shared Button actions with accessible names and min-h-11 touch targets 9ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders the shared Skeleton loading state while results load 9ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders the shared Skeleton while compliance results load, then swaps to results 9ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders EmptyNote without action slots and with blank or missing messages 5ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders ErrorNote defaults, arrays, elements and secondary actions 14ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > compliance states > renders AdminPageShell with breadcrumb, avatar, actions and related links 13ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > shared form controls used by compliance views > renders Input with native props and focus tokens 4ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > shared form controls used by compliance views > renders ClearableInput with leading icon, clear button and disabled states 14ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > shared form controls used by compliance views > renders DateInput trigger with full props and forwards a selected ISO date 165ms
+ ✓ src/compliance-tests/complianceStates.test.tsx > shared form controls used by compliance views > renders Select with label, error and ARIA props, and forwards selections including empty 162ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  03:00:04
+   Duration  4.31s (import 75%, tests 12%, environment 11%, transform 2%)
+
