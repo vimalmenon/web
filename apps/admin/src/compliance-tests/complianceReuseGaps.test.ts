@@ -30,10 +30,17 @@ interface UnvalidatedScopeMatch {
 const VALID_SCOPE_LABELS: readonly ScopeMatchLabel[] = ['OAuth scope', 'story scope'];
 
 const COMPLIANCE_SCOPE_FILES = [
-  'complianceReuseGaps.test.ts',
   'complianceBadge.test.tsx',
-  'complianceStates.test.tsx',
   'complianceResponsive.test.tsx',
+  'complianceReuse.test.ts',
+  'complianceReuseGaps.test.ts',
+  'complianceStates.test.tsx',
+  'focusRingToken.test.ts',
+  'no-analytics.test.ts',
+  'noRawFormControls.test.ts',
+  'responsiveGrids.test.ts',
+  'uiBarrel.test.ts',
+  'uiBarrel.ts',
 ] as const;
 
 function scopeLabelForLine(line: string): ScopeMatchLabel {
@@ -117,5 +124,24 @@ describe('compliance shared-primitive reuse gaps', () => {
     expect(() => assertValidScopeMatch({ ...validMatch, label: 'other scope' }, 0)).toThrow(
       /OAuth scope.*story scope/
     );
+  });
+
+  it('records no-analytics.test.ts and noRawFormControls.test.ts as literal file paths', () => {
+    const remaining = ['no-analytics.test.ts', 'noRawFormControls.test.ts'];
+    for (const file of remaining) {
+      expect(COMPLIANCE_SCOPE_FILES).toContain(file);
+      const recorded = COMPLIANCE_SCOPE_FILES.find((entry) => entry === file);
+      expect(recorded).toBe(file);
+      expect(recorded).not.toMatch(/[*?[\]{}]/);
+      expect(recorded).not.toContain('/');
+    }
+  });
+
+  it('contains no glob characters or directory entries in the full compliance-test list', () => {
+    for (const entry of COMPLIANCE_SCOPE_FILES) {
+      expect(entry).not.toMatch(/[*?[\]{}]/);
+      expect(entry.endsWith('/')).toBe(false);
+      expect(entry).not.toContain('/');
+    }
   });
 });
