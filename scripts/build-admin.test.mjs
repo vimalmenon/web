@@ -9,8 +9,8 @@ const ROOT_PACKAGE_JSON = fileURLToPath(
 const ADMIN_PACKAGE_JSON = fileURLToPath(
   new URL("../apps/admin/package.json", import.meta.url),
 );
-const A11Y_CONFIG = fileURLToPath(
-  new URL("../playwright.a11y.config.ts", import.meta.url),
+const RESPONSIVE_CONFIG = fileURLToPath(
+  new URL("../playwright.responsive.config.ts", import.meta.url),
 );
 
 function readJson(path) {
@@ -35,9 +35,9 @@ test("root package.json exposes a build:admin script that delegates to @repo/adm
   );
 });
 
-test("root build:admin target matches the workspace name referenced by playwright.a11y.config.ts", () => {
+test("root build:admin target matches the workspace name referenced by playwright.responsive.config.ts", () => {
   const admin = readJson(ADMIN_PACKAGE_JSON);
-  const a11yConfig = readFileSync(A11Y_CONFIG, "utf8");
+  const responsiveConfig = readFileSync(RESPONSIVE_CONFIG, "utf8");
 
   assert.equal(
     admin.name,
@@ -45,8 +45,8 @@ test("root build:admin target matches the workspace name referenced by playwrigh
     "apps/admin/package.json must declare name '@repo/admin'",
   );
   assert.ok(
-    a11yConfig.includes("@repo/admin"),
-    "playwright.a11y.config.ts must reference the @repo/admin workspace",
+    responsiveConfig.includes("@repo/admin"),
+    "playwright.responsive.config.ts must reference the @repo/admin workspace",
   );
 });
 

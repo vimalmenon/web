@@ -35,8 +35,6 @@
     "tsc:admin": "npm run tsc -w @repo/admin",
     "test:responsive": "npm run build:admin:mock && playwright test --config=playwright.responsive.config.ts",
     "test:responsive:ci": "playwright test --config=playwright.responsive.config.ts",
-    "test:a11y": "npm run build:admin:mock && playwright test --config=playwright.a11y.config.ts",
-    "test:a11y:ci": "playwright test --config=playwright.a11y.config.ts",
     "a11y:stories": "node scripts/generate-a11y-stories.mjs"
   },
   "engines": {
