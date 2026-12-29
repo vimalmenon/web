@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   bulkAssignEpic,
   bulkUpdatePriority,
@@ -1610,6 +1610,13 @@ export default function BacklogPage() {
                 Open story
               </a>
             )}
+            <Link
+              to={`/work/stories/epics/${encodeURIComponent(item.identifier)}`}
+              aria-label={`View story details for ${item.identifier}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-border px-3 text-center text-sm font-medium text-primary underline hover:bg-surface-muted"
+            >
+              View story details
+            </Link>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {!done && (
