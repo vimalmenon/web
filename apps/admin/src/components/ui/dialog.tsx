@@ -23,16 +23,23 @@ export function DialogContent({
   className,
   children,
   showCloseButton = true,
+  side = 'center',
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  showCloseButton?: boolean;
+  side?: 'center' | 'bottom';
+}) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         aria-modal="true"
+        data-side={side}
         {...(props['aria-label'] && { 'aria-labelledby': undefined })}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-card border border-border bg-surface p-4 shadow-lg',
+          side === 'bottom'
+            ? 'fixed inset-x-0 bottom-0 z-50 grid max-h-[85dvh] w-full translate-x-0 translate-y-0 gap-4 overflow-y-auto rounded-t-card border border-b-0 border-border bg-surface p-4 shadow-lg'
+            : 'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-card border border-border bg-surface p-4 shadow-lg',
           showCloseButton && 'pt-14',
           className
         )}

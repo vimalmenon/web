@@ -20,6 +20,7 @@ export { KpiStrip } from './KpiStrip';
 export type { KpiItem } from './KpiStrip';
 export { LiveRegion } from './LiveRegion';
 export type { LivePoliteness, LiveRegionProps } from './LiveRegion';
+export { MobileFilterSheet } from './MobileFilterSheet';
 export { PONav } from './PONav';
 export { ReadinessIndicator } from './ReadinessIndicator';
 export { RelatedLinks } from './RelatedLinks';

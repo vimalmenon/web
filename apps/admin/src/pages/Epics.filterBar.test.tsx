@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { localIsoDate } from '../lib/burndownWindow';
 import { getBacklog, type BacklogItem } from '../lib/helios';
@@ -81,9 +81,9 @@ it('renders a mobile filter dialog button and a desktop inline filter toggle', a
   renderAt('/stories/epics', fixtures, false);
   await firstEpic();
 
-  // Mobile: Dialog trigger button (hidden on sm+)
+  // Mobile: Dialog trigger button (hidden on md+)
   const mobileButton = screen.getByRole('button', { name: /^Filters \(0 active\)$/ });
-  expect(mobileButton).toHaveClass('sm:hidden');
+  expect(mobileButton).toHaveClass('md:hidden');
   expect(mobileButton).toHaveClass('min-h-11');
 
   // Desktop: Inline toggle button (hidden on mobile, has aria-controls)
@@ -91,7 +91,7 @@ it('renders a mobile filter dialog button and a desktop inline filter toggle', a
     .getAllByRole('button', { name: /^Filters/ })
     .find((btn) => btn.hasAttribute('aria-controls'));
   expect(desktopButton).toBeTruthy();
-  expect(desktopButton).toHaveClass('hidden', 'sm:inline-flex');
+  expect(desktopButton).toHaveClass('hidden', 'md:inline-flex');
   expect(desktopButton).toHaveClass('min-h-11');
   expect(desktopButton).toHaveAttribute('aria-controls', 'epic-filter-panel');
 });
@@ -104,7 +104,10 @@ it('mobile filter dialog opens with all filter controls and 44px+ touch targets'
   fireEvent.click(mobileButton);
 
   // Dialog should open with filter controls
-  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toBeInTheDocument();
+  expect(dialog).toHaveClass('data-[state=open]:slide-in-from-bottom', 'duration-200');
+  expect(screen.getByTestId('mobile-filter-drag-handle')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Filters' })).toBeInTheDocument();
 
   // All filter controls should have min-h-11 (44px)
@@ -369,4 +372,75 @@ it('removes a custom date range pill and clears both bounds', async () => {
   expect(currentSearch()).toBe('');
   expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
   expect(screen.queryByLabelText('To')).not.toBeInTheDocument();
+});
+
+it('dismisses the mobile bottom sheet when swiped down', async () => {
+  renderAt('/stories/epics', fixtures, false);
+  await firstEpic();
+
+  fireEvent.click(screen.getByRole('button', { name: /^Filters \(0 active\)$/ }));
+  const dialog = screen.getByRole('dialog');
+  const touch = (clientY: number) => ({ clientX: 0, clientY });
+  fireEvent.touchStart(dialog, { touches: [touch(100)], changedTouches: [touch(100)] });
+  fireEvent.touchMove(dialog, { touches: [touch(250)], changedTouches: [touch(250)] });
+  fireEvent.touchEnd(dialog, { touches: [touch(250)], changedTouches: [touch(250)] });
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+function NavProbe() {
+  const navigate = useNavigate();
+  return (
+    <>
+      <Link to="/about">Away</Link>
+      <button type="button" onClick={() => navigate(-1)}>
+        Back
+      </button>
+    </>
+  );
+}
+
+it('keeps mobile filter state when navigating away and back', async () => {
+  vi.mocked(getBacklog).mockResolvedValue(fixtures);
+  render(
+    <MemoryRouter initialEntries={['/stories/epics']}>
+      <Routes>
+        <Route
+          path="/stories/epics"
+          element={
+            <>
+              <Epics />
+              <LocationProbe />
+              <NavProbe />
+            </>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <>
+              <p>About page</p>
+              <NavProbe />
+            </>
+          }
+        />
+      </Routes>
+    </MemoryRouter>
+  );
+  await firstEpic();
+
+  fireEvent.click(screen.getByRole('button', { name: /^Filters \(0 active\)$/ }));
+  const dialog = screen.getByRole('dialog');
+  await chooseSelectOption(within(dialog).getByRole('combobox', { name: 'State' }), 'Done');
+  expect(currentSearch()).toBe('?state=Done');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+
+  fireEvent.click(screen.getByRole('link', { name: 'Away' }));
+  expect(screen.getByText('About page')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+  await firstEpic();
+
+  fireEvent.click(screen.getByRole('button', { name: /^Filters \(1 active\)$/ }));
+  const reopened = screen.getByRole('dialog');
+  expect(within(reopened).getByRole('combobox', { name: 'State' })).toHaveTextContent('Done');
 });
