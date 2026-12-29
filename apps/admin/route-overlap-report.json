@@ -1143,6 +1143,25 @@
     {
       "routes": [
         "/team/product-owner/overview",
+        "/work/epics/:epicId"
+      ],
+      "classifications": {
+        "/team/product-owner/overview": "keep",
+        "/work/epics/:epicId": "keep"
+      },
+      "reasons": [
+        "shared-data-source"
+      ],
+      "sharedHeading": null,
+      "sharedKpiStrip": [],
+      "sharedDataSources": [
+        "helios.getAuditEntries"
+      ],
+      "classificationHint": "Candidate for merge/redirect — review the keep/merge/redirect/retire classification"
+    },
+    {
+      "routes": [
+        "/team/product-owner/overview",
         "/work/stories/epics"
       ],
       "classifications": {
