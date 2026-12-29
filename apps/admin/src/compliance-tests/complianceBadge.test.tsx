@@ -308,4 +308,26 @@ describe('compliance status badges — text queries', () => {
     expect(oneClasses).toContain('justify-end');
     expect(oneClasses).toContain('gap-1');
   });
+
+  it('asserts the StoryRow badge column class list includes shrink-0', () => {
+    const { container } = render(
+      <StoryRow identifier="COM-304" title="Badge column story" state="In Progress" priority={2} />
+    );
+
+    const badgeColumn = container.querySelector(
+      'div.flex.flex-wrap.items-center.justify-end.gap-1'
+    );
+    expect(badgeColumn).not.toBeNull();
+    expect(badgeColumn?.classList.contains('shrink-0')).toBe(true);
+    expect([...(badgeColumn?.classList ?? [])]).toEqual(
+      expect.arrayContaining([
+        'flex',
+        'flex-wrap',
+        'items-center',
+        'justify-end',
+        'gap-1',
+        'shrink-0',
+      ])
+    );
+  });
 });

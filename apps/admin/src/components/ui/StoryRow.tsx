@@ -84,7 +84,7 @@ export function StoryRow({
         </p>
         <div
           className={
-            'flex w-full min-w-0 break-words flex-wrap items-center justify-end gap-1 ' +
+            'flex w-full min-w-0 shrink-0 break-words flex-wrap items-center justify-end gap-1 ' +
             '@sm:w-auto @sm:max-w-1/2'
           }
         >
