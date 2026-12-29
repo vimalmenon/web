@@ -102,7 +102,7 @@ function FeatureCard({
       >
         <summary
           aria-disabled={disabled || undefined}
-          className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden"
+          className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-2 text-sm [&::-webkit-details-marker]:hidden"
         >
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-2">

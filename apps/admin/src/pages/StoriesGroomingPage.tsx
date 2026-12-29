@@ -252,7 +252,7 @@ export function StoriesGroomingPage() {
                 const accepted = decisionFor(index) === 'accepted';
                 return (
                   <Card as="li" key={index} className="min-w-0 break-words space-y-2">
-                    <div className="flex items-start gap-2">
+                    <div className="flex flex-wrap items-start gap-2">
                       <h3 className="min-w-0 flex-1 break-words wrap-anywhere font-semibold">
                         {item.title}
                       </h3>

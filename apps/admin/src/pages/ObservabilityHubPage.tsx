@@ -60,7 +60,7 @@ export default function ObservabilityHubPage() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Card as="section">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-semibold">Alerts</h3>
               {alertCount !== null && (
                 <Badge tone={alertCount > 0 ? 'danger' : 'success'}>
@@ -84,7 +84,7 @@ export default function ObservabilityHubPage() {
           </Card>
 
           <Card as="section">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-semibold">Health probes</h3>
               {probeCounts && (
                 <Badge tone={probeCounts.fail === 0 ? 'success' : 'danger'}>
