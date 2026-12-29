@@ -370,4 +370,22 @@ describe('compliance status badges — text queries', () => {
     expect(declaration('min-width')).toBeGreaterThanOrEqual(44);
     expect(declaration('min-height')).toBeGreaterThanOrEqual(44);
   });
+
+  it('asserts the decorative Badge has no ::after hit-area expansion', () => {
+    render(
+      <>
+        <Badge>Decorative badge</Badge>
+        <Badge interactive={false}>Explicit decorative badge</Badge>
+      </>
+    );
+
+    for (const label of ['Decorative badge', 'Explicit decorative badge']) {
+      const badge = screen.getByText(label);
+      expect(badge.tagName).toBe('SPAN');
+      expect(badge.className).not.toContain('badge-interactive');
+      expect(badge.className).not.toContain('after:min-w-11');
+      expect(badge.className).not.toContain('after:min-h-11');
+      expect([...badge.classList].filter((token) => token.startsWith('after:'))).toEqual([]);
+    }
+  });
 });
