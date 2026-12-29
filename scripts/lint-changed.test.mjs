@@ -182,7 +182,7 @@ test("exits 0 without invoking tools when only non-lintable files changed", (t) 
   );
 });
 
-test("lists lintable changed files, excludes deleted files via ACMR, and runs both tools", (t) => {
+test("lists lintable changed files, excludes deleted files via ACMR, and runs prettier for non-JS files", (t) => {
   const dir = initRepo();
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(path.join(dir, "gone.ts"), "export const gone = 1;\n");
@@ -205,7 +205,6 @@ test("lists lintable changed files, excludes deleted files via ACMR, and runs bo
   assert.doesNotMatch(result.stdout, /gone\.ts/);
   assert.doesNotMatch(result.stdout, /ignored\.txt/);
   assert.deepEqual(toolInvocations(dir), [
-    ["oxlint", "added.css", "keep.md"],
     ["prettier", "--check", "added.css", "keep.md"],
   ]);
 });
@@ -257,6 +256,16 @@ test("buildToolInvocations uses argv arrays with npx oxlint and prettier --check
       },
     ],
   );
+});
+
+test("buildToolInvocations skips oxlint when only non-JS lintable files changed", () => {
+  assert.deepEqual(buildToolInvocations(["docs/guide.md", "styles/app.css"]), [
+    {
+      label: "prettier --check",
+      command: "npx",
+      args: ["prettier", "--check", "docs/guide.md", "styles/app.css"],
+    },
+  ]);
 });
 
 test("clean changed branch passes both tools with exit 0 and preserves spaces in argv", (t) => {
