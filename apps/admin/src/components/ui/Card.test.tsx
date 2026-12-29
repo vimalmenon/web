@@ -7,7 +7,16 @@ import { Card as uiCard } from './index';
 
 afterEach(cleanup);
 
-const cardClasses = ['rounded-card', 'border', 'border-border', 'bg-surface', 'p-4'];
+const cardClasses = [
+  'rounded-card',
+  'border',
+  'border-border',
+  'bg-surface',
+  'p-4',
+  'focus-visible:outline-2',
+  'focus-visible:outline-offset-2',
+  'focus-visible:outline-primary',
+];
 
 describe('Card semantic container and barrel export', () => {
   it('re-exports the shared Card from the stub module', () => {

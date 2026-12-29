@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { focusRing } from '../../lib/focusRing';
 import type { Tone } from './index';
 import { Card } from './index';
 
@@ -47,7 +48,7 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
               {item.to ? (
                 <Link
                   to={item.to}
-                  className="flex min-h-11 flex-col justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className={`flex min-h-11 flex-col justify-center rounded-md ${focusRing}`}
                 >
                   {content}
                 </Link>

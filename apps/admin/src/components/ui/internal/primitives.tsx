@@ -1,4 +1,5 @@
 import { type AriaRole, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { focusRing } from '../../../lib/focusRing';
 
 type ButtonBaseProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -81,7 +82,7 @@ export function Button({
   const sizes = { sm: 'px-2.5 py-1 text-xs', md: 'px-3 py-1.5 text-sm' };
   const widthClass =
     fullWidth === true ? 'w-full' : fullWidth === false ? 'w-auto' : 'w-full sm:w-auto';
-  const buttonClassName = `inline-flex min-h-11 ${widthClass} items-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' min-w-11 justify-center focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary' : ''}`;
+  const buttonClassName = `inline-flex min-h-11 ${widthClass} items-center gap-1.5 rounded-lg font-medium transition-colors ${focusRing} disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}${iconOnly ? ' min-w-11 justify-center focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary' : ''}`;
 
   if (href !== undefined) {
     return (
