@@ -1,87 +1,65 @@
 #!/usr/bin/env node
-
 /**
- * Evidence collection script for compliance tests.
- * Runs vitest first, then grep commands, capturing all output to a combined evidence file.
+ * Evidence run orchestrator (COM-1059, COM-1060).
+ *
+ * Runs vitest on the compliance-tests directory, captures the output, and
+ * appends it to the combined evidence file. Then invokes grep-evidence.mjs
+ * to collect grep-based evidence and appends that to the same file under a
+ * grep section header. Tracks both exit codes and exits non-zero when either
+ * step fails without swallowing the first failure.
  */
+import { spawnSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-import { execSync } from "node:child_process";
-import { appendFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+const EVIDENCE_FILE = fileURLToPath(
+  new URL("../apps/admin/compliance-evidence.txt", import.meta.url),
+);
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-const EVIDENCE_FILE = join(process.cwd(), "apps/admin/compliance-evidence.txt");
-const ADMIN_DIR = join(process.cwd(), "apps/admin");
+const timestamp = new Date().toISOString();
 
-// Clear the evidence file at the start
-writeFileSync(EVIDENCE_FILE, "");
+// Step 1: Run vitest and capture output
+console.log("## Step 1: Running vitest...\n");
+const vitestResult = spawnSync(
+  "npx",
+  ["vitest", "run", "src/compliance-tests/"],
+  {
+    encoding: "utf8",
+    cwd: `${REPO_ROOT}/apps/admin`,
+    stdio: ["inherit", "pipe", "pipe"],
+  },
+);
+const vitestExitCode = vitestResult.status ?? 1;
+const vitestOutput = (vitestResult.stdout || "") + (vitestResult.stderr || "");
 
-console.log("=== Evidence Collection Script ===\n");
+// Append vitest output to evidence file
+const vitestEvidence = `\n\n## Vitest Evidence (${timestamp})\n\nExit code: ${vitestExitCode}\n\n${vitestOutput}\n`;
+appendFileSync(EVIDENCE_FILE, vitestEvidence);
+console.log(`\nVitest exit code: ${vitestExitCode}`);
+console.log(`\nVitest evidence appended to ${EVIDENCE_FILE}`);
 
-// Step 1: Run vitest with verbose output
-console.log("Step 1: Running vitest with verbose output...");
-const vitestHeader = `=== VITEST EVIDENCE ===
-Date: ${new Date().toISOString()}
-Command: npx vitest run complianceBadge --reporter=verbose
-Working directory: ${ADMIN_DIR}
+// Step 2: Invoke grep-evidence.mjs after vitest finishes (even if vitest failed)
+console.log("\n## Step 2: Running grep-evidence...\n");
+const grepResult = spawnSync("node", ["scripts/grep-evidence.mjs"], {
+  encoding: "utf8",
+  cwd: REPO_ROOT,
+  stdio: ["inherit", "pipe", "pipe"],
+});
+const grepExitCode = grepResult.status ?? 1;
+const grepOutput = (grepResult.stdout || "") + (grepResult.stderr || "");
 
-`;
+// Print grep output to console
+process.stdout.write(grepOutput);
 
-appendFileSync(EVIDENCE_FILE, vitestHeader);
+// Append grep output to the same evidence file under a grep section header
+const grepEvidence = `\n\n## Grep Evidence (${timestamp})\n\nExit code: ${grepExitCode}\n\n${grepOutput}\n`;
+appendFileSync(EVIDENCE_FILE, grepEvidence);
+console.log(`\nGrep evidence exit code: ${grepExitCode}`);
+console.log(`\nGrep evidence appended to ${EVIDENCE_FILE}`);
 
-let vitestExitCode = 0;
-try {
-  const vitestOutput = execSync(
-    "npx vitest run complianceBadge --reporter=verbose",
-    {
-      cwd: ADMIN_DIR,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-    },
-  );
-  appendFileSync(EVIDENCE_FILE, vitestOutput);
-  console.log("✓ Vitest completed successfully");
-} catch (error) {
-  vitestExitCode = error.status || 1;
-  appendFileSync(EVIDENCE_FILE, error.stdout || "");
-  appendFileSync(EVIDENCE_FILE, error.stderr || "");
-  console.error(`✗ Vitest failed with exit code ${vitestExitCode}`);
-}
-
-appendFileSync(EVIDENCE_FILE, `\nVitest exit code: ${vitestExitCode}\n\n`);
-
-// Step 2: Run grep commands with deterministic sorting
-console.log("\nStep 2: Running grep commands...");
-const grepHeader = `=== GREP EVIDENCE ===
-Date: ${new Date().toISOString()}
-Command: grep -r 'node:fs' src/compliance-tests | LC_ALL=C sort
-Working directory: ${ADMIN_DIR}
-
-`;
-
-appendFileSync(EVIDENCE_FILE, grepHeader);
-
-try {
-  const grepOutput = execSync(
-    "grep -r 'node:fs' src/compliance-tests | LC_ALL=C sort",
-    {
-      cwd: ADMIN_DIR,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-    },
-  );
-  appendFileSync(EVIDENCE_FILE, grepOutput);
-  console.log("✓ Grep completed successfully");
-} catch (error) {
-  console.error(`✗ Grep failed: ${error.message}`);
-}
-
-appendFileSync(EVIDENCE_FILE, "\n");
-
-console.log(`\n=== Evidence collection complete ===`);
-console.log(`Evidence file: ${EVIDENCE_FILE}`);
-console.log(`Vitest exit code: ${vitestExitCode}`);
-
-// Exit with vitest exit code if it failed
-if (vitestExitCode !== 0) {
-  process.exit(vitestExitCode);
-}
+const exitCode = vitestExitCode !== 0 ? vitestExitCode : grepExitCode;
+process.exitCode = exitCode;
+console.log(
+  `\nEvidence run complete (vitest exit ${vitestExitCode}, grep exit ${grepExitCode}); exiting ${exitCode}.`,
+);
