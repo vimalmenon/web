@@ -189,6 +189,8 @@ export default function EpicDetailPage() {
   }, [fetchData]);
 
   const breadcrumbItems = [
+    { label: 'Home', to: '/' },
+    { label: 'Work', to: '/work/stories' },
     { label: 'Epics', to: '/work/epics' },
     { label: epic?.title || epicId || 'Epic' },
   ];

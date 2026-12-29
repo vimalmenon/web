@@ -7,9 +7,9 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 
 afterEach(cleanup);
 
-function renderPage() {
+function renderPage(initialPath = '/work/epics/COM-1') {
   return render(
-    <MemoryRouter initialEntries={['/work/epics/COM-1']}>
+    <MemoryRouter initialEntries={[initialPath]}>
       <BreadcrumbProvider>
         <Routes>
           <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
@@ -74,6 +74,49 @@ describe('EpicDetailPage', () => {
   it('renders the page shell with breadcrumb', () => {
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
     renderPage();
+    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
+  });
+
+  it('renders a single full breadcrumb trail Home / Work / Epics / epic title', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    await screen.findByRole('heading', { name: /Improvement tracking epic/i });
+    const navigation = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const items = within(navigation).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Home',
+      'Work',
+      'Epics',
+      'Improvement tracking epic',
+    ]);
+    expect(within(navigation).getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
+    expect(within(navigation).getByRole('link', { name: 'Work' }).getAttribute('href')).toBe(
+      '/work/stories'
+    );
+    expect(within(navigation).getByRole('link', { name: 'Epics' }).getAttribute('href')).toBe(
+      '/work/epics'
+    );
+    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
+  });
+
+  it('updates the breadcrumb epic title for different epic detail pages', async () => {
+    vi.stubGlobal(
+      'fetch',
+      mockFetch([
+        { ...epic, identifier: 'COM-42', title: 'Agent Improvement epic' },
+        { ...child, identifier: 'COM-43', parent: 'COM-42' },
+      ])
+    );
+    renderPage('/work/epics/COM-42');
+
+    await screen.findByRole('heading', { name: /Agent Improvement epic/i });
+    const navigation = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(
+      within(navigation)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Home', 'Work', 'Epics', 'Agent Improvement epic']);
     expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
   });
 
