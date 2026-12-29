@@ -4,6 +4,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ImprovementDetailPage from './ImprovementDetailPage';
 import { getImprovement, updateImprovementStatus, type Improvement } from '../lib/improvements';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 vi.mock('../lib/improvements', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/improvements')>();
@@ -74,9 +76,12 @@ const improvements: Record<string, Improvement> = {
 function renderPage(id: string) {
   return render(
     <MemoryRouter initialEntries={[`/work/stories/improvements/${id}`]}>
-      <Routes>
-        <Route path="/work/stories/improvements/:id" element={<ImprovementDetailPage />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Routes>
+          <Route path="/work/stories/improvements/:id" element={<ImprovementDetailPage />} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }

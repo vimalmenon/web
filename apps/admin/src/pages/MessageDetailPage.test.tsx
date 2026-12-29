@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useHeliosData } from '../context/HeliosDataContext';
 import type { Message } from '../lib/types';
 import { MessageDetailPage } from './MessageDetailPage';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 vi.mock('../context/HeliosDataContext', () => ({ useHeliosData: vi.fn() }));
 
@@ -45,9 +47,12 @@ function mockCtx(messages: Message[], msgLoading = false) {
 function renderPage() {
   render(
     <MemoryRouter initialEntries={['/work/messages/m1']}>
-      <Routes>
-        <Route path="/work/messages/:messageId" element={<MessageDetailPage />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Routes>
+          <Route path="/work/messages/:messageId" element={<MessageDetailPage />} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }

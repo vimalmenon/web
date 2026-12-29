@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { AdminPageShell, Card, Badge, Button, LiveRegion } from '../components/ui';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import { ArrowLeft } from 'lucide-react';
 import { API_BASE } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
@@ -72,10 +72,11 @@ export default function WorkStoryDetailPage() {
   }, [epicId, storyId]);
 
   const breadcrumbItems = [
-    { label: 'Epics', href: '/work/epics' },
-    { label: epic?.title || epicId || 'Epic', href: `/work/epics/${epicId}` },
+    { label: 'Epics', to: '/work/epics' },
+    { label: epic?.title || epicId || 'Epic', to: `/work/epics/${epicId}` },
     { label: story?.title || storyId || 'Story' },
   ];
+  useBreadcrumbTrail(breadcrumbItems);
 
   const getStateBadgeTone = (state: string) => {
     const tones: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
@@ -104,7 +105,6 @@ export default function WorkStoryDetailPage() {
     <AdminPageShell
       title={story?.title || storyId || 'Story'}
       description="Story details within epic context"
-      breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[
         { to: `/work/epics/${epicId}`, label: 'Back to Epic' },
         { to: '/work/epics', label: 'All Epics' },

@@ -10,7 +10,7 @@ import {
   ClearableInput,
   LiveRegion,
 } from '../components/ui';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import { API_BASE } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
 
@@ -555,6 +555,7 @@ export default function WorkPage() {
   );
 
   const breadcrumbItems = [{ label: 'Epics' }];
+  useBreadcrumbTrail(breadcrumbItems);
 
   const hasActiveFilters =
     statusFilter || priorityFilter || epicFilter || needsTriageFilter || searchQuery;
@@ -595,7 +596,6 @@ export default function WorkPage() {
     <AdminPageShell
       title="Epics"
       description="View and manage epics and their child stories"
-      breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[
         { to: '/work/stories', label: 'Work Stories' },
         { to: '/stories/backlog', label: 'Backlog' },

@@ -1,3 +1,4 @@
+export { Breadcrumbs } from '../Breadcrumbs';
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
 export { Badge, badgeVariants } from './Badge';
