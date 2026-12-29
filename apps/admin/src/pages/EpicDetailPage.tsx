@@ -18,12 +18,14 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Circle,
   Clock,
   FileText,
   GitBranch,
   ListChecks,
+  Loader2,
 } from 'lucide-react';
 import { API_BASE, getAuditEntries, type AuditEntry } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
@@ -56,6 +58,43 @@ type SortDirection = 'asc' | 'desc';
 interface AcceptanceCriterion {
   text: string;
   checked: boolean;
+}
+
+function CollapsibleSection({
+  title,
+  icon: Icon,
+  count,
+  id,
+  children,
+}: {
+  title: string;
+  icon: typeof Calendar;
+  count?: number;
+  id?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details open className="group mb-6">
+      <Card>
+        <summary
+          className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+        >
+          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span id={id} className="min-w-0 flex-1 break-words">
+            {title}
+          </span>
+          {count !== undefined && (
+            <span className="text-base font-normal text-muted-foreground">({count})</span>
+          )}
+          <ChevronDown
+            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="mt-4">{children}</div>
+      </Card>
+    </details>
+  );
 }
 
 async function apiHeaders() {
@@ -249,7 +288,31 @@ export default function EpicDetailPage() {
         { to: '/work/stories', label: 'Work Stories' },
       ]}
     >
-      {loading && <Skeleton rows={3} label="Loading epic..." />}
+      {loading && (
+        <Card
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-busy="true"
+          aria-label="Loading epic..."
+          className="p-4 sm:p-6"
+        >
+          <div
+            data-testid="epic-mobile-loading-spinner"
+            className="flex min-h-32 flex-col items-center justify-center gap-3 sm:hidden"
+          >
+            <Loader2
+              aria-hidden="true"
+              className="h-8 w-8 animate-spin text-primary motion-reduce:animate-none"
+            />
+            <p className="text-sm text-muted">Loading epic...</p>
+          </div>
+          <div className="hidden sm:block">
+            <Skeleton rows={3} decorative />
+          </div>
+          <span className="sr-only">Loading epic...</span>
+        </Card>
+      )}
 
       {error && <ErrorNote onRetry={fetchData}>{error}</ErrorNote>}
 
@@ -269,15 +332,32 @@ export default function EpicDetailPage() {
             politeness="polite"
             data-testid="epic-loaded-announcement"
           />
+          {/* Sticky header keeps epic context and navigation accessible while scrolling */}
+          <header
+            data-testid="epic-sticky-header"
+            className="sticky top-14 z-20 -mx-4 mb-4 flex min-h-14 items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:gap-3 sm:px-6"
+          >
+            <Link
+              to="/work/epics"
+              aria-label="Back to Epics"
+              className={`inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <p className="min-w-0 truncate text-sm font-semibold">{epic.title}</p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1 sm:gap-1.5">
+                <Badge tone={getStateBadgeTone(epic.state)} className="max-sm:px-1.5">
+                  {epic.state}
+                </Badge>
+                <Badge tone="neutral" className="max-sm:px-1.5">
+                  {epic.identifier}
+                </Badge>
+              </div>
+            </div>
+          </header>
           {/* Hero Section */}
           <div className="mb-8">
-            <Link to="/work/epics" className={`inline-block ${focusRing} rounded`}>
-              <Button variant="ghost" size="sm" className="mb-4 min-h-11">
-                <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
-                Back to Epics
-              </Button>
-            </Link>
-
             <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-surface to-surface">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
@@ -287,18 +367,35 @@ export default function EpicDetailPage() {
                   <h2 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">
                     {epic.title}
                   </h2>
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <Badge tone={getStateBadgeTone(epic.state)}>{epic.state}</Badge>
-                    <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
-                    <Badge tone="neutral">{epic.identifier}</Badge>
+                  <div className="mt-4 flex flex-wrap items-center gap-1 sm:gap-2">
+                    <Badge tone={getStateBadgeTone(epic.state)} className="max-sm:px-1.5">
+                      {epic.state}
+                    </Badge>
+                    <Badge tone="info" className="max-sm:px-1.5">
+                      Priority: {getPriorityLabel(epic.priority)}
+                    </Badge>
+                    <Badge tone="neutral" className="max-sm:px-1.5">
+                      {epic.identifier}
+                    </Badge>
                   </div>
                   {epic.labels.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {epic.labels.map((label) => (
-                        <Badge key={label} tone="neutral">
+                    <div className="mt-3 flex flex-wrap gap-1 sm:gap-1.5">
+                      {epic.labels.map((label, index) => (
+                        <Badge
+                          key={label}
+                          tone="neutral"
+                          className={
+                            index >= 2 ? 'hidden max-sm:px-1.5 sm:inline-flex' : 'max-sm:px-1.5'
+                          }
+                        >
                           {label}
                         </Badge>
                       ))}
+                      {epic.labels.length > 2 && (
+                        <Badge tone="neutral" className="px-1.5 sm:hidden">
+                          +{epic.labels.length - 2}
+                        </Badge>
+                      )}
                     </div>
                   )}
                 </div>
@@ -367,103 +464,88 @@ export default function EpicDetailPage() {
 
           {/* Timeline Section */}
           {(epic.grooming_started_at || epic.started_at || epic.completed_at) && (
-            <Card className="mb-6">
-              <div className="p-4">
-                <h2
-                  className="text-lg font-semibold mb-4 flex items-center gap-2"
-                  id="timeline-heading"
-                >
-                  <Calendar className="h-5 w-5" aria-hidden="true" />
-                  Timeline
-                </h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Grooming Started</p>
-                    <p className="text-sm font-medium">{formatDate(epic.grooming_started_at)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Grooming Completed</p>
-                    <p className="text-sm font-medium">{formatDate(epic.grooming_completed_at)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Started</p>
-                    <p className="text-sm font-medium">{formatDate(epic.started_at)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Completed</p>
-                    <p className="text-sm font-medium">{formatDate(epic.completed_at)}</p>
-                  </div>
+            <CollapsibleSection title="Timeline" icon={Calendar}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Grooming Started</p>
+                  <p className="text-sm font-medium">{formatDate(epic.grooming_started_at)}</p>
                 </div>
-                {(epic.grooming_started_at || epic.started_at) && epic.completed_at && (
-                  <div className="mt-4 pt-4 border-t">
-                    <p className="text-xs text-muted-foreground mb-1">Total Duration</p>
-                    <p className="text-sm font-semibold">
-                      {calculateDuration(
-                        epic.grooming_started_at || epic.started_at,
-                        epic.completed_at
-                      )}
-                    </p>
-                  </div>
-                )}
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Grooming Completed</p>
+                  <p className="text-sm font-medium">{formatDate(epic.grooming_completed_at)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Started</p>
+                  <p className="text-sm font-medium">{formatDate(epic.started_at)}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Completed</p>
+                  <p className="text-sm font-medium">{formatDate(epic.completed_at)}</p>
+                </div>
               </div>
-            </Card>
+              {(epic.grooming_started_at || epic.started_at) && epic.completed_at && (
+                <div className="mt-4 pt-4 border-t">
+                  <p className="text-xs text-muted-foreground mb-1">Total Duration</p>
+                  <p className="text-sm font-semibold">
+                    {calculateDuration(
+                      epic.grooming_started_at || epic.started_at,
+                      epic.completed_at
+                    )}
+                  </p>
+                </div>
+              )}
+            </CollapsibleSection>
           )}
 
           {/* QA Review Section */}
           {epic.qa_verdict && (
-            <Card className="mb-6">
-              <div className="p-4">
-                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2" id="qa-heading">
-                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                  QA Review
-                </h2>
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Verdict</p>
-                    <Badge tone={epic.qa_verdict === 'pass' ? 'success' : 'danger'}>
-                      {epic.qa_verdict.toUpperCase()}
-                    </Badge>
-                  </div>
-                  {epic.qa_reviewer && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Reviewer</p>
-                      <p className="text-sm">{epic.qa_reviewer}</p>
-                    </div>
-                  )}
-                  {epic.qa_reviewed_at && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Reviewed At</p>
-                      <p className="text-sm">{formatDate(epic.qa_reviewed_at)}</p>
-                    </div>
-                  )}
-                  {epic.qa_findings && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Findings</p>
-                      <p className="text-sm whitespace-pre-wrap break-words">{epic.qa_findings}</p>
-                    </div>
-                  )}
-                  {epic.qa_evidence && epic.qa_evidence.length > 0 && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Evidence</p>
-                      <ul className="space-y-1">
-                        {epic.qa_evidence.map((link, idx) => (
-                          <li key={idx}>
-                            <a
-                              href={link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm text-primary hover:underline break-words"
-                            >
-                              {link}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+            <CollapsibleSection title="QA Review" icon={CheckCircle2}>
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Verdict</p>
+                  <Badge tone={epic.qa_verdict === 'pass' ? 'success' : 'danger'}>
+                    {epic.qa_verdict.toUpperCase()}
+                  </Badge>
                 </div>
+                {epic.qa_reviewer && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Reviewer</p>
+                    <p className="text-sm">{epic.qa_reviewer}</p>
+                  </div>
+                )}
+                {epic.qa_reviewed_at && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Reviewed At</p>
+                    <p className="text-sm">{formatDate(epic.qa_reviewed_at)}</p>
+                  </div>
+                )}
+                {epic.qa_findings && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Findings</p>
+                    <p className="text-sm whitespace-pre-wrap break-words">{epic.qa_findings}</p>
+                  </div>
+                )}
+                {epic.qa_evidence && epic.qa_evidence.length > 0 && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Evidence</p>
+                    <ul className="space-y-1">
+                      {epic.qa_evidence.map((link, idx) => (
+                        <li key={idx}>
+                          <a
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-11 items-center break-words text-sm text-primary hover:underline"
+                          >
+                            {link}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
-            </Card>
+            </CollapsibleSection>
           )}
 
           <div className="my-8 border-t border-border" aria-hidden="true" />
@@ -518,7 +600,7 @@ export default function EpicDetailPage() {
                     <div key={story.identifier} role="listitem">
                       <Link
                         to={`/work/epics/${epicId}/stories/${story.identifier}`}
-                        className={`block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
+                        className={`block min-h-11 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${focusRing}`}
                         aria-label={`${story.title}, ${story.state}, Priority ${getPriorityLabel(story.priority)}`}
                       >
                         <div className="p-4 border rounded-lg hover:bg-surface-muted/50 hover:border-primary/30 hover:shadow-md transition-colors cursor-pointer group">
@@ -565,45 +647,38 @@ export default function EpicDetailPage() {
 
           {/* Activity Log Section */}
           {auditEntries.length > 0 && (
-            <Card>
-              <div className="p-4">
-                <h2
-                  className="text-lg font-semibold mb-4 flex items-center gap-2"
-                  id="activity-heading"
-                >
-                  <Clock className="h-5 w-5" aria-hidden="true" />
-                  Activity Log
-                  <span className="ml-2 text-muted-foreground font-normal">
-                    ({auditEntries.length})
-                  </span>
-                </h2>
-                <div className="space-y-2" role="list" aria-labelledby="activity-heading">
-                  {auditEntries.slice(0, 20).map((entry) => (
-                    <div
-                      key={entry.id}
-                      className="p-3 border-l-2 border-border bg-surface/40 rounded-r"
-                      role="listitem"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium break-words">
-                            {entry.field}: {entry.old_value || '—'} → {entry.new_value || '—'}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            by {entry.actor} • {formatDate(entry.created_at)}
-                          </p>
-                        </div>
+            <CollapsibleSection
+              title="Activity Log"
+              icon={Clock}
+              count={auditEntries.length}
+              id="activity-heading"
+            >
+              <div className="space-y-2" role="list" aria-labelledby="activity-heading">
+                {auditEntries.slice(0, 20).map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="p-3 border-l-2 border-border bg-surface/40 rounded-r"
+                    role="listitem"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium break-words">
+                          {entry.field}: {entry.old_value || '—'} → {entry.new_value || '—'}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          by {entry.actor} • {formatDate(entry.created_at)}
+                        </p>
                       </div>
                     </div>
-                  ))}
-                  {auditEntries.length > 20 && (
-                    <p className="text-xs text-muted-foreground text-center pt-2">
-                      Showing 20 of {auditEntries.length} entries
-                    </p>
-                  )}
-                </div>
+                  </div>
+                ))}
+                {auditEntries.length > 20 && (
+                  <p className="text-xs text-muted-foreground text-center pt-2">
+                    Showing 20 of {auditEntries.length} entries
+                  </p>
+                )}
               </div>
-            </Card>
+            </CollapsibleSection>
           )}
         </>
       )}
