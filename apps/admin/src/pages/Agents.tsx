@@ -119,7 +119,7 @@ export default function Agents({
           <OrgChart agents={agents} />
         ) : tab === 'directory' ? (
           <>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Users aria-hidden className="h-5 w-5 text-primary" />
               <Badge tone="primary">{agents.length} agents</Badge>
             </div>

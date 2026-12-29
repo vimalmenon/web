@@ -64,7 +64,7 @@ export default function AnomaliesPage() {
               key={`${a.service}-${a.metric}-${i}`}
               className="rounded-card border border-border bg-surface p-4"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">{a.service}</p>
                   <p className="text-xs text-muted">{a.metric}</p>

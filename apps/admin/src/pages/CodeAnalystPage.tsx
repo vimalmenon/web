@@ -431,7 +431,7 @@ function CodeAnalyst() {
           {activeTab === 'standards' && (
             <>
               <Card className="mt-4">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-semibold">Code standards</h3>
                   <Badge tone="neutral">{detectedStandards.length} detected</Badge>
                 </div>

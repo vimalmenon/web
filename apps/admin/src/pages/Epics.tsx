@@ -637,7 +637,7 @@ export default function Epics() {
                     <HighlightMatch text={epic.identifier} query={urlSearchQuery} />:{' '}
                     <HighlightMatch text={epic.title} query={urlSearchQuery} />
                   </span>
-                  <span className="flex shrink-0 items-center gap-2">
+                  <span className="flex flex-wrap shrink-0 items-center gap-2">
                     <Badge tone={getStoryStateTone(epic.state) ?? 'neutral'} size="md">
                       {epic.state ?? 'No state'}
                     </Badge>

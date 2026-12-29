@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { badgeVariants } from './Badge';
 import { Badge } from './index';
 import { Badge as uiBadge } from './index';
@@ -107,5 +108,78 @@ describe('Badge tone text colors', () => {
     expect(badge.getAttribute('aria-label')).toBe('Story state');
     expect(badge.getAttribute('title')).toBe('In Progress');
     expect(badgeVariants({ tone: 'danger' })).toContain('border-danger');
+  });
+});
+
+describe('Badge interactive variant', () => {
+  it('keeps the default Badge decorative with no focusability or hit area', () => {
+    render(<Badge>Decorative</Badge>);
+
+    const badge = screen.getByText('Decorative');
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.hasAttribute('tabindex')).toBe(false);
+    expect(badge.getAttribute('role')).toBeNull();
+    expect(badge.getAttribute('aria-pressed')).toBeNull();
+    expect(badge.className).not.toContain('badge-interactive');
+    expect(badge.className).not.toContain('after:absolute');
+    expect(badge.className).not.toContain('relative');
+  });
+
+  it('renders a native button with the accessible name and 44x44 ::after hit area', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Badge interactive onClick={onClick}>
+        Interactive
+      </Badge>
+    );
+
+    const badge = screen.getByRole('button', { name: 'Interactive' });
+    expect(badge.tagName).toBe('BUTTON');
+    expect(badge.getAttribute('type')).toBe('button');
+    expect(badge.getAttribute('data-interactive')).toBe('true');
+    expect(badge.className).toContain('badge-interactive');
+    expect(badge.className).toContain('relative');
+    expect(badge.className).toContain('after:absolute');
+    expect(badge.className).toContain('after:h-11');
+    expect(badge.className).toContain('after:w-11');
+    expect(badge.className).toContain('after:-translate-x-1/2');
+    expect(badge.className).toContain('after:-translate-y-1/2');
+    expect(badge.className).toContain('after:pointer-events-auto');
+    expect(badge.className).toContain('focus-visible:outline-2');
+    expect(badge.className).toContain('focus-visible:outline-primary');
+    // Pill geometry classes stay identical to the decorative variant.
+    expect(badge.className).toContain('px-2');
+    expect(badge.className).toContain('py-0.5');
+    expect(badge.className).toContain('rounded-full');
+    expect(badge.className).toContain('min-h-0');
+
+    await user.click(badge);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    badge.focus();
+    expect(document.activeElement).toBe(badge);
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(3);
+  });
+
+  it('supports onSelect as an opt-in interactive trigger and disabled state', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const { rerender } = render(<Badge onSelect={onSelect}>Selectable</Badge>);
+
+    const badge = screen.getByRole('button', { name: 'Selectable' });
+    expect(badge.tagName).toBe('BUTTON');
+    await user.click(badge);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Badge interactive disabled>
+        Disabled
+      </Badge>
+    );
+    const disabled = screen.getByRole('button', { name: 'Disabled' });
+    expect(disabled.hasAttribute('disabled')).toBe(true);
   });
 });
