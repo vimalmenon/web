@@ -13,6 +13,10 @@ export function Card({
   role,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-live': ariaLive,
+  'aria-atomic': ariaAtomic,
+  'aria-busy': ariaBusy,
   'data-testid': testId,
 }: {
   children: React.ReactNode;
@@ -22,6 +26,10 @@ export function Card({
   role?: React.HTMLAttributes<HTMLElement>['role'];
   'aria-label'?: string;
   'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'aria-live'?: 'off' | 'polite' | 'assertive';
+  'aria-atomic'?: boolean | 'true' | 'false';
+  'aria-busy'?: boolean | 'true' | 'false';
   'data-testid'?: string;
 }) {
   return (
@@ -31,6 +39,10 @@ export function Card({
       role={role}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-live={ariaLive}
+      aria-atomic={ariaAtomic}
+      aria-busy={ariaBusy}
       data-testid={testId}
     >
       {children}

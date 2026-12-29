@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { AdminPageShell, Card, Badge, Button } from '../components/ui';
+import { AdminPageShell, Card, Badge, Button, LiveRegion } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { ArrowLeft } from 'lucide-react';
 import { API_BASE } from '../lib/helios';
@@ -115,6 +115,7 @@ export default function WorkStoryDetailPage() {
           className="text-center py-12 text-muted-foreground"
           role="status"
           aria-live="polite"
+          aria-atomic="true"
           aria-busy="true"
         >
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
@@ -123,7 +124,7 @@ export default function WorkStoryDetailPage() {
       )}
 
       {error && (
-        <Card role="alert" aria-live="assertive">
+        <Card role="alert" aria-live="assertive" aria-atomic="true">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Error loading story</p>
             <p className="mt-1 text-sm">{error}</p>
@@ -132,7 +133,7 @@ export default function WorkStoryDetailPage() {
       )}
 
       {!loading && !error && !story && (
-        <Card role="alert">
+        <Card role="alert" aria-live="assertive" aria-atomic="true">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Story not found</p>
             <p className="mt-1 text-sm">The story you&apos;re looking for doesn&apos;t exist.</p>
@@ -142,6 +143,11 @@ export default function WorkStoryDetailPage() {
 
       {!loading && !error && story && (
         <>
+          <LiveRegion
+            message={`Story loaded: ${story.title}. ${story.state}.`}
+            politeness="polite"
+            data-testid="story-loaded-announcement"
+          />
           <div className="mb-6">
             <Link to={`/work/epics/${epicId}`} className={`inline-block ${focusRing} rounded`}>
               <Button variant="ghost" size="sm" className="mb-4 min-h-11">

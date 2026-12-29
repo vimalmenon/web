@@ -238,4 +238,54 @@ describe('EpicDetailPage', () => {
     expect(storyLink).toBeTruthy();
     expect(storyLink.getAttribute('href')).toBe('/work/epics/COM-1/stories/COM-2');
   });
+
+  it('announces the loading state politely with aria-live and aria-busy', () => {
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+    renderPage();
+
+    const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.getAttribute('aria-atomic')).toBe('true');
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.textContent).toContain('Loading epic...');
+  });
+
+  it('announces load errors assertively', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+      })
+    );
+    renderPage();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.getAttribute('aria-live')).toBe('assertive');
+    expect(alert.getAttribute('aria-atomic')).toBe('true');
+    expect(alert.textContent).toContain('Error loading epic');
+  });
+
+  it('announces loaded content with child story counts', async () => {
+    vi.stubGlobal('fetch', mockFetch([epic, child]));
+    renderPage();
+
+    const announcement = await screen.findByTestId('epic-loaded-announcement');
+    expect(announcement.getAttribute('aria-live')).toBe('polite');
+    expect(announcement.getAttribute('aria-atomic')).toBe('true');
+    expect(announcement.textContent).toBe(
+      'Epic loaded: Improvement tracking epic. 1 child story found.'
+    );
+  });
+
+  it('announces an epic-not-found state assertively', async () => {
+    vi.stubGlobal('fetch', mockFetch([child]));
+    renderPage();
+
+    const notFound = await screen.findByText('Epic not found');
+    const card = notFound.closest('[role="alert"]');
+    expect(card).toBeTruthy();
+    expect(card?.getAttribute('aria-live')).toBe('assertive');
+    expect(card?.getAttribute('aria-atomic')).toBe('true');
+  });
 });

@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Card as StubCard } from './Card';
@@ -68,5 +69,25 @@ describe('Card', () => {
     render(<Card>Content</Card>);
 
     expect(screen.getByText('Content').hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('forwards aria-live, aria-atomic, aria-busy and aria-describedby attributes', () => {
+    render(
+      <Card
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        aria-busy="false"
+        aria-describedby="error-detail"
+      >
+        <span id="error-detail">Error details</span>
+      </Card>
+    );
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveAttribute('aria-live', 'assertive');
+    expect(alert).toHaveAttribute('aria-atomic', 'true');
+    expect(alert).toHaveAttribute('aria-busy', 'false');
+    expect(alert).toHaveAttribute('aria-describedby', 'error-detail');
   });
 });

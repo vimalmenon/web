@@ -56,6 +56,7 @@ export function Skeleton({
       aria-label={accessibleLabel}
       aria-busy="true"
       aria-live="polite"
+      aria-atomic="true"
     >
       {placeholders}
       <span className="sr-only">{accessibleLabel}</span>

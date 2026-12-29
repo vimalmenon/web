@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Card,
+  LiveRegion,
   Skeleton,
   Tabs,
   type TabOption,
@@ -222,10 +223,10 @@ export default function EpicDetailPage() {
         { to: '/work/stories', label: 'Work Stories' },
       ]}
     >
-      {loading && <Skeleton rows={3} />}
+      {loading && <Skeleton rows={3} label="Loading epic..." />}
 
       {error && (
-        <Card role="alert" aria-live="assertive">
+        <Card role="alert" aria-live="assertive" aria-atomic="true">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Error loading epic</p>
             <p className="mt-1 text-sm">{error}</p>
@@ -234,7 +235,7 @@ export default function EpicDetailPage() {
       )}
 
       {!loading && !error && !epic && (
-        <Card role="alert">
+        <Card role="alert" aria-live="assertive" aria-atomic="true">
           <div className="p-4 text-center text-danger">
             <p className="font-medium">Epic not found</p>
             <p className="mt-1 text-sm">The epic you&apos;re looking for doesn&apos;t exist.</p>
@@ -244,6 +245,11 @@ export default function EpicDetailPage() {
 
       {!loading && !error && epic && (
         <>
+          <LiveRegion
+            message={`Epic loaded: ${epic.title}. ${stories.length} ${stories.length === 1 ? 'child story' : 'child stories'} found.`}
+            politeness="polite"
+            data-testid="epic-loaded-announcement"
+          />
           {/* Hero Section */}
           <div className="mb-8">
             <Link to="/work/epics" className={`inline-block ${focusRing} rounded`}>

@@ -8,6 +8,7 @@ import {
   DateInput,
   EmptyNote,
   ErrorNote,
+  LiveRegion,
   PageHeader,
   Select,
   Skeleton,
@@ -228,7 +229,7 @@ export default function Epics() {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span aria-live="polite" className="text-sm text-muted">
+          <span aria-live="polite" aria-atomic="true" className="text-sm text-muted">
             Active filters: {activeFilterCount}
           </span>
           {visibleEpics.length > 0 && (
@@ -238,6 +239,19 @@ export default function Epics() {
           )}
         </div>
       </section>
+      <LiveRegion
+        message={
+          !loading && !error
+            ? `${visibleEpics.length} ${visibleEpics.length === 1 ? 'epic' : 'epics'} found${
+                activeFilterCount > 0
+                  ? ` with ${activeFilterCount} active ${activeFilterCount === 1 ? 'filter' : 'filters'}`
+                  : ''
+              }`
+            : ''
+        }
+        politeness="polite"
+        data-testid="epics-result-announcement"
+      />
       {!loading && !error && (
         <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted">
           Showing {visibleEpics.length} of {mainEpics.length} epics
