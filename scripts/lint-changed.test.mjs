@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -12,6 +14,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  buildToolInvocations,
   DIFF_ARGS,
   filterLintableFiles,
   LINTABLE_EXTENSIONS,
@@ -41,18 +44,41 @@ function pointOriginMainAtHead(dir) {
   git(dir, "update-ref", "refs/remotes/origin/main", "HEAD");
 }
 
-function makeFakeToolBin(dir) {
+function makeFakeToolBin(dir, { oxlintExit = 0, prettierExit = 0 } = {}) {
   const binDir = path.join(dir, "fake-bin");
   mkdirSync(binDir, { recursive: true });
-  for (const tool of ["oxlint", "prettier"]) {
-    const toolPath = path.join(binDir, tool);
-    writeFileSync(
-      toolPath,
-      `#!/bin/sh\necho invoked >> "${path.join(dir, "tool-invoked.log")}"\nexit 1\n`,
-    );
-    chmodSync(toolPath, 0o755);
-  }
+  const logPath = path.join(dir, "tool-invoked.log");
+  const toolPath = path.join(binDir, "npx");
+  writeFileSync(
+    toolPath,
+    `#!/bin/sh
+for arg in "$@"; do
+  printf 'ARG:%s\\n' "$arg" >> "${logPath}"
+done
+printf 'END\\n' >> "${logPath}"
+case "$1" in
+  oxlint) exit ${oxlintExit} ;;
+  prettier) exit ${prettierExit} ;;
+esac
+exit 0
+`,
+  );
+  chmodSync(toolPath, 0o755);
   return binDir;
+}
+
+function toolInvocations(dir) {
+  const logPath = path.join(dir, "tool-invoked.log");
+  if (!existsSync(logPath)) return [];
+  return readFileSync(logPath, "utf8")
+    .split("END\n")
+    .filter((block) => block.trim().length > 0)
+    .map((block) =>
+      block
+        .split("\n")
+        .filter((line) => line.startsWith("ARG:"))
+        .map((line) => line.slice(4)),
+    );
 }
 
 function runScript(dir, binDir) {
@@ -156,7 +182,7 @@ test("exits 0 without invoking tools when only non-lintable files changed", (t) 
   );
 });
 
-test("lists lintable changed files and excludes deleted files via ACMR", (t) => {
+test("lists lintable changed files, excludes deleted files via ACMR, and runs both tools", (t) => {
   const dir = initRepo();
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(path.join(dir, "gone.ts"), "export const gone = 1;\n");
@@ -178,10 +204,10 @@ test("lists lintable changed files and excludes deleted files via ACMR", (t) => 
   assert.match(result.stdout, /added\.css/);
   assert.doesNotMatch(result.stdout, /gone\.ts/);
   assert.doesNotMatch(result.stdout, /ignored\.txt/);
-  assert.equal(
-    spawnSync("test", ["-e", path.join(dir, "tool-invoked.log")]).status === 0,
-    false,
-  );
+  assert.deepEqual(toolInvocations(dir), [
+    ["oxlint", "added.css", "keep.md"],
+    ["prettier", "--check", "added.css", "keep.md"],
+  ]);
 });
 
 test("runLintChanged returns 0 with no output files for empty diff", () => {
@@ -212,4 +238,106 @@ test("deleted-only change produces no lintable files and exit 0", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /no lintable changed files/);
   assert.doesNotMatch(result.stdout, /removed\.ts/);
+  assert.deepEqual(toolInvocations(dir), []);
+});
+
+test("buildToolInvocations uses argv arrays with npx oxlint and prettier --check", () => {
+  assert.deepEqual(
+    buildToolInvocations(["src/with space.ts", "apps/admin/a.tsx"]),
+    [
+      {
+        label: "oxlint",
+        command: "npx",
+        args: ["oxlint", "src/with space.ts", "apps/admin/a.tsx"],
+      },
+      {
+        label: "prettier --check",
+        command: "npx",
+        args: ["prettier", "--check", "src/with space.ts", "apps/admin/a.tsx"],
+      },
+    ],
+  );
+});
+
+test("clean changed branch passes both tools with exit 0 and preserves spaces in argv", (t) => {
+  const dir = initRepo();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, "keep.ts"), "export const a = 1;\n");
+  commitAll(dir, "initial");
+  pointOriginMainAtHead(dir);
+  writeFileSync(path.join(dir, "src with space.ts"), "export const b = 2;\n");
+  commitAll(dir, "clean change");
+  const binDir = makeFakeToolBin(dir, { oxlintExit: 0, prettierExit: 0 });
+
+  const result = runScript(dir, binDir);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(toolInvocations(dir), [
+    ["oxlint", "src with space.ts"],
+    ["prettier", "--check", "src with space.ts"],
+  ]);
+});
+
+test("prettier failure propagates a non-zero exit code after running both tools", (t) => {
+  const dir = initRepo();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, "keep.ts"), "export const a = 1;\n");
+  commitAll(dir, "initial");
+  pointOriginMainAtHead(dir);
+  writeFileSync(path.join(dir, "dirty.ts"), "export const b=2\n");
+  commitAll(dir, "unformatted change");
+  const binDir = makeFakeToolBin(dir, { oxlintExit: 0, prettierExit: 1 });
+
+  const result = runScript(dir, binDir);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /prettier --check failed/);
+  assert.deepEqual(toolInvocations(dir), [
+    ["oxlint", "dirty.ts"],
+    ["prettier", "--check", "dirty.ts"],
+  ]);
+});
+
+test("oxlint violation propagates a non-zero exit code even when prettier passes", (t) => {
+  const dir = initRepo();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, "keep.ts"), "export const a = 1;\n");
+  commitAll(dir, "initial");
+  pointOriginMainAtHead(dir);
+  writeFileSync(path.join(dir, "lint-bad.ts"), "export const b = 2;\n");
+  commitAll(dir, "lint violation");
+  const binDir = makeFakeToolBin(dir, { oxlintExit: 1, prettierExit: 0 });
+
+  const result = runScript(dir, binDir);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /oxlint failed/);
+  assert.deepEqual(toolInvocations(dir), [
+    ["oxlint", "lint-bad.ts"],
+    ["prettier", "--check", "lint-bad.ts"],
+  ]);
+});
+
+test("tool spawn errors propagate a non-zero exit code", () => {
+  const stderr = { write: () => {} };
+  const result = runLintChanged({
+    execFileSyncImpl: () => "a.ts\n",
+    spawnSyncImpl: () => ({ error: new Error("npx missing") }),
+    stdout: { write: () => {} },
+    stderr,
+  });
+  assert.deepEqual(result.lintableFiles, ["a.ts"]);
+  assert.equal(result.exitCode, 1);
+});
+
+test("empty diff exits 0 and never calls spawnSync", () => {
+  let spawned = false;
+  const result = runLintChanged({
+    execFileSyncImpl: () => "",
+    spawnSyncImpl: () => {
+      spawned = true;
+      return { status: 0 };
+    },
+    stdout: { write: () => {} },
+    stderr: { write: () => {} },
+  });
+  assert.deepEqual(result, { lintableFiles: [], exitCode: 0 });
+  assert.equal(spawned, false);
 });
