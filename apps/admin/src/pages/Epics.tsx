@@ -13,10 +13,15 @@ import {
   LiveRegion,
   PageHeader,
   Select,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
   Skeleton,
   StoriesNav,
   StoryRow,
 } from '../components/ui';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { unwrapListResponse } from '../lib/api';
 import { isIsoDate } from '../lib/burndownWindow';
 import {
@@ -104,6 +109,79 @@ function storyOrder(a: BacklogItem, b: BacklogItem): number {
   return aPriority - bPriority || a.identifier.localeCompare(b.identifier);
 }
 
+function EpicFilterFields({
+  idPrefix,
+  stateFilter,
+  stateOptions,
+  onStateChange,
+  datePreset,
+  onDatePresetChange,
+  dateFrom,
+  dateTo,
+  onFromChange,
+  onToChange,
+}: {
+  idPrefix: string;
+  stateFilter: string;
+  stateOptions: { value: string; label: string }[];
+  onStateChange: (value: string) => void;
+  datePreset: EpicDatePreset;
+  onDatePresetChange: (value: string) => void;
+  dateFrom: string;
+  dateTo: string;
+  onFromChange: (value: string) => void;
+  onToChange: (value: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-1 text-sm">
+        <span id={`${idPrefix}-state-label`} className="font-medium">
+          State
+        </span>
+        <Select
+          aria-label="State"
+          className="w-full"
+          value={stateFilter}
+          onChange={onStateChange}
+          options={stateOptions}
+        />
+      </div>
+      <div className="flex min-w-0 flex-col gap-1 text-sm">
+        <span className="font-medium">Date range</span>
+        <Select
+          aria-label="Date range"
+          className="w-full"
+          value={datePreset}
+          onChange={onDatePresetChange}
+          options={DATE_PRESETS}
+        />
+      </div>
+      {datePreset === 'custom' && (
+        <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+          <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor={`${idPrefix}-date-from`}>
+            From
+            <DateInput
+              id={`${idPrefix}-date-from`}
+              value={dateFrom}
+              onChange={(event) => onFromChange(event.target.value)}
+              className="w-full"
+            />
+          </label>
+          <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor={`${idPrefix}-date-to`}>
+            To
+            <DateInput
+              id={`${idPrefix}-date-to`}
+              value={dateTo}
+              onChange={(event) => onToChange(event.target.value)}
+              className="w-full"
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Epics() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState<EpicBacklogItem[]>([]);
@@ -111,8 +189,10 @@ export default function Epics() {
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const filterPanelRef = useRef<HTMLDivElement>(null);
   const isFirstRender = useRef(true);
+  const isMobile = useIsMobile();
   const refresh = () => setAttempt((previous) => previous + 1);
   const urlSearchQuery = searchParams.get('q') ?? '';
   const [searchInput, setSearchInput] = useState(urlSearchQuery);
@@ -364,7 +444,7 @@ export default function Epics() {
               className="w-full sm:max-w-md"
               wrapperClassName="w-full sm:max-w-md"
             />
-            <span id="epic-search-hint" className="shrink-0 text-xs text-muted">
+            <span id="epic-search-hint" className="hidden shrink-0 text-xs text-muted sm:inline">
               <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">⌘K</kbd>{' '}
               /{' '}
               <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">
@@ -379,19 +459,27 @@ export default function Epics() {
           <Button
             variant="outline"
             className="w-auto"
-            aria-expanded={filtersOpen}
-            aria-controls="epic-filter-panel"
-            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={isMobile ? mobileFiltersOpen : filtersOpen}
+            aria-controls={isMobile ? undefined : 'epic-filter-panel'}
+            onClick={() => {
+              if (isMobile) {
+                setMobileFiltersOpen(true);
+              } else {
+                setFiltersOpen((open) => !open);
+              }
+            }}
           >
             <SlidersHorizontal aria-hidden="true" className="h-4 w-4 shrink-0" />
             Filters
             <Badge tone={activeFilterCount > 0 ? 'primary' : 'neutral'} size="sm">
               {activeFilterCount}
             </Badge>
-            <ChevronDown
-              aria-hidden="true"
-              className={`h-4 w-4 shrink-0 transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
-            />
+            {!isMobile && (
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
+              />
+            )}
           </Button>
           <span aria-live="polite" aria-atomic="true" className="text-sm text-muted">
             Active filters: {activeFilterCount}
@@ -429,52 +517,18 @@ export default function Epics() {
           className="overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
         >
           <div className="min-h-0 overflow-hidden">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="flex min-w-0 flex-col gap-1 text-sm">
-                <span id="epic-state-filter-label" className="font-medium">
-                  State
-                </span>
-                <Select
-                  aria-label="State"
-                  className="w-full"
-                  value={stateFilter}
-                  onChange={onStateChange}
-                  options={stateOptions}
-                />
-              </div>
-              <div className="flex min-w-0 flex-col gap-1 text-sm">
-                <span className="font-medium">Date range</span>
-                <Select
-                  aria-label="Date range"
-                  className="w-full"
-                  value={datePreset}
-                  onChange={onDatePresetChange}
-                  options={DATE_PRESETS}
-                />
-              </div>
-              {datePreset === 'custom' && (
-                <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
-                    From
-                    <DateInput
-                      id="epic-date-from"
-                      value={dateFrom}
-                      onChange={(event) => onFromChange(event.target.value)}
-                      className="w-full"
-                    />
-                  </label>
-                  <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
-                    To
-                    <DateInput
-                      id="epic-date-to"
-                      value={dateTo}
-                      onChange={(event) => onToChange(event.target.value)}
-                      className="w-full"
-                    />
-                  </label>
-                </div>
-              )}
-            </div>
+            <EpicFilterFields
+              idPrefix="epic-filter"
+              stateFilter={stateFilter}
+              stateOptions={stateOptions}
+              onStateChange={onStateChange}
+              datePreset={datePreset}
+              onDatePresetChange={onDatePresetChange}
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onFromChange={onFromChange}
+              onToChange={onToChange}
+            />
             <div className="flex flex-wrap items-center gap-3 pt-3">
               {visibleEpics.length > 0 && (
                 <Button onClick={clearFilters} disabled={activeFilterCount === 0}>
@@ -603,6 +657,35 @@ export default function Epics() {
             );
           })}
         </ul>
+      )}
+      {isMobile && (
+        <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+          <SheetContent side="bottom" aria-label="Epic filters">
+            <SheetHeader>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetHeader>
+            <EpicFilterFields
+              idPrefix="epic-filter-mobile"
+              stateFilter={stateFilter}
+              stateOptions={stateOptions}
+              onStateChange={onStateChange}
+              datePreset={datePreset}
+              onDatePresetChange={onDatePresetChange}
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onFromChange={onFromChange}
+              onToChange={onToChange}
+            />
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              <Button onClick={clearFilters} disabled={activeFilterCount === 0}>
+                Clear filters
+              </Button>
+              <Button variant="outline" onClick={() => setMobileFiltersOpen(false)}>
+                Done
+              </Button>
+            </div>
+          </SheetContent>
+        </Sheet>
       )}
     </>
   );
