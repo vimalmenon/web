@@ -59,7 +59,11 @@ function renderAt(path = '/stories/epics', items = fixtures, openFilters = true)
       <LocationProbe />
     </MemoryRouter>
   );
-  if (openFilters) fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+  if (openFilters) {
+    const buttons = screen.getAllByRole('button', { name: /^Filters/ });
+    const desktopButton = buttons.find((btn) => btn.hasAttribute('aria-controls'));
+    if (desktopButton) fireEvent.click(desktopButton);
+  }
 }
 
 const stateSelect = () => screen.getByRole('combobox', { name: 'State' });
@@ -72,6 +76,49 @@ function expectEpics(...identifiers: string[]) {
   const buttons = screen.queryAllByRole('button', { name: /^COM-\d+:/ });
   expect(buttons.map((button) => button.textContent?.split(':', 1)[0])).toEqual(identifiers);
 }
+
+it('renders a mobile filter dialog button and a desktop inline filter toggle', async () => {
+  renderAt('/stories/epics', fixtures, false);
+  await firstEpic();
+
+  // Mobile: Dialog trigger button (hidden on sm+)
+  const mobileButton = screen.getByRole('button', { name: /^Filters \(0 active\)$/ });
+  expect(mobileButton).toHaveClass('sm:hidden');
+  expect(mobileButton).toHaveClass('min-h-11');
+
+  // Desktop: Inline toggle button (hidden on mobile, has aria-controls)
+  const desktopButton = screen
+    .getAllByRole('button', { name: /^Filters/ })
+    .find((btn) => btn.hasAttribute('aria-controls'));
+  expect(desktopButton).toBeTruthy();
+  expect(desktopButton).toHaveClass('hidden', 'sm:inline-flex');
+  expect(desktopButton).toHaveClass('min-h-11');
+  expect(desktopButton).toHaveAttribute('aria-controls', 'epic-filter-panel');
+});
+
+it('mobile filter dialog opens with all filter controls and 44px+ touch targets', async () => {
+  renderAt('/stories/epics', fixtures, false);
+  await firstEpic();
+
+  const mobileButton = screen.getByRole('button', { name: /^Filters \(0 active\)$/ });
+  fireEvent.click(mobileButton);
+
+  // Dialog should open with filter controls
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Filters' })).toBeInTheDocument();
+
+  // All filter controls should have min-h-11 (44px)
+  const stateSelect = screen.getByRole('combobox', { name: 'State' });
+  const dateSelect = screen.getByRole('combobox', { name: 'Date range' });
+  expect(stateSelect).toHaveClass('min-h-11');
+  expect(dateSelect).toHaveClass('min-h-11');
+
+  // Clear and Done buttons should be 44px+
+  const clearButton = screen.getByRole('button', { name: 'Clear filters' });
+  const doneButton = screen.getByRole('button', { name: 'Done' });
+  expect(clearButton).toHaveClass('min-h-11');
+  expect(doneButton).toHaveClass('min-h-11');
+});
 
 it('renders responsive shared selects with available main-epic state options', async () => {
   renderAt();
@@ -264,7 +311,8 @@ it('collapses the filter panel by default with a count badge and toggles with an
   renderAt('/stories/epics', fixtures, false);
   await firstEpic();
 
-  const toggle = screen.getByRole('button', { name: /^Filters/ });
+  const buttons = screen.getAllByRole('button', { name: /^Filters/ });
+  const toggle = buttons.find((btn) => btn.hasAttribute('aria-controls'))!;
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(toggle).toHaveAttribute('aria-controls', 'epic-filter-panel');
   expect(within(toggle).getByText('0')).toBeVisible();
@@ -290,7 +338,8 @@ it('renders removable filter pills for active filters and updates the count badg
   renderAt('/stories/epics?state=Done&date=last7');
   await firstEpic();
 
-  const toggle = screen.getByRole('button', { name: /^Filters/ });
+  const buttons = screen.getAllByRole('button', { name: /^Filters/ });
+  const toggle = buttons.find((btn) => btn.hasAttribute('aria-controls'))!;
   expect(within(toggle).getByText('2')).toBeVisible();
   const pills = within(screen.getByRole('list', { name: 'Active filters' }));
   expect(pills.getByText('State: Done')).toBeVisible();
