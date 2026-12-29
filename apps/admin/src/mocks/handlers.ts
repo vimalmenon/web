@@ -77,6 +77,9 @@ export const handlers = [
   http.get(`${API_BASE}/wiki/ai-team`, () => HttpResponse.json(fixtures.wikiAiTeam)),
   http.get(`${API_BASE}/messages`, () => HttpResponse.json({ messages: fixtures.messages })),
   http.get(`${API_BASE}/leads`, () => HttpResponse.json({ leads: fixtures.leads })),
+  http.get(`${API_BASE}/leads/stage-count`, () =>
+    HttpResponse.json({ counts: { discovery: 1, qualified: 2, won: 0 }, total: 3 })
+  ),
   http.get(`${API_BASE}/leads/:leadId`, ({ params }) => {
     const lead = fixtures.leads.find((l) => l.id === params.leadId);
     return lead
@@ -86,6 +89,8 @@ export const handlers = [
   http.get(`${API_BASE}/po/backlog`, () =>
     HttpResponse.json({ items: fixtures.backlog, main_stories: fixtures.mainStories })
   ),
+  http.post(`${API_BASE}/api/v1/telemetry`, () => HttpResponse.json({ ok: true })),
+  http.post(`${API_BASE}/api/v1/events`, () => HttpResponse.json({ accepted: true })),
   http.get<{ identifier: string }>(storySpecsPath, ({ params }) => {
     const specs = getMockStorySpecs(params.identifier);
     return specs
