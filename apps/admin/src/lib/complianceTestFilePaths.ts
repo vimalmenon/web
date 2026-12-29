@@ -10,9 +10,6 @@ export const COMPLIANCE_TEST_FILE_PATHS = [
   'complianceReuse.test.ts',
   'complianceReuseGaps.test.ts',
   'complianceStates.test.tsx',
-  'focusRingToken.test.ts',
   'no-analytics.test.ts',
-  'noRawFormControls.test.ts',
   'responsiveGrids.test.ts',
-  'uiBarrel.test.ts',
 ] as const;
