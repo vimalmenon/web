@@ -147,7 +147,10 @@ describe('Badge interactive variant', () => {
     expect(badge.className).toContain('after:-translate-y-1/2');
     expect(badge.className).toContain('after:pointer-events-auto');
     expect(badge.className).toContain('focus-visible:outline-2');
-    expect(badge.className).toContain('focus-visible:outline-primary');
+    expect(badge.className).toContain('focus-visible:outline-offset-2');
+    expect(badge.className).toContain('focus-visible:outline-[var(--focus-ring)]');
+    expect(badge.className).not.toContain('focus-visible:outline-primary');
+    expect(badge.textContent).toBe('Interactive');
     // Pill geometry classes stay identical to the decorative variant.
     expect(badge.className).toContain('px-2');
     expect(badge.className).toContain('py-0.5');

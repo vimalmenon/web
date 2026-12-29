@@ -35,7 +35,7 @@ export const badgeVariants = cva(
       size: { sm: 'text-xs', md: 'text-sm' },
       wrap: { true: 'max-w-full wrap-anywhere', false: 'shrink-0' },
       interactive: {
-        true: "badge-interactive relative cursor-pointer min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary after:pointer-events-auto after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+        true: "badge-interactive relative cursor-pointer min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] after:pointer-events-auto after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
         false: '',
       },
     },
