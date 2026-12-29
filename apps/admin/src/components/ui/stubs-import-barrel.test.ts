@@ -131,6 +131,7 @@ it('barrel exports the expected shared stub components', () => {
       'ErrorNote',
       'Input',
       'KpiStrip',
+      'LiveRegion',
       'PONav',
       'PageHeader',
       'ReadinessIndicator',
