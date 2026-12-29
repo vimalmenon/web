@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge } from './uiBarrel';
 
@@ -54,5 +54,143 @@ describe('compliance status badges — text queries', () => {
     rerender(<StoryRow {...story} />);
     expect(screen.queryByText('Structure failed')).toBeNull();
     expect(screen.getByText(story.title)).toBeTruthy();
+  });
+
+  it('renders interactive Badge as a button with min-h-11 touch target and fires onSelect', () => {
+    const onSelect = vi.fn();
+    render(
+      <Badge interactive onSelect={onSelect}>
+        Interactive badge
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Interactive badge' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.getAttribute('data-interactive')).toBe('true');
+    expect([...button.classList]).toEqual(
+      expect.arrayContaining(['badge-interactive', 'cursor-pointer'])
+    );
+    fireEvent.click(button);
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it('renders interactive Badge as disabled when disabled prop is set', () => {
+    const onSelect = vi.fn();
+    render(
+      <Badge interactive disabled onSelect={onSelect}>
+        Disabled badge
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Disabled badge' });
+    expect(button.getAttribute('disabled')).not.toBeNull();
+    fireEvent.click(button);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('renders interactive Badge with onClick when provided', () => {
+    const onClick = vi.fn();
+    render(
+      <Badge interactive onClick={onClick}>
+        Click badge
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Click badge' });
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('renders createdBy badge when provided', () => {
+    render(<StoryRow identifier="COM-10" title="Author story" createdBy="vimalmenon" />);
+
+    const badge = screen.getByText('Created by vimalmenon');
+    expect(badge.tagName).toBe('SPAN');
+    expect([...badge.classList]).toEqual(expect.arrayContaining(['text-sm']));
+  });
+
+  it('omits createdBy badge when not provided', () => {
+    render(<StoryRow identifier="COM-11" title="No author" />);
+    expect(screen.queryByText(/Created by/)).toBeNull();
+  });
+
+  it('renders full story metadata, Apollo review, labels, aging, epic and durations', () => {
+    const { container } = render(
+      <StoryRow
+        identifier="COM-201"
+        title="Rich story"
+        description={'Intro\n## Apollo review\nLooks good\n'}
+        labels={['profile:admin', 'UI', 'Compliance', 'not-a-label']}
+        state="In Progress"
+        ageDays={21}
+        agingThresholdDays={14}
+        priority={1}
+        structureCompliant={false}
+        epic="COM-100"
+        createdAt="2026-01-01T00:00:00Z"
+        createdBy="elara"
+        startedAt="2026-01-01T01:00:00Z"
+        completedAt="2026-01-02T01:00:00Z"
+        groomingStartedAt="2025-12-31T00:00:00Z"
+        groomingCompletedAt="2026-01-01T00:00:00Z"
+        left={<span>Left slot</span>}
+        right={<span>Right slot</span>}
+        agent="macbook"
+      />
+    );
+
+    expect(screen.getByText('Left slot')).toBeTruthy();
+    expect(screen.getByText('Right slot')).toBeTruthy();
+    expect(screen.getByText(/Profile:/)).toBeTruthy();
+    expect(screen.getByText('UI')).toBeTruthy();
+    expect(screen.getByText('Compliance')).toBeTruthy();
+    expect(screen.queryByText('not-a-label')).toBeNull();
+    expect(screen.getByText('Stuck 21d')).toBeTruthy();
+    expect(screen.getByText('Urgent')).toBeTruthy();
+    expect(screen.getByText('macbook')).toBeTruthy();
+    expect(screen.getByText('epic COM-100')).toBeTruthy();
+    expect(screen.getByText('Apollo review')).toBeTruthy();
+    expect(screen.getByText('Looks good')).toBeTruthy();
+    expect(screen.getByText('Total: 1d 1h')).toBeTruthy();
+    expect(screen.getByText('Worked: 1d')).toBeTruthy();
+    expect(screen.getByText('Created by elara')).toBeTruthy();
+    for (const label of [
+      'Created',
+      'Started',
+      'Completed',
+      'Grooming started',
+      'Grooming completed',
+    ]) {
+      expect(container.textContent).toContain(label);
+    }
+  });
+
+  it('renders age variants, unknown state, no-review descriptions and in-progress duration', () => {
+    const base = { identifier: 'COM-202', title: 'Age story' };
+    const { container, rerender } = render(
+      <StoryRow {...base} description="No review marker" state="Done" ageDays={5} />
+    );
+
+    expect(screen.getByText('5d in Done')).toBeTruthy();
+    expect(screen.queryByText('Apollo review')).toBeNull();
+
+    rerender(
+      <StoryRow
+        {...base}
+        description={'## Apollo review\n   '}
+        state="Mystery"
+        ageDays={null}
+        startedAt="2026-01-01T00:00:00Z"
+      />
+    );
+    expect(screen.getByTitle('Age unavailable').textContent).toBe('—');
+    expect(screen.queryByText('Apollo review')).toBeNull();
+    expect(screen.getByText(/In progress: /)).toBeTruthy();
+
+    rerender(<StoryRow {...base} description="Short" state="In Progress" ageDays={3} />);
+    expect(screen.getByText('3d in In Progress')).toBeTruthy();
+    expect(screen.queryByText(/Stuck/)).toBeNull();
+    expect(container.querySelector('p.mt-1')?.textContent).toBe('—');
   });
 });

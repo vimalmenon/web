@@ -1,10 +1,21 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge, Button, EmptyNote, ErrorNote, PageHeader } from './uiBarrel';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import FocusManagement from '../components/FocusManagement';
-import { listAllocationProposals, listFocusAreas } from '../lib/oracle';
+import {
+  activateFocusArea,
+  addFocusArea,
+  applyAllocationProposal,
+  clearActiveFocus,
+  deleteFocusArea,
+  deriveFocusAreas,
+  listAllocationProposals,
+  listFocusAreas,
+  rejectAllocationProposal,
+  type AllocationProposal,
+} from '../lib/oracle';
 import { getFeatures, type FeatureCatalogEntry } from '../lib/features';
 
 vi.mock('../lib/oracle', () => ({
@@ -250,5 +261,291 @@ describe('feature form responsive action buttons', () => {
       expect(button.classList.contains('w-full')).toBe(true);
       expect(button.classList.contains('sm:w-auto')).toBe(true);
     }
+  });
+});
+
+function allocationProposal(overrides: Partial<AllocationProposal> = {}): AllocationProposal {
+  return {
+    id: 'proposal-1',
+    status: 'pending',
+    proposed: { admin: 25, vimalmenon: 25, completeautomate: 50 },
+    current: { admin: 20, vimalmenon: 30, completeautomate: 50 },
+    rationale: 'Shift allocation toward Admin based on current signals.',
+    signal_snapshot: {
+      admin: { open_volume: 8 },
+      vimalmenon: { open_volume: 1 },
+      completeautomate: { open_volume: 2 },
+      unattributed: 3,
+    },
+    actor: 'oracle',
+    created_at: '2026-12-15T12:00:00Z',
+    updated_at: null,
+    ...overrides,
+  } as AllocationProposal;
+}
+
+describe('allocation proposal surfaces', () => {
+  it('renders nothing and does not fetch for non-admin viewers', () => {
+    vi.mocked(listAllocationProposals).mockClear();
+
+    render(<ScopeAllocationProposals isAdmin={false} onApplied={vi.fn()} />);
+
+    expect(screen.queryByText('Pending allocation proposals')).toBeNull();
+    expect(listAllocationProposals).not.toHaveBeenCalled();
+  });
+
+  it('shows loading, Error and string-error states, and the empty state', async () => {
+    vi.mocked(listAllocationProposals).mockRejectedValueOnce(new Error('Network down'));
+    const first = render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+
+    expect(screen.getByText('Loading')).toBeTruthy();
+    expect(await screen.findByText('Network down')).toBeTruthy();
+    first.unmount();
+
+    vi.mocked(listAllocationProposals).mockRejectedValueOnce('raw failure');
+    const second = render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+    expect(await screen.findByText('Failed to load allocation proposals.')).toBeTruthy();
+    second.unmount();
+
+    vi.mocked(listAllocationProposals).mockResolvedValue([]);
+    render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+    expect(await screen.findByText('No pending allocation proposals.')).toBeTruthy();
+  });
+
+  it('applies a proposal with busy label and invokes onApplied', async () => {
+    let resolveApply: (() => void) | undefined;
+    vi.mocked(listAllocationProposals).mockResolvedValue([allocationProposal()]);
+    const appliedProposal = allocationProposal();
+    vi.mocked(applyAllocationProposal).mockImplementation(
+      () =>
+        new Promise<AllocationProposal>((resolve) => {
+          resolveApply = () => resolve(appliedProposal);
+        })
+    );
+    const onApplied = vi.fn().mockResolvedValue(undefined);
+
+    render(<ScopeAllocationProposals isAdmin onApplied={onApplied} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply' }));
+
+    expect(await screen.findByRole('button', { name: 'Applying…' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Applying…' }).getAttribute('disabled')
+    ).not.toBeNull();
+    resolveApply?.();
+
+    await waitFor(() => expect(onApplied).toHaveBeenCalledOnce());
+    expect(await screen.findByText('No pending allocation proposals.')).toBeTruthy();
+  });
+
+  it('rejects a proposal with busy label and removes it from the list', async () => {
+    let resolveReject: (() => void) | undefined;
+    const rejectedProposal = allocationProposal({ id: 'proposal-reject' });
+    vi.mocked(listAllocationProposals).mockResolvedValue([rejectedProposal]);
+    vi.mocked(rejectAllocationProposal).mockImplementation(
+      () =>
+        new Promise<AllocationProposal>((resolve) => {
+          resolveReject = () => resolve(rejectedProposal);
+        })
+    );
+
+    render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject' }));
+
+    expect(await screen.findByRole('button', { name: 'Rejecting…' })).toBeTruthy();
+    resolveReject?.();
+
+    expect(await screen.findByText('No pending allocation proposals.')).toBeTruthy();
+  });
+
+  it('shows apply and reject errors while keeping the proposal list', async () => {
+    vi.mocked(listAllocationProposals).mockResolvedValue([
+      allocationProposal({ id: 'proposal-error' }),
+    ]);
+    vi.mocked(applyAllocationProposal).mockRejectedValueOnce(new Error('apply failed'));
+
+    render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply' }));
+    expect(await screen.findByText('apply failed')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeTruthy();
+
+    vi.mocked(rejectAllocationProposal).mockRejectedValueOnce('reject failed');
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    expect(await screen.findByText('Failed to reject allocation proposal.')).toBeTruthy();
+  });
+
+  it('renders signal summaries for valid, missing, non-object, and invalid fields', async () => {
+    vi.mocked(listAllocationProposals).mockResolvedValue([
+      allocationProposal({
+        id: 'proposal-signals',
+        current: { admin: 20, vimalmenon: 50, completeautomate: 30 },
+        proposed: { admin: 20, vimalmenon: 20, completeautomate: 60 },
+        signal_snapshot: {
+          admin: { open_volume: 'not-a-number' },
+          vimalmenon: null,
+          completeautomate: 'bad-signal',
+          unattributed: 'nope',
+        },
+      }),
+      allocationProposal({
+        id: 'proposal-two',
+        signal_snapshot: {
+          admin: { open_volume: 4 },
+          vimalmenon: { open_volume: 2 },
+          completeautomate: { open_volume: 0 },
+          unattributed: 5,
+        },
+      }),
+    ]);
+
+    render(<ScopeAllocationProposals isAdmin onApplied={vi.fn()} />);
+
+    expect(await screen.findByText('+30')).toBeTruthy();
+    expect(screen.getByText('-30')).toBeTruthy();
+    expect(screen.getByText('+5')).toBeTruthy();
+    expect(screen.getByText('-5')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Admin 4 open · Vimal Menon 2 open · Complete Automate 0 open · 5 unattributed'
+      )
+    ).toBeTruthy();
+  });
+});
+
+describe('focus management interactions', () => {
+  it('drives derive, activate, delete confirm/cancel, clear confirm/cancel and add flows', async () => {
+    ensureMatchMedia();
+    vi.mocked(listFocusAreas).mockResolvedValue({
+      focuses: ['Product', 'Sales'],
+      active: 'Product',
+      features: { Product: 'Feature A' },
+      inherited: false,
+      version: 2,
+      fallback: undefined,
+    });
+    vi.mocked(getFeatures).mockResolvedValue([featureEntry({ name: 'Feature A' })]);
+    vi.mocked(deriveFocusAreas).mockResolvedValue({
+      focuses: ['Product'],
+      active: 'Product',
+      features: { Product: 'Feature A' },
+      inherited: false,
+      version: 3,
+      fallback: undefined,
+    });
+    vi.mocked(activateFocusArea).mockResolvedValue({
+      focuses: ['Product', 'Sales'],
+      active: 'Sales',
+      features: { Product: 'Feature A' },
+      inherited: false,
+      version: 2,
+      fallback: undefined,
+    });
+    vi.mocked(deleteFocusArea).mockResolvedValue({
+      focuses: ['Sales'],
+      active: 'Sales',
+      features: {},
+      inherited: false,
+      version: 2,
+      fallback: undefined,
+    });
+    vi.mocked(clearActiveFocus).mockResolvedValue({
+      focuses: ['Sales'],
+      active: null,
+      features: {},
+      inherited: false,
+      version: 2,
+      fallback: undefined,
+    });
+    vi.mocked(addFocusArea).mockResolvedValue({
+      focuses: ['Sales', 'Prod'],
+      active: 'Sales',
+      features: {},
+      inherited: false,
+      version: 2,
+      fallback: undefined,
+    });
+
+    render(
+      <FocusManagement profiles={[{ name: 'admin', label: 'Admin' }]} activeProfile="admin" />
+    );
+
+    expect(await screen.findByText('v2')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Sales' }));
+    await waitFor(() =>
+      expect(activateFocusArea).toHaveBeenCalledWith('Sales', undefined, 'admin')
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Derive from business intent' }));
+    await waitFor(() => expect(deriveFocusAreas).toHaveBeenCalledWith('admin'));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Product' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel delete Product' }));
+    expect(screen.getByRole('button', { name: 'Delete Product' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Product' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete Product' }));
+    await waitFor(() => expect(deleteFocusArea).toHaveBeenCalledWith('Product', 'admin'));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear active focus' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear active focus' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm clear active focus?' }));
+    await waitFor(() => expect(clearActiveFocus).toHaveBeenCalledWith('admin'));
+
+    const input = screen.getByLabelText('Focus area name');
+    fireEvent.change(input, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByText('Focus name is required.')).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: 'sales' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByText("Focus 'sales' already exists.")).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: 'Sale' } });
+    expect(screen.getByText(/Similar to 'Sales'/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(addFocusArea).toHaveBeenCalledWith('Sale', null, 'admin'));
+  });
+
+  it('shows loading, error, empty and inherited states', async () => {
+    ensureMatchMedia();
+    vi.mocked(getFeatures).mockResolvedValue([]);
+    vi.mocked(listFocusAreas).mockRejectedValueOnce(new Error('load failed'));
+    const first = render(<FocusManagement />);
+
+    expect(screen.getByText('Loading')).toBeTruthy();
+    expect(await screen.findByText('Could not load focus areas.')).toBeTruthy();
+    first.unmount();
+
+    vi.mocked(listFocusAreas).mockResolvedValue({
+      focuses: [],
+      active: null,
+      features: {},
+      inherited: true,
+      version: 2,
+      fallback: { focuses: ['Global Focus'], active: null, features: {} },
+    });
+    const second = render(<FocusManagement profiles={[]} />);
+
+    expect(await screen.findByText('No focus areas yet.')).toBeTruthy();
+    expect(screen.getByText('Global fallback (1)')).toBeTruthy();
+    expect(screen.getByText(/Using the global fallback focus areas/)).toBeTruthy();
+    second.unmount();
+
+    vi.mocked(listFocusAreas).mockResolvedValue({
+      focuses: ['Global Focus'],
+      active: 'Global Focus',
+      features: {},
+      inherited: true,
+      version: 2,
+      fallback: { focuses: ['Global Focus'], active: 'Global Focus', features: {} },
+    });
+    render(<FocusManagement profiles={[]} activeProfile="unknown" />);
+
+    expect(await screen.findByText('Global Focus')).toBeTruthy();
+    expect(screen.getByText('Active')).toBeTruthy();
+    expect(screen.getByText('No feature mapped')).toBeTruthy();
+    const deleteButton = screen.getByRole('button', { name: 'Delete Global Focus' });
+    expect(deleteButton.getAttribute('disabled')).not.toBeNull();
+    expect(deleteButton.getAttribute('title')).toContain('Inherited from global fallback');
   });
 });
