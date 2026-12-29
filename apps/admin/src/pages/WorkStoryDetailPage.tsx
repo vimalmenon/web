@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { AdminPageShell, Card, Badge, Button, LiveRegion } from '../components/ui';
+import { AdminPageShell, Card, Badge, Button, ErrorNote, LiveRegion } from '../components/ui';
 import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import { ArrowLeft } from 'lucide-react';
 import { API_BASE } from '../lib/helios';
@@ -39,37 +39,37 @@ export default function WorkStoryDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function fetchStory() {
-      if (!epicId || !storyId) return;
+  const fetchStory = useCallback(async () => {
+    if (!epicId || !storyId) return;
 
-      try {
-        // Fetch all issues and filter for the specific epic and story
-        const backlogResp = await fetch(`${API_BASE}/po/backlog?limit=500`, {
-          headers: await apiHeaders(),
-        });
-        if (!backlogResp.ok) throw new Error(`Failed to fetch backlog: ${backlogResp.status}`);
-        const backlogData = await backlogResp.json();
-        const allIssues = backlogData.items || [];
+    try {
+      // Fetch all issues and filter for the specific epic and story
+      const backlogResp = await fetch(`${API_BASE}/po/backlog?limit=500`, {
+        headers: await apiHeaders(),
+      });
+      if (!backlogResp.ok) throw new Error(`Failed to fetch backlog: ${backlogResp.status}`);
+      const backlogData = await backlogResp.json();
+      const allIssues = backlogData.items || [];
 
-        // Find the epic
-        const epicData = allIssues.find((issue: Issue) => issue.identifier === epicId);
-        if (!epicData) throw new Error('Epic not found');
-        setEpic(epicData);
+      // Find the epic
+      const epicData = allIssues.find((issue: Issue) => issue.identifier === epicId);
+      if (!epicData) throw new Error('Epic not found');
+      setEpic(epicData);
 
-        // Find the story
-        const storyData = allIssues.find((issue: Issue) => issue.identifier === storyId);
-        if (!storyData) throw new Error('Story not found');
-        setStory(storyData);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch story');
-      } finally {
-        setLoading(false);
-      }
+      // Find the story
+      const storyData = allIssues.find((issue: Issue) => issue.identifier === storyId);
+      if (!storyData) throw new Error('Story not found');
+      setStory(storyData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch story');
+    } finally {
+      setLoading(false);
     }
-
-    fetchStory();
   }, [epicId, storyId]);
+
+  useEffect(() => {
+    fetchStory();
+  }, [fetchStory]);
 
   const breadcrumbItems = [
     { label: 'Epics', to: '/work/epics' },
@@ -123,14 +123,7 @@ export default function WorkStoryDetailPage() {
         </div>
       )}
 
-      {error && (
-        <Card role="alert" aria-live="assertive" aria-atomic="true">
-          <div className="p-4 text-center text-danger">
-            <p className="font-medium">Error loading story</p>
-            <p className="mt-1 text-sm">{error}</p>
-          </div>
-        </Card>
-      )}
+      {error && <ErrorNote onRetry={fetchStory}>{error}</ErrorNote>}
 
       {!loading && !error && !story && (
         <Card role="alert" aria-live="assertive" aria-atomic="true">
