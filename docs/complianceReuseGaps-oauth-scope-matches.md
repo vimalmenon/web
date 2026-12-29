@@ -1,4 +1,4 @@
-# complianceReuseGaps OAuth scope matches (COM-238)
+# complianceReuseGaps OAuth scope matches (COM-238, labeled COM-239)
 
 File: `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts`
 
@@ -9,19 +9,20 @@ Scope-related line matches are captured with the compliance test's
 matches labeled `OAuth scope` when the line contains the `oauth` token,
 otherwise `story scope`.
 
-## OAuth scope matches
+## Labeled OAuth scope matches
 
 Every captured match in `complianceReuseGaps.test.ts` whose context indicates
-OAuth scope:
+OAuth scope is listed below with an explicit `OAuth scope` label, file path,
+and line number:
 
-| #   | File                                                          | Line | Context                                                                                               |
-| --- | ------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
-| 1   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 16   | `type ScopeMatchLabel = 'OAuth scope' \| 'story scope';`                                              |
-| 2   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 30   | `const VALID_SCOPE_LABELS: readonly ScopeMatchLabel[] = ['OAuth scope', 'story scope'];`              |
-| 3   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 40   | `return /\boauth\b/i.test(line) ? 'OAuth scope' : 'story scope';`                                     |
-| 4   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 50   | `if (!/(?:scope\|oauth\|profile)/i.test(line)) return;`                                               |
-| 5   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 71   | `expect(VALID_SCOPE_LABELS, \`${identity} label must be 'OAuth scope' or 'story scope'\`).toContain(` |
-| 6   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 118  | `/OAuth scope.*story scope/`                                                                          |
+| #   | File                                                          | Line | Label         | Context                                                                                               |
+| --- | ------------------------------------------------------------- | ---- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 16   | `OAuth scope` | `type ScopeMatchLabel = 'OAuth scope' \| 'story scope';`                                              |
+| 2   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 30   | `OAuth scope` | `const VALID_SCOPE_LABELS: readonly ScopeMatchLabel[] = ['OAuth scope', 'story scope'];`              |
+| 3   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 40   | `OAuth scope` | `return /\boauth\b/i.test(line) ? 'OAuth scope' : 'story scope';`                                     |
+| 4   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 50   | `OAuth scope` | `if (!/(?:scope\|oauth\|profile)/i.test(line)) return;`                                               |
+| 5   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 71   | `OAuth scope` | `expect(VALID_SCOPE_LABELS, \`${identity} label must be 'OAuth scope' or 'story scope'\`).toContain(` |
+| 6   | `apps/admin/src/compliance-tests/complianceReuseGaps.test.ts` | 118  | `OAuth scope` | `/OAuth scope.*story scope/`                                                                          |
 
 ## Exclusions
 
