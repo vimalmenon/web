@@ -6,6 +6,8 @@ import { getStorySpecs, setStorySpecs } from '../lib/helios';
 import type { BacklogItem, BlockedQuestion, StorySpecs } from '../lib/helios';
 import { listFocusAreas } from '../lib/oracle';
 import StoryDetailPage from './StoryDetailPage';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 const story: BacklogItem = {
   identifier: 'COM-12',
@@ -89,11 +91,14 @@ beforeEach(() => {
 function renderPage(path = '/stories/COM-12') {
   const page = () => (
     <MemoryRouter initialEntries={[path]}>
-      <Link to="/stories/COM-13">Next story</Link>
-      <Routes>
-        <Route path="/stories/backlog" element={<h2>Story backlog</h2>} />
-        <Route path="/stories/:identifier" element={<StoryDetailPage />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Link to="/stories/COM-13">Next story</Link>
+        <Routes>
+          <Route path="/stories/backlog" element={<h2>Story backlog</h2>} />
+          <Route path="/stories/:identifier" element={<StoryDetailPage />} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
   const { rerender } = render(page());

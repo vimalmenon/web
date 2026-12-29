@@ -15,7 +15,6 @@ import type { NavGroup, NavItem as NavItemType } from '../nav';
 import UpdatePromptBanner from './UpdatePromptBanner';
 import { getCognitoEmail } from '../auth/cognito';
 import {
-  Breadcrumb,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +24,7 @@ import {
   DropdownMenuTrigger,
   ErrorNote,
 } from './ui';
+import { Breadcrumbs } from './Breadcrumbs';
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -49,6 +49,30 @@ function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navItems = useMemo(() => buildNav(teamName), [teamName]);
+  const navBreadcrumb = useMemo(() => {
+    const home = { label: 'Home', to: '/' };
+    if (pathname === '/') return [home];
+    for (const item of navItems) {
+      if ('children' in item) {
+        const child = item.children.find(
+          (entry) => entry.to !== '/' && pathname.startsWith(entry.to)
+        );
+        if (child) {
+          return [home, { label: item.text, to: item.to }, { label: child.text, to: child.to }];
+        }
+        if (item.to && pathname.startsWith(item.to)) {
+          return [home, { label: item.text, to: item.to }];
+        }
+      } else if (
+        item.to !== '/' &&
+        (pathname.startsWith(item.to) ||
+          (item.to === '/stories/backlog' && isStoriesPath(pathname)))
+      ) {
+        return [home, { label: item.text, to: item.to }];
+      }
+    }
+    return [home];
+  }, [navItems, pathname]);
   const leaves = navItems.flatMap((item) =>
     'children' in item
       ? item.to
@@ -157,14 +181,14 @@ function AppShell({ children }: { children: React.ReactNode }) {
         {isKnowledgeHub ? (
           <div className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
             <div className="mb-4">
-              <Breadcrumb items={navItems} />
+              <Breadcrumbs fallbackTrail={navBreadcrumb} />
             </div>
             {children}
           </div>
         ) : (
           <main className="mx-auto w-full max-w-full flex-1 px-4 py-6 sm:px-6">
             <div className="mb-4">
-              <Breadcrumb items={navItems} />
+              <Breadcrumbs fallbackTrail={navBreadcrumb} />
             </div>
             {children}
           </main>

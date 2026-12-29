@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useHeliosData } from '../context/HeliosDataContext';
 import type { Lead } from '../lib/types';
 import { LeadDetailPage } from './LeadDetailPage';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 vi.mock('../context/HeliosDataContext', () => ({ useHeliosData: vi.fn() }));
 
@@ -64,9 +66,12 @@ function mockCtx(overrides: Partial<typeof baseContext> = {}) {
 function renderPage() {
   render(
     <MemoryRouter initialEntries={['/leads/lead-1']}>
-      <Routes>
-        <Route path="/leads/:leadId" element={<LeadDetailPage />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Routes>
+          <Route path="/leads/:leadId" element={<LeadDetailPage />} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }

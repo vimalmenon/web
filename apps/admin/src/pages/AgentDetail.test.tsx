@@ -5,6 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AgentDetail from './AgentDetail';
 import Agents from './Agents';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AGENTS } from '../lib/agents';
 import { ACTIVE_PROFILE_STORAGE_KEY, ActiveProfileProvider } from '../lib/activeProfile';
 import { API_BASE } from '../lib/helios';
@@ -56,9 +58,12 @@ afterAll(() => server.close());
 function renderAgentDetail(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/agents/:id" element={<AgentDetail />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Routes>
+          <Route path="/agents/:id" element={<AgentDetail />} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }
@@ -116,7 +121,7 @@ describe('AgentDetail', () => {
     expect(await screen.findByRole('heading', { name, level: 1 })).toBeTruthy();
     expect(screen.getByText(agent!.role)).toBeTruthy();
     expect(screen.getByText(reportingLine)).toBeTruthy();
-    expect(screen.getByText(agent!.services[0].name)).toBeTruthy();
+    expect(screen.getAllByText(agent!.services[0].name).length).toBeGreaterThan(0);
     expect(screen.getByText('Responsibilities')).toBeTruthy();
     expect(screen.getByText('Capabilities')).toBeTruthy();
     expect(screen.getByText('Mapped services')).toBeTruthy();

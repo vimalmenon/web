@@ -2,15 +2,20 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import EpicDetailPage from './EpicDetailPage';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 afterEach(cleanup);
 
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/work/epics/COM-1']}>
-      <Routes>
-        <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Routes>
+          <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
+        </Routes>
+        <Breadcrumbs />
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }

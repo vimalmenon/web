@@ -3,6 +3,8 @@ import { cleanup, render, screen, within, fireEvent } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WorkPage from './WorkPage';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 afterEach(cleanup);
 
@@ -72,10 +74,13 @@ function mockFetch(data: unknown = MOCK_ISSUES) {
 function renderPage(initialEntry = '/work/epics') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route path="/work/epics" element={<WorkPage />} />
-        <Route path="/work/stories/:id" element={<div>Story detail</div>} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Routes>
+          <Route path="/work/epics" element={<WorkPage />} />
+          <Route path="/work/stories/:id" element={<div>Story detail</div>} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }

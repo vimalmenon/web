@@ -12,7 +12,7 @@ import {
   Tabs,
   type TabOption,
 } from '../components/ui';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import {
   ArrowLeft,
   Calendar,
@@ -189,9 +189,10 @@ export default function EpicDetailPage() {
   }, [epicId]);
 
   const breadcrumbItems = [
-    { label: 'Epics', href: '/work/epics' },
+    { label: 'Epics', to: '/work/epics' },
     { label: epic?.title || epicId || 'Epic' },
   ];
+  useBreadcrumbTrail(breadcrumbItems);
 
   const getStateBadgeTone = (state: string) => {
     const tones: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
@@ -281,7 +282,6 @@ export default function EpicDetailPage() {
     <AdminPageShell
       title="Epic overview"
       description="Epic details and child stories"
-      breadcrumb={<Breadcrumb items={breadcrumbItems} />}
       relatedLinks={[
         { to: '/work/epics', label: 'All Epics' },
         { to: '/work/stories', label: 'Work Stories' },

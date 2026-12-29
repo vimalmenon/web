@@ -3,7 +3,7 @@ import { ArrowLeft, CheckCircle, Mail, Target, Trash2 } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { formatDate, formatTime } from '../lib/helios';
 import type { Message } from '../lib/types';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import {
   Badge,
   Button,
@@ -21,15 +21,15 @@ export function MessageDetailPage() {
     useHeliosData();
   const message = (messages ?? []).find((m: Message) => m.id === messageId) ?? null;
   const breadcrumbItems = [
-    { label: 'Work', href: '/work/epics' },
-    { label: 'Messages', href: '/work/messages' },
+    { label: 'Work', to: '/work/epics' },
+    { label: 'Messages', to: '/work/messages' },
     { label: message?.subject || messageId || 'Message' },
   ];
+  useBreadcrumbTrail(breadcrumbItems);
 
   if (msgLoading && !message) {
     return (
       <div className="w-full">
-        <Breadcrumb items={breadcrumbItems} />
         <Button
           variant="ghost"
           size="sm"
@@ -48,7 +48,6 @@ export function MessageDetailPage() {
   if (!message) {
     return (
       <div className="w-full">
-        <Breadcrumb items={breadcrumbItems} />
         <Button
           variant="ghost"
           size="sm"
@@ -80,7 +79,6 @@ export function MessageDetailPage() {
 
   return (
     <div className="w-full">
-      <Breadcrumb items={breadcrumbItems} />
       <Button
         variant="ghost"
         size="sm"

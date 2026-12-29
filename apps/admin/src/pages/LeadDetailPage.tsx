@@ -4,7 +4,7 @@ import { ArrowLeft, ExternalLink, Mail, Target } from 'lucide-react';
 import { useHeliosData } from '../context/HeliosDataContext';
 import { LEAD_STATES, formatDate, formatTime } from '../lib/helios';
 import type { Lead } from '../lib/types';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { useBreadcrumbTrail } from '../context/BreadcrumbContext';
 import {
   Badge,
   Button,
@@ -90,14 +90,14 @@ export function LeadDetailPage() {
       ? leadDetail
       : ((leads ?? []).find((l: Lead) => l.id === leadId) ?? null);
   const breadcrumbItems = [
-    { label: 'Leads', href: '/leads' },
+    { label: 'Leads', to: '/leads' },
     { label: lead?.title || leadId || 'Lead' },
   ];
+  useBreadcrumbTrail(breadcrumbItems);
 
   if (detailLoading) {
     return (
       <div className="w-full">
-        <Breadcrumb items={breadcrumbItems} />
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         <h1 className="mb-3 text-xl font-bold tracking-tight">Loading lead…</h1>
         <Skeleton rows={5} />
@@ -108,7 +108,6 @@ export function LeadDetailPage() {
   if (!lead) {
     return (
       <div className="w-full">
-        <Breadcrumb items={breadcrumbItems} />
         <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
         {detailError ? (
           <>
@@ -136,7 +135,6 @@ export function LeadDetailPage() {
 
   return (
     <div className="w-full">
-      <Breadcrumb items={breadcrumbItems} />
       <BackLink onClick={() => navigate('/leads')}>Leads</BackLink>
       <RelatedLinks
         links={[

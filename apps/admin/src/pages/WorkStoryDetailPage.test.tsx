@@ -3,15 +3,20 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import WorkStoryDetailPage from './WorkStoryDetailPage';
+import { BreadcrumbProvider } from '../context/BreadcrumbContext';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 
 afterEach(cleanup);
 
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/work/epics/COM-1/stories/COM-1-1']}>
-      <Routes>
-        <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
-      </Routes>
+      <BreadcrumbProvider>
+        <Breadcrumbs />
+        <Routes>
+          <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
+        </Routes>
+      </BreadcrumbProvider>
     </MemoryRouter>
   );
 }
