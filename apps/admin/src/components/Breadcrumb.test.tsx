@@ -16,7 +16,8 @@ function renderBreadcrumb(items: { label: string; href?: string }[]) {
 describe('Breadcrumb', () => {
   it('renders with aria-label', () => {
     renderBreadcrumb([{ label: 'Home' }]);
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+    const navigations = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
+    expect(navigations).toHaveLength(1);
   });
 
   it('renders items as links when href provided', () => {

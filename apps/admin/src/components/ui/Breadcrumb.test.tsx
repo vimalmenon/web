@@ -17,6 +17,7 @@ describe('Breadcrumb', () => {
     expect(screen.getByText('Home')).toBeTruthy();
     expect(screen.getByText('Home').getAttribute('aria-current')).toBe('page');
     expect(document.querySelectorAll('[aria-current="page"]').length).toBe(1);
+    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
   });
 
   it('renders AI Team as the current crumb on /agents', () => {
@@ -58,7 +59,9 @@ describe('Breadcrumb', () => {
       </MemoryRouter>
     );
 
-    const navigation = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const navigations = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
+    expect(navigations).toHaveLength(1);
+    const navigation = navigations[0];
     const crumbs = within(navigation);
     for (const [name, href] of ancestors) {
       expect(crumbs.getByRole('link', { name }).getAttribute('href')).toBe(href);
@@ -80,5 +83,6 @@ describe('Breadcrumb', () => {
 
     expect(screen.getByText('Home')).toBeTruthy();
     expect(screen.queryByText('AI Team')).toBeNull();
+    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
   });
 });

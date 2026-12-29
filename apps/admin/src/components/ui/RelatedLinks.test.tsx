@@ -47,7 +47,7 @@ describe('RelatedLinks', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('navigation', { name: 'Foo' })).toBeTruthy();
+    expect(screen.getAllByRole('navigation', { name: 'Foo' })).toHaveLength(1);
   });
 
   it('renders nothing for empty links', () => {

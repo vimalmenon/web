@@ -16,6 +16,7 @@ describe('PageHeader responsive classes', () => {
 
     expect(heading.tagName).toBe('H1');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(heading.className).toContain('break-words');
     expect(heading.parentElement?.className).toContain('min-w-0');
     expect(screen.getByText('Some description')).toBeTruthy();
@@ -37,6 +38,7 @@ describe('PageHeader semantic structure', () => {
     expect(heading.tagName).toBe('H1');
     expect(heading.className).toContain('break-words');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(container.querySelectorAll('header')).toHaveLength(1);
     expect(screen.getByText('Some description')).toBeTruthy();
   });
@@ -46,6 +48,7 @@ describe('PageHeader semantic structure', () => {
 
     expect(container.querySelector('header')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Heading only' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(container.querySelector('p')).toBeNull();
   });
 

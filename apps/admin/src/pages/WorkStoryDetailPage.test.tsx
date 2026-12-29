@@ -25,7 +25,7 @@ describe('WorkStoryDetailPage', () => {
   it('renders the page shell with breadcrumb', () => {
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
     renderPage();
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
   });
 
   it('shows loading state initially', () => {

@@ -278,10 +278,12 @@ describe('ImprovementDetailPage', () => {
     renderPage('imp-1');
 
     await waitFor(() => {
-      expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+      expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
     });
 
-    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const breadcrumbs = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumbs).toHaveLength(1);
+    const breadcrumb = breadcrumbs[0];
     expect(breadcrumb).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Work' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Improvements' })).toBeTruthy();

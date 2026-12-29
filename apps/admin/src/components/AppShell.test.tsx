@@ -77,7 +77,9 @@ function renderShell(path: string, child = <div>child</div>) {
       </ActiveProfileProvider>
     </MemoryRouter>
   );
-  return within(screen.getByRole('navigation', { name: 'Sections' }));
+  const navigations = screen.getAllByRole('navigation', { name: 'Sections' });
+  expect(navigations).toHaveLength(1);
+  return within(navigations[0]);
 }
 
 const observabilityToggle = 'Toggle Observability section';
@@ -85,6 +87,9 @@ const observabilityToggle = 'Toggle Observability section';
 describe('AppShell', () => {
   it('renders header, navigation and main landmarks without a shell-level heading', () => {
     renderShell('/');
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('navigation', { name: 'Sections' })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('banner')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeTruthy();
     expect(screen.getByRole('main')).toBeTruthy();
@@ -213,7 +218,9 @@ describe('AppShell', () => {
     expect(link.getAttribute('aria-current')).toBe('location');
     expect(link.classList.contains('bg-primary/10')).toBe(true);
     expect(within(screen.getByRole('banner')).getByText('Stories').textContent).toBe('Stories');
-    const breadcrumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
+    const breadcrumbNav = screen.getAllByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumbNav).toHaveLength(1);
+    const breadcrumb = within(breadcrumbNav[0]);
     expect(breadcrumb.getByText('Stories').getAttribute('aria-current')).toBe('page');
   });
 
