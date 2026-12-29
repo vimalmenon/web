@@ -164,4 +164,13 @@ describe('EpicDetailPage', () => {
     expect(screen.queryByText('Timeline')).toBeNull();
     expect(screen.queryByText('QA Review')).toBeNull();
   });
+
+  it('navigates to story detail when clicking a child story', async () => {
+    vi.stubGlobal('fetch', mockFetch());
+    renderPage();
+
+    const storyLink = await screen.findByRole('link', { name: /Add list page/i });
+    expect(storyLink).toBeTruthy();
+    expect(storyLink.getAttribute('href')).toBe('/work/epics/COM-1/stories/COM-2');
+  });
 });
