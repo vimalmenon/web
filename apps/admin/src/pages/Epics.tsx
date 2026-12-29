@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Filter, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -8,6 +8,11 @@ import {
   Card,
   ClearableInput,
   DateInput,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
   EmptyNote,
   ErrorNote,
   LiveRegion,
@@ -111,6 +116,7 @@ export default function Epics() {
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const filterPanelRef = useRef<HTMLDivElement>(null);
   const isFirstRender = useRef(true);
   const refresh = () => setAttempt((previous) => previous + 1);
@@ -364,7 +370,7 @@ export default function Epics() {
               className="w-full sm:max-w-md"
               wrapperClassName="w-full sm:max-w-md"
             />
-            <span id="epic-search-hint" className="shrink-0 text-xs text-muted">
+            <span id="epic-search-hint" className="hidden shrink-0 text-xs text-muted sm:inline">
               <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">⌘K</kbd>{' '}
               /{' '}
               <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">
@@ -376,9 +382,99 @@ export default function Epics() {
           {searchPending && <p className="text-xs text-muted">Searching...</p>}
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {/* Mobile: Dialog-based filter */}
+          <Dialog open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="min-h-11 sm:hidden"
+                aria-label={`Filters (${activeFilterCount} active)`}
+              >
+                <Filter aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>Filters</span>
+                <Badge tone={activeFilterCount > 0 ? 'primary' : 'neutral'} size="sm">
+                  {activeFilterCount}
+                </Badge>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bottom-0 left-0 right-0 top-auto max-h-[80dvh] w-full translate-x-0 translate-y-0 rounded-t-2xl sm:hidden">
+              <DialogHeader>
+                <DialogTitle>Filters</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-2">
+                <div className="flex min-w-0 flex-col gap-1 text-sm">
+                  <span id="epic-state-filter-label-mobile" className="font-medium">
+                    State
+                  </span>
+                  <Select
+                    aria-label="State"
+                    className="w-full min-h-11"
+                    value={stateFilter}
+                    onChange={onStateChange}
+                    options={stateOptions}
+                  />
+                </div>
+                <div className="flex min-w-0 flex-col gap-1 text-sm">
+                  <span className="font-medium">Date range</span>
+                  <Select
+                    aria-label="Date range"
+                    className="w-full min-h-11"
+                    value={datePreset}
+                    onChange={onDatePresetChange}
+                    options={DATE_PRESETS}
+                  />
+                </div>
+                {datePreset === 'custom' && (
+                  <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                    <label
+                      className="flex min-w-0 flex-col gap-1 text-sm"
+                      htmlFor="epic-date-from-mobile"
+                    >
+                      From
+                      <DateInput
+                        id="epic-date-from-mobile"
+                        value={dateFrom}
+                        onChange={(event) => onFromChange(event.target.value)}
+                        className="w-full min-h-11"
+                      />
+                    </label>
+                    <label
+                      className="flex min-w-0 flex-col gap-1 text-sm"
+                      htmlFor="epic-date-to-mobile"
+                    >
+                      To
+                      <DateInput
+                        id="epic-date-to-mobile"
+                        value={dateTo}
+                        onChange={(event) => onToChange(event.target.value)}
+                        className="w-full min-h-11"
+                      />
+                    </label>
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <Button
+                    onClick={clearFilters}
+                    disabled={activeFilterCount === 0}
+                    className="min-h-11"
+                  >
+                    Clear filters
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setMobileFiltersOpen(false)}
+                    className="min-h-11"
+                  >
+                    Done
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+          {/* Desktop: Inline filter toggle */}
           <Button
             variant="outline"
-            className="w-auto"
+            className="hidden min-h-11 w-auto sm:inline-flex"
             aria-expanded={filtersOpen}
             aria-controls="epic-filter-panel"
             onClick={() => setFiltersOpen((open) => !open)}
@@ -406,7 +502,7 @@ export default function Epics() {
                   fullWidth={false}
                   aria-label={`Remove ${pill.label}: ${pill.value}`}
                   onClick={pill.onRemove}
-                  className="max-w-full min-w-0 rounded-full px-3 py-1 text-left font-medium"
+                  className="min-h-11 max-w-full min-w-0 rounded-full px-3 text-left font-medium"
                 >
                   <span className="min-w-0 break-words wrap-anywhere">
                     {pill.label}: {pill.value}
@@ -417,70 +513,77 @@ export default function Epics() {
             ))}
           </ul>
         )}
-        <div
-          ref={filterPanelRef}
-          id="epic-filter-panel"
-          aria-hidden={!filtersOpen}
-          style={{
-            display: 'grid',
-            gridTemplateRows: filtersOpen ? '1fr' : '0fr',
-            opacity: filtersOpen ? 1 : 0,
-          }}
-          className="overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
-        >
-          <div className="min-h-0 overflow-hidden">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="flex min-w-0 flex-col gap-1 text-sm">
-                <span id="epic-state-filter-label" className="font-medium">
-                  State
-                </span>
-                <Select
-                  aria-label="State"
-                  className="w-full"
-                  value={stateFilter}
-                  onChange={onStateChange}
-                  options={stateOptions}
-                />
-              </div>
-              <div className="flex min-w-0 flex-col gap-1 text-sm">
-                <span className="font-medium">Date range</span>
-                <Select
-                  aria-label="Date range"
-                  className="w-full"
-                  value={datePreset}
-                  onChange={onDatePresetChange}
-                  options={DATE_PRESETS}
-                />
-              </div>
-              {datePreset === 'custom' && (
-                <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
-                    From
-                    <DateInput
-                      id="epic-date-from"
-                      value={dateFrom}
-                      onChange={(event) => onFromChange(event.target.value)}
-                      className="w-full"
-                    />
-                  </label>
-                  <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
-                    To
-                    <DateInput
-                      id="epic-date-to"
-                      value={dateTo}
-                      onChange={(event) => onToChange(event.target.value)}
-                      className="w-full"
-                    />
-                  </label>
+        {/* Desktop: Inline filter panel */}
+        <div className="hidden sm:block">
+          <div
+            ref={filterPanelRef}
+            id="epic-filter-panel"
+            aria-hidden={!filtersOpen}
+            style={{
+              display: 'grid',
+              gridTemplateRows: filtersOpen ? '1fr' : '0fr',
+              opacity: filtersOpen ? 1 : 0,
+            }}
+            className="overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-1 text-sm">
+                  <span id="epic-state-filter-label" className="font-medium">
+                    State
+                  </span>
+                  <Select
+                    aria-label="State"
+                    className="w-full min-h-11"
+                    value={stateFilter}
+                    onChange={onStateChange}
+                    options={stateOptions}
+                  />
                 </div>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-3 pt-3">
-              {visibleEpics.length > 0 && (
-                <Button onClick={clearFilters} disabled={activeFilterCount === 0}>
-                  Clear filters
-                </Button>
-              )}
+                <div className="flex min-w-0 flex-col gap-1 text-sm">
+                  <span className="font-medium">Date range</span>
+                  <Select
+                    aria-label="Date range"
+                    className="w-full min-h-11"
+                    value={datePreset}
+                    onChange={onDatePresetChange}
+                    options={DATE_PRESETS}
+                  />
+                </div>
+                {datePreset === 'custom' && (
+                  <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                    <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
+                      From
+                      <DateInput
+                        id="epic-date-from"
+                        value={dateFrom}
+                        onChange={(event) => onFromChange(event.target.value)}
+                        className="w-full min-h-11"
+                      />
+                    </label>
+                    <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
+                      To
+                      <DateInput
+                        id="epic-date-to"
+                        value={dateTo}
+                        onChange={(event) => onToChange(event.target.value)}
+                        className="w-full min-h-11"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pt-3">
+                {visibleEpics.length > 0 && (
+                  <Button
+                    onClick={clearFilters}
+                    disabled={activeFilterCount === 0}
+                    className="min-h-11"
+                  >
+                    Clear filters
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>

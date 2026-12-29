@@ -108,7 +108,11 @@ function renderPage(path = '/stories/epics', openFilters = true) {
       <SearchProbe />
     </MemoryRouter>
   );
-  if (openFilters) fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+  if (openFilters) {
+    const buttons = screen.getAllByRole('button', { name: /^Filters/ });
+    const desktopButton = buttons.find((btn) => btn.hasAttribute('aria-controls'));
+    if (desktopButton) fireEvent.click(desktopButton);
+  }
 }
 
 it('renders only main epics as collapsed disclosure buttons', async () => {
@@ -497,7 +501,9 @@ it('clears expanded state from URL when filters change', async () => {
   });
   expect(currentSearch()).toBe('?expanded=COM-1');
 
-  fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+  const buttons = screen.getAllByRole('button', { name: /^Filters/ });
+  const desktopButton = buttons.find((btn) => btn.hasAttribute('aria-controls'));
+  if (desktopButton) fireEvent.click(desktopButton);
   await chooseSelectOption(screen.getByRole('combobox', { name: 'State' }), STORY_STATE.DONE);
   expect(currentSearch()).toBe('?state=Done');
   // COM-1 is filtered out (state=In Progress), COM-3 is visible (state=Done) but not expanded
