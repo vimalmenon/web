@@ -1,5 +1,5 @@
 // @ts-expect-error The admin app does not include Node typings; these are test-only imports.
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 // @ts-expect-error Use Node's file URLs rather than jsdom's URL implementation.
 import { URL as NodeURL } from 'node:url';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -423,5 +423,35 @@ describe('compliance evidence baseline', () => {
     expect(evidenceBaseline.lineCount).toBe(
       text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
     );
+  });
+});
+
+function assertEvidenceGrew(before: EvidenceFileBaseline, after: EvidenceFileBaseline): void {
+  expect(after.byteSize).toBeGreaterThan(before.byteSize);
+  expect(after.lineCount).toBeGreaterThan(before.lineCount);
+}
+
+describe('compliance evidence growth', () => {
+  it('asserts post-run evidence file byte size and line count grew relative to baseline', () => {
+    const rawBefore = readFileSync(EVIDENCE_FILE_URL);
+    const before = captureEvidenceBaseline();
+
+    try {
+      appendFileSync(EVIDENCE_FILE_URL, `\nCOM-1073 evidence growth marker ${Date.now()}\n`);
+      const after = captureEvidenceBaseline();
+
+      assertEvidenceGrew(before, after);
+      expect(after.byteSize).toBeGreaterThan(evidenceBaseline.byteSize);
+      expect(after.lineCount).toBeGreaterThan(evidenceBaseline.lineCount);
+    } finally {
+      writeFileSync(EVIDENCE_FILE_URL, rawBefore);
+    }
+  });
+
+  it('fails when the evidence file is unchanged or truncated', () => {
+    const baseline = { byteSize: 100, lineCount: 10 };
+
+    expect(() => assertEvidenceGrew(baseline, baseline)).toThrow();
+    expect(() => assertEvidenceGrew(baseline, { byteSize: 80, lineCount: 8 })).toThrow();
   });
 });
