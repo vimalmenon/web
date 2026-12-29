@@ -173,7 +173,6 @@ export default function OrgChartTest() {
     >
       <div className="overflow-auto rounded-lg border border-border bg-surface p-4">
         <OrgChart
-          // @ts-expect-error - @dabeng/react-orgchart v1.0.3 has no TypeScript definitions
           datasource={orgChartData}
           NodeTemplate={CustomNode}
           pan={true}
