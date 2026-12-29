@@ -11,10 +11,10 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/work/epics/COM-1']}>
       <BreadcrumbProvider>
-        <Breadcrumbs />
         <Routes>
           <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
         </Routes>
+        <Breadcrumbs />
       </BreadcrumbProvider>
     </MemoryRouter>
   );
