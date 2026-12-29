@@ -14,6 +14,7 @@ export const EVIDENCE_FILE_PATH = fileURLToPath(
 
 export const VITEST_START_MARKER = "## Vitest Evidence";
 export const VITEST_END_MARKER = "## Grep Evidence";
+export const GREP_START_MARKER = "## Grep Evidence";
 
 /**
  * Replaces the vitest section in the evidence file with new content, or appends
@@ -57,6 +58,35 @@ export function replaceVitestSection(
     fileContent = before + newSection + after;
   } else {
     // No sections exist - append
+    fileContent = fileContent + newSection;
+  }
+
+  writeFileSync(filePath, fileContent, "utf8");
+}
+
+/**
+ * Replaces the grep section in the evidence file with new content, or appends
+ * it if no grep section exists. Idempotent: calling twice with the same
+ * content leaves exactly one grep section.
+ *
+ * @param {string} grepContent - The new grep section content (without marker)
+ * @param {string} [filePath] - Optional file path (defaults to EVIDENCE_FILE_PATH)
+ * @returns {void}
+ */
+export function replaceGrepSection(grepContent, filePath = EVIDENCE_FILE_PATH) {
+  let fileContent;
+  try {
+    fileContent = readFileSync(filePath, "utf8");
+  } catch {
+    fileContent = "";
+  }
+
+  const startIndex = fileContent.indexOf(GREP_START_MARKER);
+  const newSection = `\n\n${GREP_START_MARKER}\n\n${grepContent}\n`;
+
+  if (startIndex !== -1) {
+    fileContent = fileContent.substring(0, startIndex) + newSection;
+  } else {
     fileContent = fileContent + newSection;
   }
 
