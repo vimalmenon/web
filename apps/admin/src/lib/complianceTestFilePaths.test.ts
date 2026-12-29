@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMPLIANCE_TEST_FILE_PATHS } from './complianceTestFilePaths';
 
@@ -13,6 +13,15 @@ const KNOWN_COMPLIANCE_TESTS = [
   'complianceReuseGaps.test.ts',
   'complianceStates.test.tsx',
 ];
+
+function assertRecordedPathsExist(paths: readonly string[]): void {
+  for (const entry of paths) {
+    expect(
+      existsSync(new URL(entry, COMPLIANCE_TESTS_DIRECTORY)),
+      `${entry} must exist in apps/admin/src/compliance-tests/`
+    ).toBe(true);
+  }
+}
 
 describe('COMPLIANCE_TEST_FILE_PATHS', () => {
   it('exports exactly seven literal compliance-test file paths', () => {
@@ -52,5 +61,15 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     expect(enumerated).toHaveLength(7);
     expect([...COMPLIANCE_TEST_FILE_PATHS].sort()).toEqual(enumerated);
     expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(7);
+  });
+
+  it('resolves every recorded compliance-tests path via existsSync', () => {
+    assertRecordedPathsExist(COMPLIANCE_TEST_FILE_PATHS);
+  });
+
+  it('fails when a recorded path is misspelled', () => {
+    expect(() =>
+      assertRecordedPathsExist(['complianceBadge.test.tsx', 'complianceBage.test.tsx'])
+    ).toThrow(/complianceBage\.test\.tsx must exist/);
   });
 });
