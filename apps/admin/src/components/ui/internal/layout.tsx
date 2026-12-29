@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react';
 import type * as React from 'react';
 import type { ReactNode } from 'react';
 import { focusRing } from '../../../lib/focusRing';
@@ -169,9 +170,13 @@ export function ErrorNote({
     <div
       role="alert"
       aria-live="assertive"
+      aria-atomic="true"
       className={`flex flex-col gap-3 rounded-card border border-danger bg-danger/5 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between ${className}`.trim()}
     >
-      <p className="min-w-0 break-words">{hasContent ? children : DEFAULT_ERROR_TEXT}</p>
+      <div className="flex min-w-0 items-start gap-3 sm:items-center">
+        <AlertCircle aria-hidden className="h-5 w-5 shrink-0 text-danger" />
+        <p className="min-w-0 break-words">{hasContent ? children : DEFAULT_ERROR_TEXT}</p>
+      </div>
       {onRetry && (
         <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
           Retry
