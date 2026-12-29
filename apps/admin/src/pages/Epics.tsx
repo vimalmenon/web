@@ -1,10 +1,12 @@
-import { ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Badge,
   Button,
   Card,
+  ClearableInput,
   DateInput,
   EmptyNote,
   ErrorNote,
@@ -20,6 +22,7 @@ import { isIsoDate } from '../lib/burndownWindow';
 import {
   applyFilters,
   EPIC_STATES,
+  filterBySearch,
   selectMainEpics,
   type Epic,
   type EpicDatePreset,
@@ -37,6 +40,35 @@ const DATE_PRESETS = [
   { value: 'custom', label: 'Custom range' },
 ] as const;
 type EpicBacklogItem = BacklogItem & Epic;
+
+export const SEARCH_DEBOUNCE_MS = 300;
+
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const needle = query.trim();
+  if (!needle) return <>{text}</>;
+  const lowerText = text.toLowerCase();
+  const lowerNeedle = needle.toLowerCase();
+  const parts: ReactNode[] = [];
+  let start = 0;
+  while (start < text.length) {
+    const index = lowerText.indexOf(lowerNeedle, start);
+    if (index === -1) {
+      parts.push(text.slice(start));
+      break;
+    }
+    if (index > start) parts.push(text.slice(start, index));
+    parts.push(
+      <mark
+        key={`${index}-${text.slice(index, index + needle.length)}`}
+        className="rounded bg-warning/30 px-0.5 text-foreground"
+      >
+        {text.slice(index, index + needle.length)}
+      </mark>
+    );
+    start = index + needle.length;
+  }
+  return <>{parts}</>;
+}
 
 function parseStateParam(value: string | null): string {
   const state = value?.trim().toLowerCase();
@@ -79,12 +111,22 @@ export default function Epics() {
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterPanelRef = useRef<HTMLDivElement>(null);
   const refresh = () => setAttempt((previous) => previous + 1);
+  const urlSearchQuery = searchParams.get('q') ?? '';
+  const [searchInput, setSearchInput] = useState(urlSearchQuery);
+  const [searchPending, setSearchPending] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const lastUrlSearchRef = useRef(urlSearchQuery);
   const stateFilter = parseStateParam(searchParams.get('state'));
   const datePreset = parseDatePresetParam(searchParams.get('date'));
   const dateFrom = parseDateBoundParam(searchParams.get('from'));
   const dateTo = parseDateBoundParam(searchParams.get('to'));
-  const activeFilterCount = (stateFilter !== 'all' ? 1 : 0) + (datePreset !== 'all' ? 1 : 0);
+  const activeFilterCount =
+    (stateFilter !== 'all' ? 1 : 0) +
+    (datePreset !== 'all' ? 1 : 0) +
+    (urlSearchQuery.trim() ? 1 : 0);
 
   function updateParams(updates: Record<string, string | undefined>) {
     setSearchParams(
@@ -111,12 +153,108 @@ export default function Epics() {
   const onFromChange = (value: string) =>
     updateParams({ date: 'custom', from: value || undefined });
   const onToChange = (value: string) => updateParams({ date: 'custom', to: value || undefined });
-  const clearFilters = () =>
-    updateParams({ state: undefined, date: undefined, from: undefined, to: undefined });
+  const onSearchInputChange = (value: string) => {
+    setSearchInput(value);
+    if (value === '') {
+      lastUrlSearchRef.current = '';
+      setSearchPending(false);
+      updateParams({ q: undefined });
+    }
+  };
+  const clearFilters = () => {
+    lastUrlSearchRef.current = '';
+    setSearchInput('');
+    setSearchPending(false);
+    updateParams({
+      state: undefined,
+      date: undefined,
+      from: undefined,
+      to: undefined,
+      q: undefined,
+    });
+  };
+
+  useEffect(() => {
+    if (urlSearchQuery !== lastUrlSearchRef.current) {
+      lastUrlSearchRef.current = urlSearchQuery;
+      setSearchInput(urlSearchQuery);
+      setSearchPending(false);
+    }
+  }, [urlSearchQuery]);
+
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === urlSearchQuery) {
+      setSearchPending(false);
+      return;
+    }
+    setSearchPending(true);
+    const timer = setTimeout(() => {
+      lastUrlSearchRef.current = trimmed;
+      setSearchPending(false);
+      updateParams({ q: trimmed || undefined });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput, urlSearchQuery]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (filterPanelRef.current) filterPanelRef.current.inert = !filtersOpen;
+  }, [filtersOpen]);
+
+  const clearStateFilter = () => updateParams({ state: undefined });
+  const clearDateFilter = () => updateParams({ date: undefined, from: undefined, to: undefined });
+  const dateFilterLabel =
+    datePreset === 'custom'
+      ? `${dateFrom || 'Any'} – ${dateTo || 'Any'}`
+      : (DATE_PRESETS.find((option) => option.value === datePreset)?.label ?? datePreset);
+  const activeFilterPills: { key: string; label: string; value: string; onRemove: () => void }[] =
+    [];
+  if (stateFilter !== 'all') {
+    activeFilterPills.push({
+      key: 'state',
+      label: 'State',
+      value: stateFilter,
+      onRemove: clearStateFilter,
+    });
+  }
+  if (datePreset !== 'all') {
+    activeFilterPills.push({
+      key: 'date',
+      label: 'Date',
+      value: dateFilterLabel,
+      onRemove: clearDateFilter,
+    });
+  }
+  if (urlSearchQuery.trim()) {
+    activeFilterPills.push({
+      key: 'q',
+      label: 'Search',
+      value: urlSearchQuery.trim(),
+      onRemove: () => {
+        lastUrlSearchRef.current = '';
+        setSearchInput('');
+        setSearchPending(false);
+        updateParams({ q: undefined });
+      },
+    });
+  }
 
   useEffect(() => {
     setExpanded({});
-  }, [stateFilter, datePreset, dateFrom, dateTo]);
+  }, [stateFilter, datePreset, dateFrom, dateTo, urlSearchQuery]);
 
   useEffect(() => {
     let active = true;
@@ -158,13 +296,16 @@ export default function Epics() {
       stateFilter,
     ]),
   ].map((value) => ({ value, label: value === 'all' ? 'All' : value }));
-  const visibleEpics = applyFilters(mainEpics, {
-    state: stateFilter,
-    dateRange:
-      datePreset === 'custom'
-        ? { preset: 'custom', from: dateFrom || null, to: dateTo || null }
-        : { preset: datePreset },
-  });
+  const visibleEpics = filterBySearch(
+    applyFilters(mainEpics, {
+      state: stateFilter,
+      dateRange:
+        datePreset === 'custom'
+          ? { preset: 'custom', from: dateFrom || null, to: dateTo || null }
+          : { preset: datePreset },
+    }),
+    urlSearchQuery
+  );
 
   const toggle = (identifier: string) =>
     setExpanded((previous) => ({ ...previous, [identifier]: !previous[identifier] }));
@@ -182,61 +323,143 @@ export default function Epics() {
         }
       />
       <section aria-label="Epic filters" className="min-w-0 space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex min-w-0 flex-col gap-1 text-sm">
-            <span id="epic-state-filter-label" className="font-medium">
-              State
+        <div className="flex min-w-0 flex-col gap-1 text-sm">
+          <label className="font-medium" htmlFor="epic-search-input">
+            Search epics
+          </label>
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <ClearableInput
+              id="epic-search-input"
+              inputRef={searchInputRef}
+              value={searchInput}
+              onChange={onSearchInputChange}
+              placeholder="Search epics by title, description, or ID..."
+              aria-label="Search epics"
+              aria-keyshortcuts="Meta+K Control+K"
+              aria-describedby="epic-search-hint"
+              leadingIcon={<Search className="h-4 w-4" aria-hidden="true" />}
+              className="w-full sm:max-w-md"
+              wrapperClassName="w-full sm:max-w-md"
+            />
+            <span id="epic-search-hint" className="shrink-0 text-xs text-muted">
+              <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">⌘K</kbd>{' '}
+              /{' '}
+              <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">
+                Ctrl K
+              </kbd>{' '}
+              to search
             </span>
-            <Select
-              aria-label="State"
-              className="w-full"
-              value={stateFilter}
-              onChange={onStateChange}
-              options={stateOptions}
-            />
           </div>
-          <div className="flex min-w-0 flex-col gap-1 text-sm">
-            <span className="font-medium">Date range</span>
-            <Select
-              aria-label="Date range"
-              className="w-full"
-              value={datePreset}
-              onChange={onDatePresetChange}
-              options={DATE_PRESETS}
-            />
-          </div>
-          {datePreset === 'custom' && (
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-              <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
-                From
-                <DateInput
-                  id="epic-date-from"
-                  value={dateFrom}
-                  onChange={(event) => onFromChange(event.target.value)}
-                  className="w-full"
-                />
-              </label>
-              <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
-                To
-                <DateInput
-                  id="epic-date-to"
-                  value={dateTo}
-                  onChange={(event) => onToChange(event.target.value)}
-                  className="w-full"
-                />
-              </label>
-            </div>
-          )}
+          {searchPending && <p className="text-xs text-muted">Searching...</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="w-auto"
+            aria-expanded={filtersOpen}
+            aria-controls="epic-filter-panel"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <SlidersHorizontal aria-hidden="true" className="h-4 w-4 shrink-0" />
+            Filters
+            <Badge tone={activeFilterCount > 0 ? 'primary' : 'neutral'} size="sm">
+              {activeFilterCount}
+            </Badge>
+            <ChevronDown
+              aria-hidden="true"
+              className={`h-4 w-4 shrink-0 transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
+            />
+          </Button>
           <span aria-live="polite" aria-atomic="true" className="text-sm text-muted">
             Active filters: {activeFilterCount}
           </span>
-          {visibleEpics.length > 0 && (
-            <Button onClick={clearFilters} disabled={activeFilterCount === 0}>
-              Clear filters
-            </Button>
-          )}
+        </div>
+        {activeFilterPills.length > 0 && (
+          <ul aria-label="Active filters" className="flex min-w-0 flex-wrap gap-2">
+            {activeFilterPills.map((pill) => (
+              <li key={pill.key} className="min-w-0">
+                <Button
+                  variant="outline"
+                  fullWidth={false}
+                  aria-label={`Remove ${pill.label}: ${pill.value}`}
+                  onClick={pill.onRemove}
+                  className="max-w-full min-w-0 rounded-full px-3 py-1 text-left font-medium"
+                >
+                  <span className="min-w-0 break-words wrap-anywhere">
+                    {pill.label}: {pill.value}
+                  </span>
+                  <X aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div
+          ref={filterPanelRef}
+          id="epic-filter-panel"
+          aria-hidden={!filtersOpen}
+          style={{
+            display: 'grid',
+            gridTemplateRows: filtersOpen ? '1fr' : '0fr',
+            opacity: filtersOpen ? 1 : 0,
+          }}
+          className="overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="flex min-w-0 flex-col gap-1 text-sm">
+                <span id="epic-state-filter-label" className="font-medium">
+                  State
+                </span>
+                <Select
+                  aria-label="State"
+                  className="w-full"
+                  value={stateFilter}
+                  onChange={onStateChange}
+                  options={stateOptions}
+                />
+              </div>
+              <div className="flex min-w-0 flex-col gap-1 text-sm">
+                <span className="font-medium">Date range</span>
+                <Select
+                  aria-label="Date range"
+                  className="w-full"
+                  value={datePreset}
+                  onChange={onDatePresetChange}
+                  options={DATE_PRESETS}
+                />
+              </div>
+              {datePreset === 'custom' && (
+                <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-from">
+                    From
+                    <DateInput
+                      id="epic-date-from"
+                      value={dateFrom}
+                      onChange={(event) => onFromChange(event.target.value)}
+                      className="w-full"
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-1 text-sm" htmlFor="epic-date-to">
+                    To
+                    <DateInput
+                      id="epic-date-to"
+                      value={dateTo}
+                      onChange={(event) => onToChange(event.target.value)}
+                      className="w-full"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              {visibleEpics.length > 0 && (
+                <Button onClick={clearFilters} disabled={activeFilterCount === 0}>
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </section>
       <LiveRegion
@@ -268,7 +491,9 @@ export default function Epics() {
         </EmptyNote>
       ) : visibleEpics.length === 0 ? (
         <EmptyNote actions={<Button onClick={clearFilters}>Clear filters</Button>}>
-          No epics match the current filters.
+          {urlSearchQuery.trim()
+            ? `No epics match "${urlSearchQuery.trim()}".`
+            : 'No epics match the current filters.'}
         </EmptyNote>
       ) : (
         <ul className="min-w-0 space-y-3">
@@ -288,7 +513,8 @@ export default function Epics() {
                   className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-left text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span className="min-w-0 flex-1 break-words wrap-anywhere text-left font-semibold">
-                    {epic.identifier}: {epic.title}
+                    <HighlightMatch text={epic.identifier} query={urlSearchQuery} />:{' '}
+                    <HighlightMatch text={epic.title} query={urlSearchQuery} />
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <Badge tone={getStoryStateTone(epic.state) ?? 'neutral'} size="md">
@@ -300,6 +526,11 @@ export default function Epics() {
                     />
                   </span>
                 </button>
+                {urlSearchQuery.trim() && epic.description && (
+                  <p className="text-sm text-muted">
+                    <HighlightMatch text={String(epic.description)} query={urlSearchQuery} />
+                  </p>
+                )}
                 <p className="text-sm text-muted">
                   {children.length} sub-{children.length === 1 ? 'story' : 'stories'}
                 </p>

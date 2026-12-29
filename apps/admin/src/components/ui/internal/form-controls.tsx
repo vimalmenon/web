@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import type * as React from 'react';
-import { useId } from 'react';
+import { forwardRef, useId } from 'react';
 import { DatePicker } from '../date-picker';
 import {
   Select as RadixSelect,
@@ -14,13 +14,11 @@ const FIELD_CLASSES =
   'min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-placeholder focus:border-primary focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger';
 
 /** Standard text-entry control shared by admin forms. */
-export function Input({
-  className = '',
-  type = 'text',
-  ...props
-}: React.ComponentPropsWithoutRef<'input'>) {
-  return <input {...props} type={type} className={`${FIELD_CLASSES} ${className}`} />;
-}
+export const Input = forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<'input'>>(
+  function Input({ className = '', type = 'text', ...props }, ref) {
+    return <input {...props} ref={ref} type={type} className={`${FIELD_CLASSES} ${className}`} />;
+  }
+);
 
 export function DateInput(props: Omit<React.ComponentPropsWithoutRef<'input'>, 'type'>) {
   // Use react-day-picker in a Popover; no native date input fallback is rendered.
@@ -57,9 +55,13 @@ export function ClearableInput({
   placeholder,
   className = '',
   wrapperClassName = '',
+  leadingIcon,
+  id,
+  inputRef,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
+  'aria-keyshortcuts': ariaKeyShortcuts,
   onKeyDown,
   disabled,
 }: {
@@ -68,15 +70,29 @@ export function ClearableInput({
   placeholder?: string;
   className?: string;
   wrapperClassName?: string;
+  leadingIcon?: React.ReactNode;
+  id?: string;
+  inputRef?: React.Ref<HTMLInputElement>;
   'aria-label'?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
+  'aria-keyshortcuts'?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   disabled?: boolean;
 }) {
   return (
     <div className={`relative min-w-0 flex-1 ${wrapperClassName}`}>
+      {leadingIcon && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+        >
+          {leadingIcon}
+        </span>
+      )}
       <Input
+        id={id}
+        ref={inputRef}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -85,8 +101,9 @@ export function ClearableInput({
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
+        aria-keyshortcuts={ariaKeyShortcuts}
         disabled={disabled}
-        className={`w-full pr-12 ${className}`}
+        className={`w-full pr-12 ${leadingIcon ? 'pl-10' : ''} ${className}`}
       />
       {value !== '' && !disabled && (
         <button
