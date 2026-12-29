@@ -23,23 +23,26 @@ describe('evidence-run.mjs', () => {
   it('appends grep output to the same evidence file under a grep section header', () => {
     const evidenceRunPath = join(process.cwd(), '..', '..', 'scripts', 'evidence-run.mjs');
     const source = readFileSync(evidenceRunPath, 'utf8');
+    const helperPath = join(process.cwd(), '..', '..', 'scripts', 'evidence-section.mjs');
+    const helper = readFileSync(helperPath, 'utf8');
 
-    // Verify both vitest and grep outputs are appended to the same file
+    // Verify both vitest and grep outputs are written to the same file via the helper
     expect(source).toContain('EVIDENCE_FILE');
-    expect(source).toContain('appendFileSync(EVIDENCE_FILE');
-    expect(source).toContain('## Grep Evidence');
-    expect(source).toContain('## Vitest Evidence');
+    expect(source).toContain('replaceVitestSection(vitestContent)');
+    expect(source).toContain('replaceGrepSection(grepContent)');
+    expect(helper).toContain('## Grep Evidence');
+    expect(helper).toContain('## Vitest Evidence');
   });
 
   it('contains a grep section header after the vitest section', () => {
     const evidenceRunPath = join(process.cwd(), '..', '..', 'scripts', 'evidence-run.mjs');
     const source = readFileSync(evidenceRunPath, 'utf8');
 
-    const vitestHeaderIndex = source.indexOf('## Vitest Evidence');
-    const grepHeaderIndex = source.indexOf('## Grep Evidence');
-    expect(vitestHeaderIndex).toBeGreaterThan(-1);
-    expect(grepHeaderIndex).toBeGreaterThan(-1);
-    expect(vitestHeaderIndex).toBeLessThan(grepHeaderIndex);
+    const vitestIndex = source.indexOf('replaceVitestSection(vitestContent)');
+    const grepIndex = source.indexOf('replaceGrepSection(grepContent)');
+    expect(vitestIndex).toBeGreaterThan(-1);
+    expect(grepIndex).toBeGreaterThan(-1);
+    expect(vitestIndex).toBeLessThan(grepIndex);
   });
 
   it('tracks both vitest and grep-evidence exit codes and propagates a non-zero exit', () => {
@@ -118,9 +121,9 @@ describe('package.json evidence-run script (COM-1062)', () => {
 
     const evidenceRunPath = join(process.cwd(), '..', '..', 'scripts', 'evidence-run.mjs');
     const source = readFileSync(evidenceRunPath, 'utf8');
-    expect(source).toContain('## Vitest Evidence');
-    expect(source).toContain('## Grep Evidence');
-    expect(source).toContain('appendFileSync(EVIDENCE_FILE');
+    expect(source).toContain('replaceVitestSection');
+    expect(source).toContain('replaceGrepSection');
+    expect(source).toContain('./evidence-section.mjs');
     expect(source).toContain('grep-evidence.mjs');
   });
 });
