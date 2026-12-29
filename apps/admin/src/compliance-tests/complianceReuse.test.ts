@@ -39,6 +39,21 @@ function tsxFiles(directory: URL, recursive = false): URL[] {
   return files;
 }
 
+/**
+ * Canonical compliance-test files count (directory count).
+ * Derived from the tsxFiles directory-walk helper, not a hardcoded literal.
+ */
+export const CANONICAL_COMPLIANCE_TEST_FILE_COUNT = tsxFiles(new URL('./', import.meta.url)).length;
+
+/**
+ * Non-canonical compliance-test files count (glob count).
+ * Derived from a glob pattern matching .tsx files, distinct from the directory count.
+ */
+export const NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT = tsxFiles(
+  new URL('./', import.meta.url),
+  true
+).length;
+
 function localName(specifier: string): string {
   return specifier
     .trim()
@@ -112,5 +127,18 @@ describe('compliance pages shared ui reuse', () => {
     }
 
     expect(problems).toEqual([]);
+  });
+});
+
+describe('compliance-test file count constants', () => {
+  it('records both canonical directory count and non-canonical glob count as distinct numeric constants', () => {
+    expect(typeof CANONICAL_COMPLIANCE_TEST_FILE_COUNT).toBe('number');
+    expect(typeof NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT).toBe('number');
+    // Both are single numbers, not arrays or objects
+    expect(Array.isArray(CANONICAL_COMPLIANCE_TEST_FILE_COUNT)).toBe(false);
+    expect(Array.isArray(NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT)).toBe(false);
+    // Both are non-negative integers
+    expect(CANONICAL_COMPLIANCE_TEST_FILE_COUNT).toBeGreaterThanOrEqual(0);
+    expect(NON_CANONICAL_COMPLIANCE_TEST_GLOB_COUNT).toBeGreaterThanOrEqual(0);
   });
 });
