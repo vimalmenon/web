@@ -40,7 +40,9 @@ describe('compliance status badges — text queries', () => {
       expect(badge.textContent).toBe(label);
     }
     expect(screen.getByText('COM-8')).toBeTruthy();
-    expect(screen.getByText('Status story')).toBeTruthy();
+    const title = screen.getByText('Status story');
+    expect(title).toBeTruthy();
+    expect([...title.classList]).toContain('break-words');
   });
 
   it('omits the compliance Badge label when the story passes the structure check', () => {
