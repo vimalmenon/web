@@ -10,7 +10,7 @@
 // @vitest-environment node
 
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 type ScopeMatchLabel = 'OAuth scope' | 'story scope';
@@ -142,6 +142,21 @@ describe('compliance shared-primitive reuse gaps', () => {
       expect(entry).not.toMatch(/[*?[\]{}]/);
       expect(entry.endsWith('/')).toBe(false);
       expect(entry).not.toContain('/');
+    }
+  });
+
+  it('records a literal compliance-test path list whose length matches the re-enumeration count', () => {
+    const entries = readdirSync(new URL('./', import.meta.url), { withFileTypes: true });
+    const fileNames = entries
+      .filter((entry: { isFile: () => boolean }) => entry.isFile())
+      .map((entry: { name: string }) => entry.name);
+
+    expect(COMPLIANCE_SCOPE_FILES).toHaveLength(fileNames.length);
+    for (const entry of COMPLIANCE_SCOPE_FILES) {
+      expect(entry).not.toContain('*');
+      expect(entry).not.toContain('?');
+      expect(entry.endsWith('/')).toBe(false);
+      expect(fileNames).toContain(entry);
     }
   });
 });
