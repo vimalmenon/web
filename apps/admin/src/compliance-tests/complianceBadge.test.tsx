@@ -1,7 +1,13 @@
+// @ts-expect-error The admin app does not include Node typings; these are test-only imports.
+import { readFileSync } from 'node:fs';
+// @ts-expect-error Use Node's file URLs rather than jsdom's URL implementation.
+import { URL as NodeURL } from 'node:url';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge } from './uiBarrel';
+
+const css = readFileSync(new NodeURL('../index.css', import.meta.url), 'utf8');
 
 afterEach(cleanup);
 
@@ -329,5 +335,39 @@ describe('compliance status badges — text queries', () => {
         'shrink-0',
       ])
     );
+  });
+
+  it('asserts the interactive Badge ::after hit area is at least 44px wide and tall', () => {
+    render(
+      <Badge interactive onSelect={vi.fn()}>
+        Hit area badge
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Hit area badge' });
+    expect(button.className).toContain('badge-interactive');
+    expect(button.className).toContain('after:min-w-11');
+    expect(button.className).toContain('after:min-h-11');
+
+    const match = css.match(/\.badge-interactive::after\s*\{([^}]*)\}/);
+    expect(match, 'Expected .badge-interactive::after CSS rule in index.css').not.toBeNull();
+    const block = match![1];
+
+    const toPx = (value: string): number => {
+      const rem = value.match(/^([0-9.]+)rem$/);
+      if (rem) return Number(rem[1]) * 16;
+      const px = value.match(/^([0-9.]+)px$/);
+      if (px) return Number(px[1]);
+      return Number(value);
+    };
+
+    const declaration = (property: string): number => {
+      const declarationMatch = block.match(new RegExp(`${property}\\s*:\\s*([^;]+);`));
+      expect(declarationMatch, `Expected ${property} in .badge-interactive::after`).not.toBeNull();
+      return toPx(declarationMatch![1].trim());
+    };
+
+    expect(declaration('min-width')).toBeGreaterThanOrEqual(44);
+    expect(declaration('min-height')).toBeGreaterThanOrEqual(44);
   });
 });
