@@ -65,7 +65,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['QA Gap Register', '/team/quality-analyst/gaps'],
   ]);
 
-  const observability = nav[8];
+  const observability = nav[9];
   const children =
     'children' in observability
       ? observability.children.map(({ text, to }) => [text, to])
@@ -82,7 +82,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ]);
   expect(children).toEqual(hubChildren.map(({ text, to }) => [text, to]));
 
-  const infrastructure = nav[9];
+  const infrastructure = nav[10];
   expect(infrastructure).toMatchObject({ text: 'Infrastructure', to: '/infrastructure/services' });
   expect(
     'children' in infrastructure
@@ -93,7 +93,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Architecture', '/infrastructure/architecture'],
   ]);
 
-  const work = nav[10];
+  const work = nav[11];
   expect(work).toMatchObject({ text: 'Work', to: '/work/stories' });
   expect('children' in work ? work.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
     ['Epics', '/work/epics'],
@@ -107,7 +107,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['Page Enhancement', '/work/page-enhancement'],
   ]);
 
-  const old = nav[11];
+  const old = nav[12];
   expect(old).toMatchObject({ text: 'Old', to: '/about' });
   expect('children' in old ? old.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
     ['About', '/about'],
@@ -116,9 +116,9 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ]);
 
   const customNav = buildNav('Agent Ops');
-  expect(customNav[7]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
-  expect(customNav[8]).toEqual(observability);
-  expect(customNav[9]).toEqual(infrastructure);
+  expect(customNav[8]).toMatchObject({ text: 'Agent Ops', to: '/agents' });
+  expect(customNav[9]).toEqual(observability);
+  expect(customNav[10]).toEqual(infrastructure);
 });
 
 it('links About to a live route', () => {
@@ -164,7 +164,7 @@ it('AI Team hub exposes every agent and role feature at a live route', () => {
 
   const toolPaths = [...AGENT_TOOLS.map(({ to }) => to), ...Object.values(AGENT_ROUTES)];
   const reachable = [
-    nav[8].to,
+    nav[9].to,
     nav[6].to,
     '/agents/:id',
     '/screenshots',

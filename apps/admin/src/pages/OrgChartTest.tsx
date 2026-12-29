@@ -1,5 +1,6 @@
 import { OrgChart } from '@dabeng/react-orgchart';
-import '@dabeng/react-orgchart/style.css';
+import '@dabeng/react-orgchart/dist/ChartContainer.css';
+import '@dabeng/react-orgchart/dist/ChartNode.css';
 import { AdminPageShell, Card, Badge } from '../components/ui';
 
 // Test data structure for org chart
