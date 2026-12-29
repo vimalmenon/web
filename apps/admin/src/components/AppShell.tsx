@@ -3,6 +3,7 @@ import { NavLink, useLocation, useMatch } from 'react-router-dom';
 import { BellRing, LogOut, Mail, Menu, TrendingUp, X } from 'lucide-react';
 import { buildNav, isStoriesPath } from '../nav';
 import { AI_TEAM_NAME } from '../constants';
+import { focusRing } from '../lib/focusRing';
 import { useActiveProfile } from '../lib/activeProfile';
 import { getWikiArticle } from '../lib/helios';
 import { useAuth } from '../context/AuthContext';
@@ -225,7 +226,7 @@ function ProfileMenu() {
             asChild
             className="gap-3 text-muted aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary aria-[current=page]:focus:bg-primary/10 aria-[current=page]:focus:text-primary"
           >
-            <NavLink to={to}>
+            <NavLink to={to} className={`gap-3 ${focusRing}`}>
               <Icon aria-hidden className="h-4 w-4" />
               {label}
             </NavLink>
