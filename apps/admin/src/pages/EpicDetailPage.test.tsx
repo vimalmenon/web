@@ -392,7 +392,7 @@ describe('EpicDetailPage', () => {
 
     await screen.findByRole('heading', { name: /Improvement tracking epic/i });
     const header = screen.getByTestId('epic-sticky-header');
-    expect(header.tagName).toBe('HEADER');
+    expect(header.tagName).toBe('DIV');
     expect(header.className).toContain('sticky');
     expect(header.className).toContain('top-14');
     expect(header.className).toContain('z-20');
