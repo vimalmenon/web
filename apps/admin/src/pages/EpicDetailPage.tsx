@@ -194,7 +194,6 @@ export default function EpicDetailPage() {
   ];
   useBreadcrumbTrail(breadcrumbItems);
 
-
   const getStateBadgeTone = (state: string) => {
     const tones: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
       Backlog: 'info',
