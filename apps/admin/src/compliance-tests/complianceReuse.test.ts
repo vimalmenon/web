@@ -164,3 +164,32 @@ describe('compliance test count constants', () => {
     expect(source).toMatch(/Derived from readdirSync, not a hardcoded literal/);
   });
 });
+
+describe('compliance-tests directory listing (COM-1010)', () => {
+  it('captures the real directory listing including all test files and the uiBarrel.ts helper', () => {
+    // Read the real directory listing from the compliance-tests folder
+    const complianceTestsDir = new URL('./', import.meta.url);
+    const entries = readdirSync(complianceTestsDir, { withFileTypes: true });
+    const fileNames = entries
+      .filter((entry: { isFile: () => boolean }) => entry.isFile())
+      .map((entry: { name: string }) => entry.name)
+      .sort();
+
+    // Verify the listing includes all expected files
+    expect(fileNames).toContain('complianceBadge.test.tsx');
+    expect(fileNames).toContain('complianceResponsive.test.tsx');
+    expect(fileNames).toContain('complianceReuse.test.ts');
+    expect(fileNames).toContain('complianceReuseGaps.test.ts');
+    expect(fileNames).toContain('complianceStates.test.tsx');
+    expect(fileNames).toContain('focusRingToken.test.ts');
+    expect(fileNames).toContain('no-analytics.test.ts');
+    expect(fileNames).toContain('noRawFormControls.test.ts');
+    expect(fileNames).toContain('responsiveGrids.test.ts');
+    expect(fileNames).toContain('uiBarrel.test.ts');
+    // Non-test helper
+    expect(fileNames).toContain('uiBarrel.ts');
+
+    // At least 10 test files + 1 helper = 11 files
+    expect(fileNames.length).toBeGreaterThanOrEqual(11);
+  });
+});
