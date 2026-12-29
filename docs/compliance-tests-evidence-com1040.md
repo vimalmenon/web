@@ -49,3 +49,4 @@ EXIT=0
 ## Notes
 
 - No files in `apps/admin/src/compliance-tests/` were modified; this evidence is documentation only.
+- `complianceReuseGaps.test.ts` contains one skipped test (`it.skip`): "StoryRow inline Apollo review callout should reuse a shared Callout primitive — reason: no shared ui/* Callout/Panel primitive exists yet (follow-up COM-1862)". This is tracked as COM-1862 for extracting a shared Callout primitive. The suite name appears in the vitest output but one test is skipped (80 passed | 1 skipped).
