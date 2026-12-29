@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: [fileURLToPath(new URL('./vitest.setup.ts', import.meta.url))],
+    globalSetup: [fileURLToPath(new URL('./vitest.global-setup.ts', import.meta.url))],
     testTimeout: 15000,
     coverage: {
       provider: 'v8',
