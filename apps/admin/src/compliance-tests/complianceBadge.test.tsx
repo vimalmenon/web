@@ -9,6 +9,22 @@ import { Badge } from './uiBarrel';
 
 const css = readFileSync(new NodeURL('../index.css', import.meta.url), 'utf8');
 
+interface EvidenceFileBaseline {
+  byteSize: number;
+  lineCount: number;
+}
+
+const EVIDENCE_FILE_URL = new NodeURL('../../compliance-evidence.txt', import.meta.url);
+
+function captureEvidenceBaseline(evidenceUrl: NodeURL = EVIDENCE_FILE_URL): EvidenceFileBaseline {
+  const raw = readFileSync(evidenceUrl);
+  const text = raw.toString('utf8');
+  const lineCount = text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+  return { byteSize: raw.length, lineCount };
+}
+
+const evidenceBaseline = captureEvidenceBaseline();
+
 afterEach(cleanup);
 
 describe('compliance status badges — text queries', () => {
@@ -389,5 +405,23 @@ describe('compliance status badges — text queries', () => {
       expect(badge.className).not.toContain('after:min-h-11');
       expect([...badge.classList].filter((token) => token.startsWith('after:'))).toEqual([]);
     }
+  });
+});
+
+describe('compliance evidence baseline', () => {
+  it('captures the evidence file byte size and line count before the compliance run executes', () => {
+    expect(evidenceBaseline.byteSize).toBeGreaterThan(0);
+    expect(evidenceBaseline.lineCount).toBeGreaterThan(0);
+
+    const currentBaseline = captureEvidenceBaseline();
+    expect(evidenceBaseline.byteSize).toBe(currentBaseline.byteSize);
+    expect(evidenceBaseline.lineCount).toBe(currentBaseline.lineCount);
+
+    const raw = readFileSync(EVIDENCE_FILE_URL);
+    const text = raw.toString('utf8');
+    expect(evidenceBaseline.byteSize).toBe(raw.length);
+    expect(evidenceBaseline.lineCount).toBe(
+      text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+    );
   });
 });
