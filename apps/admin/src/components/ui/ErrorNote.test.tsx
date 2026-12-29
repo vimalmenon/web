@@ -78,4 +78,40 @@ describe('ErrorNote', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry.mock.calls.length).toBe(1);
   });
+
+  it('keeps the existing DOM unchanged when no secondary action is passed', () => {
+    render(<ErrorNote onRetry={() => undefined}>Could not load.</ErrorNote>);
+
+    const alert = screen.getByRole('alert');
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(retry.parentElement).toBe(alert);
+    expect(alert.querySelectorAll('a')).toHaveLength(0);
+  });
+
+  it('renders a secondary action alongside retry when provided', () => {
+    const onRetry = vi.fn();
+
+    render(
+      <ErrorNote onRetry={onRetry} secondaryAction={<a href="/stories/backlog">Back to backlog</a>}>
+        Could not load the story.
+      </ErrorNote>
+    );
+
+    expect(screen.getByRole('link', { name: 'Back to backlog' }).getAttribute('href')).toBe(
+      '/stories/backlog'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry.mock.calls.length).toBe(1);
+  });
+
+  it('renders a secondary action without a retry button when onRetry is omitted', () => {
+    render(
+      <ErrorNote secondaryAction={<a href="/agents">Open AI Team</a>}>
+        Could not load the agent.
+      </ErrorNote>
+    );
+
+    expect(screen.getByRole('link', { name: 'Open AI Team' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  });
 });

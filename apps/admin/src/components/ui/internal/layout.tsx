@@ -158,10 +158,12 @@ function hasErrorContent(node: React.ReactNode): boolean {
 export function ErrorNote({
   children,
   onRetry,
+  secondaryAction,
   className = '',
 }: {
   children?: React.ReactNode;
   onRetry?: () => void;
+  secondaryAction?: React.ReactNode;
   className?: string;
 }) {
   const hasContent = hasErrorContent(children);
@@ -177,10 +179,21 @@ export function ErrorNote({
         <AlertCircle aria-hidden className="h-5 w-5 shrink-0 text-danger" />
         <p className="min-w-0 break-words">{hasContent ? children : DEFAULT_ERROR_TEXT}</p>
       </div>
-      {onRetry && (
-        <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
-          Retry
-        </Button>
+      {secondaryAction ? (
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          {secondaryAction}
+          {onRetry && (
+            <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
+              Retry
+            </Button>
+          )}
+        </div>
+      ) : (
+        onRetry && (
+          <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
+            Retry
+          </Button>
+        )
       )}
     </div>
   );
