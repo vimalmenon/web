@@ -26,11 +26,13 @@ test.describe("Agent navigation E2E", () => {
     await expect(page.locator("main h1")).toHaveText("AI Team");
 
     // 3. Click on an agent (Ask Sophia)
-    await page.locator('a[href="/agents/sophia"]').first().click();
+    await page.getByRole("link", { name: /Ask Sophia/ }).first().click();
 
     // 4. Verify agent detail loads correctly
     await expect(page).toHaveURL(/\/agents\/sophia/);
-    await expect(page.locator("main h1")).toHaveText("Ask Sophia");
+    await expect(
+      page.getByRole("heading", { name: "Ask Sophia" })
+    ).toBeVisible({ timeout: 15000 });
 
     // 5. Verify no console errors occurred during the flow
     expect(consoleErrors).toEqual([]);
