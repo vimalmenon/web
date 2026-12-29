@@ -408,3 +408,12 @@ it('shows an error and keeps the form enabled for retry when answer submission f
   expect(option.getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Submit' }).disabled).toBe(false);
 });
+
+it('renders breadcrumb navigation', async () => {
+  renderPage();
+
+  const breadcrumb = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+  expect(breadcrumb).toBeTruthy();
+  expect(screen.getAllByRole('link', { name: 'Epics' }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('link', { name: 'Stories' }).length).toBeGreaterThan(0);
+});

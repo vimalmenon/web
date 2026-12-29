@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Avatar, Badge, Card, EmptyNote, ErrorNote, PageHeader, Skeleton } from '../components/ui';
+import { Breadcrumb } from '../components/Breadcrumb';
 import AgentDetailSelfImprovement from '../components/AgentDetailSelfImprovement';
 import AgentSkillsPanel from '../components/AgentSkillsPanel';
 import { listAgents, type Agent } from '../lib/agents';
@@ -54,9 +55,14 @@ export default function AgentDetail() {
   const tools = agent ? agentToolsForAgent(agent.id) : [];
   const reportsTo = agent?.reportsTo;
   const managerName = agents.find((a) => a.id === reportsTo)?.name ?? reportsTo;
+  const breadcrumbItems = [
+    { label: 'AI Team', href: '/agents' },
+    { label: agent?.name || id || 'Agent' },
+  ];
 
   return (
     <div className="min-w-0">
+      <Breadcrumb items={breadcrumbItems} />
       <Link
         to="/agents?tab=org-chart"
         className="mb-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"

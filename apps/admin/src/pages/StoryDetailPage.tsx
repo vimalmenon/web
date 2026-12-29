@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import LifecycleChecklist from '../components/LifecycleChecklist';
 import ProfileBadge from '../components/ProfileBadge';
+import { Breadcrumb } from '../components/Breadcrumb';
 import {
   Badge,
   Button,
@@ -95,8 +96,15 @@ export default function StoryDetailPage() {
     };
   }, [identifier, refreshBacklog]);
 
+  const breadcrumbItems = [
+    { label: 'Epics', href: '/work/epics' },
+    { label: 'Stories', href: '/stories/backlog' },
+    { label: story ? `${story.identifier} — ${story.title}` : (identifier ?? 'Story') },
+  ];
+
   return (
     <>
+      <Breadcrumb items={breadcrumbItems} />
       <StoriesNav />
       <PageHeader
         title={story ? `${story.identifier} — ${story.title}` : (identifier ?? 'Story')}

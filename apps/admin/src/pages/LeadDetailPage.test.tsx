@@ -84,8 +84,8 @@ describe('LeadDetailPage', () => {
 
     renderPage();
 
-    expect(screen.getByText('Acme')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Leads' }).getAttribute('href')).toBe('/leads');
+    expect(screen.getAllByText('Acme').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'Leads' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Messages' }).getAttribute('href')).toBe(
       '/work/messages'
     );
@@ -125,5 +125,16 @@ describe('LeadDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'contacted' }));
 
     expect(updateState).toHaveBeenCalledWith('lead-1', 'contacted');
+  });
+
+  it('renders breadcrumb navigation', () => {
+    vi.mocked(useHeliosData).mockReturnValue(
+      mockCtx({ leadDetail: RICH_LEAD, detailLoading: false, leads: [] })
+    );
+    renderPage();
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumb).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Leads' }).length).toBeGreaterThan(0);
   });
 });

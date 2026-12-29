@@ -274,4 +274,11 @@ describe('AgentDetail', () => {
       server.listen({ onUnhandledRequest: 'error' });
     }
   });
+
+  it('renders breadcrumb navigation', async () => {
+    renderAgentDetail('/agents/sophia');
+    const breadcrumb = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+    expect(breadcrumb).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'AI Team' })).toBeTruthy();
+  });
 });
