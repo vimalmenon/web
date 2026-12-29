@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BookMarked,
   BookOpen,
   Bot,
   Briefcase,
@@ -36,11 +37,34 @@ export function isStoriesPath(pathname: string) {
 export function buildNav(teamName: string): (NavItem | NavGroup)[] {
   return [
     { text: 'Overview', to: '/', icon: Home },
+    {
+      text: 'Work',
+      icon: Briefcase,
+      to: '/work/stories',
+      children: [
+        { text: 'Epics', to: '/work/epics', icon: Layers3 },
+        { text: 'Stories', to: '/work/stories', icon: ClipboardList },
+        { text: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
+        { text: 'Improvements', to: '/work/improvements', icon: TrendingUp },
+        { text: 'LLM Config', to: '/work/llm-config', icon: Settings },
+        { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
+        { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
+        { text: 'Marketing', to: '/work/marketing', icon: Target },
+        { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
+      ],
+    },
+    {
+      text: 'Docs',
+      icon: BookOpen,
+      to: '/features',
+      children: [
+        { text: 'Features', to: '/features', icon: LayoutGrid },
+        { text: 'Wiki', to: '/wiki', icon: BookMarked },
+        { text: 'Knowledge Hub', to: '/knowledge-hub', icon: Library },
+      ],
+    },
     { text: 'Chat', to: '/chat', icon: MessageSquare },
     { text: 'Stories', to: '/stories/backlog', icon: ClipboardList },
-    { text: 'Features', to: '/features', icon: LayoutGrid },
-    { text: 'Wiki', to: '/wiki', icon: BookOpen },
-    { text: 'Knowledge Hub', to: '/knowledge-hub', icon: Library },
     {
       text: 'Team',
       icon: Users,
@@ -66,22 +90,6 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
       children: [
         { text: 'Services', to: '/infrastructure/services', icon: Server },
         { text: 'Architecture', to: '/infrastructure/architecture', icon: Network },
-      ],
-    },
-    {
-      text: 'Work',
-      icon: Briefcase,
-      to: '/work/stories',
-      children: [
-        { text: 'Epics', to: '/work/epics', icon: Layers3 },
-        { text: 'Stories', to: '/work/stories', icon: ClipboardList },
-        { text: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
-        { text: 'Improvements', to: '/work/improvements', icon: TrendingUp },
-        { text: 'LLM Config', to: '/work/llm-config', icon: Settings },
-        { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
-        { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
-        { text: 'Marketing', to: '/work/marketing', icon: Target },
-        { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
       ],
     },
     {

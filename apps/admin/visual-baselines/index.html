@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin visual baselines</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0 auto; max-width: 1400px; padding: 24px; font-family: system-ui, sans-serif; line-height: 1.5; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; }
+    .note { max-width: 80ch; }
+    .page { border-top: 1px solid #8884; padding: 16px 0 24px; }
+    .route { margin-top: 0; }
+    code { font-size: 0.9em; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+    figure { margin: 0; }
+    figcaption { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
+    .shot img { width: 100%; height: auto; border: 1px solid #8884; border-radius: 8px; background: #fff; }
+    .current { border-top: 1px solid #8884; padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Admin visual baselines</h1>
+    <p class="note">Committed Playwright baselines for the admin dashboard, captured per page and viewport. UX review agents and designers can inspect rendered pages here without running the app. See <code>manifest.json</code> for the machine-readable index. Follow-up UX improvements should be filed as stories under the UX review epic.</p>
+  </header>
+  <section class="page" id="backlog-page">
+    <h2>Story backlog</h2>
+    <p class="route"><code>/stories/backlog</code> · Admin story backlog with filters and search.</p>
+    <div class="shots">
+      <figure class="shot">
+        <a href="desktop/backlog-page.png"><img src="desktop/backlog-page.png" alt="Story backlog at Desktop · 1440×1000" loading="lazy" /></a>
+        <figcaption>Desktop · 1440×1000</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="mobile/backlog-page.png"><img src="mobile/backlog-page.png" alt="Story backlog at Mobile · 375×812" loading="lazy" /></a>
+        <figcaption>Mobile · 375×812</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="page" id="work-epics-list">
+    <h2>Work — Epics list</h2>
+    <p class="route"><code>/work/stories/epics</code> · Epic list with search and filter controls.</p>
+    <div class="shots">
+      <figure class="shot">
+        <a href="desktop/work-epics-list.png"><img src="desktop/work-epics-list.png" alt="Work — Epics list at Desktop · 1440×1000" loading="lazy" /></a>
+        <figcaption>Desktop · 1440×1000</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="mobile/work-epics-list.png"><img src="mobile/work-epics-list.png" alt="Work — Epics list at Mobile · 375×812" loading="lazy" /></a>
+        <figcaption>Mobile · 375×812</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="page" id="epic-detail-COM-90">
+    <h2>Epic detail — COM-90</h2>
+    <p class="route"><code>/work/epics/COM-90</code> · Single epic view with child stories.</p>
+    <div class="shots">
+      <figure class="shot">
+        <a href="desktop/epic-detail-COM-90.png"><img src="desktop/epic-detail-COM-90.png" alt="Epic detail — COM-90 at Desktop · 1440×1000" loading="lazy" /></a>
+        <figcaption>Desktop · 1440×1000</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="mobile/epic-detail-COM-90.png"><img src="mobile/epic-detail-COM-90.png" alt="Epic detail — COM-90 at Mobile · 375×812" loading="lazy" /></a>
+        <figcaption>Mobile · 375×812</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="page" id="story-detail-COM-101">
+    <h2>Story detail — COM-101</h2>
+    <p class="route"><code>/work/stories/epics/COM-101</code> · Individual story view with specs and metadata.</p>
+    <div class="shots">
+      <figure class="shot">
+        <a href="desktop/story-detail-COM-101.png"><img src="desktop/story-detail-COM-101.png" alt="Story detail — COM-101 at Desktop · 1440×1000" loading="lazy" /></a>
+        <figcaption>Desktop · 1440×1000</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="mobile/story-detail-COM-101.png"><img src="mobile/story-detail-COM-101.png" alt="Story detail — COM-101 at Mobile · 375×812" loading="lazy" /></a>
+        <figcaption>Mobile · 375×812</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="page" id="agent-detail-sophia">
+    <h2>Agent detail — Ask Sophia</h2>
+    <p class="route"><code>/agents/sophia</code> · Agent profile with objectives, tools and skills.</p>
+    <div class="shots">
+      <figure class="shot">
+        <a href="desktop/agent-detail-sophia.png"><img src="desktop/agent-detail-sophia.png" alt="Agent detail — Ask Sophia at Desktop · 1440×1000" loading="lazy" /></a>
+        <figcaption>Desktop · 1440×1000</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="mobile/agent-detail-sophia.png"><img src="mobile/agent-detail-sophia.png" alt="Agent detail — Ask Sophia at Mobile · 375×812" loading="lazy" /></a>
+        <figcaption>Mobile · 375×812</figcaption>
+      </figure>
+    </div>
+  </section>
+  
+</body>
+</html>

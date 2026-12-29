@@ -81,6 +81,8 @@ jobs:
         run: node scripts/page-shell-lint.mjs --selfcheck
       - name: Page shell lint tests
         run: node --test scripts/page-shell-lint.test.mjs
+      - name: Visual gallery tests
+        run: node --test scripts/build-visual-gallery.test.mjs
       - name: Route inventory check admin
         run: node scripts/route-inventory-check.mjs
       - name: Nav group coherence lint admin
@@ -125,6 +127,9 @@ jobs:
   admin-visual:
     runs-on: ubuntu-latest
     needs: admin
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -138,6 +143,25 @@ jobs:
         run: npx playwright install chromium
       - name: Run admin visual regression tests
         run: npm run test:visual:admin:ci
+      - name: Build visual review gallery
+        if: always()
+        run: node scripts/build-visual-gallery.mjs --current test-results
+      - name: Upload visual review gallery
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-visual-gallery
+          path: |
+            apps/admin/visual-baselines
+            test-results
+          retention-days: 14
+      - name: Attach visual review images to PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/attach-visual-review.mjs
       - name: Upload visual test diffs
         if: failure()
         uses: actions/upload-artifact@v4
