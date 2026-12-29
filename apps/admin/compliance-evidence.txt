@@ -23,3 +23,51 @@ This combined evidence file is append-only; new suite captures are appended with
    Start at  03:00:04
    Duration  4.31s (import 75%, tests 12%, environment 11%, transform 2%)
 
+
+
+## Vitest Evidence (2026-12-29T21:49:48.945Z)
+
+Exit code: 0
+
+
+ RUN  v5.1.2 /Users/vimalmenon/code/vimalmenon.com/web-mac4/apps/admin
+
+
+ Test Files  11 passed (11)
+      Tests  81 passed | 1 skipped (82)
+   Start at  05:49:50
+   Duration  11.17s (import 69%, environment 18%, tests 10%, transform 2%, setup 1%)
+
+
+
+
+## Grep Evidence (2026-12-29T21:49:48.945Z)
+
+Exit code: 0
+
+$ grep -r 'node:fs' src/compliance-tests | LC_ALL=C sort
+src/compliance-tests/complianceBadge.test.tsx:import { readFileSync } from 'node:fs';
+src/compliance-tests/complianceReuse.test.ts:import { readdirSync, readFileSync } from 'node:fs';
+src/compliance-tests/complianceReuseGaps.test.ts:import { readdirSync, readFileSync } from 'node:fs';
+src/compliance-tests/directoryListingGuard.test.ts:import { readdirSync } from 'node:fs';
+src/compliance-tests/focusRingToken.test.ts:import { readFileSync } from 'node:fs';
+src/compliance-tests/no-analytics.test.ts:import { existsSync, readFileSync } from 'node:fs';
+src/compliance-tests/noRawFormControls.test.ts:import { readdirSync, readFileSync } from 'node:fs';
+src/compliance-tests/responsiveGrids.test.ts:import { readdirSync, readFileSync } from 'node:fs';
+src/compliance-tests/uiBarrel.test.ts:import { readFileSync } from 'node:fs';
+
+$ find src/compliance-tests -type f | LC_ALL=C sort
+src/compliance-tests/complianceBadge.test.tsx
+src/compliance-tests/complianceResponsive.test.tsx
+src/compliance-tests/complianceReuse.test.ts
+src/compliance-tests/complianceReuseGaps.test.ts
+src/compliance-tests/complianceStates.test.tsx
+src/compliance-tests/directoryListingGuard.test.ts
+src/compliance-tests/focusRingToken.test.ts
+src/compliance-tests/no-analytics.test.ts
+src/compliance-tests/noRawFormControls.test.ts
+src/compliance-tests/responsiveGrids.test.ts
+src/compliance-tests/uiBarrel.test.ts
+src/compliance-tests/uiBarrel.ts
+
+
