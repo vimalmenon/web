@@ -110,9 +110,9 @@ export default function Epics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterPanelRef = useRef<HTMLDivElement>(null);
+  const isFirstRender = useRef(true);
   const refresh = () => setAttempt((previous) => previous + 1);
   const urlSearchQuery = searchParams.get('q') ?? '';
   const [searchInput, setSearchInput] = useState(urlSearchQuery);
@@ -127,6 +127,18 @@ export default function Epics() {
     (stateFilter !== 'all' ? 1 : 0) +
     (datePreset !== 'all' ? 1 : 0) +
     (urlSearchQuery.trim() ? 1 : 0);
+
+  // Derive expanded state directly from URL params
+  const expandedParam = searchParams.get('expanded');
+  const expanded: Record<string, boolean> = {};
+  if (expandedParam) {
+    for (const id of expandedParam
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)) {
+      expanded[id] = true;
+    }
+  }
 
   function updateParams(updates: Record<string, string | undefined>) {
     setSearchParams(
@@ -253,7 +265,11 @@ export default function Epics() {
   }
 
   useEffect(() => {
-    setExpanded({});
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    updateParams({ expanded: undefined });
   }, [stateFilter, datePreset, dateFrom, dateTo, urlSearchQuery]);
 
   useEffect(() => {
@@ -307,8 +323,15 @@ export default function Epics() {
     urlSearchQuery
   );
 
-  const toggle = (identifier: string) =>
-    setExpanded((previous) => ({ ...previous, [identifier]: !previous[identifier] }));
+  const toggle = (identifier: string) => {
+    const isOpen = Boolean(expanded[identifier]);
+    const nextIds = new Set(
+      Object.keys(expanded).filter((id) => expanded[id] && id !== identifier)
+    );
+    if (!isOpen) nextIds.add(identifier);
+    const nextValue = Array.from(nextIds).join(',');
+    updateParams({ expanded: nextValue || undefined });
+  };
 
   return (
     <>
@@ -534,8 +557,16 @@ export default function Epics() {
                 <p className="text-sm text-muted">
                   {children.length} sub-{children.length === 1 ? 'story' : 'stories'}
                 </p>
-                {isOpen && (
-                  <div id={regionId} className="min-w-0 border-t border-border pt-2">
+                <div
+                  id={regionId}
+                  style={{
+                    display: 'grid',
+                    gridTemplateRows: isOpen ? '1fr' : '0fr',
+                    opacity: isOpen ? 1 : 0,
+                  }}
+                  className="overflow-hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+                >
+                  <div className="min-h-0 overflow-hidden border-t border-border pt-2">
                     <ul className="ml-4 min-w-0 space-y-2 border-l border-border pl-3 sm:ml-6">
                       {children.map((child) => (
                         <li key={child.identifier} className="min-w-0 break-words">
@@ -567,7 +598,7 @@ export default function Epics() {
                       Manage in Backlog
                     </Link>
                   </div>
-                )}
+                </div>
               </Card>
             );
           })}
