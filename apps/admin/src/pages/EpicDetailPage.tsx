@@ -3,8 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
 import { AdminPageShell, Card, Badge, Button } from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
-import { ArrowLeft } from 'lucide-react';
-import { API_BASE } from '../lib/helios';
+import { ArrowLeft, Calendar, CheckCircle2, Clock } from 'lucide-react';
+import { API_BASE, getAuditEntries, type AuditEntry } from '../lib/helios';
 import { focusRing } from '../styles/design-tokens';
 
 interface Issue {
@@ -16,6 +16,16 @@ interface Issue {
   labels: string[];
   parent?: string;
   acceptance_criteria?: string;
+  grooming_started_at?: string | null;
+  grooming_completed_at?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  qa_verdict?: string | null;
+  qa_findings?: string;
+  qa_evidence?: string[];
+  qa_reviewer?: string | null;
+  qa_reviewed_at?: string | null;
+  created_at?: string | null;
 }
 
 async function apiHeaders() {
@@ -36,6 +46,7 @@ export default function EpicDetailPage() {
   const { epicId } = useParams<{ epicId: string }>();
   const [epic, setEpic] = useState<Issue | null>(null);
   const [stories, setStories] = useState<Issue[]>([]);
+  const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,8 +70,16 @@ export default function EpicDetailPage() {
 
         // Find child stories
         const childStories = allIssues.filter((issue: Issue) => issue.parent === epicId);
-
         setStories(childStories);
+
+        // Fetch audit entries for activity log
+        try {
+          const entries = await getAuditEntries(epicId, { limit: 50 });
+          setAuditEntries(entries);
+        } catch {
+          // Activity log is optional; fail soft
+          setAuditEntries([]);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch epic');
       } finally {
@@ -97,6 +116,32 @@ export default function EpicDetailPage() {
       4: 'Low',
     };
     return labels[priority] || 'Unknown';
+  };
+
+  const formatDate = (dateString: string | null | undefined): string => {
+    if (!dateString) return '—';
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
+  const calculateDuration = (
+    start: string | null | undefined,
+    end: string | null | undefined
+  ): string => {
+    if (!start || !end) return '—';
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return '—';
+    const diffMs = endDate.getTime() - startDate.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return '< 1 day';
+    if (diffDays === 1) return '1 day';
+    return `${diffDays} days`;
   };
 
   return (
@@ -154,6 +199,16 @@ export default function EpicDetailPage() {
               <Badge tone="info">Priority: {getPriorityLabel(epic.priority)}</Badge>
               <span className="text-sm text-muted-foreground break-words">{epic.identifier}</span>
             </div>
+
+            {epic.labels.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-2">
+                {epic.labels.map((label) => (
+                  <Badge key={label} tone="neutral">
+                    {label}
+                  </Badge>
+                ))}
+              </div>
+            )}
           </div>
 
           {epic.description && (
@@ -183,6 +238,107 @@ export default function EpicDetailPage() {
                   aria-labelledby="epic-ac-heading"
                 >
                   {epic.acceptance_criteria}
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Timeline Section */}
+          {(epic.grooming_started_at || epic.started_at || epic.completed_at) && (
+            <Card className="mb-6">
+              <div className="p-4">
+                <h2
+                  className="text-lg font-semibold mb-4 flex items-center gap-2"
+                  id="timeline-heading"
+                >
+                  <Calendar className="h-5 w-5" aria-hidden="true" />
+                  Timeline
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Grooming Started</p>
+                    <p className="text-sm font-medium">{formatDate(epic.grooming_started_at)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Grooming Completed</p>
+                    <p className="text-sm font-medium">{formatDate(epic.grooming_completed_at)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Started</p>
+                    <p className="text-sm font-medium">{formatDate(epic.started_at)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Completed</p>
+                    <p className="text-sm font-medium">{formatDate(epic.completed_at)}</p>
+                  </div>
+                </div>
+                {(epic.grooming_started_at || epic.started_at) && epic.completed_at && (
+                  <div className="mt-4 pt-4 border-t">
+                    <p className="text-xs text-muted-foreground mb-1">Total Duration</p>
+                    <p className="text-sm font-semibold">
+                      {calculateDuration(
+                        epic.grooming_started_at || epic.started_at,
+                        epic.completed_at
+                      )}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
+
+          {/* QA Review Section */}
+          {epic.qa_verdict && (
+            <Card className="mb-6">
+              <div className="p-4">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2" id="qa-heading">
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                  QA Review
+                </h2>
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Verdict</p>
+                    <Badge tone={epic.qa_verdict === 'pass' ? 'success' : 'danger'}>
+                      {epic.qa_verdict.toUpperCase()}
+                    </Badge>
+                  </div>
+                  {epic.qa_reviewer && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Reviewer</p>
+                      <p className="text-sm">{epic.qa_reviewer}</p>
+                    </div>
+                  )}
+                  {epic.qa_reviewed_at && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Reviewed At</p>
+                      <p className="text-sm">{formatDate(epic.qa_reviewed_at)}</p>
+                    </div>
+                  )}
+                  {epic.qa_findings && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Findings</p>
+                      <p className="text-sm whitespace-pre-wrap break-words">{epic.qa_findings}</p>
+                    </div>
+                  )}
+                  {epic.qa_evidence && epic.qa_evidence.length > 0 && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Evidence</p>
+                      <ul className="space-y-1">
+                        {epic.qa_evidence.map((link, idx) => (
+                          <li key={idx}>
+                            <a
+                              href={link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm text-primary hover:underline break-words"
+                            >
+                              {link}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             </Card>
@@ -221,6 +377,13 @@ export default function EpicDetailPage() {
                                   {story.identifier}
                                 </span>
                               </div>
+                              {story.qa_verdict && (
+                                <div className="mt-2">
+                                  <Badge tone={story.qa_verdict === 'pass' ? 'success' : 'danger'}>
+                                    QA: {story.qa_verdict}
+                                  </Badge>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -231,6 +394,49 @@ export default function EpicDetailPage() {
               )}
             </div>
           </Card>
+
+          {/* Activity Log Section */}
+          {auditEntries.length > 0 && (
+            <Card>
+              <div className="p-4">
+                <h2
+                  className="text-lg font-semibold mb-4 flex items-center gap-2"
+                  id="activity-heading"
+                >
+                  <Clock className="h-5 w-5" aria-hidden="true" />
+                  Activity Log
+                  <span className="ml-2 text-muted-foreground font-normal">
+                    ({auditEntries.length})
+                  </span>
+                </h2>
+                <div className="space-y-2" role="list" aria-labelledby="activity-heading">
+                  {auditEntries.slice(0, 20).map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="p-3 border-l-2 border-border bg-surface/40 rounded-r"
+                      role="listitem"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium break-words">
+                            {entry.field}: {entry.old_value || '—'} → {entry.new_value || '—'}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            by {entry.actor} • {formatDate(entry.created_at)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {auditEntries.length > 20 && (
+                    <p className="text-xs text-muted-foreground text-center pt-2">
+                      Showing 20 of {auditEntries.length} entries
+                    </p>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
         </>
       )}
     </AdminPageShell>
