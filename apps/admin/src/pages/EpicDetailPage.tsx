@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { AdminPageShell, Badge, Button, Card, Tabs, type TabOption } from '../components/ui';
+import {
+  AdminPageShell,
+  Badge,
+  Button,
+  Card,
+  Skeleton,
+  Tabs,
+  type TabOption,
+} from '../components/ui';
 import { Breadcrumb } from '../components/Breadcrumb';
 import {
   ArrowLeft,
@@ -214,17 +222,7 @@ export default function EpicDetailPage() {
         { to: '/work/stories', label: 'Work Stories' },
       ]}
     >
-      {loading && (
-        <div
-          className="text-center py-12 text-muted-foreground"
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="mt-4">Loading epic...</p>
-        </div>
-      )}
+      {loading && <Skeleton rows={3} />}
 
       {error && (
         <Card role="alert" aria-live="assertive">
