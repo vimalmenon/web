@@ -10,7 +10,7 @@
 // @vitest-environment node
 
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 type ScopeMatchLabel = 'OAuth scope' | 'story scope';
@@ -30,10 +30,17 @@ interface UnvalidatedScopeMatch {
 const VALID_SCOPE_LABELS: readonly ScopeMatchLabel[] = ['OAuth scope', 'story scope'];
 
 const COMPLIANCE_SCOPE_FILES = [
-  'complianceReuseGaps.test.ts',
   'complianceBadge.test.tsx',
-  'complianceStates.test.tsx',
   'complianceResponsive.test.tsx',
+  'complianceReuse.test.ts',
+  'complianceReuseGaps.test.ts',
+  'complianceStates.test.tsx',
+  'focusRingToken.test.ts',
+  'no-analytics.test.ts',
+  'noRawFormControls.test.ts',
+  'responsiveGrids.test.ts',
+  'uiBarrel.test.ts',
+  'uiBarrel.ts',
 ] as const;
 
 function scopeLabelForLine(line: string): ScopeMatchLabel {
@@ -117,5 +124,20 @@ describe('compliance shared-primitive reuse gaps', () => {
     expect(() => assertValidScopeMatch({ ...validMatch, label: 'other scope' }, 0)).toThrow(
       /OAuth scope.*story scope/
     );
+  });
+
+  it('records a literal compliance-test path list whose length matches the re-enumeration count', () => {
+    const entries = readdirSync(new URL('./', import.meta.url), { withFileTypes: true });
+    const fileNames = entries
+      .filter((entry: { isFile: () => boolean }) => entry.isFile())
+      .map((entry: { name: string }) => entry.name);
+
+    expect(COMPLIANCE_SCOPE_FILES).toHaveLength(fileNames.length);
+    for (const entry of COMPLIANCE_SCOPE_FILES) {
+      expect(entry).not.toContain('*');
+      expect(entry).not.toContain('?');
+      expect(entry.endsWith('/')).toBe(false);
+      expect(fileNames).toContain(entry);
+    }
   });
 });
