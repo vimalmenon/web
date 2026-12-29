@@ -71,3 +71,21 @@ src/compliance-tests/uiBarrel.test.ts
 src/compliance-tests/uiBarrel.ts
 
 
+
+=== COM-1066: noRawFormControls verbose vitest output ===
+Command: npx vitest run src/compliance-tests/noRawFormControls.test.ts --reporter=verbose
+Date: Wed Dec 30 05:57:05 HKT 2026
+
+
+ RUN  v5.1.2 /Users/vimalmenon/code/vimalmenon.com/web-mac3/apps/admin
+
+ ✓ src/compliance-tests/noRawFormControls.test.ts > admin shared form controls > uses shared controls for all dropdowns and date fields outside the UI directory 120ms
+ ✓ src/compliance-tests/noRawFormControls.test.ts > admin shared form controls > detects native dropdowns and quoted date types, but allows shared controls 1ms
+ ✓ src/compliance-tests/noRawFormControls.test.ts > admin shared form controls > excludes UI paths and test files from the scan 0ms
+ ✓ src/compliance-tests/noRawFormControls.test.ts > admin shared form controls > confirms the feature form uses shared form controls 4ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:57:07
+   Duration  492ms (tests 65%, worker 12%, import 11%, setup 8%, transform 4%)
+
