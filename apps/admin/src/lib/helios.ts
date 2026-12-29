@@ -2921,37 +2921,37 @@ export function sourceIcon(source: string): string {
 export function urgencyColor(urgency: string): string {
   switch (urgency) {
     case 'high':
-      return 'text-red-400 bg-red-600/20';
+      return 'text-danger bg-danger/10';
     case 'medium':
-      return 'text-yellow-400 bg-yellow-600/20';
+      return 'text-warning bg-warning/10';
     case 'low':
-      return 'text-gray-400 bg-gray-600/20';
+      return 'text-muted bg-surface-muted';
     default:
-      return 'text-gray-500 bg-gray-600/10';
+      return 'text-muted bg-surface-muted';
   }
 }
 
 export function stateColor(state: string): string {
   switch (state) {
     case 'discovery':
-      return 'text-cyan-400 bg-cyan-600/20';
+      return 'text-info bg-info/10';
     case 'contacted':
-      return 'text-blue-400 bg-blue-600/20';
+      return 'text-primary bg-primary/10';
     case 'qualified':
-      return 'text-green-400 bg-green-600/20';
+      return 'text-success bg-success/10';
     case 'not_interested':
-      return 'text-gray-500 bg-gray-600/20';
+      return 'text-muted bg-surface-muted';
     case 'won':
-      return 'text-yellow-400 bg-yellow-600/20';
+      return 'text-warning bg-warning/10';
     default:
-      return 'text-gray-400 bg-gray-600/15';
+      return 'text-muted bg-surface-muted';
   }
 }
 
 export function scoreColor(score: number): string {
-  if (score >= 8) return 'text-green-400';
-  if (score >= 5) return 'text-yellow-400';
-  return 'text-gray-500';
+  if (score >= 8) return 'text-success';
+  if (score >= 5) return 'text-warning';
+  return 'text-muted';
 }
 
 export interface PushSubscriptionRecord {
