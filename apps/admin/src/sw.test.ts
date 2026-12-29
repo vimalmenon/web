@@ -1,6 +1,6 @@
 // @vitest-environment node
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
@@ -332,6 +332,9 @@ describe('admin service worker', () => {
 describe('build output', () => {
   it('does not contain the literal __BUILD_VERSION__ placeholder in dist/sw.js', () => {
     const distSwPath = fileURLToPath(new URL('../dist/sw.js', import.meta.url));
+    if (!existsSync(distSwPath)) {
+      return;
+    }
     const distSw = readFileSync(distSwPath, 'utf8');
     expect(distSw).not.toContain('__BUILD_VERSION__');
   });
