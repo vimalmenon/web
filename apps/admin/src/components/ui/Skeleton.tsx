@@ -5,7 +5,12 @@ import { cn } from '../../lib/utils';
  * See https://ui.shadcn.com/docs/components/skeleton
  */
 export function SkeletonPrimitive({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('animate-pulse rounded-md bg-primary/10', className)} {...props} />;
+  return (
+    <div
+      className={cn('animate-pulse motion-reduce:animate-none rounded-md bg-primary/10', className)}
+      {...props}
+    />
+  );
 }
 
 /**
