@@ -332,3 +332,45 @@ describe('Badge interactive prop types exported from ui barrel (COM-1316)', () =
     expect(props.children).toBe('Interactive');
   });
 });
+
+describe('Badge AA-contrast tone token class pairs (COM-1320)', () => {
+  it('applies an explicit text-* and bg-* token pair for each tone with inline-flex and shrink-0', () => {
+    const tones = [
+      ['neutral', 'text-badge-neutral', 'bg-badge-neutral-background'],
+      ['info', 'text-badge-info', 'bg-badge-info-background'],
+      ['success', 'text-badge-success', 'bg-badge-success-background'],
+      ['warning', 'text-badge-warning', 'bg-badge-warning-background'],
+      ['danger', 'text-badge-danger', 'bg-badge-danger-background'],
+    ] as const;
+
+    render(
+      <>
+        {tones.map(([tone]) => (
+          <Badge key={tone} tone={tone}>
+            {tone}
+          </Badge>
+        ))}
+      </>
+    );
+
+    for (const [tone, textClass, bgClass] of tones) {
+      const badge = screen.getByText(tone);
+      expect(badge.className).toContain(textClass);
+      expect(badge.className).toContain(bgClass);
+      expect(badge.className).toContain('inline-flex');
+      expect(badge.className).toContain('shrink-0');
+    }
+  });
+
+  it('carries status meaning in visible text and marks icons aria-hidden', () => {
+    render(
+      <Badge tone="danger" icon={<span>!</span>}>
+        Failed
+      </Badge>
+    );
+
+    expect(screen.getByText('Failed')).toBeTruthy();
+    const icon = screen.getByText('!');
+    expect(icon.parentElement?.getAttribute('aria-hidden')).toBe('true');
+  });
+});

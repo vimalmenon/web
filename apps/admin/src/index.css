@@ -155,6 +155,12 @@
   --color-badge-success: var(--badge-success);
   --color-badge-warning: var(--badge-warning);
   --color-badge-danger: var(--badge-danger);
+  /* AA-contrast text/background pairs used by Badge tone classes. */
+  --color-badge-neutral-background: var(--card);
+  --color-badge-info-background: color-mix(in srgb, var(--accent) 5%, var(--card));
+  --color-badge-success-background: color-mix(in srgb, var(--success) 5%, var(--card));
+  --color-badge-warning-background: color-mix(in srgb, var(--warning) 5%, var(--card));
+  --color-badge-danger-background: color-mix(in srgb, var(--danger) 5%, var(--card));
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
