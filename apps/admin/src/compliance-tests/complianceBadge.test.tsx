@@ -487,3 +487,41 @@ describe('follow-up story id badges per failure row (COM-1254)', () => {
     expect(third.queryByText(/Follow-up:/)).toBeNull();
   });
 });
+
+describe('per-tone AA-contrast class tokens and non-colour status (COM-1324)', () => {
+  const toneContrastPairs: Record<string, { text: string; background: string }> = {
+    neutral: { text: 'text-badge-neutral', background: 'bg-badge-neutral-background' },
+    info: { text: 'text-badge-info', background: 'bg-badge-info-background' },
+    success: { text: 'text-badge-success', background: 'bg-badge-success-background' },
+    warning: { text: 'text-badge-warning', background: 'bg-badge-warning-background' },
+    danger: { text: 'text-badge-danger', background: 'bg-badge-danger-background' },
+  };
+
+  it.each(Object.entries(toneContrastPairs))(
+    'applies the exact text-* and bg-* class pair for the %s tone',
+    (tone, pair) => {
+      render(<Badge tone={tone as 'neutral'}>{tone} badge</Badge>);
+
+      const badge = screen.getByText(`${tone} badge`);
+      expect(badge.classList.contains(pair.text)).toBe(true);
+      expect(badge.classList.contains(pair.background)).toBe(true);
+    }
+  );
+
+  it('conveys status meaning via text and aria-hidden icon, not colour alone', () => {
+    render(<StoryRow identifier="COM-10" title="Failing story" structureCompliant={false} />);
+
+    const badge = screen.getByText('Structure failed');
+    expect(badge.textContent).toContain('Structure failed');
+    expect(badge.textContent).toContain('story fails the structure check');
+    expect(badge.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(badge.classList.contains('text-badge-danger')).toBe(true);
+    expect(badge.classList.contains('bg-badge-danger-background')).toBe(true);
+
+    render(<Badge tone="success">Pass</Badge>);
+    const successBadge = screen.getByText('Pass');
+    expect(successBadge.textContent).toBe('Pass');
+    expect(successBadge.classList.contains('text-badge-success')).toBe(true);
+    expect(successBadge.classList.contains('bg-badge-success-background')).toBe(true);
+  });
+});
