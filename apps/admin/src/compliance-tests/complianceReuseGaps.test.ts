@@ -9,7 +9,6 @@
  */
 // @vitest-environment node
 
-// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
