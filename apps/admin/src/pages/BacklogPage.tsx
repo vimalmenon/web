@@ -260,12 +260,12 @@ function EpicRollupView({ groups }: { groups: EpicRollupGroup[] }) {
             aria-label={group.identifier ? `${group.identifier} epic rollup` : 'No epic rollup'}
             className="min-w-0"
           >
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={() => toggle(key)}
               aria-expanded={isExpanded}
               aria-controls={`${key}-children`}
-              className="flex w-full items-start justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              className="flex w-full items-start justify-between gap-2 text-left h-auto py-2 px-3"
             >
               <div className="flex min-w-0 flex-col gap-1">
                 <h4 className="break-words wrap-anywhere text-sm font-semibold text-foreground">
@@ -285,7 +285,7 @@ function EpicRollupView({ groups }: { groups: EpicRollupGroup[] }) {
                 aria-hidden="true"
                 className={`h-4 w-4 shrink-0 text-muted transition-transform ${isExpanded ? '' : '-rotate-90'}`}
               />
-            </button>
+            </Button>
             <div className="mt-2 flex flex-wrap gap-2">
               <Badge tone="success">
                 {STORY_STATE.DONE}: {group.done}
@@ -1810,7 +1810,7 @@ export default function BacklogPage() {
               <span className="min-w-0 break-words text-xs text-muted">
                 Assignee: {item.assignee ?? 'Unassigned'}
               </span>
-            </button>
+            </Button>
             <DependencyBadges
               item={item}
               blockedBy={dependencyMaps.blockedBy}
@@ -2397,7 +2397,7 @@ export default function BacklogPage() {
                                 category={featureFor(item.identifier)}
                                 agent={item.finished_by_agent ?? item.picked_by_agent}
                               />
-                            </button>
+                            </Button>
                             <DependencyBadges
                               item={item}
                               blockedBy={dependencyMaps.blockedBy}
@@ -2638,7 +2638,7 @@ export default function BacklogPage() {
                               onKeyDown={(event) => void onReorderKeyDown(event, item.identifier)}
                             >
                               <span aria-hidden="true">⠿</span>
-                            </button>
+                            </Button>
                           </TooltipTrigger>
                           <TooltipContent>Drag to reorder</TooltipContent>
                         </Tooltip>
@@ -2672,7 +2672,7 @@ export default function BacklogPage() {
                               )
                             }
                           />
-                        </button>
+                        </Button>
                       </div>
                       {activeRank !== null && (
                         <div className="mt-2 flex justify-end">
