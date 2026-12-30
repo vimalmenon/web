@@ -7,11 +7,13 @@
 ## Test Execution
 
 **Command:**
+
 ```bash
 cd web/apps/admin && npx vitest run src/compliance-tests/no-analytics.test.ts src/compliance-tests/noRawFormControls.test.ts
 ```
 
 **Result:**
+
 ```
  Test Files  2 passed (2)
       Tests  6 passed (6)
@@ -22,6 +24,7 @@ cd web/apps/admin && npx vitest run src/compliance-tests/no-analytics.test.ts sr
 ## Findings
 
 **No violations found.** Both compliance test suites passed cleanly:
+
 - `no-analytics.test.ts` — 0 analytics pattern matches detected
 - `noRawFormControls.test.ts` — 0 raw form control violations detected
 
