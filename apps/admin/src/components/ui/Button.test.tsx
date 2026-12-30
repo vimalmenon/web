@@ -24,6 +24,15 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('inherits min-h-11 and w-full sm:w-auto as base touch-target and mobile-stacking classes', () => {
+    render(<Button>Save</Button>);
+
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.classList.contains('min-h-11')).toBe(true);
+    expect(button.classList.contains('w-full')).toBe(true);
+    expect(button.classList.contains('sm:w-auto')).toBe(true);
+  });
+
   it('activates the native button with Enter and Space after tabbing to it', async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);
