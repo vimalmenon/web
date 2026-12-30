@@ -47,6 +47,9 @@ async function installAgentFixture(page: Page) {
         if (url.includes("/telemetry")) {
           return json({ ok: true });
         }
+        if (url.includes("/api/v1/events")) {
+          return json({ ok: true });
+        }
         if (url.includes("/leads/stage-count")) {
           return json({ stages: [] });
         }

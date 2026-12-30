@@ -95,6 +95,12 @@ async function installBacklogFixture(page: Page) {
           headers: { "Content-Type": "application/json" },
         });
       }
+      if (url.includes("/api/v1/events")) {
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
       return originalFetch(input, init);
     };
   }, MOCK_ITEMS);
