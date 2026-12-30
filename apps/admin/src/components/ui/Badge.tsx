@@ -57,9 +57,13 @@ const shadcnVariantTones = {
 
 export type BadgeVariant = keyof typeof shadcnVariantTones;
 
-export type BadgeProps = Omit<React.ComponentProps<'span'>, 'onSelect'> &
+export type BadgeProps = Omit<React.ComponentProps<'span'>, 'onSelect' | 'children'> &
   VariantProps<typeof badgeVariants> & {
     variant?: BadgeVariant;
+    /** Visible text label; status must never be conveyed by colour alone. */
+    children: React.ReactNode;
+    /** Optional decorative icon rendered alongside the text label with aria-hidden. */
+    icon?: React.ReactNode;
     /** Convenience click handler for the interactive variant. */
     onSelect?: () => void;
     disabled?: boolean;
@@ -75,6 +79,7 @@ export type BadgeProps = Omit<React.ComponentProps<'span'>, 'onSelect'> &
  */
 export function Badge({
   children,
+  icon,
   tone,
   size,
   wrap,
@@ -92,6 +97,11 @@ export function Badge({
     badgeVariants({ tone: resolvedTone, size, wrap, interactive: isInteractive }),
     className
   );
+  const iconDecoration = icon ? (
+    <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+      {icon}
+    </span>
+  ) : null;
 
   if (isInteractive) {
     return (
@@ -104,6 +114,7 @@ export function Badge({
         onClick={onClick ?? (onSelect ? () => onSelect() : undefined)}
         {...(props as React.ComponentProps<'button'>)}
       >
+        {iconDecoration}
         {children}
       </button>
     );
@@ -111,6 +122,7 @@ export function Badge({
 
   return (
     <span data-slot="badge" className={classes} {...props}>
+      {iconDecoration}
       {children}
     </span>
   );
