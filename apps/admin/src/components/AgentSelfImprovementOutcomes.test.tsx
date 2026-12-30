@@ -21,20 +21,42 @@ const makeOutcome = (overrides: Partial<AgentOutcome> = {}): AgentOutcome => ({
 });
 
 describe('AgentSelfImprovementOutcomes', () => {
-  describe('empty state', () => {
-    it('renders EmptyNote when outcomes array is empty', () => {
-      render(<AgentSelfImprovementOutcomes outcomes={[]} />);
+  it('renders ErrorNote for an error state', () => {
+    render(<AgentSelfImprovementOutcomes outcomes={[]} error="Unable to load outcomes" />);
 
-      expect(screen.getByText('Recent outcomes')).toBeTruthy();
-      expect(screen.getByText('No recent outcomes for this agent yet.')).toBeTruthy();
-      expect(screen.queryByRole('list')).toBeNull();
-    });
+    expect(screen.getByRole('alert').textContent).toContain('Unable to load outcomes');
+    expect(screen.queryByText('No recent outcomes for this agent yet.')).toBeNull();
+  });
+
+  it('renders error state instead of outcomes when both are present', () => {
+    render(
+      <AgentSelfImprovementOutcomes outcomes={[makeOutcome()]} error="Failed to load outcomes" />
+    );
+
+    expect(screen.getByRole('alert').textContent).toContain('Failed to load outcomes');
+    expect(screen.queryByRole('list', { name: 'Recent agent outcomes' })).toBeNull();
+  });
+
+  it('renders EmptyNote for the empty failures/outcomes state', () => {
+    render(<AgentSelfImprovementOutcomes outcomes={[]} />);
+
+    expect(screen.getByText('Recent outcomes')).toBeTruthy();
+    expect(screen.getByText('No recent outcomes for this agent yet.')).toBeTruthy();
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+
+  it('renders outcomes with shared Card and Badge primitives', () => {
+    render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome()]} />);
+
+    expect(screen.getByText('accepted')).toBeTruthy();
+    expect(screen.getByText('test-source')).toBeTruthy();
+    expect(screen.getByText('COM-1234')).toBeTruthy();
+    expect(screen.getByText('Test evidence')).toBeTruthy();
   });
 
   describe('failure rendering and badge semantics', () => {
     it('renders accepted signal with success tone', () => {
-      const outcome = makeOutcome({ signal: 'accepted' });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome({ signal: 'accepted' })]} />);
 
       const badge = screen.getByText('accepted');
       expect(badge.tagName).toBe('SPAN');
@@ -43,8 +65,7 @@ describe('AgentSelfImprovementOutcomes', () => {
     });
 
     it('renders rejected signal with warning tone (failure)', () => {
-      const outcome = makeOutcome({ signal: 'rejected' });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome({ signal: 'rejected' })]} />);
 
       const badge = screen.getByText('rejected');
       expect(badge.tagName).toBe('SPAN');
@@ -53,8 +74,7 @@ describe('AgentSelfImprovementOutcomes', () => {
     });
 
     it('renders unknown signal with neutral tone', () => {
-      const outcome = makeOutcome({ signal: 'unknown' });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome({ signal: 'unknown' })]} />);
 
       const badge = screen.getByText('unknown');
       expect(badge.tagName).toBe('SPAN');
@@ -63,8 +83,7 @@ describe('AgentSelfImprovementOutcomes', () => {
     });
 
     it('badge semantics are not colour-only (signal text is visible)', () => {
-      const outcome = makeOutcome({ signal: 'rejected' });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome({ signal: 'rejected' })]} />);
 
       const badge = screen.getByText('rejected');
       expect(badge.textContent).toBe('rejected');
@@ -74,8 +93,7 @@ describe('AgentSelfImprovementOutcomes', () => {
 
   describe('wrapped follow-up story ids', () => {
     it('renders story_id as wrapped neutral Badge when present', () => {
-      const outcome = makeOutcome({ story_id: 'COM-5678' });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome({ story_id: 'COM-5678' })]} />);
 
       const badge = screen.getByText('COM-5678');
       expect(badge.tagName).toBe('SPAN');
@@ -84,27 +102,34 @@ describe('AgentSelfImprovementOutcomes', () => {
     });
 
     it('omits story_id Badge when story_id is null', () => {
-      const outcome = makeOutcome({ story_id: null });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(<AgentSelfImprovementOutcomes outcomes={[makeOutcome({ story_id: null })]} />);
 
-      expect(screen.queryByText('COM-')).toBeNull();
+      expect(screen.queryByText(/^COM-/)).toBeNull();
     });
   });
 
   describe('evidence and links', () => {
     it('renders evidence text when present', () => {
-      const outcome = makeOutcome({ evidence: 'Detailed evidence text' });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(
+        <AgentSelfImprovementOutcomes
+          outcomes={[makeOutcome({ evidence: 'Detailed evidence text' })]}
+        />
+      );
 
       expect(screen.getByText('Detailed evidence text')).toBeTruthy();
     });
 
     it('renders evidence links as accessible anchor tags', () => {
-      const outcome = makeOutcome({
-        evidence_url: 'https://example.com/evidence1',
-        evidence_links: ['https://example.com/evidence2'],
-      });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(
+        <AgentSelfImprovementOutcomes
+          outcomes={[
+            makeOutcome({
+              evidence_url: 'https://example.com/evidence1',
+              evidence_links: ['https://example.com/evidence2'],
+            }),
+          ]}
+        />
+      );
 
       const links = screen.getAllByRole('link');
       expect(links).toHaveLength(2);
@@ -115,11 +140,16 @@ describe('AgentSelfImprovementOutcomes', () => {
     });
 
     it('deduplicates evidence links when evidence_url is in evidence_links', () => {
-      const outcome = makeOutcome({
-        evidence_url: 'https://example.com/same',
-        evidence_links: ['https://example.com/same'],
-      });
-      render(<AgentSelfImprovementOutcomes outcomes={[outcome]} />);
+      render(
+        <AgentSelfImprovementOutcomes
+          outcomes={[
+            makeOutcome({
+              evidence_url: 'https://example.com/same',
+              evidence_links: ['https://example.com/same'],
+            }),
+          ]}
+        />
+      );
 
       const links = screen.getAllByRole('link');
       expect(links).toHaveLength(1);
