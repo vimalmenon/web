@@ -16,14 +16,23 @@ async function capture(
   await page.waitForSelector("#root *", { timeout: 15000 });
   await expect(page.locator("main h1")).toBeVisible();
 
-  // If the "New version available" banner appears, reload to get the latest code
-  const banner = page.locator('[aria-label="New version available"]');
-  if (await banner.isVisible().catch(() => false)) {
-    await banner.locator('button:has-text("Reload")').click();
-    await page.waitForLoadState("networkidle");
-    await page.waitForSelector("#root *", { timeout: 15000 });
-    await expect(page.locator("main h1")).toBeVisible();
-  }
+  // Unregister service worker and clear caches to prevent "New version available" banner
+  await page.evaluate(async () => {
+    if ("serviceWorker" in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((reg) => reg.unregister()));
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+  });
+
+  // Reload to get fresh content without service worker interference
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.waitForSelector("#root *", { timeout: 15000 });
+  await expect(page.locator("main h1")).toBeVisible();
 
   await page.waitForTimeout(800);
 }
