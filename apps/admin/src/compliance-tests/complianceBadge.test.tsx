@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 // @ts-expect-error Use Node's file URLs rather than jsdom's URL implementation.
 import { URL as NodeURL } from 'node:url';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import LifecycleChecklist from '../components/LifecycleChecklist';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge } from './uiBarrel';
 
@@ -389,5 +390,41 @@ describe('compliance status badges — text queries', () => {
       expect(badge.className).not.toContain('after:min-h-11');
       expect([...badge.classList].filter((token) => token.startsWith('after:'))).toEqual([]);
     }
+  });
+});
+
+describe('badge icon and text rendering (COM-1169)', () => {
+  it('asserts the icon element renders and the Pass label text is present for a passing badge', () => {
+    render(
+      <LifecycleChecklist
+        gates={[{ key: 'pass-gate', label: 'Passing gate', passed: true, fixTarget: 'pass' }]}
+      />
+    );
+
+    const row = screen.getByRole('listitem');
+    const badge = within(row).getByText('Pass');
+    expect(badge.textContent).toContain('Pass');
+
+    const icon = within(badge).getByText('✓');
+    expect(icon.tagName).toBe('SPAN');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(badge.querySelector('span[aria-hidden="true"]')).toBeTruthy();
+  });
+
+  it('asserts the icon element renders and the Fail label text is present for a failing badge', () => {
+    render(
+      <LifecycleChecklist
+        gates={[{ key: 'fail-gate', label: 'Failing gate', passed: false, fixTarget: 'fail' }]}
+      />
+    );
+
+    const row = screen.getByRole('listitem');
+    const badge = within(row).getByText('Fail');
+    expect(badge.textContent).toContain('Fail');
+
+    const icon = within(badge).getByText('✕');
+    expect(icon.tagName).toBe('SPAN');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(badge.querySelector('span[aria-hidden="true"]')).toBeTruthy();
   });
 });
