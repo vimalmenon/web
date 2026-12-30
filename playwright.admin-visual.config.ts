@@ -19,7 +19,8 @@ export default defineConfig({
     viewport: { height: 1000, width: 1440 },
   },
   webServer: {
-    command: "VITE_USE_MOCK_API=true npm run preview -w @repo/admin -- --host 127.0.0.1 --port 4176 --strictPort",
+    command:
+      "VITE_USE_MOCK_API=true npm run preview -w @repo/admin -- --host 127.0.0.1 --port 4176 --strictPort",
     url: "http://127.0.0.1:4176/",
     reuseExistingServer: !process.env.CI,
     stdout: "ignore",
