@@ -1,4 +1,5 @@
 import { API_BASE, apiHeaders } from './helios';
+import type { VitestSummaryData } from '../components/VitestSummary';
 
 export interface AgentAcceptancePoint {
   date: string;
@@ -54,6 +55,8 @@ export interface AgentSelfImprovementSummary {
   };
   alerts: AgentSelfImprovementAlert[];
   errors: string[];
+  vitest_summary?: VitestSummaryData | null;
+  vitestSummary?: VitestSummaryData | null;
 }
 
 export interface AgentOutcome {

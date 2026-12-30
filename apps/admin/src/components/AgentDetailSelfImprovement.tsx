@@ -25,12 +25,14 @@ export default function AgentDetailSelfImprovement({
   loadOutcomes = getAgentOutcomes,
   loadLessons = getAgentLessons,
   retireLesson = retireAgentLesson,
+  vitestSummary,
 }: {
   agentId: string;
   loadSummary?: (agentId?: string) => Promise<AgentSelfImprovementSummary>;
   loadOutcomes?: (agentId: string, limit?: number) => Promise<AgentOutcome[]>;
   loadLessons?: (agentId: string) => Promise<AgentLesson[]>;
   retireLesson?: (agentId: string, lessonId: string) => Promise<AgentLesson>;
+  vitestSummary?: import('./VitestSummary').VitestSummaryData | null;
 }) {
   const [data, setData] = useState<PanelData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -152,15 +154,15 @@ export default function AgentDetailSelfImprovement({
       </div>
 
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="min-w-0 rounded-card border border-border p-3">
+        <Card as="div" className="min-w-0 p-3">
           <p className="text-xs font-medium text-muted">Active lessons</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <span className="text-2xl font-semibold">{activeCount}</span>
             <span className="break-words text-sm text-muted">of {lessonCap} cap</span>
             {row?.lesson_set_over_cap && <Badge tone="danger">Over cap</Badge>}
           </div>
-        </div>
-        <div className="min-w-0 rounded-card border border-border p-3">
+        </Card>
+        <Card as="div" className="min-w-0 p-3">
           <p className="text-xs font-medium text-muted">Acceptance rate</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <Badge tone={row?.acceptance_rate == null ? 'neutral' : 'info'}>
@@ -178,7 +180,7 @@ export default function AgentDetailSelfImprovement({
                 : ''}
             </p>
           )}
-        </div>
+        </Card>
       </div>
 
       <div className="mt-4 min-w-0">
@@ -216,7 +218,10 @@ export default function AgentDetailSelfImprovement({
         actionError={actionError}
         onRetire={(lesson) => void handleRetire(lesson)}
       />
-      <AgentSelfImprovementOutcomes outcomes={outcomes} />
+      <AgentSelfImprovementOutcomes
+        outcomes={outcomes}
+        vitestSummary={vitestSummary ?? summary.vitest_summary ?? summary.vitestSummary ?? null}
+      />
     </Card>
   );
 }

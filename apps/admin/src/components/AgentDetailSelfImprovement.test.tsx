@@ -253,6 +253,36 @@ describe('AgentDetailSelfImprovement', () => {
     expect(refreshButton.getAttribute('aria-label')).toBe('Refresh self-improvement data');
   });
 
+  it('passes consolidated vitest summary through to the outcomes panel', async () => {
+    const vitest_summary = {
+      passed: true,
+      exitStatus: 0,
+      suites: [
+        {
+          file: 'src/compliance-tests/complianceBadge.test.tsx',
+          status: 'passed' as const,
+          tests: '10 passed',
+        },
+      ],
+    };
+    renderPanel({ loadSummary: vi.fn().mockResolvedValue({ ...summary, vitest_summary }) });
+
+    expect(await screen.findByText('Consolidated vitest summary')).toBeTruthy();
+    expect(screen.getByText('Overall: PASS')).toBeTruthy();
+    expect(screen.getByText('Exit status: 0')).toBeTruthy();
+    expect(screen.getByText('src/compliance-tests/complianceBadge.test.tsx')).toBeTruthy();
+    expect(screen.getByText('Passed')).toBeTruthy();
+    expect(screen.getByText('Scope decision accepted by reviewer')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Evidence link 1' })).toBeTruthy();
+  });
+
+  it('renders no consolidated vitest summary when none is supplied', async () => {
+    renderPanel();
+
+    expect(await screen.findByText('Self-improvement')).toBeTruthy();
+    expect(screen.queryByText('Consolidated vitest summary')).toBeNull();
+  });
+
   it('does not render any raw ISO 8601 timestamps in the self-improvement output (COM-98)', async () => {
     const { container } = renderPanel();
     expect(await screen.findByText('Self-improvement')).toBeTruthy();

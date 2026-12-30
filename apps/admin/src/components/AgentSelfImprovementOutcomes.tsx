@@ -1,10 +1,18 @@
-import { Badge, EmptyNote } from './ui';
+import { Badge, Card, EmptyNote } from './ui';
 import type { AgentOutcome } from '../lib/agentSelfImprovement';
 import { evidenceLinks, formatTimestamp, signalTone } from './agentSelfImprovementHelpers';
+import { VitestSummary, type VitestSummaryData } from './VitestSummary';
 
-export function AgentSelfImprovementOutcomes({ outcomes }: { outcomes: AgentOutcome[] }) {
+export function AgentSelfImprovementOutcomes({
+  outcomes,
+  vitestSummary,
+}: {
+  outcomes: AgentOutcome[];
+  vitestSummary?: VitestSummaryData | null;
+}) {
   return (
     <div className="mt-4 min-w-0">
+      {vitestSummary && <VitestSummary summary={vitestSummary} />}
       <h3 className="text-sm font-semibold">Recent outcomes</h3>
       {outcomes.length === 0 ? (
         <EmptyNote>No recent outcomes for this agent yet.</EmptyNote>
@@ -13,7 +21,7 @@ export function AgentSelfImprovementOutcomes({ outcomes }: { outcomes: AgentOutc
           {outcomes.map((outcome) => {
             const links = evidenceLinks(outcome);
             return (
-              <li key={outcome.id} className="min-w-0 rounded-card border border-border p-3">
+              <Card as="li" key={outcome.id} className="min-w-0 p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={signalTone(outcome.signal)}>{outcome.signal}</Badge>
                   <span className="break-words text-sm font-medium">{outcome.source}</span>
@@ -42,7 +50,7 @@ export function AgentSelfImprovementOutcomes({ outcomes }: { outcomes: AgentOutc
                     ))}
                   </div>
                 )}
-              </li>
+              </Card>
             );
           })}
         </ul>
