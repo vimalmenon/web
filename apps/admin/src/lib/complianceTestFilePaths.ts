@@ -11,6 +11,8 @@ export const COMPLIANCE_TEST_FILE_PATHS = [
   'complianceReuse.test.ts',
   'complianceReuseGaps.test.ts',
   'complianceStates.test.tsx',
+  'complianceTestFiles.test.ts',
+  'complianceTestFiles.ts',
   'directoryListingGuard.test.ts',
   'focusRingToken.test.ts',
   'no-analytics.test.ts',
