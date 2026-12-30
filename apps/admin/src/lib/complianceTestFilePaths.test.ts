@@ -22,6 +22,7 @@ const KNOWN_COMPLIANCE_TESTS = [
 // the non-test helper uiBarrel.ts. The expected set below reflects the real
 // repository contents.
 const EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES = [
+  'baselineDrift.test.ts',
   'complianceBadge.test.tsx',
   'complianceResponsive.test.tsx',
   'complianceReuse.test.ts',
