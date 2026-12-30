@@ -61,7 +61,9 @@ export type BadgeProps = Omit<React.ComponentProps<'span'>, 'onSelect' | 'childr
   VariantProps<typeof badgeVariants> & {
     variant?: BadgeVariant;
     /** Visible text label; status must never be conveyed by colour alone. */
-    children: React.ReactNode;
+    children?: React.ReactNode;
+    /** Accessible label when children are absent; status must never be conveyed by colour alone. */
+    ariaLabel?: string;
     /** Optional decorative icon rendered alongside the text label with aria-hidden. */
     icon?: React.ReactNode;
     /** Convenience click handler for the interactive variant. */
@@ -88,6 +90,7 @@ export type BadgeInteractiveProps = Pick<
  */
 export function Badge({
   children,
+  ariaLabel,
   icon,
   tone,
   size,
@@ -111,6 +114,7 @@ export function Badge({
       {icon}
     </span>
   ) : null;
+  const accessibleLabel = children ? undefined : ariaLabel;
 
   if (isInteractive) {
     return (
@@ -120,6 +124,7 @@ export function Badge({
         data-interactive="true"
         className={classes}
         disabled={disabled}
+        aria-label={accessibleLabel}
         onClick={onClick ?? (onSelect ? () => onSelect() : undefined)}
         {...(props as React.ComponentProps<'button'>)}
       >
@@ -130,7 +135,7 @@ export function Badge({
   }
 
   return (
-    <span data-slot="badge" className={classes} {...props}>
+    <span data-slot="badge" className={classes} aria-label={accessibleLabel} {...props}>
       {iconDecoration}
       {children}
     </span>
