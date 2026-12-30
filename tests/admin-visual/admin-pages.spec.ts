@@ -15,6 +15,16 @@ async function capture(
   await page.goto(targetPath);
   await page.waitForSelector("#root *", { timeout: 15000 });
   await expect(page.locator("main h1")).toBeVisible();
+
+  // If the "New version available" banner appears, reload to get the latest code
+  const banner = page.locator('[aria-label="New version available"]');
+  if (await banner.isVisible().catch(() => false)) {
+    await banner.locator('button:has-text("Reload")').click();
+    await page.waitForLoadState("networkidle");
+    await page.waitForSelector("#root *", { timeout: 15000 });
+    await expect(page.locator("main h1")).toBeVisible();
+  }
+
   await page.waitForTimeout(800);
 }
 
