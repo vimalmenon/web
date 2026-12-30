@@ -38,6 +38,15 @@ describe('compliance UI barrel', () => {
     expect(barrel[name]).toBe(direct[name]);
   });
 
+  it('keeps the Badge export present and sorted after interactive-mode changes', () => {
+    const names = shimExportNames();
+
+    expect(names).toContain('Badge');
+    expect(names.filter((name) => name === 'Badge')).toHaveLength(1);
+    expect(names).toEqual(sortedNames(names));
+    expect(barrel.Badge).toBe(direct.Badge);
+  });
+
   it('re-exports the shared ui barrel exports in sorted order without missing or extra names', () => {
     const names = shimExportNames();
 
