@@ -25,12 +25,14 @@ export default function AgentDetailSelfImprovement({
   loadOutcomes = getAgentOutcomes,
   loadLessons = getAgentLessons,
   retireLesson = retireAgentLesson,
+  vitestSummary,
 }: {
   agentId: string;
   loadSummary?: (agentId?: string) => Promise<AgentSelfImprovementSummary>;
   loadOutcomes?: (agentId: string, limit?: number) => Promise<AgentOutcome[]>;
   loadLessons?: (agentId: string) => Promise<AgentLesson[]>;
   retireLesson?: (agentId: string, lessonId: string) => Promise<AgentLesson>;
+  vitestSummary?: import('./VitestSummary').VitestSummaryData | null;
 }) {
   const [data, setData] = useState<PanelData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -216,7 +218,10 @@ export default function AgentDetailSelfImprovement({
         actionError={actionError}
         onRetire={(lesson) => void handleRetire(lesson)}
       />
-      <AgentSelfImprovementOutcomes outcomes={outcomes} />
+      <AgentSelfImprovementOutcomes
+        outcomes={outcomes}
+        vitestSummary={vitestSummary ?? summary.vitest_summary ?? summary.vitestSummary ?? null}
+      />
     </Card>
   );
 }

@@ -1,10 +1,18 @@
 import { Badge, EmptyNote } from './ui';
 import type { AgentOutcome } from '../lib/agentSelfImprovement';
 import { evidenceLinks, formatTimestamp, signalTone } from './agentSelfImprovementHelpers';
+import { VitestSummary, type VitestSummaryData } from './VitestSummary';
 
-export function AgentSelfImprovementOutcomes({ outcomes }: { outcomes: AgentOutcome[] }) {
+export function AgentSelfImprovementOutcomes({
+  outcomes,
+  vitestSummary,
+}: {
+  outcomes: AgentOutcome[];
+  vitestSummary?: VitestSummaryData | null;
+}) {
   return (
     <div className="mt-4 min-w-0">
+      {vitestSummary && <VitestSummary summary={vitestSummary} />}
       <h3 className="text-sm font-semibold">Recent outcomes</h3>
       {outcomes.length === 0 ? (
         <EmptyNote>No recent outcomes for this agent yet.</EmptyNote>
