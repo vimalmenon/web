@@ -136,12 +136,19 @@ async function installAgentFixture(page: Page) {
 }
 
 async function snap(page: Page, testInfo: TestInfo, name: string) {
-  // If the "New version available" banner appears, reload to get the latest code
+  // Wait for the "New version available" banner to potentially appear
+  // The service worker detects updates asynchronously
   const banner = page.locator('[aria-label="New version available"]');
+  await page.waitForTimeout(2000);
+
+  // If the banner appears, click reload and wait for the page to fully reload
   if (await banner.isVisible().catch(() => false)) {
     await banner.locator('button:has-text("Reload")').click();
     await page.waitForLoadState("networkidle");
     await page.waitForSelector("#root *", { timeout: 15000 });
+
+    // Wait again to ensure no banner reappears after reload
+    await page.waitForTimeout(2000);
   }
 
   const path = testInfo.outputPath(`${name}.png`);
