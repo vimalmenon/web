@@ -308,6 +308,34 @@ describe('Badge icon and text label', () => {
     const missingLabel = <Badge />;
     expect(missingLabel).toBeTruthy();
   });
+
+  it('renders aria-label when children are absent and ariaLabel is provided', () => {
+    render(<Badge ariaLabel="Status indicator" tone="success" />);
+
+    const badge = screen.getByLabelText('Status indicator');
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.getAttribute('aria-label')).toBe('Status indicator');
+    expect(badge.textContent).toBe('');
+    expect(badge.className).toContain('text-badge-success');
+  });
+
+  it('prefers visible children text over ariaLabel when both are provided', () => {
+    render(<Badge ariaLabel="Hidden label">Visible text</Badge>);
+
+    const badge = screen.getByText('Visible text');
+    expect(badge.textContent).toBe('Visible text');
+    expect(badge.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('applies aria-label to interactive button when children are absent', () => {
+    const onClick = vi.fn();
+    render(<Badge interactive ariaLabel="Close filter" onClick={onClick} />);
+
+    const button = screen.getByRole('button', { name: 'Close filter' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.getAttribute('aria-label')).toBe('Close filter');
+    expect(button.textContent).toBe('');
+  });
 });
 
 describe('Badge interactive prop types exported from ui barrel (COM-1316)', () => {
