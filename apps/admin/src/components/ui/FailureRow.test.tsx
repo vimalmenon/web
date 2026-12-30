@@ -1,6 +1,39 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getCaptureStatus, getUxSuggestions, type CaptureSourceStatus } from '../../lib/helios';
+import CaptureStatusPanel from '../CaptureStatusPanel';
 import { FailureRow } from './FailureRow';
+
+vi.mock('../../lib/helios', () => ({
+  getCaptureStatus: vi.fn(),
+  getUxSuggestions: vi.fn(),
+  createStoryFromUxSuggestion: vi.fn(),
+}));
+
+const sources: CaptureSourceStatus[] = [
+  {
+    source: 'Accessibility review',
+    last_run: '2026-12-12T08:00:00Z',
+    last_success: '2026-12-12T08:00:00Z',
+    items_captured: 12,
+    failures: 0,
+    status: 'ok',
+  },
+  {
+    source: 'Workflow feedback',
+    last_run: 'unrecognized timestamp',
+    last_success: null,
+    items_captured: 0,
+    failures: 2,
+    status: 'failed',
+  },
+];
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(getCaptureStatus).mockResolvedValue(sources);
+  vi.mocked(getUxSuggestions).mockResolvedValue([]);
+});
 
 afterEach(cleanup);
 
@@ -58,5 +91,49 @@ describe('FailureRow', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /retry/i })[0]);
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders custom badge labels and details for populated rows', () => {
+    render(
+      <FailureRow
+        failures={[
+          {
+            id: 'custom',
+            title: 'Custom failure',
+            badgeLabel: 'Failed · 3 items',
+            badgeTone: 'danger',
+            details: [
+              { label: 'Failures', value: 3, tone: 'danger' },
+              { label: 'Owner', value: 'oracle' },
+            ],
+          },
+        ]}
+      />
+    );
+
+    const row = within(screen.getAllByTestId('failure-row')[0]);
+    expect(row.getByText('Failed · 3 items')).toBeTruthy();
+    expect(row.getByText('Failures')).toBeTruthy();
+    expect(row.getByText('3').className).toContain('text-danger');
+    expect(row.getByText('Owner')).toBeTruthy();
+    expect(row.getByText('oracle')).toBeTruthy();
+  });
+});
+
+describe('CaptureStatusPanel FailureRow integration', () => {
+  it('renders capture sources through FailureRow', async () => {
+    render(<CaptureStatusPanel />);
+
+    const rows = await screen.findAllByTestId('failure-row');
+    expect(rows).toHaveLength(2);
+    const okRow = within(rows[0]);
+    expect(okRow.getByRole('heading', { name: 'Accessibility review' })).toBeTruthy();
+    expect(okRow.getByText('OK · 12 items')).toBeTruthy();
+
+    const failedRow = within(rows[1]);
+    expect(failedRow.getByRole('heading', { name: 'Workflow feedback' })).toBeTruthy();
+    expect(failedRow.getByText('Failed · 0 items')).toBeTruthy();
+    expect(failedRow.getByText('Failures')).toBeTruthy();
+    expect(failedRow.getByText('2')).toBeTruthy();
   });
 });
