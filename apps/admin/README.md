@@ -95,3 +95,54 @@ product dashboards, epic progress, dependency mapping, and self-health. CI check
 PRs touching admin `.tsx` files (excluding tests/specs) with
 [`scripts/ui-reuse-check.mjs`](../../scripts/ui-reuse-check.mjs); the
 [PR template](../../.github/PULL_REQUEST_TEMPLATE.md) supplies the required section.
+
+## Agent self-improvement system
+
+Every agent is self-improving: it records the outcomes of its own work and reuses
+them as feedback in future runs. The system enables a continuous learning loop
+where agents improve by reviewing what succeeded, what failed, and why.
+
+### Data model
+
+**Outcomes** represent individual work results with evidence:
+
+- `evidence` — text description of what occurred
+- `evidence_url` — single URL link to supporting documentation
+- `evidence_links` — array of URLs to multiple evidence sources
+- `signal` — success/failure indicator
+- `source` — where the outcome originated
+- `story_id` — optional link to a tracked story
+
+**Lessons** are generated from outcomes and applied in future runs:
+
+- `text` — the lesson learned
+- `source_outcome_id` — which outcome generated this lesson
+- `evidence` — proof supporting the lesson
+- `status` — active or retired
+- `hit_count` — how many times the lesson was applied
+
+### API endpoints
+
+- `GET /api/v1/agent-outcomes/:agentId` — fetch recent outcomes for an agent
+- `GET /api/v1/agent-lessons/:agentId` — fetch lessons for an agent
+- `GET /api/v1/agent-self-improvement/summary` — aggregate metrics across agents
+- `GET /api/v1/agent-self-improvement/trends` — time-series data for improvement tracking
+
+### Acceptance tracking
+
+The system tracks acceptance rate (accepted vs rejected outcomes) to measure agent
+improvement over time. The admin dashboard displays:
+
+- Recent outcomes with evidence links
+- Acceptance rate trends
+- Lesson count and retirement status
+- Digest job status (automated lesson generation)
+
+### UI components
+
+- `AgentSelfImprovementOutcomes` — displays recent outcomes with evidence
+- `AgentDetailSelfImprovement` — full self-improvement panel for agent detail page
+- `AgentImprovementTrendsPanel` — time-series charts for improvement metrics
+
+Evidence collection enables the feedback loop: agents learn from past work by
+reviewing what succeeded/failed and applying those lessons to future tasks.
