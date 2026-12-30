@@ -136,7 +136,12 @@ async function installAgentFixture(page: Page) {
 }
 
 async function snap(page: Page, testInfo: TestInfo, name: string) {
-  // If the "New version available" banner appears, reload to get the latest code
+  // Always reload to ensure we have the latest code and no "New version available" banner
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.waitForSelector("#root *", { timeout: 15000 });
+
+  // Double-check: if banner still appears, click reload again
   const banner = page.locator('[aria-label="New version available"]');
   if (await banner.isVisible().catch(() => false)) {
     await banner.locator('button:has-text("Reload")').click();
