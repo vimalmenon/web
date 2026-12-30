@@ -1,8 +1,14 @@
 import { AlertCircle, AlertTriangle, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Badge, Button, Card, EmptyNote, ErrorNote } from './index';
+import { Badge, Button, Card, EmptyNote, ErrorNote, type BadgeProps } from './index';
 
 export type FailureSeverity = 'error' | 'warning' | 'info';
+
+export interface FailureRowDetail {
+  label: string;
+  value: ReactNode;
+  tone?: 'danger';
+}
 
 export interface FailureRowItem {
   id?: string;
@@ -14,6 +20,14 @@ export interface FailureRowItem {
   /** Optional follow-up story id (e.g. COM-123) so StoryRow can link the failure. */
   followUpStoryId?: string;
   action?: ReactNode;
+  /** Optional custom text label for the row badge (status is still text, never colour alone). */
+  badgeLabel?: string;
+  /** Optional tone override for the row badge. */
+  badgeTone?: BadgeProps['tone'];
+  /** Optional decorative icon for the row badge. */
+  badgeIcon?: ReactNode;
+  /** Optional key/value details rendered in a responsive two-column definition list. */
+  details?: FailureRowDetail[];
 }
 
 export interface FailureRowProps {
@@ -60,34 +74,55 @@ export function FailureRow({
           <Card
             as="li"
             key={failure.id ?? `${failure.title}-${index}`}
+            data-testid="failure-row"
             className="min-w-0 w-full max-w-full p-3"
           >
             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
               <h4 className="min-w-0 break-words text-sm font-semibold text-foreground">
                 {failure.title}
               </h4>
-              <Badge size="md" tone={severity.tone} icon={severity.icon} wrap>
-                {severity.label}
+              <Badge
+                size="md"
+                tone={failure.badgeTone ?? severity.tone}
+                icon={failure.badgeIcon ?? severity.icon}
+                wrap
+              >
+                {failure.badgeLabel ?? severity.label}
               </Badge>
             </div>
             {failure.message && (
               <p className="mt-1 break-words text-sm text-muted">{failure.message}</p>
             )}
-            {(failure.source || failure.timestamp) && (
-              <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
-                {failure.source && (
-                  <div className="min-w-0">
-                    <dt className="text-muted">Source</dt>
-                    <dd className="break-words">{failure.source}</dd>
+            {failure.details && failure.details.length > 0 ? (
+              <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+                {failure.details.map((detail) => (
+                  <div key={detail.label} className="min-w-0">
+                    <dt className="text-muted">{detail.label}</dt>
+                    <dd
+                      className={`break-words${detail.tone === 'danger' ? ' font-medium text-danger' : ''}`}
+                    >
+                      {detail.value}
+                    </dd>
                   </div>
-                )}
-                {failure.timestamp && (
-                  <div className="min-w-0">
-                    <dt className="text-muted">Time</dt>
-                    <dd className="break-words">{failure.timestamp}</dd>
-                  </div>
-                )}
+                ))}
               </dl>
+            ) : (
+              (failure.source || failure.timestamp) && (
+                <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+                  {failure.source && (
+                    <div className="min-w-0">
+                      <dt className="text-muted">Source</dt>
+                      <dd className="break-words">{failure.source}</dd>
+                    </div>
+                  )}
+                  {failure.timestamp && (
+                    <div className="min-w-0">
+                      <dt className="text-muted">Time</dt>
+                      <dd className="break-words">{failure.timestamp}</dd>
+                    </div>
+                  )}
+                </dl>
+              )
             )}
             {(failure.action || onRetry) && (
               <div className="mt-2 flex w-full flex-wrap gap-2 sm:w-auto">

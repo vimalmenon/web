@@ -6,7 +6,16 @@ import {
   type CaptureSourceStatus,
   type UxSuggestion,
 } from '../lib/helios';
-import { Badge, Button, Card, EmptyNote, ErrorNote, Skeleton } from './ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyNote,
+  ErrorNote,
+  FailureRow,
+  Skeleton,
+  type FailureRowItem,
+} from './ui';
 
 type LoadState<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: T[] };
 
@@ -39,40 +48,26 @@ const priorityBadges = [
   { label: 'Medium', tone: 'info' },
 ] as const;
 
-function CaptureRow({ source }: { source: CaptureSourceStatus }) {
-  const { label, tone } = captureBadge(source.status);
-  return (
-    <Card as="li" className="min-w-0 p-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h4 className="min-w-0 break-words text-sm font-semibold text-foreground">
-          {source.source}
-        </h4>
-        <Badge size="md" tone={tone}>
-          {label} · {countLabel(source.items_captured, 'item')}
-        </Badge>
-      </div>
-      <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-        <div className="min-w-0">
-          <dt className="text-muted">Last run</dt>
-          <dd className="break-words">{formatTimestamp(source.last_run)}</dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-muted">Last success</dt>
-          <dd className="break-words">{formatTimestamp(source.last_success)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Items captured</dt>
-          <dd>{source.items_captured}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Failures</dt>
-          <dd className={source.failures > 0 ? 'font-medium text-danger' : undefined}>
-            {source.failures}
-          </dd>
-        </div>
-      </dl>
-    </Card>
-  );
+function captureFailureItems(sources: CaptureSourceStatus[]): FailureRowItem[] {
+  return sources.map((source) => {
+    const { label, tone } = captureBadge(source.status);
+    return {
+      id: source.source,
+      title: source.source,
+      badgeLabel: `${label} · ${countLabel(source.items_captured, 'item')}`,
+      badgeTone: tone,
+      details: [
+        { label: 'Last run', value: formatTimestamp(source.last_run) },
+        { label: 'Last success', value: formatTimestamp(source.last_success) },
+        { label: 'Items captured', value: source.items_captured },
+        {
+          label: 'Failures',
+          value: source.failures,
+          tone: source.failures > 0 ? 'danger' : undefined,
+        },
+      ],
+    };
+  });
 }
 
 export default function CaptureStatusPanel() {
@@ -166,11 +161,7 @@ export default function CaptureStatusPanel() {
               <EmptyNote>No capture sources configured.</EmptyNote>
             ) : (
               <div aria-live="polite">
-                <ul className="mt-3 space-y-3">
-                  {capture.items.map((source) => (
-                    <CaptureRow key={source.source} source={source} />
-                  ))}
-                </ul>
+                <FailureRow failures={captureFailureItems(capture.items)} />
               </div>
             )}
           </Card>
