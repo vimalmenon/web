@@ -15,7 +15,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text'],
-      include: ['src/**/*.tsx'],
+      include: [
+        'src/**/*.tsx',
+        // Explicit badge-source coverage includes (COM-1323):
+        'src/components/ui/Badge.tsx',
+        'src/styles/design-tokens.ts',
+        'src/compliance-tests/complianceBadge.test.tsx',
+      ],
       thresholds: {
         statements: 70,
         branches: 70,
