@@ -263,3 +263,39 @@ describe('Badge interactive variant', () => {
     expect(addedLayoutClasses).toEqual([]);
   });
 });
+
+describe('Badge icon and text label', () => {
+  it('renders an optional decorative icon with aria-hidden alongside the visible text label', () => {
+    const { container } = render(
+      <Badge icon={<svg data-testid="badge-icon" viewBox="0 0 16 16" />}>In Progress</Badge>
+    );
+
+    const badge = screen.getByText('In Progress');
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.textContent).toBe('In Progress');
+
+    const iconWrapper = container.querySelector('[aria-hidden="true"]');
+    expect(iconWrapper).toBeTruthy();
+    expect(iconWrapper?.tagName).toBe('SPAN');
+    expect(iconWrapper?.querySelector('[data-testid="badge-icon"]')).toBeTruthy();
+    expect(iconWrapper?.classList.contains('inline-flex')).toBe(true);
+  });
+
+  it('keeps the button accessible name as the text label when an icon is provided', () => {
+    render(
+      <Badge interactive icon={<svg data-testid="interactive-icon" viewBox="0 0 16 16" />}>
+        Review now
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Review now' });
+    expect(button.querySelector('[data-testid="interactive-icon"]')).toBeTruthy();
+    expect(button.querySelector('[aria-hidden="true"]')?.tagName).toBe('SPAN');
+  });
+
+  it('requires a text label at the type level', () => {
+    // @ts-expect-error Badge requires a text label so status is never conveyed by colour alone.
+    const missingLabel = <Badge />;
+    expect(missingLabel).toBeTruthy();
+  });
+});
