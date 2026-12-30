@@ -2,7 +2,14 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { badgeVariants } from './Badge';
-import { Badge } from './index';
+import {
+  Badge,
+  type BadgeInteractiveHandler,
+  type BadgeInteractiveProps,
+  type BadgeProps,
+  type BadgeVariant,
+  type Tone,
+} from './index';
 import { Badge as uiBadge } from './index';
 import { Badge as StubBadge } from './Badge';
 
@@ -297,5 +304,28 @@ describe('Badge icon and text label', () => {
     // @ts-expect-error Badge requires a text label so status is never conveyed by colour alone.
     const missingLabel = <Badge />;
     expect(missingLabel).toBeTruthy();
+  });
+});
+
+describe('Badge interactive prop types exported from ui barrel (COM-1316)', () => {
+  it('exposes BadgeInteractiveProps and BadgeInteractiveHandler alongside BadgeProps/BadgeVariant/Tone', () => {
+    const onSelect: BadgeInteractiveHandler = vi.fn();
+    const interactiveProps: BadgeInteractiveProps = {
+      interactive: true,
+      onSelect,
+      disabled: false,
+    };
+    const variant: BadgeVariant = 'destructive';
+    const tone: Tone = 'danger';
+    const props: BadgeProps = {
+      children: 'Interactive',
+      variant,
+      tone,
+      ...interactiveProps,
+    };
+
+    expect(props.interactive).toBe(true);
+    expect(props.onSelect).toBe(onSelect);
+    expect(props.children).toBe('Interactive');
   });
 });

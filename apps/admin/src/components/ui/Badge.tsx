@@ -69,6 +69,15 @@ export type BadgeProps = Omit<React.ComponentProps<'span'>, 'onSelect' | 'childr
     disabled?: boolean;
   };
 
+/** Click/select handler type accepted by the interactive Badge path. */
+export type BadgeInteractiveHandler = () => void;
+
+/** Prop subset that opts a Badge into the interactive button rendering path. */
+export type BadgeInteractiveProps = Pick<
+  BadgeProps,
+  'interactive' | 'onSelect' | 'onClick' | 'disabled'
+>;
+
 /**
  * Admin Badge built on the shadcn/ui Badge pattern: cva variants, `cn` class
  * merging, `data-slot="badge"` and native span props. Keeps the legacy admin
