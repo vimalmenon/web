@@ -2,7 +2,13 @@ export { Breadcrumbs } from '../Breadcrumbs';
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
 export { Badge, badgeVariants } from './Badge';
-export type { BadgeProps, BadgeVariant, Tone } from './Badge';
+export type {
+  BadgeInteractiveHandler,
+  BadgeInteractiveProps,
+  BadgeProps,
+  BadgeVariant,
+  Tone,
+} from './Badge';
 export { default as Breadcrumb } from './Breadcrumb';
 export {
   Breadcrumb as ShadcnBreadcrumb,
