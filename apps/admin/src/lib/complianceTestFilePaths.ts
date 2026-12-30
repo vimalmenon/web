@@ -7,6 +7,7 @@
  */
 export const COMPLIANCE_TEST_FILE_PATHS = [
   'complianceBadge.test.tsx',
+  'compliancePaths.ts',
   'complianceResponsive.test.tsx',
   'complianceReuse.test.ts',
   'complianceReuseGaps.test.ts',
