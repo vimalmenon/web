@@ -85,6 +85,27 @@ describe('compliance status badges — text queries', () => {
     expect(onSelect).toHaveBeenCalledOnce();
   });
 
+  it('renders interactive Badge with button semantics, ARIA attributes, and touch-target/stacking classes', () => {
+    const onSelect = vi.fn();
+    render(
+      <Badge interactive aria-label="Filter failing tests" aria-pressed={true} onSelect={onSelect}>
+        Failing
+      </Badge>
+    );
+
+    const button = screen.getByRole('button', { name: 'Filter failing tests' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.getAttribute('aria-label')).toBe('Filter failing tests');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.classList.contains('min-h-11')).toBe(true);
+    expect(button.classList.contains('w-full')).toBe(true);
+    expect(button.classList.contains('sm:w-auto')).toBe(true);
+
+    fireEvent.click(button);
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
   it('renders interactive Badge with the 44x44 hit-area pseudo-element contract', () => {
     render(
       <Badge interactive onSelect={() => undefined}>
