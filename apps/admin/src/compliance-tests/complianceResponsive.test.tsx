@@ -166,6 +166,19 @@ describe('responsive and accessible compliance components', () => {
     expect(wrapBadge.classList.contains('shrink-0')).toBe(false);
   });
 
+  it('gives interactive Badge chips min-h-11 touch targets with mobile stacking', () => {
+    render(
+      <Badge interactive onClick={() => {}}>
+        Dismiss filter
+      </Badge>
+    );
+
+    const badge = screen.getByRole('button', { name: 'Dismiss filter' });
+    expect(badge.classList.contains('min-h-11')).toBe(true);
+    expect(badge.classList.contains('w-full')).toBe(true);
+    expect(badge.classList.contains('sm:w-auto')).toBe(true);
+  });
+
   it('stacks compliance state containers on mobile and lays them out in rows at sm', () => {
     render(<ErrorNote onRetry={() => {}}>Could not load compliance results.</ErrorNote>);
     const alert = screen.getByRole('alert');
