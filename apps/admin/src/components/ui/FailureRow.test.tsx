@@ -33,6 +33,7 @@ describe('FailureRow', () => {
             severity: 'error',
             source: 'capture',
             timestamp: '2026-12-30 03:00',
+            followUpStoryId: 'COM-123',
           },
           {
             title: 'Slow source',
