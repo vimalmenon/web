@@ -55,9 +55,9 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     expect(actual).toEqual([...EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES].sort());
   });
 
-  it('exports exactly seven literal compliance-test file paths', () => {
+  it('exports exactly twelve literal compliance-test file paths', () => {
     expect(Array.isArray(COMPLIANCE_TEST_FILE_PATHS)).toBe(true);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(7);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(12);
 
     for (const entry of COMPLIANCE_TEST_FILE_PATHS) {
       expect(typeof entry).toBe('string');
@@ -78,20 +78,17 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     expect(COMPLIANCE_TEST_FILE_PATHS).toContain('no-analytics.test.ts');
   });
 
-  it('matches the enumerated compliance-tests file set and recorded count of 7', () => {
+  it('matches the enumerated compliance-tests file set and recorded count of 12', () => {
     const directory = new URL('../compliance-tests/', import.meta.url);
     const entries = readdirSync(directory, { withFileTypes: true });
     const enumerated = entries
       .filter((entry: { isFile: () => boolean; name: string }) => entry.isFile())
       .map((entry: { name: string }) => entry.name)
-      .filter((name: string) =>
-        /^(?:compliance.+\.test\.tsx?|no-analytics\.test\.ts|responsiveGrids\.test\.ts)$/.test(name)
-      )
       .sort();
 
-    expect(enumerated).toHaveLength(7);
+    expect(enumerated).toHaveLength(12);
     expect([...COMPLIANCE_TEST_FILE_PATHS].sort()).toEqual(enumerated);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(7);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(12);
   });
 
   it('resolves every recorded compliance-tests path via existsSync', () => {
