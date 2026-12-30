@@ -101,6 +101,14 @@ async function installBacklogFixture(page: Page) {
 }
 
 async function snap(page: Page, testInfo: TestInfo, name: string) {
+  // If the "New version available" banner appears, reload to get the latest code
+  const banner = page.locator('[aria-label="New version available"]');
+  if (await banner.isVisible().catch(() => false)) {
+    await banner.locator('button:has-text("Reload")').click();
+    await page.waitForLoadState("networkidle");
+    await page.waitForSelector("#root *", { timeout: 15000 });
+  }
+
   const path = testInfo.outputPath(`${name}.png`);
   await page.screenshot({ path, fullPage: true });
   await testInfo.attach(name, { path, contentType: "image/png" });
