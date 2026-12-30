@@ -239,4 +239,41 @@ describe('CaptureStatusPanel', () => {
     expect(await region.findByText('Created story COM-900.')).toBeTruthy();
     expect(otherButton.disabled).toBe(false);
   });
+
+  it('renders one FailureRow per capture source failure', async () => {
+    render(<CaptureStatusPanel />);
+
+    const rows = await screen.findAllByTestId('failure-row');
+    expect(rows).toHaveLength(sources.length);
+    expect(rows.map((row) => within(row).getByRole('heading').textContent)).toEqual(
+      sources.map((source) => source.source)
+    );
+    for (const row of rows) {
+      expect(row.tagName).toBe('LI');
+    }
+  });
+
+  it('renders the shared EmptyNote in the empty capture state', async () => {
+    vi.mocked(getCaptureStatus).mockResolvedValue([]);
+    vi.mocked(getUxSuggestions).mockResolvedValue([]);
+    render(<CaptureStatusPanel />);
+
+    const emptyText = await captureRegion().findByText('No capture sources configured.');
+    const emptyNote = emptyText.closest('[role="status"]');
+    expect(emptyNote).not.toBeNull();
+    expect(emptyNote?.textContent).toBe('No capture sources configured.');
+    expect(emptyText.tagName).toBe('P');
+    expect(emptyText.className).toContain('border-dashed');
+  });
+
+  it('renders the shared ErrorNote in the capture error state', async () => {
+    vi.mocked(getCaptureStatus).mockRejectedValueOnce(new Error('offline'));
+    render(<CaptureStatusPanel />);
+
+    const alert = await captureRegion().findByRole('alert');
+    expect(alert.textContent).toContain('Could not load capture status.');
+    expect(alert.getAttribute('aria-live')).toBe('assertive');
+    expect(alert.className).toContain('border-danger');
+    expect(alert.querySelector('svg[aria-hidden]')).not.toBeNull();
+  });
 });
