@@ -41,6 +41,8 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+export { FailureRow } from './FailureRow';
+export type { FailureRowItem, FailureRowProps, FailureSeverity } from './FailureRow';
 export { ClearableInput, DateInput, Input, Select } from './internal/form-controls';
 export { AdminPageShell, Card, EmptyNote, ErrorNote, PageHeader } from './internal/layout';
 export type { AdminPageShellProps, PageShellProps } from './internal/layout';
