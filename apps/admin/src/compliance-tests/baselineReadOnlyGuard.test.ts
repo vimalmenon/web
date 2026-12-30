@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error Node typings not available in admin app.
 import { execSync } from 'node:child_process';
 // @ts-expect-error Node typings not available in admin app.
-import { readFileSync, mkdtempSync, rmSync, copyFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, copyFileSync, mkdirSync } from 'node:fs';
 // @ts-expect-error Node typings not available in admin app.
 import { join } from 'node:path';
 // @ts-expect-error Node typings not available in admin app.
@@ -122,15 +122,11 @@ describe('baseline artifact read-only guard (COM-2275)', () => {
       const afterModified = parseModifiedFiles(afterPorcelain);
 
       // Find files that are newly modified (not in the before set)
-      const newModifications = Array.from(afterModified).filter(
-        (f) => !beforeModified.has(f)
-      );
+      const newModifications = Array.from(afterModified).filter((f) => !beforeModified.has(f));
 
       // The ONLY file that should be newly modified is baseline/artifact.json
       const allowedModification = 'apps/admin/baseline/artifact.json';
-      const unexpectedModifications = newModifications.filter(
-        (f) => f !== allowedModification
-      );
+      const unexpectedModifications = newModifications.filter((f) => f !== allowedModification);
 
       expect(
         unexpectedModifications,
