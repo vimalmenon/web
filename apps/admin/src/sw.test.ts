@@ -1,7 +1,5 @@
 // @vitest-environment node
-// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { existsSync, readFileSync } from 'node:fs';
-// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
