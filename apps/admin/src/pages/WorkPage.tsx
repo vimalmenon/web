@@ -235,11 +235,7 @@ const getPriorityLabel = (priority: number): string => {
 const isDoneState = (state: string): boolean => state === 'Done' || state === 'Archived';
 
 // Walk up the parent chain to find the ancestor epic
-function findAncestorEpic(
-  issueId: string,
-  issues: Issue[],
-  epicIds: Set<string>
-): string | null {
+function findAncestorEpic(issueId: string, issues: Issue[], epicIds: Set<string>): string | null {
   const issueMap = new Map(issues.map((i) => [i.identifier, i]));
   const visited = new Set<string>();
   let current = issueMap.get(issueId);
@@ -506,7 +502,7 @@ export default function WorkPage() {
     // Second pass: assign each non-epic issue to its ancestor epic
     for (const issue of allIssues) {
       if (epicIds.has(issue.identifier)) continue; // Skip epics themselves
-      
+
       const ancestorEpicId = findAncestorEpic(issue.identifier, allIssues, epicIds);
       if (ancestorEpicId && epicMap.has(ancestorEpicId)) {
         epicMap.get(ancestorEpicId)!.children.push(issue);

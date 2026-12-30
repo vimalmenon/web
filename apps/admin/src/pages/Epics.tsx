@@ -642,8 +642,7 @@ export default function Epics() {
               return descendants;
             };
 
-            const children = findDescendants(epic.identifier)
-              .sort(storyOrder);
+            const children = findDescendants(epic.identifier).sort(storyOrder);
             const isOpen = Boolean(expanded[epic.identifier]);
             const regionId = `epic-region-${epic.identifier.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
             return (
