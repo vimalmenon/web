@@ -155,7 +155,9 @@ describe('Badge interactive variant', () => {
     expect(badge.className).toContain('px-2');
     expect(badge.className).toContain('py-0.5');
     expect(badge.className).toContain('rounded-full');
-    expect(badge.className).toContain('min-h-0');
+    expect(badge.className).toContain('min-h-11');
+    expect(badge.className).toContain('w-full');
+    expect(badge.className).toContain('sm:w-auto');
 
     await user.click(badge);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -229,11 +231,10 @@ describe('Badge interactive variant', () => {
     }
 
     // The interactive variant adds only the hit-area classes (badge-interactive,
-    // relative, min-h-0, focus-visible:outline-*, after:*) and cursor-pointer.
-    // It must not add any layout-affecting classes (width, margin, padding,
-    // display) that would displace siblings or change the pill's rendered size.
-    // Note: min-h-0 is allowed because it overrides the default button min-height
-    // (2.75rem from global CSS) to match the decorative span's height.
+    // relative, focus-visible:outline-*, after:*) plus cursor-pointer and the
+    // required touch-target/mobile-stacking classes min-h-11 w-full sm:w-auto.
+    // It must not add any other layout-affecting classes (width, margin,
+    // padding, display) that would displace siblings or change pill geometry.
     const layoutAffectingPrefixes = [
       /^w-/,
       /^h-/,
@@ -249,6 +250,7 @@ describe('Badge interactive variant', () => {
       /^grid/,
       /^flex-/,
     ];
+    const allowedInteractiveLayoutClasses = new Set(['min-h-11', 'w-full', 'sm:w-auto']);
     const decoExtraClasses = [...decoBadge.classList].filter((cls) =>
       layoutAffectingPrefixes.some((re) => re.test(cls))
     );
@@ -256,9 +258,10 @@ describe('Badge interactive variant', () => {
       layoutAffectingPrefixes.some((re) => re.test(cls))
     );
     // The interactive variant must not have any layout-affecting classes that
-    // the decorative variant doesn't have (beyond min-h-0 which is intentional).
+    // the decorative variant doesn't have, apart from the required touch-target
+    // and mobile-stacking classes.
     const addedLayoutClasses = interExtraClasses.filter(
-      (cls) => !decoExtraClasses.includes(cls) && cls !== 'min-h-0'
+      (cls) => !decoExtraClasses.includes(cls) && !allowedInteractiveLayoutClasses.has(cls)
     );
     expect(addedLayoutClasses).toEqual([]);
   });
