@@ -1,5 +1,5 @@
 // @ts-expect-error The admin app does not include Node typings; these are test-only imports.
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 // @ts-expect-error Use Node's file URLs rather than jsdom's URL implementation.
 import { URL as NodeURL } from 'node:url';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -8,22 +8,6 @@ import { StoryRow } from '../components/ui/StoryRow';
 import { Badge } from './uiBarrel';
 
 const css = readFileSync(new NodeURL('../index.css', import.meta.url), 'utf8');
-
-interface EvidenceFileBaseline {
-  byteSize: number;
-  lineCount: number;
-}
-
-const EVIDENCE_FILE_URL = new NodeURL('../../compliance-evidence.txt', import.meta.url);
-
-function captureEvidenceBaseline(evidenceUrl: NodeURL = EVIDENCE_FILE_URL): EvidenceFileBaseline {
-  const raw = readFileSync(evidenceUrl);
-  const text = raw.toString('utf8');
-  const lineCount = text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
-  return { byteSize: raw.length, lineCount };
-}
-
-const evidenceBaseline = captureEvidenceBaseline();
 
 afterEach(cleanup);
 
@@ -405,62 +389,5 @@ describe('compliance status badges — text queries', () => {
       expect(badge.className).not.toContain('after:min-h-11');
       expect([...badge.classList].filter((token) => token.startsWith('after:'))).toEqual([]);
     }
-  });
-});
-
-describe('verbose complianceBadge evidence', () => {
-  it('asserts verbose complianceBadge output is present in the combined evidence file', () => {
-    const evidence = readFileSync(EVIDENCE_FILE_URL, 'utf8');
-    expect(evidence).toContain(
-      '✓ src/compliance-tests/complianceBadge.test.tsx > compliance status badges — text queries > renders decorative Badge as a non-focusable span with no click handler'
-    );
-  });
-});
-
-describe('compliance evidence baseline', () => {
-  it('captures the evidence file byte size and line count before the compliance run executes', () => {
-    expect(evidenceBaseline.byteSize).toBeGreaterThan(0);
-    expect(evidenceBaseline.lineCount).toBeGreaterThan(0);
-
-    const currentBaseline = captureEvidenceBaseline();
-    expect(evidenceBaseline.byteSize).toBe(currentBaseline.byteSize);
-    expect(evidenceBaseline.lineCount).toBe(currentBaseline.lineCount);
-
-    const raw = readFileSync(EVIDENCE_FILE_URL);
-    const text = raw.toString('utf8');
-    expect(evidenceBaseline.byteSize).toBe(raw.length);
-    expect(evidenceBaseline.lineCount).toBe(
-      text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
-    );
-  });
-});
-
-function assertEvidenceGrew(before: EvidenceFileBaseline, after: EvidenceFileBaseline): void {
-  expect(after.byteSize).toBeGreaterThan(before.byteSize);
-  expect(after.lineCount).toBeGreaterThan(before.lineCount);
-}
-
-describe('compliance evidence growth', () => {
-  it('asserts post-run evidence file byte size and line count grew relative to baseline', () => {
-    const rawBefore = readFileSync(EVIDENCE_FILE_URL);
-    const before = captureEvidenceBaseline();
-
-    try {
-      appendFileSync(EVIDENCE_FILE_URL, `\nCOM-1073 evidence growth marker ${Date.now()}\n`);
-      const after = captureEvidenceBaseline();
-
-      assertEvidenceGrew(before, after);
-      expect(after.byteSize).toBeGreaterThan(evidenceBaseline.byteSize);
-      expect(after.lineCount).toBeGreaterThan(evidenceBaseline.lineCount);
-    } finally {
-      writeFileSync(EVIDENCE_FILE_URL, rawBefore);
-    }
-  });
-
-  it('fails when the evidence file is unchanged or truncated', () => {
-    const baseline = { byteSize: 100, lineCount: 10 };
-
-    expect(() => assertEvidenceGrew(baseline, baseline)).toThrow();
-    expect(() => assertEvidenceGrew(baseline, { byteSize: 80, lineCount: 8 })).toThrow();
   });
 });

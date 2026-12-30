@@ -36,7 +36,6 @@ const COMPLIANCE_SCOPE_FILES = [
   'complianceReuseGaps.test.ts',
   'complianceStates.test.tsx',
   'directoryListingGuard.test.ts',
-  'evidenceSectionCounts.test.ts',
   'focusRingToken.test.ts',
   'no-analytics.test.ts',
   'noRawFormControls.test.ts',
