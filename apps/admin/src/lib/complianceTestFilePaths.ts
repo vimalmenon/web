@@ -6,6 +6,7 @@
  * and no directory entries.
  */
 export const COMPLIANCE_TEST_FILE_PATHS = [
+  'baselineArtifactGuard.test.ts',
   'baselineDrift.test.ts',
   'complianceBadge.test.tsx',
   'complianceResponsive.test.tsx',
