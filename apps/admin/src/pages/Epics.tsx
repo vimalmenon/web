@@ -619,8 +619,30 @@ export default function Epics() {
       ) : (
         <ul className="min-w-0 space-y-3">
           {visibleEpics.map((epic) => {
-            const children = items
-              .filter((item) => item.parent === epic.identifier)
+            // Find all descendants by walking down the parent chain
+            const findDescendants = (epicId: string): typeof items => {
+              const descendants: typeof items = [];
+              const queue = [epicId];
+              const visited = new Set<string>();
+
+              while (queue.length > 0) {
+                const currentId = queue.shift()!;
+                if (visited.has(currentId)) continue;
+                visited.add(currentId);
+
+                const children = items.filter((item) => item.parent === currentId);
+                for (const child of children) {
+                  if (child.identifier !== epicId) {
+                    descendants.push(child);
+                    queue.push(child.identifier);
+                  }
+                }
+              }
+
+              return descendants;
+            };
+
+            const children = findDescendants(epic.identifier)
               .sort(storyOrder);
             const isOpen = Boolean(expanded[epic.identifier]);
             const regionId = `epic-region-${epic.identifier.replace(/[^a-zA-Z0-9_-]/g, '-')}`;

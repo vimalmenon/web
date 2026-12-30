@@ -203,14 +203,51 @@ export function buildEpicRollup(items: BacklogItem[]): EpicRollupGroup[] {
   const childrenByEpic = new Map<string, EpicRollupChild[]>();
   const unparented: EpicRollupChild[] = [];
 
-  for (const { identifier, title, state, priority, parent } of items) {
-    if (identifier) titles.set(identifier, title);
-    const child = { identifier, title, state, priority };
-    if (parent) {
-      const children = childrenByEpic.get(parent) ?? [];
-      if (identifier) children.push(child);
-      childrenByEpic.set(parent, children);
-    } else if (identifier && parent == null) {
+  // Build a map of all items for parent chain traversal
+  const itemMap = new Map(items.map((i) => [i.identifier, i]));
+
+  // Find ancestor epic by walking up the parent chain
+  const findAncestorEpic = (item: BacklogItem): string | null => {
+    const visited = new Set<string>();
+    let current = item;
+
+    while (current.parent) {
+      if (visited.has(current.identifier)) {
+        // Cycle detected
+        return null;
+      }
+      visited.add(current.identifier);
+
+      const parent = itemMap.get(current.parent);
+      if (!parent) {
+        // Parent not found in the list — treat the referenced identifier as the epic root
+        return current.parent;
+      }
+
+      // Check if parent is an epic (has no parent itself)
+      if (!parent.parent) {
+        return parent.identifier;
+      }
+
+      current = parent;
+    }
+
+    return null;
+  };
+
+  for (const item of items) {
+    if (item.identifier) titles.set(item.identifier, item.title);
+    const child = { identifier: item.identifier, title: item.title, state: item.state, priority: item.priority };
+    
+    // Find the ancestor epic for this item
+    const ancestorEpicId = findAncestorEpic(item);
+    
+    if (ancestorEpicId) {
+      const children = childrenByEpic.get(ancestorEpicId) ?? [];
+      if (item.identifier) children.push(child);
+      childrenByEpic.set(ancestorEpicId, children);
+    } else if (item.identifier && !item.parent) {
+      // Only add to unparented if it has no parent at all
       unparented.push(child);
     }
   }
@@ -1209,6 +1246,34 @@ export default function BacklogPage() {
     );
 
   const search = ticketSearch.toLowerCase().replace(/[\s-]+/g, '');
+  
+  // Helper to find ancestor epic by walking up parent chain
+  const findAncestorEpicId = (item: MainStoryChild & { parent?: string | null }): string | null => {
+    const itemMap = new Map(backlog.map((i) => [i.identifier, i]));
+    const visited = new Set<string>();
+    let current = item;
+
+    while (current.parent) {
+      if (visited.has(current.identifier)) {
+        return null; // Cycle detected
+      }
+      visited.add(current.identifier);
+
+      const parent = itemMap.get(current.parent);
+      if (!parent) {
+        return null; // Parent not found
+      }
+
+      if (!parent.parent) {
+        return parent.identifier; // Found root epic
+      }
+
+      current = parent;
+    }
+
+    return null;
+  };
+
   const matchesFilters = (
     item: MainStoryChild & { parent?: string | null; description?: string | null }
   ) => {
@@ -1224,7 +1289,10 @@ export default function BacklogPage() {
         return false;
       }
     }
-    if (epicFilter !== 'all' && (item.parent ?? null) !== epicFilter) return false;
+    if (epicFilter !== 'all') {
+      const ancestorEpicId = findAncestorEpicId(item);
+      if (ancestorEpicId !== epicFilter) return false;
+    }
     if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false;
     if (
       !item.identifier

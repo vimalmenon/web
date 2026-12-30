@@ -234,6 +234,37 @@ const getPriorityLabel = (priority: number): string => {
 
 const isDoneState = (state: string): boolean => state === 'Done' || state === 'Archived';
 
+// Walk up the parent chain to find the ancestor epic
+function findAncestorEpic(
+  issueId: string,
+  issues: Issue[],
+  epicIds: Set<string>
+): string | null {
+  const issueMap = new Map(issues.map((i) => [i.identifier, i]));
+  const visited = new Set<string>();
+  let current = issueMap.get(issueId);
+
+  while (current) {
+    if (visited.has(current.identifier)) {
+      // Cycle detected
+      return null;
+    }
+    visited.add(current.identifier);
+
+    if (epicIds.has(current.identifier)) {
+      return current.identifier;
+    }
+
+    if (!current.parent) {
+      return null;
+    }
+
+    current = issueMap.get(current.parent);
+  }
+
+  return null;
+}
+
 function loadCollapsedSet(): Set<string> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -462,30 +493,39 @@ export default function WorkPage() {
   // Build epics with children
   const epicsWithChildren = useMemo<EpicWithChildren[]>(() => {
     const epicMap = new Map<string, EpicWithChildren>();
+    const epicIds = new Set<string>();
 
+    // First pass: identify all epics (issues with 'epic' label and no parent)
     for (const issue of allIssues) {
       if (issue.labels?.includes('epic') && !issue.parent) {
+        epicIds.add(issue.identifier);
         epicMap.set(issue.identifier, { ...issue, children: [] });
       }
     }
 
+    // Second pass: assign each non-epic issue to its ancestor epic
     for (const issue of allIssues) {
-      if (issue.parent && epicMap.has(issue.parent)) {
-        epicMap.get(issue.parent)!.children.push(issue);
+      if (epicIds.has(issue.identifier)) continue; // Skip epics themselves
+      
+      const ancestorEpicId = findAncestorEpic(issue.identifier, allIssues, epicIds);
+      if (ancestorEpicId && epicMap.has(ancestorEpicId)) {
+        epicMap.get(ancestorEpicId)!.children.push(issue);
       }
     }
 
     return Array.from(epicMap.values()).sort((a, b) => a.identifier.localeCompare(b.identifier));
   }, [allIssues]);
 
-  // Orphaned stories (no parent or parent not an epic)
+  // Orphaned stories (no ancestor epic)
   const orphanedStories = useMemo<Issue[]>(() => {
-    const epicIdSet = new Set(
+    const epicIds = new Set<string>(
       allIssues.filter((i) => i.labels?.includes('epic') && !i.parent).map((i) => i.identifier)
     );
-    return allIssues.filter(
-      (i) => !(i.labels?.includes('epic') && !i.parent) && (!i.parent || !epicIdSet.has(i.parent))
-    );
+    return allIssues.filter((i) => {
+      if (epicIds.has(i.identifier)) return false; // Skip epics
+      const ancestorEpicId = findAncestorEpic(i.identifier, allIssues, epicIds);
+      return ancestorEpicId === null; // No ancestor epic found
+    });
   }, [allIssues]);
 
   // Unique values for filters

@@ -111,6 +111,30 @@ async function apiHeaders() {
   return headers;
 }
 
+// Find all descendants of an epic (walks down the parent chain)
+function findAllDescendants(epicId: string, allIssues: Issue[]): Issue[] {
+  const descendants: Issue[] = [];
+  const queue = [epicId];
+  const visited = new Set<string>();
+
+  while (queue.length > 0) {
+    const currentId = queue.shift()!;
+    if (visited.has(currentId)) continue;
+    visited.add(currentId);
+
+    // Find all issues whose parent is currentId
+    const children = allIssues.filter((issue) => issue.parent === currentId);
+    for (const child of children) {
+      if (child.identifier !== epicId) {
+        descendants.push(child);
+        queue.push(child.identifier);
+      }
+    }
+  }
+
+  return descendants;
+}
+
 function parseAcceptanceCriteria(raw: string | undefined): AcceptanceCriterion[] {
   if (!raw) return [];
   return raw
@@ -165,8 +189,8 @@ export default function EpicDetailPage() {
       const epicData = allIssues.find((issue: Issue) => issue.identifier === epicId);
       setEpic(epicData || null);
 
-      // Find child stories
-      const childStories = allIssues.filter((issue: Issue) => issue.parent === epicId);
+      // Find all descendant stories (walks down the parent chain)
+      const childStories = findAllDescendants(epicId, allIssues);
       setStories(childStories);
 
       // Fetch audit entries for activity log
