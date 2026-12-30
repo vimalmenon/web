@@ -23,6 +23,36 @@ export const spacing = {
 
 export type SpacingToken = keyof typeof spacing;
 
+/**
+ * Explicit AA-contrast text/background token pairs for each badge tone.
+ * Values reference existing CSS custom properties (no hard-coded hex).
+ * Existing `badge-*` color tokens below remain unchanged for compatibility.
+ */
+export const badgeToneTokens = {
+  'badge-neutral': {
+    text: 'var(--badge-neutral)',
+    background: 'var(--card)',
+  },
+  'badge-info': {
+    text: 'var(--badge-info)',
+    background: 'color-mix(in srgb, var(--accent) 5%, var(--card))',
+  },
+  'badge-success': {
+    text: 'var(--badge-success)',
+    background: 'color-mix(in srgb, var(--success) 5%, var(--card))',
+  },
+  'badge-warning': {
+    text: 'var(--badge-warning)',
+    background: 'color-mix(in srgb, var(--warning) 5%, var(--card))',
+  },
+  'badge-danger': {
+    text: 'var(--badge-danger)',
+    background: 'color-mix(in srgb, var(--danger) 5%, var(--card))',
+  },
+} as const;
+
+export type BadgeToneToken = keyof typeof badgeToneTokens;
+
 export const colors = {
   background: 'var(--background)',
   foreground: 'var(--foreground)',
@@ -51,6 +81,16 @@ export const colors = {
   'badge-success': 'var(--badge-success)',
   'badge-warning': 'var(--badge-warning)',
   'badge-danger': 'var(--badge-danger)',
+  'badge-neutral-text': badgeToneTokens['badge-neutral'].text,
+  'badge-neutral-background': badgeToneTokens['badge-neutral'].background,
+  'badge-info-text': badgeToneTokens['badge-info'].text,
+  'badge-info-background': badgeToneTokens['badge-info'].background,
+  'badge-success-text': badgeToneTokens['badge-success'].text,
+  'badge-success-background': badgeToneTokens['badge-success'].background,
+  'badge-warning-text': badgeToneTokens['badge-warning'].text,
+  'badge-warning-background': badgeToneTokens['badge-warning'].background,
+  'badge-danger-text': badgeToneTokens['badge-danger'].text,
+  'badge-danger-background': badgeToneTokens['badge-danger'].background,
 } as const;
 
 export type ColorToken = keyof typeof colors;
