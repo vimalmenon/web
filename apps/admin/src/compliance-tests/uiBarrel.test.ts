@@ -15,6 +15,7 @@ const SHARED_BARREL_EXPORTS = [
   'PageHeader',
   'PONav',
   'Skeleton',
+  'SummaryBlock',
 ] as const;
 
 function sortedNames(names: readonly string[]): string[] {

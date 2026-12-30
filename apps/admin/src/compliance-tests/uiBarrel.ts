@@ -14,4 +14,5 @@ export {
   PageHeader,
   PONav,
   Skeleton,
+  SummaryBlock,
 } from '../components/ui/index';
