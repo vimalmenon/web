@@ -1,7 +1,8 @@
 // @vitest-environment node
 
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as direct from '../components/ui/index';
 import * as barrel from './uiBarrel';
@@ -58,5 +59,46 @@ describe('compliance UI barrel', () => {
       expect(direct).toHaveProperty(name);
       expect(barrel[name as keyof typeof barrel]).toBe(direct[name as keyof typeof direct]);
     }
+  });
+
+  it('resides under src/compliance-tests/ (not imported by production code)', () => {
+    const uiBarrelPath = resolve(new URL('./uiBarrel.ts', import.meta.url).pathname);
+    const srcRoot = resolve(new URL('../', import.meta.url).pathname);
+    const relativePath = relative(srcRoot, uiBarrelPath);
+
+    expect(relativePath).toMatch(/^compliance-tests[\\/]uiBarrel\.ts$/);
+  });
+
+  it('is not imported by any non-test production source file', () => {
+    const srcDir = resolve(new URL('../', import.meta.url).pathname);
+    const importPatterns = [
+      /from\s+['"][^'"]*compliance-tests\/uiBarrel['"]/,
+      /from\s+['"]\.\/uiBarrel['"]/,
+      /from\s+['"]\.\.\/compliance-tests\/uiBarrel['"]/,
+      /import\s*\([^)]*uiBarrel[^)]*\)/,
+      /require\s*\([^)]*uiBarrel[^)]*\)/,
+    ];
+    const violatingFiles: string[] = [];
+
+    function walk(dir: string): void {
+      for (const entry of readdirSync(dir)) {
+        const fullPath = join(dir, entry);
+        const stat = statSync(fullPath);
+        if (stat.isDirectory()) {
+          walk(fullPath);
+        } else if (/\.(ts|tsx)$/.test(entry) && !/\.test\.(ts|tsx)$/.test(entry)) {
+          const content = readFileSync(fullPath, 'utf8');
+          for (const pattern of importPatterns) {
+            if (pattern.test(content)) {
+              violatingFiles.push(relative(srcDir, fullPath));
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    walk(srcDir);
+    expect(violatingFiles).toEqual([]);
   });
 });
