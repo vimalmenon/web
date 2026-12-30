@@ -6,12 +6,14 @@
 ## Test Execution
 
 **Command executed:**
+
 ```bash
 cd web/apps/admin
 npx vitest run src/compliance-tests/responsiveGrids.test.ts src/compliance-tests/focusRingToken.test.ts
 ```
 
 **Result:**
+
 ```
 RUN  v5.1.2 /home/hermes/web/apps/admin
 
@@ -31,6 +33,7 @@ RUN  v5.1.2 /home/hermes/web/apps/admin
 ## Conclusion
 
 The responsive grid and focus ring token scanner tests are healthy. No violations to transcribe into the findings log. The admin frontend complies with:
+
 - Mobile-first 375px layout with no horizontal scroll (responsiveGrids)
 - Visible focus ring tokens for keyboard navigation (focusRingToken)
 
