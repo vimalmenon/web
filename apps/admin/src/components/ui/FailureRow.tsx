@@ -93,6 +93,19 @@ export function FailureRow({
             {failure.message && (
               <p className="mt-1 break-words text-sm text-muted">{failure.message}</p>
             )}
+            {failure.followUpStoryId && (
+              <div className="mt-2 min-w-0">
+                <a
+                  href={`/work/stories/${failure.followUpStoryId}`}
+                  aria-label={`Follow-up story ${failure.followUpStoryId}`}
+                  className="inline-flex max-w-full min-h-11 items-center break-words"
+                >
+                  <Badge size="md" tone="info" wrap className="min-h-11">
+                    {`Follow-up: ${failure.followUpStoryId}`}
+                  </Badge>
+                </a>
+              </div>
+            )}
             {failure.details && failure.details.length > 0 ? (
               <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                 {failure.details.map((detail) => (

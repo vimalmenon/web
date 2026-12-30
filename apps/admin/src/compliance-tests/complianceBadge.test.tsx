@@ -5,6 +5,7 @@ import { URL as NodeURL } from 'node:url';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LifecycleChecklist from '../components/LifecycleChecklist';
+import { FailureRow } from '../components/ui/FailureRow';
 import { StoryRow } from '../components/ui/StoryRow';
 import { Badge } from './uiBarrel';
 
@@ -431,5 +432,37 @@ describe('badge icon and text rendering (COM-1169)', () => {
     expect(icon.tagName).toBe('SPAN');
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(badge.querySelector('span[aria-hidden="true"]')).toBeTruthy();
+  });
+});
+
+describe('follow-up story id badges per failure row (COM-1254)', () => {
+  it('renders the follow-up story id text for each row that has one and omits the badge when absent', () => {
+    render(
+      <FailureRow
+        failures={[
+          { id: 'with-followup-a', title: 'First failed row', followUpStoryId: 'COM-123' },
+          { id: 'with-followup-b', title: 'Second failed row', followUpStoryId: 'COM-456' },
+          { id: 'without-followup', title: 'Third failed row' },
+        ]}
+      />
+    );
+
+    const rows = screen.getAllByTestId('failure-row');
+    expect(rows).toHaveLength(3);
+
+    const first = within(rows[0]);
+    const firstFollowUp = first.getByText('Follow-up: COM-123');
+    expect(firstFollowUp.tagName).toBe('SPAN');
+    expect(firstFollowUp.className).toContain('min-h-11');
+    const firstLink = firstFollowUp.closest('a');
+    expect(firstLink?.getAttribute('href')).toBe('/work/stories/COM-123');
+    expect(firstLink?.getAttribute('aria-label')).toBe('Follow-up story COM-123');
+    expect(firstLink?.className).toContain('break-words');
+
+    const second = within(rows[1]);
+    expect(second.getByText('Follow-up: COM-456')).toBeTruthy();
+
+    const third = within(rows[2]);
+    expect(third.queryByText(/Follow-up:/)).toBeNull();
   });
 });
