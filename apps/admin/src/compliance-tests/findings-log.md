@@ -5,6 +5,7 @@ This log records violations discovered by the compliance test suite. Each entry 
 ## Format
 
 Each finding includes:
+
 - **Test name**: The compliance test that detected the violation
 - **Offending file**: The source file with the violation
 - **Violation summary**: One-line description of the issue
@@ -27,9 +28,9 @@ Both complianceReuseGaps and complianceReuse test suites passed with no failures
 
 ## Summary
 
-| Test Suite | Violations | Status |
-|------------|------------|--------|
-| complianceReuseGaps | 0 | ✅ Clean |
-| complianceReuse | 0 | ✅ Clean |
+| Test Suite          | Violations | Status   |
+| ------------------- | ---------- | -------- |
+| complianceReuseGaps | 0          | ✅ Clean |
+| complianceReuse     | 0          | ✅ Clean |
 
 **Total follow-up items:** 0
