@@ -7,6 +7,7 @@
  */
 export const COMPLIANCE_TEST_FILE_PATHS = [
   'baselineDrift.test.ts',
+  'baselineReadOnlyGuard.test.ts',
   'complianceBadge.test.tsx',
   'complianceResponsive.test.tsx',
   'complianceReuse.test.ts',
