@@ -11,6 +11,8 @@ export interface FailureRowItem {
   severity?: FailureSeverity;
   source?: string;
   timestamp?: string;
+  /** Optional follow-up story id (e.g. COM-123) so StoryRow can link the failure. */
+  followUpStoryId?: string;
   action?: ReactNode;
 }
 
