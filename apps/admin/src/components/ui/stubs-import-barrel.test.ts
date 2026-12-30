@@ -129,6 +129,7 @@ it('barrel exports the expected shared stub components', () => {
       'DropdownMenuTrigger',
       'EmptyNote',
       'ErrorNote',
+      'FailureRow',
       'Input',
       'KpiStrip',
       'LiveRegion',
@@ -195,6 +196,7 @@ it('every ui stub imports shared components from the barrel and defines no local
     'Button.tsx': ['Button'],
     'Card.tsx': ['Card'],
     'DataTable.tsx': ['EmptyNote', 'ErrorNote', 'Select', 'Skeleton'],
+    'FailureRow.tsx': ['Badge', 'Button', 'Card', 'EmptyNote', 'ErrorNote'],
     'KpiStrip.tsx': ['Card'],
     'MobileFilterSheet.tsx': [
       'Dialog',
