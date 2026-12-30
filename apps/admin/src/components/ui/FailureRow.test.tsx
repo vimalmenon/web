@@ -42,14 +42,20 @@ describe('FailureRow', () => {
     const onRetry = vi.fn();
     render(<FailureRow error="Could not load failures." onRetry={onRetry} />);
 
+    expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('Could not load failures.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    const retryButton = screen.getByRole('button', { name: /retry/i });
+    expect(retryButton.className).toContain('min-h-11');
+    expect(retryButton.className).toContain('w-full');
+    expect(retryButton.className).toContain('sm:w-auto');
+    fireEvent.click(retryButton);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
   it('renders an empty note when there are no failures', () => {
     render(<FailureRow failures={[]} emptyMessage="All clear." />);
 
+    expect(screen.getByRole('status')).toBeTruthy();
     expect(screen.getByText('All clear.')).toBeTruthy();
   });
 
@@ -88,10 +94,29 @@ describe('FailureRow', () => {
     expect(screen.getByText('Error')).toBeTruthy();
     expect(screen.getByText('Warning')).toBeTruthy();
     expect(screen.getByText('Info')).toBeTruthy();
+    // Severity is conveyed by text and a decorative aria-hidden icon, not colour alone.
+    for (const label of ['Error', 'Warning', 'Info']) {
+      const badge = screen.getByText(label).closest('[data-slot="badge"]');
+      expect(badge).toBeTruthy();
+      expect(badge?.querySelector('[aria-hidden="true"]')).toBeTruthy();
+    }
     expect(screen.getByText('Details')).toBeTruthy();
 
-    fireEvent.click(screen.getAllByRole('button', { name: /retry/i })[0]);
+    const retryButtons = screen.getAllByRole('button', { name: /retry/i });
+    expect(retryButtons.length).toBeGreaterThan(0);
+    expect(retryButtons[0].className).toContain('min-h-11');
+    expect(retryButtons[0].className).toContain('w-full');
+    expect(retryButtons[0].className).toContain('sm:w-auto');
+
+    fireEvent.click(retryButtons[0]);
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the retry control when no handler is provided', () => {
+    render(<FailureRow failures={[{ id: 'f1', title: 'Capture failed', severity: 'error' }]} />);
+
+    expect(screen.getByText('Capture failed')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /retry/i })).toBeNull();
   });
 
   it('renders custom badge labels and details for populated rows', () => {
