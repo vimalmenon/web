@@ -241,6 +241,41 @@ describe('StoryRow structure compliance', () => {
     expect(badge?.parentElement).toBe(screen.getByText('Uncategorised').parentElement);
   });
 
+  it('renders a cross-style icon for the failing compliance badge', () => {
+    render(<StoryRow identifier="COM-1" title="Broken story" structureCompliant={false} />);
+
+    const badge = screen.getByText('Structure failed').closest('span');
+    const icon = badge?.querySelector('svg[aria-hidden="true"]');
+
+    expect(icon?.getAttribute('class')).toContain('lucide-x');
+    expect(badge?.classList.contains('shrink-0')).toBe(true);
+    expect(screen.getByText(/story fails the structure check/)).toBeTruthy();
+  });
+
+  it('renders a check-style icon and passed label for the passing compliance badge', () => {
+    render(<StoryRow identifier="COM-1" title="Healthy story" structureCompliant={true} />);
+
+    const badge = screen.getByText('Structure passed').closest('span');
+    const detail = screen.getByText(/story passes the structure check/);
+    const icon = badge?.querySelector('svg[aria-hidden="true"]');
+
+    expect(badge?.matches('span.inline-flex.rounded-full.shrink-0.text-badge-success')).toBe(true);
+    expect(icon?.getAttribute('class')).toContain('lucide-check');
+    expect(badge?.classList.contains('shrink-0')).toBe(true);
+    expect(detail.classList.contains('sr-only')).toBe(true);
+    expect(badge?.contains(detail)).toBe(true);
+    expect(screen.queryByText('Structure failed')).toBeNull();
+  });
+
+  it('renders no compliance badge icons when structureCompliant is null or undefined', () => {
+    for (const props of [{ structureCompliant: null }, {}]) {
+      render(<StoryRow identifier="COM-1" title="Unknown story" {...props} />);
+      expect(screen.queryByText('Structure passed')).toBeNull();
+      expect(screen.queryByText('Structure failed')).toBeNull();
+      cleanup();
+    }
+  });
+
   it.each([{ structureCompliant: true }, { structureCompliant: null }, {}])(
     'omits the compliance Badge when structureCompliant is true, null, or undefined (%j)',
     (props) => {
