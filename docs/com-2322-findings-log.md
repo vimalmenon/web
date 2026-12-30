@@ -28,9 +28,9 @@ Both complianceReuseGaps and complianceReuse test suites passed with no failures
 
 ## Summary
 
-| Test Suite          | Violations | Status   |
-| ------------------- | ---------- | -------- |
-| complianceReuseGaps | 0          | ✅ Clean |
-| complianceReuse     | 0          | ✅ Clean |
+| Test Suite        | Violations | Status     |
+| ----------------- | ---------- | ---------- |
+| complianceReuseGaps | 0        | ✅ Clean   |
+| complianceReuse     | 0        | ✅ Clean   |
 
 **Total follow-up items:** 0
