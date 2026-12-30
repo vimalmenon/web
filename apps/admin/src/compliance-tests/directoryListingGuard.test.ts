@@ -3,21 +3,14 @@
 // @ts-expect-error The admin app does not include Node typings; this is a test-only import.
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { COMPLIANCE_TEST_FILE_PATHS } from '../lib/complianceTestFilePaths';
 
-const EXPECTED_COMPLIANCE_TEST_FILES = [
-  'complianceBadge.test.tsx',
-  'complianceResponsive.test.tsx',
-  'complianceReuse.test.ts',
-  'complianceReuseGaps.test.ts',
-  'complianceStates.test.tsx',
-  'directoryListingGuard.test.ts',
-  'focusRingToken.test.ts',
-  'no-analytics.test.ts',
-  'noRawFormControls.test.ts',
-  'responsiveGrids.test.ts',
-  'uiBarrel.test.ts',
-  'uiBarrel.ts',
-] as const;
+/**
+ * Single deterministic source of truth for the compliance-tests baseline list.
+ * Resolves to the same names as COMPLIANCE_TEST_FILE_PATHS exported from
+ * apps/admin/src/lib/complianceTestFilePaths.ts (COM-1226).
+ */
+const EXPECTED_COMPLIANCE_TEST_FILES = COMPLIANCE_TEST_FILE_PATHS;
 
 describe('compliance-tests directory listing guard', () => {
   it('matches the recorded sorted file set', () => {
