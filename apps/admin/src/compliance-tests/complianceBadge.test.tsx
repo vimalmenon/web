@@ -391,5 +391,3 @@ describe('compliance status badges — text queries', () => {
     }
   });
 });
-
-
