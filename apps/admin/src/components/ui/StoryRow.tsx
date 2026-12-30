@@ -1,4 +1,4 @@
-import { AlertTriangle } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import {
   AGENT_TONE,
   getStoryStateTone,
@@ -133,10 +133,17 @@ export function StoryRow({
             </Badge>
           )}
           {structureCompliant === false && (
-            <Badge tone="danger" className="gap-1">
-              <AlertTriangle size={12} aria-hidden="true" />
+            <Badge tone="danger" className="shrink-0 gap-1">
+              <X size={12} aria-hidden="true" />
               Structure failed
               <span className="sr-only"> — story fails the structure check</span>
+            </Badge>
+          )}
+          {structureCompliant === true && (
+            <Badge tone="success" className="shrink-0 gap-1">
+              <Check size={12} aria-hidden="true" />
+              Structure passed
+              <span className="sr-only"> — story passes the structure check</span>
             </Badge>
           )}
           {agent && (
