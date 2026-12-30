@@ -144,6 +144,7 @@ it('barrel exports the expected shared stub components', () => {
       'StoriesNav',
       'StoryRow',
       'StorySpecs',
+      'SummaryBlock',
       'TabLinks',
       'Tabs',
       'Textarea',
@@ -211,6 +212,7 @@ it('every ui stub imports shared components from the barrel and defines no local
     'StoriesNav.tsx': ['TabLinks'],
     'StoryRow.tsx': ['Badge'],
     'StorySpecs.tsx': ['Button', 'Input'],
+    'SummaryBlock.tsx': ['Card'],
     'date-picker.tsx': ['Calendar'],
   });
 });
