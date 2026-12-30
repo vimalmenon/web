@@ -371,6 +371,11 @@ describe('compliance status badges — text queries', () => {
 
     expect(declaration('min-width')).toBeGreaterThanOrEqual(44);
     expect(declaration('min-height')).toBeGreaterThanOrEqual(44);
+
+    // Assert position is absolute
+    const positionMatch = block.match(/position\s*:\s*([^;]+);/);
+    expect(positionMatch, 'Expected position in .badge-interactive::after').not.toBeNull();
+    expect(positionMatch![1].trim()).toBe('absolute');
   });
 
   it('asserts the decorative Badge has no ::after hit-area expansion', () => {
