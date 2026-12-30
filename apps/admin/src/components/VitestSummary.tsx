@@ -25,6 +25,7 @@ export interface VitestSummaryData {
  */
 export function VitestSummary({ summary }: { summary: VitestSummaryData }) {
   const overall = summary.passed ? 'PASS' : 'FAIL';
+  const failedSuites = summary.suites.filter((suite) => suite.status === 'failed');
 
   return (
     <section className="mt-4 min-w-0" aria-labelledby="vitest-summary-heading">
@@ -83,6 +84,20 @@ export function VitestSummary({ summary }: { summary: VitestSummaryData }) {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {failedSuites.length > 0 && (
+        <div className="mt-3 min-w-0">
+          <h4 id="vitest-summary-failures-heading" className="break-words text-sm font-medium">
+            Failure list
+          </h4>
+          <ul aria-labelledby="vitest-summary-failures-heading" className="mt-1 space-y-1 text-sm">
+            {failedSuites.map((suite) => (
+              <li key={suite.file} className="break-words">
+                {suite.file}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>

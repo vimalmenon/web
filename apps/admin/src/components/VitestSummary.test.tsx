@@ -96,4 +96,70 @@ describe('VitestSummary', () => {
     expect(screen.getByText('No vitest suites recorded in the summary.')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
   });
+
+  it('filters the failure list on suite failure status rather than error-field truthiness', () => {
+    render(
+      <VitestSummary
+        summary={{
+          passed: false,
+          exitStatus: 1,
+          suites: [
+            {
+              file: 'passing-with-stale-error.test.ts',
+              status: 'passed',
+              error: 'stale error from an earlier run',
+            },
+            {
+              file: 'failing.test.ts',
+              status: 'failed',
+              error: 'AssertionError: real failure',
+              followUpStory: 'COM-1173',
+            },
+            {
+              file: 'passing.test.ts',
+              status: 'passed',
+            },
+          ],
+        }}
+      />
+    );
+
+    const failureList = screen.getByRole('list', { name: 'Failure list' });
+    expect(within(failureList).getByText('failing.test.ts')).toBeTruthy();
+    expect(within(failureList).queryByText('passing-with-stale-error.test.ts')).toBeNull();
+    expect(within(failureList).queryByText('passing.test.ts')).toBeNull();
+
+    const rows = screen.getAllByRole('row');
+    const passedStaleRow = rows.find((row) =>
+      within(row).queryByText('passing-with-stale-error.test.ts')
+    );
+    expect(passedStaleRow).toBeTruthy();
+    expect(within(passedStaleRow!).getByText('Passed')).toBeTruthy();
+    expect(within(passedStaleRow!).queryByText('Failed')).toBeNull();
+    expect(within(passedStaleRow!).queryByText('stale error from an earlier run')).toBeNull();
+    expect(screen.queryByText('stale error from an earlier run')).toBeNull();
+  });
+
+  it('does not render a failure list when only passing suites exist, even with an error field', () => {
+    render(
+      <VitestSummary
+        summary={{
+          passed: true,
+          exitStatus: 0,
+          suites: [
+            {
+              file: 'passing-with-stale-error.test.ts',
+              status: 'passed',
+              error: 'stale error from an earlier run',
+            },
+          ],
+        }}
+      />
+    );
+
+    expect(screen.queryByRole('list', { name: 'Failure list' })).toBeNull();
+    expect(screen.getByText('Passed')).toBeTruthy();
+    expect(screen.queryByText('Failed')).toBeNull();
+    expect(screen.queryByText('stale error from an earlier run')).toBeNull();
+  });
 });
