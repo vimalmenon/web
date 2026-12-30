@@ -67,6 +67,8 @@ export { StoriesNav } from './StoriesNav';
 export { StoryRow } from './StoryRow';
 export { StorySpecs } from './StorySpecs';
 export type { StorySpecValues } from './StorySpecs';
+export { SummaryBlock } from './SummaryBlock';
+export type { SummaryBlockItem, SummaryBlockProps } from './SummaryBlock';
 export { TabLinks, Tabs } from './Tabs';
 export type { TabLinkOption, TabOption } from './Tabs';
 export { Textarea, TextareaPrimitive } from './Textarea';
