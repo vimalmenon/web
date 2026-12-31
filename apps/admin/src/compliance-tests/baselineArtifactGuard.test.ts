@@ -10,6 +10,7 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 // @ts-expect-error Node typings not available in admin app.
 import { tmpdir } from 'node:os';
+import { diffNamedFilesAgainstBaseline } from '../lib/complianceTestFileDiffs';
 
 const ADMIN_ROOT = new URL('../../', import.meta.url);
 const SCRIPT_PATH = join(ADMIN_ROOT.pathname, 'scripts', 'write-baseline-artifact.mjs');
@@ -88,5 +89,52 @@ describe('baseline artifact read-only guard (COM-2275)', () => {
     // The guard assertion: if snapshots differ, the test fails
     // Here we verify the assertion logic works
     expect(snapshot1).not.toBe(snapshot2);
+  });
+});
+
+describe('baseline artifact diff missing array (COM-2432)', () => {
+  it('missing property is an array', () => {
+    const result = diffNamedFilesAgainstBaseline(
+      ['file1.test.ts', 'file2.test.ts'],
+      ['file1.test.ts']
+    );
+    expect(Array.isArray(result.missing)).toBe(true);
+  });
+
+  it('every element in missing array is a non-empty string', () => {
+    const result = diffNamedFilesAgainstBaseline(
+      ['missing1.test.ts', 'missing2.test.ts', 'present.test.ts'],
+      ['present.test.ts']
+    );
+    expect(result.missing.length).toBeGreaterThan(0);
+    for (const item of result.missing) {
+      expect(typeof item).toBe('string');
+      expect(item.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('missing array contains valid file path strings', () => {
+    const result = diffNamedFilesAgainstBaseline(
+      ['complianceBadge.test.tsx', 'complianceResponsive.test.tsx'],
+      ['complianceBadge.test.tsx']
+    );
+    // Note: The function returns RELATIVE paths (e.g., 'complianceResponsive.test.tsx'),
+    // not absolute paths. We validate they are non-empty strings suitable as file paths.
+    for (const path of result.missing) {
+      expect(path).toBeTruthy();
+      expect(typeof path).toBe('string');
+      // File paths should not contain null bytes or be excessively long
+      expect(path).not.toContain('\0');
+      expect(path.length).toBeLessThan(1000);
+    }
+  });
+
+  it('missing array is empty when all files are present', () => {
+    const result = diffNamedFilesAgainstBaseline(
+      ['file1.test.ts', 'file2.test.ts'],
+      ['file1.test.ts', 'file2.test.ts']
+    );
+    expect(Array.isArray(result.missing)).toBe(true);
+    expect(result.missing).toEqual([]);
   });
 });
