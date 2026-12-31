@@ -15,9 +15,9 @@ const FIVE_KNOWN_FILES = [
 ];
 
 describe('COMPLIANCE_TEST_FILE_PATHS literal path list', () => {
-  it('asserts list length equals 18', () => {
+  it('asserts list length equals 19', () => {
     expect(Array.isArray(COMPLIANCE_TEST_FILE_PATHS)).toBe(true);
-    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(18);
+    expect(COMPLIANCE_TEST_FILE_PATHS).toHaveLength(19);
   });
 
   it('asserts no entry contains glob characters', () => {
