@@ -36,7 +36,7 @@ export function Skeleton({
     <SkeletonPrimitive
       key={i}
       aria-hidden="true"
-      className="pointer-events-none h-10 select-none rounded"
+      className="pointer-events-none h-8 w-full select-none rounded"
     />
   ));
 
