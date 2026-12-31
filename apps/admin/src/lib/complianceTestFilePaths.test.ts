@@ -37,6 +37,7 @@ const EXPECTED_COMPLIANCE_TESTS_DIRECTORY_ENTRIES = [
   'focusRingToken.test.ts',
   'no-analytics.test.ts',
   'noRawFormControls.test.ts',
+  'nodeEnvironmentDirectives.test.ts',
   'responsiveGrids.test.ts',
   'uiBarrel.test.ts',
   'uiBarrel.ts',
@@ -85,7 +86,7 @@ describe('COMPLIANCE_TEST_FILE_PATHS', () => {
     }
   });
 
-  it('matches the enumerated compliance-tests file set and recorded count of 18', () => {
+  it('matches the enumerated compliance-tests file set and recorded count of 19', () => {
     const directory = new URL('../compliance-tests/', import.meta.url);
     const entries = readdirSync(directory, { withFileTypes: true });
     const enumerated = entries
