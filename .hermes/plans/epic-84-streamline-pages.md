@@ -8,17 +8,18 @@
 
 Admin console has grown to **65+ page components** with significant duplication:
 
-| Metric | Value |
-|--------|-------|
-| Total page files | 155 |
-| .tsx page components | 65 |
-| BacklogPage.tsx lines | 2,715 |
-| OraclePage.tsx lines | 1,393 |
-| PoOverviewPage.tsx lines | 672 |
+| Metric                   | Value |
+| ------------------------ | ----- |
+| Total page files         | 155   |
+| .tsx page components     | 65    |
+| BacklogPage.tsx lines    | 2,715 |
+| OraclePage.tsx lines     | 1,393 |
+| PoOverviewPage.tsx lines | 672   |
 
 ### Duplication Patterns
 
 1. **Loading/Error states** — Repeated in 20+ pages
+
    ```typescript
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState(false);
@@ -34,6 +35,7 @@ Admin console has grown to **65+ page components** with significant duplication:
 Extract shared primitives into `components/ui` and `lib/hooks`:
 
 ### 1. useAsyncData Hook
+
 ```typescript
 // lib/hooks/useAsyncData.ts
 function useAsyncData<T>(fetcher: () => Promise<T>) {
@@ -45,6 +47,7 @@ function useAsyncData<T>(fetcher: () => Promise<T>) {
 ```
 
 ### 2. PageLayout Component
+
 ```typescript
 // components/ui/PageLayout.tsx
 interface PageLayoutProps {
@@ -56,11 +59,13 @@ interface PageLayoutProps {
 ```
 
 ### 3. Consolidated Card Patterns
+
 - `DataCard` — For entity display
 - `FormCard` — For input forms
 - `LoadingCard` — Skeleton wrapper
 
 ### 4. Shared Form Utilities
+
 - Validation schemas
 - Error message mapping
 - Dirty state tracking
