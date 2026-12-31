@@ -5,6 +5,7 @@ Work
     UX Guidelines
 Docs
     Features
+    Burn-down Chart
     Wiki
     Knowledge Hub
     Release Notes
@@ -17,4 +18,10 @@ AI Team (Org Chart)
     UX Designer
     Knowledge Assistant
 Observability
+    Logs
+    Metrics
+    Alerts
+    Anomalies
 Infrastructure
+    Services
+    System Architecture
