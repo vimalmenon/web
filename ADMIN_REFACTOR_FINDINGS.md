@@ -1,0 +1,463 @@
+# Admin Console Duplication Analysis
+
+**Analysis Date**: 2026-12-31  
+**Scope**: `apps/admin/src`  
+**Total Files Analyzed**: 155 (65 pages, 110 lib files)
+
+---
+
+## Summary
+
+The admin console has significant duplication across multiple patterns:
+
+| Pattern          | Occurrences | Priority |
+| ---------------- | ----------- | -------- |
+| Loading states   | 31 pages    | High     |
+| Error states     | 36 pages    | High     |
+| Card usage       | 200+ tags   | High     |
+| Raw buttons      | 35 elements | High     |
+| Select dropdowns | 159         | Medium   |
+| Form submissions | 25          | Medium   |
+| Map rendering    | 283         | Medium   |
+| Dialog/Modal     | 29          | Low      |
+
+---
+
+## 1. State Management Duplication
+
+### 1.1 Loading/Error/Data Pattern (31 pages)
+
+**Pattern:**
+
+```typescript
+const [data, setData] = useState<DataType | null>(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState<Error | null>(null);
+
+useEffect(() => {
+  setLoading(true);
+  fetchData()
+    .then(setData)
+    .catch(setError)
+    .finally(() => setLoading(false));
+}, []);
+```
+
+**Files affected:**
+
+- InfrastructureServicesPage.tsx
+- ImprovementsPage.tsx
+- ImprovementDetailPage.tsx
+- WorkPage.tsx
+- WorkStoryDetailPage.tsx
+- QAPage.tsx
+- AnomaliesPage.tsx
+- ReadinessPage.tsx
+- ChatPage.tsx
+- SecretsPage.tsx
+- (21 more...)
+
+**Solution:** `useAsyncData` hook (COM-84a)
+
+---
+
+### 1.2 Stories Data Storage (2 places)
+
+**Location 1: ProductOwnerDataContext.tsx**
+
+- Stores backlog items with full state management
+- Handles filters, pagination, dependencies
+- Used by: BacklogPage, ReadinessPage, EpicDetailPage
+
+**Location 2: Individual page state**
+
+- Each page fetches and stores its own story data
+- WorkPage, StoryDetailPage, StoryEpicsPage all independent
+- No shared cache or synchronization
+
+**Impact:**
+
+- Duplicate API calls
+- Inconsistent data between pages
+- Memory overhead
+
+**Solution:** Create unified `StoryDataContext` (COM-84f)
+
+---
+
+## 2. Component Usage Duplication
+
+### 2.1 Card Components (200+ tags)
+
+**Top offenders:**
+
+| Page                       | Card Tags |
+| -------------------------- | --------- |
+| OraclePage.tsx             | 16        |
+| PoOverviewPage.tsx         | 16        |
+| CreateStoryPage.tsx        | 16        |
+| CodeAnalystPage.tsx        | 16        |
+| LeadDetailPage.tsx         | 14        |
+| ImprovementDetailPage.tsx  | 12        |
+| EpicDetailPage.tsx         | 12        |
+| TraceabilityPage.tsx       | 12        |
+| WorkPage.tsx               | 10        |
+| StoryQaReviewQueuePage.tsx | 10        |
+
+**Missing variants:**
+
+- DataCard (for entity display)
+- FormCard (for input forms)
+- InfoCard (for read-only data)
+- LoadingCard (skeleton wrapper)
+
+**Solution:** Extract typed card variants to `components/ui`
+
+---
+
+### 2.2 Raw Button Elements (35 instances)
+
+**Design system violations:**
+
+| Page                | Count  |
+| ------------------- | ------ |
+| AskPage.tsx         | 6      |
+| BacklogPage.tsx     | 6      |
+| AlertsPage.tsx      | 4      |
+| SecretsPage.tsx     | 3      |
+| LogExplorerPage.tsx | 3      |
+| MessagesPage.tsx    | 2      |
+| RoadmapPage.tsx     | 2      |
+| (11 more pages...)  | 1 each |
+
+**Solution:** Replace with `<Button>` from `components/ui` (COM-84g)
+
+---
+
+### 2.3 Page Headers (66 instances)
+
+**Inconsistent patterns:**
+
+- Some use `<div className="p-6">`
+- Some use `<div className="container mx-auto p-6">`
+- Some have no wrapper
+- Action buttons placement varies
+
+**Solution:** `PageLayout` component (COM-84b)
+
+---
+
+## 3. Form Pattern Duplication
+
+### 3.1 Input Handling
+
+| Pattern           | Count |
+| ----------------- | ----- |
+| Input fields      | 14    |
+| Textarea fields   | 25    |
+| Select dropdowns  | 159   |
+| Checkboxes        | 2     |
+| Form submissions  | 25    |
+| Validation errors | 49    |
+
+**Common patterns:**
+
+- Manual validation in each form
+- Duplicate error state handling
+- Repeated `onChange` handlers
+
+**Solution:** Shared form utilities + `useForm` hook (COM-84h)
+
+---
+
+### 3.2 Select Dropdown Pattern (159 instances)
+
+```typescript
+const [value, setValue] = useState('');
+const handleChange = (e) => setValue(e.target.value);
+
+<Select value={value} onChange={handleChange}>
+  <option value="">Select...</option>
+  <option value="a">Option A</option>
+</Select>
+```
+
+**Solution:** `SelectField` component with built-in state
+
+---
+
+## 4. API Layer Duplication
+
+### 4.1 Duplicate Functions
+
+| Function                 | Files                       | Consolidate to    |
+| ------------------------ | --------------------------- | ----------------- |
+| answerQuestion           | helios.ts, oracle.ts        | oracle.ts         |
+| listQuestions            | helios.ts, oracle.ts        | oracle.ts         |
+| getLeadStageCounts       | helios.ts, leadsClient.ts   | leadsClient.ts    |
+| listAgentRegistryRecords | agents.ts, agentRegistry.ts | agentRegistry.ts  |
+| listBackupHistory        | api.ts, backups.ts          | backups.ts        |
+| unwrapList               | api.ts (3 exports)          | Remove duplicates |
+| getPOBacklogViewState    | poBacklogState.ts (3x)      | Fix exports       |
+
+### 4.2 Duplicate Types
+
+| Type              | Files              |
+| ----------------- | ------------------ |
+| AgentType         | helios.ts, po.ts   |
+| BackupHistoryItem | api.ts, backups.ts |
+
+### 4.3 API Base URLs
+
+Both `API_BASE` and `SOPHIA_BASE` point to same URL in `helios.ts`
+
+---
+
+## 5. Data Processing Duplication
+
+### 5.1 Map Rendering (283 occurrences)
+
+```typescript
+items.map((item) => (
+  <Component key={item.id} {...item} />
+))
+```
+
+**Solution:** `DataList` component with render prop
+
+### 5.2 Filter + Map Pattern
+
+Found 5 times - should be consolidated to `useFilter` hook
+
+### 5.3 Async/Await vs Promise Chains
+
+| Pattern         | Count |
+| --------------- | ----- |
+| await usage     | 231   |
+| Promise .then() | 25    |
+| try-catch       | 41    |
+
+**Inconsistent error handling**
+
+---
+
+## 6. Event Handler Duplication
+
+### 6.1 Handler Function Names
+
+Common patterns across files:
+
+- `handleClick` (in 15+ files)
+- `handleChange` (in 20+ files)
+- `handleSubmit` (in 15+ files)
+- `handleRefresh` (in 10+ files)
+- `handleClear` (in 8+ files)
+
+### 6.2 Event Types
+
+| Event    | Count |
+| -------- | ----- |
+| onClick  | 212   |
+| onChange | 128   |
+
+---
+
+## 7. Action Buttons Duplication
+
+| Button Type | Count |
+| ----------- | ----- |
+| Refresh     | 210   |
+| Import      | 418   |
+| Export      | 84    |
+| Clear       | 71    |
+
+**Pattern:**
+
+```typescript
+const handleRefresh = useCallback(async () => {
+  setLoading(true);
+  await loadData();
+  setLoading(false);
+}, [loadData]);
+```
+
+**Solution:** `useRefresh` hook or `ActionButton` variants
+
+---
+
+## 8. Navigation Pattern Duplication
+
+### 8.1 useNavigate Usage
+
+Found in 8 files - consistent but could be abstracted
+
+### 8.2 Tab Navigation (15 instances)
+
+**Pattern:**
+
+```typescript
+const [activeTab, setActiveTab] = useState('overview');
+
+<Tabs value={activeTab} onValueChange={setActiveTab}>
+  <TabsList>
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="details">Details</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+---
+
+## 9. Component File Organization
+
+### 9.1 Component Variants
+
+| Component    | File Count |
+| ------------ | ---------- |
+| Card         | 4 files    |
+| Button       | 1 file     |
+| Input        | 2 files    |
+| Modal/Dialog | 5 files    |
+
+### 9.2 Missing Abstractions
+
+- No unified `Modal` system
+- No shared `EmptyState` component
+- No shared `ErrorState` component
+- No shared `LoadingState` component
+
+---
+
+## 10. lib/ Directory Issues
+
+### 10.1 File Count
+
+- 110 files in `lib/`
+- `helios.ts`: 1,800+ lines
+- `oracle.ts`: 600+ lines
+- Mix of `.ts` and `.test.ts` in same directory
+
+### 10.2 Suggested Structure
+
+```
+lib/
+├── api/
+│   ├── helios/
+│   ├── oracle/
+│   └── sophia/
+├── hooks/
+│   ├── useAsyncData.ts
+│   ├── useFilter.ts
+│   ├── useModal.ts
+│   └── useForm.ts
+├── utils/
+│   ├── validation.ts
+│   ├── formatters.ts
+│   └── download.ts
+└── types/
+    └── index.ts
+```
+
+---
+
+## 11. Context Providers
+
+### 11.1 Current Contexts
+
+| Context                 | Purpose          |
+| ----------------------- | ---------------- |
+| AuthContext             | Auth state       |
+| HeliosDataContext       | Leads, messages  |
+| ProductOwnerDataContext | Backlog, filters |
+| BreadcrumbContext       | Navigation       |
+
+### 11.2 Missing Contexts
+
+- `StoryDataContext` (unified story storage)
+- `ToastContext` (notifications)
+- `ModalContext` (global modals)
+- `FilterContext` (shared filters)
+
+---
+
+## 12. Priority Recommendations
+
+### High Priority (Fix First)
+
+1. **useAsyncData hook** → Eliminates 31 loading patterns
+2. **PageLayout component** → Standardizes 66 PageHeader uses
+3. **StoryDataContext** → Consolidates story storage
+4. **Button fixes** → 35 design system violations
+
+### Medium Priority
+
+5. **Card variants** → 200+ Card tags
+6. **SelectField component** → 159 Select dropdowns
+7. **useForm hook** → 25 form submissions
+8. **API consolidation** → 7 duplicate functions
+
+### Low Priority
+
+9. **ActionButton variants** → Refresh/Clear/Export
+10. **DataList component** → 283 map renders
+11. **lib/ restructure** → 110 files organization
+12. **ToastContext** → Notifications
+
+---
+
+## 13. Impact Estimates
+
+| Consolidation     | Lines Reduced | Files Affected | Effort        |
+| ----------------- | ------------- | -------------- | ------------- |
+| useAsyncData      | ~500          | 31             | 2-3 hrs       |
+| PageLayout        | ~400          | 30             | 2 hrs         |
+| StoryDataContext  | ~800          | 10             | 4-6 hrs       |
+| Button fixes      | ~100          | 18             | 1-2 hrs       |
+| Card variants     | ~600          | 40             | 4-5 hrs       |
+| SelectField       | ~400          | 25             | 3 hrs         |
+| useForm           | ~300          | 15             | 3-4 hrs       |
+| API consolidation | ~300          | 5              | 2-3 hrs       |
+| **Total**         | **~3,400**    | **174**        | **22-28 hrs** |
+
+---
+
+## Appendix: File Lists
+
+### Pages with Loading State (31)
+
+```
+AlertsPage.tsx, AnomaliesPage.tsx, BacklogPage.tsx, ChatPage.tsx,
+CodeAnalystPage.tsx, DashboardPage.tsx, EpicDetailPage.tsx, Epics.tsx,
+FeaturePage.tsx, InfrastructureServicesPage.tsx, ImprovementDetailPage.tsx,
+ImprovementsPage.tsx, LeadDetailPage.tsx, LogExplorerPage.tsx, MessagesPage.tsx,
+OraclePage.tsx, PoOverviewPage.tsx, QAPage.tsx, ReadinessPage.tsx,
+RoadmapPage.tsx, ScheduleDetailPage.tsx, SchedulesPage.tsx, SecretsPage.tsx,
+StoryDetailPage.tsx, StoryEpicsPage.tsx, TraceabilityPage.tsx, WorkPage.tsx,
+WorkStoriesPage.tsx, WorkStoryDetailPage.tsx, YouTubeScriptPage.tsx
+```
+
+### Pages with Raw Buttons (18)
+
+```
+AlertsPage.tsx, AskPage.tsx, BacklogPage.tsx, CodeAnalystPage.tsx,
+CreateStoryPage.tsx, DashboardPage.tsx, Epics.tsx, KnowledgeHubPage.tsx,
+LogExplorerPage.tsx, MessagesPage.tsx, MetricsDashboardPage.tsx, OraclePage.tsx,
+ReadinessPage.tsx, RoadmapPage.tsx, ScreenshotsPage.tsx, SecretsPage.tsx,
+WikiPage.tsx
+```
+
+### Lib Files Needing Consolidation (7)
+
+```
+lib/helios.ts (split by domain)
+lib/oracle.ts (merge duplicate functions)
+lib/agents.ts (merge with agentRegistry.ts)
+lib/api.ts (remove duplicate types)
+lib/backups.ts (consolidate backup types)
+lib/poBacklogState.ts (fix duplicate exports)
+lib/leadsClient.ts (consolidate lead functions)
+```
+
+---
+
+_Generated for Epic COM-84_
