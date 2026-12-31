@@ -26,6 +26,7 @@
     "coverage:scoped": "vitest run --coverage --coverage.include=src/components/ui/StoryRow.tsx --coverage.include=src/lib/hubKnowledge.ts --coverage.include=src/pages/AgentDetail.tsx --coverage.include=src/pages/RetroPage.tsx --coverage.include=src/pages/StoryDetailPage.tsx",
     "coverage:full": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=json-summary",
     "coverage:badge": "vitest run --coverage --coverage.include=src/components/ui/Badge.tsx --coverage.thresholds.lines=70",
+    "check:badge-coverage": "node ../../scripts/check-badge-coverage.mjs",
     "baseline:artifact": "node scripts/write-baseline-artifact.mjs"
   },
   "dependencies": {
