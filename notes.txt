@@ -1,0 +1,20 @@
+Home
+Chat
+Work
+    Stories
+    UX Guidelines
+Docs
+    Features
+    Wiki
+    Knowledge Hub
+    Release Notes
+    Schedulers
+AI Team (Org Chart)
+    Oracle
+    Product Owner
+    Code Analyst
+    Quality Analyst
+    UX Designer
+    Knowledge Assistant
+Observability
+Infrastructure
