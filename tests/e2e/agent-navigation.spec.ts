@@ -213,7 +213,7 @@ test("navigates from home to an agent detail page with no console errors", async
       !error.includes("Access to fetch") &&
       !error.includes("blocked by CORS policy") &&
       !error.includes("Access-Control-Allow-Origin") &&
-      !error.includes("Failed to load resource: net::ERR_FAILED")
+      !error.includes("Failed to load resource: net::ERR_FAILED"),
   );
   expect(nonCorsErrors).toEqual([]);
 });
