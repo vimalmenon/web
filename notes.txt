@@ -1,11 +1,15 @@
 Home
 Chat
 Work
-    Stories
-        {epid_id}
-            {story_id}
+    Epic
+        {epic_id}
+            {story_id}&sort_by=date&priority=high
     Burn down Chart
-    UX Guidelines
+    UX Stylesheets
+    Improvements
+    YouTube Script
+    Blog Script
+    Marketing
 Docs
     Features
     Wiki
