@@ -27,6 +27,7 @@ export const COMPLIANCE_TEST_FILE_PATHS = [
   'no-analytics.test.ts',
   'noRawFormControls.test.ts',
   'responsiveGrids.test.ts',
+  'swDirectives.test.ts',
   'uiBarrel.test.ts',
   'uiBarrel.ts',
 ] as const;
