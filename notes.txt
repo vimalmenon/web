@@ -2,10 +2,12 @@ Home
 Chat
 Work
     Stories
+        {epid_id}
+            {story_id}
+    Burn down Chart
     UX Guidelines
 Docs
     Features
-    Burn-down Chart
     Wiki
     Knowledge Hub
     Release Notes
@@ -25,3 +27,5 @@ Observability
 Infrastructure
     Services
     System Architecture
+
+What's Pending
