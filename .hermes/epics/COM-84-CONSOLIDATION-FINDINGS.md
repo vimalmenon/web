@@ -10,14 +10,14 @@
 
 The admin console has accumulated significant technical debt through duplicated patterns:
 
-| Pattern | Occurrences | Files Affected |
-|---------|-------------|----------------|
-| Loading states (`useState(true)`) | 31 | 31 pages |
-| Error states (`useState(false)`) | 36 | 36 pages |
-| Raw `<button>` elements | 35 | 18 pages |
-| `<Card>` usage | 200+ | 40+ pages |
-| Duplicate API functions | 7 | Multiple lib files |
-| Duplicate contexts | 2 | Story data storage |
+| Pattern                           | Occurrences | Files Affected     |
+| --------------------------------- | ----------- | ------------------ |
+| Loading states (`useState(true)`) | 31          | 31 pages           |
+| Error states (`useState(false)`)  | 36          | 36 pages           |
+| Raw `<button>` elements           | 35          | 18 pages           |
+| `<Card>` usage                    | 200+        | 40+ pages          |
+| Duplicate API functions           | 7           | Multiple lib files |
+| Duplicate contexts                | 2           | Story data storage |
 
 ---
 
@@ -26,21 +26,25 @@ The admin console has accumulated significant technical debt through duplicated 
 ### Problem: Stories stored in multiple places
 
 **Location 1: `context/ProductOwnerDataContext.tsx`**
+
 - Stores backlog items with full state management
 - Handles filters, pagination, dependencies
 - Used by: BacklogPage, ReadinessPage, EpicDetailPage
 
 **Location 2: Individual page state**
+
 - Each page fetches and stores its own story data
 - WorkPage, StoryDetailPage, StoryEpicsPage all have independent story storage
 - No shared cache or synchronization
 
-**Impact**: 
+**Impact**:
+
 - Duplicate API calls
 - Inconsistent data between pages
 - Memory overhead
 
-**Solution**: 
+**Solution**:
+
 - Create unified `StoriesDataContext` or `StoryCacheProvider`
 - Single source of truth for story data
 - Implement cache invalidation strategy
@@ -66,18 +70,19 @@ useEffect(() => {
 ```
 
 **Files with this pattern:**
-| File | Lines | Pattern Count |
-|------|-------|---------------|
-| InfrastructureServicesPage.tsx | 34-35 | loading + error |
-| ImprovementsPage.tsx | 48-49 | loading + error |
-| ImprovementDetailPage.tsx | 39-40 | loading + error |
-| WorkPage.tsx | 402-403 | loading + error + data |
-| WorkStoryDetailPage.tsx | 39-40 | loading + error |
-| QAPage.tsx | 33-34 | loading + error |
-| AnomaliesPage.tsx | 22-23 | loading + error |
-| ReadinessPage.tsx | 43-44 | loading + error |
-| ChatPage.tsx | 22 | loading |
-| SecretsPage.tsx | 17-19 | loading + error |
+
+| File                           | Lines   | Pattern Count          |
+| ------------------------------ | ------- | ---------------------- |
+| InfrastructureServicesPage.tsx | 34-35   | loading + error        |
+| ImprovementsPage.tsx           | 48-49   | loading + error        |
+| ImprovementDetailPage.tsx      | 39-40   | loading + error        |
+| WorkPage.tsx                   | 402-403 | loading + error + data |
+| WorkStoryDetailPage.tsx        | 39-40   | loading + error        |
+| QAPage.tsx                     | 33-34   | loading + error        |
+| AnomaliesPage.tsx              | 22-23   | loading + error        |
+| ReadinessPage.tsx              | 43-44   | loading + error        |
+| ChatPage.tsx                   | 22      | loading                |
+| SecretsPage.tsx                | 17-19   | loading + error        |
 
 **Solution**: Extract `useAsyncData` hook (COM-84a)
 
@@ -87,27 +92,28 @@ useEffect(() => {
 
 **Total raw `<button>` elements**: 35 across 18 pages
 
-| Page | Count | Locations |
-|------|-------|-----------|
-| AskPage.tsx | 6 | Search actions |
-| BacklogPage.tsx | 6 | Drag handles, actions |
-| AlertsPage.tsx | 4 | Action buttons |
-| SecretsPage.tsx | 3 | Form actions |
-| LogExplorerPage.tsx | 3 | Filter actions |
-| MessagesPage.tsx | 2 | Message actions |
-| RoadmapPage.tsx | 2 | Navigation |
-| OraclePage.tsx | 1 | Tab actions |
-| Epics.tsx | 1 | Epic actions |
-| DashboardPage.tsx | 1 | Quick actions |
-| KnowledgeHubPage.tsx | 1 | Search |
-| CreateStoryPage.tsx | 1 | Submit |
-| ScreenshotsPage.tsx | 1 | Capture |
-| CodeAnalystPage.tsx | 1 | Analysis |
-| WikiPage.tsx | 1 | Edit |
-| MetricsDashboardPage.tsx | 1 | Refresh |
-| ReadinessPage.tsx | 1 | Filter |
+| Page                     | Count | Locations             |
+| ------------------------ | ----- | --------------------- |
+| AskPage.tsx              | 6     | Search actions        |
+| BacklogPage.tsx          | 6     | Drag handles, actions |
+| AlertsPage.tsx           | 4     | Action buttons        |
+| SecretsPage.tsx          | 3     | Form actions          |
+| LogExplorerPage.tsx      | 3     | Filter actions        |
+| MessagesPage.tsx         | 2     | Message actions       |
+| RoadmapPage.tsx          | 2     | Navigation            |
+| OraclePage.tsx           | 1     | Tab actions           |
+| Epics.tsx                | 1     | Epic actions          |
+| DashboardPage.tsx        | 1     | Quick actions         |
+| KnowledgeHubPage.tsx     | 1     | Search                |
+| CreateStoryPage.tsx      | 1     | Submit                |
+| ScreenshotsPage.tsx      | 1     | Capture               |
+| CodeAnalystPage.tsx      | 1     | Analysis              |
+| WikiPage.tsx             | 1     | Edit                  |
+| MetricsDashboardPage.tsx | 1     | Refresh               |
+| ReadinessPage.tsx        | 1     | Filter                |
 
-**Impact**: 
+**Impact**:
+
 - Inconsistent styling
 - Accessibility issues
 - Design system violations (16 violations in admin check)
@@ -121,20 +127,22 @@ useEffect(() => {
 **Total `<Card>` tags**: 200+ across 40+ pages
 
 **Top offenders:**
-| Page | Card Tags | Pattern |
-|------|-----------|---------|
-| OraclePage.tsx | 16 | Info cards |
-| PoOverviewPage.tsx | 16 | Feature cards |
-| CreateStoryPage.tsx | 16 | Form sections |
-| CodeAnalystPage.tsx | 16 | Analysis cards |
-| LeadDetailPage.tsx | 14 | Detail cards |
-| ImprovementDetailPage.tsx | 12 | Improvement cards |
-| EpicDetailPage.tsx | 12 | Epic info cards |
-| TraceabilityPage.tsx | 12 | Trace cards |
-| WorkPage.tsx | 10 | Work items |
-| StoryQaReviewQueuePage.tsx | 10 | QA cards |
+
+| Page                       | Card Tags | Pattern           |
+| -------------------------- | --------- | ----------------- |
+| OraclePage.tsx             | 16        | Info cards        |
+| PoOverviewPage.tsx         | 16        | Feature cards     |
+| CreateStoryPage.tsx        | 16        | Form sections     |
+| CodeAnalystPage.tsx        | 16        | Analysis cards    |
+| LeadDetailPage.tsx         | 14        | Detail cards      |
+| ImprovementDetailPage.tsx  | 12        | Improvement cards |
+| EpicDetailPage.tsx         | 12        | Epic info cards   |
+| TraceabilityPage.tsx       | 12        | Trace cards       |
+| WorkPage.tsx               | 10        | Work items        |
+| StoryQaReviewQueuePage.tsx | 10        | QA cards          |
 
 **Common card patterns:**
+
 1. **InfoCard** — Display entity with title/value
 2. **FormCard** — Form section with header
 3. **DataCard** — Data display with actions
@@ -156,6 +164,7 @@ useEffect(() => {
 ```
 
 **Inconsistent patterns:**
+
 - Some pages wrap in `<div className="p-6">`
 - Some use `<div className="container mx-auto p-6">`
 - Some have no wrapper
@@ -170,27 +179,28 @@ useEffect(() => {
 ### 6.1 Duplicate API Base URLs
 
 Defined in multiple places:
+
 - `lib/helios.ts`: `API_BASE`, `SOPHIA_BASE` (same URL)
 - `lib/oracle.ts`: Hardcoded `${API_BASE}`
 - Multiple other files import from helios but some hardcode
 
 ### 6.2 Duplicate Functions
 
-| Function | Files | Action |
-|----------|-------|--------|
-| `answerQuestion` | helios.ts, oracle.ts | Consolidate to oracle.ts |
-| `listQuestions` | helios.ts, oracle.ts | Consolidate to oracle.ts |
-| `getLeadStageCounts` | helios.ts, leadsClient.ts | Consolidate to leadsClient.ts |
-| `listAgentRegistryRecords` | agents.ts, agentRegistry.ts | Consolidate to agentRegistry.ts |
-| `listBackupHistory` | api.ts, backups.ts | Consolidate to backups.ts |
-| `unwrapList` | api.ts (3 exports) | Remove duplicates |
-| `getPOBacklogViewState` | poBacklogState.ts (3 exports) | Fix duplicate exports |
+| Function                   | Files                         | Action                          |
+| -------------------------- | ----------------------------- | ------------------------------- |
+| `answerQuestion`           | helios.ts, oracle.ts          | Consolidate to oracle.ts        |
+| `listQuestions`            | helios.ts, oracle.ts          | Consolidate to oracle.ts        |
+| `getLeadStageCounts`       | helios.ts, leadsClient.ts     | Consolidate to leadsClient.ts   |
+| `listAgentRegistryRecords` | agents.ts, agentRegistry.ts   | Consolidate to agentRegistry.ts |
+| `listBackupHistory`        | api.ts, backups.ts            | Consolidate to backups.ts       |
+| `unwrapList`               | api.ts (3 exports)            | Remove duplicates               |
+| `getPOBacklogViewState`    | poBacklogState.ts (3 exports) | Fix duplicate exports           |
 
 ### 6.3 Duplicate Types
 
-| Type | Files | Action |
-|------|-------|--------|
-| `AgentType` | helios.ts, po.ts | Move to shared types |
+| Type                | Files              | Action                    |
+| ------------------- | ------------------ | ------------------------- |
+| `AgentType`         | helios.ts, po.ts   | Move to shared types      |
 | `BackupHistoryItem` | api.ts, backups.ts | Consolidate to backups.ts |
 
 ---
@@ -200,12 +210,12 @@ Defined in multiple places:
 **Duplicate patterns in 15+ pages:**
 
 ```typescript
-const [title, setTitle] = useState('');
-const [titleError, setTitleError] = useState('');
+const [title, setTitle] = useState("");
+const [titleError, setTitleError] = useState("");
 
 const validate = () => {
   if (!title.trim()) {
-    setTitleError('Title is required');
+    setTitleError("Title is required");
     return false;
   }
   return true;
@@ -213,6 +223,7 @@ const validate = () => {
 ```
 
 **Pages with form validation:**
+
 - CreateStoryPage.tsx
 - CreateTaskPage.tsx
 - CreateImprovementPage.tsx
@@ -245,6 +256,7 @@ const closeModal = () => {
 ```
 
 **Found in:**
+
 - BacklogPage.tsx
 - WorkPage.tsx
 - ImprovementsPage.tsx
@@ -261,13 +273,14 @@ const closeModal = () => {
 
 ```typescript
 const columns = [
-  { key: 'name', header: 'Name' },
-  { key: 'status', header: 'Status' },
-  { key: 'actions', header: 'Actions' },
+  { key: "name", header: "Name" },
+  { key: "status", header: "Status" },
+  { key: "actions", header: "Actions" },
 ];
 ```
 
 **Found in:**
+
 - BacklogPage.tsx
 - WorkStoriesPage.tsx
 - ImprovementsListPage.tsx
@@ -283,20 +296,23 @@ const columns = [
 **Duplicate filter state:**
 
 ```typescript
-const [query, setQuery] = useState('');
-const [filter, setFilter] = useState('all');
-const [sortBy, setSortBy] = useState('name');
+const [query, setQuery] = useState("");
+const [filter, setFilter] = useState("all");
+const [sortBy, setSortBy] = useState("name");
 
 const filteredItems = useMemo(() => {
-  return items.filter(item => {
-    if (filter !== 'all' && item.status !== filter) return false;
-    if (query && !item.name.includes(query)) return false;
-    return true;
-  }).sort((a, b) => a[sortBy].localeCompare(b[sortBy]));
+  return items
+    .filter((item) => {
+      if (filter !== "all" && item.status !== filter) return false;
+      if (query && !item.name.includes(query)) return false;
+      return true;
+    })
+    .sort((a, b) => a[sortBy].localeCompare(b[sortBy]));
 }, [items, filter, query, sortBy]);
 ```
 
 **Found in:**
+
 - BacklogPage.tsx
 - WorkPage.tsx
 - ImprovementsPage.tsx
@@ -312,12 +328,12 @@ const filteredItems = useMemo(() => {
 
 ### 11.1 Data Contexts
 
-| Context | Purpose | Overlap |
-|---------|---------|---------|
-| `HeliosDataContext` | Leads, messages | None |
+| Context                   | Purpose          | Overlap |
+| ------------------------- | ---------------- | ------- |
+| `HeliosDataContext`       | Leads, messages  | None    |
 | `ProductOwnerDataContext` | Backlog, filters | Stories |
-| `AuthContext` | Auth state | None |
-| `BreadcrumbContext` | Navigation | None |
+| `AuthContext`             | Auth state       | None    |
+| `BreadcrumbContext`       | Navigation       | None    |
 
 **Gap**: No unified story/epic context
 
@@ -355,12 +371,12 @@ function ScopeProfileCard({ profile }) { ... }
 
 ### 12.2 Duplicate Component Patterns
 
-| Pattern | Found In | Should Be |
-|---------|----------|-----------|
-| Feature progress card | PoOverviewPage.tsx | `<FeatureProgressCard>` |
-| Scope profile card | OraclePage.tsx | `<ScopeProfileCard>` |
-| Epic info card | EpicDetailPage.tsx, Epics.tsx | `<EpicCard>` |
-| Story row | BacklogPage.tsx, WorkPage.tsx | `<StoryRow>` (exists but inlined) |
+| Pattern               | Found In                      | Should Be                         |
+| --------------------- | ----------------------------- | --------------------------------- |
+| Feature progress card | PoOverviewPage.tsx            | `<FeatureProgressCard>`           |
+| Scope profile card    | OraclePage.tsx                | `<ScopeProfileCard>`              |
+| Epic info card        | EpicDetailPage.tsx, Epics.tsx | `<EpicCard>`                      |
+| Story row             | BacklogPage.tsx, WorkPage.tsx | `<StoryRow>` (exists but inlined) |
 
 ---
 
@@ -371,12 +387,14 @@ function ScopeProfileCard({ profile }) { ... }
 **Current state**: 110 files in `lib/`
 
 **Issues:**
+
 - No clear separation between API clients, utilities, and business logic
 - `helios.ts` is 1,800+ lines (should split by domain)
 - `oracle.ts` is 600+ lines
 - Mix of `.ts` and `.test.ts` files in same directory
 
 **Proposed structure:**
+
 ```
 lib/
 ├── api/
@@ -420,15 +438,15 @@ lib/
 
 ## 15. Impact Estimates
 
-| Consolidation | Lines Reduced | Files Affected | Effort |
-|--------------|---------------|----------------|--------|
-| useAsyncData | ~500 | 31 | 2-3 hrs |
-| PageLayout | ~400 | 30 | 2 hrs |
-| StoryDataContext | ~800 | 10 | 4-6 hrs |
-| Card variants | ~600 | 40 | 4-5 hrs |
-| Button fixes | ~100 | 18 | 1-2 hrs |
-| API consolidation | ~300 | 5 | 2-3 hrs |
-| **Total** | **~2,700** | **65** | **15-21 hrs** |
+| Consolidation     | Lines Reduced | Files Affected | Effort        |
+| ----------------- | ------------- | -------------- | ------------- |
+| useAsyncData      | ~500          | 31             | 2-3 hrs       |
+| PageLayout        | ~400          | 30             | 2 hrs         |
+| StoryDataContext  | ~800          | 10             | 4-6 hrs       |
+| Card variants     | ~600          | 40             | 4-5 hrs       |
+| Button fixes      | ~100          | 18             | 1-2 hrs       |
+| API consolidation | ~300          | 5              | 2-3 hrs       |
+| **Total**         | **~2,700**    | **65**         | **15-21 hrs** |
 
 ---
 
@@ -443,6 +461,7 @@ lib/
 ## Appendix: Full File List
 
 ### Pages with Loading State (31 files)
+
 ```
 AlertsPage.tsx, AnomaliesPage.tsx, BacklogPage.tsx, ChatPage.tsx,
 CodeAnalystPage.tsx, DashboardPage.tsx, EpicDetailPage.tsx, Epics.tsx,
@@ -455,6 +474,7 @@ WorkStoriesPage.tsx, WorkStoryDetailPage.tsx, YouTubeScriptPage.tsx
 ```
 
 ### Pages with Raw Buttons (18 files)
+
 ```
 AlertsPage.tsx, AskPage.tsx, BacklogPage.tsx, CodeAnalystPage.tsx,
 CreateStoryPage.tsx, DashboardPage.tsx, Epics.tsx, KnowledgeHubPage.tsx,
@@ -464,6 +484,7 @@ WikiPage.tsx
 ```
 
 ### Library Files Needing Consolidation (7 files)
+
 ```
 lib/helios.ts (split by domain)
 lib/oracle.ts (merge duplicate functions)
