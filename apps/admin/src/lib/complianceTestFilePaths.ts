@@ -14,7 +14,6 @@ export const COMPLIANCE_TEST_FILE_PATHS = [
   'baselineArtifactGuard.test.ts',
   'baselineDrift.test.ts',
   'complianceBadge.test.tsx',
-  'complianceInputs.test.ts',
   'complianceResponsive.test.tsx',
   'complianceReuse.test.ts',
   'complianceReuseGaps.test.ts',
