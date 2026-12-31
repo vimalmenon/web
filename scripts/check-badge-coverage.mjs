@@ -16,9 +16,9 @@
  * Default path: apps/admin/coverage/coverage-summary.json (repo root).
  */
 
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -31,10 +31,10 @@ export const BADGE_LINE_COVERAGE_THRESHOLD = 70;
  * @returns {number|null} — line coverage percentage, or null if Badge entry not found
  */
 export function extractBadgeLineCoverage(summary) {
-  if (!summary || typeof summary !== 'object') return null;
+  if (!summary || typeof summary !== "object") return null;
 
   for (const [filePath, data] of Object.entries(summary)) {
-    if (filePath.endsWith('Badge.tsx') && data?.lines?.pct != null) {
+    if (filePath.endsWith("Badge.tsx") && data?.lines?.pct != null) {
       return Number(data.lines.pct);
     }
   }
@@ -51,14 +51,23 @@ export function meetsThreshold(pct) {
 }
 
 function main() {
-  const defaultPath = resolve(__dirname, '..', 'apps', 'admin', 'coverage', 'coverage-summary.json');
+  const defaultPath = resolve(
+    __dirname,
+    "..",
+    "apps",
+    "admin",
+    "coverage",
+    "coverage-summary.json",
+  );
   const coveragePath = process.argv[2] ? resolve(process.argv[2]) : defaultPath;
 
   let raw;
   try {
-    raw = readFileSync(coveragePath, 'utf8');
+    raw = readFileSync(coveragePath, "utf8");
   } catch (err) {
-    console.error(`check-badge-coverage: could not read coverage summary at ${coveragePath}`);
+    console.error(
+      `check-badge-coverage: could not read coverage summary at ${coveragePath}`,
+    );
     console.error(`  ${err.message}`);
     process.exit(1);
   }
@@ -67,28 +76,38 @@ function main() {
   try {
     summary = JSON.parse(raw);
   } catch {
-    console.error(`check-badge-coverage: failed to parse JSON from ${coveragePath}`);
+    console.error(
+      `check-badge-coverage: failed to parse JSON from ${coveragePath}`,
+    );
     process.exit(1);
   }
 
   const pct = extractBadgeLineCoverage(summary);
   if (pct == null) {
-    console.error(`check-badge-coverage: Badge.tsx entry not found in ${coveragePath}`);
+    console.error(
+      `check-badge-coverage: Badge.tsx entry not found in ${coveragePath}`,
+    );
     process.exit(1);
   }
 
-  console.log(`Badge line coverage: ${pct}% (threshold: ${BADGE_LINE_COVERAGE_THRESHOLD}%)`);
+  console.log(
+    `Badge line coverage: ${pct}% (threshold: ${BADGE_LINE_COVERAGE_THRESHOLD}%)`,
+  );
 
   if (meetsThreshold(pct)) {
-    console.log('PASS — Badge coverage meets threshold.');
+    console.log("PASS — Badge coverage meets threshold.");
     process.exit(0);
   } else {
-    console.log('FAIL — Badge coverage is below threshold.');
+    console.log("FAIL — Badge coverage is below threshold.");
     process.exit(2);
   }
 }
 
 // Allow importing for tests without running main
-if (process.argv[1] && (process.argv[1].endsWith('check-badge-coverage.mjs') || process.argv[1].endsWith('check-badge-coverage'))) {
+if (
+  process.argv[1] &&
+  (process.argv[1].endsWith("check-badge-coverage.mjs") ||
+    process.argv[1].endsWith("check-badge-coverage"))
+) {
   main();
 }
