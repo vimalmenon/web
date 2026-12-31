@@ -103,6 +103,7 @@ it('barrel exports the expected shared stub components', () => {
       'BreadcrumbSeparator',
       'Button',
       'Calendar',
+      'Callout',
       'Card',
       'ClearableInput',
       'DataTable',
