@@ -10,16 +10,16 @@
 
 The admin console has significant duplication across multiple patterns:
 
-| Pattern | Occurrences | Priority |
-|---------|-------------|----------|
-| Loading states | 31 pages | High |
-| Error states | 36 pages | High |
-| Card usage | 200+ tags | High |
-| Raw buttons | 35 elements | High |
-| Select dropdowns | 159 | Medium |
-| Form submissions | 25 | Medium |
-| Map rendering | 283 | Medium |
-| Dialog/Modal | 29 | Low |
+| Pattern          | Occurrences | Priority |
+| ---------------- | ----------- | -------- |
+| Loading states   | 31 pages    | High     |
+| Error states     | 36 pages    | High     |
+| Card usage       | 200+ tags   | High     |
+| Raw buttons      | 35 elements | High     |
+| Select dropdowns | 159         | Medium   |
+| Form submissions | 25          | Medium   |
+| Map rendering    | 283         | Medium   |
+| Dialog/Modal     | 29          | Low      |
 
 ---
 
@@ -28,6 +28,7 @@ The admin console has significant duplication across multiple patterns:
 ### 1.1 Loading/Error/Data Pattern (31 pages)
 
 **Pattern:**
+
 ```typescript
 const [data, setData] = useState<DataType | null>(null);
 const [loading, setLoading] = useState(true);
@@ -43,6 +44,7 @@ useEffect(() => {
 ```
 
 **Files affected:**
+
 - InfrastructureServicesPage.tsx
 - ImprovementsPage.tsx
 - ImprovementDetailPage.tsx
@@ -62,16 +64,19 @@ useEffect(() => {
 ### 1.2 Stories Data Storage (2 places)
 
 **Location 1: ProductOwnerDataContext.tsx**
+
 - Stores backlog items with full state management
 - Handles filters, pagination, dependencies
 - Used by: BacklogPage, ReadinessPage, EpicDetailPage
 
 **Location 2: Individual page state**
+
 - Each page fetches and stores its own story data
 - WorkPage, StoryDetailPage, StoryEpicsPage all independent
 - No shared cache or synchronization
 
 **Impact:**
+
 - Duplicate API calls
 - Inconsistent data between pages
 - Memory overhead
@@ -85,20 +90,22 @@ useEffect(() => {
 ### 2.1 Card Components (200+ tags)
 
 **Top offenders:**
-| Page | Card Tags |
-|------|-----------|
-| OraclePage.tsx | 16 |
-| PoOverviewPage.tsx | 16 |
-| CreateStoryPage.tsx | 16 |
-| CodeAnalystPage.tsx | 16 |
-| LeadDetailPage.tsx | 14 |
-| ImprovementDetailPage.tsx | 12 |
-| EpicDetailPage.tsx | 12 |
-| TraceabilityPage.tsx | 12 |
-| WorkPage.tsx | 10 |
-| StoryQaReviewQueuePage.tsx | 10 |
+
+| Page                       | Card Tags |
+| -------------------------- | --------- |
+| OraclePage.tsx             | 16        |
+| PoOverviewPage.tsx         | 16        |
+| CreateStoryPage.tsx        | 16        |
+| CodeAnalystPage.tsx        | 16        |
+| LeadDetailPage.tsx         | 14        |
+| ImprovementDetailPage.tsx  | 12        |
+| EpicDetailPage.tsx         | 12        |
+| TraceabilityPage.tsx       | 12        |
+| WorkPage.tsx               | 10        |
+| StoryQaReviewQueuePage.tsx | 10        |
 
 **Missing variants:**
+
 - DataCard (for entity display)
 - FormCard (for input forms)
 - InfoCard (for read-only data)
@@ -111,16 +118,17 @@ useEffect(() => {
 ### 2.2 Raw Button Elements (35 instances)
 
 **Design system violations:**
-| Page | Count |
-|------|-------|
-| AskPage.tsx | 6 |
-| BacklogPage.tsx | 6 |
-| AlertsPage.tsx | 4 |
-| SecretsPage.tsx | 3 |
-| LogExplorerPage.tsx | 3 |
-| MessagesPage.tsx | 2 |
-| RoadmapPage.tsx | 2 |
-| (11 more pages...) | 1 each |
+
+| Page                | Count  |
+| ------------------- | ------ |
+| AskPage.tsx         | 6      |
+| BacklogPage.tsx     | 6      |
+| AlertsPage.tsx      | 4      |
+| SecretsPage.tsx     | 3      |
+| LogExplorerPage.tsx | 3      |
+| MessagesPage.tsx    | 2      |
+| RoadmapPage.tsx     | 2      |
+| (11 more pages...)  | 1 each |
 
 **Solution:** Replace with `<Button>` from `components/ui` (COM-84g)
 
@@ -129,6 +137,7 @@ useEffect(() => {
 ### 2.3 Page Headers (66 instances)
 
 **Inconsistent patterns:**
+
 - Some use `<div className="p-6">`
 - Some use `<div className="container mx-auto p-6">`
 - Some have no wrapper
@@ -142,16 +151,17 @@ useEffect(() => {
 
 ### 3.1 Input Handling
 
-| Pattern | Count |
-|---------|-------|
-| Input fields | 14 |
-| Textarea fields | 25 |
-| Select dropdowns | 159 |
-| Checkboxes | 2 |
-| Form submissions | 25 |
-| Validation errors | 49 |
+| Pattern           | Count |
+| ----------------- | ----- |
+| Input fields      | 14    |
+| Textarea fields   | 25    |
+| Select dropdowns  | 159   |
+| Checkboxes        | 2     |
+| Form submissions  | 25    |
+| Validation errors | 49    |
 
 **Common patterns:**
+
 - Manual validation in each form
 - Duplicate error state handling
 - Repeated `onChange` handlers
@@ -180,21 +190,21 @@ const handleChange = (e) => setValue(e.target.value);
 
 ### 4.1 Duplicate Functions
 
-| Function | Files | Consolidate to |
-|----------|-------|----------------|
-| answerQuestion | helios.ts, oracle.ts | oracle.ts |
-| listQuestions | helios.ts, oracle.ts | oracle.ts |
-| getLeadStageCounts | helios.ts, leadsClient.ts | leadsClient.ts |
-| listAgentRegistryRecords | agents.ts, agentRegistry.ts | agentRegistry.ts |
-| listBackupHistory | api.ts, backups.ts | backups.ts |
-| unwrapList | api.ts (3 exports) | Remove duplicates |
-| getPOBacklogViewState | poBacklogState.ts (3x) | Fix exports |
+| Function                 | Files                       | Consolidate to    |
+| ------------------------ | --------------------------- | ----------------- |
+| answerQuestion           | helios.ts, oracle.ts        | oracle.ts         |
+| listQuestions            | helios.ts, oracle.ts        | oracle.ts         |
+| getLeadStageCounts       | helios.ts, leadsClient.ts   | leadsClient.ts    |
+| listAgentRegistryRecords | agents.ts, agentRegistry.ts | agentRegistry.ts  |
+| listBackupHistory        | api.ts, backups.ts          | backups.ts        |
+| unwrapList               | api.ts (3 exports)          | Remove duplicates |
+| getPOBacklogViewState    | poBacklogState.ts (3x)      | Fix exports       |
 
 ### 4.2 Duplicate Types
 
-| Type | Files |
-|------|-------|
-| AgentType | helios.ts, po.ts |
+| Type              | Files              |
+| ----------------- | ------------------ |
+| AgentType         | helios.ts, po.ts   |
 | BackupHistoryItem | api.ts, backups.ts |
 
 ### 4.3 API Base URLs
@@ -221,11 +231,11 @@ Found 5 times - should be consolidated to `useFilter` hook
 
 ### 5.3 Async/Await vs Promise Chains
 
-| Pattern | Count |
-|---------|-------|
-| await usage | 231 |
-| Promise .then() | 25 |
-| try-catch | 41 |
+| Pattern         | Count |
+| --------------- | ----- |
+| await usage     | 231   |
+| Promise .then() | 25    |
+| try-catch       | 41    |
 
 **Inconsistent error handling**
 
@@ -236,6 +246,7 @@ Found 5 times - should be consolidated to `useFilter` hook
 ### 6.1 Handler Function Names
 
 Common patterns across files:
+
 - `handleClick` (in 15+ files)
 - `handleChange` (in 20+ files)
 - `handleSubmit` (in 15+ files)
@@ -244,23 +255,24 @@ Common patterns across files:
 
 ### 6.2 Event Types
 
-| Event | Count |
-|-------|-------|
-| onClick | 212 |
-| onChange | 128 |
+| Event    | Count |
+| -------- | ----- |
+| onClick  | 212   |
+| onChange | 128   |
 
 ---
 
 ## 7. Action Buttons Duplication
 
 | Button Type | Count |
-|-------------|-------|
-| Refresh | 210 |
-| Import | 418 |
-| Export | 84 |
-| Clear | 71 |
+| ----------- | ----- |
+| Refresh     | 210   |
+| Import      | 418   |
+| Export      | 84    |
+| Clear       | 71    |
 
 **Pattern:**
+
 ```typescript
 const handleRefresh = useCallback(async () => {
   setLoading(true);
@@ -282,6 +294,7 @@ Found in 8 files - consistent but could be abstracted
 ### 8.2 Tab Navigation (15 instances)
 
 **Pattern:**
+
 ```typescript
 const [activeTab, setActiveTab] = useState('overview');
 
@@ -299,12 +312,12 @@ const [activeTab, setActiveTab] = useState('overview');
 
 ### 9.1 Component Variants
 
-| Component | File Count |
-|-----------|------------|
-| Card | 4 files |
-| Button | 1 file |
-| Input | 2 files |
-| Modal/Dialog | 5 files |
+| Component    | File Count |
+| ------------ | ---------- |
+| Card         | 4 files    |
+| Button       | 1 file     |
+| Input        | 2 files    |
+| Modal/Dialog | 5 files    |
 
 ### 9.2 Missing Abstractions
 
@@ -351,12 +364,12 @@ lib/
 
 ### 11.1 Current Contexts
 
-| Context | Purpose |
-|---------|---------|
-| AuthContext | Auth state |
-| HeliosDataContext | Leads, messages |
+| Context                 | Purpose          |
+| ----------------------- | ---------------- |
+| AuthContext             | Auth state       |
+| HeliosDataContext       | Leads, messages  |
 | ProductOwnerDataContext | Backlog, filters |
-| BreadcrumbContext | Navigation |
+| BreadcrumbContext       | Navigation       |
 
 ### 11.2 Missing Contexts
 
@@ -394,23 +407,24 @@ lib/
 
 ## 13. Impact Estimates
 
-| Consolidation | Lines Reduced | Files Affected | Effort |
-|---------------|---------------|----------------|--------|
-| useAsyncData | ~500 | 31 | 2-3 hrs |
-| PageLayout | ~400 | 30 | 2 hrs |
-| StoryDataContext | ~800 | 10 | 4-6 hrs |
-| Button fixes | ~100 | 18 | 1-2 hrs |
-| Card variants | ~600 | 40 | 4-5 hrs |
-| SelectField | ~400 | 25 | 3 hrs |
-| useForm | ~300 | 15 | 3-4 hrs |
-| API consolidation | ~300 | 5 | 2-3 hrs |
-| **Total** | **~3,400** | **174** | **22-28 hrs** |
+| Consolidation     | Lines Reduced | Files Affected | Effort        |
+| ----------------- | ------------- | -------------- | ------------- |
+| useAsyncData      | ~500          | 31             | 2-3 hrs       |
+| PageLayout        | ~400          | 30             | 2 hrs         |
+| StoryDataContext  | ~800          | 10             | 4-6 hrs       |
+| Button fixes      | ~100          | 18             | 1-2 hrs       |
+| Card variants     | ~600          | 40             | 4-5 hrs       |
+| SelectField       | ~400          | 25             | 3 hrs         |
+| useForm           | ~300          | 15             | 3-4 hrs       |
+| API consolidation | ~300          | 5              | 2-3 hrs       |
+| **Total**         | **~3,400**    | **174**        | **22-28 hrs** |
 
 ---
 
 ## Appendix: File Lists
 
 ### Pages with Loading State (31)
+
 ```
 AlertsPage.tsx, AnomaliesPage.tsx, BacklogPage.tsx, ChatPage.tsx,
 CodeAnalystPage.tsx, DashboardPage.tsx, EpicDetailPage.tsx, Epics.tsx,
@@ -423,6 +437,7 @@ WorkStoriesPage.tsx, WorkStoryDetailPage.tsx, YouTubeScriptPage.tsx
 ```
 
 ### Pages with Raw Buttons (18)
+
 ```
 AlertsPage.tsx, AskPage.tsx, BacklogPage.tsx, CodeAnalystPage.tsx,
 CreateStoryPage.tsx, DashboardPage.tsx, Epics.tsx, KnowledgeHubPage.tsx,
@@ -432,6 +447,7 @@ WikiPage.tsx
 ```
 
 ### Lib Files Needing Consolidation (7)
+
 ```
 lib/helios.ts (split by domain)
 lib/oracle.ts (merge duplicate functions)
@@ -444,4 +460,4 @@ lib/leadsClient.ts (consolidate lead functions)
 
 ---
 
-*Generated for Epic COM-84*
+_Generated for Epic COM-84_
