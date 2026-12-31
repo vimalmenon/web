@@ -1,0 +1,31 @@
+Home
+Chat
+Work
+    Stories
+        {epid_id}
+            {story_id}
+    Burn down Chart
+    UX Guidelines
+Docs
+    Features
+    Wiki
+    Knowledge Hub
+    Release Notes
+    Schedulers
+AI Team (Org Chart)
+    Oracle
+    Product Owner
+    Code Analyst
+    Quality Analyst
+    UX Designer
+    Knowledge Assistant
+Observability
+    Logs
+    Metrics
+    Alerts
+    Anomalies
+Infrastructure
+    Services
+    System Architecture
+
+What's Pending

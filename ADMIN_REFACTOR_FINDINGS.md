@@ -461,3 +461,39 @@ lib/leadsClient.ts (consolidate lead functions)
 ---
 
 _Generated for Epic COM-84_
+
+## 14. Duplicate / Overlapping Pages
+
+These page pairs cover overlapping concerns and should be consolidated or
+clearly differentiated.
+
+### 14.1 Stories / Epics overlap
+
+| Live URL                                             | Route              | Owner         | Issue                                                           |
+| ---------------------------------------------------- | ------------------ | ------------- | --------------------------------------------------------------- |
+| `https://admin.completeautomate.com/work/epics`      | `/work/epics`      | Workspace     | Shows epics with stories nested underneath.                     |
+| `https://admin.completeautomate.com/stories/backlog` | `/stories/backlog` | Product Owner | Backlog view also surfaces epics; duplicates the epics listing. |
+
+**Recommendation:** Retire `/stories/backlog` as an epic browser. Keep it as a
+flat backlog (story-only) view or redirect it to `/work/epics` so there is a
+single canonical epic entry point. Update `route-inventory.json` classification
+to `merge` with target `/work/epics` once the redirect is in place.
+
+### 14.2 Team / Agents overlap
+
+| Live URL                                    | Route     | Owner   | Issue                                                                           |
+| ------------------------------------------- | --------- | ------- | ------------------------------------------------------------------------------- |
+| `https://admin.completeautomate.com/team`   | `/team`   | AI Team | Should show the org chart; currently overlaps with `/agents`.                   |
+| `https://admin.completeautomate.com/agents` | `/agents` | AI Team | Lists agents; `/agents/org-chart` already redirects here with `?tab=org-chart`. |
+
+**Recommendation:** Make `/team` the org-chart view (it is the natural URL for
+a team page) and keep `/agents` as the flat agent listing. Alternatively,
+redirect `/team` → `/agents?tab=org-chart` and retire the standalone `/team`
+route. Either way, the two routes must not render near-identical content.
+
+### Summary
+
+| Area  | Pages to consolidate              | Suggested canonical route                 | Action                       |
+| ----- | --------------------------------- | ----------------------------------------- | ---------------------------- |
+| Epics | `/work/epics`, `/stories/backlog` | `/work/epics`                             | Retire or scope-down backlog |
+| Team  | `/team`, `/agents`                | `/team` (org chart) + `/agents` (listing) | Differentiate or redirect    |
