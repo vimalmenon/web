@@ -74,9 +74,12 @@ function assertValidScopeMatch(match: UnvalidatedScopeMatch, index: number): voi
 }
 
 describe('compliance shared-primitive reuse gaps', () => {
-  it.skip('StoryRow inline Apollo review callout should reuse a shared Callout primitive — reason: no shared ui/* Callout/Panel primitive exists yet (follow-up COM-1862)', () => {
-    // Follow-up: once components/ui exposes a Callout/Panel primitive, replace
-    // the hand-rolled div in StoryRow.tsx and delete this skipped test.
+  it('shared Callout primitive exists in the ui barrel (COM-2480 closes COM-1862 follow-up)', () => {
+    const barrelSource: string = readFileSync(
+      new URL('../components/ui/index.tsx', import.meta.url),
+      'utf8'
+    );
+    expect(barrelSource).toMatch(/export\s*\{\s*Callout\s*\}\s*from/);
   });
 
   it('imports the shared Badge without using Card, EmptyNote, or ErrorNote as a substitute', () => {

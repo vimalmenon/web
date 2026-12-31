@@ -20,6 +20,8 @@ export {
   BreadcrumbSeparator,
 } from './breadcrumb-primitives';
 export { Calendar } from './calendar';
+export { Callout } from './Callout';
+export type { CalloutProps, CalloutVariant } from './Callout';
 export type { Column } from './DataTable';
 export { default as DataTable } from './DataTable';
 export { DatePicker } from './date-picker';
