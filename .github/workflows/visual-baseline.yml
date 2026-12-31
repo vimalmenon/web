@@ -35,9 +35,19 @@ jobs:
       - name: Write the baselines
         run: npx playwright test --update-snapshots
 
+      - name: Write admin baselines
+        run: npm run test:visual:admin:update
+
       - uses: actions/upload-artifact@v4
         with:
           name: visual-baselines
           path: tests/visual/homepage.spec.ts-snapshots/*.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin-visual-baselines
+          path: tests/admin-visual/admin-pages.spec.ts-snapshots/*.png
           if-no-files-found: error
           retention-days: 7
