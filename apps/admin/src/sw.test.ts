@@ -1,5 +1,7 @@
 // @vitest-environment node
+// @ts-expect-error Node typings not available in admin app.
 import { existsSync, readFileSync } from 'node:fs';
+// @ts-expect-error Node typings not available in admin app.
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
