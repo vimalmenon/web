@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * Writes public/version.json before dev and build.
  *
@@ -7,7 +7,7 @@
  *
  *   curl -s https://completeautomate.com/version.json
  *
- * Regenerated on every build — never commit it (see .gitignore).
+ * Regenerated on every build â€” never commit it (see .gitignore).
  */
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';

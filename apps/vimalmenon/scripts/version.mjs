@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * Writes public/version.json before dev and build.
  *
@@ -7,10 +7,10 @@
  *
  *   curl -s https://vimalmenon.com/version.json
  *
- * Regenerated on every build — never commit it (see .gitignore).
+ * Regenerated on every build â€” never commit it (see .gitignore).
  */
-import { readFileSync } from 'node:fs';
-import { writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
