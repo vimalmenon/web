@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T11:38:07.955Z",
+  "generated": "2027-01-01T12:34:31.919Z",
   "summary": {
     "totalFiles": 83,
     "totalIssues": 252,
@@ -1484,7 +1484,7 @@
     {
       "name": "OrgChart",
       "path": "OrgChart.tsx",
-      "lines": 104,
+      "lines": 95,
       "issues": [
         {
           "type": "small_text",
