@@ -24,6 +24,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { OBSERVABILITY_HUB } from './nav/hubs';
+import { ROUTES } from './routes';
 
 export type NavItem = { text: string; to: string; icon: LucideIcon };
 export type NavGroup = { text: string; icon: LucideIcon; to?: string; children: NavItem[] };
@@ -34,47 +35,47 @@ export function isStoriesPath(pathname: string) {
 
 export function buildNav(teamName: string): (NavItem | NavGroup)[] {
   return [
-    { text: 'Overview', to: '/', icon: Home },
+    { text: 'Overview', to: ROUTES.HOME, icon: Home },
     {
       text: 'Work',
       icon: Briefcase,
-      to: '/work/stories',
+      to: ROUTES.WORK.STORIES,
       children: [
-        { text: 'Epics', to: '/work/epics', icon: Layers3 },
-        { text: 'Stories', to: '/work/stories', icon: ClipboardList },
-        { text: 'Burndown', to: '/work/stories/burndown', icon: TrendingDown },
-        { text: 'Improvements', to: '/work/improvements', icon: TrendingUp },
-        { text: 'LLM Config', to: '/work/llm-config', icon: Settings },
-        { text: 'YouTube Script', to: '/work/youtube-script', icon: Clapperboard },
-        { text: 'Blog Script', to: '/work/blog-script', icon: FileText },
-        { text: 'Marketing', to: '/work/marketing', icon: Target },
-        { text: 'Page Enhancement', to: '/work/page-enhancement', icon: Wand2 },
+        { text: 'Epics', to: ROUTES.WORK.EPICS, icon: Layers3 },
+        { text: 'Stories', to: ROUTES.WORK.STORIES, icon: ClipboardList },
+        { text: 'Burndown', to: ROUTES.WORK.BURNDOWN, icon: TrendingDown },
+        { text: 'Improvements', to: ROUTES.WORK.IMPROVEMENTS, icon: TrendingUp },
+        { text: 'LLM Config', to: ROUTES.WORK.LLM_CONFIG, icon: Settings },
+        { text: 'YouTube Script', to: ROUTES.WORK.YOUTUBE_SCRIPT, icon: Clapperboard },
+        { text: 'Blog Script', to: ROUTES.WORK.BLOG_SCRIPT, icon: FileText },
+        { text: 'Marketing', to: ROUTES.WORK.MARKETING, icon: Target },
+        { text: 'Page Enhancement', to: ROUTES.WORK.PAGE_ENHANCEMENT, icon: Wand2 },
       ],
     },
     {
       text: 'Docs',
       icon: BookOpen,
-      to: '/features',
+      to: ROUTES.DOCS.FEATURES,
       children: [
-        { text: 'Features', to: '/features', icon: LayoutGrid },
-        { text: 'Wiki', to: '/wiki', icon: BookMarked },
-        { text: 'Knowledge Hub', to: '/knowledge-hub', icon: Library },
+        { text: 'Features', to: ROUTES.DOCS.FEATURES, icon: LayoutGrid },
+        { text: 'Wiki', to: ROUTES.DOCS.WIKI, icon: BookMarked },
+        { text: 'Knowledge Hub', to: ROUTES.DOCS.KNOWLEDGE_HUB, icon: Library },
       ],
     },
-    { text: 'Chat', to: '/chat', icon: MessageSquare },
-    { text: 'Stories', to: '/stories/backlog', icon: ClipboardList },
+    { text: 'Chat', to: ROUTES.CHAT, icon: MessageSquare },
+    { text: 'Stories', to: ROUTES.STORIES.BACKLOG, icon: ClipboardList },
     {
       text: 'Team',
       icon: Users,
-      to: '/team',
+      to: ROUTES.TEAM.OVERVIEW,
       children: [
-        { text: 'Team Overview', to: '/team', icon: Users },
-        { text: 'Apollo', to: '/team/apollo', icon: Bot },
-        { text: 'Quality Analyst', to: '/team/quality-analyst', icon: ShieldCheck },
-        { text: 'QA Gap Register', to: '/team/quality-analyst/gaps', icon: ShieldCheck },
+        { text: 'Team Overview', to: ROUTES.TEAM.OVERVIEW, icon: Users },
+        { text: 'Apollo', to: ROUTES.TEAM.APOLLO, icon: Bot },
+        { text: 'Quality Analyst', to: ROUTES.TEAM.QUALITY_ANALYST, icon: ShieldCheck },
+        { text: 'QA Gap Register', to: ROUTES.TEAM.QA_GAP_REGISTER, icon: ShieldCheck },
       ],
     },
-    { text: teamName, to: '/agents', icon: Users },
+    { text: teamName, to: ROUTES.AGENTS, icon: Users },
     {
       text: OBSERVABILITY_HUB.text,
       icon: OBSERVABILITY_HUB.icon,
@@ -84,17 +85,17 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     {
       text: 'Infrastructure',
       icon: Server,
-      to: '/infrastructure/services',
+      to: ROUTES.INFRASTRUCTURE.SERVICES,
       children: [
-        { text: 'Services', to: '/infrastructure/services', icon: Server },
-        { text: 'Architecture', to: '/infrastructure/architecture', icon: Network },
+        { text: 'Services', to: ROUTES.INFRASTRUCTURE.SERVICES, icon: Server },
+        { text: 'Architecture', to: ROUTES.INFRASTRUCTURE.ARCHITECTURE, icon: Network },
       ],
     },
     {
       text: 'Old',
       icon: Library,
-      to: '/sophia-qa',
-      children: [{ text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle }],
+      to: ROUTES.SOPHIA_QA,
+      children: [{ text: 'Sophia & QA', to: ROUTES.SOPHIA_QA, icon: MessageCircle }],
     },
   ];
 }

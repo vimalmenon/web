@@ -9,6 +9,7 @@ import { ProductOwnerDataProvider } from './context/ProductOwnerDataContext';
 import { useHeliosData } from './context/HeliosDataContext';
 import { trackEvent } from './lib/telemetry';
 import { buildRedirectRoutes } from './routes/redirects';
+import { ROUTES } from './routes';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -106,68 +107,68 @@ function AuthenticatedApp() {
       <BreadcrumbProvider>
         <AppShell>
           <Routes>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/chat" element={<ChatPage />} />
+            <Route path={ROUTES.HOME} element={<DashboardPage />} />
+            <Route path={ROUTES.CHAT} element={<ChatPage />} />
             <Route path="/work/messages" element={<MessagesPage />} />
             <Route path="/work/messages/:messageId" element={<MessageDetailPage />} />
             <Route path="/leads" element={<LeadsPage />} />
             <Route path="/leads/:leadId" element={<LeadDetailPage />} />
             {buildRedirectRoutes()}
             <Route path="/portfolio" element={<PortfolioPage />} />
-            <Route path="/infrastructure/architecture" element={<ServicesOverviewPage />} />
-            <Route path="/infrastructure/services" element={<InfrastructureServicesPage />} />
+            <Route path={ROUTES.INFRASTRUCTURE.ARCHITECTURE} element={<ServicesOverviewPage />} />
+            <Route path={ROUTES.INFRASTRUCTURE.SERVICES} element={<InfrastructureServicesPage />} />
             <Route path="/system" element={<SystemArchitecturePage />} />
-            <Route path="/observability" element={<ObservabilityHubPage />} />
-            <Route path="/features" element={<FeaturesPage />} />
-            <Route path="/sophia-qa" element={<SophiaQAPage />} />
-            <Route path="/agents" element={<Agents />} />
+            <Route path={ROUTES.OBSERVABILITY.HUB} element={<ObservabilityHubPage />} />
+            <Route path={ROUTES.DOCS.FEATURES} element={<FeaturesPage />} />
+            <Route path={ROUTES.SOPHIA_QA} element={<SophiaQAPage />} />
+            <Route path={ROUTES.AGENTS} element={<Agents />} />
             <Route path="/agents/:id" element={<AgentDetail />} />
             <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
             <Route path="/team/product-owner/epics" element={<EpicsPage />} />
-            <Route path="/stories/backlog" element={<BacklogPage />} />
+            <Route path={ROUTES.STORIES.BACKLOG} element={<BacklogPage />} />
             <Route path="/stories/create" element={<CreateStoryPage />} />
             <Route path="/stories/qa-review" element={<StoryQaReviewQueuePage />} />
             <Route path="/work/stories/epics" element={<Epics />} />
-            <Route path="/work/stories" element={<WorkStoriesPage />} />
-            <Route path="/work/stories/burndown" element={<BurndownPage />} />
+            <Route path={ROUTES.WORK.STORIES} element={<WorkStoriesPage />} />
+            <Route path={ROUTES.WORK.BURNDOWN} element={<BurndownPage />} />
             <Route path="/work/stories/improvements" element={<ImprovementsPage />} />
             <Route path="/work/stories/improvements/:id" element={<ImprovementDetailPage />} />
-            <Route path="/work/epics" element={<WorkPage />} />
+            <Route path={ROUTES.WORK.EPICS} element={<WorkPage />} />
             <Route path="/work/epics/:epicId" element={<EpicDetailPage />} />
             <Route path="/work/epics/:epicId/stories/:storyId" element={<WorkStoryDetailPage />} />
-            <Route path="/work/improvements" element={<ImprovementsListPage />} />
-            <Route path="/work/llm-config" element={<LLMConfigPage />} />
+            <Route path={ROUTES.WORK.IMPROVEMENTS} element={<ImprovementsListPage />} />
+            <Route path={ROUTES.WORK.LLM_CONFIG} element={<LLMConfigPage />} />
             <Route path="/stories/readiness" element={<ReadinessPage />} />
             <Route path="/stories/retro" element={<RetroPage />} />
             <Route path="/stories/grooming" element={<StoriesGroomingPage />} />
             <Route path="/work/stories/epics/:identifier" element={<StoryDetailPage />} />
-            <Route path="/anomalies" element={<AnomaliesPage />} />
+            <Route path={ROUTES.OBSERVABILITY.ANOMALIES} element={<AnomaliesPage />} />
             <Route path="/release-notes" element={<ReleaseNotesPage />} />
-            <Route path="/logs" element={<LogExplorerPage />} />
+            <Route path={ROUTES.OBSERVABILITY.LOGS} element={<LogExplorerPage />} />
             <Route path="/activity" element={<UserActivityPage />} />
-            <Route path="/metrics" element={<MetricsDashboardPage />} />
-            <Route path="/alerts" element={<AlertsPage />} />
+            <Route path={ROUTES.OBSERVABILITY.METRICS} element={<MetricsDashboardPage />} />
+            <Route path={ROUTES.OBSERVABILITY.ALERTS} element={<AlertsPage />} />
             <Route path="/work/schedules" element={<SchedulesPage />} />
-            <Route path="/work/youtube-script" element={<YouTubeScriptPage />} />
-            <Route path="/work/page-enhancement" element={<PageEnhancementPage />} />
-            <Route path="/work/blog-script" element={<BlogScriptPage />} />
-            <Route path="/work/marketing" element={<MarketingPage />} />
+            <Route path={ROUTES.WORK.YOUTUBE_SCRIPT} element={<YouTubeScriptPage />} />
+            <Route path={ROUTES.WORK.PAGE_ENHANCEMENT} element={<PageEnhancementPage />} />
+            <Route path={ROUTES.WORK.BLOG_SCRIPT} element={<BlogScriptPage />} />
+            <Route path={ROUTES.WORK.MARKETING} element={<MarketingPage />} />
             <Route path="/ux-designer" element={<UxDesignerPage />} />
             <Route path="/screenshots" element={<ScreenshotsPage />} />
-            <Route path="/team" element={<TeamPage />} />
+            <Route path={ROUTES.TEAM.OVERVIEW} element={<TeamPage />} />
             <Route path="/team/oracle" element={<OraclePage />} />
             <Route path="/team/product-owner/overview" element={<PoOverviewPage />} />
             <Route path="/team/code-analyst" element={<CodeAnalystPage />} />
             <Route path="/team/seo-agent" element={<SiteSuggestionsPage key="seo" agent="seo" />} />
-            <Route path="/team/quality-analyst" element={<QualityAnalystPage />} />
-            <Route path="/team/quality-analyst/gaps" element={<QaGapRegisterPage />} />
-            <Route path="/team/apollo" element={<ApolloPage />} />
+            <Route path={ROUTES.TEAM.QUALITY_ANALYST} element={<QualityAnalystPage />} />
+            <Route path={ROUTES.TEAM.QA_GAP_REGISTER} element={<QaGapRegisterPage />} />
+            <Route path={ROUTES.TEAM.APOLLO} element={<ApolloPage />} />
             <Route
               path="/content-strategy"
               element={<SiteSuggestionsPage key="content-strategist" agent="content-strategist" />}
             />
-            <Route path="/wiki" element={<WikiPage />} />
-            <Route path="/knowledge-hub" element={<KnowledgeHubPage />} />
+            <Route path={ROUTES.DOCS.WIKI} element={<WikiPage />} />
+            <Route path={ROUTES.DOCS.KNOWLEDGE_HUB} element={<KnowledgeHubPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
