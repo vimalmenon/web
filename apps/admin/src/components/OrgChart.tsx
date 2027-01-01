@@ -107,7 +107,7 @@ export default function OrgChartWrapper({ agents }: { agents: Agent[] }) {
   return (
     <div className="org-chart-container overflow-auto p-4">
       <OrgChart
-        data={hierarchy}
+        data={hierarchy as unknown}
         visibleLevel={maxDepth}
         nodeTemplate={(data) => <NodeTemplate nodeData={data as unknown as OrgChartNode} />}
       />
