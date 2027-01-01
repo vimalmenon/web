@@ -702,7 +702,7 @@ describe('CreateStoryPage', () => {
       'description',
       'acceptance_criteria',
     ]);
-    expect(getStoryTemplateAnalytics).toHaveBeenCalledTimes(3);
+    expect(getStoryTemplateAnalytics).toHaveBeenCalledTimes(4);
   });
 
   it('omits the profile selector and profile label from create and proposed-story forms', async () => {
