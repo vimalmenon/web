@@ -95,10 +95,8 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     {
       text: 'Old',
       icon: Library,
-      to: '/about',
+      to: '/sophia-qa',
       children: [
-        { text: 'About', to: '/about', icon: Info },
-        { text: 'Analytics', to: '/analytics', icon: LineChart },
         { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
       ],
     },

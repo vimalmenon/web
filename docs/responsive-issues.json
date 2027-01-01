@@ -1,19 +1,19 @@
 {
-  "generated": "2026-12-31T14:36:01.996Z",
+  "generated": "2027-01-01T11:38:07.955Z",
   "summary": {
-    "totalFiles": 84,
-    "totalIssues": 255,
+    "totalFiles": 83,
+    "totalIssues": 252,
     "byType": {
       "hardcoded_width": 2,
       "hardcoded_height": 0,
-      "small_text": 187,
+      "small_text": 184,
       "missing_responsive_classes": 30,
       "potential_overflow": 0,
       "small_touch_target": 36
     },
     "bySeverity": {
       "high": 38,
-      "medium": 217,
+      "medium": 214,
       "low": 0
     }
   },
@@ -140,7 +140,7 @@
     },
     {
       "name": "StorySpecs",
-      "path": "ui/StorySpecs.tsx",
+      "path": "ui\\StorySpecs.tsx",
       "lines": 272,
       "issues": [
         {
@@ -253,7 +253,7 @@
     },
     {
       "name": "StoryRow",
-      "path": "ui/StoryRow.tsx",
+      "path": "ui\\StoryRow.tsx",
       "lines": 258,
       "issues": [
         {
@@ -842,7 +842,7 @@
     },
     {
       "name": "ScopeChangeIntakeFlags",
-      "path": "ScopeChangeRequests/ScopeChangeIntakeFlags.tsx",
+      "path": "ScopeChangeRequests\\ScopeChangeIntakeFlags.tsx",
       "lines": 200,
       "issues": [
         {
@@ -1208,7 +1208,7 @@
     },
     {
       "name": "ScopeChangeImpactPreview",
-      "path": "ScopeChangeRequests/ScopeChangeImpactPreview.tsx",
+      "path": "ScopeChangeRequests\\ScopeChangeImpactPreview.tsx",
       "lines": 171,
       "issues": [
         {
@@ -1244,7 +1244,7 @@
     },
     {
       "name": "primitives",
-      "path": "ui/internal/primitives.tsx",
+      "path": "ui\\internal\\primitives.tsx",
       "lines": 131,
       "issues": [
         {
@@ -1361,35 +1361,6 @@
           "severity": "high",
           "message": "input may have touch target < 44px",
           "suggestion": "Add min-h-11 (44px) for mobile touch targets"
-        }
-      ],
-      "issueCount": 3
-    },
-    {
-      "name": "Analytics",
-      "path": "Analytics.tsx",
-      "lines": 135,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        },
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        },
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
         }
       ],
       "issueCount": 3
@@ -1569,6 +1540,35 @@
       "issueCount": 3
     },
     {
+      "name": "Textarea",
+      "path": "ui\\Textarea.tsx",
+      "lines": 87,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "textarea",
+          "severity": "high",
+          "message": "textarea may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 3
+    },
+    {
       "name": "VitestSummary",
       "path": "VitestSummary.tsx",
       "lines": 108,
@@ -1593,64 +1593,6 @@
           "severity": "medium",
           "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
           "suggestion": "Add responsive variants for different screen sizes"
-        }
-      ],
-      "issueCount": 3
-    },
-    {
-      "name": "KpiStrip",
-      "path": "ui/KpiStrip.tsx",
-      "lines": 65,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        },
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        },
-        {
-          "type": "missing_responsive_classes",
-          "value": "no responsive breakpoints",
-          "severity": "medium",
-          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
-          "suggestion": "Add responsive variants for different screen sizes"
-        }
-      ],
-      "issueCount": 3
-    },
-    {
-      "name": "Textarea",
-      "path": "ui/Textarea.tsx",
-      "lines": 87,
-      "issues": [
-        {
-          "type": "missing_responsive_classes",
-          "value": "no responsive breakpoints",
-          "severity": "medium",
-          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
-          "suggestion": "Add responsive variants for different screen sizes"
-        },
-        {
-          "type": "small_touch_target",
-          "value": "textarea",
-          "severity": "high",
-          "message": "textarea may have touch target < 44px",
-          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
-        },
-        {
-          "type": "small_touch_target",
-          "value": "textarea",
-          "severity": "high",
-          "message": "textarea may have touch target < 44px",
-          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
         }
       ],
       "issueCount": 3
@@ -1722,6 +1664,28 @@
       "issueCount": 2
     },
     {
+      "name": "codeMarkerHelpers",
+      "path": "codeMarkerHelpers.tsx",
+      "lines": 171,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
       "name": "ConnectionBanner",
       "path": "ConnectionBanner.tsx",
       "lines": 54,
@@ -1788,31 +1752,9 @@
       "issueCount": 2
     },
     {
-      "name": "WorkflowStepsPanel",
-      "path": "WorkflowStepsPanel.tsx",
-      "lines": 270,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        },
-        {
-          "type": "small_touch_target",
-          "value": "input",
-          "severity": "high",
-          "message": "input may have touch target < 44px",
-          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
-        }
-      ],
-      "issueCount": 2
-    },
-    {
-      "name": "codeMarkerHelpers",
-      "path": "codeMarkerHelpers.tsx",
-      "lines": 171,
+      "name": "Avatar",
+      "path": "ui\\Avatar.tsx",
+      "lines": 89,
       "issues": [
         {
           "type": "small_text",
@@ -1833,7 +1775,7 @@
     },
     {
       "name": "Badge",
-      "path": "ui/Badge.tsx",
+      "path": "ui\\Badge.tsx",
       "lines": 144,
       "issues": [
         {
@@ -1855,7 +1797,7 @@
     },
     {
       "name": "form-controls",
-      "path": "ui/internal/form-controls.tsx",
+      "path": "ui\\internal\\form-controls.tsx",
       "lines": 221,
       "issues": [
         {
@@ -1864,6 +1806,50 @@
           "severity": "medium",
           "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
           "suggestion": "Add responsive variants for different screen sizes"
+        },
+        {
+          "type": "small_touch_target",
+          "value": "input",
+          "severity": "high",
+          "message": "input may have touch target < 44px",
+          "suggestion": "Add min-h-11 (44px) for mobile touch targets"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "KpiStrip",
+      "path": "ui\\KpiStrip.tsx",
+      "lines": 65,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        },
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 2
+    },
+    {
+      "name": "WorkflowStepsPanel",
+      "path": "WorkflowStepsPanel.tsx",
+      "lines": 270,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
         },
         {
           "type": "small_touch_target",
@@ -2087,7 +2073,7 @@
     },
     {
       "name": "ScopeChangeLinkedStories",
-      "path": "ScopeChangeRequests/ScopeChangeLinkedStories.tsx",
+      "path": "ScopeChangeRequests\\ScopeChangeLinkedStories.tsx",
       "lines": 41,
       "issues": [
         {
@@ -2236,24 +2222,9 @@
       "issueCount": 1
     },
     {
-      "name": "UpdatePromptBanner",
-      "path": "UpdatePromptBanner.tsx",
-      "lines": 37,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        }
-      ],
-      "issueCount": 1
-    },
-    {
-      "name": "Avatar",
-      "path": "ui/Avatar.tsx",
-      "lines": 89,
+      "name": "breadcrumb-primitives",
+      "path": "ui\\breadcrumb-primitives.tsx",
+      "lines": 106,
       "issues": [
         {
           "type": "small_text",
@@ -2267,7 +2238,7 @@
     },
     {
       "name": "Breadcrumb",
-      "path": "ui/Breadcrumb.tsx",
+      "path": "ui\\Breadcrumb.tsx",
       "lines": 84,
       "issues": [
         {
@@ -2281,8 +2252,23 @@
       "issueCount": 1
     },
     {
+      "name": "calendar",
+      "path": "ui\\calendar.tsx",
+      "lines": 88,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
       "name": "DataTable",
-      "path": "ui/DataTable.tsx",
+      "path": "ui\\DataTable.tsx",
       "lines": 169,
       "issues": [
         {
@@ -2296,8 +2282,23 @@
       "issueCount": 1
     },
     {
+      "name": "date-picker",
+      "path": "ui\\date-picker.tsx",
+      "lines": 168,
+      "issues": [
+        {
+          "type": "missing_responsive_classes",
+          "value": "no responsive breakpoints",
+          "severity": "medium",
+          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
+          "suggestion": "Add responsive variants for different screen sizes"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
       "name": "DismissibleActivable",
-      "path": "ui/DismissibleActivable.tsx",
+      "path": "ui\\DismissibleActivable.tsx",
       "lines": 88,
       "issues": [
         {
@@ -2311,8 +2312,23 @@
       "issueCount": 1
     },
     {
+      "name": "dropdown-menu",
+      "path": "ui\\dropdown-menu.tsx",
+      "lines": 76,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
       "name": "FailureRow",
-      "path": "ui/FailureRow.tsx",
+      "path": "ui\\FailureRow.tsx",
       "lines": 156,
       "issues": [
         {
@@ -2327,7 +2343,7 @@
     },
     {
       "name": "RelatedLinks",
-      "path": "ui/RelatedLinks.tsx",
+      "path": "ui\\RelatedLinks.tsx",
       "lines": 37,
       "issues": [
         {
@@ -2341,8 +2357,23 @@
       "issueCount": 1
     },
     {
+      "name": "select",
+      "path": "ui\\select.tsx",
+      "lines": 135,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
       "name": "Skeleton",
-      "path": "ui/Skeleton.tsx",
+      "path": "ui\\Skeleton.tsx",
       "lines": 66,
       "issues": [
         {
@@ -2357,7 +2388,7 @@
     },
     {
       "name": "SummaryBlock",
-      "path": "ui/SummaryBlock.tsx",
+      "path": "ui\\SummaryBlock.tsx",
       "lines": 54,
       "issues": [
         {
@@ -2371,83 +2402,8 @@
       "issueCount": 1
     },
     {
-      "name": "breadcrumb-primitives",
-      "path": "ui/breadcrumb-primitives.tsx",
-      "lines": 106,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        }
-      ],
-      "issueCount": 1
-    },
-    {
-      "name": "calendar",
-      "path": "ui/calendar.tsx",
-      "lines": 88,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        }
-      ],
-      "issueCount": 1
-    },
-    {
-      "name": "dialog",
-      "path": "ui/dialog.tsx",
-      "lines": 83,
-      "issues": [
-        {
-          "type": "missing_responsive_classes",
-          "value": "no responsive breakpoints",
-          "severity": "medium",
-          "message": "Component has layout classes but no responsive variants (sm:, md:, lg:, xl:)",
-          "suggestion": "Add responsive variants for different screen sizes"
-        }
-      ],
-      "issueCount": 1
-    },
-    {
-      "name": "dropdown-menu",
-      "path": "ui/dropdown-menu.tsx",
-      "lines": 76,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        }
-      ],
-      "issueCount": 1
-    },
-    {
-      "name": "select",
-      "path": "ui/select.tsx",
-      "lines": 135,
-      "issues": [
-        {
-          "type": "small_text",
-          "value": "text-xs",
-          "severity": "medium",
-          "message": "Small text \"text-xs\" may be hard to read on mobile",
-          "suggestion": "Use text-sm (14px) or larger for mobile readability"
-        }
-      ],
-      "issueCount": 1
-    },
-    {
       "name": "table",
-      "path": "ui/table.tsx",
+      "path": "ui\\table.tsx",
       "lines": 44,
       "issues": [
         {
@@ -2462,8 +2418,23 @@
     },
     {
       "name": "tooltip",
-      "path": "ui/tooltip.tsx",
+      "path": "ui\\tooltip.tsx",
       "lines": 38,
+      "issues": [
+        {
+          "type": "small_text",
+          "value": "text-xs",
+          "severity": "medium",
+          "message": "Small text \"text-xs\" may be hard to read on mobile",
+          "suggestion": "Use text-sm (14px) or larger for mobile readability"
+        }
+      ],
+      "issueCount": 1
+    },
+    {
+      "name": "UpdatePromptBanner",
+      "path": "UpdatePromptBanner.tsx",
+      "lines": 37,
       "issues": [
         {
           "type": "small_text",
@@ -2479,7 +2450,7 @@
   "storySuggestions": [
     {
       "component": "StorySpecs",
-      "path": "ui/StorySpecs.tsx",
+      "path": "ui\\StorySpecs.tsx",
       "issueCount": 5,
       "issues": [
         "small_touch_target",
@@ -2493,9 +2464,11 @@
     },
     {
       "component": "StoryRow",
-      "path": "ui/StoryRow.tsx",
+      "path": "ui\\StoryRow.tsx",
       "issueCount": 1,
-      "issues": ["hardcoded_width"],
+      "issues": [
+        "hardcoded_width"
+      ],
       "suggestedStory": "Fix responsive issues in StoryRow",
       "description": "Address 1 high-severity responsive design issues in StoryRow"
     },
@@ -2540,7 +2513,9 @@
       "component": "ContentPipelinePage",
       "path": "ContentPipelinePage.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in ContentPipelinePage",
       "description": "Address 1 high-severity responsive design issues in ContentPipelinePage"
     },
@@ -2561,15 +2536,20 @@
       "component": "ContentItemMetadata",
       "path": "ContentItemMetadata.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in ContentItemMetadata",
       "description": "Address 1 high-severity responsive design issues in ContentItemMetadata"
     },
     {
       "component": "primitives",
-      "path": "ui/internal/primitives.tsx",
+      "path": "ui\\internal\\primitives.tsx",
       "issueCount": 2,
-      "issues": ["small_touch_target", "small_touch_target"],
+      "issues": [
+        "small_touch_target",
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in primitives",
       "description": "Address 2 high-severity responsive design issues in primitives"
     },
@@ -2589,7 +2569,9 @@
       "component": "AppShell",
       "path": "AppShell.tsx",
       "issueCount": 1,
-      "issues": ["hardcoded_width"],
+      "issues": [
+        "hardcoded_width"
+      ],
       "suggestedStory": "Fix responsive issues in AppShell",
       "description": "Address 1 high-severity responsive design issues in AppShell"
     },
@@ -2597,15 +2579,20 @@
       "component": "ImprovementConversionDialog",
       "path": "ImprovementConversionDialog.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in ImprovementConversionDialog",
       "description": "Address 1 high-severity responsive design issues in ImprovementConversionDialog"
     },
     {
       "component": "Textarea",
-      "path": "ui/Textarea.tsx",
+      "path": "ui\\Textarea.tsx",
       "issueCount": 2,
-      "issues": ["small_touch_target", "small_touch_target"],
+      "issues": [
+        "small_touch_target",
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in Textarea",
       "description": "Address 2 high-severity responsive design issues in Textarea"
     },
@@ -2613,47 +2600,59 @@
       "component": "AgentManagementPanel",
       "path": "AgentManagementPanel.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in AgentManagementPanel",
       "description": "Address 1 high-severity responsive design issues in AgentManagementPanel"
     },
     {
-      "component": "WorkflowStepsPanel",
-      "path": "WorkflowStepsPanel.tsx",
-      "issueCount": 1,
-      "issues": ["small_touch_target"],
-      "suggestedStory": "Fix responsive issues in WorkflowStepsPanel",
-      "description": "Address 1 high-severity responsive design issues in WorkflowStepsPanel"
-    },
-    {
       "component": "Badge",
-      "path": "ui/Badge.tsx",
+      "path": "ui\\Badge.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in Badge",
       "description": "Address 1 high-severity responsive design issues in Badge"
     },
     {
       "component": "form-controls",
-      "path": "ui/internal/form-controls.tsx",
+      "path": "ui\\internal\\form-controls.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in form-controls",
       "description": "Address 1 high-severity responsive design issues in form-controls"
+    },
+    {
+      "component": "WorkflowStepsPanel",
+      "path": "WorkflowStepsPanel.tsx",
+      "issueCount": 1,
+      "issues": [
+        "small_touch_target"
+      ],
+      "suggestedStory": "Fix responsive issues in WorkflowStepsPanel",
+      "description": "Address 1 high-severity responsive design issues in WorkflowStepsPanel"
     },
     {
       "component": "FocusManagement",
       "path": "FocusManagement.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in FocusManagement",
       "description": "Address 1 high-severity responsive design issues in FocusManagement"
     },
     {
       "component": "ScopeChangeLinkedStories",
-      "path": "ScopeChangeRequests/ScopeChangeLinkedStories.tsx",
+      "path": "ScopeChangeRequests\\ScopeChangeLinkedStories.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in ScopeChangeLinkedStories",
       "description": "Address 1 high-severity responsive design issues in ScopeChangeLinkedStories"
     },
@@ -2661,7 +2660,9 @@
       "component": "ScopeChangeRequestsPanel",
       "path": "ScopeChangeRequestsPanel.tsx",
       "issueCount": 1,
-      "issues": ["small_touch_target"],
+      "issues": [
+        "small_touch_target"
+      ],
       "suggestedStory": "Fix responsive issues in ScopeChangeRequestsPanel",
       "description": "Address 1 high-severity responsive design issues in ScopeChangeRequestsPanel"
     }

@@ -12,6 +12,7 @@ Work
     YouTube Script
     Blog Script
     Marketing
+    Content strategy
 Docs
     Features
     Wiki
@@ -25,8 +26,13 @@ AI Team (Org Chart)
     Quality Analyst
     UX Designer
     Knowledge Assistant
+    Apollo
 config
     llm-config
+    notifications
+Personal
+    Portfolio
+    Messages
 Observability
     Logs
     Metrics

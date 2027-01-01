@@ -11,7 +11,6 @@ export function PONav() {
     { label: 'Epics', to: '/team/product-owner/epics', icon: Layers3 },
     { label: STORY_STATE.BACKLOG, to: '/stories/backlog', icon: ClipboardList },
     { label: 'Create', to: '/stories/create', icon: FilePlus },
-    { label: 'About', to: '/about', icon: Info },
   ];
 
   return (

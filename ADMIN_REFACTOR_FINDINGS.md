@@ -548,6 +548,7 @@ Infrastructure
 ### 15.2 Route Grouping
 
 **Work Group:**
+
 - `/work/epics` → Epic list
 - `/work/epics/:epicId` → Epic detail
 - `/work/epics/:epicId/stories/:storyId` → Story detail
@@ -558,6 +559,7 @@ Infrastructure
 - `/work/marketing` → Marketing
 
 **Docs Group:**
+
 - `/features` → Features
 - `/wiki` → Wiki
 - `/knowledge-hub` → Knowledge Hub
@@ -565,6 +567,7 @@ Infrastructure
 - `/work/schedules` → Schedulers
 
 **AI Team Group:**
+
 - `/team` → Org chart (root)
 - `/team/oracle` → Oracle
 - `/team/product-owner/overview` → Product Owner
@@ -574,12 +577,14 @@ Infrastructure
 - `/sophia-qa` → Knowledge Assistant
 
 **Observability Group:**
+
 - `/logs` → Logs
 - `/metrics` → Metrics
 - `/alerts` → Alerts
 - `/anomalies` → Anomalies
 
 **Infrastructure Group:**
+
 - `/infrastructure/nodes` → Nodes (new page needed)
 - `/infrastructure/services` → Services
 - `/system` → System Architecture
@@ -613,24 +618,25 @@ Infrastructure
 
 #### Missing Routes (Need New Pages)
 
-| Proposed Nav Item | Status | Notes |
-|---|---|---|
-| **Work → UX Stylesheets** | ❌ Missing | No route exists |
+| Proposed Nav Item          | Status     | Notes                                                     |
+| -------------------------- | ---------- | --------------------------------------------------------- |
+| **Work → UX Stylesheets**  | ❌ Missing | No route exists                                           |
 | **Infrastructure → Nodes** | ❌ Missing | No route exists (needs new page for VMPI + homelab nodes) |
 
 #### Route Inconsistencies
 
-| Issue | Details |
-|---|---|
+| Issue                             | Details                                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Duplicate System Architecture** | Both `/infrastructure/architecture` (ServicesOverviewPage) and `/system` (SystemArchitecturePage) exist — likely overlap |
-| **Services route naming** | Proposed nav says "Services" but route is `/infrastructure/services` — should be consistent |
-| **Schedulers placement** | In proposed nav under "Docs" but route is `/work/schedules` — mismatch |
+| **Services route naming**         | Proposed nav says "Services" but route is `/infrastructure/services` — should be consistent                              |
+| **Schedulers placement**          | In proposed nav under "Docs" but route is `/work/schedules` — mismatch                                                   |
 
 #### Routes Not in Proposed Nav (Exist in App.tsx)
 
 These routes exist but aren't in the proposed navigation hierarchy:
 
 **Work-related:**
+
 - `/work/messages`, `/work/messages/:messageId`
 - `/leads`, `/leads/:leadId`
 - `/analytics`
@@ -640,6 +646,7 @@ These routes exist but aren't in the proposed navigation hierarchy:
 - `/work/llm-config`, `/work/page-enhancement`
 
 **Team-related:**
+
 - `/agents`, `/agents/:id`
 - `/team/seo-agent`
 - `/team/apollo`
@@ -647,6 +654,7 @@ These routes exist but aren't in the proposed navigation hierarchy:
 - `/content-strategy`
 
 **Other:**
+
 - `/screenshots`
 - `/notifications`
 - `/about`

@@ -67,7 +67,7 @@ it('uses a pipeline table and lead detail state controls rather than a drag-and-
   }
   const pageFiles: string[] = fs.readdirSync(pagesDir);
   expect(pageFiles.filter((name) => /kanban|business-operations/i.test(name))).toEqual([]);
-  expect(pageFiles).toContain('Analytics.tsx');
+  expect(pageFiles).not.toContain('Analytics.tsx');
 });
 
 it('lists the states available on lead detail', () => {

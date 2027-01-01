@@ -22,7 +22,7 @@ When adding, consolidating, redirecting, or retiring an admin page:
 
 ## Owners
 
-- **Admin Platform** — dashboard/overview surfaces (`/`, `/about`, `/analytics`, `/features`, `/knowledge-hub`, `/wiki`).
+- **Admin Platform** — dashboard/overview surfaces (`/`, `/features`, `/knowledge-hub`, `/wiki`).
 - **Product Owner** — `/stories/**` and `/product-owner/**` story planning and delivery screens.
 - **AI Team** — `/agents/**`, agent tool pages, and legacy agent aliases.
 - **Observability** — `/observability` hub and all cluster monitoring/logging/alerting pages.
@@ -35,13 +35,11 @@ Current baseline: **54 keep, 16 redirect, no merge or retire entries** (70 route
 | Route                                  | Nav group     | Classification | Owner          | Target/destination                       |
 | -------------------------------------- | ------------- | -------------- | -------------- | ---------------------------------------- |
 | `/`                                    | Overview      | keep           | Admin Platform | /                                        |
-| `/about`                               | Overview      | keep           | Admin Platform | /about                                   |
 | `/activity`                            | Observability | keep           | Observability  | /activity                                |
 | `/agents`                              | AI Team       | keep           | AI Team        | /agents                                  |
 | `/agents/:id`                          | AI Team       | keep           | AI Team        | /agents/:id                              |
 | `/agents/org-chart`                    | AI Team       | redirect       | AI Team        | /agents?tab=org-chart                    |
 | `/alerts`                              | Observability | keep           | Observability  | /alerts                                  |
-| `/analytics`                           | Overview      | keep           | Admin Platform | /analytics                               |
 | `/anomalies`                           | Observability | keep           | Observability  | /anomalies                               |
 | `/infrastructure/services`             | Observability | keep           | Observability  | /infrastructure/services                 |
 | `/infrastructure/architecture`         | Observability | keep           | Observability  | /infrastructure/architecture             |

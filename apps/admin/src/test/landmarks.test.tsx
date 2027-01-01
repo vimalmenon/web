@@ -41,7 +41,7 @@ afterEach(cleanup);
 describe('admin app landmarks', () => {
   it('exposes navigation, main, and banner landmark roles through the rendered admin shell', () => {
     render(
-      <MemoryRouter initialEntries={['/about']}>
+      <MemoryRouter initialEntries={['/sophia-qa']}>
         <ActiveProfileProvider>
           <AppShell>
             <div>child</div>
