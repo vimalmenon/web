@@ -126,7 +126,8 @@ it('buildNav groups AI Team and Observability correctly', () => {
 
 it('links Sophia & QA to a live route', () => {
   const old = nav.find(({ text }) => text === 'Old');
-  const sophia = 'children' in old ? old.children.find(({ text }) => text === 'Sophia & QA') : undefined;
+  const sophia =
+    'children' in old ? old.children.find(({ text }) => text === 'Sophia & QA') : undefined;
   expect(sophia?.to).toBe('/sophia-qa');
   expect(liveRoutes).toContain(sophia?.to);
 });

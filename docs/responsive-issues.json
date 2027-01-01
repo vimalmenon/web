@@ -2466,9 +2466,7 @@
       "component": "StoryRow",
       "path": "ui\\StoryRow.tsx",
       "issueCount": 1,
-      "issues": [
-        "hardcoded_width"
-      ],
+      "issues": ["hardcoded_width"],
       "suggestedStory": "Fix responsive issues in StoryRow",
       "description": "Address 1 high-severity responsive design issues in StoryRow"
     },
@@ -2513,9 +2511,7 @@
       "component": "ContentPipelinePage",
       "path": "ContentPipelinePage.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in ContentPipelinePage",
       "description": "Address 1 high-severity responsive design issues in ContentPipelinePage"
     },
@@ -2536,9 +2532,7 @@
       "component": "ContentItemMetadata",
       "path": "ContentItemMetadata.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in ContentItemMetadata",
       "description": "Address 1 high-severity responsive design issues in ContentItemMetadata"
     },
@@ -2546,10 +2540,7 @@
       "component": "primitives",
       "path": "ui\\internal\\primitives.tsx",
       "issueCount": 2,
-      "issues": [
-        "small_touch_target",
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target", "small_touch_target"],
       "suggestedStory": "Fix responsive issues in primitives",
       "description": "Address 2 high-severity responsive design issues in primitives"
     },
@@ -2569,9 +2560,7 @@
       "component": "AppShell",
       "path": "AppShell.tsx",
       "issueCount": 1,
-      "issues": [
-        "hardcoded_width"
-      ],
+      "issues": ["hardcoded_width"],
       "suggestedStory": "Fix responsive issues in AppShell",
       "description": "Address 1 high-severity responsive design issues in AppShell"
     },
@@ -2579,9 +2568,7 @@
       "component": "ImprovementConversionDialog",
       "path": "ImprovementConversionDialog.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in ImprovementConversionDialog",
       "description": "Address 1 high-severity responsive design issues in ImprovementConversionDialog"
     },
@@ -2589,10 +2576,7 @@
       "component": "Textarea",
       "path": "ui\\Textarea.tsx",
       "issueCount": 2,
-      "issues": [
-        "small_touch_target",
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target", "small_touch_target"],
       "suggestedStory": "Fix responsive issues in Textarea",
       "description": "Address 2 high-severity responsive design issues in Textarea"
     },
@@ -2600,9 +2584,7 @@
       "component": "AgentManagementPanel",
       "path": "AgentManagementPanel.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in AgentManagementPanel",
       "description": "Address 1 high-severity responsive design issues in AgentManagementPanel"
     },
@@ -2610,9 +2592,7 @@
       "component": "Badge",
       "path": "ui\\Badge.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in Badge",
       "description": "Address 1 high-severity responsive design issues in Badge"
     },
@@ -2620,9 +2600,7 @@
       "component": "form-controls",
       "path": "ui\\internal\\form-controls.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in form-controls",
       "description": "Address 1 high-severity responsive design issues in form-controls"
     },
@@ -2630,9 +2608,7 @@
       "component": "WorkflowStepsPanel",
       "path": "WorkflowStepsPanel.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in WorkflowStepsPanel",
       "description": "Address 1 high-severity responsive design issues in WorkflowStepsPanel"
     },
@@ -2640,9 +2616,7 @@
       "component": "FocusManagement",
       "path": "FocusManagement.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in FocusManagement",
       "description": "Address 1 high-severity responsive design issues in FocusManagement"
     },
@@ -2650,9 +2624,7 @@
       "component": "ScopeChangeLinkedStories",
       "path": "ScopeChangeRequests\\ScopeChangeLinkedStories.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in ScopeChangeLinkedStories",
       "description": "Address 1 high-severity responsive design issues in ScopeChangeLinkedStories"
     },
@@ -2660,9 +2632,7 @@
       "component": "ScopeChangeRequestsPanel",
       "path": "ScopeChangeRequestsPanel.tsx",
       "issueCount": 1,
-      "issues": [
-        "small_touch_target"
-      ],
+      "issues": ["small_touch_target"],
       "suggestedStory": "Fix responsive issues in ScopeChangeRequestsPanel",
       "description": "Address 1 high-severity responsive design issues in ScopeChangeRequestsPanel"
     }

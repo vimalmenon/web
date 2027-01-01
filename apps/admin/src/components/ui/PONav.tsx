@@ -1,4 +1,4 @@
-import { ClipboardList, FilePlus, Info, Layers3, LayoutGrid } from 'lucide-react';
+import { ClipboardList, FilePlus, Layers3, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import { focusRing } from '../../lib/focusRing';
 import { STORY_STATE } from '../../lib/po';
