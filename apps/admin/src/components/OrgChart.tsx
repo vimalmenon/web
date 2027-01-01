@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Avatar, Badge, Card, EmptyNote } from './ui';
 import type { Agent } from '../lib/agents';
-import OrgChart from '@dabeng/react-orgchart';
+import { lazy, Suspense, useMemo } from 'react';
 import '@dabeng/react-orgchart/style.css';
+
+// Lazy load the OrgChart library to prevent it from blocking app initialization
+const OrgChart = lazy(() => import('@dabeng/react-orgchart'));
 
 interface OrgChartNode {
   id: string;
@@ -92,7 +95,7 @@ function NodeTemplate({ nodeData }: { nodeData: OrgChartNode }) {
 }
 
 export default function OrgChartWrapper({ agents }: { agents: Agent[] }) {
-  const hierarchy = buildHierarchy(agents);
+  const hierarchy = useMemo(() => buildHierarchy(agents), [agents]);
 
   if (!hierarchy.children || hierarchy.children.length === 0) {
     return (
@@ -106,12 +109,14 @@ export default function OrgChartWrapper({ agents }: { agents: Agent[] }) {
 
   return (
     <div className="org-chart-container overflow-auto p-4">
-      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-      <OrgChart
-        data={hierarchy as any}
-        visibleLevel={maxDepth}
-        nodeTemplate={(data) => <NodeTemplate nodeData={data as unknown as OrgChartNode} />}
-      />
+      <Suspense fallback={<div>Loading org chart...</div>}>
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <OrgChart
+          data={hierarchy as any}
+          visibleLevel={maxDepth}
+          nodeTemplate={(data: unknown) => <NodeTemplate nodeData={data as OrgChartNode} />}
+        />
+      </Suspense>
     </div>
   );
 }
