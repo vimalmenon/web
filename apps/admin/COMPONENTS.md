@@ -29,6 +29,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `DashboardPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `ClearableInput`
@@ -41,16 +42,19 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type KpiItem`
 
 **Feature Components:**
+
 - `LeadStageCounts`
 - `ScopeChangeSlaPanel`
 
 **Hooks:**
+
 - `MousePointerClick`
 - `useEffect`
 - `useSelfHealth`
 - `useState`
 
 **Library Functions:**
+
 - `apiHeaders`
 - `freshness`
 - `generateDigest`
@@ -59,12 +63,14 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `About.tsx`
 
 **UI Components:**
+
 - `Card`
 - `PageHeader`
 
 ### `AboutPage.tsx`
 
 **UI Components:**
+
 - `Badge`
 - `Card`
 - `PageHeader`
@@ -72,6 +78,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `Analytics.tsx`
 
 **UI Components:**
+
 - `Card`
 - `PageHeader`
 
@@ -82,6 +89,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `BacklogPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -102,6 +110,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `toSpecDraft`
 
 **Hooks:**
+
 - `useAutoRefresh`
 - `useCallback`
 - `useEffect`
@@ -113,12 +122,14 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useStoryFeatures`
 
 **Contexts:**
+
 - ``
 - `matchesBacklogFilter`
 - `type BacklogFilter`
 - `useProductOwnerData`
 
 **Library Functions:**
+
 - ``
 - `DEFAULT_STORY_PROFILE`
 - `DONE_STATES`
@@ -134,11 +145,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `deleteStory`
 - `getMainStories`
 - `getStorySpecs`
-- *... and 17 more*
+- _... and 17 more_
 
 ### `CreateStoryPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -156,6 +168,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Textarea`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useLocation`
@@ -165,9 +178,11 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useStoryFeatures`
 
 **Contexts:**
+
 - `useProductOwnerData`
 
 **Library Functions:**
+
 - ``
 - `PRIORITY_TONE`
 - `checkDuplicateStories`
@@ -183,11 +198,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `getStoryTemplates`
 - `priorityLabel`
 - `recordStoryTemplateEdits`
-- *... and 5 more*
+- _... and 5 more_
 
 ### `StoryDetailPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -202,15 +218,18 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `toSpecDraft`
 
 **Hooks:**
+
 - `useEffect`
 - `useParams`
 - `useState`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 - `useProductOwnerData`
 
 **Library Functions:**
+
 - ``
 - `DONE_STATES`
 - `PRIORITY_TONE`
@@ -229,6 +248,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `WorkStoriesPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -236,6 +256,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `WorkStoryDetailPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Button`
@@ -244,20 +265,24 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `LiveRegion`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useParams`
 - `useState`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 
 **Library Functions:**
+
 - `API_BASE`
 
 ### `StoriesGroomingPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -270,13 +295,16 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `StoryRow`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Contexts:**
+
 - `useProductOwnerData`
 
 **Library Functions:**
+
 - `STATE_TONE`
 - `STORY_STATE`
 - `applySplitItems`
@@ -288,6 +316,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `StoryQaReviewQueuePage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -300,14 +329,17 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Textarea`
 
 **Hooks:**
+
 - `useEffect`
 - `useMemo`
 - `useState`
 
 **Contexts:**
+
 - `useProductOwnerData`
 
 **Library Functions:**
+
 - ``
 - `PRIORITY_TONE`
 - `STATE_TONE`
@@ -325,6 +357,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `ReadinessPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -337,6 +370,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `StoriesNav`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useNavigate`
@@ -344,6 +378,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `PRIORITY_TONE`
 - `STORY_STATE`
@@ -361,6 +396,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `RetroPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Button`
 - `Card`
@@ -371,11 +407,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `StoriesNav`
 
 **Contexts:**
+
 - `useProductOwnerData`
 
 ### `BurndownPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -387,6 +425,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `Epics.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -404,12 +443,14 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `StoryRow`
 
 **Hooks:**
+
 - `useEffect`
 - `useRef`
 - `useSearchParams`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `EPIC_STATES`
 - `STORY_STATE`
@@ -426,6 +467,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `EpicDetailPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -439,15 +481,18 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type TabOption`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useParams`
 - `useState`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 
 **Library Functions:**
+
 - `API_BASE`
 - `getAuditEntries`
 - `type AuditEntry`
@@ -455,6 +500,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `WorkPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -466,6 +512,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Select`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useMemo`
@@ -473,14 +520,17 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useState`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 
 **Library Functions:**
+
 - `API_BASE`
 
 ### `StoryEpicsPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -492,10 +542,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `StoriesNav`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `STORY_STATE`
 - `getMainStories`
 - `getStoryStateTone`
@@ -507,6 +559,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `PoOverviewPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Avatar`
 - `Badge`
@@ -522,6 +575,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `StoryRow`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useNavigate`
@@ -529,6 +583,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `getRecentActivity`
 - `getStoryFeatureStories`
@@ -542,17 +597,20 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `PortfolioPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Button`
 - `Card`
 - `ErrorNote`
 
 **Hooks:**
+
 - `usePortfolio`
 
 ### `RoadmapPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -567,9 +625,11 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Tabs`
 
 **Feature Components:**
+
 - `ProfileScopeNotice`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useMemo`
@@ -578,6 +638,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useStoryFeatures`
 
 **Library Functions:**
+
 - ``
 - `DONE_STATES`
 - `PRIORITY_TONE`
@@ -590,6 +651,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `CoverageGapsPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -602,11 +664,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `PRIORITY_TONE`
 - `assignStoryToEpic`
 - `getCoverageGaps`
@@ -620,6 +684,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `Agents.tsx`
 
 **UI Components:**
+
 - ``
 - `Avatar`
 - `Badge`
@@ -632,6 +697,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Tabs`
 
 **Hooks:**
+
 - `Users`
 - `useEffect`
 - `useMemo`
@@ -639,6 +705,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useState`
 
 **Library Functions:**
+
 - `AGENTS`
 - `buildTree`
 - `type Agent`
@@ -647,6 +714,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `AgentDetail.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Avatar`
@@ -657,20 +725,24 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useParams`
 - `useState`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 
 **Library Functions:**
+
 - `listAgents`
 - `type Agent`
 
 ### `OraclePage.tsx`
 
 **UI Components:**
+
 - ``
 - `Avatar`
 - `Badge`
@@ -686,14 +758,17 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type Tone`
 
 **Hooks:**
+
 - `useActiveProfile`
 - `useEffect`
 - `useState`
 
 **Contexts:**
+
 - `useAuth`
 
 **Library Functions:**
+
 - ``
 - `activateProfile`
 - `answerQuestion`
@@ -709,11 +784,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `getKnowledge`
 - `getOracleFocus`
 - `getProfilesDrift`
-- *... and 11 more*
+- _... and 11 more_
 
 ### `CodeAnalystPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -727,11 +803,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Tabs`
 
 **Hooks:**
+
 - `useEffect`
 - `useMemo`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `acceptCodeSuggestion`
 - `analyzeCode`
@@ -749,25 +827,30 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `QualityAnalystPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
 - `Select`
 
 **Hooks:**
+
 - `useActiveProfile`
 
 **Library Functions:**
+
 - `profileLabel`
 
 ### `QaGapRegisterPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 
 ### `UxDesignerPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -779,11 +862,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Tabs`
 
 **Hooks:**
+
 - `useEffect`
 - `useInRouterContext`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `getAgentLessonPrecedence`
 - `getUxCoverage`
@@ -795,6 +880,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `ApolloPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -802,10 +888,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `SophiaQAPage.tsx`
 
 **UI Components:**
+
 - `EmptyNote`
 - `PageHeader`
 
 **Hooks:**
+
 - `useEffect`
 - `useRef`
 - `useSearchParams`
@@ -814,15 +902,18 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `AskPage.tsx`
 
 **UI Components:**
+
 - `ErrorNote`
 - `Input`
 - `Tabs`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `askSophia`
 - `askSophiaLogs`
@@ -835,6 +926,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `QAPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -846,11 +938,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `answerQuestion`
 - `createQuestion`
 - `listQuestions`
@@ -862,28 +956,33 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `SystemArchitecturePage.tsx`
 
 **UI Components:**
+
 - `PageHeader`
 
 ### `InfrastructureServicesPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
 - `ErrorNote`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `API_BASE`
 - `apiHeaders`
 
 ### `ServicesOverviewPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Dialog`
@@ -898,10 +997,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `TooltipTrigger`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `API_BASE`
 - `apiHeaders`
 - `freshness`
@@ -911,6 +1012,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `FeaturesPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Card`
@@ -922,6 +1024,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `FEATURE_STATUSES`
 - `useCallback`
 - `useEffect`
@@ -930,6 +1033,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `LLMConfigPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -941,11 +1045,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `createLLMConfig`
 - `deleteLLMConfig`
@@ -964,16 +1070,19 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `SecretsPage.tsx`
 
 **UI Components:**
+
 - `EmptyNote`
 - `ErrorNote`
 - `PageHeader`
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `createSecret`
 - `deleteSecret`
@@ -988,6 +1097,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `ObservabilityHubPage.tsx`
 
 **UI Components:**
+
 - `Badge`
 - `Card`
 - `EmptyNote`
@@ -996,16 +1106,19 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `getAlerts`
 - `getHealthProbes`
 
 ### `MetricsDashboardPage.tsx`
 
 **UI Components:**
+
 - `Badge`
 - `EmptyNote`
 - `ErrorNote`
@@ -1013,15 +1126,18 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useState`
 
 **Library Functions:**
+
 - `freshness`
 - `getServiceMetrics`
 
 ### `LogExplorerPage.tsx`
 
 **UI Components:**
+
 - `EmptyNote`
 - `ErrorNote`
 - `Input`
@@ -1029,25 +1145,30 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useState`
 
 **Library Functions:**
+
 - `askSophiaLogs`
 - `queryLogs`
 
 ### `AlertsPage.tsx`
 
 **UI Components:**
+
 - `EmptyNote`
 - `ErrorNote`
 - `RelatedLinks`
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `ackAlert`
 - `getAlerts`
 - `muteAlert`
@@ -1056,6 +1177,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `AnomaliesPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1066,17 +1188,20 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type Tone`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `getAnomalies`
 - `type Anomaly`
 
 ### `UserActivityPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1088,14 +1213,17 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Select`
 
 **Hooks:**
+
 - `useState`
 
 **Library Functions:**
+
 - `queryActivity`
 
 ### `ScreenshotsPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1114,11 +1242,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type Tone`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `addScreenshot`
 - `createStory`
@@ -1133,6 +1263,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `NotificationsPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -1145,12 +1276,14 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Tabs`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `usePushNotifications`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `deleteNotificationHistory`
 - `formatDate`
@@ -1165,12 +1298,14 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `Analytics.tsx`
 
 **UI Components:**
+
 - `Card`
 - `PageHeader`
 
 ### `ImprovementsPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -1178,11 +1313,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `getImprovements`
 - `type Improvement`
 - `type Priority`
@@ -1191,6 +1328,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `ImprovementDetailPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Button`
@@ -1199,14 +1337,17 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useParams`
 - `useState`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 
 **Library Functions:**
+
 - ``
 - `getImprovement`
 - `improvementEvidence`
@@ -1219,6 +1360,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `ImprovementsListPage.tsx`
 
 **UI Components:**
+
 - ``
 - `AdminPageShell`
 - `Badge`
@@ -1232,6 +1374,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useNavigate`
@@ -1239,6 +1382,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `getImprovements`
 - `type ConversionResponse`
@@ -1251,6 +1395,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `MarketingPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -1258,6 +1403,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `BlogScriptPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -1265,6 +1411,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `YouTubeScriptPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -1272,6 +1419,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `PageEnhancementPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
@@ -1283,6 +1431,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `WikiPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1295,11 +1444,13 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Textarea`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `getWikiArticle`
 - `listWikiArticles`
@@ -1309,6 +1460,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `KnowledgeHubPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1321,23 +1473,27 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Textarea`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `listHubKnowledge`
 - `publishHubKnowledge`
 
 ### `ChatPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Button`
 - `Card`
 - `Input`
 
 **Hooks:**
+
 - `User`
 - `useEffect`
 - `useRef`
@@ -1354,20 +1510,24 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `TeamPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Card`
 - `Select`
 
 **Hooks:**
+
 - `useActiveProfile`
 
 **Library Functions:**
+
 - `profileLabel`
 
 ### `LeadsPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Badge`
 - `Button`
@@ -1376,14 +1536,17 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type Tone`
 
 **Hooks:**
+
 - `useMemo`
 - `useNavigate`
 - `useState`
 
 **Contexts:**
+
 - `useHeliosData`
 
 **Library Functions:**
+
 - `LEAD_SOURCES`
 - `formatTime`
 - `sourceIcon`
@@ -1391,6 +1554,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `LeadDetailPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1402,15 +1566,18 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `type Tone`
 
 **Hooks:**
+
 - `useEffect`
 - `useNavigate`
 - `useParams`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 - `useHeliosData`
 
 **Library Functions:**
+
 - `LEAD_STATES`
 - `formatDate`
 - `formatTime`
@@ -1418,6 +1585,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `MessagesPage.tsx`
 
 **UI Components:**
+
 - `AdminPageShell`
 - `Button`
 - `Tooltip`
@@ -1425,18 +1593,22 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `TooltipTrigger`
 
 **Hooks:**
+
 - `useNavigate`
 
 **Contexts:**
+
 - `useHeliosData`
 
 **Library Functions:**
+
 - `formatDate`
 - `formatTime`
 
 ### `MessageDetailPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1447,20 +1619,24 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useNavigate`
 - `useParams`
 
 **Contexts:**
+
 - `useBreadcrumbTrail`
 - `useHeliosData`
 
 **Library Functions:**
+
 - `formatDate`
 - `formatTime`
 
 ### `SchedulesPage.tsx`
 
 **UI Components:**
+
 - ``
 - `Badge`
 - `Button`
@@ -1473,10 +1649,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `REPORTING_MEDIUM_OPTIONS`
 - `TARGET_OPTIONS`
@@ -1495,21 +1673,25 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `ReleaseNotesPage.tsx`
 
 **UI Components:**
+
 - `EmptyNote`
 - `ErrorNote`
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - `getReleaseNotes`
 
 ### `BackupsPage.tsx`
 
 **UI Components:**
+
 - `Badge`
 - `Button`
 - `Card`
@@ -1519,10 +1701,12 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useEffect`
 - `useState`
 
 **Library Functions:**
+
 - ``
 - `backupDownloadUrl`
 - `createBackup`
@@ -1533,6 +1717,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 ### `TraceabilityPage.tsx`
 
 **UI Components:**
+
 - `Badge`
 - `Card`
 - `EmptyNote`
@@ -1542,6 +1727,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `Skeleton`
 
 **Hooks:**
+
 - `useCallback`
 - `useEffect`
 - `useMemo`
@@ -1549,6 +1735,7 @@ This document maps all UI components, feature components, hooks, contexts, and l
 - `useStoryFeatures`
 
 **Library Functions:**
+
 - `PRIORITY_TONE`
 - `PROFILE_LABEL_PREFIX`
 - `analyzeDependencyMap`
@@ -1562,53 +1749,53 @@ This document maps all UI components, feature components, hooks, contexts, and l
 
 ### Most Used UI Components
 
-| Component | Usage Count |
-|-----------|--------------|
-| `Card` | 53 |
-| `Badge` | 53 |
-| `ErrorNote` | 48 |
-| `Skeleton` | 42 |
-| `EmptyNote` | 41 |
-| `Button` | 38 |
-| `` | 35 |
-| `PageHeader` | 33 |
-| `AdminPageShell` | 26 |
-| `Select` | 22 |
-| `Tabs` | 12 |
-| `ClearableInput` | 12 |
-| `StoriesNav` | 9 |
-| `Input` | 8 |
-| `LiveRegion` | 6 |
-| `type Tone` | 5 |
-| `StoryRow` | 5 |
-| `Textarea` | 5 |
-| `Avatar` | 4 |
-| `RelatedLinks` | 4 |
+| Component        | Usage Count |
+| ---------------- | ----------- |
+| `Card`           | 53          |
+| `Badge`          | 53          |
+| `ErrorNote`      | 48          |
+| `Skeleton`       | 42          |
+| `EmptyNote`      | 41          |
+| `Button`         | 38          |
+| ``               | 35          |
+| `PageHeader`     | 33          |
+| `AdminPageShell` | 26          |
+| `Select`         | 22          |
+| `Tabs`           | 12          |
+| `ClearableInput` | 12          |
+| `StoriesNav`     | 9           |
+| `Input`          | 8           |
+| `LiveRegion`     | 6           |
+| `type Tone`      | 5           |
+| `StoryRow`       | 5           |
+| `Textarea`       | 5           |
+| `Avatar`         | 4           |
+| `RelatedLinks`   | 4           |
 
 ### Most Used Feature Components
 
-| Component | Usage Count |
-|-----------|--------------|
-| `LeadStageCounts` | 1 |
-| `ScopeChangeSlaPanel` | 1 |
-| `ProfileScopeNotice` | 1 |
+| Component             | Usage Count |
+| --------------------- | ----------- |
+| `LeadStageCounts`     | 1           |
+| `ScopeChangeSlaPanel` | 1           |
+| `ProfileScopeNotice`  | 1           |
 
 ### Most Used Hooks
 
-| Hook | Usage Count |
-|------|--------------|
-| `useState` | 47 |
-| `useEffect` | 45 |
-| `useCallback` | 22 |
-| `useNavigate` | 8 |
-| `useRef` | 8 |
-| `useParams` | 7 |
-| `useMemo` | 7 |
-| `useSearchParams` | 6 |
-| `useStoryFeatures` | 4 |
-| `useActiveProfile` | 3 |
-| `useLocation` | 2 |
-| `Users` | 1 |
-| `useAutoRefresh` | 1 |
-| `User` | 1 |
-| `usePrerequisiteReadiness` | 1 |
+| Hook                       | Usage Count |
+| -------------------------- | ----------- |
+| `useState`                 | 47          |
+| `useEffect`                | 45          |
+| `useCallback`              | 22          |
+| `useNavigate`              | 8           |
+| `useRef`                   | 8           |
+| `useParams`                | 7           |
+| `useMemo`                  | 7           |
+| `useSearchParams`          | 6           |
+| `useStoryFeatures`         | 4           |
+| `useActiveProfile`         | 3           |
+| `useLocation`              | 2           |
+| `Users`                    | 1           |
+| `useAutoRefresh`           | 1           |
+| `User`                     | 1           |
+| `usePrerequisiteReadiness` | 1           |
