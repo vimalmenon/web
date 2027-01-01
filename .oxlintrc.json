@@ -1,15 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "react",
-    "jsx-a11y"
-  ],
-  "jsPlugins": [
-    "eslint-plugin-sort",
-    "eslint-plugin-prettier"
-  ],
+  "plugins": ["typescript", "unicorn", "react", "jsx-a11y"],
+  "jsPlugins": ["eslint-plugin-sort", "eslint-plugin-prettier"],
   "categories": {
     "correctness": "off"
   },
@@ -110,9 +102,7 @@
     "no-unsafe-optional-chaining": "error",
     "no-unused-labels": "error",
     "no-unused-private-class-members": "error",
-    "no-unused-vars": [
-      "error"
-    ],
+    "no-unused-vars": ["error"],
     "no-useless-backreference": "error",
     "no-useless-catch": "error",
     "no-useless-escape": "error",
@@ -154,10 +144,7 @@
     "no-console": [
       "error",
       {
-        "allow": [
-          "warn",
-          "error"
-        ]
+        "allow": ["warn", "error"]
       }
     ],
     "no-undef": "error",
@@ -188,17 +175,13 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/scripts/**/*.mjs"
-      ],
+      "files": ["**/scripts/**/*.mjs"],
       "rules": {
         "no-console": "off",
         "sort/object-properties": "off",
         "typescript/explicit-function-return-type": "off"
       },
-      "jsPlugins": [
-        "eslint-plugin-sort"
-      ],
+      "jsPlugins": ["eslint-plugin-sort"],
       "globals": {
         "__dirname": "readonly",
         "__filename": "readonly",
@@ -272,10 +255,7 @@
       }
     },
     {
-      "files": [
-        "**/*.js",
-        "**/*.cjs"
-      ],
+      "files": ["**/*.js", "**/*.cjs"],
       "globals": {
         "__dirname": "readonly",
         "__filename": "readonly",
@@ -349,12 +329,7 @@
       }
     },
     {
-      "files": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.mts",
-        "**/*.cts"
-      ],
+      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       "rules": {
         "no-undef": "off",
         "constructor-super": "off",
@@ -380,9 +355,7 @@
       }
     },
     {
-      "files": [
-        "**/OrgChart.tsx"
-      ],
+      "files": ["**/OrgChart.tsx"],
       "rules": {
         "typescript/no-explicit-any": "off"
       }
