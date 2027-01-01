@@ -80,6 +80,8 @@ export type { TabLinkOption, TabOption } from './Tabs';
 export { Textarea, TextareaPrimitive } from './Textarea';
 export type { TextareaProps } from './Textarea';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
+export { TriageGapCallout } from './TriageGapCallout';
+export type { TriageGapCalloutProps, TriageGapCalloutTone } from './TriageGapCallout';
 
 import { AdminPageShell } from './internal/layout';
 

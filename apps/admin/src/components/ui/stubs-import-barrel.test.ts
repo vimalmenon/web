@@ -153,6 +153,7 @@ it('barrel exports the expected shared stub components', () => {
       'TooltipContent',
       'TooltipProvider',
       'TooltipTrigger',
+      'TriageGapCallout',
       'badgeVariants',
     ].sort()
   );
