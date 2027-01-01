@@ -4,12 +4,15 @@ Work
     Epic
         {epic_id}
             {story_id}&sort_by=date&priority=high
-    Burn down Chart
+    readiness
+    retro
+    Burn-down Chart
     UX Stylesheets
     Improvements
     YouTube Script
     Blog Script
     Marketing
+    Content strategy
 Docs
     Features
     Wiki
@@ -23,13 +26,22 @@ AI Team (Org Chart)
     Quality Analyst
     UX Designer
     Knowledge Assistant
+    Apollo
+config
+    llm-config
+    notifications
+Personal
+    Portfolio
+    Messages
 Observability
     Logs
     Metrics
     Alerts
     Anomalies
 Infrastructure
+    Nodes
+        List all nodes, including VMPI and homelab
     Services
+        List all services, including frontends, with version numbers
     System Architecture
-
 What's Pending

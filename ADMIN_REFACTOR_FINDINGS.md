@@ -497,3 +497,176 @@ route. Either way, the two routes must not render near-identical content.
 | ----- | --------------------------------- | ----------------------------------------- | ---------------------------- |
 | Epics | `/work/epics`, `/stories/backlog` | `/work/epics`                             | Retire or scope-down backlog |
 | Team  | `/team`, `/agents`                | `/team` (org chart) + `/agents` (listing) | Differentiate or redirect    |
+
+---
+
+## 15. Navigation Restructure
+
+### 15.1 Proposed Navigation Hierarchy
+
+The current flat route structure should be reorganized into logical groups:
+
+```
+Home
+Chat
+Work
+    Epic
+        {epic_id}
+            {story_id}&sort_by=date&priority=high
+    Burn-down Chart
+    UX Stylesheets
+    Improvements
+    YouTube Script
+    Blog Script
+    Marketing
+Docs
+    Features
+    Wiki
+    Knowledge Hub
+    Release Notes
+    Schedulers
+AI Team (Org Chart)
+    Oracle
+    Product Owner
+    Code Analyst
+    Quality Analyst
+    UX Designer
+    Knowledge Assistant
+Observability
+    Logs
+    Metrics
+    Alerts
+    Anomalies
+Infrastructure
+    Nodes
+        List all nodes, including VMPI and homelab
+    Services
+        List all services, including frontends, with version numbers
+    System Architecture
+```
+
+### 15.2 Route Grouping
+
+**Work Group:**
+
+- `/work/epics` → Epic list
+- `/work/epics/:epicId` → Epic detail
+- `/work/epics/:epicId/stories/:storyId` → Story detail
+- `/work/stories/burndown` → Burn-down chart
+- `/work/stories/improvements` → Improvements
+- `/work/youtube-script` → YouTube Script
+- `/work/blog-script` → Blog Script
+- `/work/marketing` → Marketing
+
+**Docs Group:**
+
+- `/features` → Features
+- `/wiki` → Wiki
+- `/knowledge-hub` → Knowledge Hub
+- `/release-notes` → Release Notes
+- `/work/schedules` → Schedulers
+
+**AI Team Group:**
+
+- `/team` → Org chart (root)
+- `/team/oracle` → Oracle
+- `/team/product-owner/overview` → Product Owner
+- `/team/code-analyst` → Code Analyst
+- `/team/quality-analyst` → Quality Analyst
+- `/ux-designer` → UX Designer
+- `/sophia-qa` → Knowledge Assistant
+
+**Observability Group:**
+
+- `/logs` → Logs
+- `/metrics` → Metrics
+- `/alerts` → Alerts
+- `/anomalies` → Anomalies
+
+**Infrastructure Group:**
+
+- `/infrastructure/nodes` → Nodes (new page needed)
+- `/infrastructure/services` → Services
+- `/system` → System Architecture
+
+### 15.3 Implementation Approach
+
+1. **Create route groups** using nested routes with layout components
+2. **Add sidebar navigation** with collapsible sections
+3. **Implement breadcrumb navigation** for deep routes
+4. **Add new pages** for missing items (Nodes, Services with versions)
+
+### 15.4 Benefits
+
+- **Logical grouping** - Related pages are grouped together
+- **Easier navigation** - Users can find features by category
+- **Scalable** - New pages fit into existing groups
+- **Consistent UX** - Standard navigation pattern across all sections
+
+### 15.5 Migration Steps
+
+1. Create `routes/` directory with grouped route files
+2. Implement `NavigationLayout` component with sidebar
+3. Add breadcrumb support to `BreadcrumbContext`
+4. Migrate existing routes to new structure
+5. Add redirect routes for old URLs
+6. Update navigation tests
+
+**Estimated Effort:** 8-12 hours
+
+### 15.6 Missing Features & Inconsistencies
+
+#### Missing Routes (Need New Pages)
+
+| Proposed Nav Item          | Status     | Notes                                                     |
+| -------------------------- | ---------- | --------------------------------------------------------- |
+| **Work → UX Stylesheets**  | ❌ Missing | No route exists                                           |
+| **Infrastructure → Nodes** | ❌ Missing | No route exists (needs new page for VMPI + homelab nodes) |
+
+#### Route Inconsistencies
+
+| Issue                             | Details                                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Duplicate System Architecture** | Both `/infrastructure/architecture` (ServicesOverviewPage) and `/system` (SystemArchitecturePage) exist — likely overlap |
+| **Services route naming**         | Proposed nav says "Services" but route is `/infrastructure/services` — should be consistent                              |
+| **Schedulers placement**          | In proposed nav under "Docs" but route is `/work/schedules` — mismatch                                                   |
+
+#### Routes Not in Proposed Nav (Exist in App.tsx)
+
+These routes exist but aren't in the proposed navigation hierarchy:
+
+**Work-related:**
+
+- `/work/messages`, `/work/messages/:messageId`
+- `/leads`, `/leads/:leadId`
+- `/analytics`
+- `/portfolio`
+- `/stories/backlog`, `/stories/create`, `/stories/qa-review`
+- `/stories/readiness`, `/stories/retro`, `/stories/grooming`
+- `/work/llm-config`, `/work/page-enhancement`
+
+**Team-related:**
+
+- `/agents`, `/agents/:id`
+- `/team/seo-agent`
+- `/team/apollo`
+- `/team/quality-analyst/gaps`
+- `/content-strategy`
+
+**Other:**
+
+- `/screenshots`
+- `/notifications`
+- `/about`
+
+#### Action Items
+
+1. **Create UX Stylesheets page** under Work group
+2. **Create Infrastructure Nodes page** (VMPI + homelab nodes listing)
+3. **Clarify System Architecture** — decide between `/infrastructure/architecture` vs `/system`
+4. **Review orphaned routes** — determine if routes not in proposed nav should be:
+   - Added to navigation hierarchy
+   - Kept as utility pages (no nav entry)
+   - Deprecated/redirected
+
+**Estimated Effort:** 4-6 hours for new pages + 2 hours for route cleanup

@@ -8,12 +8,6 @@
       "owner": "Admin Platform"
     },
     {
-      "path": "/about",
-      "navGroup": "Overview",
-      "classification": "keep",
-      "owner": "Admin Platform"
-    },
-    {
       "path": "/activity",
       "navGroup": "Observability",
       "classification": "keep",
@@ -43,12 +37,6 @@
       "navGroup": "Observability",
       "classification": "keep",
       "owner": "Observability"
-    },
-    {
-      "path": "/analytics",
-      "navGroup": "Overview",
-      "classification": "keep",
-      "owner": "Admin Platform"
     },
     {
       "path": "/anomalies",

@@ -8,11 +8,9 @@ import {
   ClipboardList,
   FileText,
   Home,
-  Info,
   LayoutGrid,
   Layers3,
   Library,
-  LineChart,
   MessageCircle,
   MessageSquare,
   Server,
@@ -95,12 +93,8 @@ export function buildNav(teamName: string): (NavItem | NavGroup)[] {
     {
       text: 'Old',
       icon: Library,
-      to: '/about',
-      children: [
-        { text: 'About', to: '/about', icon: Info },
-        { text: 'Analytics', to: '/analytics', icon: LineChart },
-        { text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle },
-      ],
+      to: '/sophia-qa',
+      children: [{ text: 'Sophia & QA', to: '/sophia-qa', icon: MessageCircle }],
     },
   ];
 }

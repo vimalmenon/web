@@ -10,7 +10,6 @@ const pages = [
   ['/team/product-owner/epics', 'Epics'],
   ['/stories/backlog', 'Backlog'],
   ['/stories/create', 'Create'],
-  ['/about', 'About'],
 ];
 
 function renderNav(path: string) {
@@ -109,13 +108,13 @@ describe('PONav', () => {
     expect(navigation.querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 
-  it('keeps the active About link a keyboard-visible touch target', () => {
-    const navigation = renderNav('/about');
-    const about = within(navigation).getByRole('link', { name: 'About' });
+  it('keeps the active Create link a keyboard-visible touch target', () => {
+    const navigation = renderNav('/stories/create');
+    const create = within(navigation).getByRole('link', { name: 'Create' });
 
-    expect(about.classList.contains('min-h-11')).toBe(true);
-    expect(about.classList.contains('focus-visible:outline-primary')).toBe(true);
-    expect(about.getAttribute('aria-current')).toBe('page');
+    expect(create.classList.contains('min-h-11')).toBe(true);
+    expect(create.classList.contains('focus-visible:outline-primary')).toBe(true);
+    expect(create.getAttribute('aria-current')).toBe('page');
   });
 
   it('links to Epics and four other distinct live routes without redirects', () => {
@@ -126,7 +125,7 @@ describe('PONav', () => {
     const hrefs = within(navigation)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs).toHaveLength(5);
+    expect(hrefs).toHaveLength(4);
     expect(new Set(hrefs)).toEqual(new Set(pages.map(([path]) => path)));
     for (const href of hrefs) expect(ROUTE_REDIRECT_TABLE).not.toHaveProperty(href ?? '');
   });

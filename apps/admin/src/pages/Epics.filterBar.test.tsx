@@ -392,7 +392,7 @@ function NavProbe() {
   const navigate = useNavigate();
   return (
     <>
-      <Link to="/about">Away</Link>
+      <Link to="/sophia-qa">Away</Link>
       <button type="button" onClick={() => navigate(-1)}>
         Back
       </button>
@@ -416,10 +416,10 @@ it('keeps mobile filter state when navigating away and back', async () => {
           }
         />
         <Route
-          path="/about"
+          path="/sophia-qa"
           element={
             <>
-              <p>About page</p>
+              <p>Sophia QA page</p>
               <NavProbe />
             </>
           }
@@ -436,7 +436,7 @@ it('keeps mobile filter state when navigating away and back', async () => {
   fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
 
   fireEvent.click(screen.getByRole('link', { name: 'Away' }));
-  expect(screen.getByText('About page')).toBeInTheDocument();
+  expect(screen.getByText('Sophia QA page')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   await firstEpic();
 

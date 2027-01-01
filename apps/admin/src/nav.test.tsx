@@ -50,7 +50,7 @@ it('buildNav groups AI Team and Observability correctly', () => {
     ['AI Team', '/agents'],
     ['Observability', '/observability'],
     ['Infrastructure', '/infrastructure/services'],
-    ['Old', '/about'],
+    ['Old', '/sophia-qa'],
   ]);
 
   const team = nav[5];
@@ -113,10 +113,8 @@ it('buildNav groups AI Team and Observability correctly', () => {
   ]);
 
   const old = nav[9];
-  expect(old).toMatchObject({ text: 'Old', to: '/about' });
+  expect(old).toMatchObject({ text: 'Old', to: '/sophia-qa' });
   expect('children' in old ? old.children.map(({ text, to }) => [text, to]) : undefined).toEqual([
-    ['About', '/about'],
-    ['Analytics', '/analytics'],
     ['Sophia & QA', '/sophia-qa'],
   ]);
 
@@ -126,19 +124,12 @@ it('buildNav groups AI Team and Observability correctly', () => {
   expect(customNav[8]).toEqual(infrastructure);
 });
 
-it('links About to a live route', () => {
+it('links Sophia & QA to a live route', () => {
   const old = nav.find(({ text }) => text === 'Old');
-  const about = 'children' in old ? old.children.find(({ text }) => text === 'About') : undefined;
-  expect(about?.to).toBe('/about');
-  expect(liveRoutes).toContain(about?.to);
-});
-
-it('links Analytics to a live route', () => {
-  const old = nav.find(({ text }) => text === 'Old');
-  const analytics =
-    'children' in old ? old.children.find(({ text }) => text === 'Analytics') : undefined;
-  expect(analytics?.to).toBe('/analytics');
-  expect(liveRoutes).toContain(analytics?.to);
+  const sophia =
+    'children' in old ? old.children.find(({ text }) => text === 'Sophia & QA') : undefined;
+  expect(sophia?.to).toBe('/sophia-qa');
+  expect(liveRoutes).toContain(sophia?.to);
 });
 
 it('recognizes the Stories section including detail, but excludes similarly named paths', () => {
@@ -307,7 +298,7 @@ it('all Epic 5 navigation routes are reachable', () => {
     ])
   );
   expect(keepPaths('Overview')).toEqual(
-    new Set(['/', '/about', '/analytics', '/chat', '/features', '/knowledge-hub', '/wiki'])
+    new Set(['/', '/chat', '/features', '/knowledge-hub', '/wiki'])
   );
 });
 
