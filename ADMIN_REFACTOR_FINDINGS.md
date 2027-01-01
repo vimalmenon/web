@@ -608,3 +608,57 @@ Infrastructure
 6. Update navigation tests
 
 **Estimated Effort:** 8-12 hours
+
+### 15.6 Missing Features & Inconsistencies
+
+#### Missing Routes (Need New Pages)
+
+| Proposed Nav Item | Status | Notes |
+|---|---|---|
+| **Work → UX Stylesheets** | ❌ Missing | No route exists |
+| **Infrastructure → Nodes** | ❌ Missing | No route exists (needs new page for VMPI + homelab nodes) |
+
+#### Route Inconsistencies
+
+| Issue | Details |
+|---|---|
+| **Duplicate System Architecture** | Both `/infrastructure/architecture` (ServicesOverviewPage) and `/system` (SystemArchitecturePage) exist — likely overlap |
+| **Services route naming** | Proposed nav says "Services" but route is `/infrastructure/services` — should be consistent |
+| **Schedulers placement** | In proposed nav under "Docs" but route is `/work/schedules` — mismatch |
+
+#### Routes Not in Proposed Nav (Exist in App.tsx)
+
+These routes exist but aren't in the proposed navigation hierarchy:
+
+**Work-related:**
+- `/work/messages`, `/work/messages/:messageId`
+- `/leads`, `/leads/:leadId`
+- `/analytics`
+- `/portfolio`
+- `/stories/backlog`, `/stories/create`, `/stories/qa-review`
+- `/stories/readiness`, `/stories/retro`, `/stories/grooming`
+- `/work/llm-config`, `/work/page-enhancement`
+
+**Team-related:**
+- `/agents`, `/agents/:id`
+- `/team/seo-agent`
+- `/team/apollo`
+- `/team/quality-analyst/gaps`
+- `/content-strategy`
+
+**Other:**
+- `/screenshots`
+- `/notifications`
+- `/about`
+
+#### Action Items
+
+1. **Create UX Stylesheets page** under Work group
+2. **Create Infrastructure Nodes page** (VMPI + homelab nodes listing)
+3. **Clarify System Architecture** — decide between `/infrastructure/architecture` vs `/system`
+4. **Review orphaned routes** — determine if routes not in proposed nav should be:
+   - Added to navigation hierarchy
+   - Kept as utility pages (no nav entry)
+   - Deprecated/redirected
+
+**Estimated Effort:** 4-6 hours for new pages + 2 hours for route cleanup

@@ -4,6 +4,8 @@ Work
     Epic
         {epic_id}
             {story_id}&sort_by=date&priority=high
+    readiness
+    retro
     Burn-down Chart
     UX Stylesheets
     Improvements
@@ -23,6 +25,8 @@ AI Team (Org Chart)
     Quality Analyst
     UX Designer
     Knowledge Assistant
+config
+    llm-config
 Observability
     Logs
     Metrics
@@ -34,5 +38,4 @@ Infrastructure
     Services
         List all services, including frontends, with version numbers
     System Architecture
-
 What's Pending
