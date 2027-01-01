@@ -4,7 +4,7 @@ Work
     Epic
         {epic_id}
             {story_id}&sort_by=date&priority=high
-    Burn down Chart
+    Burn-down Chart
     UX Stylesheets
     Improvements
     YouTube Script
@@ -29,7 +29,10 @@ Observability
     Alerts
     Anomalies
 Infrastructure
+    Nodes
+        List all nodes, including VMPI and homelab
     Services
+        List all services, including frontends, with version numbers
     System Architecture
 
 What's Pending
