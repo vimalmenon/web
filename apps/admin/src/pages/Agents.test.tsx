@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -424,7 +424,7 @@ describe('Agents', () => {
     }
   });
 
-  it('switches to the org chart view', () => {
+  it('switches to the org chart view', async () => {
     render(
       <MemoryRouter>
         <Agents />
@@ -440,31 +440,37 @@ describe('Agents', () => {
     expect(tabs.getByRole('tab', { name: 'Directory' }).getAttribute('aria-selected')).toBe(
       'false'
     );
-    // Org chart library renders all agents with "View details" links
-    expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
+    // Wait for lazy loaded OrgChart to render with "View details" links
+    await waitFor(() => {
+      expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
+    });
     expect(screen.queryByText('Tools')).toBeNull();
   });
 
-  it('renders all agents in the org chart with links to details', () => {
+  it('renders all agents in the org chart with links to details', async () => {
     render(
       <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
         <Agents />
       </MemoryRouter>
     );
 
-    // Org chart library renders agents with "View details" links
-    expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
+    // Wait for lazy loaded OrgChart to render with "View details" links
+    await waitFor(() => {
+      expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
+    });
   });
 
-  it('renders SEO Agent and Content Strategist in the org chart with role text', () => {
+  it('renders SEO Agent and Content Strategist in the org chart with role text', async () => {
     render(
       <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
         <Agents />
       </MemoryRouter>
     );
 
-    // Org chart library renders agents with "View details" links
-    expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
+    // Wait for lazy loaded OrgChart to render with "View details" links
+    await waitFor(() => {
+      expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
+    });
   });
 
   it('switches to the blog writer view', () => {
