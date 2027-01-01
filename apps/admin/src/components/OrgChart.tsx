@@ -106,8 +106,9 @@ export default function OrgChartWrapper({ agents }: { agents: Agent[] }) {
 
   return (
     <div className="org-chart-container overflow-auto p-4">
+      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       <OrgChart
-        data={hierarchy as unknown}
+        data={hierarchy as any}
         visibleLevel={maxDepth}
         nodeTemplate={(data) => <NodeTemplate nodeData={data as unknown as OrgChartNode} />}
       />
