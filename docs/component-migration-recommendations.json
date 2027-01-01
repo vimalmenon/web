@@ -1,68 +1,68 @@
 {
-  "generated": "2026-12-27T02:27:47.203Z",
+  "generated": "2026-12-31T14:34:02.193Z",
   "summary": {
-    "totalComponentsScanned": 107,
+    "totalComponentsScanned": 116,
     "candidates": 14,
     "alreadyMigrated": 4,
     "skippedDomainSpecific": 31,
     "topPriority": [
       {
         "name": "Badge",
-        "usage": 113,
+        "usage": 119,
         "similarity": 100,
         "effort": "M (2-4h) + tests"
       },
       {
         "name": "Input",
-        "usage": 113,
+        "usage": 119,
         "similarity": 90,
         "effort": "L (4-8h) + tests"
       },
       {
         "name": "Select",
-        "usage": 113,
+        "usage": 119,
         "similarity": 90,
         "effort": "L (4-8h) + tests"
       },
       {
         "name": "Button",
-        "usage": 93,
+        "usage": 101,
         "similarity": 100,
         "effort": "M (2-4h) + tests"
       },
       {
         "name": "Card",
-        "usage": 97,
+        "usage": 105,
         "similarity": 95,
         "effort": "L (4-8h) + tests"
       },
       {
         "name": "Skeleton",
-        "usage": 74,
+        "usage": 79,
         "similarity": 95,
         "effort": "M (2-4h) + tests"
       },
       {
-        "name": "Tabs",
-        "usage": 15,
-        "similarity": 90,
-        "effort": "L (4-8h)"
-      },
-      {
         "name": "Textarea",
-        "usage": 13,
+        "usage": 16,
         "similarity": 95,
         "effort": "M (2-4h)"
       },
       {
+        "name": "Tabs",
+        "usage": 16,
+        "similarity": 90,
+        "effort": "L (4-8h)"
+      },
+      {
         "name": "Avatar",
-        "usage": 6,
+        "usage": 7,
         "similarity": 100,
         "effort": "M (2-4h)"
       },
       {
         "name": "Breadcrumb",
-        "usage": 6,
+        "usage": 4,
         "similarity": 95,
         "effort": "S (1-2h)"
       }
@@ -72,11 +72,11 @@
     {
       "name": "Badge",
       "path": "ui/Badge.tsx",
-      "lines": 73,
+      "lines": 144,
       "similarity": 100,
-      "usage": 113,
+      "usage": 119,
       "effort": "M (2-4h) + tests",
-      "priority": 113,
+      "priority": 119,
       "shadcnEquivalent": "Badge",
       "shadcnPackage": null,
       "category": "display",
@@ -85,11 +85,11 @@
     {
       "name": "Input",
       "path": "ui/internal/form-controls.tsx",
-      "lines": 204,
+      "lines": 221,
       "similarity": 90,
-      "usage": 113,
+      "usage": 119,
       "effort": "L (4-8h) + tests",
-      "priority": 101.7,
+      "priority": 107.10000000000001,
       "shadcnEquivalent": "Input",
       "shadcnPackage": null,
       "category": "form",
@@ -98,11 +98,11 @@
     {
       "name": "Select",
       "path": "ui/internal/form-controls.tsx",
-      "lines": 204,
+      "lines": 221,
       "similarity": 90,
-      "usage": 113,
+      "usage": 119,
       "effort": "L (4-8h) + tests",
-      "priority": 101.7,
+      "priority": 107.10000000000001,
       "shadcnEquivalent": "Select",
       "shadcnPackage": "@radix-ui/react-select",
       "category": "form",
@@ -111,11 +111,11 @@
     {
       "name": "Button",
       "path": "ui/internal/primitives.tsx",
-      "lines": 130,
+      "lines": 131,
       "similarity": 100,
-      "usage": 93,
+      "usage": 101,
       "effort": "M (2-4h) + tests",
-      "priority": 93,
+      "priority": 101,
       "shadcnEquivalent": "Button",
       "shadcnPackage": "@radix-ui/react-slot",
       "category": "action",
@@ -124,11 +124,11 @@
     {
       "name": "Card",
       "path": "ui/internal/layout.tsx",
-      "lines": 170,
+      "lines": 201,
       "similarity": 95,
-      "usage": 97,
+      "usage": 105,
       "effort": "L (4-8h) + tests",
-      "priority": 92.14999999999999,
+      "priority": 99.75,
       "shadcnEquivalent": "Card",
       "shadcnPackage": null,
       "category": "layout",
@@ -137,50 +137,50 @@
     {
       "name": "Skeleton",
       "path": "ui/Skeleton.tsx",
-      "lines": 60,
+      "lines": 66,
       "similarity": 95,
-      "usage": 74,
+      "usage": 79,
       "effort": "M (2-4h) + tests",
-      "priority": 70.3,
+      "priority": 75.05,
       "shadcnEquivalent": "Skeleton",
       "shadcnPackage": null,
       "category": "feedback",
       "suggestedStory": "Migrate custom Skeleton to shadcn/ui Skeleton"
     },
     {
-      "name": "Tabs",
-      "path": "ui/Tabs.tsx",
-      "lines": 183,
-      "similarity": 90,
-      "usage": 15,
-      "effort": "L (4-8h)",
-      "priority": 13.5,
-      "shadcnEquivalent": "Tabs",
-      "shadcnPackage": "@radix-ui/react-tabs",
-      "category": "navigation",
-      "suggestedStory": "Migrate custom Tabs to shadcn/ui Tabs"
-    },
-    {
       "name": "Textarea",
       "path": "ui/Textarea.tsx",
       "lines": 87,
       "similarity": 95,
-      "usage": 13,
+      "usage": 16,
       "effort": "M (2-4h)",
-      "priority": 12.35,
+      "priority": 15.2,
       "shadcnEquivalent": "Textarea",
       "shadcnPackage": null,
       "category": "form",
       "suggestedStory": "Migrate custom Textarea to shadcn/ui Textarea"
     },
     {
+      "name": "Tabs",
+      "path": "ui/Tabs.tsx",
+      "lines": 183,
+      "similarity": 90,
+      "usage": 16,
+      "effort": "L (4-8h)",
+      "priority": 14.4,
+      "shadcnEquivalent": "Tabs",
+      "shadcnPackage": "@radix-ui/react-tabs",
+      "category": "navigation",
+      "suggestedStory": "Migrate custom Tabs to shadcn/ui Tabs"
+    },
+    {
       "name": "Avatar",
       "path": "ui/Avatar.tsx",
       "lines": 89,
       "similarity": 100,
-      "usage": 6,
+      "usage": 7,
       "effort": "M (2-4h)",
-      "priority": 6,
+      "priority": 7,
       "shadcnEquivalent": "Avatar",
       "shadcnPackage": "@radix-ui/react-avatar",
       "category": "display",
@@ -189,11 +189,11 @@
     {
       "name": "Breadcrumb",
       "path": "Breadcrumb.tsx",
-      "lines": 36,
+      "lines": 59,
       "similarity": 95,
-      "usage": 6,
+      "usage": 4,
       "effort": "S (1-2h)",
-      "priority": 5.699999999999999,
+      "priority": 3.8,
       "shadcnEquivalent": "Breadcrumb",
       "shadcnPackage": "@radix-ui/react-slot",
       "category": "navigation",
@@ -202,7 +202,7 @@
     {
       "name": "DataTable",
       "path": "ui/DataTable.tsx",
-      "lines": 168,
+      "lines": 169,
       "similarity": 90,
       "usage": 4,
       "effort": "L (4-8h)",
@@ -230,9 +230,9 @@
       "path": "ui/date-picker.tsx",
       "lines": 168,
       "similarity": 90,
-      "usage": 3,
+      "usage": 2,
       "effort": "L (4-8h)",
-      "priority": 2.7,
+      "priority": 1.8,
       "shadcnEquivalent": "DatePicker",
       "shadcnPackage": "react-day-picker",
       "category": "date",
@@ -256,13 +256,13 @@
     {
       "name": "Dialog",
       "path": "ui/dialog.tsx",
-      "lines": 76,
+      "lines": 83,
       "note": "Already shadcn/radix-based"
     },
     {
       "name": "DropdownMenu",
       "path": "ui/dropdown-menu.tsx",
-      "lines": 69,
+      "lines": 76,
       "note": "Already shadcn/radix-based"
     },
     {
@@ -282,7 +282,7 @@
     {
       "name": "AlertBadge",
       "path": "AlertBadge.tsx",
-      "lines": 35
+      "lines": 36
     },
     {
       "name": "ArchitectureDiagram",
@@ -297,7 +297,7 @@
     {
       "name": "CaptureStatusPanel",
       "path": "CaptureStatusPanel.tsx",
-      "lines": 254
+      "lines": 245
     },
     {
       "name": "CodeCoveragePanel",
@@ -382,27 +382,27 @@
     {
       "name": "DismissibleActivable",
       "path": "ui/DismissibleActivable.tsx",
-      "lines": 87
+      "lines": 88
     },
     {
       "name": "ErrorNote",
       "path": "ui/internal/layout.tsx",
-      "lines": 170
+      "lines": 201
     },
     {
       "name": "KpiStrip",
       "path": "ui/KpiStrip.tsx",
-      "lines": 64
+      "lines": 65
     },
     {
       "name": "PONav",
       "path": "ui/PONav.tsx",
-      "lines": 45
+      "lines": 46
     },
     {
       "name": "PageHeader",
       "path": "ui/internal/layout.tsx",
-      "lines": 170
+      "lines": 201
     },
     {
       "name": "ReadinessIndicator",
@@ -422,7 +422,7 @@
     {
       "name": "StoryRow",
       "path": "ui/StoryRow.tsx",
-      "lines": 251
+      "lines": 258
     },
     {
       "name": "StorySpecs",
@@ -432,7 +432,7 @@
     {
       "name": "FormControls",
       "path": "ui/internal/form-controls.tsx",
-      "lines": 204
+      "lines": 221
     }
   ]
 }
