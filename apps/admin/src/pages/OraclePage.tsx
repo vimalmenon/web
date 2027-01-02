@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  Flag,
-  Inbox,
-  ListChecks,
-  RefreshCw,
-  Scale,
-  Sparkles,
-  Target,
-  Trash2,
-} from 'lucide-react';
+import { Flag, Inbox, ListChecks, RefreshCw, Scale, Sparkles, Target, Trash2 } from 'lucide-react';
 import {
   Avatar,
   Badge,
@@ -540,7 +531,9 @@ export default function OraclePage() {
                       setSendingFocus(true);
                       setError('');
                       try {
-                        const result = await focusOracle(`${focusMessage.trim()}\n\nClarification: ${value}`);
+                        const result = await focusOracle(
+                          `${focusMessage.trim()}\n\nClarification: ${value}`
+                        );
                         setFocusResult(result);
                         if (result.action === 'focus' || result.action === 'defocus') {
                           setFocusMessage('');
@@ -640,7 +633,9 @@ export default function OraclePage() {
                         setLoadingQuestion(true);
                         setError('');
                         try {
-                          setDecision(await queryOracle(`${question.trim()}\n\nClarification: ${value}`));
+                          setDecision(
+                            await queryOracle(`${question.trim()}\n\nClarification: ${value}`)
+                          );
                         } catch {
                           setError('Could not query the Oracle.');
                         } finally {
