@@ -38,6 +38,7 @@ import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
 import OracleFocusView from '../components/OracleFocusView';
 import OracleSelfImprovement from '../components/OracleSelfImprovement';
+import OracleClarifyingQuestion from '../components/OracleClarifyingQuestion';
 import { useActiveProfile } from '../lib/activeProfile';
 import ProfileBadge from '../components/ProfileBadge';
 import { profileLabel } from '../lib/profileLabels';
@@ -93,7 +94,6 @@ const severityTone: Record<string, Tone> = {
 
 export default function OraclePage() {
   const [question, setQuestion] = useState('');
-  const [clarification, setClarification] = useState('');
   const [decision, setDecision] = useState<OracleDecision | null>(null);
   const [focus, setFocus] = useState<OracleFocus | null>(null);
   const [focusLoading, setFocusLoading] = useState(true);
@@ -110,7 +110,6 @@ export default function OraclePage() {
   const [sharingGap, setSharingGap] = useState<number | null>(null);
   const [sharedGap, setSharedGap] = useState<number | null>(null);
   const [focusMessage, setFocusMessage] = useState('');
-  const [focusClarification, setFocusClarification] = useState('');
   const [focusResult, setFocusResult] = useState<OracleFocusChat | null>(null);
   const [sendingFocus, setSendingFocus] = useState(false);
   const [error, setError] = useState('');
@@ -314,22 +313,6 @@ export default function OraclePage() {
     }
   };
 
-  const submitClarification = async () => {
-    const value = clarification.trim();
-    if (!value || loadingQuestion) return;
-
-    setLoadingQuestion(true);
-    setError('');
-    try {
-      setDecision(await queryOracle(`${question.trim()}\n\nClarification: ${value}`));
-      setClarification('');
-    } catch {
-      setError('Could not query the Oracle.');
-    } finally {
-      setLoadingQuestion(false);
-    }
-  };
-
   const submitFocus = async () => {
     const message = focusMessage.trim();
     if (!message || sendingFocus) return;
@@ -342,27 +325,6 @@ export default function OraclePage() {
       setFocusResult(result);
       if (result.action === 'focus' || result.action === 'defocus') {
         setFocusMessage('');
-        setFocus(await getOracleFocus());
-      }
-    } catch {
-      setError('Could not update the Oracle focus.');
-    } finally {
-      setSendingFocus(false);
-    }
-  };
-
-  const submitFocusClarification = async () => {
-    const value = focusClarification.trim();
-    if (!value || sendingFocus) return;
-
-    setSendingFocus(true);
-    setError('');
-    try {
-      const result = await focusOracle(`${focusMessage.trim()}\n\nClarification: ${value}`);
-      setFocusResult(result);
-      if (result.action === 'focus' || result.action === 'defocus') {
-        setFocusMessage('');
-        setFocusClarification('');
         setFocus(await getOracleFocus());
       }
     } catch {
@@ -571,34 +533,30 @@ export default function OraclePage() {
               </form>
 
               {focusResult && focusResult.action === 'clarify' && (
-                <div className="mt-5 space-y-3">
-                  <p className="break-words rounded-lg border border-accent bg-accent/5 px-3 py-2 text-sm text-accent">
-                    <span className="font-semibold">The Oracle needs clarification:</span>{' '}
-                    {focusResult.clarifying_question}
-                  </p>
-                  <form
-                    className="space-y-3"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      void submitFocusClarification();
+                <div className="mt-5">
+                  <OracleClarifyingQuestion
+                    question={focusResult.clarifying_question}
+                    onSubmit={async (value) => {
+                      setSendingFocus(true);
+                      setError('');
+                      try {
+                        const result = await focusOracle(`${focusMessage.trim()}\n\nClarification: ${value}`);
+                        setFocusResult(result);
+                        if (result.action === 'focus' || result.action === 'defocus') {
+                          setFocusMessage('');
+                          setFocus(await getOracleFocus());
+                        }
+                      } catch {
+                        setError('Could not update the Oracle focus.');
+                      } finally {
+                        setSendingFocus(false);
+                      }
                     }}
-                  >
-                    <textarea
-                      value={focusClarification}
-                      onChange={(event) => setFocusClarification(event.target.value)}
-                      placeholder="Explain in simple text…"
-                      aria-label="Focus clarification"
-                      rows={3}
-                      className={inputClass}
-                    />
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={sendingFocus || !focusClarification.trim()}
-                    >
-                      {sendingFocus ? 'Updating…' : 'Answer'}
-                    </Button>
-                  </form>
+                    loading={sendingFocus}
+                    submitLabel="Answer"
+                    placeholder="Explain in simple text…"
+                    ariaLabel="Focus clarification"
+                  />
                 </div>
               )}
 
@@ -676,36 +634,21 @@ export default function OraclePage() {
               {decision && (
                 <div className="mt-5 border-t border-border pt-5">
                   {decision.clarifying_question ? (
-                    <div className="space-y-3">
-                      <p className="break-words rounded-lg border border-accent bg-accent/5 px-3 py-2 text-sm text-accent">
-                        <span className="font-semibold">The Oracle needs clarification:</span>{' '}
-                        {decision.clarifying_question}
-                      </p>
-                      <form
-                        className="space-y-3"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          void submitClarification();
-                        }}
-                      >
-                        <textarea
-                          value={clarification}
-                          onChange={(event) => setClarification(event.target.value)}
-                          placeholder="Explain in simple text…"
-                          aria-label="Clarification"
-                          rows={3}
-                          className={inputClass}
-                        />
-                        <Button
-                          type="submit"
-                          variant="primary"
-                          disabled={loadingQuestion || !clarification.trim()}
-                        >
-                          <Sparkles aria-hidden className="h-4 w-4" />
-                          {loadingQuestion ? 'Thinking…' : 'Answer'}
-                        </Button>
-                      </form>
-                    </div>
+                    <OracleClarifyingQuestion
+                      question={decision.clarifying_question}
+                      onSubmit={async (value) => {
+                        setLoadingQuestion(true);
+                        setError('');
+                        try {
+                          setDecision(await queryOracle(`${question.trim()}\n\nClarification: ${value}`));
+                        } catch {
+                          setError('Could not query the Oracle.');
+                        } finally {
+                          setLoadingQuestion(false);
+                        }
+                      }}
+                      loading={loadingQuestion}
+                    />
                   ) : (
                     <>
                       <p className="break-words text-sm font-semibold">{decision.decision}</p>
