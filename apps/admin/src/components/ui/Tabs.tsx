@@ -20,7 +20,7 @@ export interface TabLinkOption extends TabOptionBase {
 }
 
 const containerClassName =
-  'flex w-full max-w-full gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1';
+  'flex w-full min-w-0 max-w-full gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1';
 const itemClassName =
   'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50';
 const inactiveClassName = 'text-muted hover:text-foreground';
@@ -101,7 +101,7 @@ export function Tabs<T extends string | number>({
     <TabsRoot value={String(value)} onValueChange={handleRootValueChange} activationMode="manual">
       <TabsList
         aria-label={ariaLabel}
-        className={`${wrap ? 'flex w-full flex-wrap gap-1 rounded-card border border-border bg-surface p-1 sm:w-fit' : gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
+        className={`${wrap ? 'flex w-full flex-wrap gap-1 rounded-card border border-border bg-surface p-1 sm:w-fit' : gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto min-w-0 max-w-full sm:w-fit' : containerClassName} ${
           grow && !gridMobile ? 'w-full' : ''
         } ${className}`}
       >
@@ -152,7 +152,7 @@ export function TabLinks({
   return (
     <nav
       aria-label={ariaLabel}
-      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto sm:w-fit' : containerClassName} ${
+      className={`${gridMobile ? 'flex w-full flex-wrap [&>*]:w-[calc(50%-0.125rem)] sm:w-fit sm:flex-nowrap [&>*]:sm:w-auto' : scrollable ? 'flex w-full flex-nowrap gap-1 overflow-x-auto min-w-0 max-w-full sm:w-fit' : containerClassName} ${
         grow && !gridMobile ? 'w-full' : ''
       } ${className}`}
     >

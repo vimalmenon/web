@@ -135,6 +135,25 @@ describe('Tabs', () => {
 
     expect(screen.getByRole('tablist').className).toContain('w-full');
   });
+
+  it('has scroll container classes for mobile horizontal scrolling', () => {
+    renderTabs();
+
+    const tablist = screen.getByRole('tablist');
+    expect(tablist.className).toContain('flex');
+    expect(tablist.className).toContain('overflow-x-auto');
+    expect(tablist.className).toContain('min-w-0');
+    expect(tablist.className).toContain('max-w-full');
+  });
+
+  it('enforces >=44px touch targets on tabs (min-h-11)', () => {
+    renderTabs();
+
+    const tabs = screen.getAllByRole('tab');
+    for (const tab of tabs) {
+      expect(tab.className).toContain('min-h-11');
+    }
+  });
 });
 
 describe('TabLinks', () => {
@@ -158,5 +177,45 @@ describe('TabLinks', () => {
     expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe(
       'page'
     );
+  });
+
+  it('has scroll container classes for mobile horizontal scrolling', () => {
+    render(
+      <MemoryRouter>
+        <TabLinks
+          aria-label="Example links"
+          scrollable
+          options={[
+            { to: '/', label: 'Home' },
+            { to: '/settings', label: 'Settings' },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    const navigation = screen.getByRole('navigation');
+    expect(navigation.className).toContain('flex');
+    expect(navigation.className).toContain('overflow-x-auto');
+    expect(navigation.className).toContain('min-w-0');
+    expect(navigation.className).toContain('max-w-full');
+  });
+
+  it('enforces >=44px touch targets on links (min-h-11)', () => {
+    render(
+      <MemoryRouter>
+        <TabLinks
+          aria-label="Example links"
+          options={[
+            { to: '/', label: 'Home' },
+            { to: '/settings', label: 'Settings' },
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    const links = screen.getAllByRole('link');
+    for (const link of links) {
+      expect(link.className).toContain('min-h-11');
+    }
   });
 });
