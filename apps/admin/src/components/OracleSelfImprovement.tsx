@@ -27,8 +27,8 @@ export default function OracleSelfImprovement({
     setProposingImprovements(true);
     setSuggestionNote('');
     try {
-      await proposeImprovements();
-      setSuggestionNote('Improvement proposals generated. Review them below.');
+      const suggested = await proposeImprovements();
+      setSuggestionNote(`${suggested.length} proposals suggested`);
       const nextProposals = await listProposals();
       onProposalsChange(nextProposals);
     } catch {

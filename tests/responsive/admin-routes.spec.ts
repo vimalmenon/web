@@ -133,6 +133,30 @@ for (const route of ADMIN_ROUTES) {
   });
 }
 
+test("org chart keeps compact connected levels in a tall scrollable canvas", async ({
+  page,
+}) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ height: 900, width });
+    await page.goto("/agents?tab=org-chart");
+    const chart = page.locator(".org-chart-container");
+    await expect(
+      chart.getByRole("link", { name: "Oracle View details" }),
+    ).toBeVisible();
+    await expect(chart.locator("p")).toHaveCount(0);
+    const frame = await chart.locator(".oc-grid-frame").boundingBox();
+    const root = await chart.locator("#oracle").boundingBox();
+    const child = await chart.locator("#product-owner").boundingBox();
+    if (!frame || !root || !child) throw new Error("Org chart did not render");
+    expect(frame.height).toBeGreaterThanOrEqual(448);
+    expect(root.x).toBeGreaterThanOrEqual(frame.x);
+    expect(root.x + root.width).toBeLessThanOrEqual(frame.x + frame.width);
+    expect(root.width).toBeLessThanOrEqual(210);
+    expect(child.y - root.y - root.height).toBeGreaterThanOrEqual(20);
+    await expectNoHorizontalOverflow(page, `Org chart at ${width}px`);
+  }
+});
+
 test("messages table uses a bounded horizontal scroll container at 375px", async ({
   page,
 }) => {
