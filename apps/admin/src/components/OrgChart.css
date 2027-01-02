@@ -1,106 +1,30 @@
-/* CSS-only organization chart.
- * Horizontal tree layout using nested <ul>/<li> and border connectors.
- */
+/* Load above Tailwind's reset so the library's spacing and connectors survive. */
+@layer theme, base, components, utilities;
+@import '@dabeng/react-orgchart/style.css' layer(components);
 
 .org-chart-container {
-  overflow-x: auto;
-  padding: 1rem;
-}
-
-.org-tree {
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-  padding: 1rem 0;
-  list-style: none;
-}
-
-/* Top-level roots sit side by side */
-.org-tree > .org-node {
-  position: relative;
-}
-
-.org-node {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 1.5rem;
-  list-style: none;
-}
-
-/* Connector line from parent to child */
-.org-node::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2px;
-  height: 1.5rem;
-  background: var(--color-border);
-}
-
-/* Horizontal rail above a group of siblings */
-.org-node:not(:first-child)::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -50%;
-  width: 100%;
-  height: 2px;
-  background: var(--color-border);
-}
-
-.org-node:only-child::after {
-  display: none;
-}
-
-/* Hide connectors on top-level nodes (no parent) */
-.org-tree > .org-node::before,
-.org-tree > .org-node::after {
-  display: none;
-}
-
-.org-node-link {
-  display: block;
-  width: max-content;
-  max-width: 16rem;
-  min-width: 12rem;
-  text-decoration: none;
-  color: inherit;
-  border-radius: 0.5rem;
-}
-
-.org-node-card {
-  width: 100%;
   min-width: 0;
 }
 
-.org-children {
+.org-chart-container .oc-grid-frame {
+  min-height: clamp(28rem, 60vh, 48rem);
+  overflow: auto;
+}
+
+.org-chart-container .orgchart {
+  --oc-node-width: 12rem;
+  min-width: 100%;
+  min-height: inherit;
+}
+
+.org-chart-container .node {
+  width: var(--oc-node-outer-width);
+}
+
+.org-chart-card {
   display: flex;
-  gap: 2rem;
-  padding: 1.5rem 0 0;
-  list-style: none;
-}
-
-.org-children > .org-node {
-  padding-top: 1.5rem;
-}
-
-/* Responsive: stack top-level roots on narrow screens */
-@media (max-width: 640px) {
-  .org-tree {
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .org-children {
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .org-node::before,
-  .org-node:not(:first-child)::after {
-    display: none;
-  }
+  min-height: 5rem;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem;
 }
