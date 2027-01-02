@@ -1,4 +1,4 @@
-import { Brain, Target, Lightbulb, History } from 'lucide-react';
+import { Brain, Target, Lightbulb } from 'lucide-react';
 import { Card, Badge, EmptyNote } from './ui';
 import type { OracleFocus } from '../lib/oracle';
 
@@ -39,7 +39,7 @@ export default function OracleFocusView({ focus, loading }: OracleFocusViewProps
     );
   }
 
-  const { focus: focusStatement, top_guidelines, recent_decisions, focused, defocused } = focus;
+  const { focus: focusStatement, top_guidelines, focused, defocused } = focus;
 
   return (
     <Card as="section" className="space-y-5">
@@ -106,28 +106,7 @@ export default function OracleFocusView({ focus, loading }: OracleFocusViewProps
         </div>
       )}
 
-      {/* Recent Decisions */}
-      {recent_decisions.length > 0 && (
-        <div className="border-t border-border pt-4">
-          <div className="mb-2 flex items-center gap-2">
-            <History aria-hidden className="h-4 w-4 shrink-0 text-muted" />
-            <h3 className="text-sm font-medium">Recent Decisions</h3>
-          </div>
-          <ul className="space-y-2">
-            {recent_decisions.slice(0, 3).map((decision) => (
-              <li
-                key={decision.id}
-                className="rounded-lg border border-border px-3 py-2"
-              >
-                <p className="break-words text-sm font-medium">{decision.question}</p>
-                <p className="mt-0.5 break-words text-xs text-muted line-clamp-2">
-                  {decision.decision}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* Recent Decisions - removed per COM-84: decisions now go to wiki */}
     </Card>
   );
 }
