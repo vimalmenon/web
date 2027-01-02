@@ -11,6 +11,7 @@ export { formatFindings };
 
 export const DEFAULTS = {
   appPath: path.join(REPO_ROOT, "apps/admin/src/App.tsx"),
+  routesPath: path.join(REPO_ROOT, "apps/admin/src/routes.ts"),
   inventoryPath: path.join(REPO_ROOT, "apps/admin/route-inventory.json"),
   navSources: [
     "nav.ts",
@@ -25,23 +26,82 @@ function normalizePath(value) {
   return `/${value.trim().replace(/^\/+|\/+$/g, "")}`;
 }
 
-export function parseRouteSource(source) {
+function parseRoutesConstants(source) {
+  const map = new Map();
+  const routesMatch =
+    /export\s+const\s+ROUTES\s*=\s*\{([\s\S]*?)\}\s+as\s+const/.exec(source);
+  if (!routesMatch) return map;
+
+  const routesBody = routesMatch[1];
+
+  const parseObject = (text, prefix = "") => {
+    const nestedPattern = /(\w+)\s*:\s*\{([^}]+)\}/g;
+    const nestedRanges = [];
+    for (const match of text.matchAll(nestedPattern)) {
+      const key = match[1];
+      const nestedText = match[2];
+      const newPrefix = prefix ? `${prefix}.${key}` : key;
+      parseObject(nestedText, newPrefix);
+      nestedRanges.push({
+        start: match.index,
+        end: match.index + match[0].length,
+      });
+    }
+
+    const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
+    for (const match of text.matchAll(simplePattern)) {
+      const isInsideNested = nestedRanges.some(
+        (range) => match.index >= range.start && match.index < range.end,
+      );
+      if (isInsideNested) continue;
+
+      const key = match[1];
+      const value = match[2];
+      map.set(prefix ? `${prefix}.${key}` : key, value);
+    }
+  };
+
+  parseObject(routesBody);
+  return map;
+}
+
+function resolveRouteReference(rawRoute, routesMap) {
+  if (rawRoute.startsWith("ROUTES.")) {
+    return routesMap.get(rawRoute.slice(7)) || null;
+  }
+  return rawRoute;
+}
+
+export function parseRouteSource(source, routesSource) {
   const routes = new Set();
-  for (const [, , route] of source.matchAll(
-    /<Route\b[^>]*?\bpath\s*=\s*(["'])(.*?)\1/gs,
+  const routesMap = parseRoutesConstants(routesSource);
+
+  for (const match of source.matchAll(
+    /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|{([^}]+)})/gs,
   )) {
-    const trimmed = route.trim();
-    if (trimmed && trimmed !== "*") routes.add(normalizePath(trimmed));
+    const rawRoute = (match[1] || match[2] || "").trim();
+    if (!rawRoute || rawRoute === "*") continue;
+
+    const route = resolveRouteReference(rawRoute, routesMap);
+    if (route) routes.add(normalizePath(route));
   }
   return [...routes].sort();
 }
 
-export function parseNavTargets(source) {
+export function parseNavTargets(source, routesMap) {
   const targets = new Set();
+  // Match string literal targets
   for (const [, , target] of source.matchAll(
     /\bto\s*[:=]\s*(["'])(\/.*?)\1/g,
   )) {
     targets.add(normalizePath(target.split(/[?#]/)[0]));
+  }
+  // Match ROUTES.* references
+  if (routesMap) {
+    for (const [, ref] of source.matchAll(/\bto\s*[:=]\s*(ROUTES\.[\w.]+)/g)) {
+      const resolved = routesMap.get(ref.slice(7));
+      if (resolved) targets.add(normalizePath(resolved));
+    }
   }
   return [...targets].sort();
 }
@@ -127,15 +187,18 @@ export function validateNavGroupCoherence({
 
 export function runCheck({
   appPath = DEFAULTS.appPath,
+  routesPath = DEFAULTS.routesPath,
   inventoryPath = DEFAULTS.inventoryPath,
   navSources = DEFAULTS.navSources,
 } = {}) {
-  const liveRoutes = parseRouteSource(fs.readFileSync(appPath, "utf8"));
+  const routesSource = fs.readFileSync(routesPath, "utf8");
+  const routesMap = parseRoutesConstants(routesSource);
+  const liveRoutes = parseRouteSource(fs.readFileSync(appPath, "utf8"), routesSource);
   const manifest = parseManifestText(fs.readFileSync(inventoryPath, "utf8"));
   const navTargets = [
     ...new Set(
       navSources.flatMap((file) =>
-        parseNavTargets(fs.readFileSync(file, "utf8")),
+        parseNavTargets(fs.readFileSync(file, "utf8"), routesMap),
       ),
     ),
   ].sort();
