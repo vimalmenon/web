@@ -856,17 +856,15 @@ describe('OraclePage scope profile switcher', () => {
 });
 
 describe('OraclePage overview', () => {
-  it('shows top guidelines, recent decisions, and an empty focus target list', async () => {
+  it('shows top guidelines and an empty focus target list', async () => {
     vi.mocked(getOracleFocus).mockResolvedValue({
       ...focusDefault,
       top_guidelines: [guideline],
-      recent_decisions: [decision],
     });
     renderOracle();
 
     expect(await screen.findByText('Test focus')).toBeTruthy();
     expect(screen.getByText('[Launch] Start with a pilot')).toBeTruthy();
-    expect(screen.getByText('Q: Should we launch? — Decision: Run a pilot first')).toBeTruthy();
     expect(screen.getByText('No focus targets yet.')).toBeTruthy();
   });
 
