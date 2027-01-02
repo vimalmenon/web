@@ -33,13 +33,13 @@ export default function OracleFocusView({ focus, loading }: OracleFocusViewProps
           <h2 className="min-w-0 break-words text-lg font-semibold">Oracle Focus</h2>
         </div>
         <div className="mt-4">
-          <EmptyNote>No focus set. Use the focus controls below to guide the Oracle.</EmptyNote>
+          <EmptyNote>No focus details yet.</EmptyNote>
         </div>
       </Card>
     );
   }
 
-  const { focus: focusStatement, top_guidelines, focused, defocused } = focus;
+  const { focus: focusStatement, top_guidelines, focused, defocused, recent_decisions } = focus;
 
   return (
     <Card as="section" className="space-y-5">
@@ -103,6 +103,19 @@ export default function OracleFocusView({ focus, loading }: OracleFocusViewProps
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {/* Recent Decisions */}
+      {recent_decisions.length > 0 && (
+        <div className="border-t border-border pt-4">
+          <div className="mt-4 space-y-2 text-sm text-muted">
+            {recent_decisions.map((item) => (
+              <p key={item.id} className="break-words">
+                Q: {item.question} — Decision: {item.decision}
+              </p>
+            ))}
+          </div>
         </div>
       )}
     </Card>
