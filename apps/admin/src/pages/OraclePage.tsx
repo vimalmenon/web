@@ -3,7 +3,6 @@ import {
   Brain,
   Flag,
   Inbox,
-  Lightbulb,
   ListChecks,
   RefreshCw,
   Scale,
@@ -492,8 +491,6 @@ export default function OraclePage() {
     }
   };
 
-  const pendingProposals = proposals.filter((proposal) => proposal.status === 'pending');
-  const processedProposals = proposals.filter((proposal) => proposal.status !== 'pending');
   const pendingQuestions = questions.filter((question) => question.status === 'pending');
   const answeredQuestions = questions.filter((question) => question.status !== 'pending');
   const focusedTargets = focusResult?.focused ?? focus?.focused ?? [];
