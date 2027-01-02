@@ -22,14 +22,63 @@ function normalizePath(value) {
 // Parses the admin router's App.tsx <Route> declarations directly and scans no other files.
 export function parseRouteSource(source) {
   const routes = new Set();
-  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(["'])(.*?)\1[^>]*>/gs;
+  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(["'{])(.*?)\1[^>]*>/gs;
+
+  // Build a map of ROUTES.* references from the source
+  const routesMap = parseRoutesConstants(source);
 
   for (const match of source.matchAll(routePattern)) {
-    const route = match[2].trim();
-    if (route && route !== "*") routes.add(normalizePath(route));
+    const rawRoute = match[2].trim();
+    if (!rawRoute || rawRoute === "*") continue;
+
+    // Resolve ROUTES.* references
+    const route = resolveRouteReference(rawRoute, routesMap);
+    if (route) routes.add(normalizePath(route));
   }
 
   return [...routes].sort();
+}
+
+// Parse ROUTES constant object from source code
+function parseRoutesConstants(source) {
+  const map = new Map();
+  const routesMatch = /export\s+const\s+ROUTES\s*=\s*\{([\s\S]*?)\}\s+as\s+const/.exec(source);
+  if (!routesMatch) return map;
+
+  const routesBody = routesMatch[1];
+
+  // Parse nested structure
+  const parseObject = (text, prefix = '') => {
+    // Match simple key-value pairs
+    const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
+    for (const match of text.matchAll(simplePattern)) {
+      const key = match[1];
+      const value = match[2];
+      map.set(prefix ? `${prefix}.${key}` : key, value);
+    }
+
+    // Match nested objects
+    const nestedPattern = /(\w+)\s*:\s*\{([^}]+)\}/g;
+    for (const match of text.matchAll(nestedPattern)) {
+      const key = match[1];
+      const nestedText = match[2];
+      const newPrefix = prefix ? `${prefix}.${key}` : key;
+      parseObject(nestedText, newPrefix);
+    }
+  };
+
+  parseObject(routesBody);
+  return map;
+}
+
+// Resolve a route reference like "ROUTES.HOME" or "/literal/path"
+function resolveRouteReference(rawRoute, routesMap) {
+  // If it's a ROUTES.* reference, look it up
+  if (rawRoute.startsWith('ROUTES.')) {
+    return routesMap.get(rawRoute.slice(7)) || null;
+  }
+  // Otherwise it's a literal string
+  return rawRoute;
 }
 
 export function parseRedirectSource(source) {
