@@ -1180,15 +1180,16 @@ export default function OraclePage() {
                             active ? 'border-primary' : 'border-border'
                           }`}
                         >
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
                             aria-current={active ? 'true' : undefined}
                             disabled={activatingProfile !== null}
                             onClick={() => void switchProfile(profile.name)}
-                            className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+                            className="min-h-11 min-w-0 basis-full justify-start whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium"
                           >
                             {label}
-                          </button>
+                          </Button>
                           <div className="ml-auto mr-2 flex shrink-0 items-center gap-1">
                             <Button
                               variant="outline"
