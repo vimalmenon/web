@@ -13,6 +13,7 @@
 
 .org-chart-container .orgchart {
   --oc-node-width: 12rem;
+  --oc-node-radius: 0.75rem;
   min-width: 100%;
   min-height: inherit;
 }
