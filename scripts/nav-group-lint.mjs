@@ -187,13 +187,16 @@ export function validateNavGroupCoherence({
 
 export function runCheck({
   appPath = DEFAULTS.appPath,
-  routesPath = DEFAULTS.routesPath,
   inventoryPath = DEFAULTS.inventoryPath,
   navSources = DEFAULTS.navSources,
+  routesPath = DEFAULTS.routesPath,
 } = {}) {
   const routesSource = fs.readFileSync(routesPath, "utf8");
   const routesMap = parseRoutesConstants(routesSource);
-  const liveRoutes = parseRouteSource(fs.readFileSync(appPath, "utf8"), routesSource);
+  const liveRoutes = parseRouteSource(
+    fs.readFileSync(appPath, "utf8"),
+    routesSource,
+  );
   const manifest = parseManifestText(fs.readFileSync(inventoryPath, "utf8"));
   const navTargets = [
     ...new Set(
