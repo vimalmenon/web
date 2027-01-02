@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+// @ts-expect-error -- node:fs types not available in browser tsconfig
 import { readdirSync } from 'node:fs';
 
 /**
