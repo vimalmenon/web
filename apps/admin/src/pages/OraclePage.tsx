@@ -38,6 +38,7 @@ import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
+import OracleFocusView from '../components/OracleFocusView';
 import { useActiveProfile } from '../lib/activeProfile';
 import ProfileBadge from '../components/ProfileBadge';
 import { profileLabel } from '../lib/profileLabels';
@@ -99,6 +100,7 @@ export default function OraclePage() {
   const [clarification, setClarification] = useState('');
   const [decision, setDecision] = useState<OracleDecision | null>(null);
   const [focus, setFocus] = useState<OracleFocus | null>(null);
+  const [focusLoading, setFocusLoading] = useState(true);
   const [guidelines, setGuidelines] = useState<Guideline[]>([]);
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [gapReport, setGapReport] = useState<GapReportResponse | null>(null);
@@ -274,12 +276,14 @@ export default function OraclePage() {
   useEffect(() => {
     if (activeTab === 'overview') {
       // Only load essential data for overview tab
+      setFocusLoading(true);
       void Promise.all([refresh(), getOracleFocus(), listProposals()])
         .then(([, nextFocus, nextProposals]) => {
           setFocus(nextFocus);
           setProposals(nextProposals);
         })
-        .catch(() => setError('Could not load Oracle data.'));
+        .catch(() => setError('Could not load Oracle data.'))
+        .finally(() => setFocusLoading(false));
     } else if (activeTab === 'ask') {
       // Load questions when user switches to ask tab
       void listQuestions()
@@ -570,39 +574,7 @@ export default function OraclePage() {
       <div className="mt-4 space-y-4">
         {activeTab === 'overview' && (
           <>
-            <Card as="section">
-              <div className="flex items-center gap-2">
-                <Brain aria-hidden className="h-5 w-5 shrink-0 text-primary" />
-                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">Focus</h3>
-              </div>
-
-              {focus && (
-                <>
-                  <p className="mt-4 whitespace-pre-wrap break-words font-semibold">
-                    {focus.focus}
-                  </p>
-
-                  {focus.top_guidelines.length === 0 && focus.recent_decisions.length === 0 ? (
-                    <div className="mt-4">
-                      <EmptyNote>No focus details yet.</EmptyNote>
-                    </div>
-                  ) : (
-                    <div className="mt-4 space-y-2 text-sm text-muted">
-                      {focus.top_guidelines.map((guideline) => (
-                        <p key={guideline.id} className="break-words">
-                          [{guideline.category}] {guideline.title}
-                        </p>
-                      ))}
-                      {focus.recent_decisions.map((item) => (
-                        <p key={item.id} className="break-words">
-                          Q: {item.question} — Decision: {item.decision}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </Card>
+            <OracleFocusView focus={focus} loading={focusLoading} />
 
             <FocusManagement />
 
