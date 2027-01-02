@@ -23,16 +23,16 @@ function normalizePath(value) {
 // Parses the admin router's App.tsx <Route> declarations directly and scans no other files.
 export function parseRouteSource(source, routesSource) {
   const routes = new Set();
-  // Match both string literals and JSX expressions
+  // Match both string literals (single and double quotes) and JSX expressions
   const routePattern =
-    /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|{([^}]+)})[^>]*>/gs;
+    /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|'([^']+)'|{([^}]+)})[^>]*>/gs;
 
   // Build a map of ROUTES.* references from routes.ts
   const routesMap = parseRoutesConstants(routesSource);
 
   for (const match of source.matchAll(routePattern)) {
-    // match[1] is for string literals, match[2] is for JSX expressions
-    const rawRoute = (match[1] || match[2] || "").trim();
+    // match[1] is for double-quoted strings, match[2] for single-quoted, match[3] for JSX expressions
+    const rawRoute = (match[1] || match[2] || match[3] || "").trim();
     if (!rawRoute || rawRoute === "*") continue;
 
     // Resolve ROUTES.* references
@@ -93,8 +93,12 @@ function resolveRouteReference(rawRoute, routesMap) {
   if (rawRoute.startsWith("ROUTES.")) {
     return routesMap.get(rawRoute.slice(7)) || null;
   }
-  // Otherwise it's a literal string
-  return rawRoute;
+  // If it starts with /, it's a literal path
+  if (rawRoute.startsWith("/")) {
+    return rawRoute;
+  }
+  // Otherwise it's a variable reference (not a ROUTES.* reference), skip it
+  return null;
 }
 
 export function parseRedirectSource(source) {

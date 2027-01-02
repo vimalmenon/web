@@ -8,6 +8,7 @@ export const REPO_ROOT = path.resolve(
 );
 export const DEFAULTS = {
   appPath: "apps/admin/src/App.tsx",
+  routesPath: "apps/admin/src/routes.ts",
   pagesDir: "apps/admin/src/pages",
   inventoryPath: "apps/admin/route-inventory.json",
 };
@@ -19,6 +20,64 @@ function normalizePath(value) {
 
 function normalizeText(value) {
   return value.replace(/\s+/g, " ").trim();
+}
+
+// Parse ROUTES constant object from source code
+function parseRoutesConstants(source) {
+  const map = new Map();
+  const routesMatch =
+    /export\s+const\s+ROUTES\s*=\s*\{([\s\S]*?)\}\s+as\s+const/.exec(source);
+  if (!routesMatch) return map;
+
+  const routesBody = routesMatch[1];
+
+  // Parse nested structure
+  const parseObject = (text, prefix = "") => {
+    // First, find and process all nested objects
+    const nestedPattern = /(\w+)\s*:\s*\{([^}]+)\}/g;
+    const nestedRanges = [];
+    for (const match of text.matchAll(nestedPattern)) {
+      const key = match[1];
+      const nestedText = match[2];
+      const newPrefix = prefix ? `${prefix}.${key}` : key;
+      parseObject(nestedText, newPrefix);
+      nestedRanges.push({
+        start: match.index,
+        end: match.index + match[0].length,
+      });
+    }
+
+    // Then, match simple key-value pairs that are NOT inside nested objects
+    const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
+    for (const match of text.matchAll(simplePattern)) {
+      // Check if this match is inside a nested object
+      const isInsideNested = nestedRanges.some(
+        (range) => match.index >= range.start && match.index < range.end,
+      );
+      if (isInsideNested) continue;
+
+      const key = match[1];
+      const value = match[2];
+      map.set(prefix ? `${prefix}.${key}` : key, value);
+    }
+  };
+
+  parseObject(routesBody);
+  return map;
+}
+
+// Resolve a route reference like "ROUTES.HOME" or "/literal/path"
+function resolveRouteReference(rawRoute, routesMap) {
+  // If it's a ROUTES.* reference, look it up
+  if (rawRoute.startsWith("ROUTES.")) {
+    return routesMap.get(rawRoute.slice(7)) || null;
+  }
+  // If it starts with /, it's a literal path
+  if (rawRoute.startsWith("/")) {
+    return rawRoute;
+  }
+  // Otherwise it's a variable reference (not a ROUTES.* reference), skip it
+  return null;
 }
 
 function literalValue(value) {
@@ -64,8 +123,12 @@ function findMatching(source, start, open = "[", close = "]") {
   return "";
 }
 
-export function parseRouteElements(appSource) {
+export function parseRouteElements(appSource, routesSource) {
   const routes = new Map();
+  
+  // Parse ROUTES constant from routes.ts
+  const routesMap = routesSource ? parseRoutesConstants(routesSource) : new Map();
+  
   for (const startMatch of appSource.matchAll(/<Route\b/g)) {
     let braceDepth = 0;
     let end = -1;
@@ -86,14 +149,23 @@ export function parseRouteElements(appSource) {
       startMatch.index + startMatch[0].length,
       end - 2,
     );
-    const pathMatch = attributes.match(/\bpath\s*=\s*(["'])(.*?)\1/s);
+    
+    // Match both string literals and JSX expressions
+    const pathMatch = attributes.match(/\bpath\s*=\s*(?:(["'])(.*?)\1|{([^}]+)})/s);
     const elementMatch = attributes.match(
       /\belement\s*=\s*\{\s*<\s*([A-Za-z_$][\w$]*)\b[^>]*\/?\s*>\s*\}/s,
     );
     if (!pathMatch || !elementMatch) continue;
-    const rawPath = pathMatch[2].trim();
+    
+    // pathMatch[2] is for string literals, pathMatch[3] is for JSX expressions
+    const rawPath = (pathMatch[2] || pathMatch[3] || "").trim();
     if (!rawPath || rawPath === "*") continue;
-    const routePath = normalizePath(rawPath);
+    
+    // Resolve ROUTES.* references
+    const resolvedPath = resolveRouteReference(rawPath, routesMap);
+    if (!resolvedPath) continue;
+    
+    const routePath = normalizePath(resolvedPath);
     const component = elementMatch[1];
     if (routePath === "/" && component === "Navigate") continue;
     if (routePath === "*" || component === "Navigate") continue;
@@ -124,9 +196,9 @@ function resolveImportFile(basePath, pagesDir, importedPath) {
   });
 }
 
-export function resolveComponentSources(appSource, pagesDir) {
+export function resolveComponentSources(appSource, routesSource, pagesDir) {
   const components = new Set(
-    parseRouteElements(appSource).map(({ component }) => component),
+    parseRouteElements(appSource, routesSource).map(({ component }) => component),
   );
   const result = new Map();
   const importPattern =
@@ -360,21 +432,29 @@ function readPage(filePath) {
 export function buildRouteOverlapReport({
   root = REPO_ROOT,
   appPath,
+  routesPath,
   pagesDir,
   inventoryPath,
 } = {}) {
   const resolveRootPath = (value, fallback) =>
     path.resolve(root, value ?? fallback);
   const appFile = resolveRootPath(appPath, DEFAULTS.appPath);
+  const routesFile = resolveRootPath(routesPath, DEFAULTS.routesPath);
   const pages = resolveRootPath(pagesDir, DEFAULTS.pagesDir);
   const inventoryFile = resolveRootPath(inventoryPath, DEFAULTS.inventoryPath);
   const appSource = fs.readFileSync(appFile, "utf8");
+  let routesSource = "";
+  try {
+    routesSource = fs.readFileSync(routesFile, "utf8");
+  } catch {
+    // routes.ts may not exist in test fixtures
+  }
   const manifest = JSON.parse(fs.readFileSync(inventoryFile, "utf8"));
   if (!manifest || !Array.isArray(manifest.routes)) {
     throw new Error("invalid manifest: expected an object with a routes array");
   }
-  const routeElements = parseRouteElements(appSource);
-  const components = resolveComponentSources(appSource, pages);
+  const routeElements = parseRouteElements(appSource, routesSource);
+  const components = resolveComponentSources(appSource, routesSource, pages);
   const classifications = new Map(
     manifest.routes
       .filter((entry) => entry && typeof entry.path === "string")
