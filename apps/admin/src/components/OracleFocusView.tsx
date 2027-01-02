@@ -39,10 +39,10 @@ export default function OracleFocusView({ focus, loading }: OracleFocusViewProps
     );
   }
 
-  const { focus: focusStatement, top_guidelines, recent_decisions } = focus;
+  const { focus: focusStatement, top_guidelines } = focus;
 
-  // Show empty state if no details available (matching original OraclePage logic)
-  const hasDetails = top_guidelines.length > 0 || recent_decisions.length > 0;
+  // Show empty state if no details available
+  const hasDetails = top_guidelines.length > 0;
 
   return (
     <Card as="section" className="space-y-5">
@@ -65,17 +65,6 @@ export default function OracleFocusView({ focus, loading }: OracleFocusViewProps
               {top_guidelines.map((guideline) => (
                 <p key={guideline.id} className="break-words">
                   [{guideline.category}] {guideline.title}
-                </p>
-              ))}
-            </div>
-          )}
-
-          {/* Recent Decisions */}
-          {recent_decisions.length > 0 && (
-            <div className="space-y-2 text-sm text-muted">
-              {recent_decisions.map((item) => (
-                <p key={item.id} className="break-words">
-                  Q: {item.question} — Decision: {item.decision}
                 </p>
               ))}
             </div>
