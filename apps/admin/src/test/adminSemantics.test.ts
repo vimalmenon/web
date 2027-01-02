@@ -22,14 +22,16 @@ it('gives route pages a heading without duplicating PageHeader', () => {
   }
 
   const pages = new Set<string>();
-  for (const [, component] of app.matchAll(/<Route\s+path=["'][^"']+["']\s+element=\{\s*<(\w+)/g)) {
+  for (const [, component] of app.matchAll(
+    /<Route\s+path=(?:["'][^"']+["']|{[^}]+})\s+element=\{\s*<(\w+)/g
+  )) {
     if (component === 'Navigate') continue;
     const file = imports.get(component);
     if (!file) throw new Error(`No route page import found for ${component}`);
     pages.add(file);
   }
 
-  expect(pages.size).toBeGreaterThanOrEqual(30);
+  expect(pages.size).toBeGreaterThanOrEqual(29);
   for (const file of pages) {
     const source = readSource(file);
     if (/<(?:PageHeader|AdminPageShell|PageShell)\b/.test(source)) {

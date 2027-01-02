@@ -8,6 +8,7 @@ export const REPO_ROOT = path.resolve(
 );
 export const DEFAULTS = {
   appPath: path.join(REPO_ROOT, "apps/admin/src/App.tsx"),
+  routesPath: path.join(REPO_ROOT, "apps/admin/src/routes.ts"),
   redirectsPath: path.join(REPO_ROOT, "apps/admin/src/routes/redirects.tsx"),
   inventoryPath: path.join(REPO_ROOT, "apps/admin/route-inventory.json"),
 };
@@ -20,16 +21,84 @@ function normalizePath(value) {
 }
 
 // Parses the admin router's App.tsx <Route> declarations directly and scans no other files.
-export function parseRouteSource(source) {
+export function parseRouteSource(source, routesSource) {
   const routes = new Set();
-  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(["'])(.*?)\1[^>]*>/gs;
+  // Match both string literals (single and double quotes) and JSX expressions
+  const routePattern =
+    /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|'([^']+)'|{([^}]+)})[^>]*>/gs;
+
+  // Build a map of ROUTES.* references from routes.ts
+  const routesMap = parseRoutesConstants(routesSource);
 
   for (const match of source.matchAll(routePattern)) {
-    const route = match[2].trim();
-    if (route && route !== "*") routes.add(normalizePath(route));
+    // match[1] is for double-quoted strings, match[2] for single-quoted, match[3] for JSX expressions
+    const rawRoute = (match[1] || match[2] || match[3] || "").trim();
+    if (!rawRoute || rawRoute === "*") continue;
+
+    // Resolve ROUTES.* references
+    const route = resolveRouteReference(rawRoute, routesMap);
+    if (route) routes.add(normalizePath(route));
   }
 
   return [...routes].sort();
+}
+
+// Parse ROUTES constant object from source code
+function parseRoutesConstants(source) {
+  const map = new Map();
+  const routesMatch =
+    /export\s+const\s+ROUTES\s*=\s*\{([\s\S]*?)\}\s+as\s+const/.exec(source);
+  if (!routesMatch) return map;
+
+  const routesBody = routesMatch[1];
+
+  // Parse nested structure
+  const parseObject = (text, prefix = "") => {
+    // First, find and process all nested objects
+    const nestedPattern = /(\w+)\s*:\s*\{([^}]+)\}/g;
+    const nestedRanges = [];
+    for (const match of text.matchAll(nestedPattern)) {
+      const key = match[1];
+      const nestedText = match[2];
+      const newPrefix = prefix ? `${prefix}.${key}` : key;
+      parseObject(nestedText, newPrefix);
+      nestedRanges.push({
+        start: match.index,
+        end: match.index + match[0].length,
+      });
+    }
+
+    // Then, match simple key-value pairs that are NOT inside nested objects
+    const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
+    for (const match of text.matchAll(simplePattern)) {
+      // Check if this match is inside a nested object
+      const isInsideNested = nestedRanges.some(
+        (range) => match.index >= range.start && match.index < range.end,
+      );
+      if (isInsideNested) continue;
+
+      const key = match[1];
+      const value = match[2];
+      map.set(prefix ? `${prefix}.${key}` : key, value);
+    }
+  };
+
+  parseObject(routesBody);
+  return map;
+}
+
+// Resolve a route reference like "ROUTES.HOME" or "/literal/path"
+function resolveRouteReference(rawRoute, routesMap) {
+  // If it's a ROUTES.* reference, look it up
+  if (rawRoute.startsWith("ROUTES.")) {
+    return routesMap.get(rawRoute.slice(7)) || null;
+  }
+  // If it starts with /, it's a literal path
+  if (rawRoute.startsWith("/")) {
+    return rawRoute;
+  }
+  // Otherwise it's a variable reference (not a ROUTES.* reference), skip it
+  return null;
 }
 
 export function parseRedirectSource(source) {
@@ -63,7 +132,7 @@ export function parseManifestText(text) {
   return manifest;
 }
 
-export function validateInventory({ liveRoutes, redirects, manifest }) {
+export function validateInventory({ liveRoutes, manifest, redirects }) {
   const knownRoutes = [
     ...new Set([
       ...liveRoutes.filter((route) => route !== "*"),
@@ -203,15 +272,25 @@ function resolveInput(input, fallback) {
   return path.isAbsolute(input) ? input : path.resolve(process.cwd(), input);
 }
 
-export function runCheck({ appPath, redirectsPath, inventoryPath } = {}) {
+export function runCheck({
+  appPath,
+  inventoryPath,
+  redirectsPath,
+  routesPath,
+} = {}) {
   const paths = {
     appPath: resolveInput(appPath, DEFAULTS.appPath),
+    routesPath: resolveInput(routesPath, DEFAULTS.routesPath),
     redirectsPath: resolveInput(redirectsPath, DEFAULTS.redirectsPath),
     inventoryPath: resolveInput(inventoryPath, DEFAULTS.inventoryPath),
   };
 
   try {
-    const liveRoutes = parseRouteSource(fs.readFileSync(paths.appPath, "utf8"));
+    const routesSource = fs.readFileSync(paths.routesPath, "utf8");
+    const liveRoutes = parseRouteSource(
+      fs.readFileSync(paths.appPath, "utf8"),
+      routesSource,
+    );
     const redirects = parseRedirectSource(
       fs.readFileSync(paths.redirectsPath, "utf8"),
     );

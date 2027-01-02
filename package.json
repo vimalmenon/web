@@ -37,7 +37,7 @@
     "a11y:stories": "node scripts/generate-a11y-stories.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "devDependencies": {
     "@babel/parser": "^7.29.15",

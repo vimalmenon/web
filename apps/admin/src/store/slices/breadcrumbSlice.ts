@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { ROUTES } from '../../routes';
 
 export interface BreadcrumbItem {
   label: string;
@@ -10,7 +11,7 @@ interface BreadcrumbState {
 }
 
 const initialState: BreadcrumbState = {
-  items: [{ label: 'Home', path: '/' }],
+  items: [{ label: 'Home', path: ROUTES.HOME }],
 };
 
 const breadcrumbSlice = createSlice({

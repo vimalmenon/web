@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-// @ts-expect-error The admin app does not include Node typings; this is a test-only import.
+// @ts-expect-error -- node:fs types not available in browser tsconfig
 import { readdirSync } from 'node:fs';
 
 /**

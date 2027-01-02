@@ -18,7 +18,10 @@ type InventoryRoute = { path: string; navGroup: string } & (
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const liveRoutes = new Set<string>(
-  parseRouteSource(fs.readFileSync(path.join(repoRoot, 'apps/admin/src/App.tsx'), 'utf8'))
+  parseRouteSource(
+    fs.readFileSync(path.join(repoRoot, 'apps/admin/src/App.tsx'), 'utf8'),
+    fs.readFileSync(path.join(repoRoot, 'apps/admin/src/routes.ts'), 'utf8')
+  )
 );
 const { routes }: { routes: InventoryRoute[] } = JSON.parse(
   fs.readFileSync(path.join(repoRoot, 'apps/admin/route-inventory.json'), 'utf8')
