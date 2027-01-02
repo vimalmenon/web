@@ -24,7 +24,8 @@ function normalizePath(value) {
 export function parseRouteSource(source, routesSource) {
   const routes = new Set();
   // Match both string literals and JSX expressions
-  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|{([^}]+)})[^>]*>/gs;
+  const routePattern =
+    /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|{([^}]+)})[^>]*>/gs;
 
   // Build a map of ROUTES.* references from routes.ts
   const routesMap = parseRoutesConstants(routesSource);
@@ -61,7 +62,10 @@ function parseRoutesConstants(source) {
       const nestedText = match[2];
       const newPrefix = prefix ? `${prefix}.${key}` : key;
       parseObject(nestedText, newPrefix);
-      nestedRanges.push({ start: match.index, end: match.index + match[0].length });
+      nestedRanges.push({
+        start: match.index,
+        end: match.index + match[0].length,
+      });
     }
 
     // Then, match simple key-value pairs that are NOT inside nested objects
@@ -264,7 +268,12 @@ function resolveInput(input, fallback) {
   return path.isAbsolute(input) ? input : path.resolve(process.cwd(), input);
 }
 
-export function runCheck({ appPath, inventoryPath, redirectsPath, routesPath } = {}) {
+export function runCheck({
+  appPath,
+  inventoryPath,
+  redirectsPath,
+  routesPath,
+} = {}) {
   const paths = {
     appPath: resolveInput(appPath, DEFAULTS.appPath),
     routesPath: resolveInput(routesPath, DEFAULTS.routesPath),
