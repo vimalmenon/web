@@ -125,10 +125,12 @@ function findMatching(source, start, open = "[", close = "]") {
 
 export function parseRouteElements(appSource, routesSource) {
   const routes = new Map();
-  
+
   // Parse ROUTES constant from routes.ts
-  const routesMap = routesSource ? parseRoutesConstants(routesSource) : new Map();
-  
+  const routesMap = routesSource
+    ? parseRoutesConstants(routesSource)
+    : new Map();
+
   for (const startMatch of appSource.matchAll(/<Route\b/g)) {
     let braceDepth = 0;
     let end = -1;
@@ -149,22 +151,24 @@ export function parseRouteElements(appSource, routesSource) {
       startMatch.index + startMatch[0].length,
       end - 2,
     );
-    
+
     // Match both string literals and JSX expressions
-    const pathMatch = attributes.match(/\bpath\s*=\s*(?:(["'])(.*?)\1|{([^}]+)})/s);
+    const pathMatch = attributes.match(
+      /\bpath\s*=\s*(?:(["'])(.*?)\1|{([^}]+)})/s,
+    );
     const elementMatch = attributes.match(
       /\belement\s*=\s*\{\s*<\s*([A-Za-z_$][\w$]*)\b[^>]*\/?\s*>\s*\}/s,
     );
     if (!pathMatch || !elementMatch) continue;
-    
+
     // pathMatch[2] is for string literals, pathMatch[3] is for JSX expressions
     const rawPath = (pathMatch[2] || pathMatch[3] || "").trim();
     if (!rawPath || rawPath === "*") continue;
-    
+
     // Resolve ROUTES.* references
     const resolvedPath = resolveRouteReference(rawPath, routesMap);
     if (!resolvedPath) continue;
-    
+
     const routePath = normalizePath(resolvedPath);
     const component = elementMatch[1];
     if (routePath === "/" && component === "Navigate") continue;
@@ -198,7 +202,9 @@ function resolveImportFile(basePath, pagesDir, importedPath) {
 
 export function resolveComponentSources(appSource, routesSource, pagesDir) {
   const components = new Set(
-    parseRouteElements(appSource, routesSource).map(({ component }) => component),
+    parseRouteElements(appSource, routesSource).map(
+      ({ component }) => component,
+    ),
   );
   const result = new Map();
   const importPattern =
@@ -419,14 +425,6 @@ export function extractDataSources(filePath, source, options = {}) {
     }
   }
   return sources;
-}
-
-function readPage(filePath) {
-  try {
-    return fs.readFileSync(filePath, "utf8");
-  } catch {
-    return "";
-  }
 }
 
 export function buildRouteOverlapReport({
