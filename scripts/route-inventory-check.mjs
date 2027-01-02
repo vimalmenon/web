@@ -8,6 +8,7 @@ export const REPO_ROOT = path.resolve(
 );
 export const DEFAULTS = {
   appPath: path.join(REPO_ROOT, "apps/admin/src/App.tsx"),
+  routesPath: path.join(REPO_ROOT, "apps/admin/src/routes.ts"),
   redirectsPath: path.join(REPO_ROOT, "apps/admin/src/routes/redirects.tsx"),
   inventoryPath: path.join(REPO_ROOT, "apps/admin/route-inventory.json"),
 };
@@ -20,15 +21,17 @@ function normalizePath(value) {
 }
 
 // Parses the admin router's App.tsx <Route> declarations directly and scans no other files.
-export function parseRouteSource(source) {
+export function parseRouteSource(source, routesSource) {
   const routes = new Set();
-  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(["'{])(.*?)\1[^>]*>/gs;
+  // Match both string literals and JSX expressions
+  const routePattern = /<Route\b[^>]*?\bpath\s*=\s*(?:"([^"]+)"|{([^}]+)})[^>]*>/gs;
 
-  // Build a map of ROUTES.* references from the source
-  const routesMap = parseRoutesConstants(source);
+  // Build a map of ROUTES.* references from routes.ts
+  const routesMap = parseRoutesConstants(routesSource);
 
   for (const match of source.matchAll(routePattern)) {
-    const rawRoute = match[2].trim();
+    // match[1] is for string literals, match[2] is for JSX expressions
+    const rawRoute = (match[1] || match[2] || "").trim();
     if (!rawRoute || rawRoute === "*") continue;
 
     // Resolve ROUTES.* references
@@ -50,21 +53,29 @@ function parseRoutesConstants(source) {
 
   // Parse nested structure
   const parseObject = (text, prefix = "") => {
-    // Match simple key-value pairs
-    const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
-    for (const match of text.matchAll(simplePattern)) {
-      const key = match[1];
-      const value = match[2];
-      map.set(prefix ? `${prefix}.${key}` : key, value);
-    }
-
-    // Match nested objects
+    // First, find and process all nested objects
     const nestedPattern = /(\w+)\s*:\s*\{([^}]+)\}/g;
+    const nestedRanges = [];
     for (const match of text.matchAll(nestedPattern)) {
       const key = match[1];
       const nestedText = match[2];
       const newPrefix = prefix ? `${prefix}.${key}` : key;
       parseObject(nestedText, newPrefix);
+      nestedRanges.push({ start: match.index, end: match.index + match[0].length });
+    }
+
+    // Then, match simple key-value pairs that are NOT inside nested objects
+    const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
+    for (const match of text.matchAll(simplePattern)) {
+      // Check if this match is inside a nested object
+      const isInsideNested = nestedRanges.some(
+        (range) => match.index >= range.start && match.index < range.end,
+      );
+      if (isInsideNested) continue;
+
+      const key = match[1];
+      const value = match[2];
+      map.set(prefix ? `${prefix}.${key}` : key, value);
     }
   };
 
@@ -253,15 +264,20 @@ function resolveInput(input, fallback) {
   return path.isAbsolute(input) ? input : path.resolve(process.cwd(), input);
 }
 
-export function runCheck({ appPath, inventoryPath, redirectsPath } = {}) {
+export function runCheck({ appPath, inventoryPath, redirectsPath, routesPath } = {}) {
   const paths = {
     appPath: resolveInput(appPath, DEFAULTS.appPath),
+    routesPath: resolveInput(routesPath, DEFAULTS.routesPath),
     redirectsPath: resolveInput(redirectsPath, DEFAULTS.redirectsPath),
     inventoryPath: resolveInput(inventoryPath, DEFAULTS.inventoryPath),
   };
 
   try {
-    const liveRoutes = parseRouteSource(fs.readFileSync(paths.appPath, "utf8"));
+    const routesSource = fs.readFileSync(paths.routesPath, "utf8");
+    const liveRoutes = parseRouteSource(
+      fs.readFileSync(paths.appPath, "utf8"),
+      routesSource,
+    );
     const redirects = parseRedirectSource(
       fs.readFileSync(paths.redirectsPath, "utf8"),
     );
