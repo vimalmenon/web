@@ -22,7 +22,11 @@ it('gives route pages a heading without duplicating PageHeader', () => {
   }
 
   const pages = new Set<string>();
-  for (const [, component] of app.matchAll(/<Route\s+path=(?:["'][^"']+["']|{[^}]+})\s+element=\{\s*<(\w+)/g)) {
+  for (
+    const [, component] of app.matchAll(
+      /<Route\s+path=(?:["'][^"']+["']|{[^}]+})\s+element=\{\s*<(\w+)/g,
+    )
+  ) {
     if (component === 'Navigate') continue;
     const file = imports.get(component);
     if (!file) throw new Error(`No route page import found for ${component}`);
