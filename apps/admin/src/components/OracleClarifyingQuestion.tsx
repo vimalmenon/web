@@ -33,14 +33,9 @@ export default function OracleClarifyingQuestion({
   return (
     <Card as="section" className="border-accent bg-accent/5">
       <div className="flex items-start gap-3">
-        <HelpCircle
-          aria-hidden
-          className="mt-0.5 h-5 w-5 shrink-0 text-accent"
-        />
+        <HelpCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-accent">
-            The Oracle needs clarification
-          </h3>
+          <h3 className="text-sm font-semibold text-accent">The Oracle needs clarification</h3>
           <p className="mt-1 break-words text-sm">{question}</p>
 
           <form className="mt-4 space-y-3" onSubmit={handleSubmit}>
@@ -53,11 +48,7 @@ export default function OracleClarifyingQuestion({
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none"
               disabled={loading}
             />
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={loading || !clarification.trim()}
-            >
+            <Button type="submit" variant="primary" disabled={loading || !clarification.trim()}>
               <Sparkles aria-hidden className="h-4 w-4" />
               {loading ? 'Thinking…' : submitLabel}
             </Button>

@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  Flag,
-  Inbox,
-  ListChecks,
-  RefreshCw,
-  Scale,
-  Sparkles,
-  Target,
-  Trash2,
-} from 'lucide-react';
+import { Flag, Inbox, ListChecks, RefreshCw, Scale, Sparkles, Target, Trash2 } from 'lucide-react';
 import {
   Avatar,
   Badge,
@@ -540,7 +531,9 @@ export default function OraclePage() {
                       setSendingFocus(true);
                       setError('');
                       try {
-                        const result = await focusOracle(`${focusMessage.trim()}\n\nClarification: ${value}`);
+                        const result = await focusOracle(
+                          `${focusMessage.trim()}\n\nClarification: ${value}`
+                        );
                         setFocusResult(result);
                         if (result.action === 'focus' || result.action === 'defocus') {
                           setFocusMessage('');
@@ -640,7 +633,9 @@ export default function OraclePage() {
                         setLoadingQuestion(true);
                         setError('');
                         try {
-                          setDecision(await queryOracle(`${question.trim()}\n\nClarification: ${value}`));
+                          setDecision(
+                            await queryOracle(`${question.trim()}\n\nClarification: ${value}`)
+                          );
                         } catch {
                           setError('Could not query the Oracle.');
                         } finally {
@@ -860,7 +855,7 @@ export default function OraclePage() {
             <OracleSelfImprovement
               proposals={proposals}
               onProposalsChange={setProposals}
-              onError={setError}
+              onError={(msg) => setError(msg)}
             />
 
             <Card as="section">
@@ -987,15 +982,16 @@ export default function OraclePage() {
                             active ? 'border-primary' : 'border-border'
                           }`}
                         >
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
                             aria-current={active ? 'true' : undefined}
                             disabled={activatingProfile !== null}
                             onClick={() => void switchProfile(profile.name)}
-                            className="min-h-11 min-w-0 basis-full whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+                            className="min-h-11 min-w-0 basis-full justify-start whitespace-normal break-words rounded-lg px-3 py-2 text-left text-sm font-medium"
                           >
                             {label}
-                          </button>
+                          </Button>
                           <div className="ml-auto mr-2 flex shrink-0 items-center gap-1">
                             <Button
                               variant="outline"
