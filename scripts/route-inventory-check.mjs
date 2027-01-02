@@ -42,13 +42,14 @@ export function parseRouteSource(source) {
 // Parse ROUTES constant object from source code
 function parseRoutesConstants(source) {
   const map = new Map();
-  const routesMatch = /export\s+const\s+ROUTES\s*=\s*\{([\s\S]*?)\}\s+as\s+const/.exec(source);
+  const routesMatch =
+    /export\s+const\s+ROUTES\s*=\s*\{([\s\S]*?)\}\s+as\s+const/.exec(source);
   if (!routesMatch) return map;
 
   const routesBody = routesMatch[1];
 
   // Parse nested structure
-  const parseObject = (text, prefix = '') => {
+  const parseObject = (text, prefix = "") => {
     // Match simple key-value pairs
     const simplePattern = /(\w+)\s*:\s*'([^']+)'/g;
     for (const match of text.matchAll(simplePattern)) {
@@ -74,7 +75,7 @@ function parseRoutesConstants(source) {
 // Resolve a route reference like "ROUTES.HOME" or "/literal/path"
 function resolveRouteReference(rawRoute, routesMap) {
   // If it's a ROUTES.* reference, look it up
-  if (rawRoute.startsWith('ROUTES.')) {
+  if (rawRoute.startsWith("ROUTES.")) {
     return routesMap.get(rawRoute.slice(7)) || null;
   }
   // Otherwise it's a literal string
@@ -112,7 +113,7 @@ export function parseManifestText(text) {
   return manifest;
 }
 
-export function validateInventory({ liveRoutes, redirects, manifest }) {
+export function validateInventory({ liveRoutes, manifest, redirects }) {
   const knownRoutes = [
     ...new Set([
       ...liveRoutes.filter((route) => route !== "*"),
@@ -252,7 +253,7 @@ function resolveInput(input, fallback) {
   return path.isAbsolute(input) ? input : path.resolve(process.cwd(), input);
 }
 
-export function runCheck({ appPath, redirectsPath, inventoryPath } = {}) {
+export function runCheck({ appPath, inventoryPath, redirectsPath } = {}) {
   const paths = {
     appPath: resolveInput(appPath, DEFAULTS.appPath),
     redirectsPath: resolveInput(redirectsPath, DEFAULTS.redirectsPath),
