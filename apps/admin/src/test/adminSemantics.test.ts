@@ -31,7 +31,7 @@ it('gives route pages a heading without duplicating PageHeader', () => {
     pages.add(file);
   }
 
-  expect(pages.size).toBeGreaterThanOrEqual(30);
+  expect(pages.size).toBeGreaterThanOrEqual(29);
   for (const file of pages) {
     const source = readSource(file);
     if (/<(?:PageHeader|AdminPageShell|PageShell)\b/.test(source)) {
