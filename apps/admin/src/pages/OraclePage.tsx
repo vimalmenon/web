@@ -38,6 +38,7 @@ import ScopeAllocationEditor from '../components/ScopeAllocationEditor';
 import ScopeAllocationProposals from '../components/ScopeAllocationProposals';
 import ScopeProfileTimeline from '../components/ScopeProfileTimeline';
 import ScopeQuotaSummary from '../components/ScopeQuotaSummary';
+import OracleSelfImprovement from '../components/OracleSelfImprovement';
 import { useActiveProfile } from '../lib/activeProfile';
 import ProfileBadge from '../components/ProfileBadge';
 import { profileLabel } from '../lib/profileLabels';
@@ -46,7 +47,6 @@ import { useAuth } from '../context/AuthContext';
 import {
   activateProfile,
   answerQuestion,
-  approveProposal,
   askQuestion,
   deleteGuideline,
   digestOracle,
@@ -60,10 +60,8 @@ import {
   listGuidelines,
   listProposals,
   listQuestions,
-  proposeImprovements,
   previewProfileActivation,
   queryOracle,
-  rejectProposal,
   upsertGuideline,
 } from '../lib/oracle';
 import { buildQuotaSummary, formatPct } from '../lib/scopeQuota';
@@ -108,12 +106,9 @@ export default function OraclePage() {
   const [priority, setPriority] = useState('0');
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [savingGuideline, setSavingGuideline] = useState(false);
-  const [proposingImprovements, setProposingImprovements] = useState(false);
   const [generatingGapReport, setGeneratingGapReport] = useState(false);
-  const [processingProposal, setProcessingProposal] = useState<string | null>(null);
   const [sharingGap, setSharingGap] = useState<number | null>(null);
   const [sharedGap, setSharedGap] = useState<number | null>(null);
-  const [suggestionNote, setSuggestionNote] = useState('');
   const [focusMessage, setFocusMessage] = useState('');
   const [focusClarification, setFocusClarification] = useState('');
   const [focusResult, setFocusResult] = useState<OracleFocusChat | null>(null);
@@ -410,23 +405,6 @@ export default function OraclePage() {
     }
   };
 
-  const suggestImprovements = async () => {
-    if (proposingImprovements) return;
-
-    setProposingImprovements(true);
-    setSuggestionNote('');
-    setError('');
-    try {
-      const suggested = await proposeImprovements();
-      setProposals(await listProposals());
-      setSuggestionNote(`${suggested.length} proposals suggested`);
-    } catch {
-      setError('Could not propose improvements.');
-    } finally {
-      setProposingImprovements(false);
-    }
-  };
-
   const generateGapReport = async () => {
     if (generatingGapReport) return;
 
@@ -459,25 +437,6 @@ export default function OraclePage() {
       setError('Could not share the gap to PM.');
     } finally {
       setSharingGap(null);
-    }
-  };
-
-  const reviewProposal = async (id: string, approve: boolean) => {
-    if (processingProposal) return;
-
-    setProcessingProposal(id);
-    setError('');
-    try {
-      if (approve) {
-        await approveProposal(id);
-      } else {
-        await rejectProposal(id);
-      }
-      setProposals(await listProposals());
-    } catch {
-      setError(`Could not ${approve ? 'approve' : 'reject'} the proposal.`);
-    } finally {
-      setProcessingProposal(null);
     }
   };
 
@@ -987,74 +946,11 @@ export default function OraclePage() {
 
         {activeTab === 'decisions' && (
           <>
-            <Card as="section">
-              <div className="flex items-center gap-2">
-                <Lightbulb aria-hidden className="h-5 w-5 shrink-0 text-primary" />
-                <h3 className="min-w-0 break-words wrap-anywhere text-lg font-semibold">
-                  Self-improvement
-                </h3>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <Button
-                  variant="primary"
-                  onClick={() => void suggestImprovements()}
-                  disabled={proposingImprovements}
-                >
-                  <Lightbulb aria-hidden className="h-4 w-4" />
-                  {proposingImprovements ? 'Proposing…' : 'Propose improvements'}
-                </Button>
-                {suggestionNote && <span className="text-sm text-muted">{suggestionNote}</span>}
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {proposals.length === 0 ? (
-                  <EmptyNote>No proposals yet.</EmptyNote>
-                ) : (
-                  <>
-                    {pendingProposals.map((proposal) => (
-                      <div key={proposal.id} className="rounded-lg border border-border p-3">
-                        <p className="break-words font-semibold">{proposal.title}</p>
-                        <p className="mt-1 break-words text-sm text-muted">{proposal.content}</p>
-                        <p className="mt-2 break-words text-xs text-muted">
-                          {proposal.category || 'Uncategorized'} · Priority {proposal.priority}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="min-h-11"
-                            disabled={processingProposal !== null}
-                            onClick={() => void reviewProposal(proposal.id, true)}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="min-h-11"
-                            disabled={processingProposal !== null}
-                            onClick={() => void reviewProposal(proposal.id, false)}
-                          >
-                            Reject
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-
-                    {processedProposals.length > 0 && (
-                      <div className="space-y-1 text-sm text-muted">
-                        {processedProposals.map((proposal) => (
-                          <p key={proposal.id} className="break-words">
-                            {proposal.title} · {proposal.status}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </Card>
+            <OracleSelfImprovement
+              proposals={proposals}
+              onProposalsChange={setProposals}
+              onError={(msg) => setError(msg)}
+            />
 
             <Card as="section">
               <div className="flex items-center gap-2">
