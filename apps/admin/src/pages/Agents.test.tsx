@@ -460,7 +460,7 @@ describe('Agents', () => {
     });
   });
 
-  it('renders SEO Agent and Content Strategist in the org chart with role text', async () => {
+  it('renders compact org chart cards without role descriptions', async () => {
     render(
       <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
         <Agents />
@@ -471,6 +471,11 @@ describe('Agents', () => {
     await waitFor(() => {
       expect(screen.getAllByText('View details').length).toBeGreaterThan(0);
     });
+    for (const { id, name, role } of siteReviewAgents) {
+      const link = screen.getByRole('link', { name: `${name} View details` });
+      expect(link.getAttribute('href')).toBe(`/agents/${id}`);
+      expect(screen.queryByText(role)).toBeNull();
+    }
   });
 
   it('switches to the blog writer view', () => {
@@ -543,7 +548,7 @@ describe('Agents', () => {
     expect(screen.getByText('New YouTube script — start as an idea')).toBeTruthy();
   });
 
-  it('renders the Knowledge Assistant role as visible text in both views', async () => {
+  it('keeps role descriptions in the directory but not in the org chart', async () => {
     const { unmount } = render(
       <MemoryRouter>
         <Agents />
@@ -562,12 +567,8 @@ describe('Agents', () => {
     );
 
     // Wait for org chart to expand and render all nodes
-    await screen.findByText('Knowledge Assistant');
-    const treeRoles = screen.getAllByText('Knowledge Assistant');
-    expect(treeRoles).toHaveLength(1);
-    expect(treeRoles[0].textContent).toBe('Knowledge Assistant');
-    const sophiaNode = screen.getByText('Ask Sophia').closest('li');
-    expect(sophiaNode?.textContent).toContain('Knowledge Assistant');
+    await screen.findByRole('link', { name: 'Ask Sophia View details' });
+    expect(screen.queryByText('Knowledge Assistant')).toBeNull();
   });
 
   it('renders all agents in the org chart', () => {
@@ -680,6 +681,18 @@ describe('Agents', () => {
     expect(screen.getByRole('status').textContent).toContain('No agents registered yet.');
     expect(screen.queryByRole('heading', { name: 'Ask Sophia' })).toBeNull();
     expect(screen.queryByText('Ask Sophia')).toBeNull();
+  });
+
+  it('renders a single agent without treating the registry as empty', async () => {
+    render(
+      <MemoryRouter initialEntries={['/agents?tab=org-chart']}>
+        <Agents registryAgents={[AGENTS[0]]} />
+      </MemoryRouter>
+    );
+
+    const link = await screen.findByRole('link', { name: `${AGENTS[0].name} View details` });
+    expect(link.getAttribute('href')).toBe(`/agents/${AGENTS[0].id}`);
+    expect(screen.queryByText('No agents registered yet.')).toBeNull();
   });
 
   it('renders the populated org chart with all agents visible', async () => {

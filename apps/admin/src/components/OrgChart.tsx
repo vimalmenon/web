@@ -2,15 +2,15 @@ import { Link } from 'react-router-dom';
 import { Avatar, Badge, Card, EmptyNote } from './ui';
 import type { Agent } from '../lib/agents';
 import { lazy, Suspense, useMemo } from 'react';
-import '@dabeng/react-orgchart/style.css';
+import type { NodeData } from '@dabeng/react-orgchart';
+import './OrgChart.css';
 
 // Lazy load the OrgChart library to prevent it from blocking app initialization
 const OrgChart = lazy(() => import('@dabeng/react-orgchart'));
 
-interface OrgChartNode {
+interface OrgChartNode extends NodeData {
   id: string;
   name: string;
-  role: string;
   parent_id?: string | null;
   children?: OrgChartNode[];
 }
@@ -24,7 +24,6 @@ function buildHierarchy(agents: Agent[]): OrgChartNode {
     nodeMap.set(agent.id, {
       id: agent.id,
       name: agent.name,
-      role: agent.role,
       parent_id: agent.reportsTo || null,
     });
   }
@@ -50,7 +49,6 @@ function buildHierarchy(agents: Agent[]): OrgChartNode {
   return {
     id: '__root__',
     name: 'Organization',
-    role: '',
     children: roots,
   };
 }
@@ -66,9 +64,13 @@ function getMaxDepth(nodes: OrgChartNode[]): number {
 }
 
 function NodeTemplate({ nodeData }: { nodeData: OrgChartNode }) {
+  if (nodeData.id === '__root__') {
+    return <Card className="org-chart-card">Organization</Card>;
+  }
+
   return (
     <Link to={`/agents/${nodeData.id}`} className="block no-underline">
-      <Card className="p-3">
+      <Card className="org-chart-card">
         <div className="flex items-center gap-2">
           <Avatar
             initials={nodeData.name
@@ -82,8 +84,7 @@ function NodeTemplate({ nodeData }: { nodeData: OrgChartNode }) {
             decorative
           />
           <div className="min-w-0 flex-1">
-            <h3 className="min-w-0 truncate font-semibold">{nodeData.name}</h3>
-            <p className="min-w-0 truncate text-xs text-muted">{nodeData.role}</p>
+            <h3 className="min-w-0 break-words font-semibold">{nodeData.name}</h3>
           </div>
         </div>
         <Badge tone="primary" className="mt-2 self-start text-xs">
@@ -97,7 +98,7 @@ function NodeTemplate({ nodeData }: { nodeData: OrgChartNode }) {
 export default function OrgChartWrapper({ agents }: { agents: Agent[] }) {
   const hierarchy = useMemo(() => buildHierarchy(agents), [agents]);
 
-  if (!hierarchy.children || hierarchy.children.length === 0) {
+  if (agents.length === 0) {
     return (
       <div className="py-8 text-center">
         <EmptyNote>No agents registered yet.</EmptyNote>
@@ -108,13 +109,17 @@ export default function OrgChartWrapper({ agents }: { agents: Agent[] }) {
   const maxDepth = getMaxDepth([hierarchy]);
 
   return (
-    <div className="org-chart-container overflow-auto p-4">
+    <div className="org-chart-container">
       <Suspense fallback={<div>Loading org chart...</div>}>
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <OrgChart
-          data={hierarchy as any}
+          data={hierarchy}
+          className="oc-grid-frame"
           visibleLevel={maxDepth}
-          nodeTemplate={(data: unknown) => <NodeTemplate nodeData={data as OrgChartNode} />}
+          initCompleted={(chart) => {
+            const frame = chart.parentElement;
+            if (frame) frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+          }}
+          nodeTemplate={(data) => <NodeTemplate nodeData={data as OrgChartNode} />}
         />
       </Suspense>
     </div>
